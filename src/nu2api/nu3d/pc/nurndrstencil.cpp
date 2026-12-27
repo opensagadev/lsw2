@@ -21,14 +21,20 @@ extern "C" {
 
 /* A vertex of a shadow volume. */
 typedef struct pcstencilvtx_s {
-    float x, y, z;
+    float x;
+    float y;
+    float z;
     unsigned int diffuse;
 } PCSTENCILVTX;
 
 typedef struct pcquadvtx_s {
-    float x, y, z, rhw;
+    float x;
+    float y;
+    float z;
+    float rhw;
     unsigned int diffuse;
-    float u, v;
+    float u;
+    float v;
 } PCQUADVTX;
 
 extern "C" int pc_hw_feature_8; /* pcapi.cpp */
@@ -85,7 +91,9 @@ NUVEC pc_stencil_ring[8];
 
 #define PC_CYL_QUAD(v0, v1)                                                                                                                \
     do {                                                                                                                                   \
-        float e0, e1, e2;                                                                                                                  \
+        float e0;                                                                                                                          \
+        float e1;                                                                                                                          \
+        float e2;                                                                                                                          \
         int w = vc;                                                                                                                        \
         vc += 4;                                                                                                                           \
         vq[2].x = ext->x * 5.0f + (v0).x;                                                                                                  \
@@ -115,6 +123,416 @@ NUVEC pc_stencil_ring[8];
         pc_stencil_vertices[w + 2].diffuse = 0xffffffff;                                                                                   \
         pc_stencil_vertices[w + 3].diffuse = 0xffffffff;                                                                                   \
     } while (0)
+
+int pc_stencil_stat;
+
+int pc_stencil_starts[250];
+
+extern "C" void PCStencilCylinder(NUCYLINDER *cylinder, NUMTX *mtx, NUVEC *ext) {
+    int buf[0x80];
+    NUVEC4 *vq = (NUVEC4 *)buf;
+    NUVEC4 c;
+    NUVEC a;
+    NUVEC b;
+    NUVEC d;
+    NUVEC n;
+    NUVEC o;
+    float m;
+    float la;
+    float k;
+    float s;
+    float t0;
+    float t1;
+    float ux;
+    float uy;
+    float uz;
+    int i;
+    int vc;
+
+    if (*(unsigned char *)&cylinder->centre.x & 1) {
+        vq[4].x = cylinder->centre.x;
+        vq[4].y = cylinder->centre.y;
+        vq[4].z = cylinder->centre.z;
+        vq[4].w = 1.0f;
+
+        NuVec4MtxTransformH(&c, &vq[4], mtx);
+        vq[0].x = cylinder->y_axis.x + cylinder->centre.x;
+        vq[0].y = cylinder->y_axis.y + cylinder->centre.y;
+        vq[0].w = 1.0f;
+        vq[0].z = cylinder->y_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[0], &vq[0], mtx);
+        a.x = vq[0].x - c.x;
+        vq[1].w = 1.0f;
+        a.y = vq[0].y - c.y;
+        a.z = vq[0].z - c.z;
+        vq[1].x = cylinder->x_axis.x + cylinder->centre.x;
+        vq[1].y = cylinder->x_axis.y + cylinder->centre.y;
+        vq[1].z = cylinder->x_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[1], &vq[1], mtx);
+        b.x = vq[1].x - c.x;
+        vq[2].w = 1.0f;
+        b.y = vq[1].y - c.y;
+        b.z = vq[1].z - c.z;
+        vq[2].x = cylinder->z_axis.x + cylinder->centre.x;
+        vq[2].y = cylinder->z_axis.y + cylinder->centre.y;
+        vq[2].z = cylinder->z_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[2], &vq[2], mtx);
+        d.x = vq[2].x - c.x;
+        d.y = vq[2].y - c.y;
+        d.z = vq[2].z - c.z;
+        ux = a.x;
+        uy = a.y;
+        uz = a.z;
+        NuVecCross(&n, &a, ext);
+        m = n.x * n.x + n.y * n.y + n.z * n.z;
+        if (m > 0.0f) {
+            m = NuFsqrt(m);
+            if (m != 0.0f) {
+                m = 1.0f / m;
+            } else {
+                m = 0.0f;
+            }
+        }
+        n.x = n.x * m;
+        n.y = n.y * m;
+        n.z = n.z * m;
+        la = ux * ux + uy * uy + uz * uz;
+        la = (la > 0.0f && (s = NuFsqrt(la)) != 0.0f) ? 1.0f / s : 0.0f;
+        t0 = n.x * b.x + n.y * b.y + n.z * b.z;
+        t1 = n.x * d.x + n.y * d.y + n.z * d.z;
+        k = NuFsqrt(t0 * t0 + t1 * t1);
+        vc = pc_stencil_vertex_count;
+
+        for (i = 0; i < 10; i++) {
+            NUVEC &p = *(NUVEC *)&vq[0];
+            NUVEC &q = *(NUVEC *)&vq[1];
+
+            pc_stencil_stat += 2;
+            switch (i) {
+                case 0:
+                    p.x = n.x * k + ux;
+                    p.y = n.y * k + uy;
+                    p.z = n.z * k + uz;
+                    q.x = n.x * k - ux;
+                    q.y = n.y * k - uy;
+                    q.z = n.z * k - uz;
+                    break;
+                case 1:
+                    p.x = n.x * k - ux;
+                    p.y = n.y * k - uy;
+                    p.z = n.z * k - uz;
+                    s = la * k;
+                    q.x = (n.x * k * 0.707107 - ux) - s * ux * 0.707107;
+                    q.y = (n.y * k * 0.707107 - uy) - s * uy * 0.707107;
+                    q.z = (n.z * k * 0.707107 - uz) - s * uz * 0.707107;
+                    break;
+                case 2:
+                    s = la * k;
+                    p.x = (n.x * k * 0.707107 - ux) - s * ux * 0.707107;
+                    p.y = (n.y * k * 0.707107 - uy) - s * uy * 0.707107;
+                    p.z = (n.z * k * 0.707107 - uz) - s * uz * 0.707107;
+                    q.x = -ux - k * ux;
+                    q.y = -uy - k * uy;
+                    q.z = -uz - k * uz;
+                    break;
+                case 3:
+                    p.x = -ux - k * ux;
+                    p.y = -uy - k * uy;
+                    p.z = -uz - k * uz;
+                    s = la * k;
+                    q.x = (-ux - n.x * k * 0.707107) - s * ux * 0.707107;
+                    q.y = (-uy - n.y * k * 0.707107) - s * uy * 0.707107;
+                    q.z = (-uz - n.z * k * 0.707107) - s * uz * 0.707107;
+                    break;
+                case 4:
+                    s = la * k;
+                    p.x = (-ux - n.x * k * 0.707107) - s * ux * 0.707107;
+                    p.y = (-uy - n.y * k * 0.707107) - s * uy * 0.707107;
+                    p.z = (-uz - n.z * k * 0.707107) - s * uz * 0.707107;
+                    q.x = -ux - n.x * k;
+                    q.y = -uy - n.y * k;
+                    q.z = -uz - n.z * k;
+                    break;
+                case 5:
+                    p.x = -ux - n.x * k;
+                    p.y = -uy - n.y * k;
+                    p.z = -uz - n.z * k;
+                    q.x = ux - n.x * k;
+                    q.y = uy - n.y * k;
+                    q.z = uz - n.z * k;
+                    break;
+                case 6:
+                    p.x = ux - n.x * k;
+                    p.y = uy - n.y * k;
+                    p.z = uz - n.z * k;
+                    q.x = la * k * ux * 0.707107 + (ux - n.x * k * 0.707107);
+                    q.y = la * k * uy * 0.707107 + (uy - n.y * k * 0.707107);
+                    s = n.z * k * 0.707107;
+                    q.z = la * k * uz * 0.707107 + (uz - s);
+                    break;
+                case 7:
+                    s = la * k;
+                    p.x = s * ux * 0.707107 + (ux - n.x * k * 0.707107);
+                    p.y = s * uy * 0.707107 + (uy - n.y * k * 0.707107);
+                    p.z = s * uz * 0.707107 + (uz - n.z * k * 0.707107);
+                    q.z = k + 1.0f;
+                    q.x = q.z * ux;
+                    q.y = q.z * uy;
+                    q.z = q.z * uz;
+                    break;
+                case 8:
+                    p.z = k + 1.0f;
+                    p.x = p.z * ux;
+                    p.y = p.z * uy;
+                    p.z = p.z * uz;
+                    q.x = la * k * ux * 0.707107 + (ux - n.x * k * -0.707107);
+                    q.y = la * k * uy * 0.707107 + (uy - n.y * k * -0.707107);
+                    s = k * n.z * -0.707107;
+                    q.z = la * k * uz * 0.707107 + (uz - s);
+                    break;
+                case 9:
+                    s = la * k;
+                    p.x = s * ux * 0.707107 + (ux - n.x * k * -0.707107);
+                    p.y = s * uy * 0.707107 + (uy - n.y * k * -0.707107);
+                    p.z = s * uz * 0.707107 + (uz - n.z * k * -0.707107);
+                    q.x = n.x * k + ux;
+                    q.y = n.y * k + uy;
+                    q.z = n.z * k + uz;
+                    break;
+            }
+            p.x = c.x + p.x;
+            p.y = c.y + p.y;
+            p.z = c.z + p.z;
+            q.x = q.x + c.x;
+            q.y = q.y + c.y;
+            q.z = q.z + c.z;
+            PC_CYL_QUAD(p, q);
+        }
+    } else {
+        vq[4].x = cylinder->centre.x;
+        vq[4].y = cylinder->centre.y;
+        vq[4].z = cylinder->centre.z;
+        vq[4].w = 1.0f;
+        NuVec4MtxTransformH(&c, &vq[4], mtx);
+        vq[0].x = cylinder->y_axis.x + cylinder->centre.x;
+        vq[0].y = cylinder->y_axis.y + cylinder->centre.y;
+        vq[0].w = 1.0f;
+        vq[0].z = cylinder->y_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[0], &vq[0], mtx);
+        a.x = vq[0].x - c.x;
+        vq[1].w = 1.0f;
+        a.y = vq[0].y - c.y;
+        a.z = vq[0].z - c.z;
+        vq[1].x = cylinder->x_axis.x + cylinder->centre.x;
+        vq[1].y = cylinder->x_axis.y + cylinder->centre.y;
+        vq[1].z = cylinder->x_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[1], &vq[1], mtx);
+        b.x = vq[1].x - c.x;
+        vq[2].w = 1.0f;
+        b.y = vq[1].y - c.y;
+        b.z = vq[1].z - c.z;
+        vq[2].x = cylinder->z_axis.x + cylinder->centre.x;
+        vq[2].y = cylinder->z_axis.y + cylinder->centre.y;
+        vq[2].z = cylinder->z_axis.z + cylinder->centre.z;
+        NuVec4MtxTransformH(&vq[2], &vq[2], mtx);
+        d.x = vq[2].x - c.x;
+        d.y = vq[2].y - c.y;
+        d.z = vq[2].z - c.z;
+        ux = a.x;
+        uy = a.y;
+        uz = a.z;
+        NuVecCross(&n, &a, ext);
+        m = n.x * n.x + n.y * n.y + n.z * n.z;
+        if (m > 0.0f) {
+            m = NuFsqrt(m);
+            if (m != 0.0f) {
+                m = 1.0f / m;
+            } else {
+                m = 0.0f;
+            }
+        }
+        n.x = n.x * m;
+        n.y = n.y * m;
+        n.z = n.z * m;
+        la = ux * ux + uy * uy + uz * uz;
+        if (la > 0.0f) {
+            NuFsqrt(la);
+        }
+        t0 = n.y * b.y + n.x * b.x + n.z * b.z;
+        t1 = n.x * d.x + n.y * d.y + n.z * d.z;
+        k = NuFsqrt(t0 * t0 + t1 * t1);
+        o.x = n.x * k;
+        o.y = n.y * k;
+        o.z = n.z * k;
+        vc = pc_stencil_vertex_count;
+        for (i = 0; i < 4; i++) {
+            NUVEC &p = *(NUVEC *)&vq[0];
+            NUVEC &q = *(NUVEC *)&vq[1];
+
+            switch (i) {
+                case 0:
+                    p.x = o.x + ux;
+                    p.y = o.y + uy;
+                    p.z = o.z + uz;
+                    q.x = o.x - ux;
+                    q.y = o.y - uy;
+                    q.z = o.z - uz;
+                    break;
+                case 1:
+                    p.x = o.x - ux;
+                    p.y = o.y - uy;
+                    p.z = o.z - uz;
+                    q.x = -ux - o.x;
+                    q.y = -uy - o.y;
+                    q.z = -uz - o.z;
+                    break;
+                case 2:
+                    p.x = -ux - o.x;
+                    p.y = -uy - o.y;
+                    p.z = -uz - o.z;
+                    q.x = ux - o.x;
+                    q.y = uy - o.y;
+                    q.z = uz - o.z;
+                    break;
+                case 3:
+                    p.x = ux - o.x;
+                    p.y = uy - o.y;
+                    p.z = uz - o.z;
+                    q.x = o.x + ux;
+                    q.y = o.y + uy;
+                    q.z = o.z + uz;
+                    break;
+            }
+            p.x = c.x + p.x;
+            p.y = c.y + p.y;
+            p.z = c.z + p.z;
+            q.x = q.x + c.x;
+            q.y = q.y + c.y;
+            q.z = q.z + c.z;
+            PC_CYL_QUAD(p, q);
+        }
+    }
+}
+
+extern "C" void PCStencilEllipsoid(NUELLIPSOID *e, NUMTX *mtx, NUVEC *ext, float y, float y2) {
+    NUVEC4 c4;
+    NUVEC4 ax4;
+    NUVEC4 ay4;
+    NUVEC4 az4;
+    NUVEC4 c;
+    NUVEC4 a;
+    NUVEC4 b;
+    NUVEC4 d;
+    float la;
+    float lb;
+    float lc;
+    unsigned int col;
+    int i;
+    int k;
+    float *p;
+
+    c4.x = e->centre.x;
+    c4.y = e->centre.y;
+    c4.z = e->centre.z;
+    c4.w = 1.0f;
+    NuVec4MtxTransformH(&c, &c4, mtx);
+    ax4.x = e->x_axis.x + e->centre.x;
+    ax4.y = e->x_axis.y + e->centre.y;
+    ax4.w = 1.0f;
+    ax4.z = e->x_axis.z + e->centre.z;
+    NuVec4MtxTransformH(&ax4, &ax4, mtx);
+    a.x = ax4.x - c.x;
+    a.y = ax4.y - c.y;
+    a.z = ax4.z - c.z;
+
+    ay4.x = e->y_axis.x + e->centre.x;
+    ay4.y = e->y_axis.y + e->centre.y;
+    ay4.z = e->y_axis.z + e->centre.z;
+    ay4.w = 1.0f;
+    NuVec4MtxTransformH(&ay4, &ay4, mtx);
+    b.x = ay4.x - c.x;
+    b.y = ay4.y - c.y;
+    b.z = ay4.z - c.z;
+    az4.x = e->z_axis.x + e->centre.x;
+    az4.y = e->z_axis.y + e->centre.y;
+    az4.z = e->z_axis.z + e->centre.z;
+    az4.w = 1.0f;
+    NuVec4MtxTransformH(&az4, &az4, mtx);
+    d.x = az4.x - c.x;
+    d.y = az4.y - c.y;
+    d.z = az4.z - c.z;
+    la = NuFsqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    la = la != 0.0f ? 1.0f / la : 0.0f;
+    lb = NuFsqrt(b.x * b.x + b.y * b.y + b.z * b.z);
+    lb = lb != 0.0f ? 1.0f / lb : 0.0f;
+    lc = NuFsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    lc = lc != 0.0f ? 1.0f / lc : 0.0f;
+    if (pc_stencil_nstarts < 250) {
+        pc_stencil_starts[pc_stencil_nstarts] = pc_stencil_vertex_count;
+        pc_stencil_nstarts++;
+    }
+    col = curlightcol;
+    p = &pc_stencil_ring[0].y;
+    for (i = 1, k = 8; k != 0; k--, i++, p += 3) {
+        float pa;
+        float pb;
+        float pc;
+        float qa;
+        float qb;
+        float qc;
+        float px;
+        float py;
+
+        NUVEC4 t[4];
+        int n = i & 7;
+
+        pc_stencil_stat += 2;
+        pa = ((a.z * p[1] + a.x * p[-1]) + a.y * p[0]) * la;
+        pb = ((b.z * p[1] + b.x * p[-1]) + b.y * p[0]) * lb;
+        pc = ((d.z * p[1] + d.x * p[-1]) + d.y * p[0]) * lc;
+        t[0].x = pa * a.x + pb * b.x + d.x * pc;
+        t[0].y = pa * a.y + pb * b.y + d.y * pc;
+        t[0].z = pa * a.z + pb * b.z + pc * d.z;
+        qa = ((a.z * pc_stencil_ring[n].z + a.x * pc_stencil_ring[n].x) + a.y * pc_stencil_ring[n].y) * la;
+        qb = ((b.z * pc_stencil_ring[n].z + b.x * pc_stencil_ring[n].x) + b.y * pc_stencil_ring[n].y) * lb;
+        qc = ((d.z * pc_stencil_ring[n].z + d.x * pc_stencil_ring[n].x) + d.y * pc_stencil_ring[n].y) * lc;
+        t[1].x = qa * a.x + qb * b.x + d.x * qc;
+        t[1].y = qa * a.y + qb * b.y + d.y * qc;
+        t[1].z = qa * a.z + qb * b.z + qc * d.z;
+        px = c.x + t[0].x;
+        py = c.y + t[0].y;
+        t[0].z = c.z + t[0].z;
+        t[1].x = t[1].x + c.x;
+        t[1].y = t[1].y + c.y;
+        t[1].z = t[1].z + c.z;
+        t[2].x = px + ext->x;
+        t[2].y = py + ext->y;
+        t[2].z = t[0].z + ext->z;
+        t[3].x = t[1].x + ext->x;
+        t[3].y = t[1].y + ext->y;
+        t[3].z = t[1].z + ext->z;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].x = px;
+        pc_stencil_vertices[pc_stencil_vertex_count].y = py;
+        pc_stencil_vertices[pc_stencil_vertex_count].z = t[0].z;
+        pc_stencil_vertex_count++;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].x = t[2].x;
+        pc_stencil_vertices[pc_stencil_vertex_count].y = t[2].y;
+        pc_stencil_vertices[pc_stencil_vertex_count].z = t[2].z;
+        pc_stencil_vertex_count++;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].x = t[3].x;
+        pc_stencil_vertices[pc_stencil_vertex_count].y = t[3].y;
+        pc_stencil_vertices[pc_stencil_vertex_count].z = t[3].z;
+        pc_stencil_vertex_count++;
+        pc_stencil_vertices[pc_stencil_vertex_count].diffuse = col;
+        pc_stencil_vertices[pc_stencil_vertex_count].x = t[1].x;
+        pc_stencil_vertices[pc_stencil_vertex_count].y = t[1].y;
+        pc_stencil_vertices[pc_stencil_vertex_count].z = t[1].z;
+        pc_stencil_vertex_count++;
+    }
+}
 
 /* The angles of a direction: the heading about Y (written to the third argument) and the
  * pitch (written to the second). */
@@ -196,6 +614,102 @@ typedef struct nurndrblend_s {
             (sum).z = v.z * w + (sum).z;                                                                                                   \
         }                                                                                                                                  \
     }
+
+extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
+    NUVEC ext;
+    int i;
+    float y;
+    float y2;
+    float d2;
+    float fade;
+    int last;
+    int active;
+    int type;
+    int j;
+    unsigned int id;
+    shadstoretype *e;
+    float far_;
+
+    id = 0xffffffff;
+    active = 0;
+    pc_stencil_stat = 0;
+    e = pc_shadstore;
+    for (i = pc_nshadstore; i > 0; i--) {
+        if (e->shadowid != id) {
+            id = e->shadowid;
+        }
+        e++;
+    }
+    last = -1;
+    type = 1;
+    for (i = 0; i < pc_nshadstore; i++) {
+        if (pc_shadstore[i].shadowid != last) {
+            last = pc_shadstore[i].shadowid;
+            if ((pc_shadstore[i].shade & mask) != state) {
+                goto inactive;
+            }
+            fade = pc_shadstore[i].fade;
+            far_ = pc_shadstore[i].fadefar;
+            y = 1e7f;
+            y2 = -1e7f;
+
+            d2 = (pc_shadstore[i].mtx._30 - global_camera.mtx._30) * (pc_shadstore[i].mtx._30 - global_camera.mtx._30) +
+                 (pc_shadstore[i].mtx._31 - global_camera.mtx._31) * (pc_shadstore[i].mtx._31 - global_camera.mtx._31) +
+                 (pc_shadstore[i].mtx._32 - global_camera.mtx._32) * (pc_shadstore[i].mtx._32 - global_camera.mtx._32);
+            if (d2 >= far_ * far_) {
+            inactive:
+                active = 0;
+                continue;
+            }
+            active = 1;
+            if (pc_shadstore[i].ldir.x >= 65536.0f) {
+                ext.x = 0.0f;
+                ext.y = -1.0f;
+                ext.z = 0.0f;
+                PCStencilSetup(&ext);
+                ext.y = -4.0f;
+                if (type != 5 && pc_shadstore[i].ldir.z == 0.0f) {
+                    type = 5;
+                }
+                y = pc_shadstore[i].ldir.y;
+                y2 = pc_shadstore[i].ldir.z;
+            } else {
+                ext.x = pc_shadstore[i].ldir.x;
+                ext.y = pc_shadstore[i].ldir.y;
+                ext.z = pc_shadstore[i].ldir.z;
+                if (type != 1) {
+                    type = 1;
+                }
+                PCStencilSetup(&ext);
+                ext.x = ext.x * 4.0f;
+                ext.y = ext.y * 4.0f;
+                ext.z = ext.z * 4.0f;
+            }
+            if (fade * fade < d2) {
+                NuFsqrt(d2);
+            }
+        } else {
+            if (!active) {
+                continue;
+            }
+        }
+        if (pc_shadstore[i].cylinders != NULL) {
+            for (j = 0; j < pc_shadstore[i].ncylinders; j++) {
+                PCStencilCylinder(pc_shadstore[i].cylinders + j, &pc_shadstore[i].mtx, &ext);
+            }
+        }
+        if (pc_shadstore[i].ellipsoids != NULL) {
+            for (j = 0; j < pc_shadstore[i].nellipsoids; j++) {
+                PCStencilEllipsoid(pc_shadstore[i].ellipsoids + j, &pc_shadstore[i].mtx, &ext, y, y2);
+            }
+        }
+        if (pc_shadstore[i].shadow_meshes != NULL) {
+            for (j = 0; j < pc_shadstore[i].nshadow_meshes; j++) {
+                PCStencilPols(&pc_shadstore[i].mtx, pc_shadstore[i].shadow_meshes->normals, pc_shadstore[i].shadow_meshes->verts, &ext);
+            }
+        }
+    }
+}
 
 /* Draws an item with an effect that needs no extra passes: in a special mode if its
  * material's byte 0x9e is 0xff, one draw call a pass. */
@@ -308,6 +822,41 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
         }
         effect->End();
         PCEffectEnd(item, NULL, effect);
+    }
+}
+
+/* Makes the screen-sized quad (the back buffer's size, in the screen's pre-transformed
+ * coordinates, black with alpha 0x4b). */
+extern "C" void PCStencilQuadCreate(void) {
+    PCQUADVTX *v;
+
+    if (pc_stencil_quad_vb != NULL) {
+        pc_stencil_quad_vb->Release();
+        pc_stencil_quad_vb = NULL;
+    }
+    d3dCreateVertexBuffer(0x70, 0, 0, 1, (void **)&pc_stencil_quad_vb);
+    if (pc_stencil_quad_vb->Lock(0, 0, (void **)&v, 0) >= 0) {
+        v[0].x = 0.0f;
+        v[0].y = 0.0f;
+        v[0].z = 0.5f;
+        v[1].x = (float)pc_display.pp.BackBufferWidth;
+        v[1].y = 0.0f;
+        v[1].z = 0.5f;
+        v[2].x = (float)pc_display.pp.BackBufferWidth;
+        v[2].y = (float)pc_display.pp.BackBufferHeight;
+        v[2].z = 0.5f;
+        v[3].x = 0.0f;
+        v[3].y = (float)pc_display.pp.BackBufferHeight;
+        v[3].z = 0.5f;
+        v[3].diffuse = 0x3c000000;
+        v[2].diffuse = 0x3c000000;
+        v[1].diffuse = 0x3c000000;
+        v[0].diffuse = 0x3c000000;
+        v[3].rhw = 1.0f;
+        v[2].rhw = 1.0f;
+        v[1].rhw = 1.0f;
+        v[0].rhw = 1.0f;
+        pc_stencil_quad_vb->Unlock();
     }
 }
 

@@ -96,6 +96,158 @@ typedef struct nurndrqvtx2dbits_s {
     int v;
 } NURNDRQVTX2DBITS;
 
+/* The Direct3D primitive type for each primitive type: triangle list, strip, line list,
+ * line strip, and triangle list for the expanded rectangles. */
+signed char nurndrq_d3dprim[5] = {4, 5, 2, 3, 4};
+
+/* Queues a world matrix for the following 3D primitives. */
+void NuRndrQueueMtx(NUMTX *mtx) {
+    NURNDRQCMDMTX *cmd;
+
+    if (nurndrq_cmd_end - nurndrq_cmd_buff->intaddr < sizeof(NURNDRQCMDMTX)) {
+        nurndrq_vb[1].ptr = nurndrq_vb[1].end;
+        return;
+    }
+    cmd = (NURNDRQCMDMTX *)((nurndrq_cmd_buff->intaddr + 3) & ~3);
+    nurndrq_tail3d->next = &cmd->hdr;
+    nurndrq_cmd_buff->intaddr = (nurndrq_cmd_buff->intaddr + 3) & ~3;
+    nurndrq_cmd_buff->intaddr += sizeof(NURNDRQCMDMTX);
+    nurndrq_tail3d = nurndrq_tail3d->next;
+    cmd->hdr.type = 2;
+    cmd->mtx = *mtx;
+}
+
+/* Queues an identity world matrix. */
+void NuRndrQueueMtxIdentity(void) {
+    NURNDRQCMD *cmd;
+
+    if (nurndrq_cmd_end - nurndrq_cmd_buff->intaddr < sizeof(NURNDRQCMD)) {
+        nurndrq_vb[1].ptr = nurndrq_vb[1].end;
+        return;
+    }
+    cmd = (NURNDRQCMD *)((nurndrq_cmd_buff->intaddr + 3) & ~3);
+    nurndrq_tail3d->next = cmd;
+    nurndrq_cmd_buff->intaddr = (nurndrq_cmd_buff->intaddr + 3) & ~3;
+    nurndrq_cmd_buff->intaddr += sizeof(NURNDRQCMD);
+    nurndrq_tail3d = nurndrq_tail3d->next;
+    cmd->type = 3;
+}
+
+/* The same for the screen-space queue. */
+void FUN_0057b8c0(void) {
+    NURNDRQCMD *cmd;
+
+    cmd = (NURNDRQCMD *)((nurndrq_cmd_buff->intaddr + 3) & ~3);
+    nurndrq_tail2d->next = cmd;
+    nurndrq_cmd_buff->intaddr = (nurndrq_cmd_buff->intaddr + 3) & ~3;
+    nurndrq_cmd_buff->intaddr += sizeof(NURNDRQCMD);
+    nurndrq_tail2d = nurndrq_tail2d->next;
+    cmd->type = 3;
+}
+
+/* Starts a screen-space primitive; its vertices follow in nurndrq_vb[0] (format unused;
+ * NULL takes the default 2D material). */
+void NuRndrBegin2d(int primtype, int format, NUMTL *mtl) {
+    NURNDRQCMDPRIM *cmd;
+
+    if (nurndrq_cmd_end - nurndrq_cmd_buff->intaddr < sizeof(NURNDRQCMDPRIM)) {
+        nurndrq_vb[0].ptr = nurndrq_vb[0].end;
+        return;
+    }
+    cmd = (NURNDRQCMDPRIM *)((nurndrq_cmd_buff->intaddr + 3) & ~3);
+    nurndrq_tail2d->next = &cmd->hdr;
+    nurndrq_cmd_buff->intaddr = (nurndrq_cmd_buff->intaddr + 3) & ~3;
+    nurndrq_cmd_buff->intaddr += sizeof(NURNDRQCMDPRIM);
+    nurndrq_tail2d = nurndrq_tail2d->next;
+    cmd->primtype = primtype;
+    cmd->hdr.type = 4;
+    cmd->nverts = 0;
+    cmd->first = (int)((nurndrq_vb[0].ptr - nurndrq_vb[0].base) / nurndrq_vb[0].stride);
+    if (mtl != NULL) {
+        cmd->mtl = mtl;
+    } else {
+        cmd->mtl = numtl_defaultmtl2d;
+    }
+}
+
+/* Starts a 3D primitive with a world matrix, or with the identity after one that had a
+ * matrix; its vertices follow in nurndrq_vb[1]. */
+void NuRndrBegin3d(int primtype, int format, NUMTL *mtl, NUMTX *mtx) {
+    NURNDRQCMDPRIM *cmd;
+
+    if (mtx != NULL) {
+        NuRndrQueueMtx(mtx);
+        nurndrq_need_identity = 1;
+    } else if (nurndrq_need_identity) {
+        nurndrq_need_identity = 0;
+        NuRndrQueueMtxIdentity();
+    }
+    if (nurndrq_cmd_end - nurndrq_cmd_buff->intaddr < sizeof(NURNDRQCMDPRIM)) {
+        nurndrq_vb[1].ptr = nurndrq_vb[1].end;
+        return;
+    }
+    cmd = (NURNDRQCMDPRIM *)((nurndrq_cmd_buff->intaddr + 3) & ~3);
+    nurndrq_tail3d->next = &cmd->hdr;
+    nurndrq_cmd_buff->intaddr = (nurndrq_cmd_buff->intaddr + 3) & ~3;
+    nurndrq_cmd_buff->intaddr += sizeof(NURNDRQCMDPRIM);
+    nurndrq_tail3d = nurndrq_tail3d->next;
+    cmd->primtype = primtype;
+    cmd->hdr.type = 4;
+    cmd->nverts = 0;
+    cmd->first = (int)((nurndrq_vb[1].ptr - nurndrq_vb[1].base) / nurndrq_vb[1].stride);
+    if (mtl != NULL) {
+        cmd->mtl = mtl;
+    } else {
+        cmd->mtl = numtl_defaultmtl3d;
+    }
+}
+
+/* Ends a screen-space primitive: each pair of corners
+ * of a rectangle list becomes two triangles (six vertices, the corners kept as the
+ * first two). The corners are read through their own pointers: the original reloads
+ * the second corner's fields after each store. */
+void NuRndrEnd2d(void) {
+    NURNDRQCMDPRIM *cmd;
+    NURNDRQVTX2DBITS *v;
+    NURNDRQVTX2DBITS *c0;
+    NURNDRQVTX2DBITS *c1;
+    int n;
+    int i;
+
+    cmd = (NURNDRQCMDPRIM *)nurndrq_tail2d;
+    if (cmd->primtype == 4) {
+        n = cmd->nverts / 2;
+        v = (NURNDRQVTX2DBITS *)nurndrq_vb[0].base + cmd->first;
+        for (i = 0; i < n; i++) {
+            c0 = &v[0];
+            c1 = &v[1];
+            v[3].diffuse = v[2].diffuse = c0->diffuse;
+            v[3].x = v[2].x = c0->x;
+            v[4].y = v[3].y = c0->y;
+            v[3].z = v[2].z = c0->z;
+            v[3].rhw = v[2].rhw = c0->rhw;
+            v[3].u = v[2].u = c0->u;
+            v[4].v = v[3].v = c0->v;
+            v[4].diffuse = c1->diffuse;
+            v[5].diffuse = c1->diffuse;
+            v[4].x = c1->x;
+            v[5].x = c1->x;
+            v[2].y = c1->y;
+            v[5].y = c1->y;
+            v[4].z = c1->z;
+            v[5].z = c1->z;
+            v[4].rhw = c1->rhw;
+            v[5].rhw = c1->rhw;
+            v[4].u = c1->u;
+            v[5].u = c1->u;
+            v[2].v = c1->v;
+            v[5].v = c1->v;
+            ((NURNDRQCMDPRIM *)nurndrq_tail2d)->nverts += 4;
+            v += 6;
+        }
+    }
+}
+
 /* Creates the Direct3D vertex buffers (dynamic, write-only) and empties the streams. */
 void NuRndrQueueCreateBuffers(void) {
     d3dCreateVertexBuffer(nurndrq_vb[0].stride * nurndrq_vb[0].count, 0x208, 0, 0, &nurndrq_vb[0].vb[0]);
@@ -152,6 +304,158 @@ __inline void NuRndrSetCoordMode(int mode) {
             nurndr_coord_offset_x = vp->x * 0.0625f;
             nurndr_coord_offset_y = vp->y * 0.0625f;
             break;
+    }
+}
+
+/* Draws a queue from stream 0 (screen space) or 1 (3D): copies the stream into this
+ * frame's Direct3D buffer, then runs the commands after head up to last. Materials with
+ * an alpha test draw twice, the second time for the pixels that failed it. With the
+ * app inactive it only empties the queues. */
+void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
+    NURNDRQCMDPRIM *prim;
+    NURNDRQCMD *cmd;
+    NUMTL *mtl;
+    void *data;
+    int nverts;
+    int size;
+    int d3dtype;
+    int count;
+    int cwrite;
+    int zwrite;
+    int afunc;
+
+    if (!pc_app_active && !pc_render_inactive) {
+        nurndrq_vb[stream].ptr = nurndrq_vb[stream].base;
+        nurndrq_cmd_buff->intaddr = nurndrq_cmd_first;
+        nurndrq_vb[1].start = 0;
+        nurndrq_vb[0].start = 0;
+        nurndrq_tail2d = &nurndrq_head2d;
+        nurndrq_tail3d = &nurndrq_head3d;
+        nurndrq_need_identity = 1;
+        return;
+    }
+    nverts = (int)((nurndrq_vb[stream].ptr - nurndrq_vb[stream].base) / nurndrq_vb[stream].stride);
+    if (nverts == 0) {
+        return;
+    }
+    size = nverts * nurndrq_vb[stream].stride;
+    ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])
+        ->lpVtbl->Lock(nurndrq_vb[stream].vb[nurndrq_frame], nurndrq_vb[stream].stride * nurndrq_vb[stream].start, size, &data, 0x2000);
+    memcpy(data, nurndrq_vb[stream].base, size);
+    ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])->lpVtbl->Unlock(nurndrq_vb[stream].vb[nurndrq_frame]);
+    nurndrq_vb[stream].ptr = nurndrq_vb[stream].base;
+    if (head == last) {
+        return;
+    }
+    cmd = head->next;
+    d3dSetStreamSource(0, nurndrq_vb[stream].vb[nurndrq_frame], 0, nurndrq_vb[stream].stride);
+    PCSetVertexDeclaration(nurndrq_vb[stream].format);
+    mtl = (NUMTL *)-1;
+    for (;;) {
+        switch (cmd->type) {
+            case 2:
+                d3dSetTransform(0x100, &((NURNDRQCMDMTX *)cmd)->mtx); /* D3DTS_WORLD */
+                break;
+            case 3:
+                d3dSetTransform(0x100, &numtx_identity);
+                break;
+            case 4:
+                prim = (NURNDRQCMDPRIM *)cmd;
+                d3dtype = nurndrq_d3dprim[prim->primtype];
+                switch (prim->primtype) {
+                    case 0:
+                        count = prim->nverts / 3;
+                        break;
+                    case 1:
+                        count = prim->nverts - 2;
+                        break;
+                    case 2:
+                        count = prim->nverts / 2;
+                        break;
+                    case 3:
+                        count = prim->nverts - 1;
+                        break;
+                    case 4:
+                        count = prim->nverts / 3;
+                        break;
+                    default:
+                        count = 0;
+                        break;
+                }
+                if (count > 0) {
+                    if (prim->mtl != mtl) {
+                        mtl = prim->mtl;
+                        NuMtlSetRenderStates(mtl);
+                        NuTexSetMtl(mtl);
+                        NuMtlSetAlphaTest(mtl);
+                        if (mtl->attrib.atst != 1) {
+                            d3dGetRenderState(168, &cwrite); /* D3DRS_COLORWRITEENABLE */
+                            d3dGetRenderState(14, &zwrite);  /* D3DRS_ZWRITEENABLE */
+                            d3dGetRenderState(25, &afunc);   /* D3DRS_ALPHAFUNC */
+                        }
+                    }
+                    d3dDrawPrimitive(d3dtype, prim->first + nurndrq_vb[stream].start, count);
+                    if (mtl->attrib.atst != 1) {
+                        NuMtlSetAlphaFail(mtl);
+                        d3dDrawPrimitive(d3dtype, prim->first + nurndrq_vb[stream].start, count);
+                        d3dSetRenderState(168, cwrite);
+                        d3dSetRenderState(14, zwrite);
+                        d3dSetRenderState(25, afunc);
+                    }
+                }
+                break;
+        }
+        if (cmd == last) {
+            break;
+        }
+        cmd = cmd->next;
+    }
+    nurndrq_vb[stream].start += nverts;
+}
+
+void NuRndrQueueDrawScreen(void) {
+    NUMTX tmp;
+    NUMTX view;
+
+    if (nurndrq_tail3d != NULL) {
+        d3dSetVertexShader(NULL);
+        d3dSetPixelShader(NULL);
+        d3dSetTexture(0, NULL);
+        d3dSetTextureStageState(0, 1, 2); /* D3DTSS_COLOROP, D3DTOP_SELECTARG1 */
+        d3dSetTextureStageState(0, 2, 0); /* D3DTSS_COLORARG1, D3DTA_DIFFUSE */
+        d3dSetTextureStageState(0, 4, 2); /* D3DTSS_ALPHAOP */
+        d3dSetTextureStageState(0, 5, 0); /* D3DTSS_ALPHAARG1 */
+        d3dSetTextureStageState(1, 1, 1); /* D3DTOP_DISABLE */
+        d3dSetTextureStageState(1, 4, 1);
+        d3dSetRenderState(171, 1); /* D3DRS_BLENDOP, D3DBLENDOP_ADD */
+        d3dSetRenderState(19, 5);  /* D3DRS_SRCBLEND, D3DBLEND_SRCALPHA */
+        d3dSetRenderState(20, 6);  /* D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA */
+        view = *NuCameraGetViewMtxPC(&tmp);
+        d3dSetTransform(2, &numtx_identity); /* D3DTS_VIEW */
+        d3dSetTransform(0x100, &numtx_identity);
+        NuRndrQueueDrawList(&nurndrq_head2d, nurndrq_tail2d, 0);
+        d3dSetTransform(2, &view);
+        nurndrq_tail2d = &nurndrq_head2d;
+    }
+}
+
+void NuRndrQueueDraw(void) {
+    if (nurndrq_tail3d != NULL) {
+        d3dSetVertexShader(NULL);
+        d3dSetPixelShader(NULL);
+        d3dSetTexture(0, NULL);
+        d3dSetTextureStageState(0, 1, 2);
+        d3dSetTextureStageState(0, 2, 0);
+        d3dSetTextureStageState(0, 4, 2);
+        d3dSetTextureStageState(0, 5, 0);
+        d3dSetTextureStageState(1, 1, 1);
+        d3dSetTextureStageState(1, 4, 1);
+        d3dSetRenderState(171, 1);
+        d3dSetRenderState(19, 5);
+        d3dSetRenderState(20, 6);
+        NuRndrQueueDrawList(&nurndrq_head3d, nurndrq_tail3d, 1);
+        nurndrq_tail3d = &nurndrq_head3d;
+        nurndrq_need_identity = 1;
     }
 }
 

@@ -5,6 +5,33 @@
 
 unsigned char PortalVisiFlags[625];
 
+void clipRoomAgainstFrustrum_nodisplaylist(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM *frust) {
+    unsigned int i;
+    unsigned int inst;
+    int pvis;
+    NUINSTANCE *instance;
+
+    for (i = 0; i < room->ninstances; i++) {
+        inst = room->instances[i];
+        instance = &gsc->instances[inst];
+        if (gsc->instances[inst].anim != NULL || gsc->instances[inst].flags.isspecial) {
+            instance->flags.visitest = 1;
+        } else if (!gsc->instances[inst].flags.visitest) {
+            pvis = clipTestSphere(&gsc->bounds.spheres[inst], frust);
+            switch (pvis) {
+                case 1:
+                    instance->flags.visitest = 1;
+                    break;
+                case 2:
+                    if (clipTestBox(&gsc->bounds.boxes[inst * 2], &gsc->bounds.boxes[inst * 2 + 1], frust->planes, frust->nplanes)) {
+                        instance->flags.visitest = 1;
+                    }
+                    break;
+            }
+        }
+    }
+}
+
 /* The camera's own room: all its instances are visible. */
 void FlagRoomInstancesAsVisible(NUROOM *room, NUGSCN *gsc) {
     int i;

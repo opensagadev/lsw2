@@ -52,10 +52,34 @@ void NuDisplayListInit(VARIPTR *buff, VARIPTR buffend) {
     global_dlist_manager.loading_critical_section = NuThreadCreateCriticalSection();
 }
 
+void NuDisplayListAddClut(NUDISPLAYLISTITEM *item, int tid) {
+    item->type = 0x87;
+    item->next = NULL;
+    item->id = 0;
+}
+
+void NuDisplayListAddTexture(NUDISPLAYLISTITEM *item, int tid) {
+    item->type = 0x87;
+    item->next = NULL;
+    item->id = 0;
+}
+
 void NuDisplayListAddMaterialState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
     item->type = 0x80;
     item->next = mtl;
     item->id = 3;
+}
+
+void NuDisplayListAddMicrocode(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x87;
+    item->next = NULL;
+    item->id = 0;
+}
+
+void NuDisplayListAddLightState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x87;
+    item->next = NULL;
+    item->id = 0;
 }
 
 /* Appends a call item and a jump back to the dynamic geometry to a material's list.

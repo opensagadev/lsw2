@@ -3,7 +3,6 @@
 
 #include <string.h>
 
-#include "nu2api/numath/nufloat.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/numtx.h"
 
@@ -25,6 +24,46 @@ NUMTX vp_smtx;
 
 int vport_inval;
 
+static float FUN_0057c430(float a, float b) {
+    if (a != 0.0f && b != 0.0f) {
+        return a / b;
+    }
+    return 0.0f;
+}
+
+void NuVpSetPosition(float x, float y) {
+    vpCurrent.x = (int)x;
+    vpCurrent.y = (int)y;
+    vport_inval = 1;
+}
+
+void NuVpSetSize(float w, float h) {
+    vpCurrent.width = (int)w;
+    vpCurrent.height = (int)h;
+    vport_inval = 1;
+}
+
+void NuVpSetZRange(float zmin, float zmax) {
+    vpCurrent.zmin = zmin;
+    vpCurrent.zmax = zmax;
+    vport_inval = 1;
+}
+
+void NuVpSetCentre(float x, float y) {
+    vpCurrent.centre_x = x;
+    vpCurrent.centre_y = y;
+    vport_inval = 1;
+}
+
+void NuVpSetCurrent(NUVIEWPORT *vp) {
+    vpCurrent = *vp;
+    vport_inval = 1;
+}
+
+void NuVpGetCurrent(NUVIEWPORT *vp) {
+    *vp = vpCurrent;
+}
+
 void NuVpSetPosition2(float x, float y) {
     vpCurrent.x = (int)((nurndr_pixel_width * x / PS2_VREZ_W + ((float)PS2_VCNTR_X - (nurndr_pixel_width >> 1))) * 16.0f);
     vpCurrent.y = (int)((nurndr_pixel_height * y / PS2_VREZ_H + ((float)PS2_VCNTR_Y - (nurndr_pixel_height >> 1))) * 16.0f);
@@ -32,10 +71,10 @@ void NuVpSetPosition2(float x, float y) {
 }
 
 void NuVpGetPosition2(float *x, float *y) {
-    *x = NuFdiv(vpCurrent.x * 0.0625f - ((float)PS2_VCNTR_X - (nurndr_pixel_width >> 1)),
-                NuFdiv((float)nurndr_pixel_width, (float)PS2_VREZ_W));
-    *y = NuFdiv(vpCurrent.y * 0.0625f - ((float)PS2_VCNTR_Y - (nurndr_pixel_height >> 1)),
-                NuFdiv((float)nurndr_pixel_height, (float)PS2_VREZ_H));
+    *x = FUN_0057c430(vpCurrent.x * 0.0625f - ((float)PS2_VCNTR_X - (nurndr_pixel_width >> 1)),
+                      FUN_0057c430((float)nurndr_pixel_width, (float)PS2_VREZ_W));
+    *y = FUN_0057c430(vpCurrent.y * 0.0625f - ((float)PS2_VCNTR_Y - (nurndr_pixel_height >> 1)),
+                      FUN_0057c430((float)nurndr_pixel_height, (float)PS2_VREZ_H));
 }
 
 static __inline void NuVpSetSize2(float w, float h) {
@@ -44,7 +83,7 @@ static __inline void NuVpSetSize2(float w, float h) {
     vport_inval = 1;
 }
 
-static __inline void NuVpGetSize2(float *w, float *h) {
+void NuVpGetSize2(float *w, float *h) {
     *w = vpCurrent.width * 0.0625f / ((float)nurndr_pixel_width / PS2_VREZ_W);
     *h = vpCurrent.height * 0.0625f / ((float)nurndr_pixel_height / PS2_VREZ_H);
 }
@@ -78,6 +117,49 @@ void NuVpGetCurrent2(NUVIEWPORT2 *vp) {
     vp->clip_h = vpCurrent.clip_h;
     vp->scis_w = vpCurrent.scis_w;
     vp->scis_h = vpCurrent.scis_h;
+}
+
+float NuVpVirtualWidth(float w) {
+    return w / vpCurrent.width;
+}
+
+float NuVpVirtualHeight(float h) {
+    return h / vpCurrent.height;
+}
+
+float NuVpPixelWidth(float w) {
+    return w * vpCurrent.width + vpCurrent.x;
+}
+
+float NuVpPixelHeight(float h) {
+    return h * vpCurrent.height + vpCurrent.y;
+}
+
+void NuVpGetClippingMtx(NUMTX *mtx) {
+    if (mtx != NULL) {
+        *mtx = vp_cmtx;
+    }
+}
+
+void NuVpGetScalingMtx(NUMTX *mtx) {
+    if (mtx != NULL) {
+        *mtx = vp_smtx;
+    }
+}
+
+NUVIEWPORT *NuVpGetCurrentViewport(void) {
+    return &vpCurrent;
+}
+
+void NuViewPortSet(float x1, float y1, float x2, float y2) {
+    static NUVIEWPORT2 vp = {0.0f, 0.0f, 640.0f, 224.0f, 8388607.0f, 0.0f, 0.5f, 0.5f, 0.01f, 0.01f, 0.99f, 0.99f};
+
+    vp.x = x1;
+    vp.y = y1;
+    vp.width = x2 - x1;
+    vp.height = y2 - y1;
+    NuVpSetCurrent2(&vp);
+    NuVpUpdate();
 }
 
 void NuVpRestore(void) {

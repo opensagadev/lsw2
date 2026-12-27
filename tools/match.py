@@ -55,6 +55,8 @@ EXCEPTIONS = {
     "nu2api/nuwin32": {"/O2": "/Od /Ob0", "/Oy": ""},
     # no /GF here either: /Ox is /O2 without it and /Gy
     "nu2api/gamelib/pc/saveload.c": {"/O2": "/Ox"},
+    # nor here: one more time ".\\pc\\nutex.c" for each allocation of nutex.c, in .data (nucore's literals are pooled)
+    "nu2api/nu3d": {"/O2": "/Ox"},
 }
 
 

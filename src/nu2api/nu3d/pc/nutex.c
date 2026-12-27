@@ -667,10 +667,12 @@ void *NuTexLoadCubeDDS(char *fname, int type) {
     int len;
     char ext[8];
 
-    strcpy(ext, "dds");
     tex = NULL;
     strcpy(dds_path, fname);
     len = strlen(dds_path);
+    ext[0] = 'd';
+    ext[1] = 'd';
+    ext[2] = 's';
     dds_path[len - 3] = ext[0];
     dds_path[len - 2] = ext[1];
     dds_path[len - 1] = ext[2];
@@ -696,10 +698,12 @@ void *NuTexLoadDDS(char *fname, int type) {
     int len;
     char ext[8];
 
-    strcpy(ext, "dds");
     tex = NULL;
     strcpy(dds_path, fname);
     len = strlen(dds_path);
+    ext[0] = 'd';
+    ext[1] = 'd';
+    ext[2] = 's';
     dds_path[len - 3] = ext[0];
     dds_path[len - 2] = ext[1];
     dds_path[len - 1] = ext[2];

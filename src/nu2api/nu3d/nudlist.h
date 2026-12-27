@@ -7,13 +7,17 @@
 
 /* Display lists: the scenes' material lists, sorted by priority and drawn each frame. */
 
-/* The sort priorities drawn together, plus a list for the 2D items. */
+/* The sort priorities drawn together; the pointers follow the count. */
 typedef struct nudisplaylistrenderscene_s {
     int nsort_pris;
-    NUSORTPRI **sort_pris;
-    NUDISPLAYLISTITEM render_2d_first;
+    NUSORTPRI *sort_pris[1];
 } NUDISPLAYLISTRENDERSCENE;
-typedef struct numtlanimset_s NUMTLANIMSET;
+
+/* A scene's material animations, linked into the display lists' global list. */
+typedef struct numtlanimset_s {
+    int unknown_00[3];
+    struct numtlanimset_s *next;
+} NUMTLANIMSET;
 
 typedef struct nudisplaylistmanager_s {
     int ndisplay_lists;
@@ -73,7 +77,16 @@ void DisplayListCreateDynMtlList(VARIPTR *buff, VARIPTR buffend);
 void _NuTimeBarSlotBegin(int tbh, int slotix, char *txt);
 int _NuTimeBarSlotEnd(int tbh, int slotix);
 
+void NuDisplayListDestroyMtl(NUMTL *mtl);
+void NuDisplayListCreateMtl(NUMTL *mtl);
+
 void NuDisplaySceneAddPS(NUDISPLAYSCENE *ds);
+void NuDisplaySceneDestroyPS(NUDISPLAYSCENE *ds);
+void NuDisplaySceneClonePS(NUDISPLAYSCENE *ds, NUDISPLAYSCENE *clone, VARIPTR *buff);
+void DisplayListCreatePS(NUDISPLAYSCENE *ds, VARIPTR *buff, VARIPTR buffend);
+void FUN_0056d860(NUDISPLAYLISTITEM *item, int value);
+void FUN_0056d870(NUDISPLAYLISTITEM *item);
+void fun_00603950(NUDISPLAYLISTITEM *item, int value, float scale, int flags);
 void DisplayListExecutePS(NUDISPLAYLISTITEM *item);
 void NuDisplayListInit(VARIPTR *buff, VARIPTR buffend);
 void NuDisplayListAddClut(NUDISPLAYLISTITEM *item, int tid);
@@ -90,7 +103,8 @@ void NuDisplayListAddLightState(NUDISPLAYLISTITEM *item, NUMTL *mtl);
 
 void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local_state);
 
-void *DisplayListCreateGeomTransformPS(VARIPTR *buff, NUMTX *mtx, NUMTL *mtl, void *geom, void *item);
+/* On PC the same code as the rigid-skin one, called with more arguments. */
+#define DLIST_CREATE_GEOM_TRANSFORM_PS ((void *(*)(VARIPTR *, NUMTX *, NUMTL *, void *, void *))DisplayListCreateRigidSkinTransformPS)
 void NuDisplaySceneRndr(NUDISPLAYSCENE *scene);
 
 #endif

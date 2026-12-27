@@ -26,6 +26,10 @@ void PCFrameUnlock(void);
 
 int num_hgobjs;
 
+void d3dCreateCubeTextureFromMemory(void *data, int size, void **tex);
+
+int nughg_version = 0x3032554e; /* "NU20" */
+
 static void NuHGobjDestroyLoaded(NUHGOBJ *hgobj) {
     MEMORYSTATUS ms;
     int i;
@@ -149,6 +153,201 @@ typedef struct nughgbufobj_s {
     NUGHGBUFVTBL *lpVtbl;
 } NUGHGBUFOBJ;
 
+void NuGHGCreateTextures(NUHGOBJ *hgobj, VARIPTR *pptr, VARIPTR *ptr, VARIPTR end) {
+    int *hdr;
+    NUGHGTEXPC *tex;
+    char *data;
+    int i;
+    int j;
+
+    hdr = pptr->s32;
+    tex = (NUGHGTEXPC *)((char *)hdr + hdr[2]);
+    data = (char *)hdr + hdr[3];
+    hgobj->tids = NULL;
+    hgobj->numtid = 0;
+    hgobj->d3d_textures = (void **)tex;
+    hgobj->num_d3d_textures = hdr[0];
+    if (hdr[0] > 0) {
+        for (i = 0; i < hdr[0] - 1; i++) {
+            PCFrameLock();
+            hgobj->d3d_textures[i] = NULL;
+            if (tex[i].id < 0) {
+                tex[i].id = -tex[i].id;
+                d3dCreateCubeTextureFromMemory(data + tex[i].offset, tex[i + 1].offset - tex[i].offset, &hgobj->d3d_textures[i]);
+                hgobj->d3d_textures[i + 1] = NULL;
+                hgobj->d3d_textures[i + 2] = NULL;
+                hgobj->d3d_textures[i + 3] = NULL;
+                hgobj->d3d_textures[i + 4] = NULL;
+                hgobj->d3d_textures[i + 5] = NULL;
+                i += 5;
+            } else {
+                d3dCreateTextureFromMemory(data + tex[i].offset, tex[i + 1].offset - tex[i].offset, &hgobj->d3d_textures[i]);
+            }
+            PCFrameUnlock();
+            Sleep(1);
+        }
+        PCFrameLock();
+        hgobj->d3d_textures[i] = NULL;
+        if (tex[i].id < 0) {
+            tex[i].id = -tex[i].id;
+            d3dCreateCubeTextureFromMemory(data + tex[i].offset, hdr[4] - tex[i].offset, &hgobj->d3d_textures[i]);
+        } else {
+            d3dCreateTextureFromMemory(data + tex[i].offset, hdr[4] - tex[i].offset, &hgobj->d3d_textures[i]);
+        }
+        PCFrameUnlock();
+        Sleep(1);
+    } else {
+        hgobj->d3d_textures = NULL;
+    }
+    for (j = 0; j < hgobj->nummtl; j++) {
+        if (hgobj->mtls[j]->tid == 0) {
+            hgobj->mtls[j]->tid = 0;
+            hgobj->mtls[j]->unknown_24 = 0;
+            hgobj->mtls[j]->unknown_25 = 0;
+        } else {
+            hgobj->mtls[j]->tid = (hgobj->mtls[j]->tid - 1) | 0x8000;
+        }
+    }
+    for (j = 0; j < hgobj->nummtl; j++) {
+        hgobj->mtls[j]->anim_textures = hgobj->d3d_textures;
+    }
+    for (j = 0; j < hgobj->nummtl; j++) {
+        if (hgobj->mtls[j]->next != NULL) {
+            if (hgobj->mtls[j]->fxid != 0x98 && hgobj->mtls[j]->fxid != 0x95 && hgobj->mtls[j]->fxid != 0x87 &&
+                hgobj->mtls[j]->fxid != 0x86 && hgobj->mtls[j]->fxid != 0x9b && hgobj->mtls[j]->fxid != 0x89 &&
+                hgobj->mtls[j]->fxid != 0x99 && hgobj->mtls[j]->fxid != 0x9a && hgobj->mtls[j]->fxid != 0x9c) {
+                hgobj->mtls[j]->fxid = hgobj->mtls[j]->next->fxid;
+            }
+        } else {
+            hgobj->mtls[j]->next = NULL;
+        }
+    }
+}
+
+void NuGHGCreateBuffers(NUHGOBJ *hgobj, VARIPTR *pptr, VARIPTR *ptr, VARIPTR end) {
+    int *hdr;
+    NUGHGBUFPC *vbdesc;
+    NUGHGBUFPC *ibdesc;
+    NUGHGBUFPC desc;
+    char *ibdata;
+    char *vbdata;
+    void *vblock;
+    void *iblock;
+    int i;
+
+    hdr = pptr->s32;
+    vbdesc = (NUGHGBUFPC *)((char *)hdr + hdr[3]);
+    ibdesc = (NUGHGBUFPC *)((char *)hdr + hdr[6]);
+    vbdata = (char *)hdr + hdr[4];
+    ibdata = (char *)hdr + hdr[7];
+    hgobj->vertex_buffers = (void **)vbdesc;
+    hgobj->num_vertex_buffers = hdr[0];
+    for (i = 0; i < hdr[0]; i++) {
+        PCFrameLock();
+        if (vbdesc[i].size != 0) {
+            desc = vbdesc[i];
+            d3dCreateVertexBuffer(desc.size, 0, 0, 1, &hgobj->vertex_buffers[i]);
+            ((NUGHGBUFOBJ *)hgobj->vertex_buffers[i])->lpVtbl->Lock(hgobj->vertex_buffers[i], 0, 0, &vblock, 0);
+            memcpy(vblock, vbdata + desc.offset, desc.size);
+            ((NUGHGBUFOBJ *)hgobj->vertex_buffers[i])->lpVtbl->Unlock(hgobj->vertex_buffers[i]);
+        }
+        PCFrameUnlock();
+        Sleep(1);
+    }
+    for (i = 0; i < hdr[1]; i++) {
+        PCFrameLock();
+        if (0 != ibdesc[i].size) {
+            desc = ibdesc[i];
+            d3dCreateIndexBuffer(desc.size, 0, 0x65, 1, &hgobj->index_buffer, NULL); /* D3DFMT_INDEX16 */
+            ((NUGHGBUFOBJ *)hgobj->index_buffer)->lpVtbl->Lock(hgobj->index_buffer, 0, 0, &iblock, 0);
+            memcpy(iblock, ibdata + desc.offset, desc.size);
+            ((NUGHGBUFOBJ *)hgobj->index_buffer)->lpVtbl->Unlock(hgobj->index_buffer);
+        }
+        PCFrameUnlock();
+        Sleep(1);
+    }
+}
+
+void NuGHGFixupGobj(VARIPTR start, NUGOBJPC *gobj, NUHGOBJ *hgo) {
+    NUGOBJPC *g;
+    NUGEOMPC *geom;
+    NUPRIMPC *prim;
+    NUPRIMPC *p;
+    NUBLENDGEOMPC *blend;
+    NUFACEONGEOMPC *fg;
+    int i;
+    int *offp;
+
+    g = gobj;
+    if (g == NULL) {
+        return;
+    }
+    do {
+        if (g->geoms != NULL) {
+            g->geoms = (NUGEOMPC *)((char *)g->geoms + start.intaddr);
+            geom = g->geoms;
+            if (geom != NULL) {
+                do {
+                    geom->mtl = hgo->mtls[geom->mtl_id];
+                    prim = (NUPRIMPC *)((char *)geom + 0x98);
+                    if (geom->prim != NULL) {
+                        geom->prim = prim;
+                        prim = (NUPRIMPC *)((char *)prim + 0x50);
+                        p = geom->prim;
+                        p->flag = 1;
+                        while (p->next != NULL) {
+                            p->next = prim;
+                            prim = (NUPRIMPC *)((char *)prim + 0x50);
+                            p->next->flag = 1;
+                            p = p->next;
+                        }
+                    }
+                    if (geom->blend != NULL) {
+                        blend = (NUBLENDGEOMPC *)((char *)geom->blend + (int)geom + 0x38);
+                        geom->blend = blend;
+                        blend->unknown_08 = blend->unknown_08 != NULL ? (int *)((char *)blend->unknown_08 + (int)blend + 8) : NULL;
+                        geom->blend->unknown_0c =
+                            geom->blend->unknown_0c != NULL ? (int *)((char *)geom->blend->unknown_0c + (int)geom->blend + 0xc) : NULL;
+                        geom->blend->offsets =
+                            geom->blend->offsets != NULL ? (int *)((char *)geom->blend->offsets + (int)geom->blend + 4) : NULL;
+                        for (i = 0; i < geom->blend->count; i++) {
+                            offp = &geom->blend->offsets[i];
+                            if (*offp != 0) {
+                                *offp = i * 4 + (int)geom->blend->offsets + geom->blend->offsets[i];
+                            }
+                        }
+                    }
+                    if (geom->next == NULL) {
+                        break;
+                    }
+                    geom->next = (NUGEOMPC *)((char *)geom->next + start.intaddr);
+                    geom = geom->next;
+                } while (geom != NULL);
+            }
+        }
+        if (g->faceongeoms != NULL) {
+            g->faceongeoms = (NUFACEONGEOMPC *)((char *)g->faceongeoms + start.intaddr);
+            fg = g->faceongeoms;
+            if (fg != NULL) {
+                do {
+                    fg->mtl = hgo->mtls[fg->mtl_id];
+                    fg->data = fg->data + start.intaddr;
+                    if (fg->next == NULL) {
+                        break;
+                    }
+                    fg->next = (NUFACEONGEOMPC *)((char *)fg->next + start.intaddr);
+                    fg = fg->next;
+                } while (fg != NULL);
+            }
+        }
+        if (g->next == NULL) {
+            return;
+        }
+        g->next = (NUGOBJPC *)((char *)g->next + start.intaddr);
+        g = g->next;
+    } while (g != NULL);
+}
+
 void NuGHGBindGobj(NUHGOBJ *hgobj, NUGOBJPC *gobj) {
     NUGEOMPC *geom;
     NUPRIMPC *prim;
@@ -188,6 +387,241 @@ typedef struct nucollisiondata_s {
 #define GHG_FIXUP(start, ptr, end, name) NuGHGFixup(start, ptr, end)
 
 #define GHG_LOAD_SIZE(buf, end) ((end).intaddr)
+
+void NuGHGBindLayers(NUHGOBJ *hgobj) {
+    int i;
+    int j;
+    NULAYERDATA *layer;
+
+    layer = hgobj->layers;
+    for (i = 0; i < hgobj->num_layers; i++) {
+        if (layer->gobjs != NULL) {
+            for (j = 0; j < hgobj->num_joints; j++) {
+                if (layer->gobjs[j] != NULL) {
+                    NuGHGBindGobj(hgobj, layer->gobjs[j]);
+                }
+            }
+        }
+        if (layer->skin_gobj != NULL) {
+            NuGHGBindGobj(hgobj, layer->skin_gobj);
+        }
+        if (layer->blend_gobjs != NULL) {
+            for (j = 0; j < hgobj->num_joints; j++) {
+                if (layer->blend_gobjs[j] != NULL) {
+                    NuGHGBindGobj(hgobj, layer->blend_gobjs[j]);
+                }
+            }
+        }
+        if (layer->blend_skin_gobj != NULL) {
+            NuGHGBindGobj(hgobj, layer->blend_skin_gobj);
+        }
+        layer++;
+    }
+}
+
+/* Fixes a loaded .ghp up into an object: allocates it from *ptr, relocates the file's
+ * offsets, makes its materials, joints, layers, texture animations, shadow records and
+ * buffers. */
+NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
+    NUHGOBJ *hgo;
+    NUSHADOWDATA *shad;
+    NUSHADOWMESH *smesh;
+    int i;
+    int base;
+    int *f;
+    int j;
+    int *table;
+    NUMTL *mtl;
+    NUMTL *saved_next;
+    NULAYERDATA *layer;
+    NUCOLLISIONDATA *coll;
+    NUCOLLISIONHDR *chdr;
+    unsigned int u;
+    NUTEXANIM *ta;
+    int nshadow;
+    VARIPTR tex;
+    VARIPTR buf;
+    NUGOBJPC **gobjs;
+    NUTEXANIMPROG *prog;
+
+    f = start.s32;
+    base = start.intaddr;
+    hgo = (NUHGOBJ *)((ptr->intaddr + 0xf) & ~0xf);
+    ptr->intaddr = (unsigned int)hgo + sizeof(NUHGOBJ);
+    memset(hgo, 0, sizeof(NUHGOBJ));
+    hgo->loadtype = 1;
+    if (f[0x14 / 4] != 0) {
+        hgo->mtls = (NUMTL **)ptr->intaddr;
+        ptr->intaddr += f[0x10 / 4] * 4;
+        hgo->nummtl = f[0x10 / 4];
+        table = (int *)(f[0x14 / 4] + base);
+        for (i = 0; i < hgo->nummtl; i++) {
+            hgo->mtls[i] = (NUMTL *)(table[i] + base);
+            saved_next = hgo->mtls[i]->next;
+            NuMtlAdd(hgo->mtls[i]);
+            hgo->mtls[i]->next = saved_next;
+            if (hgo->mtls[i]->fxid == 0x82) {
+                hgo->mtls[i]->attrib.alpha = 0;
+                hgo->mtls[i]->attrib.lighting = 2;
+            } else if (hgo->mtls[i]->fxid == 0x81) {
+                hgo->mtls[i]->attrib.alpha = 0;
+            }
+        }
+        for (i = 0; i < hgo->nummtl; i++) {
+            mtl = hgo->mtls[i];
+            u = (unsigned int)mtl->next;
+            if (u == 0xffffffff) {
+                mtl->next = NULL;
+            } else if (u != 0 && u < 0x10000) {
+                mtl->next = hgo->mtls[u - 1];
+            }
+        }
+    }
+    ptr->intaddr = (ptr->intaddr + 0xf) & ~0xf;
+    hgo->tbrdist = *(float *)&f[0x84 / 4];
+    hgo->string_table = (char *)(f[0x30 / 4] + base);
+    hgo->string_table_size = f[0x34 / 4];
+    hgo->num_joints = (unsigned char)f[0x18 / 4];
+    hgo->joints = (NUJOINTDATA *)(f[0x1c / 4] + base);
+    hgo->T = (NUMTX *)(f[0x20 / 4] + base);
+    hgo->INV_WT = (NUMTX *)(f[0x24 / 4] + base);
+    hgo->num_joint_ixs = (unsigned char)f[0x28 / 4];
+    hgo->joint_ixs = (unsigned char *)(f[0x2c / 4] + base);
+    for (i = 0; i < hgo->num_joints; i++) {
+        if (*(int *)((char *)hgo->joints + i * 0x60 + 0x4c) != 0) {
+            *(int *)((char *)hgo->joints + i * 0x60 + 0x4c) += base;
+        }
+    }
+    if (f[0x38 / 4] != 0) {
+        hgo->num_poi_ixs = (unsigned char)f[0x38 / 4];
+        hgo->poi_ixs = (unsigned char *)(f[0x3c / 4] + base);
+    }
+    if (f[0x40 / 4] != 0) {
+        hgo->num_points_of_interest = (unsigned char)f[0x40 / 4];
+        hgo->points_of_interest = (NUPOINTOFINTEREST *)(f[0x44 / 4] + base);
+        for (i = 0; i < hgo->num_points_of_interest; i++) {
+            if (hgo->points_of_interest[i].name != NULL) {
+                hgo->points_of_interest[i].name += base;
+            }
+        }
+    }
+    hgo->layers = (NULAYERDATA *)(f[0x4c / 4] + base);
+    layer = hgo->layers;
+    hgo->num_layers = (unsigned char)f[0x48 / 4];
+    for (i = 0; i < hgo->num_layers; i++) {
+        if (layer->name != NULL) {
+            layer->name += base;
+        }
+        if (layer->gobjs != NULL) {
+            gobjs = (NUGOBJPC **)((int)layer->gobjs + base);
+            layer->gobjs = gobjs;
+            for (j = 0; j < hgo->num_joints; j++) {
+                if (gobjs[j] != NULL) {
+                    gobjs[j] = (NUGOBJPC *)((int)gobjs[j] + base);
+                    NuGHGFixupGobj(start, gobjs[j], hgo);
+                }
+            }
+        }
+        if (layer->skin_gobj != NULL) {
+            layer->skin_gobj = (NUGOBJPC *)((int)layer->skin_gobj + base);
+            NuGHGFixupGobj(start, layer->skin_gobj, hgo);
+        }
+        if (layer->blend_gobjs != NULL) {
+            gobjs = (NUGOBJPC **)((int)layer->blend_gobjs + base);
+            layer->blend_gobjs = gobjs;
+            for (j = 0; j < hgo->num_joints; j++) {
+                if (gobjs[j] != NULL) {
+                    gobjs[j] = (NUGOBJPC *)((int)gobjs[j] + base);
+                    NuGHGFixupGobj(start, gobjs[j], hgo);
+                }
+            }
+        }
+        if (layer->blend_skin_gobj != NULL) {
+            layer->blend_skin_gobj = (NUGOBJPC *)((int)layer->blend_skin_gobj + base);
+            NuGHGFixupGobj(start, layer->blend_skin_gobj, hgo);
+        }
+        layer++;
+    }
+    *(int *)&hgo->sphere_radius = f[0x54 / 4];
+    *(int *)&hgo->sphere_yoff = f[0x58 / 4];
+    hgo->min = *(NUVEC *)&f[0x5c / 4];
+    hgo->max = *(NUVEC *)&f[0x68 / 4];
+    *(int *)&hgo->cylinder_yoff = f[0x74 / 4];
+    *(int *)&hgo->cylinder_height = f[0x78 / 4];
+    *(int *)&hgo->cylinder_radius = f[0x7c / 4];
+    hgo->collision_data = NULL;
+    if (f[0x80 / 4] != 0) {
+        coll = (NUCOLLISIONDATA *)(f[0x80 / 4] + base);
+        hgo->collision_data = coll;
+        coll->hdrs = (NUCOLLISIONHDR *)((int)coll->hdrs + base);
+        for (u = 0; u < coll->nitems; u++) {
+            chdr = &coll->hdrs[u];
+            chdr->data = (void *)((int)chdr->data + base);
+        }
+    }
+    hgo->numtexanims = f[0x88 / 4];
+    if (hgo->numtexanims != 0) {
+        hgo->texanims = (NUTEXANIM *)(f[0x8c / 4] + base);
+        for (i = 0; i < hgo->numtexanims; i++) {
+            ta = &hgo->texanims[i];
+            ta->prev = NULL;
+            ta->succ = NULL;
+            ta->tids = (short *)((int)ta->tids + base);
+            for (j = 0; j < ta->numtids; j++) {
+                ta->tids[j] |= 0x8000;
+            }
+            ta->mtl = hgo->mtls[(int)ta->mtl];
+            ta->scriptname += base;
+            ta->ntaname += base;
+            prog = NuTexAnimProgFind(ta->scriptname);
+            ptr->intaddr = (ptr->intaddr + 0xf) & ~0xf;
+            ta->env = NuTexAnimEnvCreate(ptr, ta->mtl, ta->tids, prog);
+        }
+        for (i = 0; i < hgo->numtexanims - 1; i++) {
+            hgo->texanims[i].succ = &hgo->texanims[i + 1];
+            hgo->texanims[i + 1].prev = &hgo->texanims[i];
+        }
+        NuTexAnimAddList(hgo->texanims);
+    }
+    hgo->shadow_data = NULL;
+    hgo->nshadow_data_pc = 0;
+    if (f[0x50 / 4] != 0) {
+        hgo->shadow_data = (NUSHADOWDATA *)(f[0x50 / 4] + base);
+        shad = hgo->shadow_data;
+        nshadow = 0;
+        while ((signed char)shad->joint != -1) {
+            nshadow++;
+            if (shad->nellipsoids != 0) {
+                shad->ellipsoids = (NUELLIPSOID *)((int)shad->ellipsoids + base);
+            }
+            if (shad->ncylinders != 0) {
+                shad->cylinders = (NUCYLINDER *)((int)shad->cylinders + base);
+            }
+            if (shad->nshadow_meshes != 0) {
+                smesh = (NUSHADOWMESH *)((int)shad->shadow_meshes + base);
+                shad->shadow_meshes = smesh;
+                for (j = 0; j < shad->nshadow_meshes; j++) {
+                    smesh->verts = (NUVEC4 *)((int)smesh->verts + base);
+                    smesh->normals = (NUVEC4 *)((int)smesh->normals + base);
+                    smesh++;
+                }
+            }
+            shad++;
+        }
+        hgo->nshadow_data_pc = nshadow;
+    }
+    tex.s32 = (int *)(*(int *)(f[0xc / 4] + base) + base);
+    buf.s32 = (int *)(*(int *)(f[0xc / 4] + base + 4) + base);
+    NuGHGCreateTextures(hgo, &tex, ptr, end);
+    NuGHGCreateBuffers(hgo, &buf, ptr, end);
+    NuGHGBindLayers(hgo);
+    if (f[4 / 4] >= nughg_version + 1 && f[0x90 / 4] != 0) {
+        hgo->display_scene_pc = (void *)(base + f[0x90 / 4]);
+        FixDisplayScene((NUDISPLAYSCENE *)hgo->display_scene_pc, hgo->mtls, NULL, NULL);
+    }
+    ptr->intaddr = (ptr->intaddr + 0xf) & ~0xf;
+    return hgo;
+}
 
 /* Reads fname with its extension changed to .ghp, into the buffer at opbuff if there
  * is one. */

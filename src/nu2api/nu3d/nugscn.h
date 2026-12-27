@@ -354,7 +354,7 @@ struct nudisplayscene_s {
     NUGLOBALRNDRSTATE *local_state;
     unsigned int NumInstances;
     unsigned char *SpecialFlags;
-    void *mtl_anims;
+    struct numtlanimset_s *mtl_anims;
 };
 
 typedef struct nuroom_s {
