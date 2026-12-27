@@ -107,8 +107,10 @@ typedef struct WORLDINFO_s {
     int tube_count;       /* 0x01bc */
     struct DOOR_s *doors; /* 0x01c0 */
     int door_count;       /* 0x01c4 */
-    unsigned char unknown_1c8[8];
-    unsigned char chain_phase[0x84];            /* 0x01d0, how far each chain of obstacles is */
+    unsigned char unknown_1c8[4];
+    int obstacle_count;                         /* 0x01cc */
+    unsigned char chain_phase[0x80];            /* 0x01d0, how far each chain of obstacles is */
+    struct obstacle_s **obstacles;              /* 0x0250 */
     struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
     int equivalent_group_count;                 /* 0x0258 */
     unsigned char unknown_25c[4];
@@ -159,8 +161,9 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_1154[0x1160 - 0x1154];
     struct nugspline_s *door_line; /* 0x1160, two points: the side of it tells the next level */
     unsigned char unknown_1164[0x1184 - 0x1164];
-    struct nugspline_s **camera_splines; /* 0x1184 */
-    unsigned char unknown_1188[0x11ac - 0x1188];
+    struct nugspline_s **camera_splines;  /* 0x1184 */
+    struct nugspline_s *customise_spline; /* 0x1188 */
+    unsigned char unknown_118c[0x11ac - 0x118c];
     LEVELSFXENTRY level_sfx[64]; /* 0x11ac */
     int level_sfx_count;         /* 0x15ac */
     unsigned char unknown_15b0[0x163c - 0x15b0];

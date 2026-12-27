@@ -74,7 +74,7 @@ typedef struct PLAYERPACKET {
     SOCKROT sock_angles;                               /* 0x064 */
     struct player_coin_packet_s *coin_packet;          /* 0x068 */
     struct player_force_los_slot_s *gizforce_los_info; /* 0x06c */
-    unsigned int unknown_070;                          /* 0x070 */
+    struct UNK661918_s *unknown_070;                   /* 0x070 */
     NUMTX locator_matrices[16];                        /* 0x074 */
 
     union { /* 0x474 */
@@ -96,12 +96,12 @@ typedef struct PLAYERPACKET {
         } zipup;
     };
 
-    SOCKPOSITION *previous_sock_position;  /* 0x4a4 */
-    unsigned char unknown_4a8[0x14];       /* 0x4a8 */
+    NUVEC glow_position;                   /* 0x4a4 */
+    unsigned char unknown_4b0[0xc];        /* 0x4b0 */
     NUVEC attack_target_position;          /* 0x4bc */
     NUVEC attack_target_velocity;          /* 0x4c8 */
     struct GAMEPAD *pad;                   /* 0x4d4 */
-    unsigned int unknown_4d8;              /* 0x4d8 */
+    SOCKPOSITION *previous_sock_position;  /* 0x4d8 */
     struct TORPEDOPACKET *torpedo;         /* 0x4dc */
     struct gizforce_s *gizforce_target;    /* 0x4e0 */
     unsigned char unknown_4e4[0xc];        /* 0x4e4 */
@@ -231,7 +231,15 @@ typedef struct PLAYERPACKET {
         };
     };
 
-    u16 flags_e24;                         /* 0x67c */
+    union { /* 0x67c */
+        u16 flags_e24;
+
+        struct {
+            u16 : 13;
+            u16 locators_updated : 1;
+        };
+    };
+
     i16 glow_model;                        /* 0x67e */
     unsigned char effect_noise[4];         /* 0x680 */
     unsigned char combo_stage;             /* 0x684 */

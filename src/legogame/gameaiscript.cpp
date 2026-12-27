@@ -40,7 +40,6 @@ extern "C" {
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/numath/nurand.h"
 
-    void AISysGetPathPos2(AISYS *system, NUVEC *position, AIPATHINFO *pathinfo, NUVEC *path_position, void *unknown, int flags);
     extern LEVELCHARACTERTYPEID *LevelCharacterTypeIDFn;
     extern LEVELCHARACTERGLOBALID *LevelCharacterGlobalIDFn;
     void ResetAnimPacket(ANIMPACKET *packet, int animation);

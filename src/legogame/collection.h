@@ -33,6 +33,7 @@ extern "C" {
 #endif
     extern COLLECT MasterCollection;
 
+    int Collected(int id);
     int CollectIndex(COLLECT *collect, int id);
     void SetCollectionFromGameState(void);
     void CollectAllCharacters(int first, int count);

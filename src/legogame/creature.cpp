@@ -75,7 +75,18 @@ typedef struct ICONPOSITION_s {
 
 typedef struct player_coin_packet_s {
     int coins;
+    int unknown_4;
+    i16 last_coin;
 } PLAYERCOINPACKET;
+
+/* What a player's force can see. */
+typedef struct player_force_los_slot_s {
+    unsigned char unknown_000[0x600];
+} FORCELOSSLOT;
+
+typedef struct UNK661918_s {
+    unsigned char unknown_00[0x30];
+} UNK661918;
 
 extern "C" {
     extern CHARACTERDATA CDataList[MAX_CHARACTERS];
@@ -102,8 +113,8 @@ extern "C" {
     extern VARIPTR g_unk0066a3f0;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
-    extern int g_unk0066a24c;
-    extern int g_unk03706254;
+    extern int FreePlay;
+    extern int MissionMode;
     extern int HIGHGAMEOBJECT;
     extern GAMEOBJECT *Obj;
     extern GAMEOBJECT *Player[MAX_PLAYERS];
@@ -118,11 +129,11 @@ extern "C" {
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
     extern NUVEC g_unk03751a30;
-    extern u16 g_unk0370fe08;
-    extern u16 g_unk0370fe0a;
+    extern u16 temp_xrot;
+    extern u16 temp_zrot;
     extern NUVEC v000;
     extern NUVEC g_unk00643954;
-    extern float g_unk037789e4;
+    extern float animduration_blendouttime;
     extern float g_unk00640ffc;
     extern float g_unk00641010;
     extern float g_unk00641014;
@@ -159,6 +170,19 @@ extern "C" {
 
     extern GAMEPAD GamePad[];
     extern float g_unk0064d4d4;
+    extern float g_unk0064d534;
+    extern float g_unk0063c9c0;
+    extern float g_unk0063c9c4;
+    extern int Paused;
+    extern int drawcharactermodel_locatorsupdated;
+    extern int PLAYERCOUNT;
+    extern i16 g_unk03706680[];
+    extern int g_unk0066a380;
+    extern int g_unk0370fed8[2];
+    extern int UsePlayerList;
+    extern int Area;
+    extern int g_unk03707784;
+    extern int netclient;
     extern float g_unk00640ff8;
 
     void ResetKillMode(GAMEOBJECT *obj, int, int);
@@ -211,6 +235,10 @@ extern "C" {
     void RemoveGameObject(GAMEOBJECT *obj);
     void ScaleGameObject(GAMEOBJECT *obj);
     GAMEOBJECT *GetNamedGameObject(AISYS *aisys, char *name);
+    void LightGameObject(GAMEOBJECT *obj);
+    void DrawForceGlowSprite(NUVEC *position, float radius, int model, float alpha);
+    void DrawSnakeBody(GAMEOBJECT *obj);
+    void AddToAIGroup(AIGROUP *group, APIOBJECT *obj);
     void NuSound3AddRumble(void *pad, float duration, int strength, float, float buzz);
     void Move_DEFAULT(struct GameObject_s *obj);
     void Animate_DEFAULT(struct GameObject_s *obj);
@@ -404,8 +432,8 @@ extern "C" void UpdateLocatorShadows(void) {
                             } else {
                                 shadow->opacity = g_unk03751a30.y;
                                 FindAnglesZX(&g_unk03751a30, 0, 0);
-                                shadow->x_rotation = g_unk0370fe0a;
-                                shadow->z_rotation = g_unk0370fe08;
+                                shadow->x_rotation = temp_zrot;
+                                shadow->z_rotation = temp_xrot;
                             }
                         }
                     }
@@ -690,8 +718,8 @@ extern "C" void InitPlayerShadow(GAMEOBJECT *obj) {
             obj->player.surface_flag8_scale = 0.0f;
         }
         FindAnglesZX(&obj->surface_normal, 0, 0);
-        obj->shadow_pitch = obj->surface_pitch = g_unk0370fe0a;
-        obj->shadow_roll = obj->surface_roll = g_unk0370fe08;
+        obj->shadow_pitch = obj->surface_pitch = temp_zrot;
+        obj->shadow_roll = obj->surface_roll = temp_xrot;
     } else {
         GetSurfaceInfo(obj, 0, height);
         obj->player.surface_flag8_scale = 0.0f;
@@ -837,7 +865,7 @@ extern "C" void DeactivateCharacter(char *name) {
 
     if (name) {
         obj = GetNamedGameObject(WORLD->ai_sys, name);
-        if (obj && !g_unk03706254 && (!g_unk0066a24c || (obj->flags_1f8 & 0x400))) {
+        if (obj && !MissionMode && (!FreePlay || (obj->flags_1f8 & 0x400))) {
             DeactivateGameObject(obj);
         }
     }
@@ -1026,7 +1054,7 @@ extern "C" void ResetCharacterIdle(GAMEOBJECT *obj, int reset, int animation) {
             repetitions += RANDOM(maximum - repetitions);
         }
         obj->anim_packet.idle_animation_limit =
-            AnimDuration(obj->id, obj->anim_packet.idle_animation, 0.0f, 0.0f, 0) * repetitions - g_unk037789e4;
+            AnimDuration(obj->id, obj->anim_packet.idle_animation, 0.0f, 0.0f, 0) * repetitions - animduration_blendouttime;
     } else {
         obj->anim_packet.idle_animation_limit = 7.0f * (qrand() * (1.0f / 65535.0f)) + 8.0f;
     }
@@ -1079,7 +1107,7 @@ static void NewCharacterIdle(GAMEOBJECT *obj, int idle) {
         }
         obj->anim_packet.idle_animation_time = 0.0f;
         obj->anim_packet.idle_animation_limit =
-            AnimDuration(obj->id, obj->anim_packet.idle_animation, 0.0f, 0.0f, 0) * repetitions - g_unk037789e4;
+            AnimDuration(obj->id, obj->anim_packet.idle_animation, 0.0f, 0.0f, 0) * repetitions - animduration_blendouttime;
     } else {
         ResetCharacterIdle(obj, 0, idle);
     }
@@ -2550,6 +2578,256 @@ extern "C" GAMEOBJECT *AddCreature(int id, int takeover) {
     }
     SetTransparentFlag(obj);
     return obj;
+}
+
+unsigned char DrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, NUMTX *mtx, NUMTX *secondary, NUMTX *tertiary,
+                                 NUMTX *locators, GAMEOBJECT *obj, unsigned int layers);
+void DrawParaphernalia(GAMEOBJECT *obj);
+
+void DrawGameObjectsDraw() {
+    GAMEOBJECT *obj;
+    CHARACTER_MODEL_LAYERS *model;
+    NUMTX *tertiary;
+    NUMTX *secondary;
+    int i;
+
+    obj = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, obj++) {
+        if (obj->flags_1f8 & 0x800) {
+            if (obj->player.rider && obj->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
+                obj->model_draw_result = obj->player.rider->model_draw_result;
+            }
+            continue;
+        }
+        model = obj->character_model;
+        tertiary = obj->reflection_active ? &obj->draw_tertiary_mtx : NULL;
+        secondary = obj->flags_ef0 & 0x4000 ? &obj->draw_secondary_mtx : NULL;
+        obj->model_draw_result = DrawCharacterModel(model, &obj->anim_packet, &obj->transform, secondary, tertiary,
+                                                    obj->player.locator_matrices, obj, obj->layer_mask);
+        obj->player.locators_updated = drawcharactermodel_locatorsupdated;
+        if (obj->model_draw_result) {
+            DrawParaphernalia(obj);
+        } else if (obj->player.force_highlight_only && obj->player.glow_alpha > 0.0f && obj->player.glow_radius > 0.0f &&
+                   WORLD->level_objects[obj->player.glow_model].active && !(obj->character_data->game_character->flags & 0x400)) {
+            DrawForceGlowSprite(&obj->player.glow_position, obj->player.glow_radius, obj->player.glow_model,
+                                obj->player.glow_alpha / g_unk0064d534);
+        }
+        if (obj->snake_body) {
+            DrawSnakeBody(obj);
+        }
+        obj->origin_joint_ready = 1;
+        if (obj->model_draw_result) {
+            obj->flags_ef0 |= 0x8000;
+        }
+        if (!Paused && obj->character_data->post_animate_fn) {
+            obj->character_data->post_animate_fn(obj);
+        }
+    }
+}
+
+void DrawGameObjects() {
+    float farclip;
+
+    farclip = global_camera.cfarclip;
+    global_camera.cfarclip = g_unk0370b0c0 ? g_unk0063c9c4 : g_unk0063c9c0;
+    if (global_camera.cfarclip > farclip) {
+        global_camera.cfarclip = farclip;
+    }
+    NuCameraSet(&global_camera);
+    DrawGameObjectsDraw();
+    global_camera.cfarclip = farclip;
+    NuCameraSet(&global_camera);
+}
+
+extern "C" GAMEOBJECT *ActivateCharacter(char *name, NUVEC *position, int angle) {
+    GAMEOBJECT *obj;
+
+    if (name && (obj = GetNamedGameObject(WORLD->ai_sys, name)) && !(obj->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) && !MissionMode &&
+        (!FreePlay || obj->creature)) {
+        if (obj->ai_packet.creatdataix == AIPACKET_NO_CREATURE) {
+            obj->flags_1fc_word |= APIOBJECT_FLAG_CHARACTER;
+            AIScriptSetBaseScriptStateByName(&obj->ai_packet.processor, "Base");
+            if (position) {
+                obj->position = *position;
+                obj->movement_facing_angle = obj->facing_angle = obj->movement_angle = angle;
+                AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)obj, &obj->ai_packet, 0xff, 1);
+                obj->initial_position = obj->position;
+                obj->collision_position = obj->position;
+                plr_lastpos = obj->collision_position;
+                obj->start_position = obj->collision_position;
+                obj->respawn_position = obj->position;
+                obj->last_safe_position = obj->position;
+                obj->ai_update_position = obj->position;
+                obj->velocity = v000;
+                InitPlayerShadow(obj);
+                SetPlayerOnSurface(obj, 0);
+            }
+        } else {
+            ResetAICreature(obj, WORLD->ai_sys);
+        }
+        LightGameObject(obj);
+        return obj;
+    }
+    return NULL;
+}
+
+static UNK661918 g_unk00661918[2];
+static PLAYERCOINPACKET g_unk00661978[2];
+static SOCKPOSITION g_unk00661990[MAX_PLAYERS];
+static FORCELOSSLOT g_unk00660d18[2];
+
+extern "C" void InitPlayers(void) {
+    GAMEOBJECT *obj;
+    i16 *list;
+    int i;
+
+    memset(Player, 0, sizeof(Player));
+    PLAYERCOUNT = 0;
+    if (WORLD->current_level->flags & 2) {
+        if (WORLD->area_index != 0x1c && !FreePlay) {
+            if (UsePlayerList == 1) {
+                list = g_unk03713530;
+                if (g_unk03713530[0] != -1) {
+                    if (apicharsys->playermodelids[g_unk03713530[0]] == -1) {
+                        list = g_unk03706680;
+                    } else if (g_unk03713530[1] != -1 && apicharsys->playermodelids[g_unk03713530[1]] == -1) {
+                        list = g_unk03706680;
+                    }
+                }
+            } else {
+                list = g_unk03706680;
+            }
+        } else {
+            list = g_unk03713530;
+        }
+        for (i = 0; list[i] != -1 && i < MAX_PLAYERS; i++) {
+            obj = AddCreature(list[i], 1);
+            if (!obj) {
+                continue;
+            }
+            ResetCode(obj);
+            Player[PLAYERCOUNT] = obj;
+            obj->player.previous_sock_position = &g_unk00661990[PLAYERCOUNT];
+            Player[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
+            Player[PLAYERCOUNT]->player_slot = PLAYERCOUNT;
+            PLAYERCOUNT++;
+            obj->flags_1044 |= 1;
+            obj->max_hitpoints = 4;
+            obj->helmet = 0;
+            if (UsePlayerList) {
+                obj->player_controlled = g_unk03713560[obj->player_index];
+                if (Area != g_unk03707784) {
+                    obj->player.weapon_out = 0;
+                } else if (UsePlayerList == 1) {
+                    obj->player.weapon_out = g_unk03713520[obj->player_index];
+                    obj->current_hp = g_unk03713108[obj->player_index];
+                    if (obj->current_hp > 4) {
+                        obj->current_hp = 4;
+                    }
+                    obj->helmet = g_unk037135b0[obj->player_index];
+                    if (obj->player.torpedo) {
+                        obj->player.torpedo->count = g_unk036f6050[obj->player_index];
+                    }
+                }
+            } else {
+                if (obj->object_id == 0) {
+                    obj->flags_1fc_word |= APIOBJECT_FLAG_PLAYER_ACTIVE;
+                } else {
+                    obj->flags_1fc_word &= ~APIOBJECT_FLAG_PLAYER_ACTIVE;
+                }
+                g_unk03713108[obj->object_id] = obj->current_hp;
+            }
+            obj->view_distance = apicharsys->char_data[obj->id].game_character->viewdistance;
+            obj->hear_distance = apicharsys->char_data[obj->id].game_character->heardistance;
+            obj->max_view_height = apicharsys->char_data[obj->id].game_character->maxviewheight;
+            obj->min_view_height = apicharsys->char_data[obj->id].game_character->minviewheight;
+            obj->ai_packet.working_nearest_opponent_range = 1.0e9f;
+            obj->ai_packet.working_opponent_rng = 1.0e9f;
+            obj->ai_packet.nearest_opponent = NULL;
+            obj->ai_packet.working_nearest_opponent = NULL;
+            obj->ai_packet.opponent = NULL;
+            obj->ai_packet.working_opponent = NULL;
+            obj->ai_packet.knows_about = 0;
+            obj->seen_opponents = 0;
+            obj->opponent = NULL;
+            obj->last_attacker = NULL;
+            obj->alert_target = NULL;
+            obj->alert_timer = 0.0f;
+            obj->ai_packet.antinode_timer = 0.0f;
+            obj->ai_packet.flags &= ~0x5000;
+            obj->excluded_opponents = 0;
+            obj->unknown_db0 = 0.0f;
+            obj->portal_flags &= ~0x101;
+        }
+    }
+    UsePlayerList = 0;
+    for (i = 0; i < 2; i++) {
+        if (Player[i]) {
+            Player[i]->player.coin_packet = &g_unk00661978[i];
+            Player[i]->player.coin_packet->last_coin = -1;
+            if (Area == g_unk03707784) {
+                Player[i]->player.coin_packet->coins = g_unk03713500[i];
+            } else {
+                Player[i]->player.coin_packet->coins = 0;
+            }
+            if (GAMEDEMO) {
+                g_unk03713500[i] = g_unk0370fed8[i];
+                Player[i]->player.coin_packet->coins = g_unk03713500[i];
+            }
+            Player[i]->player.gizforce_los_info = &g_unk00660d18[i];
+            Player[i]->player.unknown_070 = &g_unk00661918[i];
+        }
+    }
+    RememberPlayerIDs(0, Player[0] ? Player[0]->id : -1, Player[1] ? Player[1]->id : -1);
+}
+
+extern "C" void InitAICreatures(AISYS *aisys) {
+    AICREATURE *creature;
+    AIGROUP *group;
+    GAMEOBJECT *obj;
+    int i;
+    int j;
+
+    if (g_unk0066a380 || MissionMode || !aisys) {
+        return;
+    }
+    for (i = 0; i < aisys->ncreatures; i++) {
+        creature = &aisys->creatures[i];
+        group = NULL;
+        for (j = 0; j < creature->ngroup; j++) {
+            if (!(creature->validpos & ((u64)1 << j))) {
+                continue;
+            }
+            obj = AddCreature(creature->aitype, 1);
+            if (!obj) {
+                continue;
+            }
+            obj->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
+            obj->flags_1f8 |= 0x400;
+            if (apicharsys->char_data[creature->aitype].model_flags & 0x200) {
+                obj->flags_1f8 |= APIOBJECT_SIDE_NEUTRAL;
+            } else if (apicharsys->char_data[creature->aitype].model_flags & 4) {
+                obj->flags_1f8 |= APIOBJECT_SIDE_BADDIE;
+            }
+            obj->flags_1044 |= 1;
+            if (apicharsys->char_data[creature->aitype].model_flags & 0x1000) {
+                obj->flags_1044 |= 4;
+            }
+            obj->ai_packet.creatdataix = i;
+            if (j == 0 && creature->ngroup > 1 && creature->stagger_start == 0.0f) {
+                group = CreateAIGroup(aisys, creature->nacross, creature->xspacing, creature->zspacing,
+                                      obj->character_data->game_character->run_speed);
+            }
+            if (group) {
+                AddToAIGroup(group, (APIOBJECT *)obj);
+            }
+            obj->ai_packet.area = creature->area;
+            obj->ai_packet.locator = creature->locator;
+            obj->ai_packet.respawn_locator = creature->respawn_locator;
+            obj->creature_set = creature->set;
+        }
+    }
+    aisys->done_reset = 0;
 }
 
 /* The characters the player owns, ended by -1. */

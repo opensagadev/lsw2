@@ -52,7 +52,7 @@ typedef struct GAMESAVE {
     unsigned int unknown_310[2];              /* 0x310 */
     unsigned int unknown_318;                 /* 0x318 */
     unsigned int unknown_31c;                 /* 0x31c, eight bits that each give a gold brick */
-    unsigned char customiser[0x18];           /* 0x320 */
+    unsigned char customiser[2][12];          /* 0x320, the piece of each category */
     unsigned int character_purchased_bits[8]; /* 0x338 */
     unsigned int character_unlocked_bits[8];  /* 0x358 */
     unsigned int extra_purchased_bits;        /* 0x378 */

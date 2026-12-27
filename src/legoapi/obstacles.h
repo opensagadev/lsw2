@@ -11,11 +11,11 @@
 
 /* A door, gadget or other animated thing that opens and closes. */
 typedef struct obstacle_s {
-    char name[0x10]; /* 0x00 */
-    NUVEC position;  /* 0x10 */
-    unsigned char unknown_1c[4];
-    struct GAMEANIMSET_s *anim_set; /* 0x20 */
-    int anim_state;                 /* 0x24, 2 at the end */
+    char name[0x10];                   /* 0x00 */
+    NUVEC position;                    /* 0x10 */
+    struct GAMEANIMSET_s *trigger_set; /* 0x1c, the objects of the obstacles that open it */
+    struct GAMEANIMSET_s *anim_set;    /* 0x20 */
+    int anim_state;                    /* 0x24, 2 at the end */
     unsigned char unknown_28[0x34 - 0x28];
     NUGSPLINE *lever;               /* 0x34, two points when a character pulls it: the lever and where to stand from it */
     struct GameObject_s *opened_by; /* 0x38 */
@@ -24,7 +24,10 @@ typedef struct obstacle_s {
     float unknown_58;
     unsigned char unknown_5c[0x70 - 0x5c];
     unsigned int flags; /* 0x70, OBSTACLE_* */
-    unsigned char unknown_74[0x88 - 0x74];
+    unsigned char unknown_74[0x84 - 0x74];
+    signed char next_chain;       /* 0x84, -1 without one */
+    signed char next_chain_phase; /* 0x85 */
+    unsigned char unknown_86[2];
     signed char chain;       /* 0x88, -1 without one */
     signed char chain_phase; /* 0x89 */
     unsigned char unknown_8a;
