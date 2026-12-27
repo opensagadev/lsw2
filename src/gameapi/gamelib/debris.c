@@ -77,6 +77,7 @@ debkeydatatype *debris_keystack;
 int debris_render_group;
 
 int forced_debris_thinning;
+int g_unk00683c78;
 
 static int DebrisCutSceneMode;
 
@@ -2314,7 +2315,7 @@ void DebrisSetThinningLevel(float level) {
 }
 
 void DebrisSetForcedThinning(int forced) {
-    forced_debris_thinning = forced;
+    g_unk00683c78 = forced;
 }
 
 /* Emits a particle at a random point of the sphere (scaled by variable_start),

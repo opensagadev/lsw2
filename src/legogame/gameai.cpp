@@ -26,6 +26,7 @@ extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
 #include "nu2api/gamelib/gcutscn.h"
 #include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
@@ -1505,7 +1506,7 @@ void GameAISysStartFrame(AISYS *system) {
     if (system->aipathsys != NULL) {
         for (path_index = 0; path_index < system->aipathsys->npaths; ++path_index) {
             memset(system->aipathsys->paths[path_index]->updatedpos, 0, sizeof(system->aipathsys->paths[path_index]->updatedpos));
-            memmove(system->aipathsys->paths[path_index]->occupied, system->aipathsys->paths[path_index]->current_occupied, 0x20);
+            NuMemMove(system->aipathsys->paths[path_index]->occupied, system->aipathsys->paths[path_index]->current_occupied, 0x20);
             memset(system->aipathsys->paths[path_index]->current_occupied, 0,
                    sizeof(system->aipathsys->paths[path_index]->current_occupied));
         }

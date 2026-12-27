@@ -1996,24 +1996,24 @@ void edanimcbFileLoad(EDUIMENU *menu, EDUIITEM *unused1, unsigned int unused2) {
 void edanimInit(void) {
     unsigned int colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanimParamReset();
-    edanim_mtl = NuMtlCreate(1);
-    edanim_mtl->diffuse.r = 0.5f;
-    edanim_mtl->diffuse.g = 0.5f;
-    edanim_mtl->diffuse.b = 0.5f;
-    edanim_mtl->attrib.cull = 2;
-    edanim_mtl->attrib.zmode = 0;
-    edanim_mtl->alpha = 1.0f;
-    edanim_mtl->attrib.alpha = 0;
-    NuMtlUpdate(edanim_mtl);
     edanim_mtl_zoff = NuMtlCreate(1);
     edanim_mtl_zoff->diffuse.r = 0.5f;
     edanim_mtl_zoff->diffuse.g = 0.5f;
     edanim_mtl_zoff->diffuse.b = 0.5f;
     edanim_mtl_zoff->attrib.cull = 2;
-    edanim_mtl_zoff->attrib.zmode = 3;
+    edanim_mtl_zoff->attrib.zmode = 0;
     edanim_mtl_zoff->alpha = 1.0f;
     edanim_mtl_zoff->attrib.alpha = 0;
     NuMtlUpdate(edanim_mtl_zoff);
+    edanim_mtl = NuMtlCreate(1);
+    edanim_mtl->diffuse.r = 0.5f;
+    edanim_mtl->diffuse.g = 0.5f;
+    edanim_mtl->diffuse.b = 0.5f;
+    edanim_mtl->attrib.cull = 2;
+    edanim_mtl->attrib.zmode = 3;
+    edanim_mtl->alpha = 1.0f;
+    edanim_mtl->attrib.alpha = 0;
+    NuMtlUpdate(edanim_mtl);
     edanim_options_menu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, edanimcbCancelOptMenu, "Options");
     if (!edanim_options_menu) {
         return;

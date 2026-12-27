@@ -77,7 +77,7 @@ extern "C" {
     extern float lightning_endw[2];
     extern float FormationTimer;
     extern float debug_condition;
-    extern unsigned char g_unk03707860[128];
+    extern unsigned char LevPickup[128];
     extern float Fade;
     int isHothBattleWaveCreature(GAMEOBJECT *object);
     extern float FormationRange[8];
@@ -1435,7 +1435,7 @@ void *Condition_PickUpEnabledInit(AISYS *system, char *name) {
 }
 
 float Condition_PickUpEnabled(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && g_unk03707860[(int)argument] != 0) {
+    if (argument != NULL && LevPickup[(int)argument] != 0) {
         return 1.0f;
     }
     return 0.0f;
@@ -2603,7 +2603,7 @@ int Action_SnapToLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
             object->velocity = v000;
             InitPlayerShadow(object);
             if (check_terrain != 0) {
-                SetObjOnSurface(object, 0);
+                SetPlayerOnSurface(object, 0);
             }
         }
     }
@@ -2850,7 +2850,7 @@ int Action_SnapToPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
             object->velocity = v000;
             InitPlayerShadow(object);
             if (check_terrain != 0) {
-                SetObjOnSurface(object, 0);
+                SetPlayerOnSurface(object, 0);
             }
         }
     }
@@ -2903,7 +2903,7 @@ int Action_SnapToOrigin(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     object->velocity = v000;
     InitPlayerShadow(object);
     if (check_terrain != 0) {
-        SetObjOnSurface(object, 0);
+        SetPlayerOnSurface(object, 0);
     }
     return 1;
 }
@@ -3016,7 +3016,7 @@ int Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                 object->ai_update_position = object->position;
                 object->velocity = v000;
                 InitPlayerShadow(object);
-                SetObjOnSurface(object, 0);
+                SetPlayerOnSurface(object, 0);
             }
             if (party == 0) {
                 break;

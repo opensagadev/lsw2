@@ -46,7 +46,7 @@ extern "C" {
     extern float g_unk038a7460;
     extern EPISODEAREAS g_unk0064c7c0[3];
     extern int g_unk03706058;
-    extern NUHSPECIAL g_unk0370e080;
+    extern NUHSPECIAL LevHSpecial[];
 
     int qrand(void);
     void PlaySfx(char *name, NUVEC *position);
@@ -1065,8 +1065,8 @@ extern "C" void BuildIts_Reset(WORLDINFO *world) {
                 buildit->complete = 0;
                 if (buildit->character[0]) {
                     DeactivateCharacter(buildit->character);
-                    if (WORLD->level_idx == 0xb && NuSpecialExistsFn(&g_unk0370e080)) {
-                        NuSpecialSetVisibility(&g_unk0370e080, 0);
+                    if (WORLD->level_idx == 0xb && NuSpecialExistsFn(&LevHSpecial[0])) {
+                        NuSpecialSetVisibility(&LevHSpecial[0], 0);
                     }
                 }
             }

@@ -11,6 +11,10 @@ extern "C" {
 }
 
 /* Printed a message in a debug build. */
+static void FUN_00596fc0(const char *format, ...) {
+}
+
+/* Printed a message in a debug build. */
 static void FUN_00596fd0(const char *format, ...) {
 }
 
@@ -117,7 +121,7 @@ extern "C" VARIPTR vpDmaTag_End(VARIPTR ptr) {
     int qwc;
 
     if (pc_dmatag_start == 0) {
-        FUN_00596fd0("Attempted to DmaTag_End without Begin or Add");
+        FUN_00596fc0("Attempted to DmaTag_End without Begin or Add");
     }
     qwc = (int)(((ptr.intaddr - pc_dmatag_start) >> 4) - 1);
     if (qwc > 0xffff) {

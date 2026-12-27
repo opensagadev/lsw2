@@ -67,7 +67,7 @@ extern "C" {
     extern int g_unk03735dc8;
     extern NUMTL *g_unk037106f4;
     extern unsigned char g_unk03710b2e;
-    extern unsigned int g_unk006620f4;
+    extern unsigned int texanimbits;
     extern int new_level;
     extern int FreePlay;
     extern int NextArea_FreePlay;
@@ -360,7 +360,7 @@ static void ResetCutTexAnims(CUTINFO *cut) {
 
     for (i = 0; i < CUT_TEXANIMS; i++) {
         if (cut->texture_animations[i].index != -1) {
-            g_unk006620f4 &= ~(1 << cut->texture_animations[i].index);
+            texanimbits &= ~(1 << cut->texture_animations[i].index);
         }
     }
 }
@@ -369,9 +369,9 @@ static void UpdateCutTexAnims(CUTINFO *cut) {
     int i;
 
     for (i = 0; i < CUT_TEXANIMS; i++) {
-        if (cut->texture_animations[i].index != -1 && !(g_unk006620f4 & (1 << cut->texture_animations[i].index)) &&
+        if (cut->texture_animations[i].index != -1 && !(texanimbits & (1 << cut->texture_animations[i].index)) &&
             cut->instance->cframe >= cut->texture_animations[i].frame) {
-            g_unk006620f4 |= 1 << cut->texture_animations[i].index;
+            texanimbits |= 1 << cut->texture_animations[i].index;
         }
     }
 }

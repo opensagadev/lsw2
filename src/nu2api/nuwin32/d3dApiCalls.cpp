@@ -30,6 +30,10 @@ extern "C" {
 static void FUN_005a5fd0(const char *format, ...) {
 }
 
+/* Printed a message in a debug build. */
+static void FUN_005a5fe0(const char *format, ...) {
+}
+
 extern NuKeyboardOwner nu_keyboard_owner;
 int pc_frame_section;
 D3DMATRIX pc_world_identity;
@@ -61,7 +65,7 @@ extern "C" {
 /* A texture's surface for a level. */
 extern "C" void NudxTx_GetTextureSurface(void *texture, int level, void **surface) {
     if (texture == NULL) {
-        FUN_005a5fd0("NudxTx_GetTextureSurface , pTexture = NULL");
+        FUN_005a5fe0("NudxTx_GetTextureSurface , pTexture = NULL");
     } else if (((IDirect3DTexture9 *)texture)->GetSurfaceLevel(level, (IDirect3DSurface9 **)surface) < 0) {
         FUN_005a5fd0("Failed to d3dGetSurfaceLevel");
     }

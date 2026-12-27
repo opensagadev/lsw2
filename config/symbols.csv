@@ -55,7 +55,6 @@ address,symbol,size,ctype,unit
 0x004071f0,_BuildIt_AtEnd,23,,legogame/gizbuildit.cpp
 0x00407210,_BuildIt_TurnOff,68,,legogame/gizbuildit.cpp
 0x00407260,_BuildIts_StoreProgress,86,,legogame/gizbuildit.cpp
-0x00407260,_FUN_00407260,,,
 0x004072c0,_BuildIt_SetHeadTarget,61,,legogame/gizbuildit.cpp
 0x00407300,_DrawBuildItPiece,594,,legogame/gizbuildit.cpp
 0x00407560,_GetBuildItPlayerPos,476,,legogame/gizbuildit.cpp
@@ -1285,7 +1284,7 @@ address,symbol,size,ctype,unit
 0x00487ad0,_LoadMiniKit,242,,legoapi/minikits.cpp
 0x00487bd0,_InitMiniKit,461,,legoapi/minikits.cpp
 0x00487da0,_DumpMiniKits,227,,legoapi/minikits.cpp
-0x00487e90,legoapi/minikits.cpp:?GameMsgUpdate_MiniKit@@YAXPAUGAMEMESSAGE_s@@@Z,86,,
+0x00487e90,?GameMsgUpdate_MiniKit@@YAXPAUGAMEMESSAGE_s@@@Z,86,,legoapi/minikits.cpp
 0x00487ef0,_UpdateMiniHint,95,,legoapi/minikits.cpp
 0x00487f50,_PickupMiniPiece,288,,legoapi/minikits.cpp
 0x00488070,_DrawMiniKitCount,355,,legoapi/minikits.cpp
@@ -1834,7 +1833,7 @@ address,symbol,size,ctype,unit
 0x004e9310,_NuHGobjRestoreEvaluation,29,,gameapi/gamelib/apiobject.c
 0x004e9330,_APITransparentInit,329,,gameapi/gamelib/apiobject.c
 0x004e9480,_APITransparentCharDraw,194,,gameapi/gamelib/apiobject.c
-0x004e9550,_APIDrawCharacterModel,2739,,gameapi/gamelib/apiobject.c
+0x004e9550,_APIDrawCharacterModel,2720,,gameapi/gamelib/apiobject.c
 0x004e9ff0,_InModelList,80,,gameapi/gamelib/apiobject.c
 0x004ea040,_APICharacterSysInit,526,,gameapi/gamelib/apiobject.c
 0x004ea250,_CRC_Init,156,,gameapi/gamelib/audio.c
@@ -1896,11 +1895,16 @@ address,symbol,size,ctype,unit
 0x004ecce0,?PartUpdate_Torp@@YAXPAUPART_s@@@Z,,,
 0x004ecce0,_CheckOverflow,,,
 0x004ecce0,_EdFileSetReadWrongEndianess,,,
+0x004ecce0,_LightEverythingInEditor,,,
 0x004ecce0,_NuEmptyFolded,,,
 0x004ecce0,_NuPSFileInitDevices,,,
 0x004ecce0,_NuSound3AddRumble,,,
 0x004ecce0,_NuSound3SetSFXPitch,,,
+0x004ecce0,_NuSoundCancelCheckStereo,,,
+0x004ecce0,_NuSoundFlushLoops,,,
+0x004ecce0,_SetGameFog,,,
 0x004ecce0,_edbitsSoundPlay,,,
+0x004ecce0,_pc_storescreendata,,,
 0x004eccf0,_NewPartRotation,124,,gameapi/effects/objects/part.c
 0x004ecd70,_NewPartOrderedRotation,157,,gameapi/effects/objects/part.c
 0x004ece10,_PartTimeSlip,619,,gameapi/effects/objects/part.c
@@ -4439,6 +4443,7 @@ address,symbol,size,ctype,unit
 0x00596f30,_dummyFunc,,,
 0x00596f30,_dummyFunc2Arg,,,
 0x00596f60,_vpDmaTag_End,96,,nu2api/nuwin32/Stubs.cpp
+0x00596fc0,nu2api/nuwin32/Stubs.cpp:?FUN_00596fc0@@YAXPBDZZ,5,,
 0x00596fd0,nu2api/nuwin32/Stubs.cpp:?FUN_00596fd0@@YAXPBDZZ,5,,
 0x00596fe0,_vpDmaTag_EndEx,81,,nu2api/nuwin32/Stubs.cpp
 0x00597190,_NuPs2ApplyDeadZone,80,,nu2api/nuwin32/Stubs.cpp
@@ -4554,6 +4559,7 @@ address,symbol,size,ctype,unit
 0x005a5f70,_PCInvalidateRenderTarget,25,,nu2api/nuwin32/d3dApiCalls.cpp
 0x005a5f90,_NudxTx_GetTextureSurface,63,,nu2api/nuwin32/d3dApiCalls.cpp
 0x005a5fd0,nu2api/nuwin32/d3dApiCalls.cpp:?FUN_005a5fd0@@YAXPBDZZ,5,,
+0x005a5fe0,nu2api/nuwin32/d3dApiCalls.cpp:?FUN_005a5fe0@@YAXPBDZZ,5,,
 0x005a5ff0,_NudxTx_GetTextureDesc,60,,nu2api/nuwin32/d3dApiCalls.cpp
 0x005a6030,_PCBeginScene,44,,nu2api/nuwin32/d3dApiCalls.cpp
 0x005a6080,_FUN_005a6080,,,
@@ -4611,6 +4617,7 @@ address,symbol,size,ctype,unit
 0x005ab400,_PCGetGpuRecord,,,
 0x005ab4d0,?SetVector@PCEFFECT@@QAEXHPBX@Z,60,,nu2api/nuwin32/pceffect.cpp
 0x005ab510,?Create@PCEFFECT@@QAEHPBXIHPAXPBUPCEFFECTINFO@@@Z,2925,,nu2api/nuwin32/pceffect.cpp
+0x005ac080,nu2api/nuwin32/pceffect.cpp:?FUN_005ac080@@YAXPBDZZ,5,,
 0x005ac090,nu2api/nuwin32/pceffect.cpp:?FUN_005ac090@@YAXPBDZZ,5,,
 0x005af310,?OnResetDevice@PCEFFECT@@QAEXXZ,38,,nu2api/nuwin32/pceffect.cpp
 0x005af340,?OnLostDevice@PCEFFECT@@QAEXXZ,38,,nu2api/nuwin32/pceffect.cpp
@@ -5099,6 +5106,7 @@ address,symbol,size,ctype,unit
 0x005e0878,__real@3f34fdf4,,,
 0x005e0888,__real@3fa00000,,,
 0x005e088c,__real@3e19999a,,,
+0x005e0890,__real@40555555,,,
 0x005e0894,__real@41f00000,,,
 0x005e0898,__real@425c0000,,,
 0x005e089c,__real@3de38e39,,,
@@ -6255,6 +6263,7 @@ address,symbol,size,ctype,unit
 0x005ee440,??_C@_06KILMNALM@?$CFs?$CF?42i?$AA@,,,
 0x005ee448,??_C@_04ODMBJBIL@?$CF?42i?$AA@,,,
 0x005ee450,??_C@_03POMAGKDD@xyz?$AA@,,,
+0x005ee454,??_C@_02KEKBNNLK@xy?$AA@,,,
 0x005ee6c4,??_C@_0CI@GEJBPBAP@Insufficient?5drive?5space?5to?5save@,,,
 0x005ee6ec,??_C@_0BA@PCPKOMFG@Delete?5complete?$AA@,,,
 0x005ee6fc,??_C@_0BE@MEFGMDFJ@Formatting?5complete?$AA@,,,
@@ -7865,7 +7874,7 @@ address,symbol,size,ctype,unit
 0x00641bdc,_g_unk00641bdc,,,
 0x00641be0,?g_unk00641be0@@3PAHA,8,,legogame/creature.cpp
 0x00641be0,_PlayerID,,,
-0x00641be8,_g_unk00641be8,,,
+0x00641be8,?g_unk00641be8@@3HA,4,,legogame/creature.cpp
 0x00641bec,?g_unk00641bec@@3HA,4,,legogame/creature.cpp
 0x00641bf0,?g_unk00641bf0@@3PAEA,133,,legogame/creature.cpp
 0x00641c78,?g_unk00641c78@@3PAFA,28,,legogame/creature.cpp
@@ -8264,7 +8273,7 @@ address,symbol,size,ctype,unit
 0x006511ac,_edfile_handle,4,,gameapi/edtools/edfile.c
 0x006511b0,_edbits_particle_char_page,4,,gameapi/gamelib/edbits.c
 0x006511b4,_edbits_particle_level_page,4,,gameapi/gamelib/edbits.c
-0x006511b8,_edbits_anim_page,4,,gameapi/gamelib/edbits.c
+0x006511b8,_g_unk006511b8,4,,gameapi/gamelib/edbits.c
 0x006511c0,_edblack,16,,gameapi/gamelib/edbits.c
 0x006511d0,_edgrey,16,,gameapi/gamelib/edbits.c
 0x006511e0,_eddarkred,16,,gameapi/gamelib/edbits.c
@@ -8695,7 +8704,7 @@ address,symbol,size,ctype,unit
 0x006620e4,_GOLDBRICKPOINTS,,,
 0x006620ec,_reset_restart,,,
 0x006620f0,_ResetBits,,,
-0x006620f4,_g_unk006620f4,,,
+0x006620f4,_texanimbits,,,
 0x00669918,?KillPartsBikes@@3PAUBIKEPART@@A,208,,legogame/game_obj.cpp
 0x00669ab8,_Obj,,,
 0x00669ad0,_party_under_cover,,,
@@ -8998,6 +9007,7 @@ address,symbol,size,ctype,unit
 0x00683c6c,gameapi/gamelib/newterr.c:_TerImpactData,4,,
 0x00683c70,gameapi/gamelib/debris.c:_debrisv1,4,,
 0x00683c74,gameapi/gamelib/debris.c:_debrisu1,4,,
+0x00683c78,_g_unk00683c78,4,,gameapi/gamelib/debris.c
 0x00683c7c,_globaltime,4,,gameapi/gamelib/debris.c
 0x00683c80,_panelglobaltime,4,,gameapi/gamelib/debris.c
 0x00683c84,_renderglobaltime,4,,gameapi/gamelib/debris.c
@@ -9243,6 +9253,7 @@ address,symbol,size,ctype,unit
 0x00684ac4,_edbits_things_scene,4,,gameapi/gamelib/edbits.c
 0x00684ac8,_edbits_base_terrain,4,,gameapi/gamelib/edbits.c
 0x00684acc,_edbits_particle_general_page,4,,gameapi/gamelib/edbits.c
+0x00684ad0,_edbits_anim_page,4,,gameapi/gamelib/edbits.c
 0x00684ad8,_edbits_part_general_page,4,,gameapi/gamelib/edbits.c
 0x00684ae0,_edbits_types_error,,,
 0x00684af4,_edbits_override_backups,,,
@@ -9437,6 +9448,7 @@ address,symbol,size,ctype,unit
 0x00686870,_PcCtlTable2,4,,gameapi/gui/gamemenu/apiinput.c
 0x00686878,_PcInputCur1,,,
 0x006868d8,_PcInputCur2,,,
+0x00686938,_PcCtlRow,96,,gameapi/gui/gamemenu/apiinput.c
 0x00686998,_PcCtlNamePtrs2,96,,gameapi/gui/gamemenu/apiinput.c
 0x00686a08,_PcButtonText,,,
 0x00686a88,_PcCtlPlayer,4,,gameapi/gui/gamemenu/apiinput.c
@@ -10098,7 +10110,7 @@ address,symbol,size,ctype,unit
 0x03707380,_finalAsteroids,,,
 0x03707450,_TargetDeg_Mid,,,
 0x0370745c,_TargetDeg_Far,,,
-0x03707460,_g_unk03707460,,,
+0x03707460,_FreePlayCharacters,,,
 0x03707524,_g_unk03707524,,,
 0x03707530,_g_unk03707530,,,
 0x03707540,_BonusArea,,,
@@ -10209,7 +10221,7 @@ address,symbol,size,ctype,unit
 0x037134e8,?g_unk037134e8@@3PAEA,8,,legogame/creature.cpp
 0x03713500,?g_unk03713500@@3PAHA,32,,legogame/creature.cpp
 0x03713520,?g_unk03713520@@3PAEA,8,,legogame/creature.cpp
-0x03713530,?g_unk03713530@@3PAFA,16,,legogame/creature.cpp
+0x03713530,?FreePlayPlayers@@3PAFA,16,,legogame/creature.cpp
 0x03713540,?g_unk03713540@@3PAEA,8,,legogame/creature.cpp
 0x03713550,?g_unk03713550@@3PAUICONLIST_s@@A,12,,legogame/creature.cpp
 0x03713560,_PlayerActive,,,
@@ -10255,6 +10267,7 @@ address,symbol,size,ctype,unit
 0x03739818,_ed_remap_mtx,4,,gameapi/edtools/edcam.c
 0x0373981c,_PcCtlMouseKeyA,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739820,_PcCtlPadMask2,4,,gameapi/gui/gamemenu/apiinput.c
+0x03739824,_PcMouseKeyNames,,,
 0x03739840,_PcInputMap,,,
 0x03739a80,_PcCtlLabel,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739a84,_PcCtlNames2,4,,gameapi/gui/gamemenu/apiinput.c
@@ -10297,6 +10310,7 @@ address,symbol,size,ctype,unit
 0x03739e48,_edpart_data_menu,4,,gameapi/effects/objects/edpart.c
 0x03739e4c,_edanim_nearest_sound,4,,gameapi/gamelib/edanim.c
 0x03739e50,_edanim_mtl,4,,gameapi/gamelib/edanim.c
+0x03739e58,_edanim_mtl_zoff,4,,gameapi/gamelib/edanim.c
 0x03739e5c,_edanim_nearest,4,,gameapi/gamelib/edanim.c
 0x03739e60,_edanim_particle_type,4,,gameapi/gamelib/edanim.c
 0x03739e64,_edanim_sound_mode,4,,gameapi/gamelib/edanim.c

@@ -1097,7 +1097,7 @@ static void SockParMidforce(NUFPAR *parser, void *context) {
     NuFParGetWord(parser);
     if (NuStrIStr(parser->wbuff, "y") != NULL) {
         sock->flags |= SOCK_FLAG_MID_FORCE_Y;
-    } else if (NuStrIStr(parser->wbuff, "xz") != NULL) {
+    } else if (NuStrIStr(parser->wbuff, "xy") != NULL) {
         sock->flags |= SOCK_FLAG_MID_FORCE_XZ;
     } else if (NuStrIStr(parser->wbuff, "xyz") != NULL) {
         sock->flags |= SOCK_FLAG_MID_FORCE_XZ;

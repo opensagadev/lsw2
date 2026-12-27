@@ -33,7 +33,8 @@ int edbits_particle_char_page = 1;
 
 int edbits_particle_level_page = 2;
 
-int edbits_anim_page = 1;
+int g_unk006511b8 = 1;
+int edbits_anim_page;
 
 EDUIATTR edblack = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 

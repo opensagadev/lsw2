@@ -307,9 +307,9 @@ int AddPARTEffect(int type, NUVEC *pos) {
                 part_emits[i].type = type;
                 NuStrNCpy(part_emits[i].type_name, part_types[type].id, 16);
                 PARTStartOffset(i, 0.0f);
-                part_emits[i].pageid = edbits_anim_page;
-                part_page_used[edbits_anim_page] = 1;
-                part_page_on[edbits_anim_page] = 1;
+                part_emits[i].pageid = g_unk006511b8;
+                part_page_used[g_unk006511b8] = 1;
+                part_page_on[g_unk006511b8] = 1;
                 part_emits[i].active = 1;
                 part_emits[i].emitrotx = 0;
                 part_emits[i].emitroty = 0;
@@ -320,8 +320,8 @@ int AddPARTEffect(int type, NUVEC *pos) {
                 part_emits[i].trigger_type = 0;
                 part_emits[i].trigger_id = 0;
                 part_emits_used++;
-                if (part_page_scene[edbits_anim_page] == NULL) {
-                    part_page_scene[edbits_anim_page] = edbits_base_scene;
+                if (part_page_scene[g_unk006511b8] == NULL) {
+                    part_page_scene[g_unk006511b8] = edbits_base_scene;
                 }
                 return i;
             }

@@ -18,7 +18,7 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
 
-    extern NUVEC g_unk00643954;
+    extern NUVEC v010;
     extern float g_unk0064e53c;
     extern float TorpedoGrabRange2;
     extern float g_unk0064f754;
@@ -78,7 +78,7 @@ extern "C" {
             return;
         }
         for (i = 1; i <= count; ++i) {
-            FUN_004baef0(0, 0, 1, &packet->pickup_positions[packet->count - i], &g_unk00643954, 5.0f, -1, 1.0f, 2000000.0f, 0, 1, 0);
+            FUN_004baef0(0, 0, 1, &packet->pickup_positions[packet->count - i], &v010, 5.0f, -1, 1.0f, 2000000.0f, 0, 1, 0);
         }
         packet->count -= count;
     }

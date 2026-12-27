@@ -16,6 +16,8 @@
 #include "legogame/players.h"
 #include "legogame/torpedo.h"
 
+extern PLAYERCHARACTERCONFIG g_unk037135c0[];
+
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/NewTerrain.h"
@@ -39,7 +41,6 @@ extern "C" {
     extern int g_unk00683c5c;
     extern int g_unk0370fe04;
     extern u16 g_unk0370fe0c;
-    extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 
     int qrand(void);
     void PlaySfx(char *name, NUVEC *position);

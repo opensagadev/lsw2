@@ -78,11 +78,12 @@ extern "C" {
     extern NUVEC g_unk03735fa0[2];
 
     int qrand(void);
-    int GetMenuID(void);
     int RotDiff(u16 from, u16 to);
     int ObstacleChain_GetPhase(WORLDINFO *world, int chain);
     void SetEnvMapMtx(void);
 }
+
+int GetMenuID(void);
 
 static NUVEC *g_unk00660c54;
 static int g_unk00660c64;
@@ -159,7 +160,7 @@ extern "C" void UpdateGameCameraShake(GAMECAMERA *camera, float ambient_amount) 
     camera->shake_amplitude = SeekLinearF(camera->shake_amplitude, amount, FRAMETIME * 2.0f);
     if (NuVecDistSqr(&camera->shake_direction, &camera->shake_target, NULL) < g_unk0063c0b8 * g_unk0063c0b8) {
         camera->shake_target.x = 0.0f;
-        camera->shake_target.y = qrand() * (1.0f / 65535.0f) * g_unk0063c0b4;
+        camera->shake_target.y = g_unk0063c0b4 * (qrand() * (1.0f / 65535.0f));
         camera->shake_target.z = 0.0f;
         NuVecRotateZ(&camera->shake_target, &camera->shake_target, qrand());
         camera->shake_target.x *= 1.3333334f;

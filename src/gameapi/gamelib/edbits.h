@@ -23,6 +23,7 @@ extern int edbits_particle_level_page;
 extern int edbits_override_backups;
 extern int edbits_types_error;
 extern int edbits_anim_page;
+extern int g_unk006511b8;
 extern int edbits_editmode;
 extern int *edbits_editor_enabled;
 extern EDUIATTR edblack;

@@ -125,7 +125,7 @@ extern "C" {
     extern GAMEOBJECT *player;
     extern GAMEOBJECT *player2;
     extern int g_unk00661b84;
-    extern int g_unk03707460[];
+    extern APICHARACTERMODELLIST FreePlayCharacters[];
     extern NUVEC *g_unk037079a0[MAX_PLAYERS];
     extern u16 g_unk03707530[MAX_PLAYERS];
     extern struct nucamera_s *pNuCam;
@@ -205,7 +205,6 @@ extern "C" {
     int bgGetProcActive(void);
     void ReCalculateCompletionPoints(void);
     void DrawPlayerIcon(int id, float x, float y, float z, float size, int frame, float, float, int);
-    int GetMenuID(void);
     CHARACTER_MODEL_LAYERS *APICharacterLoaded(int id);
     void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet);
     void ResetCoinPacket(PLAYERCOINPACKET *packet);
@@ -233,12 +232,14 @@ extern "C" {
     void Animate_DEFAULT(struct GameObject_s *obj);
 }
 
+int GetMenuID(void);
+
 NUGSCN *g_unk03713120[MAX_CHARACTERS];
 PLAYERCHARACTERCONFIG g_unk037135c0[MAX_CHARACTERS];
 NUVEC plr_lastpos;
 int g_unk03713500[MAX_PLAYERS];
 unsigned char g_unk03713520[MAX_PLAYERS];
-i16 g_unk03713530[MAX_PLAYERS];
+i16 FreePlayPlayers[MAX_PLAYERS];
 unsigned char g_unk03713540[MAX_PLAYERS];
 extern "C" unsigned char PlayerActive[MAX_PLAYERS];
 unsigned char g_unk037134e8[MAX_PLAYERS];
@@ -892,9 +893,9 @@ extern "C" int MakePlayerList(int nplayers) {
         obj = Player[i];
         if (obj) {
             if (g_unk00661b84 == 1) {
-                g_unk03713530[count] = g_unk03707460[i];
+                FreePlayPlayers[count] = FreePlayCharacters[i].model_id;
             } else if (g_unk00661b84 != 2) {
-                g_unk03713530[count] = obj->id;
+                FreePlayPlayers[count] = obj->id;
             }
             PlayerActive[count] = obj->player_controlled;
             if (obj->player.character_context != 6 && obj->player.weapon_draw_state != 2 &&
@@ -927,7 +928,7 @@ extern "C" int MakePlayerList(int nplayers) {
     }
     g_unk00661b84 = 0;
     for (i = count; i < MAX_PLAYERS; i++) {
-        g_unk03713530[i] = -1;
+        FreePlayPlayers[i] = -1;
     }
     return count;
 }
@@ -1383,7 +1384,7 @@ extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
             }
             if (time) {
                 duration = AnimDuration(obj->id, 0x61, 0.0f, 0.0f, 0);
-                count = (int)(duration * (1.0f / 3.0f));
+                count = (int)(duration * 3.3333333f);
                 if (NuFmod(duration, 3.0f) > 0.15f) {
                     count++;
                 }
@@ -1908,9 +1909,9 @@ extern "C" void MakeMapModelList(void) {
     g_unk03713550[1].character = g_unk00641be0[1];
     g_unk03713550[1].load = 1;
     g_unk03713550[2].character = -1;
-    g_unk03713530[0] = g_unk00641be0[0];
-    g_unk03713530[1] = g_unk00641be0[1];
-    g_unk03713530[2] = -1;
+    FreePlayPlayers[0] = g_unk00641be0[0];
+    FreePlayPlayers[1] = g_unk00641be0[1];
+    FreePlayPlayers[2] = -1;
 }
 
 static void LoadSingleCharacter(BGPROCINFO *proc) {
@@ -2675,11 +2676,11 @@ extern "C" void InitPlayers(void) {
     if (WORLD->current_level->flags & 2) {
         if (WORLD->area_index != 0x1c && !FreePlay) {
             if (UsePlayerList == 1) {
-                list = g_unk03713530;
-                if (g_unk03713530[0] != -1) {
-                    if (apicharsys->playermodelids[g_unk03713530[0]] == -1) {
+                list = FreePlayPlayers;
+                if (FreePlayPlayers[0] != -1) {
+                    if (apicharsys->playermodelids[FreePlayPlayers[0]] == -1) {
                         list = g_unk03706680;
-                    } else if (g_unk03713530[1] != -1 && apicharsys->playermodelids[g_unk03713530[1]] == -1) {
+                    } else if (FreePlayPlayers[1] != -1 && apicharsys->playermodelids[FreePlayPlayers[1]] == -1) {
                         list = g_unk03706680;
                     }
                 }
@@ -2687,7 +2688,7 @@ extern "C" void InitPlayers(void) {
                 list = g_unk03706680;
             }
         } else {
-            list = g_unk03713530;
+            list = FreePlayPlayers;
         }
         for (i = 0; list[i] != -1 && i < MAX_PLAYERS; i++) {
             obj = AddCreature(list[i], 1);

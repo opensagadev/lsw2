@@ -22,7 +22,7 @@ extern "C" {
     extern TERSURFACE g_unk00645730[32]; /* the water layers */
     void InitSurfaceInfo(void);
     void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height);
-    int SetObjOnSurface(GAMEOBJECT *object, int mode);
+    int SetPlayerOnSurface(GAMEOBJECT *object, int mode);
 #ifdef __cplusplus
 }
 #endif

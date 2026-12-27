@@ -63,11 +63,12 @@ extern "C" {
     extern unsigned int BonusCoinTotal;
     extern int BonusScore[2];
 
-    int GetMenuID(void);
     float DoubleScoreAlpha(void);
     void DrawInDoubleScoreZone(float time);
     char *GetCharacterName(int id, GAMEOBJECT *object);
 }
+
+int GetMenuID(void);
 
 float DIVPANEL3DX = 1222.0f;
 float DIVPANEL3DY = 1145.0f;

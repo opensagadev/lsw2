@@ -647,6 +647,8 @@ void MenuDrawDemoBlurb(MENU *menu) {
     }
 }
 
+extern struct HWND__ *pc_hwnd;
+
 extern "C" {
     /* The size and the refresh rate of the screen, now and as the video menu wants them. */
     extern int oldwidth;
@@ -665,7 +667,6 @@ extern "C" {
     extern char *(*menunames)[2];
     extern int gfxsettings[16];
     extern int skipgfx;
-    extern struct HWND__ *pc_hwnd;
 
     int PCGetHwFeature(int feature);
     void Set_global_RenderSetting(int feature, int on);

@@ -88,7 +88,7 @@ extern "C" {
     void FUN_004ade70(WORLDINFO *world);
     void FUN_0042f310(WORLDINFO *world);
     void FUN_004dade0(WORLDINFO *world);
-    void FUN_00407260(WORLDINFO *world);
+    void BuildIts_StoreProgress(WORLDINFO *world);
     void FUN_004cedf0(WORLDINFO *world);
     void FUN_00465360(WORLDINFO *world);
 }
@@ -98,6 +98,7 @@ extern int g_unk0066b3e4;
 extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 extern i16 g_unk00641c78[];
 int GetMenuID(void);
+extern i16 FreePlayPlayers[];
 
 /* Where a narrow part of a level ends. */
 typedef struct NARROWSOCK {
@@ -191,7 +192,6 @@ extern "C" {
     extern APICHARACTERMODELLIST FreePlayCharacters[0x31];
     extern int g_unk03707524;
     extern int g_unk03707760;
-    extern i16 FreePlayPlayers[];
     extern int g_unk0066a258;
     extern int makefreeplaymodellist;
     extern unsigned char g_unk006439d2;
@@ -3717,7 +3717,7 @@ void SarlaccPitB_Update(WORLDINFO *world) {
             }
             if (ready != 0 && ((player != NULL && (((u64)1 << player->object_id) & sarlaccdisco.area->checks) != 0) ||
                                (player2 != NULL && (((u64)1 << player2->object_id) & sarlaccdisco.area->checks) != 0))) {
-                sarlaccdisco.timer += FRAMETIME;
+                sarlaccdisco.timer = sarlaccdisco.timer + FRAMETIME;
                 if (!(sarlaccdisco.timer > g_unk00646668)) {
                     break;
                 }
@@ -3779,7 +3779,7 @@ void SarlaccPitB_Update(WORLDINFO *world) {
                     }
                 }
             } else {
-                sarlaccdisco.timer += FRAMETIME;
+                sarlaccdisco.timer = sarlaccdisco.timer + FRAMETIME;
                 if (sarlaccdisco.timer > g_unk00646674) {
                     sarlaccdisco.timer = 0.0f;
                     for (index = 0; index < 2; index++) {
@@ -5030,7 +5030,7 @@ void StoreLevelProgress(WORLDINFO *world) {
         FUN_0042f310(world);
         StoreProgressPushblocks(world);
         FUN_004dade0(world);
-        FUN_00407260(world);
+        BuildIts_StoreProgress(world);
         FUN_004cedf0(world);
         FUN_00465360(world);
     }

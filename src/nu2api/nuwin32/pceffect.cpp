@@ -9,6 +9,10 @@ extern "C" {
 }
 
 /* Printed a message in a debug build. */
+static void FUN_005ac080(const char *format, ...) {
+}
+
+/* Printed a message in a debug build. */
 static void FUN_005ac090(const char *format, ...) {
 }
 
@@ -32,12 +36,12 @@ int PCEFFECT::Create(const void *data, UINT size, int fx_type, void *pool, const
         default_info.flags = 0;
     }
     if (!effect_info && !data) {
-        FUN_005ac090("No shader parameters");
+        FUN_005ac080("No shader parameters");
     }
     if (!data) {
         generated_size = ShaderGenCompile(NULL, effect_info, pc_shader_buffer, 0x4000);
         if (generated_size > 0x4000) {
-            FUN_005ac090("Shader data buffer too small");
+            FUN_005ac080("Shader data buffer too small");
         }
         pc_shader_count++;
         d3dxCreateEffect(pc_shader_buffer, generated_size, NULL, NULL, 0, pool, (void **)&effect, NULL);

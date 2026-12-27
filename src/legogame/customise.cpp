@@ -50,13 +50,14 @@ extern "C" {
     extern VARIPTR g_unk0066a3f0;
 
     int qrand(void);
-    int GetMenuID(void);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
     void SetKillPartMom(NUVEC *momentum);
     void PartStop_Flickerer(struct PART_s *part);
     void PartImpact_Brick(struct PART_s *part);
     int FUN_004b89c0(struct PART_s *part);
 }
+
+int GetMenuID(void);
 
 extern CUSTOMISECATEGORY g_unk00643600[CUSTOM_CATEGORIES];
 extern float g_unk0064366c;

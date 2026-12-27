@@ -1323,7 +1323,7 @@ void PCStoreModelLocatorCoordinates(struct CHARACTER_MODEL_LAYERS *model, NUMTX 
 void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, NUMTX *world_matrix, NUMTX *joint_matrices,
                    DEFORMERWEIGHTSARRAY ***dwa_output, NUVEC *locator_positions, NUMTX *locator_matrices, unsigned int layer_mask) {
     i16 render_indices[32];
-    int render_count = MakeLayerList(model, render_indices, layer_mask);
+    int render_count = PCBuildModelLayerList(model, render_indices, layer_mask);
     if (render_count < 1) {
         return;
     }
@@ -2031,7 +2031,7 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
             evaluate_only = 0;
         }
 
-        render_count = MakeLayerList(model, render_indices, flags);
+        render_count = PCBuildModelLayerList(model, render_indices, flags);
         if (render_count < 1) {
             goto cleanup;
         }

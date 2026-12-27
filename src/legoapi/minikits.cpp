@@ -136,7 +136,7 @@ extern "C" void DumpMiniKits(WORLDINFO *world) {
     }
 }
 
-static void GameMsgUpdate_MiniKit(GAMEMESSAGE *message) {
+void GameMsgUpdate_MiniKit(GAMEMESSAGE *message) {
     float turn = NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f;
     message->y_rotation = (int)(turn * 65536.0f);
     message->x_rotation = (int)(NU_SIN_LUT(message->y_rotation * 2) * 1820.0f);

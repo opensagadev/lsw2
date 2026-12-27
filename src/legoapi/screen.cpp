@@ -56,7 +56,6 @@ extern "C" {
     extern float CutBorderScale;
     extern int g_unk0066a2b0;
     extern int g_unk0066a37c;
-    extern int g_unk00641be8;
     extern NUGSCN *g_unk0066a3c0;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
@@ -86,6 +85,7 @@ extern "C" {
 }
 
 int GetMenuID(void);
+extern int g_unk00641be8;
 
 int new_screen_y = 0;
 int new_screen_x = 0;
