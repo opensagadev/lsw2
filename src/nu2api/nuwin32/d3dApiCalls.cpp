@@ -14,7 +14,6 @@ extern "C" {
     extern int PS2_VCNTR_X;
     extern int PS2_VCNTR_Y;
 
-    extern "C" void PcInput_ClearPolled(void);
     extern "C" void PCFrameLock(void);
     extern "C" void PCFrameUnlock(void);
 
@@ -34,7 +33,9 @@ static void FUN_005a5fd0(const char *format, ...) {
 static void FUN_005a5fe0(const char *format, ...) {
 }
 
-extern NuKeyboardOwner nu_keyboard_owner;
+extern CD3DInput nu_keyboard_owner;
+
+void NudxInput_Clearflags(void);
 int pc_frame_section;
 D3DMATRIX pc_world_identity;
 
@@ -436,7 +437,7 @@ extern "C" int PCPresentFrame(void) {
     d3dSetRenderTarget(0, pc_display.GetBackBuffer());
     pc_unknown_3518780 = 0;
     pc_render_flags++;
-    PcInput_ClearPolled();
+    NudxInput_Clearflags();
     if (pc_extra_targets_enabled) {
         if (pc_feature_3513dec && pc_feature_3513e0c) {
             PCRestoreBackBufferTarget(1);
@@ -458,7 +459,7 @@ extern "C" void PCInitPlatform(HWND hwnd, HINSTANCE instance) {
     }
     pc_display.InitializeAdapter();
     pc_display.ResetFrameTimer();
-    nu_keyboard_owner.Setup(hwnd, instance);
+    nu_keyboard_owner.Initialize(hwnd, instance);
     PCInvalidateRenderTarget();
     FUN_005dc2c0();
     FUN_00581260();

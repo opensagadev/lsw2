@@ -13,7 +13,7 @@
  * The PC build keeps the menu core and the memory-card slot drawing; the PS2's
  * Draw_*, MenuDraw* and MenuUpdate* screens are other files here. */
 
-void PcInput_SetKeyboardUiOverride(int value);
+void NudxInput_SetMenuInput(int value);
 
 /* Memory-card state owned by the save code (the PS2's apisave.c / the PC's save
  * screens), named by address until those are decompiled. */
@@ -493,7 +493,7 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, int menu_id_count, int language_cou
     }
     MenuFadeEnabled = is_fade_enabled;
     MenuDrawDropShadows = is_shadow_enabled;
-    PcInput_SetKeyboardUiOverride(-1);
+    NudxInput_SetMenuInput(-1);
 }
 
 void MenuInitialise(MENUFNINFO *menu_info, int menu_id_count, int language_count, void (*fn)(MENU *menu, float y), int is_fade_enabled,
@@ -533,7 +533,7 @@ void MenuReset(void) {
     GameMenu[0].menu = -1;
     GameMenu[0].sfx = -1;
     GameMenuLevel = 0;
-    PcInput_SetKeyboardUiOverride(-1);
+    NudxInput_SetMenuInput(-1);
 }
 
 void MenuRegisterSoundFX(int move, int select, int back, int noentry) {
@@ -563,7 +563,7 @@ MENU *NewMenu(int menucode, int y, int level) {
 
     menu = NULL;
     menu_index = -1;
-    PcInput_SetKeyboardUiOverride(1);
+    NudxInput_SetMenuInput(1);
     CurrentMenuId = menucode;
     for (i = 0; i < MenusUsed; i++) {
         if (MenuInfo[i].id == menucode) {
@@ -677,7 +677,7 @@ void BackupMenu(void) {
         MenuAlpha = 0.0f;
         MenuA = 0;
         if (GameMenuLevel == 0) {
-            PcInput_SetKeyboardUiOverride(-1);
+            NudxInput_SetMenuInput(-1);
         }
     }
 }
@@ -707,7 +707,7 @@ void BackupMenuNoFn(void) {
         menu->menu_time = 0.0f;
         menu->sfx = MENUSFX_MENUBACK;
         if (GameMenuLevel == 0) {
-            PcInput_SetKeyboardUiOverride(-1);
+            NudxInput_SetMenuInput(-1);
         }
         MenuAlpha = 0.0f;
         MenuA = 0;

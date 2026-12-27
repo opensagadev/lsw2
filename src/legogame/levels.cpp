@@ -334,7 +334,7 @@ extern "C" {
     extern int GameMenuLevel;
     void PauseGame(int index);
     int PlayersDropInOut(void);
-    int NuPadRead(NUPAD *pad, int unknown);
+    int NuPCReadPad(NUPAD *pad, int unknown);
     int IsSRHacked4(void);
     int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
                         float *distance);
@@ -1399,7 +1399,7 @@ extern "C" int ReadPad(int port) {
     gamepad->right_pressed = 0;
     gamepad->buttons_held = 0;
     gamepad->buttons_pressed = 0;
-    if (pad == NULL || NuPadRead(pad, 0) == 0) {
+    if (pad == NULL || NuPCReadPad(pad, 0) == 0) {
         if (mode != 1) {
             mode = 0;
         }

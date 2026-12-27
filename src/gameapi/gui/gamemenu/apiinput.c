@@ -34,10 +34,10 @@ typedef struct PADCAPS_s {
 #include "nu2api/nucore/folded.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nulang.h"
-PADSTATE *FUN_0059a2d0(int pad);
-PADCAPS *FUN_0059a350(int pad);
-void FUN_0059a750(int *used, int count);
-void FUN_0059a3e0(NUCONFIGSETTINGS *table);
+PADSTATE *NuPCReadPadValues(int pad);
+PADCAPS *NuPCReadPadCaps(int pad);
+void NudxInput_SetUsageFlags(int *used, int count);
+void NuSetGameControls(NUCONFIGSETTINGS *table);
 const unsigned char *PcInput_GetMouseSample(void);
 int PcInput_GetKeyboardOverride(void);
 int NuInputIsKeyboardKey(unsigned int key);
@@ -356,7 +356,7 @@ void PcCtlInitText(char **names1, char **names2, char **padnames) {
             }
         }
     }
-    FUN_0059a750(used, 24);
+    NudxInput_SetUsageFlags(used, 24);
     PcCtlText2 = names2 != NULL ? PcCtlNamePtrs2 : NULL;
     PcControlUsed = (int *)PcCtlNamePtrs1;
     n = 0;
@@ -449,14 +449,14 @@ void PcCtlBind(int player, int row, int key) {
     index = PcCtlRow[row] + player * 24;
     (&PcInputCur1.v[0])[index] = key;
     PcCtlClearDuplicates(index);
-    FUN_0059a3e0(&PcInputCur1);
+    NuSetGameControls(&PcInputCur1);
     PcCtlWaiting = 0;
 }
 
 /* Reads the two pads' states for the controls screen. */
 void PcCtlReadPads(void) {
-    PcCtlPad1 = FUN_0059a2d0(0);
-    PcCtlPad2 = FUN_0059a2d0(1);
+    PcCtlPad1 = NuPCReadPadValues(0);
+    PcCtlPad2 = NuPCReadPadValues(1);
     PcCtlPadMask1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
     PcCtlPadMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
 }
@@ -471,8 +471,8 @@ void api_pc_runconfigmenu(void) {
 
     PcCtlPlayer = 0;
     PcCtlWaiting = 0;
-    PcCtlCaps1 = FUN_0059a350(0);
-    PcCtlCaps2 = FUN_0059a350(1);
+    PcCtlCaps1 = NuPCReadPadCaps(0);
+    PcCtlCaps2 = NuPCReadPadCaps(1);
     PcInputSrc1 = PcCtlPickTable(0, PCGetKeyFlag(0), PCGetKeyFlag(1));
     table = PcCtlPickTable(1, PCGetKeyFlag(0), PCGetKeyFlag(1));
     PcInputCur1 = *PcInputSrc1;

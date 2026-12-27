@@ -1,9 +1,9 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
 #include "common.h"
-#include "nu2api/nuwin32/pcapi.h"
+#include "nu2api/nucore/nutypes.h"
 extern "C" {
 #include "nu2api/nucore/nupad.h"
-    extern "C" int NuPadRead(NUPAD *pad, int port);
+    extern "C" int NuPCReadPad(NUPAD *pad, int port);
 
     void PCFlagSetPair(void);
 
@@ -105,7 +105,7 @@ extern "C" void NuScratchRelease(void) {
 }
 
 extern "C" int NuPs2ReadPad(NUPAD *pad) {
-    return NuPadRead(pad, -1);
+    return NuPCReadPad(pad, -1);
 }
 
 unsigned int pc_dmatag_start;
