@@ -8,9 +8,11 @@ typedef struct GAMEMESSAGE_s {
     unsigned char unknown_00[0x90];
     u16 x_rotation; /* 0x90 */
     u16 y_rotation; /* 0x92 */
-    unsigned char unknown_94[0x10];
+    unsigned char unknown_94[0xa2 - 0x94];
+    unsigned char alpha; /* 0xa2 */
+    unsigned char unknown_a3;
     unsigned char type; /* 0xa4, how it is drawn */
-    unsigned char unknown_a5[0xb];
+    unsigned char unknown_a5[0xb0 - 0xa5];
 } GAMEMESSAGE;
 
 typedef char check_GAMEMESSAGE_size[sizeof(GAMEMESSAGE) == 0xb0 ? 1 : -1];

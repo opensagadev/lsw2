@@ -4,7 +4,6 @@ extern "C" {
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/zipup.h"
-#include "nu2api/numath/vumtx.h"
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -15,6 +14,8 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
     extern int VehicleArea;
 }
+
+#include "nu2api/numath/vumtx.h"
 
 NUMTL *ropemtl;
 

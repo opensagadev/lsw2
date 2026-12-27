@@ -1381,8 +1381,8 @@ extern "C" int PickupCollide(GAMEOBJECT *object) {
                         if ((object->character_data->model_flags & 0x2000) && object->player.torpedo &&
                             object->player.torpedo->count < getMaxTorpedos(object)) {
                             object->player.torpedo->pickup_positions[object->player.torpedo->count] = pickup->position;
-                            object->player.torpedo->x_rotations[object->player.torpedo->count] = pickup->shadow_z;
-                            object->player.torpedo->y_rotations[object->player.torpedo->count] = pickup->shadow_x;
+                            object->player.torpedo->pickup_yaw[object->player.torpedo->count] = pickup->shadow_z;
+                            object->player.torpedo->pickup_pitch[object->player.torpedo->count] = pickup->shadow_x;
                             object->player.torpedo->count++;
                             object->player.torpedo->pickup_timer = 0.0f;
                         }

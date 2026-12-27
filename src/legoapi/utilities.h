@@ -17,6 +17,8 @@ extern "C" {
     int qrand(void);
     int RotDiff(u16 current, u16 target);
     u16 SeekRot(u16 current, u16 target, float rate);
+    void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
+    void GetRotationAngles(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
     float SeekLinearF(float current, float target, float step);
     u16 TurnRot(u16 current, u16 target, int speed);
     void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate);

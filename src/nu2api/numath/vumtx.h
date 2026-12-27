@@ -4,10 +4,30 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 
-/* The matrix rotations that the C++ files take inline. Each object that uses one keeps a copy and
- * the linker folds them into one. */
+extern "C" void NuMtxSetRotationAxis(NUMTX *m, NUANG angle, NUVEC *axis);
 
-inline void VuMtxSetRotationZ(NUMTX *m, NUANG a) {
+/* The matrix rotations that the C++ files take inline. Each object that uses one keeps a copy and
+ * the linker folds them into one, so the copy that is left lies in the first file that uses it. */
+
+static __inline void VuVecCopy(NUVEC4 *v, NUVEC4 *v0) {
+    v->x = v0->x;
+    v->y = v0->y;
+    v->z = v0->z;
+    v->w = v0->w;
+}
+
+static __inline void VuMtxCopy(NUMTX *m, NUMTX *m0) {
+    VuVecCopy((NUVEC4 *)&m->_00, (NUVEC4 *)&m0->_00);
+    VuVecCopy((NUVEC4 *)&m->_10, (NUVEC4 *)&m0->_10);
+    VuVecCopy((NUVEC4 *)&m->_20, (NUVEC4 *)&m0->_20);
+    VuVecCopy((NUVEC4 *)&m->_30, (NUVEC4 *)&m0->_30);
+}
+
+static __inline void VuMtxSetIdentity(NUMTX *m) {
+    VuMtxCopy(m, &numtx_identity);
+}
+
+static __inline void VuMtxSetRotationZ(NUMTX *m, NUANG a) {
     float cosz = NU_COS_LUT(a);
     float sinz = NU_SIN_LUT(a);
 
@@ -29,7 +49,7 @@ inline void VuMtxSetRotationZ(NUMTX *m, NUANG a) {
     m->_33 = numtx_identity._33;
 }
 
-inline void VuMtxRotateX(NUMTX *m, NUANG a) {
+static __inline void VuMtxRotateX(NUMTX *m, NUANG a) {
     float cosx;
     float sinx;
     float m01;
@@ -54,7 +74,7 @@ inline void VuMtxRotateX(NUMTX *m, NUANG a) {
     m->_32 = (m31 * sinx) + (m->_32 * cosx);
 }
 
-inline void VuMtxRotateY(NUMTX *m, NUANG a) {
+static __inline void VuMtxRotateY(NUMTX *m, NUANG a) {
     float cosx;
     float sinx;
     float m00;
@@ -79,7 +99,7 @@ inline void VuMtxRotateY(NUMTX *m, NUANG a) {
     m->_32 = m->_32 * cosx - m30 * sinx;
 }
 
-inline void VuMtxRotateZ(NUMTX *m, NUANG a) {
+static __inline void VuMtxRotateZ(NUMTX *m, NUANG a) {
     float cosx;
     float sinx;
     float m00;
