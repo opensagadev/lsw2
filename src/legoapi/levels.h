@@ -14,15 +14,16 @@ enum LEVEL_FLAGS {
 };
 
 typedef struct level_data_s {      // size 0x78
-    char *dir;                     // 0x000
+    i32 name_id;                   // 0x000
     u32 flags;                     // 0x004
-    unsigned char pad_008[0x1c];   // 0x008
-    i8 area_index;                 // 0x024
-    unsigned char pad_025[0x7];    // 0x025
+    char *dir;                     // 0x008
+    char *name;                    // 0x00c
+    unsigned char pad_010[0x1c];   // 0x010
     i16 music_index;               // 0x02c
     u8 mipmap_mode;                // 0x02e
     u8 blob_shadow_alpha;          // 0x02f
-    unsigned char pad_030[0x2];    // 0x030
+    i8 area_index;                 // 0x030
+    unsigned char pad_031[0x1];    // 0x031
     u8 blob_shadow_fade_near;      // 0x032
     u8 blob_shadow_fade_far;       // 0x033
     f32 near_clip;                 // 0x034

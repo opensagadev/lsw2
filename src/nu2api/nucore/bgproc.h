@@ -5,8 +5,10 @@
 
 /* Background requests: DoFn runs on the loader thread (or at frame end), AckFn after it
  * or on abort. */
-typedef void bgprocdofn();
-typedef void bgprocackfn();
+struct bgprocinfo_s;
+
+typedef void bgprocdofn(struct bgprocinfo_s *info);
+typedef void bgprocackfn(struct bgprocinfo_s *info);
 
 typedef struct bgvar_s {
     int type;

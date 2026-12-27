@@ -447,7 +447,7 @@ typedef void NUCUTSCENEFINDCHARACTERS(NUGCUTSCENE *cutscene);
 typedef void NUCUTSCENERIGIDCOLLISIONCHECK(NUGCUTRIGID *rigid, NUMTX *mtx);
 typedef void NUCUTSCENERIGIDPOSTRENDER(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUMTX *mtx);
 typedef void NUCUTSCENEDESTROYCHARACTERS(NUGCUTSCENE *cutscene);
-typedef void NUCUTSCENERESETCHARACTERS(); /* arguments not known yet */
+typedef void NUCUTSCENERESETCHARACTERS(instNUGCUTSCENE *icutscene);
 typedef void NUCUTSCENEREQUESTSFX(instNUGCUTSCENE *icutscene);
 typedef void NUCUTSCENESFXUPDATE(NUGCUTLOCATORSYS *locatorsys, instNUGCUTLOCATOR *ilocator, NUGCUTLOCATOR *locator, float current_frame,
                                  NUMTX *wm, int paused);

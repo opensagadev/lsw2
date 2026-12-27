@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 #include "gameapi/ai/aisys/aisys.h"
+#include "legoapi/cutscenes.h"
 #include "legoapi/levels.h"
 #include "nu2api/nu3d/nugscn.h"
 #ifdef __cplusplus
@@ -19,6 +20,14 @@ typedef struct LEVELSFXENTRY {
     unsigned char references;  /* 0xe */
     unsigned char unknown_00f; /* 0xf */
 } LEVELSFXENTRY;
+
+/* An object of the game in the level's scene. */
+typedef struct LEVEL_OBJECT_RUNTIME {
+    NUHSPECIAL special;   /* 0x0 */
+    i16 platform_id;      /* 0xc */
+    unsigned char active; /* 0xe */
+    unsigned char unknown_0f;
+} LEVEL_OBJECT_RUNTIME;
 
 /* A loaded level with everything that lives in its buffer. Members without a proven place are padding: name them here
  * when the code shows them (saga-pc has about the same members in the same order). */
@@ -77,16 +86,19 @@ typedef struct WORLDINFO_s {
     int page_part; /* 0x0898 */
     int page_anim; /* 0x089c */
     unsigned char unknown_8a0[4];
-    struct GRABBER *grabber;           /* 0x08a4 */
-    unsigned char cutscenes[8][0x100]; /* 0x08a8 */
-    int cutscene_count;                /* 0x10a8 */
-    unsigned char unknown_10ac[0x1134 - 0x10ac];
+    struct GRABBER *grabber;                /* 0x08a4 */
+    CUTINFO cutscenes[MAX_LEVEL_CUTSCENES]; /* 0x08a8 */
+    int cutscene_count;                     /* 0x10a8 */
+    unsigned int cutscene_characters[8];    /* 0x10ac, a bit for each character id the cut scenes use */
+    unsigned char unknown_10cc[0x1134 - 0x10cc];
     struct ripple_effect_s *ripple_effects; /* 0x1134 */
     int ripple_effect_count;                /* 0x1138 */
     struct rtlset *rtl_set;                 /* 0x113c */
     unsigned char unknown_1140[8];
     struct LEVEL_OBJECT_RUNTIME *level_objects; /* 0x1148 */
-    unsigned char unknown_114c[0x1184 - 0x114c];
+    unsigned char unknown_114c[4];
+    struct nugspline_s *start_cam_spline; /* 0x1150 */
+    unsigned char unknown_1154[0x1184 - 0x1154];
     struct nugspline_s **camera_splines; /* 0x1184 */
     unsigned char unknown_1188[0x11ac - 0x1188];
     LEVELSFXENTRY level_sfx[64]; /* 0x11ac */
