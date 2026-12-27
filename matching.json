@@ -2128,7 +2128,7 @@
     {"name": "SetSoundFadeDist", "symbol": "_SetSoundFadeDist", "address": "0x004c52f0", "units": ["src/legoapi/audio.cpp"], "target_size": 503, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004c54f0", "symbol": "?FUN_004c54f0@@YAHXZ", "address": "0x004c54f0", "units": ["src/legoapi/audio.cpp"], "target_size": 267, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GamePlayMusic", "symbol": "_GamePlayMusic", "address": "0x004c5600", "units": ["src/legoapi/audio.cpp"], "target_size": 311, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ProcessMusicChanges", "symbol": "_ProcessMusicChanges", "address": "0x004c5740", "units": ["src/legoapi/audio.cpp"], "target_size": 1199, "exact_match": false, "status": "different", "objdiff_percent": 86.1},
+    {"name": "ProcessMusicChanges", "symbol": "_ProcessMusicChanges", "address": "0x004c5740", "units": ["src/legoapi/audio.cpp"], "target_size": 1199, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "LoadShelfSplines", "symbol": "?LoadShelfSplines@@YAXXZ", "address": "0x004c5bf0", "units": ["src/legogame/shop.cpp"], "target_size": 318, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitExtraList", "symbol": "?InitExtraList@@YAXXZ", "address": "0x004c5d30", "units": ["src/legogame/shop.cpp"], "target_size": 336, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitAlphaList", "symbol": "?InitAlphaList@@YAXXZ", "address": "0x004c5e80", "units": ["src/legogame/shop.cpp"], "target_size": 202, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738811,
-    "exact_match_bytes": 852543,
-    "exact_match_percent": 49.030228127151254,
-    "fuzzy_coverage_percent": 71.65524890284217,
+    "exact_match_bytes": 853742,
+    "exact_match_percent": 49.09918329249125,
+    "fuzzy_coverage_percent": 71.66483367082444,
     "functions": 6201,
-    "exact_functions": 4590,
-    "different_functions": 538,
+    "exact_functions": 4591,
+    "different_functions": 537,
     "unwritten_functions": 1073
   }
 }

@@ -1241,6 +1241,7 @@ address,symbol,size,ctype,unit
 0x00469fc0,?BlockadeRunnerD_Init@@YAXPAUWORLDINFO_s@@@Z,259,,legogame/levels.cpp
 0x0046a0d0,legogame/levels.cpp:?PartKill_EjectedCreature@@YAXPAUPART_s@@H@Z,69,,
 0x0046a120,_MtlReadEventHandler,,,
+0x0046a120,_MusicSeeking,,,
 0x0046a120,_NuVecClipTestPointVU0,,,
 0x0046a120,_edbitsGetSoundName,,,
 0x0046a120,legogame/levels.cpp:?PartKill_DrawCreature@@YAHPAUPART_s@@@Z,3,,
