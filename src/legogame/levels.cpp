@@ -21,6 +21,7 @@
 #include "legoapi/minitroopers.h"
 #include "legoapi/screen.h"
 #include "legoapi/surfaces.h"
+#include "legoapi/pushblocks.h"
 #include "legoapi/text.h"
 #include "legoapi/timing.h"
 #include "legoapi/tubes.h"
@@ -326,6 +327,10 @@ extern "C" {
     extern int g_unk0064bb64;
     extern TUBE *g_unk03706590[3];
     extern float g_unk0066a25c;
+    extern float g_unk0066a260; /* how long a cage has been above the conveyor */
+    extern float g_unk00669dac;
+    extern float g_unk006464c0;
+    void SetObjToAnimEnd(NUHSPECIAL *special, int to_end);
     extern float g_unk00669c78;
     extern int g_unk00669da4[2];
     extern unsigned char g_unk037072e0[4];
@@ -2457,14 +2462,15 @@ static void BlockadeRunnerD_EjectCreature(int door) {
     int characters[4] = {0xf, 0x2b, 0xf, 0x30};
     ADDPART ap;
     NUMTX matrix;
+    int character;
     int index;
     for (index = 0; index < 8; index++) {
         if (LevGamePart[index] == NULL) {
             NuMtxSetTranslation(&matrix, &g_unk00646424[door]);
-            LevGameObject[index] =
-                AddDynamicCreature(characters[qrand() / 0x4000], &g_unk00646424[door], 0, "default", NULL, NULL, 0, NULL, NULL, 0, 0);
+            character = characters[qrand() / 0x4000];
+            LevGameObject[index] = AddDynamicCreature(character, &g_unk00646424[door], 0, "default", NULL, NULL, 0, NULL, NULL, 0, 0);
             if (LevGameObject[index] != NULL) {
-                LevGameObject[index]->bolts_dont_get_deflected_back = 1;
+                LevGameObject[index]->dont_move = 1;
                 LevGameObject[index]->ai_packet.anim_override[0] = 0x8e;
                 LevGameObject[index]->ai_packet.anim_override[1] = 5;
                 LevGameObject[index]->flags_ef0 |= 0x800000;
@@ -2481,7 +2487,7 @@ static void BlockadeRunnerD_EjectCreature(int door) {
                 ap.DrawFn = PartKill_DrawCreature;
                 ap.frametime = FRAMETIME;
                 LevGamePart[index] = AddPart(&ap);
-                LevGamePart[index]->life = 30.0f;
+                LevGamePart[index]->lifeleft = 30.0f;
                 if (LevGamePart[index] == NULL) {
                     KillGameObject(LevGameObject[index], 4);
                     LevGameObject[index] = NULL;
@@ -2791,6 +2797,239 @@ void TatooineBInit(WORLDINFO *world) {
     g_unk03707ac0 = NuSplineFind(world->current_gscn, "r2_switch_lineup2");
     g_unk00669c78 = g_unk0066a25c;
     LevTime[0] = 0.0f;
+}
+
+void TatooineBUpdate(WORLDINFO *world) {
+    NUVEC grates[2] = {{-2.24789f, 0.01664f, -4.94323f}, {21.6768f, 0.01664f, -14.6808f}};
+    NUVEC conveyor = {-0.76f, 0.18f, 4.99f};
+    OBSTACLE *door = LevGizObst[0];
+    OBSTACLE *cover = LevGizObst[14];
+    OBSTACLE *pan = LevGizObst[15];
+    OBSTACLE *gate;
+    OBSTACLE *handle_1;
+    OBSTACLE *handle_2;
+    NUINSTANIM *instance;
+    AIANTINODE *node;
+    nuanimdata_s *anim;
+    float time;
+    int cage;
+    int count;
+    int special;
+    int flag;
+    int index;
+
+    if (cover != NULL && door != NULL) {
+        if (world->push_block_count > 0 && (WORLD->push_blocks->state_flags & 0x800000) != 0) {
+            AIAntinodeCreateSingleFrame(&WORLD->push_blocks->snap_origin, NuFsqrt(WORLD->push_blocks->force->use_range_squared));
+        }
+        cage = -1;
+        instance = NuSpecialGetInstAnim(&LevHSpecial[0]);
+        if (instance != NULL) {
+            time = instance->ltime;
+            if (time >= 4.0f && time <= 8.0f) {
+                cage = 0;
+            } else if (time >= 31.0f && time <= 35.0f) {
+                cage = 1;
+            } else if (time >= 54.0f && time <= 58.0f) {
+                cage = 2;
+            }
+            if (cage != -1) {
+                g_unk0066a260 += FRAMETIME;
+            } else {
+                g_unk0066a260 = 0.0f;
+            }
+        }
+        if (LevTime[0] > 0.0f) {
+            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[109].effect,
+                                              (NUVEC *)&NuSpecialGetDrawMtx(&LevHSpecial[24])->_30, 60, FRAMETIME, 0, 0, 0);
+            LevTime[0] -= FRAMETIME;
+        }
+        if (g_unk0066a260 >= 1.0f) {
+            Obstacle_Unlock(NULL, cover);
+            Obstacle_PlayForwards(NULL, cover, 0, 0);
+            door->disabled = 0;
+            Obstacle_Unlock(NULL, pan);
+            if (g_unk0066a260 > 0.0f) {
+                time = (1.0f - NuFabs(NU_SIN_LUT((int)(g_unk00669dac * 32768.0f + 16384.0f)))) * 0.025f + g_unk0066a25c;
+                NuSpecialGetDrawMtx(&LevHSpecial[0])->_31 = time;
+                g_unk00669c78 = time;
+                *(NUVEC *)&NuSpecialGetDrawMtx(&LevHSpecial[23])->_30 = *(NUVEC *)&NuSpecialGetDrawMtx(&LevHSpecial[0])->_30;
+                g_unk00669dac += FRAMETIME;
+                if (g_unk00669dac >= 1.0f) {
+                    g_unk00669dac -= 1.0f;
+                }
+                NuSpecialSetVisibility(&LevHSpecial[23], 1);
+                PlaySfx("NegX_PlasmaLp", (NUVEC *)&NuSpecialGetDrawMtx(&LevHSpecial[0])->_30);
+            }
+        } else {
+            g_unk00669dac = 0.0f;
+            g_unk00669c78 = SeekValF(g_unk00669c78, g_unk0066a25c, 5.0f);
+            NuSpecialGetDrawMtx(&LevHSpecial[0])->_31 = g_unk00669c78;
+            NuSpecialGetDrawMtx(&LevHSpecial[23])->_31 = g_unk00669c78;
+            Obstacle_Lock(NULL, cover);
+            Obstacle_PlayBackwards(NULL, cover);
+            door->disabled = 1;
+            Obstacle_Lock(NULL, pan);
+            Obstacle_PlayBackwards(NULL, pan);
+            NuSpecialSetVisibility(&LevHSpecial[23], 0);
+        }
+        NuSpecialUpdate(&LevHSpecial[0]);
+        NuSpecialUpdate(&LevHSpecial[23]);
+        for (index = 1; index <= 3; index++) {
+            if (NuSpecialGetVisibilityFn(&LevHSpecial[index])) {
+                if (LevFlag[10 + index] == 0) {
+                    PlaySfx("greenlighton", NuSpecialGetDrawPos(&LevHSpecial[index]));
+                    LevFlag[10 + index] = 1;
+                }
+            } else {
+                LevFlag[10 + index] = 0;
+            }
+        }
+        for (index = 0; index < 3; index++) {
+            g_unk03706590[index]->active = 0;
+            NuSpecialSetVisibility(&LevHSpecial[4 + index], 1);
+            NuSpecialSetVisibility(&LevHSpecial[1 + index], 0);
+        }
+        if (cage != -1) {
+            NuSpecialSetVisibility(&LevHSpecial[4 + cage], 0);
+            NuSpecialSetVisibility(&LevHSpecial[1 + cage], 1);
+        }
+        if (!door->locked && cage != -1 && Obstacle_Finished(cover)) {
+            g_unk03706590[cage]->active = 1;
+            LevTime[0] = g_unk006464c0;
+        }
+        if (LevFlag[0] == 0) {
+            count = 0;
+            for (index = 0; index < g_unk037072e0[0]; index++) {
+                if (LevForceObj[index] != NULL && LevForceObj[index]->finished) {
+                    count++;
+                }
+            }
+            for (index = 0; index < count; index++) {
+                OBSTACLE *light = LevGizObst[9 + index];
+
+                if (light != NULL && Obstacle_LockState(NULL, light) == 1) {
+                    Obstacle_Unlock(NULL, light);
+                    Obstacle_PlayForwards(NULL, light, 0, 1);
+                }
+            }
+            if (count == 5) {
+                LevFlag[0] = 1;
+            }
+        }
+        gate = LevGizObst[16];
+        handle_1 = LevGizObst[17];
+        handle_2 = LevGizObst[18];
+        if (gate != NULL && handle_1 != NULL && handle_2 != NULL && Obstacle_Finished(gate)) {
+            Obstacle_SetToEnd(handle_1);
+            Obstacle_Lock(NULL, handle_1);
+            handle_1->disabled = 1;
+            Obstacle_SetToEnd(handle_2);
+            Obstacle_Lock(NULL, handle_2);
+            handle_2->disabled = 1;
+        }
+        for (index = 0; index < 2; index++) {
+            if (g_unk00669da4[index] >= 0 && !NuSpecialGetVisibilityFn(&LevHSpecial[g_unk00669da4[index]])) {
+                node = AIAntinodeCreateSingleFrame(&grates[index], 1.0f);
+                if (node != NULL) {
+                    node->type = 2;
+                    node->rx = 0.25f;
+                    node->rz = 0.25f;
+                }
+            }
+        }
+        if (LevFlag[1] == 0) {
+            if (g_unk037072e0[1] < 4) {
+                g_unk037072e0[1] = 0;
+                for (index = 1; index <= 4; index++) {
+                    if (Obstacle_Finished(LevGizObst[index])) {
+                        NuSpecialSetVisibility(&LevHSpecial[6 + index], 1);
+                        NuSpecialSetVisibility(&LevHSpecial[14 + index], 0);
+                        g_unk037072e0[1]++;
+                    } else {
+                        NuSpecialSetVisibility(&LevHSpecial[6 + index], 0);
+                        NuSpecialSetVisibility(&LevHSpecial[14 + index], 1);
+                    }
+                }
+            } else {
+                LevFlag[1] = 1;
+            }
+        }
+        if (LevFlag[1] != 0) {
+            for (index = 25; index < 29; index++) {
+                SetObjToAnimEnd(&LevHSpecial[index], 1);
+            }
+            if (LevFlag[10] == 0 && Obstacle_AtStart(LevGizObst[19])) {
+                ObstacleChain_SetPhase(world, 25, 1, 0);
+                LevFlag[10] = 1;
+            }
+        }
+        if (LevFlag[2] == 0) {
+            if (g_unk037072e0[2] < 4) {
+                g_unk037072e0[2] = 0;
+                for (index = 5; index <= 8; index++) {
+                    if (Obstacle_Finished(LevGizObst[index])) {
+                        NuSpecialSetVisibility(&LevHSpecial[6 + index], 1);
+                        NuSpecialSetVisibility(&LevHSpecial[14 + index], 0);
+                        g_unk037072e0[2]++;
+                    } else {
+                        NuSpecialSetVisibility(&LevHSpecial[6 + index], 0);
+                        NuSpecialSetVisibility(&LevHSpecial[14 + index], 1);
+                    }
+                }
+            } else {
+                LevFlag[2] = 1;
+            }
+        }
+        if (LevFlag[2] != 0) {
+            for (index = 29; index < 33; index++) {
+                SetObjToAnimEnd(&LevHSpecial[index], 1);
+            }
+            if (LevFlag[11] == 0 && Obstacle_AtStart(LevGizObst[20])) {
+                ObstacleChain_SetPhase(world, 26, 1, 0);
+                LevFlag[11] = 1;
+            }
+        }
+        if (LevFlag[1] == 0) {
+            special = 25;
+            flag = 3;
+            for (index = 0; index < 4; index++) {
+                instance = NuSpecialGetInstAnim(&LevHSpecial[special]);
+                anim = world->current_gscn->instanimdata[instance->anim_ix];
+                time = instance->ltime;
+                if (NuAnimEndFrameOld(anim) <= time) {
+                    if (LevFlag[flag] == 0) {
+                        LevFlag[flag] = 1;
+                        PlaySfx("env_padlight_on", NuSpecialGetDrawPos(&LevHSpecial[special]));
+                    }
+                } else {
+                    LevFlag[flag] = 0;
+                }
+                special++;
+                flag++;
+            }
+        }
+        if (LevFlag[2] == 0) {
+            special = 29;
+            flag = 7;
+            for (index = 0; index < 4; index++) {
+                instance = NuSpecialGetInstAnim(&LevHSpecial[special]);
+                anim = world->current_gscn->instanimdata[instance->anim_ix];
+                time = instance->ltime;
+                if (NuAnimEndFrameOld(anim) <= time) {
+                    if (LevFlag[flag] == 0) {
+                        LevFlag[flag] = 1;
+                        PlaySfx("env_padlight_on", NuSpecialGetDrawPos(&LevHSpecial[special]));
+                    }
+                } else {
+                    LevFlag[flag] = 0;
+                }
+                special++;
+                flag++;
+            }
+        }
+        PlaySfxByIdAndSetVolume(LevSfxId[0], &conveyor, 0.5f);
+    }
 }
 
 void MosEisleyA_Init(WORLDINFO *world) {

@@ -443,14 +443,13 @@ void MakeBaddiesForgetAboutParty(int check_hostility) {
 int CanFightLikeAJedi(GAMEOBJECT *object) {
     if (IsCategory(object, 0) != 0) {
         return 1;
-    }
-    if (object->id == 0x37) {
+    } else if (object->id == 0x37) {
         return 1;
-    }
-    if (object->id == 0x3b) {
+    } else if (object->id == 0x3b) {
         return 1;
+    } else {
+        return object->id == 0xbd;
     }
-    return object->id == 0xbd;
 }
 
 static void TestWalkAround(APIOBJECT *object, APIOBJECT *centre, NUVEC *difference, float radius) {

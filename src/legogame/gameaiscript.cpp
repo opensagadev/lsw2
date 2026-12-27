@@ -142,6 +142,217 @@ static int PartyMemberInWay(GAMEOBJECT *object, GAMEOBJECT *opponent) {
     return 0;
 }
 
+/* Takes one of the locators that is seen (or is not) and near enough out of the list. */
+AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, int count, float clip_radius, NUVEC *position, float max_distance,
+                                 int outside_camera) {
+    int candidate_count = 0;
+    AILOCATOR *result = NULL;
+    int candidates[32];
+    NUVEC delta;
+    int selected;
+    int i;
+
+    if (count > 32) {
+        count = 32;
+    }
+    for (i = 0; i < count; i++) {
+        if (locators[i] != NULL) {
+            if (outside_camera != 0) {
+                if (NuCameraClipTestSphere(&locators[i]->pos, 0.0f, &numtx_identity) != 0) {
+                    continue;
+                }
+            } else if (clip_radius > 0.0f && NuCameraClipTestSphere(&locators[i]->pos, clip_radius, &numtx_identity) == 0) {
+                continue;
+            }
+            if (max_distance == 1000000000.0f || NuVecDistSqr(position, &locators[i]->pos, &delta) < max_distance * max_distance) {
+                candidates[candidate_count++] = i;
+            }
+        }
+    }
+    if (candidate_count != 0) {
+        selected = candidates[NuRandInt() % candidate_count];
+        result = locators[selected];
+        locators[selected] = NULL;
+    }
+    return result;
+}
+
+/* Gives back the locators of characters that are gone or have another one now. */
+void AILocatorGroup_CheckLocatorsStillAssigned(AILOCATORGROUP *group) {
+    GAMEOBJECT *object;
+    int i;
+
+    if (group != NULL) {
+        for (i = 0; i < group->count; i++) {
+            if (group->owners[i] != 0xff) {
+                if (group->owners[i] < HIGHGAMEOBJECT) {
+                    object = &Obj[group->owners[i]];
+                    if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
+                        (object->dead != 0 && !(object->invulnerable_timer > 0.0f)) || object->ai_packet.locator != group->locators[i]) {
+                        group->owners[i] = 0xff;
+                    }
+                } else {
+                    group->owners[i] = 0xff;
+                }
+            }
+        }
+    }
+}
+
+/* Gives the object the free locator nearest to the position. */
+static void FUN_0044e600(AILOCATORGROUP *group, GAMEOBJECT *object, float max_range, NUVEC *position, float clip_radius) {
+    float best_distance = 1000000000.0f;
+    int best = -1;
+    NUVEC delta;
+    float distance;
+    int i;
+
+    if (group != NULL && object != NULL) {
+        if (max_range > 0.0f) {
+            best_distance = max_range * max_range;
+        }
+        AILocatorGroup_CheckLocatorsStillAssigned(group);
+        for (i = 0; i < group->count; i++) {
+            if (group->owners[i] == 0xff &&
+                (clip_radius == 0.0f || NuCameraClipTestSphere(&group->locators[i]->pos, clip_radius, &numtx_identity) != 0)) {
+                distance = NuVecDistSqr(position, &group->locators[i]->pos, &delta);
+                if (distance < best_distance) {
+                    best_distance = distance;
+                    best = i;
+                }
+            }
+        }
+        if (best != -1) {
+            object->ai_packet.locator = group->locators[best];
+            group->owners[best] = object->object_id;
+        }
+    }
+}
+
+/* Gives the object the free locator furthest from the position, or from both. */
+static void FUN_0044e700(AILOCATORGROUP *group, GAMEOBJECT *object, float max_range, NUVEC *position, NUVEC *other_position,
+                         float clip_radius) {
+    float best_distance = 0.0f;
+    int best = -1;
+    NUVEC delta;
+    float distance;
+    float other_distance;
+    int i;
+
+    if (group != NULL && object != NULL) {
+        AILocatorGroup_CheckLocatorsStillAssigned(group);
+        for (i = 0; i < group->count; i++) {
+            if (group->owners[i] == 0xff &&
+                (clip_radius == 0.0f || NuCameraClipTestSphere(&group->locators[i]->pos, clip_radius, &numtx_identity) != 0)) {
+                distance = NuVecDistSqr(position, &group->locators[i]->pos, &delta);
+                if (distance > best_distance) {
+                    if (other_position != NULL) {
+                        other_distance = NuVecDistSqr(other_position, &group->locators[i]->pos, &delta);
+                        if (other_distance > best_distance) {
+                            if (other_distance < distance) {
+                                distance = other_distance;
+                            }
+                            if (max_range == 0.0f || max_range * max_range > distance) {
+                                best_distance = distance;
+                                best = i;
+                            }
+                        }
+                    } else if (max_range == 0.0f || max_range * max_range > distance) {
+                        best_distance = distance;
+                        best = i;
+                    }
+                }
+            }
+        }
+        if (best != -1) {
+            object->ai_packet.locator = group->locators[best];
+            group->owners[best] = object->object_id;
+        }
+    }
+}
+
+/* Gives the object the locator after the one it has. */
+static void FUN_0044e8a0(AILOCATORGROUP *group, GAMEOBJECT *object, int only_free) {
+    int index = -1;
+    int found;
+    int start;
+    int i;
+    int next;
+
+    if (group != NULL && object != NULL) {
+        if (object->ai_packet.locator != NULL) {
+            for (i = 0; i < group->count && index == -1; i++) {
+                if (NuStrICmp(object->ai_packet.locator->name, group->locators[i]->name) == 0) {
+                    index = i + 1;
+                }
+            }
+        }
+        if (index == -1) {
+            index = (int)(qrand() * (1.0f / 65535.0f)) * group->count;
+        }
+        if (only_free == 1) {
+            start = index;
+            found = -1;
+            next = index;
+            AILocatorGroup_CheckLocatorsStillAssigned(group);
+            while (found == -1) {
+                if (group->owners[next] == 0xff) {
+                    found = next;
+                    index = next;
+                } else {
+                    next++;
+                    if (next >= group->count) {
+                        next = 0;
+                    }
+                    if (start == next) {
+                        return;
+                    }
+                }
+            }
+        }
+        object->ai_packet.locator = group->locators[index];
+        group->owners[index] = object->object_id;
+    }
+}
+
+/* Gives the object any free locator near the position. */
+static void FUN_0044e990(AILOCATORGROUP *group, GAMEOBJECT *object, float max_range, NUVEC *position, float clip_radius) {
+    float range_squared = 1000000000.0f;
+    int candidate_count;
+    int selected;
+    NUVEC delta;
+    int i;
+
+    if (group != NULL && object != NULL) {
+        if (max_range > 0.0f) {
+            range_squared = max_range * max_range;
+        }
+        AILocatorGroup_CheckLocatorsStillAssigned(group);
+        candidate_count = 0;
+        for (i = 0; i < group->count; i++) {
+            if (group->owners[i] == 0xff &&
+                (clip_radius == 0.0f || NuCameraClipTestSphere(&group->locators[i]->pos, clip_radius, &numtx_identity) != 0) &&
+                NuVecDistSqr(position, &group->locators[i]->pos, &delta) <= range_squared) {
+                candidate_count++;
+            }
+        }
+        if (candidate_count != 0) {
+            selected = qrand() / (0xffff / candidate_count + 1);
+            candidate_count = 0;
+            for (i = 0; i < group->count; i++) {
+                if (group->owners[i] == 0xff && NuVecDistSqr(&object->position, &group->locators[i]->pos, &delta) <= range_squared) {
+                    if (selected == candidate_count) {
+                        object->ai_packet.locator = group->locators[i];
+                        group->owners[i] = object->object_id;
+                        return;
+                    }
+                    candidate_count++;
+                }
+            }
+        }
+    }
+}
+
 float Condition_GlynTest(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     return 1.0f;
 }
@@ -4409,11 +4620,11 @@ int Action_LaunchGuidedMissile(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
             if (value != NULL) {
                 NuSpecialFind(WORLD->current_gscn, &source, value + 5, 1);
             } else if ((value = NuStrIStr(params[index], "dx=")) != NULL) {
-                offset.x = AIParamToFloat(processor, value + 3);
+                offset.x = AIParamToFloat(&packet->processor, value + 3);
             } else if ((value = NuStrIStr(params[index], "dy=")) != NULL) {
-                offset.y = AIParamToFloat(processor, value + 3);
+                offset.y = AIParamToFloat(&packet->processor, value + 3);
             } else if ((value = NuStrIStr(params[index], "dz=")) != NULL) {
-                offset.z = AIParamToFloat(processor, value + 3);
+                offset.z = AIParamToFloat(&packet->processor, value + 3);
             }
         }
         if (NuSpecialExistsFn(&source)) {
@@ -6419,32 +6630,32 @@ int Action_PlaySfx(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, 
         }
         value = NuStrIStr(params[index], "playcount=");
         if (value != NULL) {
-            play_count = (char)AIParamToFloat(processor, value + 10);
+            play_count = (char)AIParamToFloat(&packet->processor, value + 10);
             continue;
         }
         value = NuStrIStr(params[index], "repdelay=");
         if (value != NULL) {
-            repeat_delay = AIParamToFloat(processor, value + 9);
+            repeat_delay = AIParamToFloat(&packet->processor, value + 9);
             continue;
         }
         value = NuStrIStr(params[index], "startdelay=");
         if (value != NULL) {
-            start_delay = AIParamToFloat(processor, value + 11);
+            start_delay = AIParamToFloat(&packet->processor, value + 11);
             continue;
         }
         value = NuStrIStr(params[index], "x=");
         if (value != NULL) {
-            position.x = AIParamToFloat(processor, value + 2);
+            position.x = AIParamToFloat(&packet->processor, value + 2);
             continue;
         }
         value = NuStrIStr(params[index], "y=");
         if (value != NULL) {
-            position.y = AIParamToFloat(processor, value + 2);
+            position.y = AIParamToFloat(&packet->processor, value + 2);
             continue;
         }
         value = NuStrIStr(params[index], "z=");
         if (value != NULL) {
-            position.z = AIParamToFloat(processor, value + 2);
+            position.z = AIParamToFloat(&packet->processor, value + 2);
             continue;
         }
         value = NuStrIStr(params[index], "character_pos=");
@@ -6860,7 +7071,7 @@ int Action_FollowPlayer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
                         ? player
                         : player2;
             } else if (packet->goalrange == 0.0f) {
-                packet->goalrange = AIParamToFloat(processor, params[index]);
+                packet->goalrange = AIParamToFloat(&packet->processor, params[index]);
             }
         }
     }
@@ -7125,6 +7336,82 @@ int Action_ReleaseLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         }
         if (object != NULL) {
             object->ai_packet.locator = NULL;
+        }
+    }
+    return 1;
+}
+
+int Action_GetLocatorFromGroup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                               float elapsed) {
+    int random = 0;
+    int next = 0;
+    int from_player = 0;
+    int from_opponent = 0;
+    int furthest = 0;
+    int from_either_player = 0;
+    char *name = NULL;
+    float max_range = 0.0f;
+    float clip_radius = 0.0f;
+    GAMEOBJECT *object = NULL;
+    AILOCATORGROUP *group;
+    NUVEC *position;
+    NUVEC *other_position = NULL;
+    char *value;
+    int index;
+
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; index++) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + sizeof("character=") - 1);
+            } else if ((value = NuStrIStr(params[index], "max_range=")) != NULL) {
+                max_range = AIParamToFloat(&packet->processor, value + sizeof("max_range=") - 1);
+            } else if ((value = NuStrIStr(params[index], "max_player_range=")) != NULL) {
+                max_range = AIParamToFloat(&packet->processor, value + sizeof("max_player_range=") - 1);
+                from_player = 1;
+            } else if ((value = NuStrIStr(params[index], "max_opponent_range=")) != NULL) {
+                max_range = AIParamToFloat(&packet->processor, value + sizeof("max_opponent_range=") - 1);
+                from_opponent = 1;
+            } else if ((value = NuStrIStr(params[index], "off_screen_radius=")) != NULL) {
+                clip_radius = AIParamToFloat(&packet->processor, value + sizeof("off_screen_radius=") - 1);
+            } else if ((value = NuStrIStr(params[index], "name=")) != NULL) {
+                name = value + sizeof("name=") - 1;
+            } else if (NuStrICmp(params[index], "random") == 0) {
+                random = 1;
+            } else if (NuStrICmp(params[index], "next") == 0) {
+                next = 1;
+            } else if (NuStrICmp(params[index], "furthest_from_opponent") == 0) {
+                furthest = from_opponent = 1;
+            } else if (NuStrICmp(params[index], "furthest_from_either_player") == 0) {
+                furthest = from_player = from_either_player = 1;
+            }
+        }
+        if (object != NULL && name != NULL) {
+            group = AILocatorGroupSysFindGroup(WORLD->locator_groups, name);
+            if (group != NULL) {
+                if (from_player != 0) {
+                    position = &player->position;
+                } else if (from_opponent != 0 && object->ai_packet.opponent != NULL) {
+                    position = &((GAMEOBJECT *)object->ai_packet.opponent)->position;
+                } else {
+                    position = &object->position;
+                }
+                if (from_either_player != 0 && player2 != NULL) {
+                    other_position = &player2->position;
+                }
+                if (random != 0) {
+                    FUN_0044e990(group, object, max_range, position, clip_radius);
+                } else if (next != 0) {
+                    FUN_0044e8a0(group, object, 0);
+                } else if (furthest != 0) {
+                    FUN_0044e700(group, object, max_range, position, other_position, clip_radius);
+                } else {
+                    FUN_0044e600(group, object, max_range, position, clip_radius);
+                }
+            }
         }
     }
     return 1;
