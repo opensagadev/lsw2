@@ -1,0 +1,3 @@
+# one line per address, written by tools/progress.py; union never conflicts and
+# progress.py resolves duplicate addresses (see the comments there)
+config/sizes.tsv merge=union

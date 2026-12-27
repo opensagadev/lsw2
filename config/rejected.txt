@@ -1,0 +1,2 @@
+# saga-pc pairings proven wrong: `ADDR  why`, one per line. make refresh drops
+# them from sagapc-names.csv. Only for a game on the same engine.

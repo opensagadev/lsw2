@@ -1,0 +1,29 @@
+{
+  "name": "HELLO",
+  "title": "Hello, world",
+  "exe": "hello.exe",
+  "repository": "opensagadev/decomp-template-vc8",
+  "compiler": "vc8-sp1",
+  "code": [
+    [
+      "0x00401000",
+      "0x00401118"
+    ]
+  ],
+  "thunks": [
+    "0x00000000",
+    "0x00000000"
+  ],
+  "data": "0x0040a000",
+  "built_at": "",
+  "crt": "/MT",
+  "subsystem": "console",
+  "helpers": {
+    "0x00401372": "@__security_check_cookie@4",
+    "0x00405200": "_memset",
+    "0x004098e0": "__allmul",
+    "0x00405160": "__aulldvrm",
+    "0x00409840": "__chkstk"
+  },
+  "imports": []
+}

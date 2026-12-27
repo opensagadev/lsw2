@@ -1,0 +1,2 @@
+# Names checked by hand: `ADDR NAME`, one per line. They win over the generated
+# ones; make refresh and make new read them.

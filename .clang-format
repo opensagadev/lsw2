@@ -1,0 +1,30 @@
+# saga-pc's style, so that what is ported from it stays as it is there
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 140
+
+AllowShortFunctionsOnASingleLine: None
+NamespaceIndentation: All
+IndentExternBlock: Indent
+IndentCaseLabels: true
+
+# Initializer tables: clang-format packs each row like any other initializer; a row wider than the column limit wraps.
+
+IncludeBlocks: Preserve
+
+# Paragraphs: one blank line between definitions (functions, structs, enums), at most one empty
+# line anywhere, none at the start of a block, one newline at the end of a file.
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+KeepEmptyLinesAtEOF: false
+EmptyLineBeforeAccessModifier: LogicalBlock
+EmptyLineAfterAccessModifier: Never
+InsertNewlineAtEOF: true
+LineEnding: LF
+
+# Every if/else/for/while/do body in braces; no stray semicolon after a function body.
+InsertBraces: true
+RemoveSemicolon: true
+# never reorder includes: the Windows headers need theirs, and it steers VC8 in a few files
+SortIncludes: Never

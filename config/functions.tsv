@@ -1,0 +1,6 @@
+# addr	size	name  (code of res/orig/hello.exe: make init found it; after make ghidra-import, make refresh writes what ghidra found)
+00401000	96	FUN_00401000
+00401060	66	FUN_00401060
+004010b0	6	FUN_004010b0
+004010c0	41	FUN_004010c0
+004010f0	40	FUN_004010f0

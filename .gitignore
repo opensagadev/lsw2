@@ -1,0 +1,7 @@
+/res/*
+!/res/README.md
+/ghidra/
+.venv/
+/build/
+__pycache__/
+/src/lib/

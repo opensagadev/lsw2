@@ -1,0 +1,3 @@
+# Function starts nothing in the exe points at, and the few it gets wrong. One
+# per line; tools/decomp.py retail reads them. `-0x...` is not a start.
+0x00401118  # where the libraries start

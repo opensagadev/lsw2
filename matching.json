@@ -1,0 +1,21 @@
+{
+  "format_version": 3,
+  "functions": [
+    {"name": "main", "symbol": "_main", "address": "0x00401000", "units": ["src/hello/main.cpp"], "target_size": 96, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "Greet", "symbol": "?Greet@@YAXPBD@Z", "address": "0x00401060", "units": ["src/hello/greeting.cpp"], "target_size": 66, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "CountGreeted", "symbol": "?CountGreeted@@YAHXZ", "address": "0x004010b0", "units": ["src/hello/greeting.cpp"], "target_size": 6, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "MakeGreeting", "symbol": "?MakeGreeting@@YAXPADHPBD@Z", "address": "0x004010c0", "units": ["src/hello/text.cpp"], "target_size": 41, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "fun_004010f0", "symbol": "", "address": "0x004010f0", "units": [], "target_size": 40, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0}
+  ],
+  "data": [],
+  "progress": {
+    "mapped_code_bytes": 249,
+    "exact_match_bytes": 209,
+    "exact_match_percent": 83.93574297188755,
+    "fuzzy_coverage_percent": 83.93574297188755,
+    "functions": 5,
+    "exact_functions": 4,
+    "different_functions": 0,
+    "unwritten_functions": 1
+  }
+}
