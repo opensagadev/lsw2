@@ -85,7 +85,6 @@ extern "C" {
     void StoreProgressAICharacter(void);
     void StoreProgressPickups(WORLDINFO *world);
     void StoreProgressPushblocks(WORLDINFO *world);
-    void FUN_004ade70(WORLDINFO *world);
     void FUN_0042f310(WORLDINFO *world);
     void FUN_004dade0(WORLDINFO *world);
     void BuildIts_StoreProgress(WORLDINFO *world);
@@ -239,7 +238,6 @@ extern "C" {
     int FindPlatInst(int instance);
     void KillBossCompleteLevel(int character, int lock, float time);
     void KillBossNewLevel(int character, int lock, float time, int level);
-    OBSTACLE *FUN_004ae1d0(WORLDINFO *world, int chain, int phase, int *count);
     extern int g_unk00669e3c;
     extern int g_unk00669dec;
     extern int g_unk0370778c;
@@ -3442,9 +3440,9 @@ static GIZSPINNER *g_unk00669dc8;
 void JabbasPalaceB_Init(WORLDINFO *world) {
     g_unk00669dc4 = Spinner_FindBySpecialName(world, "spin_bridge1");
     g_unk00669dc8 = Spinner_FindBySpecialName(world, "spin_bridge3");
-    LevGizObst[0] = FUN_004ae1d0(world, 0x1d, 1, NULL);
-    LevGizObst[1] = FUN_004ae1d0(world, 0x1e, 2, NULL);
-    LevGizObst[2] = FUN_004ae1d0(world, 0x1f, 2, NULL);
+    LevGizObst[0] = ObstacleChains_FindPhase(world, 0x1d, 1, NULL);
+    LevGizObst[1] = ObstacleChains_FindPhase(world, 0x1e, 2, NULL);
+    LevGizObst[2] = ObstacleChains_FindPhase(world, 0x1f, 2, NULL);
     InitRadio(world, "radio", "radio_01");
     LevGizObst[5] = Obstacle_Find(world, "warden_door");
     LevForceObj[5] = FindForceObject(world, "prison_stone", 0);
@@ -5026,7 +5024,7 @@ void StoreLevelProgress(WORLDINFO *world) {
     if ((world->area == NULL || !(world->area->flags & 4)) && (world->area == NULL || !(world->area->flags & 4))) {
         StoreProgressAICharacter();
         StoreProgressPickups(world);
-        FUN_004ade70(world);
+        Obstacles_StoreProgress(world);
         FUN_0042f310(world);
         StoreProgressPushblocks(world);
         FUN_004dade0(world);

@@ -248,7 +248,6 @@ extern "C" {
     void NuSpecialUpdate(NUHSPECIAL *special);
     int AvailableToPlayer(unsigned int model_flags, int variant, unsigned int helper_type, int all);
     int ActivePlayerInRange(NUVEC *position, float range, float *distance);
-    OBSTACLE *ObstacleChains_FindPhase(WORLDINFO *world, int chain, int phase, int *count);
     void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, struct numtl_s *material, float time, float grow_time, float spacing,
                         float scale);
 }

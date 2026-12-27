@@ -8,6 +8,7 @@ extern "C" {
 #include "legoapi/gamemessages.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/gizmoblowups.h"
+#include "legoapi/obstacles.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/torpedo.h"
@@ -23,7 +24,6 @@ extern "C" {
     extern float TorpedoGrabRange2;
     extern float g_unk0064f754;
     extern float g_unk037007d0;
-    TORPEDOMACHINE *FUN_004ab8d0(WORLDINFO *world, NUVEC *position, float *distance);
     void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *position, float *radius);
     extern float FRAMETIME;
     void FUN_004baef0(int a, int b, int count, NUVEC *position, NUVEC *direction, float speed, int c, float scale, float lifetime, int d,
@@ -311,7 +311,7 @@ extern "C" {
             ++object->player.torpedo->count;
             object->player.torpedo->pickup_timer = 0.0f;
         } else {
-            machine = FUN_004ab8d0(WORLD, &object->collision_position, &distance);
+            machine = Obstacle_FindTorpedoMachine(WORLD, &object->collision_position, &distance);
             if (machine != NULL && distance < TorpedoGrabRange2) {
                 NewRumble(object->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.4f);
                 if (object->player.torpedo->count < maximum) {

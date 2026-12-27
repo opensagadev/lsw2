@@ -32,8 +32,10 @@ typedef struct level_progress_s {
     u64 pickups_taken[4];    /* 0x18, a bit for each pickup */
     u16 minikits_taken;      /* 0x38 */
     u16 characters_taken;    /* 0x3a, the pickups of the last type */
-    unsigned char unknown_3c[0xa0 - 0x3c];
-    unsigned int destroyed_turrets; /* 0xa0, a bit for each turret */
+    unsigned char unknown_3c[4];
+    u64 obstacles_finished[4];              /* 0x40, a bit for each obstacle */
+    unsigned char obstacle_chain_phase[64]; /* 0x60 */
+    unsigned int destroyed_turrets;         /* 0xa0, a bit for each turret */
     unsigned char unknown_a4[0x138 - 0xa4];
 
     struct {

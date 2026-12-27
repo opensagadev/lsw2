@@ -40,6 +40,9 @@ struct GIZFORCEGROUP;
 typedef struct gizforce_s {
     unsigned char active : 1; /* 0x00 */
     unsigned char visible : 1;
+    unsigned char unknown_00_2 : 1;
+    unsigned char unknown_00_3 : 1;
+    unsigned char unknown_00_4 : 4;
     unsigned char unknown_01[5];
     i16 platform;       /* 0x06, -1 without one */
     char *name;         /* 0x08 */
@@ -115,7 +118,7 @@ typedef struct GIZFORCEGROUP {
 extern "C" {
 #endif
 
-    GIZFORCE *FindForceObject(WORLDINFO *world, char *name, int unknown);
+    GIZFORCE *FindForceObject(WORLDINFO *world, char *name, NUHSPECIAL *special);
     int NumberForceObjects(WORLDINFO *world, APIOBJECT *object, int check_object, int ignore_range);
     GIZFORCEBLOWUP *FindForceBlowUp(WORLDINFO *world, GIZFORCE *force, int *index, int *flagged_index);
     void ResetForceObjectSingle(GIZFORCE *force, int unknown);
