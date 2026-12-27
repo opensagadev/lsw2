@@ -26,11 +26,11 @@ typedef struct edgra_clump_s {
     int seed;
     float minheight;
     float maxheight;
-    short rotz;
-    short roty;
+    i16 rotz;
+    i16 roty;
     float fadein;
     float fadeout;
-    short indlist;
+    i16 indlist;
     char terrflag;
     char tiltflag;
     float terroff;
@@ -42,8 +42,8 @@ typedef struct edgra_clump_s {
 typedef struct edgra_indclump_s {
     NUVEC pos;
     float size;
-    short rotz;
-    short roty;
+    i16 rotz;
+    i16 roty;
     NUVEC terrain_data;
 } edgra_indclump;
 

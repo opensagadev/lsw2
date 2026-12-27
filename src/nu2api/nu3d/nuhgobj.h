@@ -64,7 +64,7 @@ typedef struct nulayerdata_s {
 } NULAYERDATA;
 
 struct nuhgobj_s {
-    short *tids;
+    i16 *tids;
     int numtid;
     struct numtl_s **mtls;
     int nummtl;
@@ -90,7 +90,7 @@ struct nuhgobj_s {
     void *collision_data;
     int numtexanims;
     struct nutexanim_s *texanims;
-    short *texanim_tids;
+    i16 *texanim_tids;
     unsigned char num_joints;
     unsigned char num_joint_ixs;
     unsigned char num_layers;

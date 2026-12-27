@@ -6,8 +6,8 @@ typedef struct numemblk_s {
     void **free;
     int blksize;
     int blkcnt;
-    short flags;
-    short blkfree;
+    i16 flags;
+    i16 blkfree;
 } NUMEMBLK;
 
 NUMEMBLK *NuMemBlkCreateEx(int size, int cnt, int mask, void *buff);

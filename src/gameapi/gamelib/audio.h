@@ -20,11 +20,11 @@ typedef struct {
     int pitch;
     char priority;
     unsigned char pad1;
-    unsigned short pad2;
-    short next;
-    short volume;
-    short group;
-    unsigned short category;
+    u16 pad2;
+    i16 next;
+    i16 volume;
+    i16 group;
+    u16 category;
     float pan;
     float pitch_rnd;
     float volume_rnd;
@@ -38,10 +38,10 @@ typedef struct {
 } SoundInfo;
 
 typedef struct {
-    short index;
-    short num;
-    short seq;
-    short reserved1;
+    i16 index;
+    i16 num;
+    i16 seq;
+    i16 reserved1;
 } GroupInfo;
 
 enum {
@@ -62,33 +62,33 @@ enum {
 };
 
 typedef struct {
-    short CurMode;
-    short CurPreSeek;
-    short CurStream;
-    short CurSfx;
-    short CurPlayCnt;
-    short OppSfx;
-    short CurSeekChan;
-    short CutSceneWaitCnt;
+    i16 CurMode;
+    i16 CurPreSeek;
+    i16 CurStream;
+    i16 CurSfx;
+    i16 CurPlayCnt;
+    i16 OppSfx;
+    i16 CurSeekChan;
+    i16 CutSceneWaitCnt;
     unsigned char SeekNotDone;
     unsigned char UnpaseMusic;
     unsigned char CutSound[2];
     float PreSeekStartPoint;
     float CurVol;
-    short AltActive;
-    short AltSfx;
+    i16 AltActive;
+    i16 AltSfx;
     instNUGCUTSCENE *CutInst;
 } AUDIOMUSIC;
 
 /* A table of sound names plus the bits saying which are in use. */
 typedef struct {
-    unsigned short bits[59];
+    u16 bits[59];
     char **names;
 } SoundTable;
 
 typedef struct {
-    unsigned short bits[59];
-    short *id;
+    u16 bits[59];
+    i16 *id;
 } SoundTableById;
 
 typedef void SetSfxBit_Fn(int sfx);
@@ -97,8 +97,8 @@ extern int NOSOUND;
 extern int NOMUSIC;
 extern float MASTERVOLUME;
 extern AUDIOMUSIC Music;
-extern unsigned short SfxBits[59];
-extern unsigned short GlobalSfxBits[59];
+extern u16 SfxBits[59];
+extern u16 GlobalSfxBits[59];
 extern SoundInfo g_soundInfo[930];
 
 unsigned int CRC_ProcessStringIgnoreCase(char *ptr);
@@ -132,10 +132,10 @@ void PlayMusic(int Sfx, int Mode);
 void SwapMusic(int Mode);
 void SoundUpdate(float frametime);
 int MusicState(void);
-void SfxBitsSetAll(unsigned short *bits);
-void SfxBitsStore(unsigned short *bits);
-void SfxBitsRestore(unsigned short *bits);
-void SfxBitMaskTable(unsigned short *bits, unsigned short *mask);
+void SfxBitsSetAll(u16 *bits);
+void SfxBitsStore(u16 *bits);
+void SfxBitsRestore(u16 *bits);
+void SfxBitMaskTable(u16 *bits, u16 *mask);
 int GetCurrentMusicId(void);
 int GetOppMusicId(void);
 void SetCutVolume(float CutVol);

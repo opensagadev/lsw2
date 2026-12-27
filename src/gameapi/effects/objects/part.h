@@ -56,11 +56,11 @@ typedef struct PART_s {
     int rotate_speed_y;
     int rotate_speed_z;
     int rotate_speed[2];
-    unsigned short xrot;
-    unsigned short yrot;
-    unsigned short zrot;
-    short i_obj;
-    short gdeb;
+    u16 xrot;
+    u16 yrot;
+    u16 zrot;
+    i16 i_obj;
+    i16 gdeb;
     unsigned char rotate_axis[2];
     unsigned int active : 1;
     unsigned int stopped : 1;
@@ -103,7 +103,7 @@ typedef struct PART_s {
     int gdeb_die;
     int gpart_impact;
     int terrainId;
-    unsigned short damage;
+    u16 damage;
     signed char id;
     signed char ignoreId;
     char firstframe;
@@ -183,7 +183,7 @@ enum {
 /* A part effect type (0xdc bytes). */
 typedef struct part_typedesc_s {
     char id[16];
-    short object[8];
+    i16 object[8];
     char objectscene[8];
     char objectcount;
     char objectdistribution;
@@ -233,9 +233,9 @@ typedef struct part_emitdesc_s {
     float lastemit;
     float ontime;
     float offtime;
-    short emitrotz;
-    short emitroty;
-    short emitrotx;
+    i16 emitrotz;
+    i16 emitroty;
+    i16 emitrotx;
     char pageid;
     char objectcounter;
     int repeats;
@@ -243,19 +243,19 @@ typedef struct part_emitdesc_s {
     char sounds;
     char active;
     float camdist;
-    short trigger_type;
-    short trigger_id;
+    i16 trigger_type;
+    i16 trigger_id;
     int handle;
-    short rotz;
-    short roty;
+    i16 rotz;
+    i16 roty;
     float offset;
     float trigger_var;
-    short refrotz;
-    short refroty;
+    i16 refrotz;
+    i16 refroty;
     float refoff;
     float refbounce;
-    short group_id;
-    unsigned short priority;
+    i16 group_id;
+    u16 priority;
     char dynamic_priority;
 } PART_EMITDESC;
 
@@ -276,7 +276,7 @@ extern int part_page_on[8];
 extern NUGSCN *part_page_scene[8];
 extern PART_TYPEDESC part_types[MAX_PART_TYPES];
 extern PART_EMITDESC part_emits[MAX_PART_EMITS];
-extern short part_platimpactlist[4];
+extern i16 part_platimpactlist[4];
 extern int part_platimpactcnt;
 extern PART *Part;
 extern ADDPART Default_ADDPART;

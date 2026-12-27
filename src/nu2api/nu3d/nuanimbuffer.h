@@ -25,18 +25,17 @@ typedef void nuhgobjevalanimblendrootfn(NUMTX *m, void *rootdata, NUVEC *t1, NUV
 
 /* NuHGobjEval.c */
 extern int ddmaxjoints;
-void NuHGobjEvalX(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,
-                  void *rootdata);
+void NuHGobjEvalX(NUHGOBJ *hgobj, NUMTX *xmtx, i16 *xid, i16 xcnt, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
 void NuHGobjEvalAnim2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array,
                             nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
 void NuHGobjEvalAnim2Root(NUHGOBJ *hgobj, NUANIMDATA2 *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array,
                           nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
-void NuHGobjEvalAnim2X_3(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, ANI3_ANIMHEADER *animdata, float time, NUMTX *mtx_array,
+void NuHGobjEvalAnim2X_3(NUHGOBJ *hgobj, NUMTX *xmtx, i16 *xid, i16 xcnt, ANI3_ANIMHEADER *animdata, float time, NUMTX *mtx_array,
                          nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
-void NuHGobjEvalAnim2X(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUANIMDATA2 *animdata, float time, NUMTX *mtx_array,
+void NuHGobjEvalAnim2X(NUHGOBJ *hgobj, NUMTX *xmtx, i16 *xid, i16 xcnt, NUANIMDATA2 *animdata, float time, NUMTX *mtx_array,
                        nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
-DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, short *layers, NUANIMDATA2 *vtxanim, float vtxtime);
-DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, short *layers, NUANIMDATA2 *vtxanim1, float vtxtime1, NUANIMDATA2 *vtxanim2,
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim, float vtxtime);
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim1, float vtxtime1, NUANIMDATA2 *vtxanim2,
                                             float vtxtime2, float blend);
 
 void NuAnimBuffProceduralAnimation(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, int njanims, NUJOINTANIM *janim);
@@ -49,7 +48,7 @@ void NuAnimCurve2SetApplyToMatrix_3(ANI3_ANIMHEADER *animdata, int NodeNum, floa
 void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3_ANIMHEADER *animdata, ANI3_ANIMHEADER *animdata2,
                           nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata);
 void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3_ANIMHEADER *animdata, ANI3_ANIMHEADER *animdata2,
-                           nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata, NUMTX *xmtx, short *xid, short xcnt,
+                           nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata, NUMTX *xmtx, i16 *xid, i16 xcnt,
                            NUVEC *lptrans1, NUVEC *lptrans2, float blend);
 
 int ANI_SimpleAni3PlayerV4Joint(ANI3_ANIMHEADER *AHdr, float Frame, NUANIMBUFF *AnimBuf, int NumJoints, int StartJoint);

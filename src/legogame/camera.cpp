@@ -1,8 +1,10 @@
 // from matohero src/game/camera.cpp
+extern "C" {
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nurndr.h"
+}
 
-void SetEnvMapMtx() {
+extern "C" void SetEnvMapMtx(void) {
     NUMTX mtx;
     NUVEC scalevec;
 

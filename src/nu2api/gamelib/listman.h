@@ -9,8 +9,8 @@ typedef struct nulnkhdr_s {
     NULSTHDR_T *owner;
     struct nulnkhdr_s *succ;
     struct nulnkhdr_s *prev;
-    unsigned short id;
-    unsigned short used : 1;
+    u16 id;
+    u16 used : 1;
 } NULNKHDR;
 
 typedef struct nulsthdr_s {
@@ -18,12 +18,12 @@ typedef struct nulsthdr_s {
     NULNKHDR *free_tail;
     NULNKHDR *head;
     NULNKHDR *tail;
-    short elcnt;
-    short elsize;
-    short eltotsize;
-    short usedcnt;
+    i16 elcnt;
+    i16 elsize;
+    i16 eltotsize;
+    i16 usedcnt;
     unsigned int safe_thread;
-    short pad[2];
+    i16 pad[2];
 } NULSTHDR;
 
 NULSTHDR *NuLstCreate(int elcnt, int elsize);

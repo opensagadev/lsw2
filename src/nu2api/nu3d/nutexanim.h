@@ -13,13 +13,13 @@ typedef struct nutexanimprog_s {
     int off_sig[32];
     unsigned int on_mask;
     unsigned int off_mask;
-    short xdef_ids[32];
-    short xdef_addrs[32];
+    i16 xdef_ids[32];
+    i16 xdef_addrs[32];
     int xdef_cnt;
-    short eop;
-    short dynalloc : 1;
-    unsigned short script_mask;
-    short code[1];
+    i16 eop;
+    i16 dynalloc : 1;
+    u16 script_mask;
+    i16 code[1];
 } NUTEXANIMPROG;
 
 typedef struct nutexanimenv_s {
@@ -34,7 +34,7 @@ typedef struct nutexanimenv_s {
     int pause_r;
     int pause_cnt;
     NUMTL *mtl;
-    short *tids;
+    i16 *tids;
     int tex_ix;
     int dynalloc : 1;
 } NUTEXANIMENV;
@@ -42,8 +42,8 @@ typedef struct nutexanimenv_s {
 typedef struct nutexanim_s {
     struct nutexanim_s *succ;
     struct nutexanim_s *prev;
-    short *tids;
-    short numtids;
+    i16 *tids;
+    i16 numtids;
     unsigned char dynalloc;
     unsigned char layer;
     NUMTL *mtl;
@@ -63,14 +63,14 @@ void NuTexAnimProgSysInit(void);
 NUTEXANIMPROG *NuTexAnimProgFind(char *name);
 void NuTexAnimProgInit(NUTEXANIMPROG *p);
 void NuTexAnimProgAssembleEnd(NUTEXANIMPROG *p);
-NUTEXANIMENV *NuTexAnimEnvCreate(VARIPTR *buff, NUMTL *mtl, short *tids, NUTEXANIMPROG *p);
+NUTEXANIMENV *NuTexAnimEnvCreate(VARIPTR *buff, NUMTL *mtl, i16 *tids, NUTEXANIMPROG *p);
 NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int framerate);
 void NuTexAnimProgReadCFG(char *fname, VARIPTR *ptr, VARIPTR end);
 void NuTexAnimXRef(int lid, NUTEXANIMENV *ignore);
 void NuTexAnimSetSignals(unsigned int sig);
 void NuTexAnimAddList(NUTEXANIM *nta);
 void NuTexAnimRemoveList(NUTEXANIM *nta);
-void NuTexAnimSetMask(unsigned short mask);
+void NuTexAnimSetMask(u16 mask);
 void NuTexAnimProcess(float frametime);
 void NuTexAnimEnvProc(NUTEXANIMENV *e);
 

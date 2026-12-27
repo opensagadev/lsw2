@@ -8,13 +8,13 @@
 typedef struct MENU_s {
     float menu_time;
     float item_time;
-    short x;
-    short y;
-    short x_min;
-    short y_min;
-    short x_max;
-    short y_max;
-    short menu;
+    i16 x;
+    i16 y;
+    i16 x_min;
+    i16 y_min;
+    i16 x_max;
+    i16 y_max;
+    i16 menu;
     signed char parent_menu;
     signed char itemwait_menu;
     float itemwait_time;
@@ -79,8 +79,8 @@ typedef struct MENUFNINFO_s {
     void (*drawfn)(MENU *menu);
     void (*updatefn)(MENU *menu);
     void (*exitfn)(MENU *menu);
-    short memory_x;
-    short memory_y;
+    i16 memory_x;
+    i16 memory_y;
     char wrap;
 } MENUFNINFO;
 

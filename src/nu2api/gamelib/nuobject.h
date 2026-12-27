@@ -6,22 +6,22 @@
 #include "gameapi/gamelib/NewTerrain.h"
 
 typedef struct {
-    short plat;
+    i16 plat;
 } FadeInfo;
 
 typedef struct {
-    short allocated;
-    short collide;
+    i16 allocated;
+    i16 collide;
     NUGOBJ *ginstance;
     void *curter;
-    short terinst;
-    short pad;
+    i16 terinst;
+    i16 pad;
     NUMTX *mtx;
     FadeInfo *data;
     NUVEC center;
     char onscreen;
     char inrange;
-    short objcount;
+    i16 objcount;
     float radius;
     float fadenear;
     float fadefar;
@@ -38,7 +38,7 @@ typedef void nufadeobjsetlights_fn(NUVEC *pos);
 
 void NuFadeObjInit(void);
 NUVEC NuFadeObjGetAngleTerrainValues(NUVEC *pos);
-NuFadeObjGType *NuFadeObjCreateMtx(NUHSPECIAL *special, NUMTX *mtxin, short count, float nearfade, float farfade, int collide);
+NuFadeObjGType *NuFadeObjCreateMtx(NUHSPECIAL *special, NUMTX *mtxin, i16 count, float nearfade, float farfade, int collide);
 void NuFadeObjUpdateArray(NUVEC **pos);
 void NuFadeObjUpdate(NUVEC *pos);
 void NuFadeObjDraw(void);

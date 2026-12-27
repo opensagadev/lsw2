@@ -103,8 +103,8 @@ typedef struct eduiitem_textpick_s {
     int x;
     int y;
     int curpos;
-    short active;
-    short maxlen;
+    i16 active;
+    i16 maxlen;
     eduicb *OnEnter;
     char *fmt;
     unsigned int doubleheight : 1;
@@ -115,8 +115,8 @@ typedef struct eduiitem_filepick_s {
     EDUIITEM i;
     eduicb *OnEnter;
     char *fmt;
-    short doubleheight;
-    short rebuild_dirlist;
+    i16 doubleheight;
+    i16 rebuild_dirlist;
     char file[64];
     char root[256];
     char path[256];

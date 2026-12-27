@@ -52,8 +52,8 @@ typedef struct AIPATHCNX_s {
     unsigned int flags[2];
     unsigned int orig_flags[2];
     unsigned char ix[2];
-    short roty;
-    unsigned short routes;
+    i16 roty;
+    u16 routes;
     char open;
     unsigned char last_checksum;
     float dist;
@@ -87,14 +87,14 @@ typedef struct AIPATHNODE_s {
     unsigned char appflags;
     unsigned char on_platform;
     unsigned char flags;
-    unsigned short levelcnx;
+    u16 levelcnx;
     unsigned char distance_ixs[2];
     AIPATHCNX **cnxs;
     float distances[2];
     NUHSPECIAL platform;
     NUVEC spos;
-    unsigned short routes;
-    unsigned short routeaccess;
+    u16 routes;
+    u16 routeaccess;
 } AIPATHNODE;
 
 enum { AIANTINODE_CIRCLE = 0, AIANTINODE_ELLIPSE = 1, AIANTINODE_RECTANGLE = 2, AIANTINODE_NUMTYPES = 3 };
@@ -123,7 +123,7 @@ typedef struct AIPATH_s {
     char name[16];
     unsigned char nnodes;
     unsigned char flags;
-    unsigned short ncnxs;
+    u16 ncnxs;
     unsigned char nspecialroutes;
     unsigned char pad[3];
     unsigned char updatedpos[32];
@@ -153,12 +153,12 @@ typedef struct AIPATHINFO_s {
     AIPATHCNX *cnx;
     unsigned char dir;
     unsigned char pad;
-    unsigned short gameflags;
-    unsigned short nextcheck;
-    unsigned short onpath : 1;
-    unsigned short onpathlast : 1;
-    unsigned short checkedroute : 1;
-    unsigned short narrow_path : 1;
+    u16 gameflags;
+    u16 nextcheck;
+    u16 onpath : 1;
+    u16 onpathlast : 1;
+    u16 checkedroute : 1;
+    u16 narrow_path : 1;
     float dist;
     float width;
 } AIPATHINFO;
@@ -175,7 +175,7 @@ typedef struct AIAREA_s {
     char name[16];
     NUVEC pos;
     NUVEC size;
-    short roty;
+    i16 roty;
     char flags;
     char pad;
     u64 checks;
@@ -201,7 +201,7 @@ typedef struct AISCRIPTPROCESS_s {
     int nactive_refscripts;
     unsigned char action_data1;
     unsigned char action_data2;
-    unsigned short action_data6;
+    u16 action_data6;
     void *action_data3;
     float action_data4;
     float action_data5;
@@ -210,7 +210,7 @@ typedef struct AISCRIPTPROCESS_s {
     float action_timer;
     unsigned char interrupt_priority;
     unsigned char interrupt_id;
-    unsigned short action_data7;
+    u16 action_data7;
     float interrupt_timer;
     AISTATE *interrupt_state;
     AISTATE *returnToState;
@@ -238,9 +238,9 @@ struct AICONDITION_s {
     float param;
     char type;
     char paramix;
-    unsigned short _and : 1;
-    unsigned short useparamix : 1;
-    unsigned short complexparam : 1;
+    u16 _and : 1;
+    u16 useparamix : 1;
+    u16 complexparam : 1;
     char *paramarg;
     char *arg;
     void *varg;
@@ -308,7 +308,7 @@ typedef struct AIROW_s {
 
 typedef struct AIGROUP_s {
     APIOBJECT *leader;
-    short rotspeed;
+    i16 rotspeed;
     unsigned char nrows;
     unsigned char nmembers;
     unsigned char nacross;
@@ -335,7 +335,7 @@ typedef struct AICREATURE_s {
     AIPATHINFO pathinfo;
     int flags;
     unsigned char set;
-    short aitype;
+    i16 aitype;
     unsigned char ngroup;
     unsigned char nacross;
     char pad1;
@@ -379,8 +379,8 @@ typedef struct AISYS_s {
     AIANTINODE *antinodes;
     unsigned char nextareacheck;
     unsigned char goody_ix;
-    short done_reset : 1;
-    short set_some_baddy_working_opponents : 1;
+    i16 done_reset : 1;
+    i16 set_some_baddy_working_opponents : 1;
     void *gameaisys;
     APIOBJECT *player;
     APIOBJECT *player2;
@@ -404,12 +404,12 @@ struct AIPACKET_s {
     float goalr;
     NUVEC movep;
     float mover;
-    short insidenodeix;
-    short anim_override[2];
+    i16 insidenodeix;
+    i16 anim_override[2];
     u64 typemask;
     unsigned char creatdataix;
     unsigned char jumpmode;
-    unsigned short routesavailable;
+    u16 routesavailable;
     unsigned char current_route;
     unsigned char next_route;
     unsigned char state;
@@ -521,14 +521,14 @@ struct APIOBJECT_s {
     float heardistance;
     float maxviewheight;
     float minviewheight;
-    unsigned short yrot;
-    short platform;
+    u16 yrot;
+    i16 platform;
     signed char player_id;
     signed char ground;
     signed char dead;
     unsigned char objid;
-    unsigned short push_priority;
-    unsigned short priority_pushed_by;
+    u16 push_priority;
+    u16 priority_pushed_by;
     APIOBJECT *no_collision_obj;
     u64 no_collision_mask;
 };

@@ -5,14 +5,14 @@
 #include "nu2api/nu3d/numtl.h"
 
 typedef struct {
-    short allocated;
-    short collide;
+    i16 allocated;
+    i16 collide;
     NUGOBJ *ginstance;
     NUMTX *mtx;
     NUVEC center;
     char onscreen;
     char inrange;
-    short objcount;
+    i16 objcount;
     float wind;
     float height;
     float radius;
@@ -34,7 +34,7 @@ extern int NuWindDir2;
 
 void NuWindInit(void);
 NuWindGType *NuWindAllocateGrp(void);
-NuWindGType *NuWindCreateMtx(NUHSPECIAL *special, NUMTX *mtxin, short count, float wind, float height, int collide, float nearfade,
+NuWindGType *NuWindCreateMtx(NUHSPECIAL *special, NUMTX *mtxin, i16 count, float wind, float height, int collide, float nearfade,
                              float farfade);
 void NuWindUpdateArray(NUVEC **pos);
 void NuWindUpdate(NUVEC *pos);

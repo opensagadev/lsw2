@@ -106,12 +106,12 @@ typedef struct instNUGCUTLOCATORSYS_s {
 typedef struct instNUGCUTLOOKAT_s {
     NUHGOBJ *hgobj;
     float BlinkFrame;
-    unsigned short CharInstNum;
-    unsigned short BlinkMtlNum;
-    unsigned short BlinkAnimIndx;
-    unsigned short LEyeMtlNum;
-    unsigned short REyeMtlNum;
-    unsigned short HeadJointNum;
+    u16 CharInstNum;
+    u16 BlinkMtlNum;
+    u16 BlinkAnimIndx;
+    u16 LEyeMtlNum;
+    u16 REyeMtlNum;
+    u16 HeadJointNum;
     NUGCUTLOCATOR *locator;
 } instNUGCUTLOOKAT;
 
@@ -132,7 +132,7 @@ enum { CUTLOCATOR_LOOKAT = 8 };
 typedef struct NUGCUTLOCATORTYPE_s {
     char *name;
     unsigned char flags;
-    unsigned short ix;
+    u16 ix;
     char pad;
 } NUGCUTLOCATORTYPE;
 
@@ -175,7 +175,7 @@ enum { CUTRIGID_REFLECTION = 16 };
 
 typedef struct NUGCUTRIGIDSYS_s {
     NUGCUTRIGID *rigids;
-    unsigned short nrigids;
+    u16 nrigids;
     char pad[2];
 } NUGCUTRIGIDSYS;
 
@@ -210,7 +210,7 @@ typedef struct NUGCUTCHAR_s {
 
 typedef struct NUGCUTCHARSYS_s {
     NUGCUTCHAR *chars;
-    unsigned short nchars;
+    u16 nchars;
     char pad[2];
 } NUGCUTCHARSYS;
 
@@ -231,8 +231,8 @@ typedef struct instNUGCUTCHARSYS_s {
 } instNUGCUTCHARSYS;
 
 typedef struct NUGCUTTRIGGER_s {
-    short ix;
-    short pad;
+    i16 ix;
+    i16 pad;
     char *triggername;
     NUSTATEANIM *enableflag1anim;
 } NUGCUTTRIGGER;
@@ -249,7 +249,7 @@ typedef struct instNUGCUTTRIGGER_s {
 
 /* The scene trigger system's instance (nutrigger; only the parts used here are typed). */
 typedef struct instNUTRIGGER_s {
-    short hitpoints;
+    i16 hitpoints;
     unsigned char enableflags;
     char flags;
 } instNUTRIGGER;
@@ -332,12 +332,12 @@ typedef struct NUGCUTSCENE_s {
     unsigned int buffer_size;
     unsigned char nchunks;
     unsigned char pad;
-    unsigned short NumFramesRemaining;
+    u16 NumFramesRemaining;
     struct nugscn_s *gscene;
     NUTRIGGERSYS *nutriggersys;
     int header_size;
     NUGCUTCHAR_EXTRA *chars_extra;
-    short *FocusRemapTable;
+    i16 *FocusRemapTable;
     int FileSize;
     int Unused2;
     int Unused3;
@@ -418,11 +418,11 @@ typedef struct instNUGCUTSCENE_s {
     struct instNUTRIGGERSYS_s *triggersys;
     char *SoundName;
     char *SoundNameR;
-    short SoundPitch;
-    short SoundFlags;
-    short SoundStreamId;
-    short SoundStreamIdR;
-    short pads;
+    i16 SoundPitch;
+    i16 SoundFlags;
+    i16 SoundStreamId;
+    i16 SoundStreamIdR;
+    i16 pads;
     char SoundStream;
     unsigned char chain_index;
     float gframe;

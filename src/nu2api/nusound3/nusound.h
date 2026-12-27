@@ -63,7 +63,7 @@ void NuSoundKillAllAudio(void);
 void NuSoundUpdate(void);
 int NuSoundInitV(VARIPTR *buff, VARIPTR buffend, int StreamChannels, int tokid, ...);
 void NuSoundSetSampleTable(NUSOUND_FILENAME_INFO *nfi, VARIPTR *buff, VARIPTR end);
-void NuSoundSetRequestTable(short *tab, int shortcount);
+void NuSoundSetRequestTable(i16 *tab, int shortcount);
 
 void NuSoundFlushLoops();
 void NuSoundCancelCheckStereo();

@@ -90,11 +90,11 @@ typedef __declspec(align(16)) struct VFX_INSTANCE_s {
     NUMTX mtx;
     int handle;
     float time;
-    short is_playing : 1;
-    short is_persistent : 1;
-    short mtx_changed : 1;
-    short unused : 5;
-    short frames_since_last_touched : 8;
+    i16 is_playing : 1;
+    i16 is_persistent : 1;
+    i16 mtx_changed : 1;
+    i16 unused : 5;
+    i16 frames_since_last_touched : 8;
     instNUGCUTSCENE *icut[16];
     char icut_key[16];
     int debris[16];
@@ -130,11 +130,11 @@ typedef void vfxgetgamefuncinfofn();
 
 typedef struct VFX_DATA_s {
     VFX_DESC *VFXList;
-    short VFXCount;
+    i16 VFXCount;
     NUHSPECIAL Specials[350];
-    short SpecialCount;
+    i16 SpecialCount;
     VFX_KEY_EXTRA_SPECIAL *VFXExtraSpecials;
-    short VFXExtraSpecialCount;
+    i16 VFXExtraSpecialCount;
     NUMEMBLK *icut_buffer_memblk;
     unsigned int icut_buffer_size;
     int icut_buffer_count;
@@ -142,8 +142,8 @@ typedef struct VFX_DATA_s {
     NUGSCN *VFXSpecialScene;
     char *notfound_start;
     char *notfound_buffer;
-    short flag_editmode : 1;
-    short flag_unused : 15;
+    i16 flag_editmode : 1;
+    i16 flag_unused : 15;
     char failsafe_timeout;
     VFX_INSTANCE ActiveVFX[40];
     vfxgetnumberfn *GetNumCutScenes;
