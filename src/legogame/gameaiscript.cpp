@@ -74,7 +74,6 @@ extern "C" {
     extern float lightning_sizewab[2];
     extern unsigned int lightning_col[2];
     extern float lightning_endw[2];
-    extern float FormationTimer;
     extern float debug_condition;
     extern unsigned char LevPickup[128];
     extern float Fade;
@@ -82,7 +81,6 @@ extern "C" {
     unsigned char GetRandomMapType(void);
     void PlayJumpSfx(GAMEOBJECT *object, int type);
     void SetWeaponOut(GAMEOBJECT *object);
-    extern float FormationRange[8];
 }
 
 int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
@@ -7629,11 +7627,11 @@ int Action_FollowPlayer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     }
     target = processor->action_data3 != NULL ? (GAMEOBJECT *)processor->action_data3 : player;
     if (target != NULL) {
-        if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 && FormationTimer > 0.0f) {
+        if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 && drop_back_in_timer > 0.0f) {
             FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, 0.01f);
         } else if (((GAMEOBJECT *)packet->apiobj)->player_index != -1) {
             FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1,
-                            FormationRange[((GAMEOBJECT *)packet->apiobj)->player_index] + packet->goalrange);
+                            party_follow_offsets[((GAMEOBJECT *)packet->apiobj)->player_index] + packet->goalrange);
         } else {
             FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, packet->goalrange);
         }

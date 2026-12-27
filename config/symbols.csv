@@ -1521,11 +1521,14 @@ address,symbol,size,ctype,unit
 0x0047b440,?NuMainRenderWorld@@YAXXZ,942,,legogame/main.cpp
 0x0047b7f0,_NuMain,3909,,legogame/main.cpp
 0x0047c750,legogame/game.cpp:_VuMtxSetRotationX,,,
+0x0047c750,legogame/hub.cpp:?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,,,
 0x0047c750,legogame/move.cpp:?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,138,,
 0x0047c7e0,legoapi/bolts.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047c7e0,legoapi/spinners.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047c7e0,legogame/creature.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047c7e0,legogame/game.cpp:_VuMtxSetRotationY,,,
+0x0047c7e0,legogame/hub.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
+0x0047c7e0,legogame/move.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
 0x0047c870,_MakeMapPacket,87,,legogame/hub.cpp
 0x0047c8d0,?WipeBackToMap@@YAXXZ,68,,legogame/hub.cpp
 0x0047c920,legogame/hub.cpp:?Map_DrawMainBonusStats@@YAXM@Z,306,,
@@ -12787,7 +12790,7 @@ address,symbol,size,ctype,unit
 0x00669ab8,_Obj,,,
 0x00669abc,?KillPartsPreviousVariant@@3HA,4,,legogame/game_obj.cpp
 0x00669ac0,_g_unk00669ac0,,,
-0x00669ac4,_objhitobj_noimpactsfx,,,
+0x00669ac4,_objhitobj_noimpactsfx,4,,legogame/game_obj.cpp
 0x00669ac8,_g_unk00669ac8,,,
 0x00669acc,?g_unk00669acc@@3HA,4,,legogame/game_obj.cpp
 0x00669ad0,_party_under_cover,,,
@@ -15243,11 +15246,11 @@ address,symbol,size,ctype,unit
 0x038985b0,_g_unk038985b0,,,
 0x03898600,_cam_copy,,,
 0x0389867c,_NuRndr_cameraMotionBlur,148,,nu2api/nu3d/nurndr_gen.c
-0x03898710,_NuRndrDebBase,,,
+0x03898710,_NuRndrDebBase,12,,nu2api/gamelib/pc/debris_pc.cpp
 0x03898720,_g_unk03898720,28,,nu2api/nu3d/nurndr_gen.c
 0x0389873c,_g_unk0389873c,4,,nu2api/nu3d/nurndr_gen.c
 0x03898740,_NuRndrDebRangeInv,,,
-0x03898750,_NuRndrDebRange,,,
+0x03898750,_NuRndrDebRange,12,,nu2api/gamelib/pc/debris_pc.cpp
 0x03898760,_NuRndr_depthOfField,16,,nu2api/nu3d/nurndr_gen.c
 0x03898794,?g_unk03898794@@3Ubinkplayer_s@@A,,,
 0x038987e8,_g_unk038987e8,4,,nu2api/nu3d/pc/nurndr.c

@@ -68,7 +68,7 @@ extern "C" {
     void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *centre, float *radius);
     void MosEisley_BlownUpBlowUp(BLOWNUP *blown_up);
     void Map_BlownUpBlowUp(BLOWNUP *blown_up); /* the same code */
-    void FUN_00466b40(GAMEOBJECT *object);
+    void setCollision_SlowDownMul(GAMEOBJECT *object);
     int FindPlayerID(GAMEOBJECT *object);
     void NewBuzz(void *pad, float duration);
     int SphereSphereOverlap(NUVEC *a, float radius_a, NUVEC *b, float radius_b);
@@ -1746,7 +1746,7 @@ extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
                 case 0x17:
                     if (WORLD->level_idx == 0x9c || WORLD->level_idx == 0x9d || WORLD->level_idx == 0x9e) {
                         if (force->user != NULL) {
-                            FUN_00466b40(force->user);
+                            setCollision_SlowDownMul(force->user);
                         }
                     }
                     break;

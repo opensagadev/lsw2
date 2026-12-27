@@ -35,9 +35,15 @@ typedef struct bgprocinfo_s {
     int var_cnt;
 } BGPROCINFO;
 
-BGPROCINFO *bgPostRequest(bgprocdofn *dofn, bgprocackfn *ackfn, void *data, int datasize);
-void bgProcInit(void);
-void bgProcAbortAll(void);
-void NuFrameEndBgLoadPS(int min_delay);
+#ifdef __cplusplus
+extern "C" {
+#endif
+    BGPROCINFO *bgPostRequest(bgprocdofn *dofn, bgprocackfn *ackfn, void *data, int datasize);
+    void bgProcInit(void);
+    void bgProcAbortAll(void);
+    void NuFrameEndBgLoadPS(int min_delay);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

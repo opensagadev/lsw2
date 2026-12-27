@@ -96,8 +96,10 @@ typedef struct BIKEPART {
 BIKEPART KillPartsBikes[4];
 
 /* What the next ObjHitObj is not to do, and the bolt that hits. */
-int objhitobj_nohurtsfx;
-int objhitobj_noimpactsfx;
+extern "C" {
+    int objhitobj_nohurtsfx;
+    int objhitobj_noimpactsfx;
+}
 BOLT *objhitobj_bolt;
 int g_unk00669acc;
 int KillPartsPreviousVariant;

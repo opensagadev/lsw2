@@ -22,8 +22,10 @@ IDirect3DSurface9 *debris_rt_surface;
 IDirect3DVertexBuffer9 *debris_vb;
 
 /* A box the particles repeat in: its corner and its size. */
-NUVEC debris_box_origin;
-NUVEC debris_box_size;
+extern "C" {
+    NUVEC NuRndrDebBase;
+    NUVEC NuRndrDebRange;
+}
 
 /* The matrix the batch's particles are placed with. */
 NUMTX debris_mtx;
@@ -39,15 +41,15 @@ extern "C" void DebrisWrapPosition(NUVEC *pos) {
     float fy;
     float fz;
 
-    pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
-    pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
-    pos->z = (pos->z - debris_box_origin.z) / debris_box_size.z;
+    pos->x = (pos->x - NuRndrDebBase.x) / NuRndrDebRange.x;
+    pos->y = (pos->y - NuRndrDebBase.y) / NuRndrDebRange.y;
+    pos->z = (pos->z - NuRndrDebBase.z) / NuRndrDebRange.z;
     pos->x -= (float)((int)(pos->x + 65536.0f) - 0x10000);
     pos->y -= (float)((int)(pos->y + 65536.0f) - 0x10000);
     pos->z -= (float)((int)(pos->z + 65536.0f) - 0x10000);
-    pos->x = pos->x * debris_box_size.x + debris_box_origin.x;
-    pos->y = pos->y * debris_box_size.y + debris_box_origin.y;
-    pos->z = pos->z * debris_box_size.z + debris_box_origin.z;
+    pos->x = pos->x * NuRndrDebRange.x + NuRndrDebBase.x;
+    pos->y = pos->y * NuRndrDebRange.y + NuRndrDebBase.y;
+    pos->z = pos->z * NuRndrDebRange.z + NuRndrDebBase.z;
 }
 
 extern "C" void DebrisReleaseD3DBuffers(void) {
