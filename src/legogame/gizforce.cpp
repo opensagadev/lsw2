@@ -196,12 +196,7 @@ extern "C" char *GetObjShadowName(char *shadow_name, char *name, char *suffix) {
 char *GetObjDecalName(char *decal_name, char *name) {
     char suffix[] = "_decal";
 
-    if (decal_name != NULL && name != NULL) {
-        NuStrCpy(decal_name, name);
-        NuStrCat(decal_name, suffix);
-        return decal_name;
-    }
-    return NULL;
+    return GetObjShadowName(decal_name, name, suffix);
 }
 
 extern "C" void InitForceBuffers(WORLDINFO *world) {
@@ -1290,7 +1285,7 @@ extern "C" GIZFORCE *TargetForce(GAMEOBJECT *object, NUVEC *position, NUVEC *dir
     float best_distance;
     float distance;
     float dot;
-    int angle;
+    u16 angle;
     int only_first;
     int not_first;
     int not_zero;
@@ -1338,11 +1333,7 @@ extern "C" GIZFORCE *TargetForce(GAMEOBJECT *object, NUVEC *position, NUVEC *dir
             if (!unknown || force->position.y > object->collision_min.y) {
                 continue;
             }
-        } else if (unknown) {
-            if (force->position.y > object->collision_min.y) {
-                continue;
-            }
-        } else if ((force->config->flags & 4) == 0) {
+        } else if ((!unknown || force->position.y > object->collision_min.y) && (unknown || (force->config->flags & 4) == 0)) {
             continue;
         }
         if ((force->flags & 0x101) != 0 || HitForceReject(force)) {
@@ -1514,15 +1505,16 @@ extern "C" void ConstantForceRumble(void *pad, float strength, float offset) {
 
 static char *GetBObjName(char *second_name, char *name) {
     char *out;
+    char c;
 
     if (second_name != NULL && name != NULL) {
         out = second_name;
         do {
-            *out = *name++;
-            if (*out++ == '_') {
-                break;
-            }
-        } while (*name != '\0');
+            c = *name;
+            *out = c;
+            name++;
+            out++;
+        } while (c != '_' && *name != '\0');
         return second_name;
     }
     return NULL;
@@ -1542,6 +1534,7 @@ void SetupForceGlobalArray(WORLDINFO *world) {
     int return_sfx;
     int index;
     int i;
+    GIZFORCESTACK *stack;
     int j;
 
     if (world->unknown_7e8 != 0 || world->current_gscn == NULL) {
@@ -1552,17 +1545,18 @@ void SetupForceGlobalArray(WORLDINFO *world) {
         return_sfx = force->return_sfx;
         sfx = force->process_sfx;
         memset(force, 0, sizeof(GIZFORCE));
-        force->complete_sfx = blow_up_sfx;
         force->process_sfx = sfx;
+        force->complete_sfx = blow_up_sfx;
         force->return_sfx = return_sfx;
     }
     world->force_count = 0;
     force = world->forces;
-    for (i = 0; i < MAX_FORCE_STACKS; i++) {
-        world->force_stacks[i].count = 0;
-        world->force_stacks[i].total = 0;
-        world->force_stacks[i].complete = 0;
-        world->force_stacks[i].height = 0.0f;
+    stack = world->force_stacks;
+    for (i = 0; i < MAX_FORCE_STACKS; i++, stack++) {
+        stack->count = 0;
+        stack->total = 0;
+        stack->complete = 0;
+        stack->height = 0.0f;
     }
     for (i = 0; i < MAX_FORCE_GROUPS; i++) {
         for (j = 0; j < 208; j++) {
@@ -1579,10 +1573,10 @@ void SetupForceGlobalArray(WORLDINFO *world) {
             continue;
         }
         force->index = i;
-        if (world->current_gscn->display_list != NULL) {
-            object_name = world->current_gscn->display_list->specials[index].name;
-        } else {
+        if (world->current_gscn->display_list == NULL) {
             object_name = world->current_gscn->specials[index].name;
+        } else {
+            object_name = world->current_gscn->display_list->specials[index].name;
         }
         if (!NuSpecialFind(world->current_gscn, &force->special, object_name, 1)) {
             continue;
@@ -1665,8 +1659,8 @@ void SetupForceGlobalArray(WORLDINFO *world) {
             }
             force->group = &world->force_groups[index];
         }
-        world->force_count++;
         force++;
+        world->force_count++;
     }
 }
 
@@ -1695,6 +1689,7 @@ extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
     u64 bit;
     int already_done;
     int old_flags = force->flags;
+    int index;
     int flagged;
     int flags;
     int piece;
@@ -1703,9 +1698,10 @@ extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
     if (WORLD->unknown_7e8 != 0) {
         return;
     }
-    bit = (u64)1 << (force->index & 63);
-    done = &g_unk037076c0[force->index / 64];
-    already_done = (int)(*done & bit);
+    index = force->index;
+    bit = (u64)1 << (index & 63);
+    already_done = (int)(g_unk037076c0[index / 64] & bit);
+    done = &g_unk037076c0[index / 64];
     WORLD->level_progress->forces_blown_up[force->index / 64] |= (u64)1 << (force->index % 64);
     NuSpecialSetVisibility(&force->special, 0);
     force->flags = (force->flags & 0xeffd) | 0x101;
@@ -1852,7 +1848,7 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
     GIZFORCEGROUP *group = force->group;
     GIZFORCE *other;
     NUINSTANIM *animation;
-    NUHSPECIAL *special;
+
     int visible;
     int finished;
     int i;
@@ -1871,8 +1867,9 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
             }
         } else {
             for (i = 0; i < group->count; i++) {
+                other = group->forces[i];
                 if ((force->flags & 2) != 0) {
-                    group->forces[i]->flags &= 0xfffc;
+                    other->flags &= 0xfffc;
                 }
             }
         }
@@ -1943,14 +1940,14 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
                 g_unk037128c0[force->index] = 0;
                 g_unk037122c0[force->index] = 0;
             }
-            visible = 0;
             finished = 0;
+            visible = 0;
             for (i = 0; i < group->count; i++) {
-                special = &group->forces[i]->special;
-                if (NuSpecialGetVisibilityFn(special)) {
+                other = group->forces[i];
+                if (NuSpecialGetVisibilityFn(&other->special)) {
                     visible++;
                 }
-                animation = NuSpecialGetInstAnim(special);
+                animation = NuSpecialGetInstAnim(&other->special);
                 if (animation != NULL && animation->ltime > 1.0f) {
                     finished++;
                 }
@@ -1992,7 +1989,11 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
                 other = group->forces[i];
                 if (moved[other->index] == 0) {
                     animation = NuSpecialGetInstAnim(&other->special);
-                    NuSpecialSetNoVisiTest(&other->special, animation != NULL && animation->playing ? 1 : 0);
+                    if (animation != NULL && animation->playing) {
+                        NuSpecialSetNoVisiTest(&other->special, 1);
+                    } else {
+                        NuSpecialSetNoVisiTest(&other->special, 0);
+                    }
                     if ((other->flags & 3) == 0 && animation != NULL) {
                         if (animation->playing) {
                             PlayAnim(animation, &other->playback, FRAMETIME * 5.0f, 0);
@@ -2467,18 +2468,17 @@ void ActivateBlasterForceObject(GIZFORCE *force, BOLT *bolt, int *done, int *res
 }
 
 extern "C" int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int kind, int damage, GIZFORCEBLOWUP **hit_blowup) {
-    NUVEC delta = v000;
-    GIZFORCEBLOWUP *blowup;
-    GIZFORCEBLOWUP *other;
-    PART *part = g_unk006620c0;
     int result = 0;
     int old_hits = 0;
+    OBSTACLE *obstacle;
+    NUVEC delta = v000;
+    GIZFORCEBLOWUP *blowup;
+    PART *part = g_unk006620c0;
     int finished;
     int hit;
     int hits;
     int done;
     int i;
-    int j;
 
     g_unk006620c0 = NULL;
     g_unk006620bc = 0;
@@ -2509,42 +2509,38 @@ extern "C" int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int k
         return 0;
     }
     finished = 1;
-    blowup = NULL;
-    for (i = 0; i < WORLD->blownup_count; i++) {
-        other = (GIZFORCEBLOWUP *)WORLD->blownups[i];
-        if (other->force == force) {
-            blowup = other;
-            if (kind == 3 && (blowup->flags & 0x2000) != 0) {
-                return 0;
-            }
-            for (j = 0; finished && j < other->part_count; j++) {
-                if ((other->parts[j].flags & 4) != 0) {
-                    if (!Obstacle_Finished(other->parts[j].obstacle)) {
-                        finished = 0;
-                    }
-                } else if ((other->parts[j].flags & 8) != 0) {
-                    if ((other->parts[j].force->flags & 0x101) == 0) {
-                        finished = 0;
-                    }
+    blowup = FindForceBlowUp(WORLD, force, NULL, NULL);
+    if (blowup != NULL) {
+        if (kind == 3 && (blowup->flags & 0x2000) != 0) {
+            return 0;
+        }
+        for (i = 0; finished && i < blowup->part_count; i++) {
+            if ((blowup->parts[i].flags & 4) != 0) {
+                obstacle = blowup->parts[i].obstacle;
+                if (!Obstacle_Finished(obstacle)) {
+                    finished = 0;
+                }
+            } else if ((blowup->parts[i].flags & 8) != 0) {
+                if ((blowup->parts[i].force->flags & 0x101) == 0) {
+                    finished = 0;
                 }
             }
-            if (hit_blowup != NULL) {
-                *hit_blowup = other;
-            }
-            old_hits = other->unknown_54;
-            if (!finished) {
-                return 0;
-            }
-            break;
+        }
+        if (hit_blowup != NULL) {
+            *hit_blowup = blowup;
+        }
+        old_hits = blowup->unknown_54;
+        if (!finished) {
+            return 0;
         }
     }
     hit = 0;
     if (blowup != NULL) {
         if (blowup->unknown_54 != 0 ||
             !(kind == 3 || kind == 6 ||
-              (bolt != NULL && bolt->time >= bolt->lifetime && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
-               (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT) != 0) ||
-              (blowup->flags & 0x1000) != 0)) {
+              (bolt != NULL && ((bolt->time >= bolt->lifetime && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
+                                 (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT) != 0) ||
+                                (blowup->flags & 0x1000) != 0)))) {
             if (damage == -1) {
                 blowup->unknown_54 = 0;
                 hit = 1;
@@ -2579,95 +2575,91 @@ extern "C" int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int k
         PlaySfx("SaberSmack01", &force->position);
     }
     done = 0;
-    if (bolt != NULL && (force->config->flags & 4) != 0 && bolt->owner != NULL && blowup != NULL &&
-        (bolt->owner->character_data->model_flags & 0x2000) == 0 && (blowup->flags & 0x100) != 0 && !UnderPlayerControl(bolt->owner)) {
-        return result;
-    }
-    if ((!hit || (blowup != NULL && blowup->unknown_54 > 0)) && force->config->type != FORCE_TYPE_BLEND && force->config->type != 4) {
-        if (blowup != NULL) {
-            if (blowup->unknown_54 == 0) {
-                return result;
-            }
-            if (hit) {
-                AddBlowUpParts(blowup, NULL);
-            }
-        }
-        if (bolt == NULL && part == NULL) {
-            if (object != NULL) {
-                NewRumble(object->player.pad->bound_pad, 0.5f);
+    if (bolt == NULL || (force->config->flags & 4) == 0 || bolt->owner == NULL || blowup == NULL ||
+        (bolt->owner->character_data->model_flags & 0x2000) != 0 || (blowup->flags & 0x100) == 0 || UnderPlayerControl(bolt->owner)) {
+        if ((!hit || (blowup != NULL && blowup->unknown_54 > 0)) && force->config->type != FORCE_TYPE_BLEND && force->config->type != 4) {
+            if (blowup == NULL || blowup->unknown_54 != 0) {
+                if (blowup != NULL && hit) {
+                    AddBlowUpParts(blowup, NULL);
+                }
+                if (bolt == NULL && part == NULL) {
+                    if (object != NULL) {
+                        NewRumble(object->player.pad->bound_pad, 0.5f);
+                    }
+                } else {
+                    if (blowup == NULL && (force->config->flags & 4) != 0) {
+                        ActivateBlasterForceObject(force, bolt, &done, &result);
+                    }
+                    if (bolt != NULL && bolt->owner != NULL && bolt->owner->player_controlled) {
+                        NewRumble(bolt->owner->player.pad->bound_pad, 0.5f);
+                    } else if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
+                        NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+                    }
+                }
+                done = 1;
             }
         } else {
-            if (blowup == NULL && (force->config->flags & 4) != 0) {
-                ActivateBlasterForceObject(force, bolt, &done, &result);
-            }
-            if (bolt != NULL && bolt->owner != NULL && bolt->owner->player_controlled) {
-                NewRumble(bolt->owner->player.pad->bound_pad, 0.5f);
-            } else if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
-                NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
-            }
-        }
-    } else {
-        force->hits_left = force->config->hit_points;
-        if (kind == 2 || kind == 3 || kind == 5) {
-            if (kind == 5 && blowup != NULL && (blowup->flags & 0x800) != 0) {
-                if (object != NULL) {
-                    NewRumble(object->player.pad->bound_pad, 0.7f);
-                }
-                result = 1;
-            } else {
-                SwitchOffPushBlock(force);
-                if (force->config->type == 4) {
-                    force->flags |= 0x100;
-                }
-                force->flags |= 8;
-                if (force->config->one_time) {
-                    force->flags |= 0x1802;
-                    ProcessForceObject(force);
-                }
-                if (object != NULL) {
-                    NewRumble(object->player.pad->bound_pad, 0.7f);
-                }
-                AddForcePickups(force, -1, NULL);
-                result = 1;
-            }
-        } else if (bolt == NULL && part == NULL) {
-            if ((force->config->flags & 2) != 0 || kind == 4) {
-                if (force->config->type == 4) {
-                    force->flags |= 0x100;
-                }
-                force->flags |= 0x10;
-                if (force->config->one_time) {
-                    force->flags |= 0x1802;
-                    ProcessForceObject(force);
-                }
-                if (object != NULL) {
-                    if (blowup != NULL && blowup->unknown_55 > 0) {
-                        NewBuzz(object->player.pad->bound_pad, 0.1f);
+            force->hits_left = force->config->hit_points;
+            if (kind == 2 || kind == 3 || kind == 5) {
+                if (kind == 5 && blowup != NULL && (blowup->flags & 0x800) != 0) {
+                    if (object != NULL) {
+                        NewRumble(object->player.pad->bound_pad, 0.7f);
                     }
-                    NewRumble(object->player.pad->bound_pad, 0.7f);
+                } else {
+                    SwitchOffPushBlock(force);
+                    if (force->config->type == 4) {
+                        force->flags |= 0x100;
+                    }
+                    force->flags |= 8;
+                    if (force->config->one_time) {
+                        force->flags |= 0x1802;
+                        ProcessForceObject(force);
+                    }
+                    if (object != NULL) {
+                        NewRumble(object->player.pad->bound_pad, 0.7f);
+                    }
+                    AddForcePickups(force, -1, NULL);
                 }
-                AddForcePickups(force, -1, NULL);
                 result = 1;
-            } else {
-                if (blowup != NULL) {
+                done = 1;
+            } else if (bolt == NULL && part == NULL) {
+                if ((force->config->flags & 2) != 0 || kind == 4) {
+                    if (force->config->type == 4) {
+                        force->flags |= 0x100;
+                    }
+                    force->flags |= 0x10;
+                    if (force->config->one_time) {
+                        force->flags |= 0x1802;
+                        ProcessForceObject(force);
+                    }
+                    if (object != NULL) {
+                        if (blowup != NULL && blowup->unknown_55 > 0) {
+                            NewBuzz(object->player.pad->bound_pad, 0.1f);
+                        }
+                        NewRumble(object->player.pad->bound_pad, 0.7f);
+                    }
+                    AddForcePickups(force, -1, NULL);
+                    result = 1;
+                    done = 1;
+                } else if (blowup != NULL) {
                     blowup->unknown_54 = old_hits;
                 }
-                return result;
+            } else if ((force->config->flags & 4) != 0) {
+                ActivateBlasterForceObject(force, bolt, &done, &result);
+                if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
+                    NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+                }
             }
-        } else if ((force->config->flags & 4) != 0) {
-            ActivateBlasterForceObject(force, bolt, &done, &result);
-            if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
-                NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
-            }
-            if (!done) {
-                return result;
-            }
-        } else {
-            return result;
         }
-    }
-    if (blowup == NULL || (blowup->flags & 0x80000) == 0) {
-        HitForceJudder();
+        if (done) { // Exact, but two calls are a guess: with one the compiler inlines it
+            if (blowup != NULL) {
+                if ((blowup->flags & 0x80000) == 0) {
+                    HitForceJudder();
+                }
+            } else {
+                HitForceJudder();
+            }
+        }
     }
     return result;
 }
@@ -2794,7 +2786,7 @@ static GIZFORCE *FindForceByIndex(WORLDINFO *world, int index) {
     GIZFORCE *force = world->forces;
     int i;
 
-    for (i = 0; force != NULL; i++, force++) {
+    for (i = 0; force != NULL; force++, i++) {
         if (force->config == NULL || force->config->index == index) {
             break;
         }
@@ -2821,6 +2813,7 @@ static GIZFORCE *FindForceByIndex(WORLDINFO *world, int index) {
 extern "C" void ResetForce(WORLDINFO *world) {
     GIZFORCE *force;
     GIZFORCE *previous;
+    GIZFORCE *other;
     NUVEC minimum;
     NUVEC maximum;
     NUVEC corners[8];
@@ -2832,7 +2825,6 @@ extern "C" void ResetForce(WORLDINFO *world) {
     float z = 0.0f;
     float height;
     float scale;
-    u64 bit;
     int count;
     int index;
     int i;
@@ -2854,7 +2846,7 @@ extern "C" void ResetForce(WORLDINFO *world) {
         }
         world->unknown_848 = 1;
     }
-    for (i = 0; i < world->force_count; i++, force++) {
+    for (i = 0; i < world->force_count; i++) {
         force->playback = 0.0f;
         force->offset.x = 0.0f;
         force->offset.y = 0.0f;
@@ -2875,10 +2867,11 @@ extern "C" void ResetForce(WORLDINFO *world) {
         }
         NuSpecialGetBounds(&force->special, &minimum, &maximum);
         force_matrix = (NUMTX *)NuSpecialGetInstAnim(&force->special);
-        if (force_matrix == NULL) {
-            force_matrix = NuSpecialGetDrawMtx(&force->special);
+        if (force_matrix != NULL) {
+            matrix = *force_matrix;
+        } else {
+            matrix = *NuSpecialGetDrawMtx(&force->special);
         }
-        matrix = *force_matrix;
         corners[0].x = minimum.x;
         corners[0].y = minimum.y;
         corners[0].z = minimum.z;
@@ -2921,16 +2914,17 @@ extern "C" void ResetForce(WORLDINFO *world) {
         force->position.z = (maximum.z - minimum.z) * 0.5f + minimum.z;
         force->minimum = minimum;
         force->maximum = maximum;
+        force++;
     }
     Obstacles_FixUp(world);
     if (world->level_progress != NULL) {
         force = world->forces;
-        for (i = 0; i < world->force_count; i++, force++) {
-            bit = (u64)1 << (i % 64);
-            if ((world->level_progress->forces_complete[i / 64] & bit) != 0) {
+        for (i = 0; i < world->force_count; force++, i++) {
+            if ((world->level_progress->forces_complete[i / 64] & ((u64)1 << (i % 64))) != 0) {
                 if (force->config->type == FORCE_TYPE_PROXIMITY ||
-                    ((force->config->flags & 0x100) != 0 && (world->level_progress->forces_blown_up[i / 64] & bit) != 0) ||
-                    ((force->config->flags & 0x8000) != 0 && (world->level_progress->forces_blown_up[i / 64] & bit) != 0) ||
+                    ((force->config->flags & 0x100) != 0 && (world->level_progress->forces_blown_up[i / 64] & ((u64)1 << (i % 64))) != 0) ||
+                    ((force->config->flags & 0x8000) != 0 &&
+                     (world->level_progress->forces_blown_up[i / 64] & ((u64)1 << (i % 64))) != 0) ||
                     force->config->type == 0x2000) {
                     BlowUpForceObject(force, 0, -1);
                 } else if (force->config->type == FORCE_TYPE_BLEND) {
@@ -2940,14 +2934,14 @@ extern "C" void ResetForce(WORLDINFO *world) {
                     CompleteForceObject(force, NULL);
                 }
             }
-            if ((world->level_progress->forces_pickups_done[i / 64] & bit) != 0) {
+            if ((world->level_progress->forces_pickups_done[i / 64] & ((u64)1 << (i % 64))) != 0) {
                 force->unknown_00_3 = 1;
             }
         }
         for (i = 0; i < MAX_FORCE_STACKS; i++) {
             count = world->level_progress->force_stacks[i].height;
-            previous = NULL;
             height = 0.0f;
+            previous = NULL;
             for (j = 0; j < count; j++) {
                 index = world->level_progress->force_stacks[i].forces[j];
                 if (index == -1) {
@@ -2984,7 +2978,7 @@ extern "C" void ResetForce(WORLDINFO *world) {
                     }
                 }
                 IncStackHeight(force, world->force_stacks, i, force->config->type);
-                force->finished = 1;
+                force->flags |= 1;
                 previous = force;
             }
         }
@@ -3013,12 +3007,13 @@ extern "C" void ResetForce(WORLDINFO *world) {
     for (i = 0; i < world->force_count; i++, force++) {
         if (force->config->type == FORCE_TYPE_GROUP && done[force->config->group_index] == 0) {
             for (j = 0; j < force->group->count; j++) {
-                if (force->group->forces[j] != force) {
-                    if (force->group->forces[j]->process_sfx == -1) {
-                        force->group->forces[j]->process_sfx = force->process_sfx;
+                other = force->group->forces[j];
+                if (other != force) {
+                    if (other->process_sfx == -1) {
+                        other->process_sfx = force->process_sfx;
                     }
-                    if (force->group->forces[j]->complete_sfx == -1) {
-                        force->group->forces[j]->complete_sfx = force->complete_sfx;
+                    if (other->complete_sfx == -1) {
+                        other->complete_sfx = force->complete_sfx;
                     }
                 }
             }
@@ -3047,17 +3042,14 @@ extern "C" void ResetBlowUps(WORLDINFO *world) {
                     if ((world->level_progress->minikits_taken & (1 << piece)) != 0) {
                         visible = 0;
                     } else {
-                        continue;
+                        visible = 1;
                     }
                 } else if ((blowup->parts[j].flags & 3) != 0) {
                     visible = blowup->parts[j].flags & 1;
-                    if (visible) {
-                        continue;
-                    }
                 } else {
                     visible = 0;
                 }
-                if (NuSpecialExistsFn(&blowup->parts[j].special)) {
+                if (!visible && NuSpecialExistsFn(&blowup->parts[j].special)) {
                     if ((blowup->parts[j].flags & 0x10) != 0 && blowup->force->complete) {
                         visible = 1;
                     }
@@ -3091,7 +3083,6 @@ extern "C" void UpdateForce(WORLDINFO *world) {
     NUVEC corners[8];
     NUMTX decal_matrix;
     NUMTX matrix;
-    NUMTX *force_matrix;
     float *offset;
     float height;
     float scale;
@@ -3110,7 +3101,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
     NuMemSet128(g_unk03712160, 0, sizeof(g_unk03712160) / 16);
     for (i = 0; i < world->force_count; i++) {
         force = &world->forces[i];
-        config = force->config;
+        config = world->forces[i].config;
         if (force->unknown_21_5) {
             continue;
         }
@@ -3204,7 +3195,11 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         } else {
             group_index = config->group_index;
             animation = NuSpecialGetInstAnim(&force->special);
-            NuSpecialSetNoVisiTest(&force->special, animation != NULL && animation->playing ? 1 : 0);
+            if (animation != NULL && animation->playing) {
+                NuSpecialSetNoVisiTest(&force->special, 1);
+            } else {
+                NuSpecialSetNoVisiTest(&force->special, 0);
+            }
             if ((force->flags & 1) != 0) {
                 if ((force->flags & 2) != 0) {
                     force->flags &= 0xfffc;
@@ -3349,11 +3344,11 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         animation = NuSpecialGetInstAnim(&force->special);
         if ((animation != NULL && animation->playing) || (force->flags & 0x82) != 0 || force->config->type == FORCE_TYPE_PUSH_BLOCK) {
             NuSpecialGetBounds(&force->special, &minimum, &maximum);
-            force_matrix = (NUMTX *)animation;
-            if (force_matrix == NULL) {
-                force_matrix = NuSpecialGetDrawMtx(&force->special);
+            if (animation != NULL) {
+                matrix = *(NUMTX *)animation;
+            } else {
+                matrix = *NuSpecialGetDrawMtx(&force->special);
             }
-            matrix = *force_matrix;
             corners[0].x = minimum.x;
             corners[0].y = minimum.y;
             corners[0].z = minimum.z;
