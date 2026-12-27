@@ -2530,7 +2530,7 @@
     {"name": "TerrainPlatGetMtx", "symbol": "_TerrainPlatGetMtx", "address": "0x004fb7a0", "units": ["src/gameapi/gamelib/newterr.c"], "target_size": 49, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TerrainPlatformOldUpdate", "symbol": "_TerrainPlatformOldUpdate", "address": "0x004fb7e0", "units": ["src/gameapi/gamelib/newterr.c"], "target_size": 172, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PlatformChecks", "symbol": "_PlatformChecks", "address": "0x004fb890", "units": ["src/gameapi/gamelib/newterr.c"], "target_size": 1959, "exact_match": false, "status": "different", "objdiff_percent": 82.2},
-    {"name": "fun_004fc040", "symbol": "", "address": "0x004fc040", "units": [], "target_size": 127, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "NewTerrainScaleYMask", "symbol": "_NewTerrainScaleYMask", "address": "0x004fc040", "units": ["src/gameapi/gamelib/newterr.c"], "target_size": 127, "exact_match": false, "status": "different", "objdiff_percent": 9.4},
     {"name": "DebrisMtxRotateX", "symbol": "_DebrisMtxRotateX", "address": "0x004fc7e0", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 230, "exact_match": false, "status": "different", "objdiff_percent": 91.2},
     {"name": "DebrisMtxRotateY", "symbol": "_DebrisMtxRotateY", "address": "0x004fc8d0", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 228, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisMtxRotateZ", "symbol": "_DebrisMtxRotateZ", "address": "0x004fc9c0", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 228, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6209,10 +6209,10 @@
     "mapped_code_bytes": 1738210,
     "exact_match_bytes": 601577,
     "exact_match_percent": 34.60899431023869,
-    "fuzzy_coverage_percent": 47.41824842798051,
+    "fuzzy_coverage_percent": 47.41893522646861,
     "functions": 6202,
     "exact_functions": 3488,
-    "different_functions": 361,
-    "unwritten_functions": 2353
+    "different_functions": 362,
+    "unwritten_functions": 2352
   }
 }

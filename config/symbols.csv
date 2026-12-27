@@ -1609,6 +1609,7 @@ address,symbol,size,ctype,unit
 0x004fb7a0,_TerrainPlatGetMtx,49,,gameapi/gamelib/newterr.c
 0x004fb7e0,_TerrainPlatformOldUpdate,172,,gameapi/gamelib/newterr.c
 0x004fb890,_PlatformChecks,1971,,gameapi/gamelib/newterr.c
+0x004fc040,_NewTerrainScaleYMask,1927,,gameapi/gamelib/newterr.c
 0x004fc7e0,gameapi/gamelib/debris.c:_DebrisMtxRotateX,230,,
 0x004fc8d0,gameapi/gamelib/debris.c:_DebrisMtxRotateY,228,,
 0x004fc9c0,gameapi/gamelib/debris.c:_DebrisMtxRotateZ,228,,
