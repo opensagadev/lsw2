@@ -18,6 +18,7 @@ extern "C" {
     extern u16 temp_xrot;
     extern u16 temp_yrot;
     extern u16 temp_zrot;
+    extern int i_temp_xrot; /* the first angle of FindAnglesXY before it is cut to 16 bits */
     extern NUVEC v001;
     extern struct nunrand_s GAMERAND;
 

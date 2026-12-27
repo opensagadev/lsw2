@@ -118,11 +118,6 @@ typedef struct TAKEOVEROBJECT {
     unsigned char player_index; /* 0x2a */
 } TAKEOVEROBJECT;
 
-/* What the character may be interrupted in, by context. */
-typedef struct CHARACTER_CONTEXT_INFO {
-    u16 flags;
-} CHARACTER_CONTEXT_INFO;
-
 /* The blade of a light sabre. */
 typedef struct BLADE {
     i16 unknown_0;
@@ -227,7 +222,6 @@ extern "C" {
     void AICreatureResumeScript(GAMEOBJECT *object);
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);
     extern OBSTACLE *LevGizObst[];
-    extern CHARACTER_CONTEXT_INFO *CInfo;
     extern BLADE BladeTab[];
     extern TAKEOVEROBJECT takeoverobjects[8];
     extern int num_takeoverobjects;

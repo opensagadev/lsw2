@@ -122,34 +122,34 @@ typedef struct EQUIVALENT_GROUP {
 } EQUIVALENT_GROUP;
 
 typedef struct WORLDINFO_s {
-    char name[0x80];                         /* 0x0000 */
-    char config_file[0x80];                  /* 0x0080 */
-    void *buffer_start;                      /* 0x0100 */
-    VARIPTR giz_buffer;                      /* 0x0104 */
-    VARIPTR buffer_end;                      /* 0x0108 */
-    int config_count;                        /* 0x010c */
-    int loaded;                              /* 0x0110 */
-    unsigned int initialized;                /* 0x0114 */
-    int reset_flags;                         /* 0x0118 */
-    int level_idx;                           /* 0x011c */
-    int area_index;                          /* 0x0120 */
-    int episode_index;                       /* 0x0124 */
-    int unknown_128;                         /* 0x0128, from the area like episode_index */
-    LEVELDATA *current_level;                /* 0x012c */
-    struct area_data_s *area;                /* 0x0130 */
-    struct episode_data_s *episode;          /* 0x0134 */
-    struct level_progress_s *level_progress; /* 0x0138 */
-    struct APIDEBRISSYS *game_debris_sys;    /* 0x013c */
-    struct partdebrissys_s *part_debris_sys; /* 0x0140 */
-    NUGSCN *current_gscn;                    /* 0x0144 */
-    NUGSCN *secondary_gscn;                  /* 0x0148 */
-    void *terrain;                           /* 0x014c */
-    struct GAMEANIMSYS_s *game_anim_sys;     /* 0x0150 */
-    NUGSCN *icons_scene;                     /* 0x0154 */
-    MINIKIT minikit;                         /* 0x0158, the area's */
-    CHARSCENE character_scenes[3];           /* 0x0170 */
-    MINIKIT **minikits;                      /* 0x01a0 */
-    unsigned char unknown_1a4[4];
+    char name[0x80];                            /* 0x0000 */
+    char config_file[0x80];                     /* 0x0080 */
+    void *buffer_start;                         /* 0x0100 */
+    VARIPTR giz_buffer;                         /* 0x0104 */
+    VARIPTR buffer_end;                         /* 0x0108 */
+    int config_count;                           /* 0x010c */
+    int loaded;                                 /* 0x0110 */
+    unsigned int initialized;                   /* 0x0114 */
+    int reset_flags;                            /* 0x0118 */
+    int level_idx;                              /* 0x011c */
+    int area_index;                             /* 0x0120 */
+    int episode_index;                          /* 0x0124 */
+    int unknown_128;                            /* 0x0128, from the area like episode_index */
+    LEVELDATA *current_level;                   /* 0x012c */
+    struct area_data_s *area;                   /* 0x0130 */
+    struct episode_data_s *episode;             /* 0x0134 */
+    struct level_progress_s *level_progress;    /* 0x0138 */
+    struct APIDEBRISSYS *game_debris_sys;       /* 0x013c */
+    struct partdebrissys_s *part_debris_sys;    /* 0x0140 */
+    NUGSCN *current_gscn;                       /* 0x0144 */
+    NUGSCN *secondary_gscn;                     /* 0x0148 */
+    void *terrain;                              /* 0x014c */
+    struct GAMEANIMSYS_s *game_anim_sys;        /* 0x0150 */
+    NUGSCN *icons_scene;                        /* 0x0154 */
+    MINIKIT minikit;                            /* 0x0158, the area's */
+    CHARSCENE character_scenes[3];              /* 0x0170 */
+    MINIKIT **minikits;                         /* 0x01a0 */
+    MINIKITSTAND *minikit_stands;               /* 0x01a4 */
     struct TELEPORT_CONFIG *teleports;          /* 0x01a8 */
     int teleport_count;                         /* 0x01ac */
     struct zipup_s *zipups;                     /* 0x01b0 */

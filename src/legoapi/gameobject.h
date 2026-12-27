@@ -306,6 +306,11 @@ typedef struct PLAYERPACKET {
 
 typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6ac ? 1 : -1];
 
+/* What the character may be interrupted in, by context. */
+typedef struct CHARACTER_CONTEXT_INFO {
+    u16 flags; /* 0x80: bolts pass through */
+} CHARACTER_CONTEXT_INFO;
+
 /* The character context PLAYERPACKET.character_context without one. */
 #define HELMET_STORMTROOPER 5 /* opens stormtrooper panels, the baddies forget the party */
 #define CHARACTER_CONTEXT_NONE (-1)
@@ -676,6 +681,7 @@ extern "C" {
 
     extern GAMEOBJECT *Player[8];
     extern GAMEOBJECT *Obj;
+    extern CHARACTER_CONTEXT_INFO *CInfo;
     extern int HIGHGAMEOBJECT;
 
 #ifdef __cplusplus

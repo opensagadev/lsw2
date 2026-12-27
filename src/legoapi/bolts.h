@@ -9,10 +9,19 @@
 #define LEVEL_BOLT_TYPES 8
 
 /* BOLT.flags; a bolt starts with the flags of its type */
-#define BOLT_KEEP_OFF_SCREEN 0x10 /* not dropped when it is no longer drawn */
+#define BOLT_NO_TERRAIN 0x2
+#define BOLT_KEEP 0x4               /* not replaced by a new one */
+#define BOLT_KEEP_OFF_SCREEN 0x10   /* not dropped when it is no longer drawn */
+#define BOLT_DEFLECTS_ANYWHERE 0x20 /* never straight back to its owner */
 #define BOLT_CAN_ONLY_HIT_PLAYERS 0x40
+#define BOLT_NO_DEFLECT 0x80
 #define BOLT_SINGLE_POINT 0x100 /* only the middle one of its points hits */
+#define BOLT_ORIENTATE 0x800
+#define BOLT_NO_RICOCHET 0x4000
+#define BOLT_NO_COLLIDE 0x8000
+#define BOLT_NO_HIT_SFX 0x80000
 
+#define BOLTTYPE_HURTS_SHIELDS 0x1000
 #define BOLTTYPE_NO_GLOW 0x40000 /* BOLTTYPE.flags: only one object is drawn for it */
 
 struct bolt_s;
@@ -106,6 +115,8 @@ extern "C" {
     void EndBolt(BOLT *bolt, int run_callback);
     struct PART_s *BoltHitParts(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum, float radius, int reason);
     void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, unsigned char *processed);
+    void UpdateBolts(void);
+    void ShootBolt(GAMEOBJECT *object, int type_id, int mode);
     int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_id, int hit_flags);
 #ifdef __cplusplus
 }

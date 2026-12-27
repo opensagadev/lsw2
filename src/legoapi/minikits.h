@@ -28,6 +28,23 @@ typedef struct MINIKIT_s {
     NUHSPECIAL shadow;         /* 0x0c */
 } MINIKIT;
 
+/* A minikit model that stands in the hub; bolts bounce off it. */
+typedef struct MINIKITSTAND {
+    unsigned char unknown_00[0x7e];
+    unsigned char visible; /* 0x7e */
+    unsigned char unknown_7f;
+    NUVEC position; /* 0x80 */
+    NUVEC minimum;  /* 0x8c */
+    NUVEC maximum;  /* 0x98 */
+    float radius;   /* 0xa4 */
+    float y_scale;  /* 0xa8 */
+    unsigned char unknown_ac[8];
+    float push_x; /* 0xb4 */
+    float push_z; /* 0xb8 */
+} MINIKITSTAND;
+
+typedef char check_MINIKITSTAND_size[sizeof(MINIKITSTAND) == 0xbc ? 1 : -1];
+
 struct WORLDINFO_s;
 
 #ifdef __cplusplus
