@@ -22,6 +22,8 @@ int saveload_slotused[6];
 
 unsigned int saveload_slotcode[6];
 
+extern int g_unk0369cf5c;
+
 /* Set by a load or save until the status is reset a second later (name as saga's). */
 static int statuswait;
 
@@ -29,11 +31,11 @@ static int statuswait;
 static int savetimer;
 
 /* The slot's file name: always savegame.bin, in the slot's folder (name as saga's). */
-static __inline char *slotname(int index) {
-    static char name[256];
+__inline char *slotname(int index) {
+    static char slot_file[256];
 
-    sprintf(name, "savegame.bin", index);
-    return name;
+    sprintf(slot_file, "savegame.bin", index);
+    return slot_file;
 }
 
 /* The unused buffers here and below give the functions the original's /GS cookie (any
@@ -45,6 +47,15 @@ void createslotfolder(int slot) {
 
     strcpy(name, slotfolder(slot));
     NuFileCreateDir(name);
+}
+
+char *fullslotname(int index) {
+    static char name[256];
+
+    strcpy(name, slotfolder(index));
+    strcat(name, "\\");
+    strcat(name, slotname(index));
+    return name;
 }
 
 /* Rescans the slots: which have a code.bin, and their codes. Returns how many do. */
@@ -105,6 +116,21 @@ void saveloadASLoad(int slotid, void *data, int size) {
     savetimer = GetTickCount();
     saveload_slotid = slotid;
     saveload_autosave = slotid;
+}
+
+/* Rescans the slots and sets the status back to 1 a second after a load or save. */
+void saveloadASCallEachFrame(void) {
+    if (saveload_status == 0 && g_unk0369cf5c != 0) {
+        saveload_getinfo();
+        saveload_status = 1;
+    }
+    if (statuswait) {
+        if ((int)GetTickCount() - savetimer > 1000) {
+            statuswait = 0;
+            saveload_getinfo();
+            saveload_status = 1;
+        }
+    }
 }
 
 void saveloadASSave(int slotid, void *data, int size, unsigned int code) {

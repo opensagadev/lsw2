@@ -197,6 +197,17 @@ float NuVecNorm(NUVEC *v, NUVEC *v0) {
     return len;
 }
 
+/* The unit normal of the triangle p0, p1, p2. */
+void NuVecSurfaceNormal(NUVEC *out, NUVEC *p0, NUVEC *p1, NUVEC *p2) {
+    NUVEC edge0;
+    NUVEC edge1;
+
+    NuVecSub(&edge0, p0, p1);
+    NuVecSub(&edge1, p0, p2);
+    NuVecCross(out, &edge1, &edge0);
+    NuVecNorm(out, out);
+}
+
 float NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
 
@@ -232,4 +243,70 @@ void NuVecLerp(NUVEC *vt, NUVEC *v1, NUVEC *v0, float t) {
 
 __inline float NuVecMag(NUVEC *v0) {
     return NuFsqrt(NuVecMagSqr(v0));
+}
+
+float NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
+    NUVEC dist;
+
+    if (d != NULL) {
+        NuVecSub(d, v0, v1);
+        return NuVecMag(d);
+    } else {
+        NuVecSub(&dist, v0, v1);
+        return NuVecMag(&dist);
+    }
+}
+
+float NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
+    float x;
+    float z;
+
+    if (d != NULL) {
+        d->x = v0->x - v1->x;
+        d->y = 0.0f;
+        d->z = v0->z - v1->z;
+        x = d->x;
+        z = d->z;
+    } else {
+        x = v0->x - v1->x;
+        z = v0->z - v1->z;
+    }
+    return NuFsqrt(x * x + z * z);
+}
+
+int NuLineLineIntersect(NUVEC *p0, NUVEC *v0, NUVEC *p1, NUVEC *v1, float *s, float *t) {
+    NUVEC cross;
+    float len;
+    float inv_len;
+    NUMTX m;
+
+    NuVecCross(&cross, v0, v1);
+    len = NuVecMag(&cross);
+    if (len == 0.0f) {
+        inv_len = 0.0f;
+    } else {
+        inv_len = 1.0f / len;
+    }
+    inv_len *= inv_len;
+
+    m._00 = p1->x - p0->x;
+    m._01 = p1->y - p0->y;
+    m._02 = p1->z - p0->z;
+    m._10 = v1->x;
+    m._11 = v1->y;
+    m._12 = v1->z;
+    m._20 = cross.x;
+    m._21 = cross.y;
+    m._22 = cross.z;
+    *s = NuMtxDet3(&m) * inv_len;
+
+    m._10 = v0->x;
+    m._11 = v0->y;
+    m._12 = v0->z;
+    *t = NuMtxDet3(&m) * inv_len;
+
+    if (inv_len != 0.0f) {
+        return 1;
+    }
+    return 0;
 }

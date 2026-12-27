@@ -39,3 +39,10 @@ void NuListRemove(NULISTHDR *hdr, NULISTLNK *lnk) {
         hdr->head = lnk->next;
     }
 }
+
+NULISTLNK *NuListGetNext(NULISTHDR *hdr, NULISTLNK *lnk) {
+    if (lnk != NULL) {
+        return lnk->next;
+    }
+    return hdr->head;
+}

@@ -7,6 +7,16 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+int NuStrLenW(NUWCHAR *str) {
+    int cnt = 0;
+
+    while (*str != 0) {
+        cnt++;
+        str++;
+    }
+    return cnt;
+}
+
 unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short character) {
     if (character < 0x80) {
         *dst++ = (unsigned char)character;
@@ -19,6 +29,42 @@ unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short characte
         *dst++ = (unsigned char)((character & 0x3f) | 0x80);
     }
     return dst;
+}
+
+void NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size, char *platform_string) {
+    char *p;
+    char *sep;
+    char *sep2;
+
+    if (src == NULL || ext == NULL || dst == NULL) {
+        return;
+    }
+    NuStrCpy(dst, src);
+    p = NuStrRChr(dst, '.');
+    sep = NuStrRChr(dst, '/');
+    sep2 = NuStrRChr(dst, '\\');
+    if (sep2 > sep) {
+        sep = sep2;
+    }
+    if (sep >= p) {
+        NuStrCat(dst, "_");
+        if (platform_string != NULL) {
+            NuStrCat(dst, platform_string);
+        }
+
+        NuStrCat(dst, ".");
+        NuStrCat(dst, ext);
+    } else {
+        *p = '\0';
+        NuStrCat(p, "_");
+        if (platform_string != NULL) {
+            NuStrCat(p, platform_string);
+        }
+        NuStrCat(p, ".");
+        NuStrCat(p, ext);
+    }
+    if (NuStrLen(dst) == dst_size - 1) {
+    }
 }
 
 int NuStrICmpWC(char *a, char *b, char *WCMatch) {

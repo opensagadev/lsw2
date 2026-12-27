@@ -59,7 +59,83 @@ unsigned short fxyd(float dx, float dy) {
     return ang[(int)((dx * 512.0f) / dy)];
 }
 
-float NuAngAtanQuadrantInterpF(float dx, float dy);
+/* As fxyd, interpolated between two entries of the table. */
+unsigned short fxyda(float dx, float dy) {
+    float f;
+    int i;
+
+    if (dx > dy) {
+        f = (dy * 512.0f) / dx;
+        i = (int)f;
+        f -= i;
+        return (unsigned short)((0x4000 - ang[i]) * (1.0f - f) + (0x4000 - ang[i + 1]) * f);
+    }
+    if (dx == dy) {
+        return ang[512];
+    }
+    f = (dx * 512.0f) / dy;
+    i = (int)f;
+    f -= i;
+    return (unsigned short)(ang[i] * (1.0f - f) + ang[i + 1] * f);
+}
+
+/* As fxyda, without rounding. */
+float fxydaf(float dx, float dy) {
+    float f;
+    int i;
+
+    if (dx > dy) {
+        f = (dy * 512.0f) / dx;
+        i = (int)f;
+        f -= i;
+        return (0x4000 - ang[i]) * (1.0f - f) + (0x4000 - ang[i + 1]) * f;
+    }
+    if (dx == dy) {
+        return ang[512];
+    }
+    f = (dx * 512.0f) / dy;
+    i = (int)f;
+    f -= i;
+    return ang[i] * (1.0f - f) + ang[i + 1] * f;
+}
+
+int NuAtan2D(float dx, float dy) {
+    if (dx == 0.0f) {
+        return dy < 0.0f ? 0x8000 : 0;
+    }
+    if (dy == 0.0f) {
+        return dx < 0.0f ? 0xc000 : 0x4000;
+    }
+    if (dx < 0.0f) {
+        if (dy < 0.0f) {
+            return fxyd(-dx, -dy) + 0x8000;
+        }
+        return -fxyd(-dx, dy);
+    }
+    if (dy < 0.0f) {
+        return 0x8000 - fxyd(dx, -dy);
+    }
+    return fxyd(dx, dy);
+}
+
+int NuAtan2DA(float dx, float dy) {
+    if (dx == 0.0f) {
+        return dy < 0.0f ? 0x8000 : 0;
+    }
+    if (dy == 0.0f) {
+        return dx < 0.0f ? 0xc000 : 0x4000;
+    }
+    if (dx < 0.0f) {
+        if (dy < 0.0f) {
+            return fxyda(-dx, -dy) + 0x8000;
+        }
+        return -fxyda(-dx, dy);
+    }
+    if (dy < 0.0f) {
+        return 0x8000 - fxyda(dx, -dy);
+    }
+    return fxyda(dx, dy);
+}
 
 float NuAtan2DAF(float dx, float dy) {
     if (dx == 0.0f) {
@@ -70,14 +146,14 @@ float NuAtan2DAF(float dx, float dy) {
     }
     if (dx < 0.0f) {
         if (dy < 0.0f) {
-            return NuAngAtanQuadrantInterpF(-dx, -dy) - 32768.0f;
+            return fxydaf(-dx, -dy) - 32768.0f;
         }
-        return -NuAngAtanQuadrantInterpF(-dx, dy);
+        return -fxydaf(-dx, dy);
     }
     if (dy < 0.0f) {
-        return 32768.0f - NuAngAtanQuadrantInterpF(dx, -dy);
+        return 32768.0f - fxydaf(dx, -dy);
     }
-    return NuAngAtanQuadrantInterpF(dx, dy);
+    return fxydaf(dx, dy);
 }
 
 NUANG NuAngAdd(NUANG ang1, NUANG ang2) {
@@ -132,6 +208,104 @@ short NuACos(float Cos) {
     return 0x4000 - NuASin(Cos);
 }
 
+/* log10 from a table of log10(1.000..9.999), after scaling x into [1000, 10000). */
+float NuLog10(float x) {
+    static float *logtable;
+
+    static int first_time = 1;
+    float fx;
+    float lerpval;
+    int ix;
+    float n;
+
+    if (first_time) {
+        logtable = (float *)NuMemAllocFn(9000 * sizeof(float), ".\\nutrig.c", 867);
+        if (logtable == NULL) {
+            return 0.0f;
+        }
+        for (fx = 1000.0f; fx <= 9999.0f; fx += 1.0f) {
+            logtable[(int)fx - 1000] = (float)log10((double)(fx * 0.001f));
+        }
+        first_time = 0;
+    }
+    if (x <= 0.0f) {
+        return FLT_MAX;
+    }
+    n = 3.0f;
+    if (x >= 10000.0f) {
+        while (x > 10000.0f) {
+            x *= 0.1f;
+            n += 1.0f;
+        }
+    } else {
+        while (x < 1000.0f) {
+            x *= 10.0f;
+            n -= 1.0f;
+        }
+    }
+    x -= 1000.0f;
+    ix = (int)x;
+    lerpval = x - ix;
+    if (ix < 8999) {
+        return n + logtable[ix] * (1.0f - lerpval) + logtable[ix + 1] * lerpval;
+    }
+    return n + logtable[ix];
+}
+
+/* 10^x from a table of 10^(i/10000), times a power of ten for the integer part. */
+float NuExp10(float x) {
+    static float *alogtable;
+
+    static int first_time = 1;
+    float rv;
+    float fx;
+    float lerpval;
+    int shift;
+    int ix;
+
+    if (first_time) {
+        alogtable = (float *)NuMemAllocFn(10000 * sizeof(float), ".\\nutrig.c", 930);
+        if (alogtable == NULL) {
+            return 0.0f;
+        }
+        for (fx = 0.0f; fx <= 9999.0f; fx += 1.0f) {
+            alogtable[(int)fx] = (float)pow(10.0, fx * 0.0001f);
+        }
+        first_time = 0;
+    }
+    if (x == FLT_MAX) {
+        return FLT_MAX;
+    }
+    shift = (int)x;
+    fx = x - shift;
+    if (fx < 0.0f) {
+        fx += 1.0f;
+        shift--;
+    }
+    fx *= 10000.0f;
+    ix = (int)fx;
+    lerpval = fx - ix;
+    if (ix < 9999) {
+        rv = (1.0f - lerpval) * alogtable[ix] + lerpval * alogtable[ix + 1];
+    } else {
+        rv = alogtable[ix];
+    }
+    for (; shift > 0; shift--) {
+        rv *= 10.0f;
+    }
+    for (; shift < 0; shift++) {
+        rv *= 0.1f;
+    }
+    return rv;
+}
+
 float NuAtan2(float dx, float dy) {
     return NuAtan2D(dx, dy) * 9.5873802e-5f;
+}
+
+float NuPowFast(float x, float y) {
+    if (x == 0.0f) {
+        return 0.0f;
+    }
+    return NuExp10(NuLog10(x) * y);
 }

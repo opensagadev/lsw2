@@ -4,6 +4,46 @@
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nucore/nuthread.h"
 
+NULSTHDR *NuLstCreate(int elcnt, int elsize) {
+    NULSTHDR *list;
+    int eltotsize;
+    int n;
+    NULNKHDR *curr;
+    NULNKHDR *next;
+
+    eltotsize = elsize + sizeof(NULNKHDR);
+    list = (NULSTHDR *)NuMemAllocFn(elcnt * eltotsize + sizeof(NULSTHDR), ".\\listman.c", 88);
+
+    if (list != NULL) {
+        list->free = (NULNKHDR *)(list + 1);
+        list->head = NULL;
+        list->tail = NULL;
+
+        list->elcnt = elcnt;
+        list->elsize = elsize;
+        list->eltotsize = eltotsize;
+        list->usedcnt = 0;
+
+        curr = list->free;
+        next = (NULNKHDR *)((char *)curr + eltotsize);
+        for (n = 1; n < elcnt; n++) {
+            curr->succ = next;
+            curr->id = n - 1;
+            curr->owner = list;
+            curr = next;
+            next = (NULNKHDR *)((char *)next + eltotsize);
+        }
+
+        curr->succ = NULL;
+        list->free_tail = curr;
+        curr->id = n - 1;
+        curr->owner = list;
+        list->safe_thread = nu_current_thread_id;
+    }
+
+    return list;
+}
+
 NULNKHDR *NuLstAllocTail(NULSTHDR *hdr) {
     NULNKHDR *rv;
     unsigned int threadid;

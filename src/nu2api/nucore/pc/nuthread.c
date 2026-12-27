@@ -27,3 +27,15 @@ int NuThreadCreateCriticalSection(void) {
     }
     return 0;
 }
+
+void NuThreadCriticalSectionBegin(int SectionID) {
+    if (SectionID > 0 && SectionID <= 8) {
+        EnterCriticalSection(&criticalsections[SectionID - 1]);
+    }
+}
+
+void NuThreadCriticalSectionEnd(int SectionID) {
+    if (SectionID > 0 && SectionID <= 8) {
+        LeaveCriticalSection(&criticalsections[SectionID - 1]);
+    }
+}

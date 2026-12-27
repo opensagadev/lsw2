@@ -122,6 +122,14 @@ int NuPSFileClose(int fd) {
     return rv;
 }
 
+int NuPSFileRead(int fd, void *buf, int nbyte) {
+    return fread(buf, 1, nbyte, fhandles[fd]);
+}
+
+int NuPSFileWrite(int fd, void *buf, int nbyte) {
+    return fwrite(buf, 1, nbyte, fhandles[fd]);
+}
+
 int NuPSFileLSeek(int fd, int offset, int where) {
     if (where == 0) {
         fseek(fhandles[fd], offset, SEEK_SET);

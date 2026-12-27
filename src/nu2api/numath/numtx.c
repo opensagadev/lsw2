@@ -9,6 +9,14 @@ NUMTX numtx_identity = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
 
+void NuMtxSetZero(NUMTX *m) {
+    *m = numtx_zero;
+}
+
+void NuMtxSetIdentity(NUMTX *m) {
+    *m = numtx_identity;
+}
+
 void NuMtxSetTranslation(NUMTX *m, NUVEC *t) {
     m->_30 = t->x;
     m->_31 = t->y;
@@ -170,6 +178,39 @@ void NuMtxRotateX(NUMTX *m, NUANG angle) {
     m->_32 = (m31 * sin_x) + (m->_32 * cos_x);
 }
 
+void NuMtxPreRotateX(NUMTX *m, NUANG a) {
+    float cosx = NU_COS_LUT(a);
+    float sinx = NU_SIN_LUT(a);
+    float _10 = m->_10;
+    float _11 = m->_11;
+    float _12 = m->_12;
+
+    m->_10 = cosx * _10 + m->_20 * sinx;
+    m->_11 = cosx * _11 + m->_21 * sinx;
+    m->_12 = cosx * _12 + m->_22 * sinx;
+    m->_20 = m->_20 * cosx - sinx * _10;
+    m->_21 = m->_21 * cosx - sinx * _11;
+    m->_22 = m->_22 * cosx - sinx * _12;
+}
+
+void NuMtxRotateY(NUMTX *m, NUANG a) {
+    float cosx = NU_COS_LUT(a);
+    float sinx = NU_SIN_LUT(a);
+    float m00 = m->_00;
+    float m10 = m->_10;
+    float m20 = m->_20;
+    float m30 = m->_30;
+
+    m->_00 = m00 * cosx + m->_02 * sinx;
+    m->_02 = m->_02 * cosx - m00 * sinx;
+    m->_10 = m10 * cosx + m->_12 * sinx;
+    m->_12 = m->_12 * cosx - m10 * sinx;
+    m->_20 = m20 * cosx + m->_22 * sinx;
+    m->_22 = m->_22 * cosx - m20 * sinx;
+    m->_30 = m30 * cosx + m->_32 * sinx;
+    m->_32 = m->_32 * cosx - m30 * sinx;
+}
+
 void NuMtxPreRotateY(NUMTX *m, NUANG angle) {
     float cos_y = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     float sin_y = NuTrigTable[(angle >> 1) & 0x7fff];
@@ -216,6 +257,96 @@ void NuMtxPreRotateZ(NUMTX *m, NUANG a) {
     m->_10 = m->_10 * cosx - sinx * m00;
     m->_11 = m->_11 * cosx - sinx * m01;
     m->_12 = m->_12 * cosx - sinx * m02;
+}
+
+void NuMtxSetRotateXYZ(NUMTX *m, NUANGVEC *a) {
+    float cosx = NU_COS_LUT(a->x);
+    float sinx = NU_SIN_LUT(a->x);
+    float cosy = NU_COS_LUT(a->y);
+    float siny = NU_SIN_LUT(a->y);
+    float cosz = NU_COS_LUT(a->z);
+    float sinz = NU_SIN_LUT(a->z);
+
+    m->_00 = cosy * cosz;
+    m->_01 = cosy * sinz;
+    m->_02 = -siny;
+    m->_03 = 0.0f;
+    m->_10 = sinx * siny * cosz - cosx * sinz;
+    m->_11 = sinx * siny * sinz + cosx * cosz;
+    m->_12 = sinx * cosy;
+    m->_13 = 0.0f;
+    m->_20 = cosx * siny * cosz + sinx * sinz;
+    m->_21 = cosx * siny * sinz - sinx * cosz;
+    m->_22 = cosx * cosy;
+    m->_23 = 0.0f;
+    m->_30 = 0.0f;
+    m->_31 = 0.0f;
+    m->_32 = 0.0f;
+    m->_33 = 1.0f;
+}
+
+void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1) {
+    NUMTX gm;
+
+    gm._00 = (m0->_00 * m1->_00 + m0->_02 * m1->_20) + m1->_10 * m0->_01;
+    gm._01 = (m0->_02 * m1->_21 + m1->_11 * m0->_01) + m1->_01 * m0->_00;
+    gm._03 = 0.0f;
+    gm._02 = (m1->_22 * m0->_02 + m1->_12 * m0->_01) + m0->_00 * m1->_02;
+    gm._10 = (m0->_12 * m1->_20 + m0->_10 * m1->_00) + m0->_11 * m1->_10;
+    gm._11 = (m0->_12 * m1->_21 + m0->_11 * m1->_11) + m1->_01 * m0->_10;
+    gm._13 = 0.0f;
+    gm._12 = (m0->_11 * m1->_12 + m0->_10 * m1->_02) + m0->_12 * m1->_22;
+    gm._20 = (m0->_22 * m1->_20 + m0->_20 * m1->_00) + m1->_10 * m0->_21;
+    gm._21 = (m0->_22 * m1->_21 + m1->_01 * m0->_20) + m1->_11 * m0->_21;
+    gm._22 = (m1->_12 * m0->_21 + m0->_20 * m1->_02) + m0->_22 * m1->_22;
+    gm._23 = 0.0f;
+    gm._30 = ((m0->_31 * m1->_10 + m0->_32 * m1->_20) + m0->_30 * m1->_00) + m1->_30;
+    gm._31 = ((m0->_31 * m1->_11 + m0->_30 * m1->_01) + m0->_32 * m1->_21) + m1->_31;
+    gm._32 = ((m0->_30 * m1->_02 + m1->_22 * m0->_32) + m1->_12 * m0->_31) + m1->_32;
+    gm._33 = 1.0f;
+    *m = gm;
+}
+
+void NuMtxMulH(NUMTX *m, NUMTX *m0, NUMTX *m1) {
+    NUMTX gm;
+
+    gm._00 = ((m0->_00 * m1->_00 + m0->_03 * m1->_30) + m0->_02 * m1->_20) + m1->_10 * m0->_01;
+    gm._01 = ((m1->_31 * m0->_03 + m0->_01 * m1->_11) + m1->_21 * m0->_02) + m1->_01 * m0->_00;
+    gm._02 = ((m1->_22 * m0->_02 + m1->_02 * m0->_00) + m0->_03 * m1->_32) + m1->_12 * m0->_01;
+    gm._03 = ((m1->_33 * m0->_03 + m0->_02 * m1->_23) + m0->_00 * m1->_03) + m1->_13 * m0->_01;
+    gm._10 = ((m0->_12 * m1->_20 + m0->_13 * m1->_30) + m1->_10 * m0->_11) + m0->_10 * m1->_00;
+    gm._11 = ((m0->_12 * m1->_21 + m0->_10 * m1->_01) + m0->_11 * m1->_11) + m0->_13 * m1->_31;
+    gm._12 = ((m0->_13 * m1->_32 + m0->_12 * m1->_22) + m1->_12 * m0->_11) + m0->_10 * m1->_02;
+    gm._13 = ((m1->_33 * m0->_13 + m0->_12 * m1->_23) + m0->_10 * m1->_03) + m1->_13 * m0->_11;
+    gm._20 = ((m0->_22 * m1->_20 + m0->_23 * m1->_30) + m1->_10 * m0->_21) + m0->_20 * m1->_00;
+    gm._21 = ((m0->_22 * m1->_21 + m0->_20 * m1->_01) + m0->_21 * m1->_11) + m0->_23 * m1->_31;
+    gm._22 = ((m0->_23 * m1->_32 + m0->_22 * m1->_22) + m1->_12 * m0->_21) + m0->_20 * m1->_02;
+    gm._23 = ((m1->_33 * m0->_23 + m0->_22 * m1->_23) + m0->_20 * m1->_03) + m1->_13 * m0->_21;
+    gm._30 = ((m0->_32 * m1->_20 + m0->_33 * m1->_30) + m1->_10 * m0->_31) + m0->_30 * m1->_00;
+    gm._31 = ((m0->_32 * m1->_21 + m0->_30 * m1->_01) + m0->_31 * m1->_11) + m0->_33 * m1->_31;
+    gm._32 = ((m0->_33 * m1->_32 + m0->_32 * m1->_22) + m1->_12 * m0->_31) + m0->_30 * m1->_02;
+    gm._33 = ((m1->_33 * m0->_33 + m0->_32 * m1->_23) + m0->_30 * m1->_03) + m1->_13 * m0->_31;
+    *m = gm;
+}
+
+void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1) {
+    NUMTX gm;
+
+    gm._00 = (m0->_00 * m1->_00 + m0->_02 * m1->_20) + m1->_10 * m0->_01;
+    gm._01 = (m0->_02 * m1->_21 + m1->_11 * m0->_01) + m1->_01 * m0->_00;
+    gm._02 = (m1->_22 * m0->_02 + m1->_12 * m0->_01) + m0->_00 * m1->_02;
+    gm._03 = 0.0;
+    gm._10 = (m0->_12 * m1->_20 + m0->_10 * m1->_00) + m0->_11 * m1->_10;
+    gm._11 = (m0->_12 * m1->_21 + m0->_11 * m1->_11) + m1->_01 * m0->_10;
+    gm._12 = (m0->_11 * m1->_12 + m0->_10 * m1->_02) + m0->_12 * m1->_22;
+    gm._13 = 0.0;
+    gm._20 = (m0->_22 * m1->_20 + m0->_20 * m1->_00) + m1->_10 * m0->_21;
+    gm._21 = (m0->_22 * m1->_21 + m1->_01 * m0->_20) + m1->_11 * m0->_21;
+    gm._22 = (m1->_12 * m0->_21 + m0->_20 * m1->_02) + m0->_22 * m1->_22;
+    gm._23 = 0.0;
+    gm._30 = gm._31 = gm._32 = 0.0f;
+    gm._33 = 1.0;
+    *m = gm;
 }
 
 void NuMtxTransposeR(NUMTX *m, NUMTX *m0) {
@@ -266,6 +397,34 @@ void NuMtxTranspose(NUMTX *m, NUMTX *m0) {
     m->_33 = m0->_33;
 }
 
+void NuMtxInv(NUMTX *m, NUMTX *m0) {
+    float t;
+
+    float tx = -m0->_30;
+    float ty = -m0->_31;
+    float tz = -m0->_32;
+
+    t = m0->_01;
+    m->_01 = m0->_10;
+    m->_10 = t;
+    t = m0->_02;
+    m->_02 = m0->_20;
+    m->_20 = t;
+    t = m0->_12;
+    m->_12 = m0->_21;
+    m->_21 = t;
+    m->_00 = m0->_00;
+    m->_11 = m0->_11;
+    m->_22 = m0->_22;
+    m->_30 = m->_00 * tx + m->_10 * ty + m->_20 * tz;
+    m->_31 = m->_11 * ty + m->_01 * tx + m->_21 * tz;
+    m->_32 = tx * m->_02 + ty * m->_12 + m->_22 * tz;
+    m->_33 = 1.0f;
+    m->_23 = 0.0f;
+    m->_13 = m->_23;
+    m->_03 = m->_13;
+}
+
 void NuMtxInvR(NUMTX *m, NUMTX *m0) {
     float t;
 
@@ -295,6 +454,32 @@ static __inline float InvHFabs(float f) {
 
     *(int *)&result = *(int *)&f & 0x7fffffff;
     return result;
+}
+
+void NuMtxInvRSS(NUMTX *inv, NUMTX *T) {
+    NUMTX gm;
+    float invdet;
+    float det = T->_00 * (T->_11 * T->_22 - T->_12 * T->_21) - T->_01 * (T->_10 * T->_22 - T->_12 * T->_20) +
+                T->_02 * (T->_10 * T->_21 - T->_20 * T->_11);
+    invdet = 1.0f / det;
+
+    gm._00 = (T->_22 * T->_11 - T->_12 * T->_21) * invdet;
+    gm._10 = -((T->_10 * T->_22 - T->_12 * T->_20) * invdet);
+    gm._20 = (T->_10 * T->_21 - T->_11 * T->_20) * invdet;
+    gm._01 = -((T->_01 * T->_22 - T->_02 * T->_21) * invdet);
+    gm._11 = (T->_00 * T->_22 - T->_20 * T->_02) * invdet;
+    gm._21 = -((T->_00 * T->_21 - T->_01 * T->_20) * invdet);
+    gm._02 = (T->_01 * T->_12 - T->_02 * T->_11) * invdet;
+    gm._03 = 0.0f;
+    gm._12 = -((T->_00 * T->_12 - T->_02 * T->_10) * invdet);
+    gm._22 = (T->_00 * T->_11 - T->_01 * T->_10) * invdet;
+    gm._13 = 0.0f;
+    gm._23 = 0.0f;
+    gm._33 = 1.0f;
+    gm._30 = 0.0f;
+    gm._31 = 0.0f;
+    gm._32 = 0.0f;
+    *inv = gm;
 }
 
 void NuMtxInvH(NUMTX *mi, NUMTX *m0) {
@@ -450,6 +635,28 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
         m->_11 = m->_11 * len;
         m->_12 = m->_12 * len;
     }
+}
+
+void NuMtxLookAtY(NUMTX *m, NUVEC *pnt) {
+    NUVEC v;
+
+    v.x = pnt->x - m->_30;
+    v.y = pnt->y - m->_31;
+    v.z = pnt->z - m->_32;
+
+    NuVecNorm(&v, &v);
+    NuMtxAlignY(m, &v);
+}
+
+void NuMtxLookAtZ(NUMTX *m, NUVEC *pnt) {
+    NUVEC v;
+
+    v.x = pnt->x - m->_30;
+    v.y = pnt->y - m->_31;
+    v.z = pnt->z - m->_32;
+
+    NuVecNorm(&v, &v);
+    NuMtxAlignZ(m, &v);
 }
 
 void NuMtxGetXAxis(NUMTX *m, NUVEC *x) {

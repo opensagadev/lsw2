@@ -138,3 +138,7 @@ void NuHeapFree(NUHEAP heap, void *mem) {
         SetFooter(prev);
     }
 }
+
+void *NuHeapAllocAligned(NUHEAP heap, unsigned int size, unsigned int align) {
+    return NuHeapAllocAlignedNamed(heap, size, align, NULL);
+}

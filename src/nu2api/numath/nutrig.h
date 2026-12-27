@@ -12,6 +12,7 @@ extern float NuTrigTable[32768];
 
 void NuTrigInit(void);
 int NuAtan2D(float dx, float dy);
+int NuAtan2DA(float dx, float dy);
 NUANG NuAngAdd(NUANG ang1, NUANG ang2);
 NUANG NuAngSub(NUANG ang1, NUANG ang2);
 int NuPower2(int v);

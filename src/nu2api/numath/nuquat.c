@@ -49,6 +49,51 @@ void NuMtxToQuat(NUMTX *m, NUQUAT *q) {
     }
 }
 
+void NuQuatToMtx(NUQUAT *q, NUMTX *m) {
+    float w_sq;
+    float x_sq;
+    float y_sq;
+    float z_sq;
+    float xy_times_2;
+    float xz_times_2;
+    float xw_times_2;
+    float yz_times_2;
+    float yw_times_2;
+    float zw_times_2;
+
+    w_sq = q->w * q->w;
+    x_sq = q->x * q->x;
+    y_sq = q->y * q->y;
+    z_sq = q->z * q->z;
+
+    xy_times_2 = (q->x * q->y) + (q->x * q->y);
+    xz_times_2 = (q->x * q->z) + (q->x * q->z);
+    xw_times_2 = (q->x * q->w) + (q->x * q->w);
+    yz_times_2 = (q->y * q->z) + (q->y * q->z);
+    yw_times_2 = (q->y * q->w) + (q->y * q->w);
+    zw_times_2 = (q->z * q->w) + (q->z * q->w);
+
+    m->_00 = w_sq + x_sq - y_sq - z_sq;
+    m->_10 = xy_times_2 - zw_times_2;
+    m->_20 = xz_times_2 + yw_times_2;
+    m->_30 = 0.0f;
+
+    m->_01 = xy_times_2 + zw_times_2;
+    m->_11 = w_sq - x_sq + y_sq - z_sq;
+    m->_21 = yz_times_2 - xw_times_2;
+    m->_31 = 0.0f;
+
+    m->_02 = xz_times_2 - yw_times_2;
+    m->_12 = yz_times_2 + xw_times_2;
+    m->_22 = w_sq - x_sq - y_sq + z_sq;
+    m->_32 = 0.0f;
+
+    m->_03 = 0.0f;
+    m->_13 = 0.0f;
+    m->_23 = 0.0f;
+    m->_33 = 1.0f;
+}
+
 void NuQuatSlerp(NUQUAT *q, NUQUAT *from, NUQUAT *to, float t) {
     float to1[4];
     float omega;

@@ -45,6 +45,12 @@ NUMEMFILE memfiles[20];
 
 NUDATFILE datfiles[20];
 
+static int file_time_count;
+
+static FILEBUFF file_buff[4];
+
+int datsys_offset;
+
 void NuFileUpCase(NUFILE_DEVICE *dev, char *name) {
     char sep;
 
@@ -169,6 +175,33 @@ void NuFileSetCurrentDirectory(char *dir) {
 
 void NuFileGetCurrentPath(char *dir) {
     default_device->FormatName(default_device, dir, "", 0x7fff);
+}
+
+static void AquireFileBuffer(FILEINFO *info) {
+    int i;
+    int n;
+    int time;
+    FILEBUFF *buff;
+
+    n = 0;
+    time = file_time_count;
+    for (i = 0; i < 4; i++) {
+        if (file_buff[i].time < time) {
+            time = file_buff[i].time;
+            n = i;
+        }
+    }
+    buff = &file_buff[n];
+    if (buff->info != NULL) {
+        buff->info->buff = NULL;
+    }
+    buff->time = file_time_count++;
+    buff->info = info;
+    info->buff = buff;
+    if (info->buff_length != 0) {
+        NuPSFileLSeek(info->fh, -info->buff_length, 1);
+        NuPSFileRead(info->fh, buff->data, info->buff_length);
+    }
 }
 
 NUFILE NuMemFileOpen(void *start, int buffsize, NUFILEMODE mode) {
@@ -318,6 +351,10 @@ NUDATHDR *NuDatSet(NUDATHDR *dh) {
 
     curr_dat = dh;
     return old;
+}
+
+NUDATHDR *NuDatGet(void) {
+    return curr_dat;
 }
 
 static void NuFileExtAdd(char *ext, char type, char platform) {
@@ -778,6 +815,53 @@ int NuFileSize(char *fname) {
     return rv;
 }
 
+int NuFileRead(NUFILE fh, void *data, int size) {
+    char *datac;
+    int bytes;
+    FILEINFO *info;
+    int blocksize;
+
+    if (fh >= 0x1000) {
+        return NuMcRead(fh - 0x1000, data, size, 0);
+    }
+    if (fh >= 0x400) {
+        return NuMemFileRead(fh, data, size);
+    }
+    fh--;
+    info = &file_info[fh];
+    if (info->use_buff) {
+        if (info->buff == NULL) {
+            AquireFileBuffer(info);
+        }
+        bytes = 0;
+        datac = (char *)data;
+        while (0 < size && info->read_pos < info->file_length) {
+            if (info->read_pos < info->buff_start || info->read_pos >= info->buff_start + info->buff_length) {
+                if (info->read_pos != info->file_pos) {
+                    NuPSFileLSeek(info->fh, info->read_pos, 0);
+                    info->file_pos = info->read_pos;
+                }
+                blocksize = NuPSFileRead(info->fh, info->buff->data, 0x400);
+                info->buff_start = info->file_pos;
+                info->buff_length = blocksize;
+                info->file_pos += blocksize;
+            }
+            blocksize = (info->buff_length - info->read_pos + info->buff_start) < size
+                            ? (info->buff_length - info->read_pos + info->buff_start)
+                            : size;
+            if (blocksize != 0) {
+                memcpy(datac, info->buff->data + info->read_pos - info->buff_start, blocksize);
+            }
+            bytes += blocksize;
+            datac += blocksize;
+            size -= blocksize;
+            info->read_pos += blocksize;
+        }
+        return bytes;
+    }
+    return NuPSFileRead(fh, data, size);
+}
+
 float NuFileReadFloat(NUFILE fh) {
     float data;
 
@@ -831,8 +915,121 @@ int NuFileBeginBlkRead(NUFILE fh, int blk) {
     return nufile_blkinfo[i].hdr.blk;
 }
 
+NUDATHDR *NuDatOpenEx(char *fname, VARIPTR *buff, int *req, short openmode) {
+    NUDATHDR *ndh;
+    NUFILE fh;
+    int prehdr[2];
+    VARIPTR hdr;
+    int n;
+    int size;
+    int be;
+    char lfile[256];
+    int namesize;
+
+    be = nufile_buffering_enabled;
+    fh = NuFileOpen(fname, openmode);
+    if (fh != 0) {
+        if (datsys_offset) {
+            NuFileSeek(fh, datsys_offset, 0);
+        }
+        while (NuFileRead(fh, prehdr, 8) < 0) {
+            while (NuFileSeek(fh, datsys_offset, 0) < 0) {
+            }
+        }
+        prehdr[0] += datsys_offset;
+        while (NuFileSeek(fh, prehdr[0], 0) < 0) {
+        }
+        default_device->FormatName(default_device, lfile, fname, 256);
+        namesize = (NuStrLen(lfile) + 0x10) & ~0xf;
+        size = prehdr[1] + namesize + sizeof(NUDATHDR);
+        if (buff != NULL) {
+            ndh = (NUDATHDR *)buff->voidptr;
+            buff->intaddr = (unsigned int)ndh + size;
+            if (req != NULL) {
+                *req = size;
+            }
+            ndh->intalloc = 0;
+        } else {
+            ndh = (NUDATHDR *)NuMemAllocFn(size, ".\\nufile.c", 3836);
+            ndh->intalloc = 1;
+        }
+        hdr.intaddr = (unsigned int)(ndh + 1) + namesize;
+        ndh->name = (char *)(ndh + 1);
+        NuStrCpy(ndh->name, lfile);
+        while (NuFileRead(fh, hdr.voidptr, prehdr[1]) < 0) {
+            while (NuFileSeek(fh, prehdr[0], 0) < 0) {
+            }
+        }
+        ndh->ver = hdr.s32[0];
+        ndh->nfiles = hdr.s32[1];
+        hdr.s32 += 2;
+        ndh->finfo = (NUDATFINFO *)hdr.voidptr;
+        hdr.intaddr += ndh->nfiles * sizeof(NUDATFINFO);
+        ndh->treecnt = *hdr.s32++;
+        ndh->filetree = (NUDFNODE *)hdr.voidptr;
+        hdr.intaddr += ndh->treecnt * sizeof(NUDFNODE);
+        ndh->leafnamesize = *hdr.s32++;
+        ndh->leafnames = hdr.s8;
+        for (n = 0; n < ndh->treecnt; n++) {
+            NUDFNODE_FIX(ndh, n, hdr.s8);
+        }
+        ndh->filetree[0].txt = 0;
+        ndh->dfhandle = 0;
+        ndh->fh = fh;
+        ndh->openmode = openmode;
+        ndh->pos = 0;
+        NUDAT_LOADED(ndh);
+        if (datsys_offset) {
+            for (n = 0; n < ndh->nfiles; n++) {
+                ndh->finfo[n].foffset += datsys_offset;
+            }
+        }
+        if (nufile_lsn_allowed) {
+            if (default_device->id == 2) {
+                strcpy(lfile, "\\");
+                strcat(lfile, default_device->curdir);
+                strcat(lfile, fname);
+                strcat(lfile, ";1");
+                ndh->start_lsn = 0;
+            } else {
+                ndh->start_lsn = 0;
+            }
+        } else {
+            ndh->start_lsn = 0;
+        }
+        nufile_buffering_enabled = be;
+        return ndh;
+    }
+    nufile_buffering_enabled = be;
+    return NULL;
+}
+
 NUDATHDR *NuDatOpen(char *fname, VARIPTR *buff, int *req) {
     return NuDatOpenEx(fname, buff, req, 0);
+}
+
+void *NuFileLoad(char *fname) {
+    NUFILE fh;
+    int size;
+    void *mem;
+    int be;
+
+    be = nufile_buffering_enabled;
+    mem = NULL;
+    nufile_buffering_enabled = 0;
+    fh = NuFileOpen(fname, NUFILE_READ);
+    if (fh != 0) {
+        size = NuFileOpenSize(fh);
+        if (size > 0) {
+            mem = NuMemAllocFn(size, ".\\nufile.c", 2077);
+            if (mem != NULL) {
+                NuFileRead(fh, mem, size);
+            }
+        }
+        NuFileClose(fh);
+    }
+    nufile_buffering_enabled = be;
+    return mem;
 }
 
 int NuFileLoadBuffer(char *fname, void *mem, int buffsize) {

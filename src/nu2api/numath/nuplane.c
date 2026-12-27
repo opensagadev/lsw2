@@ -4,6 +4,18 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nutypes.h"
 
+float NuPlnLine3(NUPLANE *p, NUVEC *p1, NUVEC *v1, NUVEC *iv) {
+    float dist;
+
+    NuVecNorm(v1, v1);
+    dist = ((p->a * -p->d - p1->x) * p->a + (p->b * -p->d - p1->y) * p->b + (p->c * -p->d - p1->z) * p->c) /
+           (v1->x * p->a + v1->y * p->b + v1->z * p->c);
+    iv->x = dist * v1->x + p1->x;
+    iv->y = dist * v1->y + p1->y;
+    iv->z = dist * v1->z + p1->z;
+    return dist;
+}
+
 float NuInfiniteLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *lp) {
     NUVEC v1;
     NUVEC v2;
@@ -25,6 +37,10 @@ float NuInfiniteLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *lp) 
     return d1;
 }
 
+float NuInfiniteLineToPointDistSqr(NUVEC *s, NUVEC *e, NUVEC *pnt) {
+    return NuInfiniteLineToPointDistSqrEx(s, e, pnt, NULL);
+}
+
 int NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum) {
     int result = 0;
     if (point->x >= maximum->x) {
@@ -43,4 +59,32 @@ int NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum) {
         result |= 32;
     }
     return result;
+}
+
+/* Where the line through point along direction crosses the plane x = *plane (0 without plane). */
+void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane) {
+    float delta;
+
+    if (plane != NULL) {
+        out->x = *plane;
+    } else {
+        out->x = 0.0f;
+    }
+    delta = out->x - point->x;
+    out->y = direction->y / direction->x * delta + point->y;
+    out->z = direction->z / direction->x * delta + point->z;
+}
+
+/* Where the line through point along direction crosses the plane y = *plane (0 without plane). */
+void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane) {
+    float delta;
+
+    if (plane != NULL) {
+        out->y = *plane;
+    } else {
+        out->y = 0.0f;
+    }
+    delta = out->y - point->y;
+    out->x = direction->x / direction->y * delta + point->x;
+    out->z = direction->z / direction->y * delta + point->z;
 }
