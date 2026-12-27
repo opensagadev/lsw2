@@ -6,6 +6,8 @@
 #include "legoapi/world.h"
 
 #define TERSURFACE_REFLECTIVE 2
+#define TERSURFACE_BOLT_MIRROR 0x800
+#define TERSURFACE_BOLT_DEFLECT 0x1000
 
 typedef struct TERSURFACE_s {
     float movement_scale;

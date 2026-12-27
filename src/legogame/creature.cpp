@@ -128,7 +128,7 @@ extern "C" {
     extern float FRAMETIME;
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
-    extern NUVEC g_unk03751a30;
+    extern NUVEC ShadNorm;
     extern u16 temp_xrot;
     extern u16 temp_zrot;
     extern NUVEC v000;
@@ -430,8 +430,8 @@ extern "C" void UpdateLocatorShadows(void) {
                                 (ground < height || locator->_31 + 0.075f < ground)) {
                                 shadow->position.y = NO_TERRAIN;
                             } else {
-                                shadow->opacity = g_unk03751a30.y;
-                                FindAnglesZX(&g_unk03751a30, 0, 0);
+                                shadow->opacity = ShadNorm.y;
+                                FindAnglesZX(&ShadNorm, 0, 0);
                                 shadow->x_rotation = temp_zrot;
                                 shadow->z_rotation = temp_xrot;
                             }

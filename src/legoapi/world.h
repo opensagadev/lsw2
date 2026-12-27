@@ -5,6 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include "legoapi/bolts.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/levels.h"
@@ -195,7 +196,7 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_15b0[0x163c - 0x15b0];
     struct FADER_s *faders;                       /* 0x163c */
     int fader_count;                              /* 0x1640 */
-    unsigned char bolt_types[8][0x8c];            /* 0x1644 */
+    struct BOLTTYPE_s bolt_types[8];              /* 0x1644 */
     void *mini_trooper_packets;                   /* 0x1aa4 */
     struct minitrooperteam_s *mini_trooper_teams; /* 0x1aa8 */
     unsigned char unknown_1aac[0x1ab8 - 0x1aac];

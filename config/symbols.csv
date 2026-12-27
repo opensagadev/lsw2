@@ -7,6 +7,30 @@ address,symbol,size,ctype,unit
 0x00401820,_AITriggerSetSysCreate,36,,legogame/aitrigger.cpp
 0x00401850,_AITriggerSetSysAddPair,295,,legogame/aitrigger.cpp
 0x00401980,_AITriggerSysAutoSetUp,274,,legogame/aitrigger.cpp
+0x00401aa0,legoapi/bolts.cpp:?MtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,,
+0x00401ac0,_InitBoltTypes,364,,legoapi/bolts.cpp
+0x00401c30,_ResetBoltTypes,22,,legoapi/bolts.cpp
+0x00401c50,_ResetBolts,22,,legoapi/bolts.cpp
+0x00401c70,_AddBoltType,79,,legoapi/bolts.cpp
+0x00401cc0,_FindBolt,151,,legoapi/bolts.cpp
+0x00401d60,_GetBoltTypeByID,56,,legoapi/bolts.cpp
+0x00401da0,_GetBoltTypeIDByName,118,,legoapi/bolts.cpp
+0x00401e20,_GetBoltTypeIDByCreature,392,,legoapi/bolts.cpp
+0x00401fb0,_BoltDebris,262,,legoapi/bolts.cpp
+0x004020c0,?EndBolt_EwokTorpedo@@YAXPAUbolt_s@@@Z,18,,legoapi/bolts.cpp
+0x004020e0,?EndBolt_PhotonTorpedo@@YAXPAUbolt_s@@@Z,76,,legoapi/bolts.cpp
+0x00402130,_EndBolt,97,,legoapi/bolts.cpp
+0x00402ab0,legoapi/bolts.cpp:?BoltHitForce@@YAHPAUbolt_s@@PAUnuvec_s@@11MPAE@Z,226,,
+0x00402ba0,_BoltHitParts,454,,legoapi/bolts.cpp
+0x004030a0,legoapi/bolts.cpp:?OrientateBolt@@YAXPAUbolt_s@@@Z,68,,
+0x004030f0,legoapi/bolts.cpp:?BoltRayCast@@YAHPAUbolt_s@@PAUnuvec_s@@1M@Z,190,,
+0x004031b0,legoapi/bolts.cpp:?GetBoltPoints@@YAXPAUbolt_s@@PAUnuvec_s@@@Z,128,,
+0x00403230,legoapi/bolts.cpp:?GetBoltKillMode@@YAHPAUbolt_s@@@Z,37,,
+0x00403260,_BoltReflect,63,,legoapi/bolts.cpp
+0x004032a0,_DrawBolts,724,,legoapi/bolts.cpp
+0x00403580,_FindIncomingBolt,374,,legoapi/bolts.cpp
+0x00403700,_AddDeflectedBolt,441,,legoapi/bolts.cpp
+0x00403cb0,legoapi/bolts.cpp:?BoltHitSpinner@@YAHPAUbolt_s@@PAE@Z,203,,
 0x00406d90,_BuildIt_Find,,,
 0x00407740,_ReleaseBuildIt,,,
 0x00407d60,_FUN_00407d60,,,
@@ -410,6 +434,7 @@ address,symbol,size,ctype,unit
 0x00431200,_ReleaseForce,,,
 0x00431b00,_ResetForceLineOfSight,,,
 0x004325f0,_BlowUpForceObject,,,
+0x00434c10,_FUN_00434c10,,,
 0x00437530,_GameBufferAlloc,,,
 0x004375d0,_qrand,,,
 0x004375f0,_GameGetMusicVolume,,,
@@ -427,6 +452,7 @@ address,symbol,size,ctype,unit
 0x0043c1d0,_RestoreOptions,,,
 0x0043c210,_NewGame,,,
 0x0043ce30,_SetAnimFrame,,,
+0x0043d180,_AddPartDebris,,,
 0x0043e430,_AddFootSteps,,,
 0x0043e750,_BuildRippleMtx,63,,legogame/game_deb.cpp
 0x0043e890,_Tag_ResetTransfers,21,,legoapi/tagging.c
@@ -821,6 +847,7 @@ address,symbol,size,ctype,unit
 0x004628f0,_LineIntersectCircle,94,,legoapi/utilities.c
 0x00462950,_RotateGameMatrix,348,,legoapi/utilities.c
 0x00462ab0,_MatrixReflection,,,
+0x00462bc0,_MatrixReflectionVU0_AXISY,,,
 0x00462c30,_VecRotateAxis,277,,legoapi/utilities.c
 0x00462d50,_CalculateInterceptVector,215,,legoapi/utilities.c
 0x00462e30,_GameShadow,,,
@@ -1101,6 +1128,7 @@ address,symbol,size,ctype,unit
 0x00488e30,_MosEisley_BlownUpBlowUp,130,,legogame/episodeIV.cpp
 0x00488ec0,_MosEisleyC_PastBarrier,43,,legogame/episodeIV.cpp
 0x00488ef0,_VuMtxRotateZ,188,,legogame/move.cpp
+0x00488ef0,legoapi/bolts.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488fb0,_GetInputAngle,130,,legogame/move.cpp
 0x00489200,_VehicleTurnOrLoopOffset,,,
 0x004892c0,_GetHoverPosY,166,,legogame/move.cpp
@@ -1154,6 +1182,7 @@ address,symbol,size,ctype,unit
 0x00492fb0,legogame/move.cpp:?GetSabreLocators@@YAHPAUGameObject_s@@PAHH1@Z,244,,
 0x004930b0,_LightSabreDebris,362,,legogame/move.cpp
 0x00495480,_ForceLightning_Origin,,,
+0x004956b0,_ThermalDetonate,,,
 0x00495df0,_ResetForceBack,,,
 0x00495e00,_SetForceBack,,,
 0x00498b30,_SetHeadTarget,,,
@@ -1319,6 +1348,7 @@ address,symbol,size,ctype,unit
 0x004c2e20,_PlayFootStepSfx,569,,legoapi/audio.cpp
 0x004c3060,_PlayDieSfx,132,,legoapi/audio.cpp
 0x004c30f0,_PlayGruntSfx,173,,legoapi/audio.cpp
+0x004c31a0,_PlayBoltHitSfx,,,
 0x004c3210,_ResetLevelSfx,38,,legoapi/audio.cpp
 0x004c3240,_AddLevelSfx,235,,legoapi/audio.cpp
 0x004c3330,_SetSpecialSfxBits,90,,legoapi/audio.cpp
@@ -1353,7 +1383,9 @@ address,symbol,size,ctype,unit
 0x004cc050,_SpecialSfxLoad,620,,legoapi/specialsfx.cpp
 0x004cc2c0,_UpdateSpecialSfx,694,,legoapi/specialsfx.cpp
 0x004cc580,_LoadSpecialSfxFile,159,,legoapi/specialsfx.cpp
+0x004cde90,_Spinner_Find,,,
 0x004cdf30,_Spinner_FindBySpecialName,,,
+0x004cdfa0,_Spinner_Spin,,,
 0x004d1d60,_DrawStatusPacket,,,
 0x004d5030,_UpdateAchievements,,,
 0x004d5050,_UpdateStatusPacket,,,
@@ -1365,6 +1397,7 @@ address,symbol,size,ctype,unit
 0x004d89b0,_GetTorpedoPacket,,,
 0x004d89e0,_FreeTorpedoPacket,,,
 0x004d8aa0,_getMaxTorpedos,,,
+0x004d90c0,_TorpedoHitTarget,,,
 0x004dafd0,_FindTurret,,,
 0x004db260,_FUN_004db260,,,
 0x004db270,_FUN_004db270,,,
@@ -4669,6 +4702,7 @@ address,symbol,size,ctype,unit
 0x005dd2cc,__imp__CoUninitialize@0,,,
 0x005dd2fc,__real@49f42400,,,
 0x005dd300,__real@3f800000,,,
+0x005dd30c,??_C@_08KKCBAEPH@BlastRic?$AA@,,,
 0x005dd31c,__real@46000000,,,
 0x005dd320,__real@46800000,,,
 0x005dd324,__real@37800080,,,
@@ -7228,6 +7262,7 @@ address,symbol,size,ctype,unit
 0x00612434,??_C@_0O@JGNPFAKI@struct?5VSOUT?6?$AA@,,,
 0x00612db0,??_C@_03DFOKLMIC@?4fx?$AA@,,,
 0x006393dc,__real@00000000,,,
+0x0063b060,_g_unk0063b060,,,
 0x0063c040,_BonusWinner,,,
 0x0063c058,_max_cable_length,,,
 0x0063c0a4,?g_unk0063c0a4@@3MA,,,
@@ -7931,6 +7966,7 @@ address,symbol,size,ctype,unit
 0x0065f9b4,?shadergen_strings_61a530@@3PAPBDA,,,
 0x0065f9b8,?shadergen_strings_61a534@@3PAPBDA,,,
 0x0065f9d0,___security_cookie,,,
+0x00660c40,legoapi/bolts.cpp:_g_unk00660c40,4,,
 0x00660c70,_disable_narrow_socks,,,
 0x00660c78,?g_unk00660c78@@3HA,4,,legogame/config.cpp
 0x00660c7c,?g_unk00660c7c@@3PADA,4,,legogame/config.cpp
@@ -8239,6 +8275,7 @@ address,symbol,size,ctype,unit
 0x00683c50,gameapi/gamelib/newterr.c:_castnum,2,,
 0x00683c54,gameapi/gamelib/newterr.c:_terraincnt,4,,
 0x00683c58,gameapi/gamelib/newterr.c:_SkinMemInfo,4,,
+0x00683c5c,_g_unk00683c5c,,,
 0x00683c6c,gameapi/gamelib/newterr.c:_TerImpactData,4,,
 0x00683c70,gameapi/gamelib/debris.c:_debrisv1,4,,
 0x00683c74,gameapi/gamelib/debris.c:_debrisu1,4,,
@@ -9417,6 +9454,7 @@ address,symbol,size,ctype,unit
 0x03736f5c,_BonusWinFlag,,,
 0x03736f60,_Bonus_MiniKit,,,
 0x03737320,_bonus_savecharacterbufferptr,,,
+0x03737360,_g_unk03737360,,,
 0x037397e0,_edui_messagemenu,4,,gameapi/edtools/edui.c
 0x03739800,_uimtls,20,,gameapi/edtools/edui.c
 0x03739814,_edui_last_item,4,,gameapi/edtools/edui.c
