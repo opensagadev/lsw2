@@ -88,6 +88,7 @@ address,symbol,size,ctype,unit
 0x004092d0,_UpdateCables,3561,,legogame/cable.cpp
 0x0040a0c0,_DrawCables,2195,,legogame/cable.cpp
 0x0040a950,_CableTargetGameObject,414,,legogame/cable.cpp
+0x0040aaf0,legogame/camera.cpp:?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z,772,,
 0x0040ae00,_GameCameraMakeMiniCut,248,,legogame/camera.cpp
 0x0040af00,_GameCameraMakeMiniCut2,187,,legogame/camera.cpp
 0x0040afc0,_UpdateGameCameraShake,492,,legogame/camera.cpp
@@ -96,11 +97,14 @@ address,symbol,size,ctype,unit
 0x0040b2c0,_GameCam_Judder,280,,legogame/camera.cpp
 0x0040b3e0,_GameCam_Blend,256,,legogame/camera.cpp
 0x0040b4e0,legogame/camera.cpp:?PerspectMidPoint@@YAXPAUnuvec_s@@000@Z,85,,
+0x0040b540,legogame/camera.cpp:?PlayerCamPos@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,1195,,
 0x0040b9f0,legogame/camera.cpp:?MakePlayPlane@@YAXPAUPLAYPLANE_s@@PAUnuvec_s@@111@Z,126,,
 0x0040ba70,_FUN_0040ba70,419,,legogame/camera.cpp
 0x0040bc20,_ViewCamSetActive,75,,legogame/camera.cpp
 0x0040bc70,_ViewCamGetGamePad,6,,legogame/camera.cpp
+0x0040bc80,legogame/camera.cpp:?PlayersCamLookPos@@YAXPAUnuvec_s@@0@Z,123,,
 0x0040bd00,_FUN_0040bd00,598,,legogame/camera.cpp
+0x0040bf60,_MoveGameCamera,9748,,legogame/camera.cpp
 0x0040e580,_SetEnvMapMtx,127,,legogame/camera.cpp
 0x0040e600,_SetCameraMatrices,17,,legogame/camera.cpp
 0x0040e620,legogame/camera.cpp:?GetNarrowSock@@YAHPAUGameObject_s@@@Z,161,,
@@ -2737,6 +2741,7 @@ address,symbol,size,ctype,unit
 0x00511a70,_SockOff,45,,gameapi/ai/aisys/socksys.c
 0x00511aa0,_SockSysGenerateData,1699,,gameapi/ai/aisys/socksys.c
 0x00512150,_ComplexSockPosition,690,,gameapi/ai/aisys/socksys.c
+0x00512410,_SockSysCamera,,,
 0x00513680,_MenuSmartTextEx,216,,gameapi/gui/gamemenu/apimenu.c
 0x00513760,_MenuText3DEx,176,,gameapi/gui/gamemenu/apimenu.c
 0x00513810,_MenuInitialiseEx,206,,gameapi/gui/gamemenu/apimenu.c
@@ -9611,12 +9616,24 @@ address,symbol,size,ctype,unit
 0x0063c074,legogame/cable.cpp:_cable_slack,4,,
 0x0063c078,legogame/cable.cpp:_slack_factor,4,,
 0x0063c07c,_g_unk0063c07c,,,
+0x0063c080,legogame/camera.cpp:_camstopblend,4,,
+0x0063c084,legogame/camera.cpp:_g_unk0063c084,4,,
+0x0063c088,legogame/camera.cpp:_newgamecam_duration,4,,
+0x0063c08c,legogame/camera.cpp:_movegamecamera_forcesock,4,,
+0x0063c090,legogame/camera.cpp:_g_unk0063c090,4,,
+0x0063c094,legogame/camera.cpp:_g_unk0063c094,4,,
+0x0063c098,legogame/camera.cpp:_g_unk0063c098,4,,
+0x0063c09c,legogame/camera.cpp:_g_unk0063c09c,4,,
+0x0063c0a0,legogame/camera.cpp:_g_unk0063c0a0,4,,
 0x0063c0a4,?g_unk0063c0a4@@3MA,,,
 0x0063c0a8,?g_unk0063c0a8@@3MA,,,
+0x0063c0ac,legogame/camera.cpp:_g_unk0063c0ac,4,,
+0x0063c0b0,legogame/camera.cpp:_g_unk0063c0b0,4,,
 0x0063c0b4,legogame/camera.cpp:_g_unk0063c0b4,4,,
 0x0063c0b8,legogame/camera.cpp:_g_unk0063c0b8,4,,
 0x0063c0bc,legogame/camera.cpp:_g_unk0063c0bc,4,,
 0x0063c0c0,legogame/camera.cpp:_g_unk0063c0c0,4,,
+0x0063c0c4,legogame/camera.cpp:_g_unk0063c0c4,4,,
 0x0063c0c8,legogame/camera.cpp:_g_unk0063c0c8,48,,
 0x0063c0f8,legogame/camera.cpp:_g_unk0063c0f8,4,,
 0x0063c0fc,legogame/camera.cpp:_g_unk0063c0fc,40,,
@@ -10582,6 +10599,7 @@ address,symbol,size,ctype,unit
 0x00660c60,_g_unk00660c60,,,
 0x00660c64,_g_unk00660c64,,,
 0x00660c68,legogame/camera.cpp:_g_unk00660c68,4,,
+0x00660c6c,legogame/camera.cpp:_g_unk00660c6c,4,,
 0x00660c70,_disable_narrow_socks,,,
 0x00660c78,legogame/config.cpp:_g_unk00660c78,4,,
 0x00660c7c,legogame/config.cpp:_g_unk00660c7c,4,,
@@ -12066,6 +12084,7 @@ address,symbol,size,ctype,unit
 0x036f5a38,?shadergen_line@@3PADA,128,,nu2api/nu3d/pc/shadergen.cpp
 0x036f5fdc,_g_unk036f5fdc,12,,nu2api/numath/nugamma.c
 0x036f6048,?ropemtl@@3PAUnumtl_s@@A,4,,legogame/zipup.cpp
+0x036f604c,_g_unk036f604c,,,
 0x036f6050,?g_unk036f6050@@3PAEA,8,,legogame/creature.cpp
 0x036f6060,_GamePlayTimer,,,
 0x036f6070,_g_unk036f6070,,,
@@ -12239,6 +12258,7 @@ address,symbol,size,ctype,unit
 0x037062a0,_newrate,,,
 0x037062c0,_refresh,,,
 0x037063c4,_newgamealpha,,,
+0x037063f0,_g_unk037063f0,,,
 0x03706400,_map_jabbaawake,,,
 0x0370640c,_g_unk0370640c,,,
 0x03706420,_MapPacket,,,
@@ -12440,6 +12460,7 @@ address,symbol,size,ctype,unit
 0x03735f1c,_ObstacleCamBlendOutTime,,,
 0x03735f20,_g_unk03735f20,,,
 0x03735f30,_g_unk03735f30,,,
+0x03735f40,_g_unk03735f40,,,
 0x03735f80,_pNuCam,,,
 0x03735f90,_g_unk03735f90,,,
 0x03735f9c,_g_unk03735f9c,,,

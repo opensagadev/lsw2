@@ -24,9 +24,10 @@ typedef struct area_data_s {
     signed char unknown_39;
     i16 unknown_3a;         /* 0x3a, a level: the one after the last in free play */
     struct AREA_SAVE *save; /* 0x3c */
-    unsigned char unknown_40[0x64 - 0x40];
-    i16 *free_play_characters; /* 0x64, ends with -1 */
-    i16 music_index;           /* 0x68 */
+    unsigned char unknown_40[0x60 - 0x40];
+    struct nugspline_s *viewer_spline; /* 0x60, the camera of the minikit viewer and what it looks at */
+    i16 *free_play_characters;         /* 0x64, ends with -1 */
+    i16 music_index;                   /* 0x68 */
     unsigned char unknown_6a[2];
 } AREA_DATA;
 
