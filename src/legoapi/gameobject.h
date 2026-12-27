@@ -159,7 +159,7 @@ typedef struct PLAYERPACKET {
     float weapon_scale_rate;                        /* 0x58c */
     float sabre_collision_radius;                   /* 0x590 */
     float delayed_turn_timer;                       /* 0x594 */
-    float unknown_598;                              /* 0x598 */
+    float combo_input_timer;                        /* 0x598 */
     float unknown_59c;                              /* 0x59c */
     float quick_shoot_timer;                        /* 0x5a0 */
     float torpedo_fire_cooldown;                    /* 0x5a4 */
@@ -219,17 +219,23 @@ typedef struct PLAYERPACKET {
         unsigned int flags_e20;
 
         struct {
-            unsigned int : 11;
+            unsigned int : 7;
+            unsigned int combo_in_time : 1;
+            unsigned int : 3;
             unsigned int force_highlight_only : 1;
             unsigned int : 4;
             unsigned int flags_e20_bit_16 : 1;
             unsigned int unknown_e20_17 : 1;
-            unsigned int : 1;
+            unsigned int combo_ended : 1;
             unsigned int weapon_out : 1;
-            unsigned int : 2;
+            unsigned int combo_waiting : 1;
+            unsigned int unknown_e20_21 : 1;
             unsigned int unknown_e20_22 : 1;
-            unsigned int : 2;
+            unsigned int combo_input_latched : 1;
+            unsigned int unknown_e20_24 : 1;
             unsigned int unknown_e20_25 : 1;
+            unsigned int : 2;
+            unsigned int unknown_e20_28 : 1;
         };
     };
 
@@ -237,7 +243,9 @@ typedef struct PLAYERPACKET {
         u16 flags_e24;
 
         struct {
-            u16 : 10;
+            u16 : 5;
+            u16 weapon_was_out : 1; /* before the punch */
+            u16 : 4;
             u16 boundary_turn : 1;
             u16 : 1;
             u16 loop_turn : 1;
@@ -248,7 +256,7 @@ typedef struct PLAYERPACKET {
     i16 glow_model;                      /* 0x67e */
     unsigned char effect_noise[4];       /* 0x680 */
     unsigned char combo_stage;           /* 0x684 */
-    unsigned char unknown_685;           /* 0x685 */
+    unsigned char glow_kind;             /* 0x685 */
     unsigned char glow_pending_kind;     /* 0x686 */
     unsigned char blocked_attack_stage;  /* 0x687 */
     unsigned char jump_sequence;         /* 0x688 */
@@ -272,7 +280,7 @@ typedef struct PLAYERPACKET {
     unsigned char unknown_699[2];          /* 0x699 */
     unsigned char landing_followup;        /* 0x69b */
     unsigned char takeover_turn_direction; /* 0x69c */
-    unsigned char unknown_69d;             /* 0x69d */
+    unsigned char combo_branch;            /* 0x69d */
     unsigned char in_narrow_socket;        /* 0x69e */
 
     union { /* 0x69f */

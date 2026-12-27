@@ -122,6 +122,16 @@ typedef struct CHARACTER_CONTEXT_INFO {
     u16 flags;
 } CHARACTER_CONTEXT_INFO;
 
+/* The blade of a light sabre. */
+typedef struct BLADE {
+    i16 unknown_0;
+    i16 model;        /* 0x2, of the glow around what the force moves */
+    i16 force_colour; /* 0x4 */
+    i16 unknown_6[2];
+    unsigned char colour[3]; /* 0xa */
+    unsigned char unknown_d[3];
+} BLADE;
+
 /* An object of the level that pushes the characters out. */
 typedef struct SHOVEOBJECT {
     NUHSPECIAL *special;
@@ -174,7 +184,8 @@ extern "C" {
     extern unsigned char g_unk00643b62;
     extern float g_unk0064d578;
     extern float g_unk0064d57c;
-    extern int g_unk0066a27c;
+    int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int kind, int unknown_1, int unknown_2);
+    extern int dagobah_training;
     extern float Fade;
     extern int CUTCAM;
     extern float ICONSIZE;
@@ -199,6 +210,8 @@ extern "C" {
     extern float ForceBackRadius2;
     extern float EShadY;
     extern float FORCEGLOWSPRITESCALE;
+    extern float FORCEGLOWTIME;
+    extern float FORCEGLOWHOLD;
     extern int dagobah_training;
     extern float rocket_speed;
     extern float JUMPENDTIME;
@@ -219,7 +232,7 @@ extern "C" {
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);
     extern OBSTACLE *LevGizObst[];
     extern CHARACTER_CONTEXT_INFO *CInfo;
-    extern i16 g_unk0064cf00[][8];
+    extern BLADE BladeTab[];
     extern TAKEOVEROBJECT takeoverobjects[8];
     extern int num_takeoverobjects;
     void FUN_004a2530(GAMEOBJECT *object, GAMEOBJECT *target, int unknown);
@@ -263,6 +276,7 @@ extern "C" {
     void ResetForceLineOfSight(GAMEOBJECT *object);
     float AnimListFrame(CHARACTER_MODEL_LAYERS *model, int animation, int index);
     float *AnimListFrameArray(CHARACTER_MODEL_LAYERS *model, int animation);
+    float BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, int source, int target);
     int GetDefaultIdle(GAMEOBJECT *object);
     void ResetCharacterIdle(GAMEOBJECT *object, int unknown, int animation);
     void NuSpecialUpdate(NUHSPECIAL *special);
@@ -275,11 +289,6 @@ extern "C" {
 /* Further on in the file in the original, not ported yet. */
 void HeadMovement(GAMEOBJECT *object);
 void ZipUpCode(GAMEOBJECT *object, int pressed);
-void PunchCode(GAMEOBJECT *object, int pressed, int held, int combo, int beast, float scale);
-void SwipeCode(GAMEOBJECT *object, int pressed, int held);
-void LightSabreComboCode(GAMEOBJECT *object, int pressed, int held, int jump, int interact);
-void JediLightCode(GAMEOBJECT *object);
-void ForceGlowCode(GAMEOBJECT *object, int model);
 void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kinds, int attack, int attack_held, int colour);
 void InterfaceCode(GAMEOBJECT *object, int pressed, unsigned int kinds);
 int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int unknown, int remote);
@@ -2369,10 +2378,13 @@ static void FUN_0048fe60(GAMEOBJECT *object) {
 }
 
 static void FUN_0048fe90(GAMEOBJECT *object, int stage) {
+    object->player.flags_e20 |= 0x2000000;
     object->player.unknown_690[0] |= 5;
     object->player.unknown_690[1] = stage;
-    object->player.flags_e20 |= 0x2000000;
-    FUN_0048fe60(object);
+    if (object->player.force_target != NULL &&
+        (object->player.force_target->player.character_context == 12 || object->player.force_target->player.character_context == 25)) {
+        PlaySfx("SaberSaber01", &object->collision_position);
+    }
 }
 
 static void StartHold(GAMEOBJECT *object) {
@@ -2982,6 +2994,201 @@ static void FUN_004914a0(GAMEOBJECT *object) {
     }
 }
 
+static void PunchCode(GAMEOBJECT *object, int pressed, int held, int opponents_only, int single, float wait) {
+    GAMEOBJECT *target;
+    GAMEOBJECT *opponent;
+    NUVEC delta;
+    NUVEC forward;
+    float *frame;
+    float hit_frame;
+    float distance;
+    float speed;
+    int was_hit;
+    int damage;
+    u16 angle;
+    if (object->player.character_context == 39) {
+        if (object->player.context_animation == 102 && object->player.force_target == NULL) {
+            if (object->player.weapon_was_out) {
+                FastWeaponOut(object, 1);
+            }
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            if (wait != 0.0f) {
+                object->player.quick_shoot_timer = wait;
+            }
+            return;
+        }
+        was_hit = object->player.unknown_e20_25;
+        target = NULL;
+        frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+        if (frame != NULL) {
+            if (!(object->player.flags_e20 & 0x800000) && pressed) {
+                object->player.flags_e20 |= 0x800000;
+            }
+            object->player.context_timer -= FRAMETIME;
+            if (object->player.context_timer <= 0.0f) {
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
+                if (object->player.context_animation == 102) {
+                    if (object->player.context_phase == 1) {
+                        if (object->player.force_target->player_controlled && ExtrasCheats[11].on) {
+                            damage = 1;
+                        } else {
+                            damage = -1;
+                        }
+                        ObjHitObj(object, object->player.force_target, damage, 0);
+                    }
+                } else {
+                    if (!(object->player.flags_e20 & 0x2000000)) {
+                        target = object->player.force_target;
+                        object->player.flags_e20 |= 0x2000000;
+                    }
+                    if (!single && object->player.combo_stage < 2 && (object->player.flags_e20 & 0x800000)) {
+                        object->player.force_target = NULL;
+                        object->player.force_opponent = NULL;
+                        object->player.force_target = FindComboOpponent(object, 1.25f, 0.3f, 1, 1);
+                        if (object->player.force_target != NULL || !opponents_only) {
+                            object->player.combo_stage++;
+                            if (object->player.combo_stage == 1) {
+                                object->player.context_animation = 87;
+                            } else {
+                                object->player.context_animation = 88;
+                            }
+                            if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+                                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+                                if (object->player.context_timer > 0.0f) {
+                                    object->player.character_context = 39;
+                                    object->player.force_opponent = NULL;
+                                    object->player.flags_e20 &= ~0x2800000;
+                                    ResetAnimPacket(&object->anim_packet, -1);
+                                    if (!opponents_only && object->player.force_target == NULL && object->player_controlled) {
+                                        object->player.force_opponent = ForceOpponent(object, 4.0f, 0.3f, 4);
+                                    }
+                                    if (object->player.force_target == NULL && object->player.force_opponent == NULL) {
+                                        object->movement_facing_angle = GetInputAngle(object, object->player.pad);
+                                    }
+                                }
+                            }
+                        }
+                    } else if (!opponents_only && held) {
+                        StartHold(object);
+                    }
+                }
+                if (object->player.character_context == CHARACTER_CONTEXT_NONE) {
+                    if (object->player.weapon_was_out) {
+                        FastWeaponOut(object, 1);
+                    }
+                    if (wait != 0.0f) {
+                        object->player.quick_shoot_timer = wait;
+                    }
+                }
+            }
+            if (!(object->player.flags_e20 & 0x2000000)) {
+                hit_frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
+                if (hit_frame > 0.0f && *frame >= hit_frame) {
+                    object->player.flags_e20 |= 0x2000000;
+                }
+            }
+        }
+        if (was_hit || !(object->player.flags_e20 & 0x2000000)) {
+            return;
+        }
+        if (target == NULL) {
+            target = object->player.force_target;
+        }
+        if (object->id == 97 && object->player.context_animation == 88) {
+            NewRumbleAllPlayers(0.4f, 0.0f, 1);
+            NewRumble(object->player.pad->bound_pad, 0.7f);
+            GameCam_Judder(GameCam, 0.25f, 0, &object->collision_position);
+            PlaySfx("fs_gamorr_land", &object->lower_position);
+        }
+        if (target != NULL) {
+            if ((target->flags_1fc_word & 1) && (target->flags_1fc_word & 0x1000) && target->dead == 0) {
+                if (target->player.character_context == CONTEXT_HOLD) {
+                    NewBlockAction(target);
+                    return;
+                }
+                NuVecRotateY(&forward, &v001, object->movement_angle);
+                distance = NuVecDistSqr(&target->position, &object->position, &delta);
+                if (forward.x * delta.x + forward.z * delta.z > 0.0f) {
+                    speed = target->bounds_radius + object->bounds_radius + 0.3f;
+                    if (distance < speed * speed) {
+                        if (target->player.character_context == CONTEXT_BLOCK || CannotKill(target)) {
+                            NewRumble(object->player.pad->bound_pad, 0.5f);
+                            NewRumble(target->player.pad->bound_pad, 0.5f);
+                        } else {
+                            DamageGameObject(object, target, 3);
+                        }
+                        if (!(target->flags_1fc & 2)) {
+                            speed = target->character_data->game_character->run_speed;
+                            if (object->scaled_radius > 1.0f) {
+                                speed /= object->scaled_radius;
+                            }
+                            target->velocity.x += speed * NU_SIN_LUT(object->movement_facing_angle);
+                            target->velocity.z += speed * NU_COS_LUT(object->movement_facing_angle);
+                        }
+                    }
+                }
+            }
+        } else if (object->player.force_opponent != NULL && !(object->player.force_opponent->flags & 0x101) &&
+                   NuSpecialGetVisibilityFn(&object->player.force_opponent->special)) {
+            if (SmashForce(object, object->player.force_opponent, NULL, 4, 1, 0)) {
+                NewBuzz(object->player.pad->bound_pad, 0.1f);
+            }
+            NewRumble(object->player.pad->bound_pad, 0.5f);
+        }
+        return;
+    }
+    if (wait != 0.0f && object->player.quick_shoot_timer > 0.0f) {
+        object->player.quick_shoot_timer -= FRAMETIME;
+        return;
+    }
+    if (!pressed || !object->ground_flags || object->player.character_context != CHARACTER_CONTEXT_NONE) {
+        return;
+    }
+    object->player.force_target = NULL;
+    object->player.force_opponent = NULL;
+    opponent = object->player.force_target = FindComboOpponent(object, 1.25f, 0.3f, 1, 1);
+    if (opponent == NULL && (!(object->flags_1fc & 0x80) || opponents_only)) {
+        return;
+    }
+    if (object->player.force_target != NULL && (object->flags_1fc & 0x80) && opponent->player.character_context != CONTEXT_FORCED &&
+        (object->player.context_phase = FUN_00489dd0(object, opponent)) != 0) {
+        object->player.context_animation = 102;
+        object->player.combo_stage = 2;
+    } else {
+        object->player.context_animation = 83;
+        object->player.combo_stage = 0;
+        if (!opponents_only && opponent == NULL && object->player_controlled) {
+            object->player.force_opponent = ForceOpponent(object, 4.0f, 0.3f, 4);
+        }
+    }
+    if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+        object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+        if (object->player.context_timer > 0.0f) {
+            object->player.flags_e20 &= ~0x2800000;
+            object->player.character_context = 39;
+            ResetAnimPacket(&object->anim_packet, -1);
+            if (object->character_data->game_character->flags & 0x20) {
+                object->player.weapon_was_out = 1;
+                SetWeaponOut(object);
+            } else {
+                object->player.weapon_was_out = (object->player.flags_e20 & 0x80000) || object->player.weapon_draw_state == 1;
+                FUN_0048f7d0(object);
+            }
+            if (object->player.context_animation == 102) {
+                opponent->player.character_context = CONTEXT_FORCED;
+                opponent->player.context_phase = object->player.context_phase;
+                opponent->player.force_target = object;
+                opponent->player.context_animation = 107;
+                opponent->player.context_timer = AnimDuration(opponent->id, 107, 0.0f, 0.0f, 0);
+                ResetAnimPacket(&opponent->anim_packet, -1);
+                angle = NuAtan2D(opponent->position.x - object->position.x, opponent->position.z - object->position.z);
+                object->movement_facing_angle = angle;
+                opponent->movement_facing_angle = angle + 0x8000;
+            }
+        }
+    }
+}
+
 static void StartBuck(GAMEOBJECT *object) {
     NUVEC offset;
     NUVEC position;
@@ -3430,7 +3637,7 @@ extern "C" void LightSabreDebris(GAMEOBJECT *object) {
     int i;
     int j;
     if (object->player.blade_index != -1) {
-        colour = g_unk0064cf00[object->player.blade_index][2];
+        colour = BladeTab[object->player.blade_index].force_colour;
     } else {
         colour = -1;
     }
@@ -3498,6 +3705,423 @@ extern "C" void EndForce(GAMEOBJECT *object) {
         object->player.character_context = CHARACTER_CONTEXT_NONE;
     }
     GameCam_Blend(GameCam, FORCEBLENDTIME, 0.0f, 1);
+}
+
+static void JediLightCode(GAMEOBJECT *object) {
+    NUCOLOUR3 colour;
+    NUVEC position;
+    NUCOLOUR3 other;
+    NUVEC delta;
+    GAMEOBJECT *target;
+    float radius;
+    float brightness;
+    int locators[2];
+    int count;
+    int blade;
+    int i;
+    if (object->player.dynamic_light_id == -1) {
+        return;
+    }
+    if (object->player.character_context == 28 && (object->player.flags_e20 & 0x200) && !(object->player.flags_e20 & 0x800) &&
+        (target = object->player.force_target) != NULL) {
+        rtlDynamicEnable(object->player.dynamic_light_id, 1);
+        radius = NuVecDist(&target->collision_position, &object->collision_position, &delta) * 0.5f;
+        rtlDynamicSetRadii(object->player.dynamic_light_id, radius, radius + 0.5f);
+        colour.r = 0.0f;
+        colour.b = colour.g = qrand() < 0x8000 ? 2.0f : 0.25f;
+        rtlDynamicSetColours(object->player.dynamic_light_id, &colour, NULL);
+        position.x = delta.x * 0.5f + object->collision_position.x;
+        position.y = delta.y * 0.5f + object->collision_position.y;
+        position.z = delta.z * 0.5f + object->collision_position.z;
+        rtlDynamicSetPos(object->player.dynamic_light_id, &position);
+        return;
+    }
+    if (object->player.weapon_scale > 0.0f && object->player.unknown_690[0]) {
+        position = v000;
+        count = 0;
+        for (i = 0; i < 4; i++) {
+            if (GetSabreLocators(object, locators, i, NULL)) {
+                NuVecAdd(&position, &position, (NUVEC *)&object->player.locator_matrices[locators[0]]._30);
+                NuVecAdd(&position, &position, (NUVEC *)&object->player.locator_matrices[locators[1]]._30);
+                count += 2;
+            }
+        }
+        if (count > 0) {
+            NuVecScale(&position, &position, 1.0f / count);
+            rtlDynamicEnable(object->player.dynamic_light_id, 1);
+            radius = object->player.sabre_collision_radius * object->origin_scale * object->player.weapon_scale * 3.0f;
+            rtlDynamicSetRadii(object->player.dynamic_light_id, radius + 0.25f, radius + 0.5f);
+            brightness = qrand() < 0x8000 ? 1.0f / 255.0f : 2.0f / 255.0f;
+            if (ExtrasCheats[9].on) {
+                blade = 3;
+            } else if (object->id == 55) {
+                colour.r = BladeTab[1].colour[0];
+                colour.g = BladeTab[1].colour[1];
+                colour.b = BladeTab[1].colour[2];
+                other.r = BladeTab[2].colour[0];
+                other.g = BladeTab[2].colour[1];
+                other.b = BladeTab[2].colour[2];
+                radius = (NU_SIN_LUT((int)(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f)) + 1.0f) * 0.5f;
+                colour.r += (other.r - colour.r) * radius;
+                colour.g += (other.g - colour.g) * radius;
+                colour.b += (other.b - colour.b) * radius;
+                colour.r *= brightness;
+                colour.g *= brightness;
+                colour.b *= brightness;
+                blade = -1;
+            } else {
+                blade = (signed char)object->character_data->game_character->streak_color;
+            }
+            if (blade != -1) {
+                colour.r = BladeTab[blade].colour[0] * brightness;
+                colour.g = BladeTab[blade].colour[1] * brightness;
+                colour.b = BladeTab[blade].colour[2] * brightness;
+            }
+            rtlDynamicSetColours(object->player.dynamic_light_id, &colour, NULL);
+            rtlDynamicSetColours(object->player.dynamic_light_id, &colour, NULL);
+            rtlDynamicSetPos(object->player.dynamic_light_id, &position);
+        }
+    }
+}
+
+static void LightSabreComboCode(GAMEOBJECT *object, int pressed, int held, int jump, int interact) {
+    char *name;
+    float *frames;
+    float *time;
+    float frame;
+    float blend;
+    int forwards;
+    int was_hit;
+    int can_queue;
+    int rising;
+    i8 context;
+    object->player.combo_ended = 0;
+    context = object->player.character_context;
+    if (context == CONTEXT_ATTACK) {
+        object->portal_flags |= 0x100;
+        if (object->player.combo_waiting) {
+            if ((pressed || object->player.combo_input_latched) && object->player.combo_stage < 2) {
+                switch (object->player.combo_stage) {
+                    case 0:
+                        SetComboOpponent(object, 1.0f, 0, 1);
+                        object->player.combo_stage = 1;
+                        object->player.combo_waiting = 0;
+                        if (object->id != 189) {
+                            if (object->id != 97) {
+                                name = "SaberMove01";
+                            } else {
+                                name = "wpn_axe_swing";
+                            }
+                            PlaySfx(name, &object->collision_position);
+                        }
+                        if (object->id == 59 || object->id == 189) {
+                            object->player.combo_branch = 2;
+                        } else if (object->player.combo_in_time) {
+                            object->player.combo_branch = 3;
+                            NewRumble(object->player.pad->bound_pad, 0.5f);
+                            if (object->id != 189) {
+                                PlaySfx("ComboSaber2", &object->collision_position);
+                            }
+                        } else {
+                            object->player.combo_branch = 2;
+                            NewRumble(object->player.pad->bound_pad, 0.35f);
+                        }
+                        object->player.context_animation = object->player.queued_context_animation + object->player.combo_branch;
+                        object->player.flags_e20 = (object->player.flags_e20 & ~0x3800000) | 0x80;
+                        break;
+                    case 1:
+                        SetComboOpponent(object, 1.0f, 0, 1);
+                        object->player.combo_stage = 2;
+                        object->player.combo_waiting = 0;
+                        if (object->id != 189) {
+                            if (object->id != 97) {
+                                name = "SaberMove01";
+                            } else {
+                                name = "wpn_axe_swing";
+                            }
+                            PlaySfx(name, &object->collision_position);
+                        }
+                        NewRumble(object->player.pad->bound_pad, 0.35f);
+                        if (object->id == 59 || object->id == 189) {
+                            object->player.combo_branch = 4;
+                        } else if (object->player.combo_branch == 2) {
+                            object->player.combo_branch = ((u8)object->player.flags_e20 >> 7) | 4;
+                        } else if (object->player.combo_in_time) {
+                            object->player.combo_branch = 7;
+                            NewRumble(object->player.pad->bound_pad, 0.6f);
+                            if (object->id != 189) {
+                                PlaySfx("ComboSaber1", &object->collision_position);
+                            }
+                        } else {
+                            object->player.combo_branch = 6;
+                        }
+                        object->player.context_animation = object->player.queued_context_animation + object->player.combo_branch;
+                        object->player.flags_e20 = (object->player.flags_e20 & ~0x3800000) | 0x80;
+                        break;
+                }
+            } else {
+                forwards = object->id == 56 && object->player.context_animation == 56;
+                object->player.combo_input_timer -= FRAMETIME;
+                if (object->player.combo_input_timer <= 0.0f) {
+                    object->player.character_context = CHARACTER_CONTEXT_NONE;
+                    object->player.combo_ended = 1;
+                    if (forwards && (blend = BlendTimeBetweenAnims(object->character_model, object->player.context_animation, 25)) > 0.0f) {
+                        object->player.context_duration = blend;
+                        object->player.character_context = CONTEXT_COMBO_ROTATE;
+                        object->player.context_animation = 25;
+                        object->player.unknown_662 = object->movement_angle;
+                        object->player.context_timer = 0.0f;
+                        object->player.takeover_turn_direction = forwards;
+                    } else if (held) {
+                        StartHold(object);
+                    }
+                } else if (object->player.combo_stage < 2 && jump && object->character_model->action_animations[18] != NULL) {
+                    SetComboOpponent(object, 1.0f, 1, 0);
+                    StartComboJump(object, forwards);
+                }
+            }
+        } else if (object->anim_packet.animation_index == object->player.context_animation && !object->anim_packet.blending &&
+                   object->anim_packet.requested_animation == object->player.context_animation &&
+                   (object->player.combo_stage == 2 || (object->anim_packet.flags & 1))) {
+            if (object->player.combo_stage == 2) {
+                was_hit = object->player.unknown_e20_25;
+                frames = AnimListFrameArray(object->character_model, object->player.context_animation);
+                if (!object->player.unknown_e20_25) {
+                    frame = frames[0];
+                    if (frame > 0.0f && object->anim_packet.current_time >= frame) {
+                        FUN_0048fe90(object, object->player.combo_branch == 7 ? 3 : 1);
+                    }
+                }
+                frame = frames[1];
+                if (frame > 0.0f && object->anim_packet.current_time >= frame) {
+                    object->player.unknown_e20_21 = 1;
+                }
+                if (object->anim_packet.flags & 1) {
+                    object->player.character_context = CHARACTER_CONTEXT_NONE;
+                    object->player.combo_ended = 1;
+                } else {
+                    blend = object->character_model->animation_configs[object->player.context_animation]->blend_out_time;
+                    if (blend > 0.0f &&
+                        AnimDuration(object->id, object->player.context_animation, object->anim_packet.current_time, 0.0f, 0) < blend) {
+                        object->player.character_context = CHARACTER_CONTEXT_NONE;
+                        object->player.combo_ended = 1;
+                    }
+                }
+                object->player.unknown_690[0] |= 2;
+                if (!object->player.unknown_e20_25 &&
+                    ((object->player.unknown_e20_21 &&
+                      (frame = AnimListFrame(object->character_model, object->player.context_animation, 0)) == 0.0f) ||
+                     object->player.combo_ended)) {
+                    FUN_0048fe90(object, object->player.combo_branch == 7 ? 3 : 1);
+                }
+                if (object->player.character_context == CHARACTER_CONTEXT_NONE && held &&
+                    (object->id != 189 || object->player.combo_stage != 2)) {
+                    StartHold(object);
+                }
+                if (object->player.unknown_e20_25 && !was_hit) {
+                    NewRumble(object->player.pad->bound_pad, object->player.combo_branch == 7 ? 0.7f : 0.35f);
+                }
+            } else if (object->anim_packet.flags & 1) {
+                object->player.combo_input_timer = 0.2f;
+                object->player.combo_waiting = 1;
+                FUN_0048fe60(object);
+                object->player.unknown_690[0] |= 2;
+                if (!object->player.unknown_e20_25) {
+                    FUN_0048fe90(object, 1);
+                }
+            }
+        } else {
+            can_queue = 0;
+            time = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+            if (time != NULL) {
+                if (!object->player.unknown_e20_25) {
+                    frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
+                    if (frame > 0.0f && *time >= frame) {
+                        FUN_0048fe90(object, object->player.combo_branch == 3 ? 2 : 1);
+                    }
+                }
+                if (!object->player.unknown_e20_24) {
+                    frame = AnimListFrame(object->character_model, object->player.context_animation, 1);
+                    if (frame > 0.0f && *time >= frame) {
+                        object->player.unknown_e20_24 = 1;
+                    }
+                }
+                frame = AnimDuration(object->id, object->player.context_animation, *time, 0.0f, 0);
+                if (frame < 0.1f) {
+                    can_queue = 1;
+                    object->player.unknown_e20_28 = 1;
+                }
+            }
+            if (pressed && !object->player.combo_input_latched) {
+                if (can_queue) {
+                    object->player.combo_input_latched = 1;
+                } else {
+                    object->player.combo_in_time = 0;
+                }
+            }
+            object->player.unknown_690[0] |= 3;
+        }
+    } else if (pressed && context != 22 && context != CONTEXT_JETPACK_UP &&
+               (object->player_controlled || (context != CONTEXT_WEAPON_IN && context != CONTEXT_WEAPON_OUT)) &&
+               context != CHARACTER_CONTEXT_FORCE_PUSH && context != 8) {
+        if (!object->player.weapon_out) {
+            if (!object->player.weapon_draw_state && object->ground_flags && object->player.pad->input_magnitude == 0.0f &&
+                object->character_model->action_animations[object->character_data->game_character->variant == 11 &&
+                                                                   (object->character_data->model_flags & 0x80)
+                                                               ? 134
+                                                               : 17] != NULL &&
+                (context == CHARACTER_CONTEXT_NONE || context == CONTEXT_FALL_LAND || context == CONTEXT_LAND || context == 4 ||
+                 context == 3)) {
+                SlowWeaponOut(object);
+            } else {
+                FastWeaponOut(object, 1);
+            }
+            return;
+        }
+        rising = object->player.unknown_690[3] && context == CONTEXT_JUMP && object->player.context_animation != 75 &&
+                 object->player.incoming_bolt == NULL && object->player.incoming_melee == NULL;
+        if (!(object->player.flags_e20 & 4) && (object->player_controlled || !object->player.weapon_draw_state) &&
+            (object->ground_flags || rising) &&
+            (rising || context == CHARACTER_CONTEXT_NONE || context == CONTEXT_FALL_LAND || context == CONTEXT_LAND || context == 4 ||
+             context == 3 || context == CONTEXT_WEAPON_IN || context == CONTEXT_WEAPON_OUT)) {
+            SetWeaponOut(object);
+            if ((object->player.incoming_bolt == NULL && object->player.incoming_melee == NULL && object->player.incoming_special == NULL &&
+                 object->player.incoming_part == NULL) ||
+                !StartBlock(object)) {
+                if ((object->flags_1fc & 0x80) || (object->character_data->model_flags & 4) || (object->combat_flags & 0x80) ||
+                    WORLD->level_idx == 176) {
+                    SetComboOpponent(object, 1.0f, 0, 1);
+                    object->player.character_context = CONTEXT_ATTACK;
+                    object->player.combo_input_timer = 0.0f;
+                    object->player.combo_stage = 0;
+                    if (object->id == 59 || object->id == 189 || object->character_model->action_animations[55] == NULL) {
+                        object->player.combo_style = 1;
+                    }
+                    if (!object->player.combo_style) {
+                        object->player.combo_style = 1;
+                        object->player.queued_context_animation = 54;
+                    } else {
+                        object->player.combo_style = 0;
+                        object->player.queued_context_animation = 46;
+                    }
+                    object->player.combo_branch = 1;
+                    object->player.context_animation = object->player.queued_context_animation + 1;
+                    object->player.weapon_scale = 1.0f;
+                    object->player.weapon_draw_state = 0;
+                    object->player.flags_e20 = (object->player.flags_e20 & ~0x3b00000) | 0x80080;
+                    object->velocity.y = 0.0f;
+                    if (object->id != 189) {
+                        if (object->id != 97) {
+                            name = "SaberMove01";
+                        } else {
+                            name = "wpn_axe_swing";
+                        }
+                        PlaySfx(name, &object->collision_position);
+                    }
+                    if (object->character_model->action_animations[object->player.context_animation] == NULL) {
+                        object->player.character_context = CHARACTER_CONTEXT_NONE;
+                    }
+                }
+            }
+        }
+    } else if (((object->player.pad->runtime_flags & 4) || interact) && object->player.weapon_out && !object->player.weapon_draw_state &&
+               context != CONTEXT_WEAPON_IN && context != CONTEXT_WEAPON_OUT && context != 19 && context != CHARACTER_CONTEXT_FORCE_PUSH &&
+               context != 30 &&
+               (context != CONTEXT_JUMP || (object->player.action_movement_state != 3 && object->player.action_movement_state != 4)) &&
+               context != 13 && context != 14 && context != CONTEXT_BLOCK && context != CONTEXT_HOLD && context != 8 && object->id != 59) {
+        if (object->ground_flags && object->player.pad->input_magnitude == 0.0f &&
+            object->character_model->action_animations
+                    [object->character_data->game_character->variant == 11 && (object->character_data->model_flags & 0x80) ? 133 : 16] !=
+                NULL &&
+            (context == CHARACTER_CONTEXT_NONE || (CInfo[context].flags & 4))) {
+            SlowWeaponIn(object);
+        } else {
+            FastWeaponIn(object, 1);
+        }
+    }
+    if (object->player.weapon_scale == 1.0f && !object->player.unknown_e20_28 && object->player.character_context == CONTEXT_ATTACK &&
+        object->player.combo_waiting) {
+        object->player.unknown_e20_28 = 1;
+    }
+}
+
+static void SwipeCode(GAMEOBJECT *object, int pressed, int held) {
+    NUVEC delta;
+    NUVEC *position;
+    float *frame;
+    float hit_frame;
+    int found;
+    char *name;
+    if (object->player.character_context == 16) {
+        frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+        if (frame == NULL) {
+            return;
+        }
+        if (!(object->player.flags_e20 & 0x2000000)) {
+            hit_frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
+            if (hit_frame >= 1.0f && *frame >= hit_frame) {
+                FUN_0048fe90(object, 1);
+            }
+        }
+        object->player.context_timer -= FRAMETIME;
+        if (object->player.context_timer <= 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            object->player.flags_e20 |= 4;
+            if (object->player.context_animation == 41) {
+                if (!(object->player.flags_e20 & 0x2000000)) {
+                    FUN_0048fe90(object, 1);
+                    object->player.character_context = 16;
+                    object->player.context_timer = 0.001f;
+                } else if (held) {
+                    StartHold(object);
+                }
+            }
+        }
+        return;
+    }
+    if (!(object->player.flags_e20 & 0x80000) || object->player.weapon_draw_state != 0 || !pressed || !object->ground_flags ||
+        object->character_model == NULL) {
+        return;
+    }
+    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CONTEXT_FALL_LAND &&
+        object->player.character_context != CONTEXT_LAND && object->player.character_context != 4 &&
+        object->player.character_context != 3) {
+        return;
+    }
+    found = SetComboOpponent(object, 0.6f, 2, 0);
+    if (found != 1 && found != 3) {
+        return;
+    }
+    if (object->player.force_target != NULL) {
+        position = &object->player.force_target->position;
+    } else if (object->player.force_opponent != NULL) {
+        position = &object->player.force_opponent->position;
+    } else {
+        return;
+    }
+    if (position == NULL) {
+        return;
+    }
+    NuVecSub(&delta, position, &object->position);
+    NuVecRotateY(&delta, &delta, -object->movement_facing_angle);
+    if ((!(object->player.pad->input_magnitude > 0.0f) || !(MoveFabs(delta.x) > MoveFabs(delta.z))) && delta.z < 0.0f &&
+        ComboOpponent_Range2 < 0.48999998f) {
+        object->player.context_animation = 41;
+        if (object->character_model->action_animations[41] != NULL) {
+            object->player.context_timer = AnimDuration(object->id, 41, 0.0f, 0.0f, 1);
+            if (object->player.context_timer > 0.0f) {
+                object->player.character_context = 16;
+                object->player.flags_e20 &= ~0x2000000;
+                if (object->id == 97 || object->id == 189) {
+                    name = "wpn_axe_swing";
+                } else {
+                    name = "SaberMove01";
+                }
+                PlaySfx(name, &object->collision_position);
+                NewRumble(object->player.pad->bound_pad, 0.4f);
+            }
+        }
+    }
 }
 
 void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *origin, NUVEC *second) {
@@ -3791,7 +4415,6 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
     float y;
     float z;
     float swap;
-    float size;
     int kind;
     int count;
     int i;
@@ -3800,7 +4423,7 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
         return;
     }
     if (object != NULL) {
-        kind = object->player.unknown_685;
+        kind = object->player.glow_kind;
         glow = object->player.glow_object;
         object->player.glow_radius = 0.0f;
     } else {
@@ -3816,13 +4439,13 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
                 group_centre.x = 0.0f;
                 group_centre.y = 0.0f;
                 group_centre.z = 0.0f;
+                count = WORLD->force_groups[force->config->group_index].count;
                 group_minimum.x = 10000.0f;
                 group_minimum.y = 10000.0f;
                 group_minimum.z = 10000.0f;
                 group_maximum.x = -10000.0f;
                 group_maximum.y = -10000.0f;
                 group_maximum.z = -10000.0f;
-                count = WORLD->force_groups[force->config->group_index].count;
                 for (i = 0; i < count; i++) {
                     member = WORLD->force_groups[force->config->group_index].forces[i];
                     if ((member->config->flags & 9) && !(member->config->flags & 0x800)) {
@@ -3914,18 +4537,219 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
         y = swap;
     }
     if (y * 3.0f < z) {
-        size = (y + z + x) / 3.0f;
-    } else {
-        size = z;
+        z = (y + z + x) * (1.0f / 3.0f);
     }
-    size *= FORCEGLOWSPRITESCALE;
-    if (size > 1.0f) {
-        size = 1.0f;
+    z *= FORCEGLOWSPRITESCALE;
+    if (z > 1.0f) {
+        z = 1.0f;
     }
     if (object != NULL && dagobah_training && object->player.takeover_source == NULL && !FreePlay) {
-        size *= 0.5f;
+        z *= 0.5f;
     }
-    *radius = size;
+    *radius = z;
+}
+
+static void ForceGlowCode(GAMEOBJECT *object, int model) {
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC group_minimum;
+    NUVEC group_maximum;
+    NUVEC group_centre;
+    NUVEC middle;
+    NUVEC4 position;
+    GIZFORCE *force;
+    GIZFORCE *member;
+    NUMTX *matrix;
+    NUMTX *member_matrix;
+    NUVEC *origin;
+    float member_radius;
+    float x;
+    float y;
+    float z;
+    float swap;
+    void *glow;
+    int count;
+    int i;
+    int absolute;
+    float wanted;
+    float previous;
+    if (object->dead != 0 || Fade != -0.1f) {
+        object->player.glow_alpha = 0.0f;
+        object->player.glow_target = 0.0f;
+        object->player.glow_hold = 0.0f;
+        object->player.glow_object = NULL;
+        object->player.glow_pending = NULL;
+        object->player.glow_recovery = 0.2f;
+        return;
+    }
+    if (object->player.glow_recovery > 0.0f) {
+        object->player.glow_recovery -= FRAMETIME;
+        return;
+    }
+    if (object->player.glow_alpha == 0.0f) {
+        object->player.glow_object = object->player.glow_pending;
+        object->player.glow_kind = object->player.glow_pending_kind;
+    }
+    if (object->player.glow_object != NULL && object->player.glow_object == object->player.glow_pending) {
+        if (object->player_controlled || object->player.glow_kind != 0 || object->player.character_context == 8 ||
+            AnimPlaying(&object->anim_packet, 11, 1, 1) != NULL || AnimPlaying(&object->anim_packet, 39, 1, 1) != NULL) {
+            wanted = FORCEGLOWTIME;
+        } else {
+            wanted = 0.0f;
+        }
+    } else if (object->player.glow_alpha == FORCEGLOWTIME && object->player.glow_hold > 0.0f) {
+        object->player.glow_hold -= FRAMETIME;
+        wanted = FORCEGLOWTIME;
+    } else {
+        wanted = 0.0f;
+    }
+    if (object->player.glow_alpha == object->player.glow_target) {
+        object->player.glow_target = wanted;
+    } else {
+        previous = object->player.glow_alpha;
+        if (object->player.glow_target < object->player.glow_alpha) {
+            object->player.glow_alpha -= FRAMETIME * 0.5f;
+            if (object->player.glow_alpha < 0.0f) {
+                object->player.glow_alpha = 0.0f;
+            }
+        } else {
+            object->player.glow_alpha += FRAMETIME;
+            if (object->player.glow_alpha > object->player.glow_target) {
+                object->player.glow_alpha = object->player.glow_target;
+            }
+        }
+        if (object->player.glow_alpha == FORCEGLOWTIME && previous != FORCEGLOWTIME) {
+            object->player.glow_hold = FORCEGLOWHOLD;
+        }
+    }
+    if (object->player.glow_alpha > 0.0f && object->player.glow_object == NULL) {
+        ResetForceGlow(&object->player);
+    }
+    if (!(object->player.glow_alpha > 0.0f)) {
+        return;
+    }
+    absolute = 0;
+    object->player.glow_radius = 0.0f;
+    glow = object->player.glow_object;
+    switch (object->player.glow_kind) {
+        default:
+            force = (GIZFORCE *)glow;
+            matrix = NuSpecialGetDrawMtx(&force->special);
+            NuSpecialGetBounds(&force->special, &minimum, &maximum);
+            origin = (NUVEC *)&matrix->_30;
+            if (force != NULL && force->config->type == 1) {
+                group_centre.x = 0.0f;
+                group_centre.y = 0.0f;
+                group_centre.z = 0.0f;
+                count = WORLD->force_groups[force->config->group_index].count;
+                group_minimum.x = 10000.0f;
+                group_minimum.y = 10000.0f;
+                group_minimum.z = 10000.0f;
+                group_maximum.x = -10000.0f;
+                group_maximum.y = -10000.0f;
+                group_maximum.z = -10000.0f;
+                for (i = 0; i < count; i++) {
+                    member = WORLD->force_groups[force->config->group_index].forces[i];
+                    if ((member->config->flags & 9) && !(member->config->flags & 0x800)) {
+                        member_matrix = NuSpecialGetDrawMtx(&member->special);
+                        NuSpecialGetRadius(&member->special, (NUVEC *)&position, &member_radius);
+                        member_radius *= 0.75f;
+                        position.w = 1.0f;
+                        NuVec4MtxTransformH(&position, &position, member_matrix);
+                        minimum.x = position.x - member_radius;
+                        if (minimum.x < group_minimum.x) {
+                            group_minimum.x = minimum.x;
+                        }
+                        maximum.x = position.x + member_radius;
+                        if (maximum.x > group_maximum.x) {
+                            group_maximum.x = maximum.x;
+                        }
+                        minimum.y = position.y - member_radius;
+                        if (minimum.y < group_minimum.y) {
+                            group_minimum.y = minimum.y;
+                        }
+                        maximum.y = position.y + member_radius;
+                        if (maximum.y > group_maximum.y) {
+                            group_maximum.y = maximum.y;
+                        }
+                        minimum.z = position.z - member_radius;
+                        if (minimum.z < group_minimum.z) {
+                            group_minimum.z = minimum.z;
+                        }
+                        maximum.z = position.z + member_radius;
+                        if (maximum.z > group_maximum.z) {
+                            group_maximum.z = maximum.z;
+                        }
+                        if (member->config->flags & 0x200) {
+                            absolute = 1;
+                        }
+                    }
+                }
+                if (absolute == 1) {
+                    origin = &group_centre;
+                    group_centre.x = (group_maximum.x + group_minimum.x) * 0.5f;
+                    group_centre.y = (group_maximum.y + group_minimum.y) * 0.5f;
+                    group_centre.z = (group_maximum.z + group_minimum.z) * 0.5f;
+                    minimum.x = group_minimum.x - group_centre.x;
+                    minimum.y = group_minimum.y - group_centre.y;
+                    minimum.z = group_minimum.z - group_centre.z;
+                    maximum.x = group_maximum.x - group_centre.x;
+                    maximum.y = group_maximum.y - group_centre.y;
+                    maximum.z = group_maximum.z - group_centre.z;
+                }
+            }
+            break;
+        case 2:
+            origin = (NUVEC *)&((PART *)glow)->mtx._30;
+            NuVecSub(&minimum, &((PART *)glow)->min, origin);
+            NuVecSub(&maximum, &((PART *)glow)->max, origin);
+            matrix = NULL;
+            break;
+        case 1:
+            origin = &((GAMEOBJECT *)glow)->collision_position;
+            NuVecSub(&minimum, &((GAMEOBJECT *)glow)->collision_min, origin);
+            NuVecSub(&maximum, &((GAMEOBJECT *)glow)->collision_max, origin);
+            matrix = NULL;
+            break;
+    }
+    x = maximum.x - minimum.x;
+    y = maximum.y - minimum.y;
+    z = maximum.z - minimum.z;
+    middle.x = x * 0.5f + minimum.x;
+    middle.y = y * 0.5f + minimum.y;
+    middle.z = z * 0.5f + minimum.z;
+    if (matrix != NULL && !absolute) {
+        NuVecMtxRotate(&middle, &middle, matrix);
+    }
+    NuVecAdd(&middle, &middle, origin);
+    if (x > y) {
+        swap = x;
+        x = y;
+        y = swap;
+    }
+    if (y > z) {
+        swap = y;
+        y = z;
+        z = swap;
+    }
+    if (x > y) {
+        swap = x;
+        x = y;
+        y = swap;
+    }
+    if (y * 3.0f < z) {
+        z = (y + z + x) * (1.0f / 3.0f);
+    }
+    z *= FORCEGLOWSPRITESCALE;
+    if (z > 1.0f) {
+        z = 1.0f;
+    }
+    if (dagobah_training && object->player.takeover_source == NULL && !FreePlay) {
+        z *= 0.5f;
+    }
+    object->player.glow_radius = z;
+    object->player.glow_model = model;
+    object->player.glow_position = middle;
 }
 
 static void BuildItCode(GAMEOBJECT *object, int pressed, int held) {
@@ -6710,7 +7534,7 @@ void Move_CRITTER(GAMEOBJECT *object) {
     switch (object->id) {
         case 127:
             ChatterSfx(object, "Bat_Squawk", 0.0f);
-            if (g_unk0066a27c) {
+            if (dagobah_training) {
                 for (i = 0; i < 3; i++) {
                     if (Player[i] != NULL && Player[i]->id == 5) {
                         object->excluded_opponents |= (u64)1 << Player[i]->object_id;
@@ -7180,8 +8004,8 @@ void Move_JEDI(GAMEOBJECT *object) {
     }
     ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
     if (object->player.blade_index != -1) {
-        colour = g_unk0064cf00[object->player.blade_index][2];
-        model = g_unk0064cf00[object->player.blade_index][1];
+        colour = BladeTab[object->player.blade_index].force_colour;
+        model = BladeTab[object->player.blade_index].model;
     } else {
         colour = -1;
         model = -1;
@@ -7623,8 +8447,8 @@ void Move_WEIRDO(GAMEOBJECT *object) {
     unsigned int kinds = 0;
     int jedi;
     if (object->player.blade_index != -1) {
-        colour = g_unk0064cf00[object->player.blade_index][2];
-        model = g_unk0064cf00[object->player.blade_index][1];
+        colour = BladeTab[object->player.blade_index].force_colour;
+        model = BladeTab[object->player.blade_index].model;
     } else {
         colour = -1;
         model = -1;

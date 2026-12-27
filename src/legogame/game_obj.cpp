@@ -2512,7 +2512,7 @@ void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
         (target->player.character_context == 0xc || target->player.character_context == 0x19 || target->player.character_context == 0xe ||
          target->player.character_context == 0xd) &&
         abs(RotDiff(attacker->movement_facing_angle, target->movement_facing_angle)) > 0x4000 &&
-        !(attacker->player.character_context == 5 && attacker->player.unknown_69d == 7)) {
+        !(attacker->player.character_context == 5 && attacker->player.combo_branch == 7)) {
         if (target->player.character_context == 0x19) {
             NewBlockAction(target);
         }
@@ -2520,7 +2520,7 @@ void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
     }
     if (target->player.shield_scale == 1.0f) {
         if (kind == 0) {
-            if (attacker->player.character_context == 5 && attacker->player.unknown_69d == 7) {
+            if (attacker->player.character_context == 5 && attacker->player.combo_branch == 7) {
                 ObjHitShield(attacker, target, target->player.shield_hitpoints);
             } else {
                 ObjHitShield(attacker, target, shield_damage);

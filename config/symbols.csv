@@ -498,7 +498,7 @@ address,symbol,size,ctype,unit
 0x00431b00,_ResetForceLineOfSight,,,
 0x00431e30,_Force_FixUpBlowUpsAndTurrets,,,
 0x004325f0,_BlowUpForceObject,,,
-0x004344a0,_FUN_004344a0,,,
+0x004344a0,_SmashForce,,,
 0x00434c10,_HitForce,,,
 0x004350e0,_ResetForce,,,
 0x00435f30,_ResetBlowUps,,,
@@ -1440,6 +1440,8 @@ address,symbol,size,ctype,unit
 0x0048fbe0,_AutoWeaponOnOff,198,,legogame/move.cpp
 0x0048fcb0,legogame/move.cpp:?WeaponScalingCode@@YAXPAUGameObject_s@@@Z,174,,
 0x0048fd60,_FindSlamOrigin,246,,legogame/move.cpp
+0x0048fe60,legogame/move.cpp:?FUN_0048fe60@@YAXPAUGameObject_s@@@Z,45,,
+0x0048fe90,legogame/move.cpp:?FUN_0048fe90@@YAXPAUGameObject_s@@H@Z,89,,
 0x0048fef0,_NewBlockAction,150,,legogame/move.cpp
 0x0048ff90,legogame/move.cpp:?StartHold@@YAXPAUGameObject_s@@@Z,89,,
 0x0048fff0,legogame/move.cpp:?StartBackFlip@@YAXPAUGameObject_s@@@Z,178,,
@@ -1460,6 +1462,7 @@ address,symbol,size,ctype,unit
 0x00491030,legogame/move.cpp:?BlockCode@@YAXPAUGameObject_s@@HHHH@Z,909,,
 0x004913d0,_StartJump,208,,legogame/move.cpp
 0x004914a0,legogame/move.cpp:?FUN_004914a0@@YAXPAUGameObject_s@@@Z,388,,
+0x00491630,legogame/move.cpp:?PunchCode@@YAXPAUGameObject_s@@HHHHM@Z,2122,,
 0x00491e80,legogame/move.cpp:?StartBuck@@YAXPAUGameObject_s@@@Z,447,,
 0x00492040,_GetTakeOverPos,89,,legogame/move.cpp
 0x00492110,_ReleaseTakeOver,1129,,legogame/move.cpp
@@ -1472,6 +1475,9 @@ address,symbol,size,ctype,unit
 0x00492e80,_MakeThrowVector,296,,legogame/move.cpp
 0x00492fb0,legogame/move.cpp:?GetSabreLocators@@YAHPAUGameObject_s@@PAHH1@Z,244,,
 0x004930b0,_LightSabreDebris,362,,legogame/move.cpp
+0x004940c0,legogame/move.cpp:?JediLightCode@@YAXPAUGameObject_s@@@Z,1040,,
+0x004944d0,legogame/move.cpp:?LightSabreComboCode@@YAXPAUGameObject_s@@HHHH@Z,2964,,
+0x00495070,legogame/move.cpp:?SwipeCode@@YAXPAUGameObject_s@@HH@Z,712,,
 0x00495340,_EndForce,315,,legogame/move.cpp
 0x00495480,?ForceLightning_Origin@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,210,,legogame/move.cpp
 0x00495560,?PartImpact_ThermalDetonator@@YAXPAUPART_s@@@Z,240,,legogame/move.cpp
@@ -1485,7 +1491,8 @@ address,symbol,size,ctype,unit
 0x00495e40,legogame/move.cpp:?ForcedBackCode@@YAXPAUGameObject_s@@@Z,666,,
 0x004960f0,_ResetForceGlow,47,,legogame/move.cpp
 0x00496120,_DrawForceGlowSprite,614,,legogame/move.cpp
-0x00496390,_ForceGlowCentreAndRadius,1261,,legogame/move.cpp
+0x00496390,_ForceGlowCentreAndRadius,1265,,legogame/move.cpp
+0x00496880,legogame/move.cpp:?ForceGlowCode@@YAXPAUGameObject_s@@H@Z,1818,,
 0x00496f90,legogame/move.cpp:?BuildItCode@@YAXPAUGameObject_s@@HH@Z,526,,
 0x004971a0,legogame/move.cpp:?MoveAnim_Manage@@YAXPAUGameObject_s@@MHH@Z,258,,
 0x004972b0,_TargetPart,674,,legogame/move.cpp
@@ -1582,7 +1589,7 @@ address,symbol,size,ctype,unit
 0x004a8350,_Move_CANNON,815,,legogame/move.cpp
 0x004a8680,_Move_DEFAULT,,,
 0x004a9990,?Move_BLASTER@@YAXPAUGameObject_s@@@Z,1521,,legogame/move.cpp
-0x004a9fa0,?Move_JEDI@@YAXPAUGameObject_s@@@Z,1089,,legogame/move.cpp
+0x004a9fa0,?Move_JEDI@@YAXPAUGameObject_s@@@Z,1091,,legogame/move.cpp
 0x004aa420,?Move_ASTROMECH@@YAXPAUGameObject_s@@@Z,763,,legogame/move.cpp
 0x004aa730,?Move_BATTLEDROID@@YAXPAUGameObject_s@@@Z,305,,legogame/move.cpp
 0x004aa860,?Move_SUPERBATTLEDROID@@YAXPAUGameObject_s@@@Z,243,,legogame/move.cpp
@@ -1591,8 +1598,8 @@ address,symbol,size,ctype,unit
 0x004aac30,?Move_ATAT@@YAXPAUGameObject_s@@@Z,310,,legogame/move.cpp
 0x004aada0,?Move_DROIDEKA@@YAXPAUGameObject_s@@@Z,280,,legogame/move.cpp
 0x004aaec0,?Move_GEONOSIAN@@YAXPAUGameObject_s@@@Z,362,,legogame/move.cpp
-0x004ab040,?Move_GENERAL@@YAXPAUGameObject_s@@@Z,870,,legogame/move.cpp
-0x004ab3e0,?Move_WEIRDO@@YAXPAUGameObject_s@@@Z,890,,legogame/move.cpp
+0x004ab040,?Move_GENERAL@@YAXPAUGameObject_s@@@Z,871,,legogame/move.cpp
+0x004ab3e0,?Move_WEIRDO@@YAXPAUGameObject_s@@@Z,896,,legogame/move.cpp
 0x004ab7b0,_Obstacle_SetBit,36,,legoapi/obstacles.cpp
 0x004ab7e0,_Obstacle_BitSet,38,,legoapi/obstacles.cpp
 0x004ab810,_Obstacle_SetVisibility,110,,legoapi/obstacles.cpp
@@ -6875,7 +6882,9 @@ address,symbol,size,ctype,unit
 0x005ebf50,??_C@_07DJNFCBEN@SaberOn?$AA@,,,
 0x005ebf58,??_C@_0P@DKCCOICH@BlasterHolster?$AA@,,,
 0x005ebf68,??_C@_08DFOAHFJF@SaberOff?$AA@,,,
+0x005ebf80,??_C@_0N@NHJJKGBG@SaberSaber01?$AA@,,,
 0x005ebf90,??_C@_0P@NKLHNNIP@Yoda_IntoHover?$AA@,,,
+0x005ebfa0,??_C@_0P@GOJFLLHH@fs_gamorr_land?$AA@,,,
 0x005ebfb0,??_C@_09EPBMIEOE@JumpLunge?$AA@,,,
 0x005ebfbc,??_C@_0BB@LIDNOFLP@ReleasedTakeOver?$AA@,,,
 0x005ebfd0,??_C@_0BF@DKBBKNFJ@fly_paddle_rotate_lp?$AA@,,,
@@ -8964,7 +8973,7 @@ address,symbol,size,ctype,unit
 0x0064cef0,_g_unk0064cef0,,,
 0x0064cef4,_g_unk0064cef4,,,
 0x0064cef8,_g_unk0064cef8,,,
-0x0064cf00,_g_unk0064cf00,,,
+0x0064cf00,_BladeTab,,,
 0x0064cfcc,_CInfo,,,
 0x0064d2a0,_lightning_sizew,,,
 0x0064d2a8,_lightning_sizel,,,
