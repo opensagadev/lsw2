@@ -40,14 +40,11 @@ extern "C" {
 
     extern float FRAMETIME;
     extern int HIGHGAMEOBJECT;
-    extern int NewLData;
-    extern int g_unk0066b3d8;
-    extern int g_unk0370798c;
+    extern int grab_screen_image;
+    extern int waiting_for_level;
     extern int waiting_for_new_level;
     extern LEVELDATA LDataList[];
-    extern PLAYERCHARACTERCONFIG g_unk037135c0[];
     extern CHARACTERDATA CDataList[];
-    extern CHARCATEGORY g_unk006463c8[8];
 
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
     GAMEOBJECT *FindGameObject(int character, int unknown_1, int unknown_2, int unknown_3, int unknown_4);
@@ -59,6 +56,10 @@ extern "C" {
     void NewPickupDebris(int pickup);
     void CompleteLevel(WORLDINFO *world);
 }
+
+extern PLAYERCHARACTERCONFIG g_unk037135c0[];
+extern i16 g_unk00641c78[];
+int GetMenuID(void);
 
 /* Where a narrow part of a level ends. */
 typedef struct NARROWSOCK {
@@ -154,9 +155,8 @@ extern "C" {
     extern int g_unk03707760;
     extern i16 FreePlayPlayers[];
     extern int g_unk0066a258;
-    extern int g_unk03707840;
+    extern int makefreeplaymodellist;
     extern unsigned char g_unk006439d2;
-    extern i16 g_unk00641c78[];
     extern i16 g_unk0064c830[22];
     extern BONUS_MINIKIT_SAVE g_unk03711030[22];
     extern GAMESAVE Old_Game;
@@ -167,7 +167,6 @@ extern "C" {
     void FUN_004a8680(GAMEOBJECT *object);
     extern GAMEOBJECT *player;
     extern GAMEOBJECT *player2;
-    int GetMenuID(void);
     int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1);
     int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
     void NuLgtLaser(int texture, float width, float unknown_1, float unknown_2, NUVEC *position, NUVEC *direction, int colour,
@@ -280,7 +279,7 @@ extern "C" {
     extern NUGSPLINE *g_unk03707ac0;
     extern float LevAlpha;
     extern float TitlesAlpha;
-    extern float g_unk037063c4;
+    extern float newgamealpha;
     extern NUMTX LevMtx;
     extern NUVEC TitlesStartPosition;
     extern int PlayerID[2];
@@ -503,9 +502,9 @@ extern "C" int FindLevel(char *name, int area) {
 }
 
 extern "C" int IsCategory(GAMEOBJECT *object, int category) {
-    if ((object->character_data->model_flags & g_unk006463c8[category].model_flags) == g_unk006463c8[category].model_flags &&
+    if ((object->character_data->model_flags & CharCategory[category].model_flags) == CharCategory[category].model_flags &&
         object->id != 0xa2 && object->id != 0xa3 &&
-        ((g_unk006463c8[category].model_flags & CHARACTER_MODEL_JEDI) == 0 ||
+        ((CharCategory[category].model_flags & CHARACTER_MODEL_JEDI) == 0 ||
          (object->id != 0x37 && object->id != 0x3b && object->id != 0xbd))) {
         return 1;
     }
@@ -720,7 +719,7 @@ extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area
                 FUN_00468f90(characters[index]);
             }
         }
-        GetMiniKitIDs(g_unk03707840, minikits, NULL, NULL, NULL);
+        GetMiniKitIDs(makefreeplaymodellist, minikits, NULL, NULL, NULL);
         for (index = 0; minikits[index] != -1; index++) {
             FUN_00468f90(minikits[index]);
         }
@@ -783,16 +782,16 @@ extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area
         } else {
             found = 0;
             for (index = 0; index < 8; index++) {
-                if (InModelListFlags(FreePlayCharacters, g_unk006463c8[index].model_flags, 0) == 0) {
+                if (InModelListFlags(FreePlayCharacters, CharCategory[index].model_flags, 0) == 0) {
                     id = -1;
                     if (found == 0) {
-                        id = RandomIDFromFlags(g_unk006463c8[index].model_flags, 1, NULL);
+                        id = RandomIDFromFlags(CharCategory[index].model_flags, 1, NULL);
                         if (id != -1) {
                             found = 1;
                         }
                     }
                     if (id == -1) {
-                        id = RandomIDFromFlags(g_unk006463c8[index].model_flags, 0, NULL);
+                        id = RandomIDFromFlags(CharCategory[index].model_flags, 0, NULL);
                     }
                     if (id != -1) {
                         FUN_00468f90(id);
@@ -830,9 +829,9 @@ extern "C" int FindStatusLevel(AREA_DATA *area) {
 }
 
 extern "C" void GoToNewLevel(int level) {
-    NewLData = level;
-    g_unk0066b3d8 = 1;
-    if (g_unk0370798c != -1) {
+    new_level = level;
+    grab_screen_image = 1;
+    if (waiting_for_level != -1) {
         waiting_for_new_level = 1;
     }
 }
@@ -1040,7 +1039,7 @@ void Titles_Draw(WORLDINFO *world) {
             matrix._32 = (LevMtx._32 - TitlesStartPosition.z) * scale + TitlesStartPosition.z;
         }
         angle = LevAlpha * 16384.0f;
-        NuSpecialDrawAtAlpha(&LevHSpecial[0], &matrix, (1.0f - NU_SIN_LUT((int)(angle + 16384.0f))) * g_unk037063c4 * TitlesAlpha);
+        NuSpecialDrawAtAlpha(&LevHSpecial[0], &matrix, (1.0f - NU_SIN_LUT((int)(angle + 16384.0f))) * newgamealpha * TitlesAlpha);
     }
 }
 
