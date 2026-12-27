@@ -1,8 +1,33 @@
 // from saga-pc src/legoapi/utilities.cpp
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include "gameapi/gamelib/audio.h"
 
 #include <string.h>
+
+typedef struct SPLINEPOS_s {
+    struct nugspline_s *spline;
+    short segment;
+    char looping;
+
+    union {
+        unsigned char reached_end;
+        unsigned char finished;
+    };
+
+    union {
+        float segment_distance;
+        float distance;
+    };
+
+    float segment_length;
+    NUVEC position;
+
+    union {
+        float along;
+        float normalized_position;
+    };
+} SPLINEPOS;
 
 int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
     return (x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f;
@@ -38,6 +63,35 @@ int LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first, NUVEC 
 extern unsigned short temp_zrot;
 extern unsigned short temp_xrot;
 
+int XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first, float *second) {
+    int angle;
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
+    NUVEC direction;
+    NuVecSub(&direction, b, a);
+    angle = NuAtan2D(direction.x, direction.z);
+    NuVecSub(&ca, c, a);
+    NuVecRotateY(&ca, &ca, -angle);
+    NuVecSub(&da, d, a);
+    NuVecRotateY(&da, &da, -angle);
+    if (NuFsign(ca.x) != NuFsign(da.x)) {
+        NuVecSub(&direction, d, c);
+        angle = NuAtan2D(direction.x, direction.z);
+        NuVecSub(&ac, a, c);
+        NuVecRotateY(&ac, &ac, -angle);
+        NuVecSub(&bc, b, c);
+        NuVecRotateY(&bc, &bc, -angle);
+        if (NuFsign(ac.x) != NuFsign(bc.x)) {
+            *first = NuFabs(ac.x) / (NuFabs(ac.x) + NuFabs(bc.x));
+            *second = NuFabs(ca.x) / (NuFabs(ca.x) + NuFabs(da.x));
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void FindAnglesZX(NUVEC *normal, unsigned short *x_rotation, unsigned short *z_rotation) {
     unsigned short x_angle = (unsigned short)NuAtan2D(normal->z, normal->y);
     NUVEC rotated;
@@ -53,6 +107,21 @@ void FindAnglesZX(NUVEC *normal, unsigned short *x_rotation, unsigned short *z_r
         *z_rotation = (unsigned short)-z_angle;
     }
     temp_xrot = (unsigned short)-z_angle;
+}
+
+extern unsigned short temp_yrot;
+int i_temp_xrot = 0;
+
+void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation) {
+    temp_yrot = (u16)NuAtan2D(direction->x, direction->z);
+    if (y_rotation) {
+        *y_rotation = temp_yrot;
+    }
+    i_temp_xrot = -NuAtan2D(direction->y, NuFsqrt(direction->x * direction->x + direction->z * direction->z));
+    temp_zrot = (u16)i_temp_xrot;
+    if (x_rotation) {
+        *x_rotation = temp_zrot;
+    }
 }
 
 void GetRotationAngles(NUVEC *direction, unsigned short *x_rotation, unsigned short *y_rotation) {
@@ -129,6 +198,311 @@ float SeekLinearF(float current, float target, float step) {
         }
     }
     return current;
+}
+
+u16 TurnRot(u16 current, u16 target, int speed) {
+    int step;
+    int difference;
+
+    if (target == current) {
+        return target;
+    }
+    step = (int)(speed * FRAMETIME);
+    difference = target - current;
+    if (difference > 0x8000) {
+        difference -= 0x10000;
+    } else if (difference < -0x8000) {
+        difference += 0x10000;
+    }
+    if (difference > 0) {
+        if (difference <= step) {
+            return target;
+        }
+        return (u16)(current + step);
+    } else {
+        if (difference >= -step) {
+            return target;
+        }
+        return (u16)(current - step);
+    }
+}
+
+static void SplinePointAngles(NUGSPLINE *spline, int index, int looping, u16 *pitch, u16 *angle) {
+    NUVEC *current;
+    NUVEC *previous;
+    NUVEC *next;
+    int previous_index;
+    int next_index;
+    float dx;
+    float dy;
+    float dz;
+
+    if (pitch == NULL && angle == NULL) {
+        return;
+    }
+    dx = dy = dz = 0.0f;
+    current = &((NUVEC *)spline->pts)[index];
+    previous = NULL;
+    previous_index = index - 1;
+    if (previous_index < 0 && looping) {
+        previous = &((NUVEC *)spline->pts)[spline->len - 1];
+    } else if (previous_index >= 0) {
+        previous = &((NUVEC *)spline->pts)[previous_index];
+    }
+    if (previous != NULL) {
+        dx += current->x - previous->x;
+        dy += current->y - previous->y;
+        dz += current->z - previous->z;
+    }
+    next = NULL;
+    next_index = index + 1;
+    if (next_index >= spline->len && looping) {
+        next = (NUVEC *)spline->pts;
+    } else if (next_index < spline->len) {
+        next = &((NUVEC *)spline->pts)[next_index];
+    }
+    if (next != NULL) {
+        dx += next->x - current->x;
+        dy += next->y - current->y;
+        dz += next->z - current->z;
+    }
+    if (pitch != NULL) {
+        *pitch = NuAtan2D(dy, NuFsqrt(dx * dx + dz * dz));
+    }
+    if (angle != NULL) {
+        *angle = NuAtan2D(dx, dz);
+    }
+}
+
+void PointAlongSpline(NUGSPLINE *spline, float along, NUVEC *position, u16 *angle, u16 *pitch, int looping) {
+    unsigned int extent;
+    unsigned int fixed;
+    int index;
+    int next_index;
+    NUVEC *current;
+    NUVEC *next;
+    float fraction;
+    u16 next_angle;
+    u16 next_pitch;
+
+    if (angle != NULL) {
+        *angle = 0;
+    }
+    if (pitch != NULL) {
+        *pitch = 0;
+    }
+    if (spline == NULL) {
+        return;
+    }
+    if (along > 1.0f) {
+        along = 1.0f;
+    } else if (along < 0.0f) {
+        along = 0.0f;
+    }
+
+    if (looping) {
+        extent = (unsigned int)spline->len << 16;
+    } else {
+        extent = (unsigned int)(spline->len - 1) << 16;
+    }
+    fixed = (unsigned int)(int)((float)extent * along);
+    index = (int)(fixed >> 16);
+    current = &((NUVEC *)spline->pts)[index];
+    *position = *current;
+    SplinePointAngles(spline, index, looping, pitch, angle);
+    next_index = index + 1;
+    if (next_index >= spline->len) {
+        if (!looping) {
+            return;
+        }
+        next_index = 0;
+    } else if (next_index < 0) {
+        return;
+    }
+    fixed &= 0xffff;
+    if (fixed == 0) {
+        return;
+    }
+
+    next = &((NUVEC *)spline->pts)[next_index];
+    fraction = fixed * (1.0f / 65536.0f);
+    position->x += (next->x - current->x) * fraction;
+    position->y += (next->y - current->y) * fraction;
+    position->z += (next->z - current->z) * fraction;
+    SplinePointAngles(spline, next_index, looping, pitch != NULL ? &next_pitch : NULL, angle != NULL ? &next_angle : NULL);
+    if (angle != NULL) {
+        *angle += (int)(RotDiff(*angle, next_angle) * fraction);
+    }
+    if (pitch != NULL) {
+        *pitch += (int)(RotDiff(*pitch, next_pitch) * fraction);
+    }
+}
+
+void MoveSplinePosition(SPLINEPOS *position, float distance) {
+    int points;
+    NUVEC offset;
+    NUVEC *current;
+    NUVEC *next;
+    float fraction;
+
+    if (position == NULL || position->spline == NULL || position->spline->len <= 1) {
+        return;
+    }
+    if (position->looping) {
+        points = position->spline->len + 1;
+    } else {
+        points = position->spline->len;
+    }
+    if (position->segment >= points - 1) {
+        return;
+    }
+
+    if (distance >= 0.0f) {
+        if (distance > 0.0f) {
+            do {
+                position->segment_distance += distance;
+                if (!(position->segment_distance >= position->segment_length)) {
+                    current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->ptsize);
+                    next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                     ((position->segment + 1) % position->spline->len) * (position->spline)->ptsize);
+                    NuVecSub(&offset, next, current);
+                    fraction = position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f;
+                    NuVecScale(&offset, &offset, fraction);
+                    NuVecAdd(&position->position, current, &offset);
+                    break;
+                }
+                distance = position->segment_distance - position->segment_length;
+                position->segment++;
+                if (position->segment >= points - 1) {
+                    if (!position->looping) {
+                        position->finished = 1;
+                        position->position = *((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->ptsize));
+                        position->segment--;
+                        position->along = 1.0f;
+                        position->segment_distance = position->segment_length;
+                        return;
+                    }
+                    position->segment = 0;
+                }
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->ptsize);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->len) * (position->spline)->ptsize);
+                position->segment_distance = 0.0f;
+                position->segment_length = NuVecDist(next, current, &offset);
+                if (distance == 0.0f) {
+                    position->position = *current;
+                }
+            } while (distance > 0.0f);
+        }
+    } else if (position->segment >= 0 && distance < 0.0f) {
+        do {
+            position->segment_distance += distance;
+            if (!(position->segment_distance < 0.0f)) {
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->ptsize);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->len) * (position->spline)->ptsize);
+                NuVecSub(&offset, next, current);
+                fraction = position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f;
+                NuVecScale(&offset, &offset, fraction);
+                NuVecAdd(&position->position, current, &offset);
+                break;
+            }
+            distance = position->segment_distance;
+            position->segment--;
+            if (position->segment < 0) {
+                if (!position->looping) {
+                    position->finished = 1;
+                    position->position = *((NUVEC *)((u8 *)(position->spline)->pts + 0 * (position->spline)->ptsize));
+                    position->segment++;
+                    position->along = 0.0f;
+                    position->segment_distance = 0.0f;
+                    return;
+                }
+                position->segment = (i16)(points - 2);
+            }
+            current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->ptsize);
+            next =
+                (NUVEC *)((u8 *)(position->spline)->pts + ((position->segment + 1) % position->spline->len) * (position->spline)->ptsize);
+            position->segment_length = NuVecDist(next, current, &offset);
+            position->segment_distance = position->segment_length;
+            if (distance == 0.0f) {
+                position->position = *next;
+            }
+        } while (distance < 0.0f);
+    }
+    fraction = position->segment_distance / position->segment_length;
+    position->along = (fraction + position->segment) / (points - 1);
+}
+
+void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, int looping) {
+    float nearest = 1000000000.0f;
+    int logical_count;
+    int index;
+    int stride;
+    NUVEC *point;
+    NUVEC *current;
+    NUVEC *next;
+    NUVEC offset;
+
+    if (result == NULL) {
+        return;
+    }
+    memset(result, 0, sizeof(*result));
+    if (origin == NULL || spline == NULL || spline->len <= 1) {
+        return;
+    }
+    result->spline = spline;
+    result->looping = (char)looping;
+    logical_count = result->looping ? spline->len + 1 : spline->len;
+    point = (NUVEC *)spline->pts;
+    index = 0;
+    do {
+        float distance = NuVecDistSqr(origin, point, &offset);
+        if (distance < nearest) {
+            nearest = distance;
+            result->segment = (i16)index;
+        }
+        index++;
+        point = (NUVEC *)((u8 *)point + result->spline->ptsize);
+    } while (index < result->spline->len);
+
+    spline = result->spline;
+    stride = spline->ptsize;
+    current = (NUVEC *)((u8 *)spline->pts + result->segment * stride);
+    next = (NUVEC *)((u8 *)spline->pts + ((result->segment + 1) % spline->len) * stride);
+    result->segment_distance = 0.0f;
+    result->segment_length = NuVecDist(next, current, &offset);
+    result->position = *current;
+    nearest = result->segment_distance / result->segment_length;
+    result->along = (nearest + result->segment) / (logical_count - 1);
+}
+
+int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
+                    float *distance_out) {
+    NUVEC test_point;
+    float distance;
+    float correction;
+    if (normal_offset == 0.0f) {
+        test_point = *point;
+    } else {
+        NuVecScale(&test_point, plane_normal, normal_offset);
+        NuVecAdd(&test_point, &test_point, point);
+    }
+    distance = (float)(((double)test_point.x - (double)plane_point->x) * (double)plane_normal->x +
+                       ((double)test_point.y - (double)plane_point->y) * (double)plane_normal->y +
+                       ((double)test_point.z - (double)plane_point->z) * (double)plane_normal->z);
+    if (distance_out != NULL) {
+        *distance_out = distance;
+    }
+    if (distance <= 0.0f) {
+        if (corrected_point != NULL) {
+            correction = -(distance - 0.5f);
+            NuVecScale(corrected_point, plane_normal, correction);
+            NuVecAdd(corrected_point, corrected_point, point);
+        }
+        return 1;
+    }
+    return 0;
 }
 
 int LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared, float *distance_squared) {
@@ -250,6 +624,131 @@ void VecRotateAxis(NUVEC *vector, unsigned short angle, NUVEC *axis) {
     vector->z = result.z;
 }
 
+void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, float speed, NUVEC *direction, NUVEC *intercept) {
+    NUVEC prediction = *target;
+    int i;
+    for (i = 0; i < 3; ++i) {
+        float distance;
+        float time;
+        NuVecSub(direction, &prediction, origin);
+        distance = NuVecMag(direction);
+        time = NuFdiv(distance, speed);
+        NuVecAddScale(&prediction, target, velocity, time);
+    }
+    NuVecSub(direction, &prediction, origin);
+    if (intercept != NULL) {
+        *intercept = prediction;
+    }
+}
+
+int OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC *edge_start, int inside) {
+    float best = 1000000000.0f;
+    int closest_index;
+    int count;
+    int i;
+    NUVEC closest;
+
+    if (position == NULL || spline == NULL) {
+        return 0;
+    }
+    {
+        NUVEC ray_start;
+        NUVEC ray_end;
+        NUVEC end;
+        float start_y;
+        float end_y;
+        int intersections;
+        int odd;
+        ray_end = *position;
+        ray_start = *position;
+        start_y = ray_start.y;
+        ray_start.y = -ray_start.z;
+        ray_start.z = start_y;
+        ray_end.z = ray_end.y;
+        ray_end.y = 100000.0f;
+        end = ((NUVEC *)spline->pts)[0];
+        end_y = end.y;
+        end.y = -end.z;
+        end.z = end_y;
+        intersections = 0;
+        for (i = 1; i < spline->len; ++i) {
+            NUVEC start = end;
+            float next_y;
+            end = ((NUVEC *)spline->pts)[i];
+            next_y = end.y;
+            end.y = -end.z;
+            end.z = next_y;
+            intersections += LineIntersectXY(&ray_start, &ray_end, &start, &end, NULL, NULL);
+        }
+        odd = intersections & 1;
+        if (inside == 0) {
+            if (odd != 0) {
+                return 0;
+            }
+        } else if (odd == 0) {
+            return 0;
+        }
+    }
+    closest_index = 0;
+    closest = ((NUVEC *)spline->pts)[0];
+    count = spline->len;
+    for (i = 0; i < count - 1; ++i) {
+        NUVEC point = ((NUVEC *)spline->pts)[i];
+        NUVEC delta;
+        float distance;
+        delta.x = point.x - position->x;
+        delta.z = point.z - position->z;
+        distance = delta.x * delta.x + delta.z * delta.z;
+        if (distance < best) {
+            closest = point;
+            closest_index = i;
+            best = distance;
+        }
+    }
+    {
+        NUVEC next_point;
+        NUVEC previous_point;
+        NUVEC start_point;
+        int previous;
+        int next;
+        NUVEC to_next;
+        NUVEC to_previous;
+        float next_distance;
+        float previous_distance;
+        if (closest_index == 0) {
+            next = closest_index + 1;
+            previous = count - 2;
+        } else if (closest_index == count - 2) {
+            next = 0;
+            previous = count - 3;
+        } else {
+            next = closest_index + 1;
+            previous = closest_index - 1;
+        }
+        next_point = ((NUVEC *)spline->pts)[next];
+        previous_point = ((NUVEC *)spline->pts)[previous];
+        to_next.x = next_point.x - position->x;
+        to_next.z = next_point.z - position->z;
+        to_previous.x = previous_point.x - position->x;
+        to_previous.z = previous_point.z - position->z;
+        next_distance = to_next.x * to_next.x + to_next.z * to_next.z;
+        previous_distance = to_previous.x * to_previous.x + to_previous.z * to_previous.z;
+        if (next_distance < previous_distance) {
+            start_point = closest;
+            closest = next_point;
+        } else {
+            start_point = previous_point;
+        }
+        if (edge_end != NULL) {
+            *edge_end = closest;
+        }
+        if (edge_start != NULL) {
+            *edge_start = start_point;
+        }
+    }
+    return 1;
+}
+
 void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate) {
     float blend;
 
@@ -271,32 +770,6 @@ float SeekValF(float current, float target, float rate) {
     }
     return current + (target - current) * blend;
 }
-
-typedef struct SPLINEPOS_s {
-    struct nugspline_s *spline;
-    short segment;
-    char looping;
-
-    union {
-        unsigned char reached_end;
-        unsigned char finished;
-    };
-
-    union {
-        float segment_distance;
-        float distance;
-    };
-
-    float segment_length;
-    NUVEC position;
-
-    union {
-        float along;
-        float normalized_position;
-    };
-} SPLINEPOS;
-
-void MoveSplinePosition(SPLINEPOS *position, float distance);
 
 void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, float distance, int looping) {
     NUVEC offset;

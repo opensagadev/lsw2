@@ -25,12 +25,12 @@ struct nujointanim_s {
     float sx;
     float sy;
     float sz;
-    short max_rx;
-    short max_ry;
-    short max_rz;
-    short min_rx;
-    short min_ry;
-    short min_rz;
+    i16 max_rx;
+    i16 max_ry;
+    i16 max_rz;
+    i16 min_rx;
+    i16 min_ry;
+    i16 min_rz;
     unsigned char joint_id;
     unsigned char flags;
     unsigned char pad[2];
@@ -101,15 +101,15 @@ typedef struct NUANIMKEYBIG_s {
 } NUANIMKEYBIG;
 
 typedef struct NUANIMKEYSMALL_s {
-    short val;
+    i16 val;
     char grad;
     unsigned char time;
 } NUANIMKEYSMALL;
 
 typedef struct NUANIMKEYINTERMEDIATE_s {
-    short val;
+    i16 val;
     char grad;
-    unsigned short time;
+    u16 time;
 } NUANIMKEYINTERMEDIATE;
 
 typedef struct NUANIMKEYINTEGER_s {
@@ -119,7 +119,7 @@ typedef struct NUANIMKEYINTEGER_s {
 
 typedef struct nuanimcurvedata_s {
     unsigned int *mask;
-    unsigned short *key_ixs;
+    u16 *key_ixs;
     void *key_array;
 } NUANIMCURVEDATA;
 
@@ -134,10 +134,10 @@ typedef struct nuanimcurve2_s {
  * unsigned frame count); older data keeps the end frame in _endframe. */
 typedef struct nuanimdata2_s {
     float _endframe;
-    short _nnodes;
-    short ncurves;
-    short nchunks;
-    short pad;
+    i16 _nnodes;
+    i16 ncurves;
+    i16 nchunks;
+    i16 pad;
     NUANIMCURVE2 *curves;
     char *curveflags;
     char *curvesetflags;

@@ -15,12 +15,12 @@ typedef struct FRAMEGROUPINDEX_s {
 
 struct ani3_animheader_s {
     unsigned int Version;
-    unsigned short NumNodes;
-    unsigned short NumFrames;
-    unsigned short CurveGroupSize;
-    unsigned short OriginalNumFrames;
-    unsigned short NumCurves;
-    unsigned short FirstFrame;
+    u16 NumNodes;
+    u16 NumFrames;
+    u16 CurveGroupSize;
+    u16 OriginalNumFrames;
+    u16 NumCurves;
+    u16 FirstFrame;
     unsigned char EndFrames;
     unsigned char NumShortIntegers;
     unsigned char FixedUp;
@@ -30,8 +30,8 @@ struct ani3_animheader_s {
     float ConstantBase;
     float ConstantScale;
     ANI3_SCALEMIN *CurveScalesMins;
-    unsigned short *Constants;
-    unsigned short *KeyTypes;
+    u16 *Constants;
+    u16 *KeyTypes;
     void *Keys;
     unsigned char *curvesetflags;
     unsigned char *TangentKeys;
