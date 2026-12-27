@@ -23,8 +23,8 @@ typedef struct shadinfo_s {
 
 typedef union TERRAIN_SCAN_WORD {
     struct {
-        i16 shape_count;
-        i16 terrain_group;
+        i16 shape_count;   /* 0x0 */
+        i16 terrain_group; /* 0x2 */
     } header;
 
     struct TERRAIN_POLYGON_INFO *shape;
@@ -32,50 +32,60 @@ typedef union TERRAIN_SCAN_WORD {
 } TERRAIN_SCAN_WORD;
 
 typedef struct TERRAIN_TRACK_SLOT {
-    void *id;
-    i16 platform_index;
-    i16 flags;
-    i16 platform_contact_state;
-    i16 wall_contact_state;
-    NUVEC impact_normal;
+    void *id;                   /* 0x00 */
+    i16 platform_index;         /* 0x04 */
+    i16 flags;                  /* 0x06 */
+    i16 platform_contact_state; /* 0x08 */
+    i16 wall_contact_state;     /* 0x0a */
+    NUVEC impact_normal;        /* 0x0c */
 } TERRAIN_TRACK_SLOT;
 
 typedef struct TERRAIN_GROUP {
-    NUVEC origin;
-    struct TERRAIN_SKIN_STREAM *data;
-    NUVEC bounds_min;
-    NUVEC bounds_max;
-    unsigned int platform_flags;
-    int chunk_type;
-    i16 scene_index;
-    i16 group_info;
-    float radius;
+    NUVEC origin;                     /* 0x00 */
+    struct TERRAIN_SKIN_STREAM *data; /* 0x0c */
+    NUVEC bounds_min;                 /* 0x10 */
+    NUVEC bounds_max;                 /* 0x1c */
+    unsigned int platform_flags;      /* 0x28 */
+    int chunk_type;                   /* 0x2c */
+    i16 scene_index;                  /* 0x30 */
+    i16 group_info;                   /* 0x32 */
+    float radius;                     /* 0x34 */
 } TERRAIN_GROUP;
 
 typedef struct TERRAIN_CELL {
-    i16 first_group;
-    i16 group_count;
-    float min_x;
-    float min_z;
-    float max_x;
-    float max_z;
+    i16 first_group; /* 0x00 */
+    i16 group_count; /* 0x02 */
+    float min_x;     /* 0x04 */
+    float min_z;     /* 0x08 */
+    float max_x;     /* 0x0c */
+    float max_z;     /* 0x10 */
 } TERRAIN_CELL;
 
 typedef struct TERRAIN_INDEX_LEVEL {
-    i16 cache_age;
-    unsigned char unknown_02[2];
-    float center_x;
-    float center_z;
-    union TERRAIN_SCAN_WORD scan_words[512];
+    i16 cache_age;                     /* 0x000 */
+    unsigned char unknown_02[2];       /* 0x002 */
+    float center_x;                    /* 0x004 */
+    float center_z;                    /* 0x008 */
+    TERRAIN_SCAN_WORD scan_words[512]; /* 0x00c */
 } TERRAIN_INDEX_LEVEL;
 
 typedef struct TERRAIN_PLATFORM {
     NUMTX previous_matrix;        /* 0x00 */
-    NUMTX *scene_object;          /* 0x40 */
+    struct numtx_s *scene_object; /* 0x40 */
     int motion_status;            /* 0x44 */
     i16 terrain_group_index;      /* 0x48 */
     i16 scene_object_index;       /* 0x4a */
-    unsigned int flags;           /* 0x4c */
+
+    union {
+        unsigned int flags;
+
+        struct {
+            unsigned int rotating : 1;            /* 0x4c:0 */
+            unsigned int collided : 1;            /* 0x4c:1 */
+            unsigned int display_list_backed : 1; /* 0x4c:2 */
+        };
+    }; /* 0x4c */
+
     i16 bounce_frames;            /* 0x50 */
     float bounce_impulse;         /* 0x54 */
     float bounce_offset;          /* 0x58 */
@@ -86,34 +96,34 @@ typedef struct TERRAIN_PLATFORM {
 } TERRAIN_PLATFORM;
 
 typedef struct TERRAIN_SET {
-    struct TERRAIN_GROUP *groups;
-    unsigned char unknown_004[0x60];
-    void *user_data;
-    struct TERRAIN_PLATFORM *platforms;
-    i16 active_platform_groups[96];
-    int active_platform_count;
-    float platform_query_min_x;
-    unsigned char unknown_134[4];
-    float platform_query_min_z;
-    float platform_query_max_x;
-    unsigned char unknown_140[4];
-    float platform_query_max_z;
-    struct TERRAIN_SPATIAL_NODE *spatial_nodes;
-    i16 group_count;
-    u16 file_version;
-    int group_index_count;
-    int removed_platform_count;
-    i16 removed_platforms[32];
-    struct TERRAIN_TRACK_SLOT track_slots[64];
-    struct TERRAIN_CELL cells[256];
-    struct TERRAIN_CELL platform_cell;
-    int minimum_height;
-    int used_cell_count;
-    i16 *group_indices;
-    struct TERRAIN_INDEX_LEVEL index_levels[17];
-    int max_group_indices;
-    int max_groups;
-    int max_platforms;
+    struct TERRAIN_GROUP *groups;               /* 0x0000 */
+    unsigned char unknown_004[0x60];            /* 0x0004 */
+    void *user_data;                            /* 0x0064 */
+    struct TERRAIN_PLATFORM *platforms;         /* 0x0068 */
+    i16 active_platform_groups[96];             /* 0x006c */
+    int active_platform_count;                  /* 0x012c */
+    float platform_query_min_x;                 /* 0x0130 */
+    unsigned char unknown_134[4];               /* 0x0134 */
+    float platform_query_min_z;                 /* 0x0138 */
+    float platform_query_max_x;                 /* 0x013c */
+    unsigned char unknown_140[4];               /* 0x0140 */
+    float platform_query_max_z;                 /* 0x0144 */
+    struct TERRAIN_SPATIAL_NODE *spatial_nodes; /* 0x0148 */
+    i16 group_count;                            /* 0x014c */
+    u16 file_version;                           /* 0x014e */
+    int group_index_count;                      /* 0x0150 */
+    int removed_platform_count;                 /* 0x0154 */
+    i16 removed_platforms[32];                  /* 0x0158 */
+    TERRAIN_TRACK_SLOT track_slots[64];         /* 0x0198 */
+    TERRAIN_CELL cells[256];                    /* 0x0798 */
+    TERRAIN_CELL platform_cell;                 /* 0x1b98 */
+    int minimum_height;                         /* 0x1bac */
+    int used_cell_count;                        /* 0x1bb0 */
+    i16 *group_indices;                         /* 0x1bb4 */
+    TERRAIN_INDEX_LEVEL index_levels[17];       /* 0x1bb8 */
+    int max_group_indices;                      /* 0xa484 */
+    int max_groups;                             /* 0xa488 */
+    int max_platforms;                          /* 0xa48c */
 } TERRAIN_SET;
 typedef struct TERRAIN_SET TERRSET;
 

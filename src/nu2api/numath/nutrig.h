@@ -9,6 +9,8 @@ extern float NuTrigTable[32768];
 
 #define NU_SIN_LUT(a) NuTrigTable[((a) >> 1) & 0x7fff]
 #define NU_COS_LUT(a) NuTrigTable[(((a) + 0x4000) >> 1) & 0x7fff]
+#define NU_SIN_LUT_F(a) NuTrigTable[((int)(a) >> 1) & 0x7fff]
+#define NU_COS_LUT_F(a) NuTrigTable[((int)((a) + 16384.0f) >> 1) & 0x7fff]
 
 void NuTrigInit(void);
 int NuAtan2D(float dx, float dy);
