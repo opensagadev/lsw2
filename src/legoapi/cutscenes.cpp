@@ -293,7 +293,7 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
             height = GameShadow(NULL, (NUVEC *)&mtx->_30, 5.0f, -1);
             if (height != 2000000.0f) {
                 surface = ShadowInfo();
-                if (surface >= 0 && surface <= 32 && (g_unk00645630[surface].flags & TERSURFACE_REFLECTIVE)) {
+                if (surface >= 0 && surface <= 32 && (TerSurface[surface].flags & TERSURFACE_REFLECTIVE)) {
                     reflection = *mtx;
                     reflection._01 = -reflection._01;
                     reflection._11 = -reflection._11;

@@ -24,7 +24,7 @@ extern "C" {
     extern float g_unk0064f754;
     extern float g_unk037007d0;
     TORPEDOMACHINE *FUN_004ab8d0(WORLDINFO *world, NUVEC *position, float *distance);
-    void FUN_00496390(GIZMOBLOWUP *blowup, int a, NUVEC *position, float *radius);
+    void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *position, float *radius);
     extern float FRAMETIME;
     void FUN_004baef0(int a, int b, int count, NUVEC *position, NUVEC *direction, float speed, int c, float scale, float lifetime, int d,
                       int e, int f);
@@ -394,7 +394,7 @@ extern "C" {
             NUVEC target_position;
             float target_radius;
 
-            FUN_00496390(object->player.torpedo->target, 0, &target_position, &target_radius);
+            ForceGlowCentreAndRadius(object->player.torpedo->target, NULL, &target_position, &target_radius);
             message = AddGameMessage("X", &target_position, g_unk0064f754 * g_unk037007d0, NULL, 0.0f, 255, 0, 255, 0x10c7, 0.0f);
             if (message != NULL) {
                 message->id = 8;

@@ -18,7 +18,7 @@ typedef struct TERSURFACE_s {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern TERSURFACE g_unk00645630[];
+    extern TERSURFACE TerSurface[];
     void InitSurfaceInfo(GAMEOBJECT *object);
     int SetObjOnSurface(GAMEOBJECT *object, int mode);
 #ifdef __cplusplus

@@ -12,7 +12,7 @@ typedef struct gizforce_config_s {
     unsigned char unknown_08;
     unsigned char coin_count : 4; /* 0x09 */
     unsigned char unknown_09_4 : 4;
-    unsigned char unknown_0a[2];
+    i16 group_index; /* 0x0a, into WORLDINFO.force_groups when the type is 1 */
 
     union { /* 0x0c */
         u16 flags;
@@ -44,7 +44,8 @@ typedef struct gizforce_s {
     i16 platform;       /* 0x06, -1 without one */
     char *name;         /* 0x08 */
     NUHSPECIAL special; /* 0x0c */
-    unsigned char unknown_18[0x20 - 0x18];
+    unsigned char unknown_18[4];
+    struct GameObject_s *using_object; /* 0x1c */
 
     union {        /* 0x20 */
         u16 flags; /* 0x100: complete */
@@ -107,6 +108,7 @@ typedef struct GIZFORCEBLOWUP {
 typedef struct GIZFORCEGROUP {
     GIZFORCE *forces[(0x340 - 0) / 4];
     int count; /* 0x340 */
+    unsigned char unknown_344[0xc];
 } GIZFORCEGROUP;
 
 #ifdef __cplusplus

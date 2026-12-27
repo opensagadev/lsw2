@@ -5,6 +5,9 @@
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
+#include "gameapi/effects/objects/part.h"
+#include "gameapi/gamelib/NewTerrain.h"
+#include "nu2api/gamelib/debris.h"
 #include "gameapi/rtl/rtl.h"
 #include "nu2api/nu3d/nuanimv3.h"
 #include "nu2api/nucore/nustring.h"
@@ -15,14 +18,18 @@ extern "C" {
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvec4.h"
 }
 
 #include "legoapi/cheats.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/doors.h"
+#include "legoapi/fx.h"
 #include "legoapi/gameanim.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/gizforce.h"
 #include "legoapi/obstacles.h"
+#include "legoapi/parts.h"
 #include "legoapi/spinners.h"
 #include "legoapi/surfaces.h"
 #include "legoapi/teleport.h"
@@ -54,10 +61,14 @@ extern "C" {
 #define CONTEXT_HOLD 25
 #define CONTEXT_JETPACK_LAND 26
 #define CONTEXT_BACKFLIP 33
+#define CONTEXT_DROP_IN 36
+#define CONTEXT_DROP_OUT 37
 #define CONTEXT_FORCE 39
 #define CONTEXT_TURN 43
 #define CONTEXT_LAUNCH 45
+#define CONTEXT_THROW_DETONATOR 47
 #define CONTEXT_FORCED 49
+#define CONTEXT_SLIDE 52
 #define CONTEXT_ZIP_DOWN 54
 #define CONTEXT_LOOP 55
 #define CONTEXT_EATEN 59
@@ -98,6 +109,41 @@ typedef struct CHARACTER_CONTEXT_INFO {
 
 extern "C" {
     extern LEVELDATA LDataList[];
+    extern int Level;
+    extern float FORCEBLENDTIME;
+    extern float ATATJUMPOUTHEIGHTMUL;
+    extern float ATATJUMPOUTTIMEMUL;
+    extern NUVEC SpeederChaseATATExitLandPos;
+    extern GAMEOBJECT *ForceBackObj;
+    extern NUVEC *ForceBackPos;
+    extern int ForceBackType;
+    extern float ForceBackRadius;
+    extern float ForceBackRadius2;
+    extern float EShadY;
+    extern float FORCEGLOWSPRITESCALE;
+    extern int dagobah_training;
+    extern int FreePlay;
+    extern float rocket_speed;
+    extern float JUMPENDTIME;
+    extern float MINFALLTIME;
+    extern float map_jabbaawake;
+    int GetDefaultIdle(GAMEOBJECT *object);
+    void UpdateCharacterIdle(GAMEOBJECT *object);
+    int AddGameDebrisRot(APIDEBRISSYS *system, int type, NUVEC *position, int count, u16 z_rotation, u16 y_rotation);
+    void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
+    void ChatterSfx(GAMEOBJECT *object, char *name, int unknown);
+    int ParticlesPerSecond(float per_second, float elapsed);
+    extern float TargetDist_Near2;
+    extern float TargetDist_Mid2;
+    extern u16 TargetDeg_Near;
+    extern u16 TargetDeg_Mid;
+    extern u16 TargetDeg_Far;
+    float SpeederChaseATATInOutMul(NUVEC *from, NUVEC *to);
+    void AICreatureResumeScript(GAMEOBJECT *object);
+    int MosEisleyC_PastBarrier(GAMEOBJECT *object);
+    int ParticlesPerFrame(float per_second, float elapsed);
+    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
+    void AddExplosion(NUVEC *position, float size, float unknown, GAMEOBJECT *owner, int player, int flags);
     extern OBSTACLE *LevGizObst[];
     extern CHARACTER_CONTEXT_INFO *CInfo;
     extern i16 g_unk0064cf04[][8];
@@ -149,7 +195,6 @@ extern "C" {
     int LevelCharacterID(int id);
 
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
-    void KillGameObject(GAMEOBJECT *object, int how);
     void AICreatureResumeScript(GAMEOBJECT *object);
     void ResetForceLineOfSight(GAMEOBJECT *object);
     float AnimListFrame(CHARACTER_MODEL_LAYERS *model, int animation, int index);
@@ -163,7 +208,7 @@ extern "C" {
                         float scale);
 }
 
-extern "C" void VuMtxRotateZ(NUMTX *m, int angle) {
+static void VuMtxRotateZ(NUMTX *m, int angle) {
     float c = NU_COS_LUT(angle);
     float s = NU_SIN_LUT(angle);
     float x0 = m->_00;
@@ -310,7 +355,7 @@ extern "C" float GetVehicleHoverHeight(GAMEOBJECT *object, float *offset) {
     } else if (offset != NULL) {
         *offset = 0.0f;
     }
-    if (WORLD->level_idx == 68 && (g_unk00645630[object->ground_layer].flags & 1)) {
+    if (WORLD->level_idx == 68 && (TerSurface[object->ground_layer].flags & 1)) {
         return 0.0f;
     }
     return height;
@@ -2309,6 +2354,114 @@ static void SetTakeOverPosition(GAMEOBJECT *object, NUVEC *position) {
     GameObjectOrigin(object);
 }
 
+extern "C" void ReleaseTakeOver(GAMEOBJECT *object) {
+    GAMEOBJECT *ridden;
+    GAMEOBJECT *rider;
+    GAMEOBJECT *other = object->player.takeover_source;
+    AISCRIPTPROCESS rider_processor;
+    AISCRIPTPROCESS ridden_processor;
+    float scale;
+    float height;
+    unsigned int rider_controlled;
+    unsigned int ridden_controlled;
+    if (other == NULL) {
+        return;
+    }
+    if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
+        rider = object;
+        ridden = other;
+    } else {
+        rider = other;
+        ridden = object;
+    }
+    rider_processor = rider->ai_packet.processor;
+    ridden_processor = ridden->ai_packet.processor;
+    rider_controlled = rider->ai_controlled;
+    ridden_controlled = ridden->ai_controlled;
+    if ((rider->flags_ef0 & 0x40000000) || TagCode(rider, ridden, 1)) {
+        rider->ai_packet.processor = ridden_processor;
+        ridden->ai_packet.processor = rider_processor;
+        AICreatureResumeScript(ridden);
+        rider->ai_controlled = ridden_controlled;
+        ridden->ai_controlled = rider_controlled;
+        SetTakeOverPosition(rider, NULL);
+        rider->player.takeover_source = NULL;
+        rider->player.character_context = CHARACTER_CONTEXT_NONE;
+        rider->velocity.x = 0.1f * (qrand() * (1.0f / 65535.0f)) - 0.05f;
+        rider->velocity.z = 0.1f * (qrand() * (1.0f / 65535.0f)) - 0.05f;
+        if (ridden->id == 42 && WORLD->level_idx == 140) {
+            scale = SpeederChaseATATInOutMul(&rider->position, &SpeederChaseATATExitLandPos);
+            StartBigJump(rider, &SpeederChaseATATExitLandPos, 0, ATATJUMPOUTHEIGHTMUL * scale, ATATJUMPOUTTIMEMUL * scale, 0);
+            GameCam_Blend(GameCam, 2.0f, 0.0f, 1);
+        } else {
+            StartJump(rider, 0);
+        }
+        rider->player.airborne_collision_target = ridden;
+        if (WORLD->level_idx == 112) {
+            rider->velocity.x = NU_SIN_LUT(0xd556);
+            rider->velocity.z = NU_COS_LUT(0xd556);
+        } else {
+            rider->velocity.x = 0.0f;
+            rider->velocity.z = 0.0f;
+        }
+        rider->player.flags_e24 |= 0x80;
+        rider->player.pad->buttons_held = 0;
+        rider->player.pad->buttons_pressed = 0;
+        height = ridden->upper_position.y;
+        if (ridden->id == 132 || ridden->id == 103) {
+            height += 1.0f;
+        }
+        height = height - rider->lower_position.y + 0.1f;
+        if (height > rider->character_data->game_character->jump_height) {
+            height = height * rider->character_data->game_character->gravity * -2.0f;
+            rider->velocity.y = NuFsqrt(height);
+        }
+        if (ridden->character_data->game_character->hover_height > 0.0f) {
+            ridden->velocity.y -= rider->velocity.y * 0.5f;
+        }
+        if (ridden->id == 132 || ridden->id == 103) {
+            StartBuck(ridden);
+            NewRumble(rider->player.pad->bound_pad, 0.6f);
+        }
+        ridden->player.takeover_source = NULL;
+        rider->player.flags_e24 &= ~0x40;
+        ridden->player.flags_e24 &= ~0x40;
+        rider->ai_packet.pathinfo.onpath = 0;
+        ridden->ai_update_position = ridden->position;
+        if (rider->player_index != -1 || ridden->player_index != -1) {
+            GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+        }
+        if (AIScriptSetBaseScriptStateByName(&rider->ai_packet.processor, "ReleasedTakeOver")) {
+            AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)rider, &rider->ai_packet, &rider->ai_packet.processor, FRAMETIME);
+        }
+        if (AIScriptSetBaseScriptStateByName(&ridden->ai_packet.processor, "ReleasedTakeOver")) {
+            AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)ridden, &ridden->ai_packet, &ridden->ai_packet.processor, FRAMETIME);
+        }
+        if (ridden->id == 198) {
+            if (ridden->player.character_context == CONTEXT_BUCK) {
+                ridden->player.context_timer -= FRAMETIME;
+                if (ridden->player.context_timer <= 0.0f) {
+                    ridden->player.character_context = CHARACTER_CONTEXT_NONE;
+                }
+            } else if (ridden->player.character_context == CHARACTER_CONTEXT_NONE) {
+                StartBuck(ridden);
+            }
+        }
+    }
+    if (WORLD->level_idx == 36) {
+        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+    }
+}
+
+extern "C" void FUN_00492580(void) {
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (Player[i] != NULL) {
+            ReleaseTakeOver(Player[i]);
+        }
+    }
+}
+
 static void SetRideAction(GAMEOBJECT *object, GAMEOBJECT *vehicle) {
     int animation;
     object->player.context_animation = 110;
@@ -2388,6 +2541,11 @@ static void TakeOver2GetIn(GAMEOBJECT *object, GAMEOBJECT *vehicle) {
         vehicle->reciprocal_target = NULL;
         PlayJumpSfx(object, 0);
     }
+}
+
+extern "C" void FUN_004928e0(void) {
+    memset(takeoverobjects, 0, sizeof(takeoverobjects));
+    num_takeoverobjects = 0;
 }
 
 extern "C" void RegisterTakeOverObject(GAMEOBJECT *object) {
@@ -2535,6 +2693,1525 @@ extern "C" void LightSabreDebris(GAMEOBJECT *object) {
             for (j = 0; j < 3; j++) {
                 AddGameDebris(WORLD->game_debris_sys, debris, &points[j]);
             }
+        }
+    }
+}
+
+extern "C" void EndForce(GAMEOBJECT *object) {
+    GIZFORCE *force;
+    GIZFORCEGROUP *group;
+    NUINSTANIM *animation;
+    int index;
+    int i;
+    if (object != NULL) {
+        force = object->player.gizforce_target;
+        if (force != NULL) {
+            if (force->config->type == 1) {
+                index = force->config->group_index;
+                group = &WORLD->force_groups[index];
+                if (Level == 99 && (index == 15 || index == 13 || index == 11)) {
+                    animation = NuSpecialGetInstAnim(&group->forces[0]->special);
+                    if (animation->ltime == 128.0f && !animation->playing) {
+                        for (i = 0; i < group->count; i++) {
+                            animation = NuSpecialGetInstAnim(&group->forces[i]->special);
+                            if (animation != NULL) {
+                                animation->ltime -= FRAMETIME;
+                            }
+                        }
+                    }
+                }
+                for (i = 0; i < group->count; i++) {
+                    force = group->forces[i];
+                    force->flags &= 0xefbc;
+                    force->using_object = NULL;
+                }
+            } else {
+                force->flags &= 0xefbc;
+                object->player.gizforce_target->using_object = NULL;
+            }
+        }
+        object->player.gizforce_target = NULL;
+        object->player.glow_object = NULL;
+        object->player.flags_e20 &= ~0x400000;
+        object->player.glow_pending = NULL;
+        object->player.character_context = CHARACTER_CONTEXT_NONE;
+    }
+    GameCam_Blend(GameCam, FORCEBLENDTIME, 0.0f, 1);
+}
+
+void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *origin, NUVEC *second) {
+    int locator;
+    *origin = object->collision_position;
+    if (second != NULL) {
+        second->y = 1000000000.0f;
+    }
+    if (object->origin_joint_ready) {
+        locator = object->character_data->game_character->hand_locators[0];
+        if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
+            *origin = *(NUVEC *)&object->player.locator_matrices[locator]._30;
+            if (second != NULL && (object->player.weapon_scale == 0.0f || object->player.weapon_draw_state == 2)) {
+                locator = object->character_data->game_character->hand_locators[1];
+                if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
+                    *second = *(NUVEC *)&object->player.locator_matrices[locator]._30;
+                }
+            }
+        }
+    }
+}
+
+void PartImpact_ThermalDetonator(PART *part) {
+    int stuck = 0;
+    int surface;
+    float water;
+    if (part->hit_tertype != -1 && part->hit_tertype >= 0 && part->hit_tertype < 32 && (TerSurface[part->hit_tertype].flags & 0x1000)) {
+        stuck = 2;
+    } else {
+        GameShadow(NULL, (NUVEC *)&part->mtx._30, 5.0f, -1);
+        surface = ShadowInfo();
+        if (surface >= 0 && surface < 32) {
+            if (TerSurface[surface].flags & 0x1000) {
+                stuck = 2;
+            } else if ((water = EShadY) != 2000000.0f) {
+                surface = EShadowInfo();
+                if ((surface == 1 || surface == 9) && part->mtx._31 < water) {
+                    stuck = 1;
+                }
+            }
+        }
+    }
+    if (stuck != 0) {
+        if (stuck == 2) {
+            PlaySfx("imp_thermalDet_attach", (NUVEC *)&part->mtx._30);
+        } else {
+            PlaySfx("FS_WaterJump", (NUVEC *)&part->mtx._30);
+        }
+        part->stopped = 1;
+        if (part->StopFn != NULL) {
+            part->StopFn(part);
+        }
+    }
+    if (stuck != 2) {
+        PartImpact_Brick(part);
+    }
+}
+
+void PartUpdate_ThermalDetonator(PART *part) {
+    if (!part->misc1 && part->stopped && part->lifeleft > 0.0f && part->lifeleft < 1.0f) {
+        PlaySfx("ThermalDet_Beep", (NUVEC *)&part->mtx._30);
+        part->misc1 = 1;
+    }
+}
+
+extern "C" void ThermalDetonate(NUVEC *position) {
+    AddGameDebris(WORLD->game_debris_sys, 70, position);
+    AddGameDebris(WORLD->game_debris_sys, 71, position);
+    AddGameDebris(WORLD->game_debris_sys, 72, position);
+    AddPartDebris(WORLD->part_debris_sys, 2, position);
+    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+    NewRumbleAllPlayers(1.0f, 0.1f, 0);
+    PlaySfx("exp_thermalDet", position);
+    AddExplosion(position, 0.75f, 0.5f, 0, -1, 0x67);
+}
+
+void PartKill_ThermalDetonator(PART *part, int reason) {
+    ThermalDetonate((NUVEC *)&part->mtx._30);
+}
+
+extern "C" int GetThrowLocator(GAMEOBJECT *object) {
+    if (object->id == 2) {
+        if (object->player.jump_variant_state != 1 && !object->player.weapon_out && object->player.weapon_draw_state != 1) {
+            return 0;
+        }
+        return 1;
+    }
+    return object->character_data->game_character->throw_locator;
+}
+
+static void ThermalDetonatorCode(GAMEOBJECT *object, int pressed) {
+    PART *part;
+    float *time;
+    float frame;
+    if (object->player.character_context == CONTEXT_THROW_DETONATOR) {
+        time = NULL;
+        if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+            time = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+            if (time == NULL) {
+                return;
+            }
+        }
+        object->player.context_timer -= FRAMETIME;
+        if (object->player.context_timer <= 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            if (!object->player.unknown_e20_25) {
+                object->player.unknown_e20_17 = 1;
+            }
+        } else if (!object->player.unknown_e20_25) {
+            if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+                frame = AnimListFrame(object->character_model, object->player.context_animation, 2);
+                if (time != NULL && *time > 0.0f && *time >= frame) {
+                    object->player.unknown_e20_17 = 1;
+                }
+            } else if (object->player.context_timer < 0.5f) {
+                object->player.unknown_e20_17 = 1;
+            }
+        }
+        if (object->player.unknown_e20_17) {
+            object->player.unknown_e20_25 = 1;
+        }
+    } else if (WORLD->level_objects[523].active && object->player_controlled && pressed &&
+               (object->ground_flags || object->player.jump_variant_state == 1) &&
+               (object->player.character_context == CHARACTER_CONTEXT_NONE || object->player.character_context == CONTEXT_WEAPON_IN ||
+                object->player.character_context == CONTEXT_WEAPON_OUT || (CInfo[object->player.character_context].flags & 4)) &&
+               (object->id != 180 || object->helmet == 6)) {
+        part = FindPart(NULL, 0, object);
+        if (part != NULL) {
+            if (!part->stopped || part->lifeleft > 1.0f) {
+                KillPart(part, 0);
+            }
+            return;
+        }
+        object->player.character_context = CONTEXT_THROW_DETONATOR;
+        if (object->player.jump_variant_state == 1) {
+            object->player.context_animation = 113;
+        } else if (object->player.weapon_out) {
+            object->player.context_animation = 112;
+        } else {
+            object->player.context_animation = 103;
+        }
+        if (object->character_model->action_animations[object->player.context_animation] == NULL) {
+            object->player.context_animation = 103;
+        }
+        if (AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 1)) {
+            ResetAnimPacket(&object->anim_packet, -1);
+        }
+        object->player.unknown_e20_25 = 0;
+        if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+        } else {
+            object->player.context_timer = 1.0f;
+        }
+    }
+}
+
+extern "C" void ResetForceBack(void) {
+    ForceBackObj = NULL;
+    ForceBackPos = NULL;
+}
+
+extern "C" void SetForceBack(GAMEOBJECT *object, NUVEC *position, float radius, int type) {
+    ForceBackObj = object;
+    ForceBackPos = object != NULL ? &object->collision_position : position;
+    ForceBackType = type;
+    ForceBackRadius = radius * radius;
+    ForceBackRadius2 = radius;
+}
+
+static void ForcedBackCode(GAMEOBJECT *object) {
+    float distance;
+    if (ForceBackPos == NULL || (object->flags_ef0 & APIOBJECT_CANNOT_BE_FORCED_BACK)) {
+        distance = 1000000.0f;
+    } else if (WORLD->level_idx == 22) {
+        distance = NuVecXZDistSqr(&object->collision_position, ForceBackPos, NULL);
+    } else {
+        distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
+    }
+    if (object->player.character_context == CHARACTER_CONTEXT_FORCED_BACK) {
+        if (MosEisleyC_PastBarrier(object)) {
+            object->position.z = 5.85f;
+        }
+        if (object->player.context_timer > 0.0f) {
+            object->player.context_timer -= FRAMETIME;
+            if (object->player.context_timer < 0.0f) {
+                object->player.context_timer = 0.0f;
+            }
+        }
+        if ((ForceBackPos == NULL || distance > (ForceBackRadius2 + 0.2f) * (ForceBackRadius2 + 0.2f)) &&
+            object->player.context_timer <= 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            object->player.ground_contact_grace_timer = 0.0f;
+            object->flags_ef0 &= ~0x400000;
+            object->player.tag_flags |= 2;
+        }
+        if (ForceBackType == 2) {
+            AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[108].effect, &object->collision_position, 50, FRAMETIME, 0, 0,
+                                              0);
+        }
+        NewRumble(object->player.pad->bound_pad, qrand() * (1.0f / 65535.0f) * 0.6f);
+        return;
+    }
+    if (ForceBackPos != NULL && object != ForceBackObj && (ForceBackType != 2 || (object->character_data->model_flags & 0x10)) &&
+        !MosEisleyC_PastBarrier(object) && (ForceBackType != 3 || ForceBackObj == NULL || ForceBackObj->player.force_target == object) &&
+        distance < (ForceBackRadius2 - 0.2f) * (ForceBackRadius2 - 0.2f)) {
+        ClearPlayerContext(object, 0);
+        ResetPlayerContexts(&object->player);
+        object->player.character_context = CHARACTER_CONTEXT_FORCED_BACK;
+        object->player.context_animation = 5;
+        object->player.context_timer = 0.5f;
+        PlaySfx("JForcePush", &object->collision_position);
+        if (WORLD->level_idx == 3 && ForceBackObj != NULL) {
+            ForceBackObj->player.pad->runtime_flags |= 0x10;
+            ForceBackObj->player.force_action_target = (unsigned int)object;
+            ForceBackObj->player.character_context = CHARACTER_CONTEXT_NONE;
+            ForceBackObj->player.flags_e20 = (ForceBackObj->player.flags_e20 & ~0x400000) | 0x800;
+        }
+    }
+}
+
+extern "C" void ResetForceGlow(PLAYERPACKET *player) {
+    player->glow_alpha = 0.0f;
+    player->glow_target = 0.0f;
+    player->glow_hold = 0.0f;
+    player->glow_object = NULL;
+    player->glow_pending = NULL;
+    player->glow_recovery = 0.2f;
+}
+
+extern "C" void DrawForceGlowSprite(NUVEC *position, float radius, int model, float alpha) {
+    NUVEC direction;
+    NUVEC scale;
+    NUVEC centre;
+    NUMTX matrix;
+    float distance;
+    float offset;
+    if (model != -1 && WORLD->level_objects[model].active) {
+        NuVecSub(&direction, position, (NUVEC *)&pNuCam->mtx._30);
+        distance = offset = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+        NuVecNorm(&direction, &direction);
+        if (radius < offset - 0.2f) {
+            offset = radius;
+        } else if (offset < 0.2f) {
+            offset = 0.0f;
+        } else {
+            offset = offset - 0.2f;
+        }
+        NuVecScale(&direction, &direction, offset);
+        NuVecSub(&centre, position, &direction);
+        if (offset == 0.0f) {
+            scale.x = scale.y = scale.z = radius;
+        } else {
+            scale.x = scale.y = scale.z = (distance - offset) / distance * radius;
+        }
+        NuMtxSetScale(&matrix, &scale);
+        VuMtxRotateZ(&matrix, (int)-(65536.0f * (NuFmod(GameTimer.time_elapsed, 20.0f) / 20.0f)));
+        NuMtxMulR(&matrix, &matrix, &GameCam->render_mtx);
+        NuMtxTranslate(&matrix, &centre);
+        NuSpecialDrawAtAlpha(&WORLD->level_objects[model].special, &matrix, alpha);
+        model++;
+        if (WORLD->level_objects[model].active) {
+            NuMtxSetScale(&matrix, &scale);
+            VuMtxRotateZ(&matrix, (int)(65536.0f * (NuFmod(GameTimer.time_elapsed, 16.777f) / 16.777f)));
+            NuMtxMulR(&matrix, &matrix, &GameCam->render_mtx);
+            NuMtxTranslate(&matrix, &centre);
+            NuSpecialDrawAtAlpha(&WORLD->level_objects[model].special, &matrix, alpha);
+        }
+    }
+}
+
+extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *centre, float *radius) {
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC group_minimum;
+    NUVEC group_maximum;
+    NUVEC group_centre;
+    NUVEC middle;
+    NUVEC4 position;
+    GIZFORCE *force;
+    GIZFORCE *member;
+    NUMTX *matrix;
+    NUMTX *member_matrix;
+    NUVEC *origin;
+    float member_radius;
+    float x;
+    float y;
+    float z;
+    float swap;
+    float size;
+    int kind;
+    int count;
+    int i;
+    int absolute = 0;
+    if ((object == NULL && glow == NULL) || centre == NULL || radius == NULL) {
+        return;
+    }
+    if (object != NULL) {
+        kind = object->player.unknown_685;
+        glow = object->player.glow_object;
+        object->player.glow_radius = 0.0f;
+    } else {
+        kind = 0;
+    }
+    switch (kind) {
+        default:
+            force = (GIZFORCE *)glow;
+            matrix = NuSpecialGetDrawMtx(&force->special);
+            NuSpecialGetBounds(&force->special, &minimum, &maximum);
+            origin = (NUVEC *)&matrix->_30;
+            if (force != NULL && force->config->type == 1) {
+                group_centre.x = 0.0f;
+                group_centre.y = 0.0f;
+                group_centre.z = 0.0f;
+                group_minimum.x = 10000.0f;
+                group_minimum.y = 10000.0f;
+                group_minimum.z = 10000.0f;
+                group_maximum.x = -10000.0f;
+                group_maximum.y = -10000.0f;
+                group_maximum.z = -10000.0f;
+                count = WORLD->force_groups[force->config->group_index].count;
+                for (i = 0; i < count; i++) {
+                    member = WORLD->force_groups[force->config->group_index].forces[i];
+                    if ((member->config->flags & 9) && !(member->config->flags & 0x800)) {
+                        member_matrix = NuSpecialGetDrawMtx(&member->special);
+                        NuSpecialGetRadius(&member->special, (NUVEC *)&position, &member_radius);
+                        member_radius *= 0.75f;
+                        position.w = 1.0f;
+                        NuVec4MtxTransformH(&position, &position, member_matrix);
+                        minimum.x = position.x - member_radius;
+                        if (minimum.x < group_minimum.x) {
+                            group_minimum.x = minimum.x;
+                        }
+                        maximum.x = position.x + member_radius;
+                        if (maximum.x > group_maximum.x) {
+                            group_maximum.x = maximum.x;
+                        }
+                        minimum.y = position.y - member_radius;
+                        if (minimum.y < group_minimum.y) {
+                            group_minimum.y = minimum.y;
+                        }
+                        maximum.y = position.y + member_radius;
+                        if (maximum.y > group_maximum.y) {
+                            group_maximum.y = maximum.y;
+                        }
+                        minimum.z = position.z - member_radius;
+                        if (minimum.z < group_minimum.z) {
+                            group_minimum.z = minimum.z;
+                        }
+                        maximum.z = position.z + member_radius;
+                        if (maximum.z > group_maximum.z) {
+                            group_maximum.z = maximum.z;
+                        }
+                        if (member->config->flags & 0x200) {
+                            absolute = 1;
+                        }
+                    }
+                }
+                if (absolute == 1) {
+                    origin = &group_centre;
+                    group_centre.x = (group_maximum.x + group_minimum.x) * 0.5f;
+                    group_centre.y = (group_maximum.y + group_minimum.y) * 0.5f;
+                    group_centre.z = (group_maximum.z + group_minimum.z) * 0.5f;
+                    minimum.x = group_minimum.x - group_centre.x;
+                    minimum.y = group_minimum.y - group_centre.y;
+                    minimum.z = group_minimum.z - group_centre.z;
+                    maximum.x = group_maximum.x - group_centre.x;
+                    maximum.y = group_maximum.y - group_centre.y;
+                    maximum.z = group_maximum.z - group_centre.z;
+                }
+            }
+            break;
+        case 2:
+            origin = (NUVEC *)&((PART *)glow)->mtx._30;
+            NuVecSub(&minimum, &((PART *)glow)->min, origin);
+            NuVecSub(&maximum, &((PART *)glow)->max, origin);
+            matrix = NULL;
+            break;
+        case 1:
+            origin = &((GAMEOBJECT *)glow)->collision_position;
+            NuVecSub(&minimum, &((GAMEOBJECT *)glow)->collision_min, origin);
+            NuVecSub(&maximum, &((GAMEOBJECT *)glow)->collision_max, origin);
+            matrix = NULL;
+            break;
+    }
+    x = maximum.x - minimum.x;
+    y = maximum.y - minimum.y;
+    z = maximum.z - minimum.z;
+    middle.x = x * 0.5f + minimum.x;
+    middle.y = y * 0.5f + minimum.y;
+    middle.z = z * 0.5f + minimum.z;
+    if (matrix != NULL && !absolute) {
+        NuVecMtxRotate(&middle, &middle, matrix);
+    }
+    NuVecAdd(&middle, &middle, origin);
+    *centre = middle;
+    if (x > y) {
+        swap = x;
+        x = y;
+        y = swap;
+    }
+    if (y > z) {
+        swap = y;
+        y = z;
+        z = swap;
+    }
+    if (x > y) {
+        swap = x;
+        x = y;
+        y = swap;
+    }
+    if (y * 3.0f < z) {
+        size = (y + z + x) / 3.0f;
+    } else {
+        size = z;
+    }
+    size *= FORCEGLOWSPRITESCALE;
+    if (size > 1.0f) {
+        size = 1.0f;
+    }
+    if (object != NULL && dagobah_training && object->player.takeover_source == NULL && !FreePlay) {
+        size *= 0.5f;
+    }
+    *radius = size;
+}
+
+static void MoveAnim_Manage(GAMEOBJECT *object, float speed, int tiptoe, int weapon) {
+    if (tiptoe &&
+        speed <= (object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * 0.5f) {
+        if (weapon && (object->player.weapon_scale == 1.0f || object->player.weapon_draw_state == 1) &&
+            object->character_model->action_animations[65] != NULL) {
+            object->anim_packet.requested_animation = 65;
+        } else {
+            object->anim_packet.requested_animation = 4;
+        }
+    } else if (speed <= (object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5f) {
+        if (weapon && (object->player.weapon_scale == 1.0f || object->player.weapon_draw_state == 1) &&
+            object->character_model->action_animations[66] != NULL) {
+            object->anim_packet.requested_animation = 66;
+        } else if (object->character_model->action_animations[82] != NULL && (object->flags_ef0 & 0x800)) {
+            object->anim_packet.requested_animation = 82;
+        } else {
+            object->anim_packet.requested_animation = 0;
+        }
+    } else {
+        if (weapon && (object->player.weapon_scale == 1.0f || object->player.weapon_draw_state == 1) &&
+            object->character_model->action_animations[23] != NULL) {
+            object->anim_packet.requested_animation = 23;
+        } else {
+            object->anim_packet.requested_animation = 3;
+        }
+    }
+}
+
+extern "C" PART *TargetPart(GAMEOBJECT *object, NUVEC *origin, NUVEC *direction, float range, float range_squared, int directed, int bolt) {
+    NUVEC forward;
+    NUVEC delta;
+    NUVEC minimum;
+    NUVEC maximum;
+    BOLTTYPE *type;
+    PART *part;
+    PART *best;
+    PART *current;
+    float nearest;
+    float distance;
+    float dot;
+    u16 angle;
+    int i;
+    forward = *direction;
+    current = NULL;
+    type = GetBoltTypeByID(bolt, WORLD);
+    part = Part;
+    best = NULL;
+    nearest = range_squared;
+    minimum.x = origin->x - range;
+    minimum.z = origin->z - range;
+    maximum.x = origin->x + range;
+    maximum.z = origin->z + range;
+    if (directed) {
+        forward = *direction;
+        if (type->flags & 0x10000) {
+            forward.y = 0.0f;
+            NuVecNorm(&forward, &forward);
+        }
+    }
+    for (i = 0; i < MAXPARTS; i++, part++) {
+        if (part->active && ((part->flags & 0x8000000) || (part->flags & 10) == 10) && !(part->mtx._30 < minimum.x) &&
+            !(part->mtx._30 > maximum.x) && !(part->mtx._32 < minimum.z) && !(part->mtx._32 > maximum.z)) {
+            distance = NuVecDistSqr((NUVEC *)&part->mtx._30, origin, &delta);
+            if (distance < range_squared) {
+                if (!directed) {
+                    NuVecRotateY(&forward, &v001, NuAtan2D(part->mtx._30 - origin->x, part->mtx._32 - origin->z));
+                }
+                if (type->flags & 0x10000) {
+                    delta.y = 0.0f;
+                }
+                NuVecNorm(&delta, &delta);
+                dot = NuVecDot(&delta, &forward);
+                if (distance < TargetDist_Near2 && directed) {
+                    angle = TargetDeg_Near;
+                } else if (distance < TargetDist_Mid2) {
+                    angle = TargetDeg_Mid;
+                } else {
+                    angle = TargetDeg_Far;
+                }
+                if (dot > NU_COS_LUT(angle) && distance < nearest) {
+                    if (part == (PART *)object->player.collision_target) {
+                        current = part;
+                    } else {
+                        best = part;
+                        nearest = distance;
+                    }
+                }
+            }
+        }
+    }
+    if (best == NULL && current != NULL) {
+        best = current;
+    }
+    return best;
+}
+
+void BobaRocket_Move(PART *part, float elapsed) {
+    static float freefall_range = 1.0f;
+    NUVEC delta;
+    NUVEC next;
+    NUVEC scale;
+    GAMEOBJECT *target = (GAMEOBJECT *)part->target;
+    float distance;
+    int yaw;
+    int pitch;
+    int count;
+    if (part->use_target_pos) {
+        NuVecSub(&delta, &part->target_pos, (NUVEC *)&part->mtx._30);
+        yaw = NuAtan2D(delta.x, delta.z);
+        NuVecRotateY(&delta, &delta, -yaw);
+        pitch = -NuAtan2D(delta.y, delta.z);
+        part->xrot = SeekRot(part->xrot, pitch, 8.0f);
+        part->yrot = SeekRot(part->yrot, yaw, 8.0f);
+        part->rotate_speed[0] = (int)SeekValF((float)part->rotate_speed[0], 0.0f, 1.0f);
+    } else {
+        if (target != NULL) {
+            NuVecSub(&delta, &target->collision_position, (NUVEC *)&part->mtx._30);
+            distance = delta.z * delta.z;
+            distance += delta.x * delta.x;
+            yaw = NuAtan2D(delta.x, delta.z);
+            NuVecRotateY(&delta, &delta, -yaw);
+            delta.y = target->collision_position.y + 0.5f - part->mtx._31;
+            pitch = -NuAtan2D(delta.y, delta.z);
+            part->xrot = SeekRot(part->xrot, pitch, 1.0f);
+            part->yrot = SeekRot(part->yrot, yaw, 4.0f);
+            if (freefall_range * freefall_range > distance) {
+                part->use_target_pos = 1;
+                NuVecSub(&delta, &target->collision_position, (NUVEC *)&part->mtx._30);
+                NuVecScale(&delta, &delta, 5.0f);
+                NuVecAdd(&part->target_pos, (NUVEC *)&part->mtx._30, &delta);
+                part->target = NULL;
+                distance += delta.y * delta.y;
+                distance = NuFsqrt(distance);
+                part->lifeleft = distance / rocket_speed;
+            }
+        }
+        part->rotate_speed[0] = 60000;
+    }
+    part->zrot += (int)(part->rotate_speed[0] * FRAMETIME);
+    part->mom.x = 0.0f;
+    part->mom.y = 0.0f;
+    part->mom.z = rocket_speed;
+    NuVecRotateX(&part->mom, &part->mom, part->xrot);
+    NuVecRotateY(&part->mom, &part->mom, part->yrot);
+    next.x = part->mom.x * elapsed + part->mtx._30;
+    next.y = part->gravity * elapsed;
+    next.y = part->mom.y * elapsed + next.y + part->mtx._31;
+    next.z = part->mom.z * elapsed + part->mtx._32;
+    NuMtxSetRotationX(&part->mtx, NuAngAdd(part->xrot, 0x4000));
+    NuMtxRotateY(&part->mtx, part->yrot);
+    NuMtxPreRotateY(&part->mtx, part->zrot);
+    NuMtxTranslate(&part->mtx, &next);
+    if (part->life < 0.2f) {
+        scale.x = scale.y = scale.z = part->life / 0.2f;
+        NuMtxPreScale(&part->mtx, &scale);
+    }
+    if (part->use_target_pos) {
+        count = ParticlesPerFrame(1.0f, FRAMETIME);
+        delta.x = -part->mom.x;
+        delta.y = -part->mom.y;
+        delta.z = -part->mom.z;
+        AddGameDebrisMom(WORLD->game_debris_sys, 10, &next, count, &delta);
+    }
+}
+
+void BobaRocket_Deflect(PART *part) {
+    part->flags = (part->flags & ~0x4000) | PART_FLAG_ROTATE_RANDOMLY;
+    NewPartRotation(part);
+}
+
+extern "C" u16 GetShootDirection(GAMEOBJECT *object) {
+    NUVEC direction;
+    u16 angle;
+    if (object->character_data->game_character->weapon_shoot_joints[0] != -1 &&
+        ((object->id == 42 && !(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) || object->id == 13 || object->id == 160 ||
+         object->id == 225)) {
+        direction.x = direction.y = 0.0f;
+        direction.z = object->id == 42 ? 1.0f : -1.0f;
+        NuVecMtxRotate(&direction, &direction,
+                       &object->player.locator_matrices[object->character_data->game_character->weapon_shoot_joints[0]]);
+        return NuAtan2D(direction.x, direction.z);
+    }
+    if ((object->character_data->model_flags & 0x2000) || (object->character_data->game_character->flags & CHARACTER_GAME_DONT_MOVE)) {
+        angle = object->facing_angle;
+        if (object->player.character_context == CONTEXT_TURN &&
+            1.0f - object->player.context_timer / object->player.context_duration >= 0.25f) {
+            angle += 0x8000;
+        }
+        return angle;
+    }
+    return object->movement_facing_angle;
+}
+
+extern "C" float TargetPosYAdjust(GAMEOBJECT *object) {
+    float height = object->collision_half_height;
+    return qrand() * ((height + height) * (1.0f / 65535.0f)) - height;
+}
+
+extern "C" int SetObjTarget(GAMEOBJECT *object, GAMEOBJECT *target) {
+    object->player.attack_target_position = target->collision_position;
+    if (!(object->character_data->model_flags & 0x2000) && (object->flags_1f8 & APIOBJECT_SIDE_BADDIE)) {
+        object->player.attack_target_position.y += TargetPosYAdjust(target);
+    }
+    object->player.attack_target_velocity = v000;
+    object->player.flags_e20 |= 0x2000;
+    object->player.collision_target = VehicleArea ? NULL : target;
+    return 1;
+}
+
+extern "C" int SetForceTarget(GAMEOBJECT *object, GIZFORCE *target) {
+    object->player.attack_target_position = target->position;
+    object->player.attack_target_velocity = v000;
+    object->player.flags_e20 |= 0x2000;
+    object->player.collision_target = VehicleArea ? NULL : (GAMEOBJECT *)target;
+    return 1;
+}
+
+extern "C" int SetPartTarget(GAMEOBJECT *object, PART *target) {
+    object->player.attack_target_position = *(NUVEC *)&target->mtx._30;
+    object->player.attack_target_velocity = target->mom;
+    object->player.flags_e20 |= 0x2000;
+    object->player.collision_target = VehicleArea ? NULL : (GAMEOBJECT *)target;
+    return 1;
+}
+
+extern "C" int SetSpinnerTarget(GAMEOBJECT *object, NUVEC *position) {
+    object->player.attack_target_position = *position;
+    object->player.attack_target_velocity = v000;
+    object->player.flags_e20 |= 0x2000;
+    object->player.collision_target = NULL;
+    return 1;
+}
+
+extern "C" NUVEC *GetZapOrigin(GAMEOBJECT *object) {
+    PLAYERCHARACTERCONFIG *config;
+    int joint;
+    if (object->origin_joint_ready) {
+        config = object->character_data->game_character;
+        joint = config->weapon_shoot_joints[0];
+        if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
+            return (NUVEC *)&object->player.locator_matrices[joint]._30;
+        }
+        joint = config->weapon_joints[0];
+        if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
+            return (NUVEC *)&object->player.locator_matrices[joint]._30;
+        }
+    }
+    return &object->collision_position;
+}
+
+extern "C" int ZapTarget(GAMEOBJECT *object) {
+    if (object->flags_1fc_bit_0 && object->character && !object->dead && (object->character_data->model_flags & 0x10) &&
+        (object->id == 14 || object->character_model->action_animations[67] != NULL) &&
+        (!(object->character_data->model_flags & 0x20) ||
+         (object->character_model->action_animations[68] != NULL && object->character_model->action_animations[69] != NULL &&
+          object->character_model->action_animations[70] != NULL)) &&
+        object->player.character_context != 22 && object->player.character_context != CHARACTER_CONTEXT_DEACTIVATED &&
+        object->player.character_context != 67 && object->player.character_context != CONTEXT_SLIDE &&
+        object->player.character_context != CHARACTER_CONTEXT_BEEN_TAKEN_OVER && object->player.character_context != CONTEXT_EATEN) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" void GetFireOrigin(GAMEOBJECT *object, NUVEC *origin) {
+    *origin = object->collision_position;
+    if (object->id == 42) {
+        origin->x += NU_SIN_LUT(object->movement_angle) * object->bounds_radius * 1.5f;
+        origin->z += NU_COS_LUT(object->movement_angle) * object->bounds_radius * 1.5f;
+    }
+}
+
+static void JumpAnimCode(GAMEOBJECT *object) {
+    if ((object->player.flags_e24 & 1) && object->character_model->action_animations[5] != NULL) {
+        object->anim_packet.requested_animation = 5;
+    } else {
+        object->anim_packet.requested_animation = object->player.context_animation;
+        if (!(object->player.flags_e24 & 1) && object->anim_packet.requested_animation != 75 &&
+            (object->player.action_movement_state == 0 || object->player.action_movement_state == 1 ||
+             object->player.action_movement_state == 6)) {
+            if (!object->anim_packet.blending && object->anim_packet.animation_index == object->anim_packet.requested_animation &&
+                (object->anim_packet.flags & 1)) {
+                if (JUMPENDTIME > 0.0f) {
+                    object->player.unknown_5c8[0] += FRAMETIME;
+                } else {
+                    object->player.flags_e24 |= 1;
+                }
+            } else {
+                object->player.unknown_5c8[0] = 0.0f;
+            }
+            if (JUMPENDTIME > 0.0f && object->player.unknown_5c8[0] >= JUMPENDTIME &&
+                (object->player.nearby_floor_distance == NO_FLOOR || object->player.nearby_floor_distance > 0.35f)) {
+                object->player.flags_e24 |= 1;
+            }
+        }
+    }
+}
+
+static int FUN_00498720(GAMEOBJECT *object) {
+    if ((CInfo[object->player.character_context].flags & 8) && object->character_model->action_animations[5] != NULL) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" int StartSlide(GAMEOBJECT *object, int check_contact) {
+    int result = 0;
+    int can_slide;
+    int surface;
+    if (VehicleArea || object->ignore_slide_terrain || object->player.character_context == 44 ||
+        object->player.character_context == CHARACTER_CONTEXT_BIG_JUMP || object->id == 160 || object->id == 142 || object->id == 225 ||
+        object->id == 42 || object->id == 143 || object->id == 114) {
+        return 0;
+    }
+    if (object->floor_surface >= 0 && object->floor_surface < 32 && (TerSurface[object->floor_surface].flags & 0x400)) {
+        can_slide = 1;
+    } else {
+        can_slide = 0;
+    }
+    if (((!check_contact || object->ground_flags) && can_slide) ||
+        (object->contact_count && can_slide && object->collision_position.y > object->contact_position.y &&
+         (surface = (signed char)object->contact_material[0]) >= 0 && surface < 32 && (TerSurface[surface].flags & 0x400))) {
+        object->player.character_context = CONTEXT_SLIDE;
+        result = 1;
+        object->player.context_animation = object->character_model->action_animations[108] != NULL ? 108 : 5;
+        object->player.context_duration = 0.3f;
+        object->player.jump_variant_state = 0;
+    }
+    return result;
+}
+
+extern "C" void StartDropIn(GAMEOBJECT *object) {
+    object->player.character_context = CONTEXT_DROP_IN;
+    if (object->character_data->model_flags & 0x2000) {
+        object->player.context_animation = 1;
+    } else {
+        object->player.context_animation = 5;
+    }
+    object->player.context_timer = 0.0f;
+    object->player.context_duration = 0.5f;
+}
+
+extern "C" void StartDropOut(GAMEOBJECT *object) {
+    object->player.character_context = CONTEXT_DROP_OUT;
+    object->player.context_animation = CurrentAnim(&object->anim_packet);
+    object->player.context_timer = 0.0f;
+    object->player.context_duration = 0.5f;
+}
+
+extern "C" void SetHeadTarget(GAMEOBJECT *object, NUVEC *target, int priority, float time, float minimum_delay, float maximum_delay) {
+    float random;
+    if (target != NULL) {
+        if (object->head_target == NULL || (target != object->head_target && (signed char)priority >= object->head_target_priority)) {
+            random = qrand() * (1.0f / 65535.0f);
+            object->head_target = target;
+            object->head_target_priority = priority;
+            random = random * maximum_delay + (1.0f - random) * minimum_delay;
+            object->head_target_timer = time + random;
+            object->head_target_delay = random;
+        }
+        object->head_target_position = *object->head_target;
+    } else {
+        object->head_target = NULL;
+        object->head_target_timer = 0.0f;
+        object->head_target_priority = 0;
+        object->head_target_delay = 0.0f;
+    }
+}
+
+extern "C" void SetObjAsHeadTarget(GAMEOBJECT *object, GAMEOBJECT *target, int priority, float time, float minimum_delay,
+                                   float maximum_delay) {
+    int joint;
+    if (object != NULL && target != NULL && target->character_data != NULL) {
+        joint = target->character_data->game_character->head_locator;
+        if (joint != -1) {
+            SetHeadTarget(object, (NUVEC *)&target->player.locator_matrices[joint]._30, 2, 1.0f, 0.0f, 0.0f);
+        } else {
+            SetHeadTarget(object, &target->collision_position, 2, 1.0f, 0.0f, 0.0f);
+        }
+    }
+}
+
+static void DefaultAnim(GAMEOBJECT *object) {
+    object->anim_packet.requested_animation = 5;
+    if (object->player.character_context != 44 &&
+        (object->ground_flags || object->player.ground_contact_grace_timer > 0.0f ||
+         object->character_model->action_animations[5] == NULL ||
+         (object->player.fall_animation_timer < MINFALLTIME && object->player.nearby_floor_distance != NO_FLOOR &&
+          object->player.nearby_floor_distance < 0.25f && object->velocity.y < 0.0f)) &&
+        !(object->character_data->game_character->hover_height > 0.0f && !object->ground_flags &&
+          object->character_model->action_animations[5] != NULL)) {
+        object->anim_packet.requested_animation = GetDefaultIdle(object);
+    }
+}
+
+/* Walks or runs, whichever the character has an animation for. */
+static void FUN_0049a380(GAMEOBJECT *object) {
+    int walk = object->character_model->action_animations[0] != NULL;
+    int run = object->character_model->action_animations[3] != NULL;
+    if (walk && !run) {
+        object->anim_packet.requested_animation = 0;
+    } else if (!walk && run) {
+        object->anim_packet.requested_animation = 3;
+    } else if (walk) {
+        if (object->player.pad->input_magnitude <=
+            (object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5f) {
+            object->anim_packet.requested_animation = 0;
+        } else {
+            object->anim_packet.requested_animation = 3;
+        }
+    }
+}
+
+static void UpdateFallAnimationTimer(GAMEOBJECT *object) {
+    if (object->anim_packet.requested_animation == 5 ||
+        ((object->character_data->model_flags & 0x20) &&
+         (object->anim_packet.requested_animation == 40 || object->anim_packet.requested_animation == 77 ||
+          object->anim_packet.requested_animation == 78))) {
+        object->player.fall_animation_timer += FRAMETIME;
+    } else {
+        object->player.fall_animation_timer = 0.0f;
+    }
+}
+
+void Animate_BLASTER(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->player.character_context == 8) {
+        object->anim_packet.requested_animation = 11;
+    } else {
+        DefaultAnim(object);
+        if (object->player.character_context == CONTEXT_JUMP) {
+            JumpAnimCode(object);
+        } else if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_NONE && object->player.jump_variant_state == 1) {
+            if (object->player.pad->input_magnitude > 0.0f) {
+                object->anim_packet.requested_animation = 37;
+            } else {
+                object->anim_packet.requested_animation = 15;
+            }
+        } else if (object->anim_packet.requested_animation != 5) {
+            if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+                if (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
+                    object->character_data->game_character->variant == CHARVARIANT_STORMTROOPER) {
+                    MoveAnim_Manage(object, object->player.pad->input_magnitude, 0, 1);
+                } else {
+                    MoveAnim_Manage(object, object->player.pad->input_magnitude, !(object->character_data->game_character->flags & 8), 1);
+                }
+            } else if ((object->player.weapon_out || object->player.weapon_draw_state == 1) &&
+                       object->character_model->action_animations[25] != NULL) {
+                object->anim_packet.requested_animation = 25;
+            }
+        }
+    }
+    if (object->player_controlled && (object->player.pad->buttons_held & 0x20)) {
+        switch (object->id) {
+            case 157:
+                if (object->anim_packet.requested_animation == 1) {
+                    object->anim_packet.requested_animation = 98;
+                }
+                break;
+            case 97:
+                if (object->anim_packet.requested_animation == 25) {
+                    object->anim_packet.requested_animation = 15;
+                }
+                break;
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void PostAnimate_FETT(GAMEOBJECT *object) {
+    int count;
+    int locator;
+    if (!object->dead &&
+        (object->player.character_context == CHARACTER_CONTEXT_NONE ||
+         (object->player.character_context == 22 && object->player.context_animation == 64) ||
+         (object->player.character_context == 21 && object->player.context_animation == 79) ||
+         (object->player.character_context == CONTEXT_THROW_DETONATOR && object->player.context_animation == 113) ||
+         (object->player.character_context == 10 && object->player.context_animation == 62)) &&
+        object->player.jump_variant_state == 1 && object->origin_joint_ready) {
+        count = ParticlesPerSecond(100.0f, FRAMETIME);
+        locator = object->id == 2 ? 10 : 7;
+        if (object->character_model->points_of_interest[locator] != NULL) {
+            AddGameDebrisRot(WORLD->game_debris_sys, 25, (NUVEC *)&object->player.locator_matrices[locator]._30, count, 0,
+                             object->facing_angle);
+        }
+        if (object->character_model->points_of_interest[8] != NULL) {
+            AddGameDebrisRot(WORLD->game_debris_sys, 25, (NUVEC *)&object->player.locator_matrices[8]._30, count, 0, object->facing_angle);
+        }
+        PlaySfx("JgThrust", &object->collision_position);
+    }
+}
+
+static void LightSabreSfxCode(GAMEOBJECT *object) {
+    int sound;
+    if (object->player.weapon_scale > 0.0f) {
+        if (object->id == 59) {
+            sound = GetSfxId("Grv_GuardWeaponLp");
+        } else if (object->character_data->model_flags & 4) {
+            sound = GetSfxId("SaberLoopB");
+        } else {
+            sound = GetSfxId("SaberLoopJ");
+        }
+        PlaySfxByIdAndSetVolume(sound, &object->collision_position, object->player.weapon_scale);
+    }
+}
+
+void Animate_JEDI(GAMEOBJECT *object) {
+    char *name;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (object->player.character_context == CONTEXT_JUMP) {
+            JumpAnimCode(object);
+        } else if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH && !(object->player.flags_e20 & 0xb00)) {
+            object->anim_packet.requested_animation = object->character_model->action_animations[39] != NULL ? 39 : 11;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH || object->player.character_context == 30 ||
+                   object->player.character_context == 19 || object->player.character_context == 8) {
+            if ((object->player.weapon_out || object->player.weapon_draw_state == 1) &&
+                object->character_model->action_animations[39] != NULL) {
+                object->anim_packet.requested_animation = 39;
+            } else {
+                object->anim_packet.requested_animation = 11;
+            }
+        } else if (object->anim_packet.requested_animation != 5) {
+            if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+                if (object->id == 5 || object->id == 222) {
+                    object->anim_packet.requested_animation =
+                        (object->player.weapon_scale == 1.0f || object->player.weapon_draw_state == 1) &&
+                                object->character_model->action_animations[65] != NULL
+                            ? 65
+                            : 4;
+                } else {
+                    MoveAnim_Manage(object, object->player.pad->input_magnitude, !(object->character_data->game_character->flags & 8), 1);
+                }
+            } else if ((object->player.weapon_out || object->player.weapon_draw_state == 1) &&
+                       object->character_model->action_animations[25] != NULL) {
+                object->anim_packet.requested_animation = 25;
+            }
+        }
+        if (object->id == 55 && (!object->player.weapon_out || object->player.weapon_draw_state == 2)) {
+            switch (object->anim_packet.requested_animation) {
+                case 1:
+                    object->anim_packet.requested_animation = 124;
+                    break;
+                case 4:
+                    object->anim_packet.requested_animation = 120;
+                    break;
+                case 0:
+                    object->anim_packet.requested_animation = 121;
+                    break;
+                case 3:
+                    object->anim_packet.requested_animation = 122;
+                    break;
+                case 5:
+                    object->anim_packet.requested_animation = 123;
+                    break;
+            }
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+    LightSabreSfxCode(object);
+    switch (object->id) {
+        case 55:
+        case 59:
+            if (object->anim_packet.requested_animation == 26) {
+                PlaySfx("GrievSpinBlock", &object->collision_position);
+            }
+            break;
+        case 35:
+            if (object->anim_packet.requested_animation == 1 || object->anim_packet.requested_animation == 25) {
+                name = "VaderBreatheLpFar";
+                if (!object->unknown_dcc_24) {
+                    name = "VaderBreatheLp";
+                }
+                PlaySfx(name, &object->collision_position);
+            }
+            break;
+    }
+}
+
+void Animate_ASTROMECH(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL && object->character_model->action_animations[5] != NULL) {
+        object->anim_packet.requested_animation = 5;
+    } else {
+        DefaultAnim(object);
+        if (object->player.character_context == CONTEXT_JUMP) {
+            if (object->player.pad->input_magnitude > 0.0f) {
+                object->anim_packet.requested_animation = 37;
+            } else {
+                object->anim_packet.requested_animation = 36;
+            }
+        } else if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->anim_packet.requested_animation != 5 && !(object->player.pad->runtime_flags & 2) &&
+                   object->player.pad->input_magnitude > 0.0f) {
+            object->anim_packet.requested_animation = 0;
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void PostAnimate_ASTROMECH(GAMEOBJECT *object) {
+    NUVEC position;
+    int effect;
+    int locator;
+    float amount;
+    int count;
+    if (!object->dead && object->player.character_context == CONTEXT_JUMP && object->model_draw_result && object->origin_joint_ready &&
+        (object->player.jump_variant_state != 3 || (object->player.pad->buttons_held & 0x40))) {
+        amount = object->player.jump_variant_state == 3 ? 0.25f : 1.0f;
+        count = ParticlesPerFrame(amount, FRAMETIME);
+        if (count > 0) {
+            if (object->character_model->points_of_interest[2] != NULL) {
+                AddGameDebrisRot(WORLD->game_debris_sys, 10, (NUVEC *)&object->player.locator_matrices[2]._30, count, 0x71c7,
+                                 object->facing_angle);
+            }
+            if (object->character_model->points_of_interest[3] != NULL) {
+                AddGameDebrisRot(WORLD->game_debris_sys, 10, (NUVEC *)&object->player.locator_matrices[3]._30, count, 0x8e38,
+                                 object->facing_angle);
+            }
+        }
+        PlaySfxAndSetVolume("R2Thrust", &object->collision_position, object->player.jump_variant_state == 3 ? 0.5f : 1.0f);
+    } else if (object->player.character_context == CHARACTER_CONTEXT_NONE && object->player.pad->input_magnitude > 0.0f) {
+        if (object->player.communicate_blend > 0.0f) {
+            PlaySfx("drd_r2_mvt_water_lp", &object->upper_position);
+        } else if (object->ground_flags) {
+            PlaySfx("R2Move", &object->collision_position);
+        }
+    }
+    if (object->player.communicate_blend > 0.0f && object->player.communicate_blend < 1.0f) {
+        effect = WORLD->game_debris_sys->entries[2].effect;
+        if (effect != -1) {
+            count = ParticlesPerSecond(100.0f, FRAMETIME);
+            if (count > 0) {
+                locator = object->character_data->game_character->thingy_locator;
+                position = *(NUVEC *)&object->player.locator_matrices[locator]._30;
+                if (object->ground_layer == 9 && position.y < object->water_height) {
+                    position.y = object->water_height;
+                }
+                AddVariableShotDebrisEffect(effect, &position, count, 0, 0);
+            }
+        }
+    }
+}
+
+void Animate_BATTLEDROID(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL && object->character_model->action_animations[43] != NULL) {
+        object->anim_packet.requested_animation = 43;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+            MoveAnim_Manage(object, object->player.pad->input_magnitude, !(object->character_data->game_character->flags & 8), 0);
+        }
+    }
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_SUPERBATTLEDROID(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL && object->character_model->action_animations[43] != NULL) {
+        object->anim_packet.requested_animation = 43;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+            if (object->player.pad->input_magnitude <=
+                (object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5f) {
+                if (object->player.weapon_out || object->player.weapon_scale > 0.0f) {
+                    object->anim_packet.requested_animation = 66;
+                } else {
+                    object->anim_packet.requested_animation = 0;
+                }
+            } else if (object->player.weapon_out || object->player.weapon_scale > 0.0f) {
+                object->anim_packet.requested_animation = 23;
+            } else {
+                object->anim_packet.requested_animation = 3;
+            }
+        } else if (object->character_model->action_animations[25] != NULL && object->player.weapon_scale >= 0.5f) {
+            object->anim_packet.requested_animation = 25;
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object) {
+    if (object->player.saved_hitpoints == 3) {
+        object->player.context_animation = 68;
+    } else if (object->player.saved_hitpoints == 2) {
+        object->player.context_animation = 69;
+    } else if (object->player.saved_hitpoints == 1) {
+        object->player.context_animation = 70;
+    }
+}
+
+void SetProtocolDroidInterfaceAction(GAMEOBJECT *object) {
+    if (object->player.saved_hitpoints == 3) {
+        object->player.context_animation = 71;
+    } else if (object->player.saved_hitpoints == 2) {
+        object->player.context_animation = 72;
+    } else if (object->player.saved_hitpoints == 1) {
+        object->player.context_animation = 73;
+    }
+}
+
+int SetProtocolDroidFallAnim(GAMEOBJECT *object) {
+    switch (object->player.saved_hitpoints) {
+        case 3:
+            return 40;
+        case 2:
+            return 77;
+        case 1:
+            return 78;
+    }
+    return 5;
+}
+
+void Animate_PROTOCOL(GAMEOBJECT *object) {
+    int falling = 0;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL) {
+        object->anim_packet.requested_animation = SetProtocolDroidFallAnim(object);
+    } else {
+        DefaultAnim(object);
+        if (object->anim_packet.requested_animation == 5) {
+            object->anim_packet.requested_animation = SetProtocolDroidFallAnim(object);
+            falling = 1;
+        } else {
+            switch (object->player.saved_hitpoints) {
+                case 1:
+                    object->anim_packet.requested_animation = 8;
+                    break;
+                case 2:
+                    object->anim_packet.requested_animation = 20;
+                    break;
+                case 3:
+                    object->anim_packet.requested_animation = 15;
+                    break;
+                default:
+                    object->anim_packet.requested_animation = 1;
+                    break;
+            }
+        }
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (!falling && !(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+            switch (object->player.saved_hitpoints) {
+                case 1:
+                    object->anim_packet.requested_animation = 29;
+                    break;
+                case 2:
+                    object->anim_packet.requested_animation = 23;
+                    break;
+                case 3:
+                    object->anim_packet.requested_animation = 3;
+                    break;
+                default:
+                    object->anim_packet.requested_animation = 0;
+                    break;
+            }
+        }
+    }
+    if (object->anim_packet.requested_animation == 5) {
+        object->anim_packet.requested_animation = SetProtocolDroidFallAnim(object);
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_DROID(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL && object->character_model->action_animations[43] != NULL) {
+        object->anim_packet.requested_animation = 43;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+            if (object->id == 95) {
+                MoveAnim_Manage(object, object->player.pad->input_magnitude, !(object->character_data->game_character->flags & 8), 0);
+            } else {
+                object->anim_packet.requested_animation = object->id == 41 ? 1 : 0;
+            }
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+    if (object->id == 41) {
+        ChatterSfx(object, "Probot_Chat", 0);
+    }
+}
+
+void Animate_WALKER(GAMEOBJECT *object) {
+    GAMEPAD *pad = object->player.pad;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        object->anim_packet.requested_animation = 1;
+        if (!(pad->runtime_flags & 2) && pad->input_magnitude > 0.0f) {
+            object->anim_packet.requested_animation = 0;
+        }
+    }
+}
+
+void Animate_TRAININGREMOTE(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->player.character_context == 31 && object->character_model->action_animations[5] != NULL) {
+        object->anim_packet.requested_animation = 5;
+    } else {
+        object->anim_packet.requested_animation = 1;
+    }
+}
+
+void Animate_CRITTER(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->player.character_context == 31 && object->character_model->action_animations[5] != NULL) {
+        object->anim_packet.requested_animation = 5;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->anim_packet.requested_animation != 5 && !(object->player.pad->runtime_flags & 2) &&
+                   object->player.pad->input_magnitude > 0.0f) {
+            FUN_0049a380(object);
+        }
+    }
+}
+
+void Animate_BARMAN(GAMEOBJECT *object) {
+    object->anim_packet.requested_animation = 1;
+    if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+        object->anim_packet.requested_animation = 0;
+    }
+    UpdateCharacterIdle(object);
+}
+
+void Animate_ATAT(GAMEOBJECT *object) {
+    GAMEPAD *pad = object->player.pad;
+    int difference;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        object->anim_packet.requested_animation = 1;
+        if (object->player_controlled && object->character_model->action_animations[15] != NULL) {
+            object->anim_packet.requested_animation = 15;
+        }
+        if (!(pad->runtime_flags & 2) && pad->input_magnitude > 0.0f) {
+            object->anim_packet.requested_animation = 0;
+        }
+    }
+    if (object->anim_packet.requested_animation == 1) {
+        difference = RotDiff(object->previous_movement_angle, object->movement_angle);
+        if (difference < 0 && object->character_model->action_animations[38] != NULL) {
+            object->anim_packet.requested_animation = 38;
+        } else if (difference > 0 && object->character_model->action_animations[81] != NULL) {
+            object->anim_packet.requested_animation = 81;
+        }
+    }
+}
+
+void Animate_DROIDEKA(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object) || (object->player.character_context == CHARACTER_CONTEXT_NONE && !object->ground_flags)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+            if (object->player.pad->input_magnitude <=
+                (object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * 0.5f) {
+                object->anim_packet.requested_animation = 4;
+            } else {
+                object->anim_packet.requested_animation = 0;
+            }
+        }
+    }
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_GEONOSIAN(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_NONE && object->player.jump_variant_state == 1) {
+            if (object->player.pad->input_magnitude > 0.0f) {
+                object->anim_packet.requested_animation = 37;
+            } else {
+                object->anim_packet.requested_animation = 15;
+            }
+        } else if (object->anim_packet.requested_animation != 5 && !(object->player.pad->runtime_flags & 2) &&
+                   object->player.pad->input_magnitude > 0.0f) {
+            object->anim_packet.requested_animation = 0;
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_GENERAL(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (object->player.character_context == CONTEXT_JUMP) {
+            JumpAnimCode(object);
+        } else if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->anim_packet.requested_animation != 5) {
+            if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+                if (object->id == 88 || object->id == 89) {
+                    object->anim_packet.requested_animation = 3;
+                } else if (object->id == 100) {
+                    object->anim_packet.requested_animation = 0;
+                } else {
+                    MoveAnim_Manage(object, object->player.pad->input_magnitude, !(object->character_data->game_character->flags & 8), 1);
+                }
+            } else if ((object->player.weapon_out || object->player.weapon_draw_state == 1) &&
+                       object->character_model->action_animations[25] != NULL) {
+                object->anim_packet.requested_animation = 25;
+            }
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_FIGHTER(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        object->anim_packet.requested_animation = 1;
+    }
+}
+
+void Animate_BEAST(GAMEOBJECT *object) {
+    GAMEPAD *pad = object->player.pad;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->anim_packet.requested_animation != 5 && !(object->player.pad->runtime_flags & 2) &&
+                   pad->input_magnitude > 0.0f) {
+            FUN_0049a380(object);
+            if (object->anim_packet.requested_animation == 0 && (object->player.flags_e24 & 0x200)) {
+                object->anim_packet.requested_animation = 66;
+            }
+        }
+        if (object->anim_packet.requested_animation == 5 && object->character_model->action_animations[5] == NULL) {
+            object->anim_packet.requested_animation = 1;
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+}
+
+void Animate_CANNON(GAMEOBJECT *object) {
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->id == 182 || object->id == 183 || object->id == 184 || object->id == 186 || object->id == 198) {
+        object->anim_packet.requested_animation = 3;
+    } else {
+        object->anim_packet.requested_animation = 1;
+    }
+}
+
+void Animate_WEIRDO(GAMEOBJECT *object) {
+    int model;
+    if (CInfo[object->player.character_context].flags & 0x10) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else {
+        DefaultAnim(object);
+        if (object->player.character_context == CONTEXT_JUMP) {
+            JumpAnimCode(object);
+        } else if (FUN_00498720(object)) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH && !(object->player.flags_e20 & 0xb00)) {
+            object->anim_packet.requested_animation = object->character_model->action_animations[39] != NULL ? 39 : 11;
+        } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH || object->player.character_context == 30 ||
+                   object->player.character_context == 19 || object->player.character_context == 8) {
+            if ((object->player.weapon_out || object->player.weapon_draw_state == 1) &&
+                object->character_model->action_animations[39] != NULL) {
+                object->anim_packet.requested_animation = 39;
+            } else {
+                object->anim_packet.requested_animation = 11;
+            }
+        } else if (object->anim_packet.requested_animation != 5) {
+            if (!(object->player.pad->runtime_flags & 2) && object->player.pad->input_magnitude > 0.0f) {
+                MoveAnim_Manage(object, object->player.pad->input_magnitude, 1, 1);
+            } else if (object->player.weapon_out || object->player.weapon_draw_state == 1) {
+                if (object->character_data->game_character->variant == CHARVARIANT_WEIRDO && (object->character_data->model_flags & 0x80)) {
+                    if (object->character_model->action_animations[125] != NULL) {
+                        object->anim_packet.requested_animation = 125;
+                    }
+                } else if (object->character_model->action_animations[25] != NULL) {
+                    object->anim_packet.requested_animation = 25;
+                }
+            }
+        }
+        if (object->character_data->game_character->variant == CHARVARIANT_WEIRDO && (object->character_data->model_flags & 0x80)) {
+            switch (object->anim_packet.requested_animation) {
+                case 66:
+                    object->anim_packet.requested_animation = 121;
+                    break;
+                case 23:
+                    object->anim_packet.requested_animation = 122;
+                    break;
+            }
+        }
+    }
+    UpdateCharacterIdle(object);
+    UpdateFallAnimationTimer(object);
+    model = object->character_data->game_character->weapon_model;
+    if (model == 33 || model == 35 || model == 37 || model == 39) {
+        LightSabreSfxCode(object);
+    }
+}
+
+extern "C" void Animate_DEFAULT(GAMEOBJECT *object) {
+    object->anim_packet.requested_animation = 1;
+    if (object->id == 178 && WORLD->level_idx == 176) {
+        if (object->player.pad->input_magnitude > 0.0f && object->character_model->action_animations[0] != NULL) {
+            object->anim_packet.requested_animation = 0;
+        } else if (object->character_model->action_animations[15] != NULL && map_jabbaawake > 0.0f) {
+            object->anim_packet.requested_animation = 15;
         }
     }
 }

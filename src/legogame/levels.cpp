@@ -3129,9 +3129,9 @@ void CloudCityEscapeA_Update(WORLDINFO *world) {
     if (LevPickup[3] == 0 && LevObstFinished(2, 1, 0) != 0) {
         SetLevPickupFlag(3);
     }
-    g_unk00645630[14].flags = 0x2002;
+    TerSurface[14].flags = 0x2002;
     if (world->chain_phase[0xd] == 1) {
-        g_unk00645630[14].flags = 0x6042;
+        TerSurface[14].flags = 0x6042;
     }
     if (LevFlag[0] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
         PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
@@ -3181,9 +3181,9 @@ void CloudCityEscapeC_Update(WORLDINFO *world) {
             SetLevPickupFlag(0x66);
         }
     }
-    g_unk00645630[14].flags = 0x2002;
+    TerSurface[14].flags = 0x2002;
     if (world->chain_phase[5] < 2) {
-        g_unk00645630[14].flags = 0x6042;
+        TerSurface[14].flags = 0x6042;
     }
     if (LevPickup[7] == 0 && LevObstFinished(2, 1, 0) != 0) {
         SetLevPickupFlag(7);

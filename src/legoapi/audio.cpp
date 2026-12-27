@@ -244,7 +244,7 @@ extern "C" void PlayFootStepSfx(GAMEOBJECT *object) {
     int sfx;
     int metal;
     if (object->terrain_platform_id != -1 || object->supporting_platform_id != -1 ||
-        (object->floor_surface != -1 && (g_unk00645630[object->floor_surface].flags & TERSURFACE_REFLECTIVE))) {
+        (object->floor_surface != -1 && (TerSurface[object->floor_surface].flags & TERSURFACE_REFLECTIVE))) {
         on_platform = 1;
     } else {
         on_platform = 0;

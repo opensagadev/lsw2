@@ -92,7 +92,7 @@ extern "C" {
     extern CHARACTERDATA CDataList[MAX_CHARACTERS];
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
     extern OBJTAB g_unk00643d38[];
-    extern TERSURFACE g_unk00645630[];
+    extern TERSURFACE TerSurface[];
     extern unsigned char g_unk00640fb8[5];
     extern unsigned char g_unk00640fc0[5];
     extern unsigned char g_unk00640fc8[3];
@@ -426,7 +426,7 @@ extern "C" void UpdateLocatorShadows(void) {
                         if (ground != NO_TERRAIN) {
                             surface = EShadowInfo();
                             height = g_unk037519cc;
-                            if (height != NO_TERRAIN && surface >= 0 && surface < 11 && (g_unk00645630[surface + 32].flags & 1) &&
+                            if (height != NO_TERRAIN && surface >= 0 && surface < 11 && (TerSurface[surface + 32].flags & 1) &&
                                 (ground < height || locator->_31 + 0.075f < ground)) {
                                 shadow->position.y = NO_TERRAIN;
                             } else {
@@ -698,7 +698,7 @@ extern "C" float FindReflectionNoPlatforms(NUVEC *position) {
     height = GameShadow(NULL, position, 5.0f, -1);
     if (height != NO_TERRAIN) {
         surface = ShadowInfo();
-        if (surface >= 0 && surface < 32 && (g_unk00645630[surface].flags & TERSURFACE_REFLECTIVE)) {
+        if (surface >= 0 && surface < 32 && (TerSurface[surface].flags & TERSURFACE_REFLECTIVE)) {
             return height;
         }
     }
@@ -712,7 +712,7 @@ extern "C" void InitPlayerShadow(GAMEOBJECT *obj) {
     obj->floor_height = height;
     if (height != NO_TERRAIN) {
         GetSurfaceInfo(obj, 1, height);
-        if (g_unk00645630[obj->floor_surface].flags & 8) {
+        if (TerSurface[obj->floor_surface].flags & 8) {
             obj->player.surface_flag8_scale = 1.0f;
         } else {
             obj->player.surface_flag8_scale = 0.0f;

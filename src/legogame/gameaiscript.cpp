@@ -67,7 +67,6 @@ extern "C" {
     void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
     void AddMiscPickups(NUVEC *position, int unknown, int value, int torpedoes);
-    void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *left, NUVEC *right);
     void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *origin, NUVEC *direction, unsigned int colour, float endw,
                     float distance);
     void AddLevelSfx(WORLDINFO *world, NUVEC *position, char *name, int unknown);
@@ -89,6 +88,8 @@ int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
                           float elapsed);
 unsigned int ParseAIPathCnxFlag(char *name);
 int FindForcePushTarget(GAMEOBJECT *object, int unknown_1, int unknown_2);
+
+void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *left, NUVEC *right);
 
 extern "C" GAMEOBJECT *GetNamedGameObject(AISYS *system, char *name) {
     APIOBJECT *found;

@@ -225,7 +225,8 @@ typedef struct PLAYERPACKET {
             unsigned int force_highlight_only : 1;
             unsigned int : 4;
             unsigned int flags_e20_bit_16 : 1;
-            unsigned int : 2;
+            unsigned int unknown_e20_17 : 1;
+            unsigned int : 1;
             unsigned int weapon_out : 1;
             unsigned int : 2;
             unsigned int unknown_e20_22 : 1;

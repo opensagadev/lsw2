@@ -638,7 +638,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 }
             } else if (block->terrain_info[0] == block->terrain_info[1] && block->terrain_info[0] == block->terrain_info[2] &&
                        block->terrain_info[0] == block->terrain_info[3]) {
-                float scale = g_unk00645630[block->terrain_info[0]].movement_scale;
+                float scale = TerSurface[block->terrain_info[0]].movement_scale;
                 block->target_velocity.x *= scale;
                 block->target_velocity.z *= scale;
             } else {

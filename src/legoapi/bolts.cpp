@@ -546,7 +546,7 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     BoltReflect(normal, incoming, &reflected);
     NuVecNorm(&reflected, &reflected);
     FindAnglesXY(&reflected, NULL, NULL);
-    if (bolt->impact_surface < 0 || bolt->impact_surface >= 32 || !(g_unk00645630[bolt->impact_surface].flags & TERSURFACE_BOLT_MIRROR)) {
+    if (bolt->impact_surface < 0 || bolt->impact_surface >= 32 || !(TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_MIRROR)) {
         g_unk0370fe04 += 10922.0f * (qrand() * (1.0f / 65535.0f)) - 5461.0f;
         g_unk0370fe0c += 10922.0f * (qrand() * (1.0f / 65535.0f)) - 5461.0f;
     }
