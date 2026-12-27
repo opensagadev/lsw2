@@ -5,10 +5,13 @@
 #include "legoapi/cutscenes.h"
 #include "legoapi/edsplines.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/gizforce.h"
 #include "legoapi/gizmo.h"
+#include "legoapi/gizturret.h"
 #include "legoapi/levels.h"
 #include "legoapi/lighting.h"
 #include "legoapi/timing.h"
+#include "legoapi/tubes.h"
 #include "legoapi/utilities.h"
 #include "legogame/aitrigger.h"
 #include "legogame/creature.h"
@@ -34,7 +37,24 @@ extern "C" {
 
 float alert_time = 10.0f;
 float g_unk006457b4 = 0.5f;
+int GameAiLosDivisor = 2;
+float DEFENDTIME = 4.0f;
 float g_unk006457c4 = 1.0f;
+float jump_stuck_time = 0.1f;
+float draw_attention_distance = 2.0f;
+float GameAiPartyFollowSpacing = 0.2f;
+float g_unk006457d4 = 0.1f;
+float g_unk006457d8 = 0.8f;
+float g_unk006457dc = 1.2f;
+float g_unk006457e0 = 0.05f;
+int WALKSTEALTH;
+float timetogetlos;
+int test_new_interaction;
+int debug_ignore_players;
+float party_follow_offsets[8];
+int active_goody_count;
+int active_baddy_count;
+int active_neutral_count;
 
 GAMEOBJECT *alert_obj;
 float alert_timer;
@@ -471,7 +491,7 @@ static void TestWalkAround(APIOBJECT *object, APIOBJECT *centre, NUVEC *differen
         difference->z = object->ai->goalp.z - centre->pos.z;
         turn = NuAtan2D(difference->x, difference->z);
         turn = NuAngSub(turn, angle);
-        fraction = ai_moveradius / radius;
+        fraction = g_unk006457d4 / radius;
         limit = (int)(fraction * 10430.378f);
         if (turn > limit) {
             turn = limit;
@@ -598,6 +618,470 @@ void GameCreatureInteraction2D(AISYS *system, int object_count, APIOBJECT **obje
         }
     }
     AISysCreatureAntinodeInteraction(system, object_count, objects, immovable);
+}
+
+/* Runs the AI of all characters: their scripts, what they do with their weapons, who sees whom and who is whose opponent. */
+void GameAIProcess(void) {
+    APIOBJECT *interactive[64];
+    APIOBJECT *goodies[64];
+    APIOBJECT *baddies[64];
+    APIOBJECT *neutrals[64];
+    int immovable[64];
+    int interactive_count = 0;
+    int goody_count = 0;
+    int baddy_count = 0;
+    int neutral_count = 0;
+    u64 awareness = 0;
+    int jedi_count = 0;
+    int other_count = 0;
+    APIOBJECT *first_player = NULL;
+    APIOBJECT *second_player = NULL;
+    APIOBJECT **interactive_cursor;
+    APIOBJECT **goody_cursor;
+    APIOBJECT **baddy_cursor;
+    APIOBJECT **neutral_cursor;
+    GAMEOBJECT *object;
+    BOLTTYPE *bolt;
+    NUVEC direction;
+    NUVEC forward;
+    float jedi_offset;
+    float other_offset;
+    float droid_offset;
+    float dot;
+    float scale;
+    float radius;
+    int all_under_cover;
+    int full_process;
+    int defend;
+    int angle;
+    int los_count;
+    int index;
+
+    if (player != NULL) {
+        first_player = (APIOBJECT *)player;
+    }
+    if (player2 != NULL) {
+        second_player = (APIOBJECT *)player2;
+    }
+    AISysProcess(WORLD->ai_sys, first_player, second_player);
+
+    object = Obj;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->dead == 0) {
+            object->flags_ef0 &= ~0x1000;
+            if ((object->ai_packet.flags & 0x4000) != 0) {
+                object->ai_visibility_extension = draw_attention_distance;
+            } else {
+                object->ai_visibility_extension = 0.0f;
+            }
+            if (MiniCutCam != 0 && (object->flags_1fc_word & 0x100) != 0) {
+                object->player.pad->buttons_held &= PADBIT_START;
+                object->player.pad->buttons_pressed &= PADBIT_START;
+            }
+        }
+    }
+
+    interactive_cursor = interactive;
+    active_neutral_count = 0;
+    goody_cursor = goodies;
+    baddy_cursor = baddies;
+    neutral_cursor = neutrals;
+    party_under_cover = 0;
+    all_under_cover = 1;
+    for (index = 0; index < 8; index++) {
+        if (Player[index] != NULL && (Player[index]->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+            (Player[index]->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && Player[index]->dead == 0 && !Player[index]->not_with_party) {
+            if (Player[index]->helmet == HELMET_STORMTROOPER ||
+                (Player[index]->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) != 0) {
+                if (alert_obj == NULL || alert_obj->player_index == -1 || alert_obj->not_with_party) {
+                    party_under_cover = 1;
+                }
+            }
+            if ((Player[index]->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) == 0) {
+                all_under_cover = 0;
+            }
+            if (!Player[index]->player_controlled) {
+                if (IsCategory(Player[index], 0) != 0) {
+                    jedi_count++;
+                } else if (IsCategory(Player[index], 3) == 0 && IsCategory(Player[index], 4) == 0) {
+                    other_count++;
+                }
+            }
+        }
+        party_follow_offsets[index] = 0.5f;
+    }
+    if (all_under_cover) {
+        party_under_cover = 1;
+    }
+    AITriggerSetSysProcess(WORLD->ai_trigger_set);
+
+    jedi_offset = 0.0f;
+    other_offset = jedi_count * GameAiPartyFollowSpacing;
+    droid_offset = other_count * GameAiPartyFollowSpacing + other_offset;
+    for (index = 0; index < 8; index++) {
+        if (index < 2 && player == Player[1]) {
+            if (index != 0) {
+                object = Player[0];
+            } else {
+                object = Player[1];
+            }
+        } else {
+            object = Player[index];
+        }
+        if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+            (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f)) {
+            if (party_under_cover != 0 && (object->ai_packet.flags & 0x4000) != 0) {
+                party_under_cover = 0;
+            }
+            if (!(object->player.camera_screen_position.x > -0.85f && object->player.camera_screen_position.x < 0.85f &&
+                  object->player.camera_screen_position.y > -0.85f && object->player.camera_screen_position.y < 0.85f) &&
+                !object->tag_disabled && drop_back_in_timer > 0.0f) {
+                object->ai_packet.working_nearest_opponent_range = 1000000000.0f;
+                object->ai_packet.working_opponent_rng = 1000000000.0f;
+                object->ai_packet.nearest_opponent = NULL;
+                object->ai_packet.working_nearest_opponent = NULL;
+                object->ai_packet.opponent = NULL;
+                object->ai_packet.working_opponent = NULL;
+                object->ai_packet.flags &= ~0x1000;
+            } else if ((object->flags_1f8 & APIOBJECT_SIDE_BADDIE) != 0) {
+                baddy_count++;
+                *baddy_cursor++ = (APIOBJECT *)object;
+            } else if ((object->flags_1f8 & APIOBJECT_SIDE_NEUTRAL) != 0) {
+                neutral_count++;
+                *neutral_cursor++ = (APIOBJECT *)object;
+            } else {
+                goody_count++;
+                *goody_cursor++ = (APIOBJECT *)object;
+            }
+        }
+        if (Player[index] != NULL && (Player[index]->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+            (Player[index]->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && Player[index]->dead == 0 && !Player[index]->not_with_party &&
+            !Player[index]->player_controlled) {
+            if (IsCategory(Player[index], 0) != 0) {
+                party_follow_offsets[Player[index]->player_index] = jedi_offset;
+                jedi_offset += GameAiPartyFollowSpacing;
+            } else if (IsCategory(Player[index], 3) == 0 && IsCategory(Player[index], 4) == 0) {
+                party_follow_offsets[Player[index]->player_index] = other_offset;
+                other_offset += GameAiPartyFollowSpacing;
+            } else {
+                party_follow_offsets[Player[index]->player_index] = droid_offset;
+                droid_offset += GameAiPartyFollowSpacing;
+            }
+        }
+    }
+
+    object = Obj;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
+            object->dead == 0 && object->player.character_context != CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
+            if (object->creature) {
+                if ((object->flags_1f8 & APIOBJECT_SIDE_GOODIE_BADDIE) != 0) {
+                    baddy_count++;
+                    *baddy_cursor++ = (APIOBJECT *)object;
+                    goody_count++;
+                    *goody_cursor++ = (APIOBJECT *)object;
+                } else if ((object->flags_1f8 & APIOBJECT_SIDE_BADDIE) != 0) {
+                    baddy_count++;
+                    *baddy_cursor++ = (APIOBJECT *)object;
+                } else if ((object->flags_1f8 & APIOBJECT_SIDE_NEUTRAL) != 0) {
+                    neutral_count++;
+                    *neutral_cursor++ = (APIOBJECT *)object;
+                } else {
+                    goody_count++;
+                    *goody_cursor++ = (APIOBJECT *)object;
+                }
+            }
+            if (object->player.pad->bound_pad == NULL) {
+                object->player.pad->left_held = 0;
+                object->player.pad->left_pressed = 0;
+                object->player.pad->left_previous = 0;
+                object->player.pad->right_held = 0;
+                object->player.pad->right_pressed = 0;
+                object->player.pad->right_previous = 0;
+                object->player.pad->buttons_held = 0;
+                object->player.pad->buttons_pressed = 0;
+            }
+            awareness |= object->ai_packet.knows_about;
+            full_process = object->flags_ef4 & 1;
+            if (full_process) {
+                object->portal_flags = (object->portal_flags & ~0x88) | ((object->portal_flags & 0x40) << 1);
+                object->script_fire_target = NULL;
+                if ((object->portal_flags & 0x1000) != 0) {
+                    object->portal_flags &= ~0x1000;
+                    object->previous_script_target_position = object->script_target_position;
+                }
+                object->portal_flags &= ~0x6000;
+            }
+            AISysProcessCharacter(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet,
+                                  object->ground_flags != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0,
+                                  object->ai_elapsed_time, 0, full_process);
+            if (object->flags_1fc & 0x80) {
+                if (object->respawn_timer > jump_stuck_time) {
+                    object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                    object->respawn_timer = 0.0f;
+                }
+            } else if (object->ai_packet.jumpmode == 0 && object->ai_packet.pathinfo.onpath && object->respawn_timer > jump_stuck_time) {
+                if ((object->ai_packet.capabilities & 5) != 0) {
+                    object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                    object->respawn_timer = 0.0f;
+                } else {
+                    object->ai_packet.stuck_path_cnx_blocked = 1;
+                }
+            }
+            if (FreePlay != 0 && !(object->flags_1f8 & 0x400)) {
+                if (!(object->flags_1fc & 0x80) && object->player.character_context != CHARACTER_CONTEXT_INTERFACE) {
+                    if ((object->ai_packet.flags & 0x100000) != 0) {
+                        object->ai_packet.current_route = 0xff;
+                        object->unknown_f24 = -1;
+                        object->route_frame_state = 0;
+                    } else if ((object->ai_packet.flags & 0x400000) != 0 && (object->ai_packet.flags & 0x200000) != 0) {
+                        if ((object->flags_ef0 & 8) != 0) {
+                            if (object->route_frame_state != object->ai_packet.stuck_cnx_flags) {
+                                object->unknown_f24 = -1;
+                                object->flags_ef0 &= ~8;
+                                object->route_frame_state = 0;
+                            }
+                        } else {
+                            if (object->unknown_f24 == -1 || object->route_frame_state != object->ai_packet.stuck_cnx_flags) {
+                                object->unknown_f24 = object->id;
+                                object->unknown_f37 = object->ai_packet.next_route;
+                                object->player.input_toggle_hold_time = 0.0f;
+                                object->route_frame_state = object->ai_packet.stuck_cnx_flags;
+                            }
+                            object->player.input_toggle_hold_time -= FRAMETIME;
+                            if (object->player.input_toggle_hold_time <= 0.0f) {
+                                TogglePlayerCharacter(object, 1, 0);
+                                if (object->model_draw_result != 0) {
+                                    object->player.input_toggle_hold_time = 0.25f;
+                                } else {
+                                    object->player.input_toggle_hold_time = 0.0f;
+                                }
+                                if (object->unknown_f24 == object->id) {
+                                    TogglePlayerCharacter(object, -1, 0);
+                                    object->unknown_f24 = object->id;
+                                    AISysFindRoute(&object->ai_packet);
+                                    if (object->unknown_f37 == object->ai_packet.next_route) {
+                                        object->flags_ef0 |= 8;
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        object->unknown_f24 = -1;
+                        object->flags_ef0 &= ~8;
+                        object->route_frame_state = 0;
+                    }
+                }
+            } else if ((object->ai_packet.flags & 0x400000) != 0) {
+                AISysFindRoute(&object->ai_packet);
+            }
+
+            defend = 0;
+            if ((object->flags_1fc_word & 0x80) != 0 && (object->flags_1fc_word & 0x100) == 0) {
+                if ((object->character_data->model_flags & CHARACTER_MODEL_CAN_FIRE) != 0) {
+                    object->flags_1fc_word |= 0x200;
+                } else {
+                    object->flags_1fc_word &= ~0x200;
+                }
+                object->portal_flags &= 0x7fffffff;
+            } else {
+                object->flags_1fc_word &= ~0x200;
+                if ((object->portal_flags & 0x20) != 0 && object->ai_packet.opponent != NULL) {
+                    bolt = GetBoltTypeByID(0, WORLD);
+                    radius = bolt->lifetime * bolt->speed;
+                    defend = 1;
+                    if (object->ai_packet.opponent_rng < radius) {
+                        NuVecSub(&direction, &((GAMEOBJECT *)object->ai_packet.opponent)->collision_position, &object->collision_position);
+                        scale = object->ai_packet.opponent_rng != 0.0f ? 1.0f / object->ai_packet.opponent_rng : 0.0f;
+                        NuVecScale(&direction, &direction, scale);
+                        NuVecRotateY(&forward, &v001, object->movement_facing_angle);
+                        dot = NuVecDot(&direction, &forward);
+                        angle = object->ai_packet.opponent_rng < 0.5f ? 0x3555 : object->ai_packet.opponent_rng < 1.0f ? 0x2000 : 0xaaa;
+                        if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) {
+                            object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
+                            object->script_fire_target = (GAMEOBJECT *)object->ai_packet.opponent->objptr;
+                        }
+                    }
+                }
+                if (FreePlay != 0 && !(object->flags_1f8 & 0x400) && object->id == 0x3c) {
+                    object->player.pad->buttons_pressed |= 5;
+                }
+                if ((object->portal_flags & 2) != 0 &&
+                    ((object->flags_1f8 & 0x400) != 0 || party_under_cover == 0 || (object->flags_ef0 & 0x200000) != 0) &&
+                    (IsCategory(object, 0) != 0 || object->id == 0x37 || object->id == 0x3b || object->id == 0xbd || object->id == 0x61)) {
+                    if (WORLD->level_idx == 0xb0) {
+                        if ((object->portal_flags & 1) != 0 || (object->player.flags_e20 & 0x10000000) != 0) {
+                            object->unknown_db0 = DEFENDTIME;
+                        }
+                    } else if ((object->portal_flags & 1) != 0 || object->ai_packet.opponent != NULL ||
+                               (object->player.flags_e20 & 0x10000000) != 0) {
+                        object->unknown_db0 = DEFENDTIME;
+                    }
+                    if (object->unknown_db0 > 0.0f) {
+                        defend = 1;
+                        if ((object->player.flags_e20 & 0x80000) != 0 && (object->player.flags_e20 & 0x10000000) != 0) {
+                            object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
+                        }
+                    }
+                }
+                if ((object->portal_flags & 0x4000000) != 0) {
+                    defend = 1;
+                    if ((object->player.flags_e20 & 0x80000) != 0) {
+                        object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
+                        object->portal_flags &= ~0x4000000;
+                    }
+                }
+                if ((object->id == 5 || object->id == 0xde) && !(object->flags_1fc & 0x80) && object->player_index != -1) {
+                    defend = 1;
+                }
+                if (defend || (object->portal_flags & 0xc) != 0) {
+                    if ((object->player.flags_e20 & 0x80000) == 0 && object->player.character_context != 7 &&
+                        object->player.weapon_draw_state == 0) {
+                        object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
+                    }
+                } else if ((object->player.pad->buttons_pressed & GAMEPAD_ACTION) == 0 && (object->player.flags_e20 & 0x80000) != 0 &&
+                           object->player.character_context != 6 && object->player.weapon_draw_state == 0) {
+                    object->player.pad->buttons_pressed |= 0x20;
+                }
+                if (object->id == 0x3c) {
+                    if (object->ai_packet.opponent != NULL) {
+                        if ((object->player.pad->buttons_pressed & GAMEPAD_ACTION) != 0) {
+                            object->portal_flags |= 0x80000000;
+                        }
+                        if ((object->portal_flags & 0x80000000) != 0) {
+                            object->ai_packet.speed = 1;
+                        }
+                    } else {
+                        object->portal_flags &= 0x7fffffff;
+                    }
+                }
+            }
+            if (object->id == 0x5a && !(object->flags_1fc & 0x80)) {
+                if (object->player.jump_variant_state == 1) {
+                    if (object->player.pad->input_magnitude <= 0.5f) {
+                        object->player.unknown_5b8[2] += FRAMETIME;
+                        if (object->player.unknown_5b8[2] > 0.1f) {
+                            object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                            object->player.unknown_5b8[2] = 0.0f;
+                        }
+                    } else {
+                        object->player.unknown_5b8[2] = 0.0f;
+                    }
+                } else if (object->player.pad->input_magnitude > 0.5f) {
+                    object->player.unknown_5b8[2] += FRAMETIME;
+                    if (object->player.unknown_5b8[2] > 1.0f) {
+                        object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                        object->player.unknown_5b8[2] = 0.0f;
+                    }
+                } else {
+                    object->player.unknown_5b8[2] = 0.0f;
+                }
+            }
+            if (object->ai_packet.opponent != NULL) {
+                SetObjAsHeadTarget(object, (GAMEOBJECT *)object->ai_packet.opponent->objptr, 2, 1.0f, 0.0f, 0.0f);
+            }
+            if (object->player.gizforce_target != NULL && object->player.gizforce_target->being_used) {
+                SetHeadTarget(object, &object->player.gizforce_target->position, 3, 0.01f, 0.0f, 0.0f);
+            }
+        }
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->dead == 0 && object->context_target_position == NULL &&
+            (object->character_data->game_character->flags & CHARACTER_GAME_GHOST) == 0) {
+            interactive_count++;
+            *interactive_cursor++ = (APIOBJECT *)object;
+            object->ai_collision_priority = HIGHGAMEOBJECT - object->object_id;
+            object->ai_resolved_collision_priority = 0;
+            if (object->flags_1fc_bit_1 || (object->flags_ef0 & 0x10000000) != 0) {
+                object->ai_collision_priority |= 0x8000;
+            }
+            if (!object->player_controlled) {
+                if ((object->ai_packet.flags & 0x80000000) != 0) {
+                    object->ai_collision_priority |= 0x4000;
+                }
+                if ((object->ai_packet.flags & 0x40000000) != 0) {
+                    object->ai_collision_priority |= 0x2000;
+                }
+                if (object->ai_packet.going_to_special_move_cnx) {
+                    object->ai_collision_priority |= 0x1000;
+                }
+                if ((object->player.pad->runtime_flags & 2) != 0) {
+                    object->ai_collision_priority |= 0x800;
+                }
+                if (!object->ai_packet.pathinfo.onpath || object->ai_packet.pathinfo.cnx == NULL) {
+                    object->ai_collision_priority |= 0x400;
+                }
+                if (object->ai_packet.dest_goalrange == 0.0f) {
+                    direction.x = object->ai_packet.dest_pos.x - object->position.x;
+                    direction.z = object->ai_packet.dest_pos.z - object->position.z;
+                    radius = object->ai_packet.mover + 1.0f;
+                    if (direction.x * direction.x + direction.z * direction.z < radius * radius) {
+                        object->ai_collision_priority |= 0x200;
+                    }
+                }
+            }
+            object->ai_packet.flags |= 0x2000;
+            if (object->opponent != NULL && (object->opponent->flags_1fc & APIOBJECT_FLAG_IN_USE) == 0) {
+                object->opponent = NULL;
+            }
+            if (object->ai_packet.opponent != NULL &&
+                (!object->ai_packet.opponent->used || (object->ai_packet.opponent->ai->flags & 0x2000) == 0)) {
+                object->ai_packet.opponent = NULL;
+                object->ai_packet.opponent_rng = 1000000000.0f;
+            }
+            if ((object->flags_ef3 & 1) != 0 || debug_ignore_players != 0) {
+                object->excluded_opponents |= (u64)1 << player->object_id;
+                if (player2 != NULL) {
+                    object->excluded_opponents |= (u64)1 << player2->object_id;
+                }
+            }
+            if (object->flags_1fc & 0x80) {
+                if (WALKSTEALTH != 0) {
+                    if (object->ground_flags != 0 &&
+                        object->player.pad->input_magnitude > object->character_data->game_character->walk_speed) {
+                        object->portal_flags |= 0x100;
+                    }
+                } else if (object->ground_flags != 0 &&
+                           object->player.pad->input_magnitude > object->character_data->game_character->tiptoe_speed) {
+                    object->portal_flags |= 0x100;
+                }
+            }
+        } else if (object->invulnerable_timer > 0.0f) {
+            object->ai_packet.flags |= 0x2000;
+        } else {
+            object->ai_packet.nearest_opponent = NULL;
+            object->ai_packet.opponent = NULL;
+            object->ai_packet.flags &= ~0x2000;
+        }
+    }
+
+    active_goody_count = goody_count;
+    active_baddy_count = baddy_count;
+    active_neutral_count = neutral_count;
+    los_count = baddy_count;
+    for (index = 0; index < neutral_count; index++) {
+        baddies[los_count++] = neutrals[index];
+    }
+    if (GameAiLosDivisor != 0) {
+        timetogetlos = los_count * los_count * FRAMETIME / GameAiLosDivisor;
+    } else {
+        timetogetlos = 1000000000.0f;
+    }
+    APIObjectLOSChecks(WORLD->object_sys, GameAiLosDivisor, goody_count, (GAMEOBJECT **)goodies, los_count, (GAMEOBJECT **)baddies,
+                       WORLD->current_level->raycast_step);
+    if (test_new_interaction != 0) {
+        GameCreatureInteraction2D(WORLD->ai_sys, interactive_count, interactive, immovable, FRAMETIME);
+    } else {
+        LEGO_AISysCreatureInteraction2D(WORLD->ai_sys, interactive_count, interactive, immovable, FRAMETIME);
+    }
+    if (party_under_cover != 0) {
+        for (index = 0; index < 8; index++) {
+            if (Player[index] != NULL) {
+                Player[index]->ai_packet.flags &= ~0x4000;
+            }
+        }
+    }
+    GameCreatureOpponentSelection(WORLD->ai_sys, interactive_count, interactive, goody_count, goodies, baddy_count, baddies, awareness,
+                                  FRAMETIME);
+    TurretOpponentSelection(WORLD->turret_sys, goody_count, (GAMEOBJECT ***)goodies, baddy_count, (GAMEOBJECT ***)baddies);
 }
 
 void CheckAIArea(AIAREA *area) {
@@ -1080,6 +1564,407 @@ int MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *object) {
     }
     owner->helper_wait = 0;
     owner->helper_type = 0;
+    return 0;
+}
+
+int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
+    GAMEOBJECT *owner = (GAMEOBJECT *)object->objptr;
+    AIPATHCNX *cnx = NULL;
+    int index = 0;
+    AIPATHNODE *from = NULL;
+    AIPATHNODE *to = NULL;
+    int ready = 0;
+    unsigned int flags;
+    unsigned int capabilities;
+    NUVEC offset;
+    float radius;
+    float distance;
+    float jump_distance;
+    GAMEOBJECT *other;
+    int far_end;
+    int blocked;
+    int i;
+    if (owner->id == 0x7f) {
+        return 0;
+    }
+    flags = packet->pathinfo.cnx->flags[packet->pathinfo.dir];
+    if (flags != 0 && (flags & 0x40000000) == 0) {
+        capabilities = packet->capabilities & flags;
+        if ((flags & 0x8000) != 0 && (owner->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) == 0 &&
+            owner->takeover_target == NULL && owner->player.character_context != 0x3e && (capabilities & ~0x8000) == 0) {
+            AIScriptSetBaseScriptStateByName(&object->ai->processor, "TakeOverJump");
+            return 1;
+        }
+        if (capabilities == 0 || (flags & 0x98000000) != 0) {
+            packet->goalp = object->pos;
+            packet->goalr = 0.0f;
+            object->push_priority |= 0x2000;
+            return 1;
+        } else {
+            if (packet->pathinfo.onpath && (capabilities & 4) != 0) {
+                cnx = packet->pathinfo.cnx;
+                from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
+                index = cnx->ix[packet->pathinfo.dir == 0];
+                to = &packet->pathinfo.path->nodes[index];
+                if ((flags & 0x800) != 0) {
+                    offset.x = to->p.x - from->p.x;
+                    offset.y = 0.0f;
+                    offset.z = to->p.z - from->p.z;
+                    radius = from->r - packet->mover;
+                    if (radius < 0.0f) {
+                        radius = 0.0f;
+                    }
+                    NuVecScale(&offset, &offset, radius / cnx->xzdist);
+                    NuVecAdd(&packet->goalp, &from->p, &offset);
+                    packet->stuck_dont_jump_now = 1;
+                    packet->goalr = 0.0f;
+                    object->push_priority |= 0x2000;
+                    return 1;
+                }
+                if (NuVecXZDistSqr(&object->pos, &to->p, &offset) >= to->r2) {
+                    if (TryToTeleportToNextNode(owner, to) != 0) {
+                        return 0;
+                    }
+                    packet->jumptonode = to;
+                    packet->jumpmode = 0;
+                    owner->player.pad->buttons_held |= GAMEPAD_JUMP;
+                    owner->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                    packet->goalp = packet->jumptonode->p;
+                    packet->goalr = 0.0f;
+                    object->push_priority |= 0x2000;
+                    return 1;
+                }
+            }
+            if (owner->id == 5 || owner->id == 0xde) {
+                if ((capabilities & 3) != 0) {
+                    capabilities |= 0x1000;
+                }
+            } else if ((capabilities & 3) != 0) {
+                if (packet->pathinfo.onpath) {
+                    cnx = packet->pathinfo.cnx;
+                    from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
+                    index = cnx->ix[packet->pathinfo.dir == 0];
+                    to = &packet->pathinfo.path->nodes[index];
+                    distance = NuVecXZDistSqr(&object->pos, &to->p, &offset);
+                    if (!(distance < to->r2)) {
+                        if ((cnx->flags[packet->pathinfo.dir] & 0x200) == 0 && packet->insidenodeix != index &&
+                            (packet->pathinfo.path->occupied[index / 8] & (1 << (index % 8))) != 0) {
+                            if (TryToTeleportToNextNode(owner, to) != 0) {
+                                return 0;
+                            }
+                            packet->jumpmode = 1;
+                        } else if (packet->jumpmode == 0) {
+                            distance = packet->pathinfo.dist * cnx->xzdist;
+                            packet->jumpmode = 1;
+                            if (packet->pathinfo.dir != 0) {
+                                if (distance < from->r) {
+                                    packet->jumpmode = 0;
+                                }
+                            } else if (distance > cnx->xzdist - to->r) {
+                                packet->jumpmode = 0;
+                            }
+                        }
+                    } else {
+                        packet->jumpmode = 0;
+                    }
+                } else {
+                    packet->jumpmode = 0;
+                }
+                if (packet->jumpmode != 0) {
+                    offset.x = to->p.x - from->p.x;
+                    offset.y = 0.0f;
+                    offset.z = to->p.z - from->p.z;
+                    radius = from->r;
+                    if (radius < 0.0f) {
+                        radius = 0.0f;
+                    }
+                    NuVecScale(&offset, &offset, radius / cnx->xzdist);
+                    NuVecAdd(&packet->goalp, &from->p, &offset);
+                    distance = NuVecXZDistSqr(&object->pos, &packet->goalp, &offset);
+                    if (ground != 0 && (distance < g_unk006457d4 * g_unk006457d4 || owner->respawn_timer > jump_stuck_time)) {
+                        ready = 1;
+                        packet->goalp = object->pos;
+                    }
+                    packet->goalr = 0.0f;
+                    if ((capabilities & 2) != 0) {
+                        jump_distance = g_unk006457dc;
+                    } else {
+                        jump_distance = g_unk006457d8;
+                    }
+                    if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x800) != 0) {
+                        packet->stuck_dont_jump_now = 1;
+                        packet->jumpmode = 1;
+                    }
+                    switch (packet->jumpmode) {
+                        case 1:
+                            if (ready != 0) {
+                                if ((cnx->flags[packet->pathinfo.dir] & 0x200) == 0 && packet->insidenodeix != index &&
+                                    (packet->pathinfo.path->occupied[index / 8] & (1 << (index % 8))) != 0) {
+                                    if (TryToTeleportToNextNode(owner, to) != 0) {
+                                        return 0;
+                                    }
+                                } else if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x800) == 0) {
+                                    if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x400) != 0 ||
+                                        ((to->flags | from->flags) & 2) == 0 || NuSpecialCompare(&from->platform, &to->platform) != 0) {
+                                        packet->jumpmode = 4;
+                                    } else {
+                                        packet->jumpmode = 2;
+                                    }
+                                }
+                            }
+                            break;
+                        case 2:
+                            if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x400) != 0) {
+                                packet->jumpmode = 4;
+                            } else {
+                                distance = NuVecDist(&object->pos, &to->p, &offset);
+                                if (((to->flags | from->flags) & 2) == 0 || distance - to->r > jump_distance) {
+                                    packet->jumpmode = 3;
+                                    if ((to->flags & 2) == 0) {
+                                        owner->unknown_db4 = distance;
+                                    } else {
+                                        owner->unknown_db4 = 0.0f;
+                                    }
+                                }
+                            }
+                            break;
+                        case 3:
+                            if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x400) != 0) {
+                                packet->jumpmode = 4;
+                            } else {
+                                distance = NuVecDist(&object->pos, &to->p, &offset);
+                                if (((to->flags | from->flags) & 2) == 0 || distance - to->r < jump_distance) {
+                                    if (((to->flags | from->flags) & 2) == 0) {
+                                        owner->unknown_db4 = 0.0f;
+                                    }
+                                    if (distance > owner->unknown_db4) {
+                                        packet->jumpmode = 4;
+                                        owner->unknown_db4 = 0.0f;
+                                    } else {
+                                        owner->unknown_db4 = distance;
+                                    }
+                                }
+                            }
+                            break;
+                        case 4:
+                            if ((cnx->flags[packet->pathinfo.dir] & 2) != 0) {
+                                if (owner->player.jump_reentry_timer <= 0.0f) {
+                                    packet->jumpmode = 5;
+                                    owner->portal_flags |= 0x200;
+                                }
+                                break;
+                            }
+                            packet->jumpmode = 5;
+                            owner->portal_flags &= ~0x200;
+                        case 5:
+                            if (TryToTeleportToNextNode(owner, to) != 0) {
+                                return 0;
+                            }
+                            blocked = 0;
+                            if ((cnx->flags[packet->pathinfo.dir] & 0x200) == 0) {
+                                other = Obj;
+                                for (i = 0; i < HIGHGAMEOBJECT; i++, other++) {
+                                    if ((other->flags_1fc_word & 1) == 0 || other == owner || (other->flags_1fc_word & 0x1000) == 0 ||
+                                        other->dead != 0) {
+                                        continue;
+                                    }
+                                    if (other != player && other->ai_packet.pathinfo.cnx == packet->pathinfo.cnx &&
+                                        other->ai_packet.jumptonode == NULL && other->ai_packet.jumpmode < packet->jumpmode) {
+                                        continue;
+                                    }
+                                    if (owner->collision_min.y > to->p.y + g_unk006457e0) {
+                                        if (other->collision_min.y > to->p.y + g_unk006457e0) {
+                                            continue;
+                                        }
+                                    } else if (owner->collision_min.y < to->p.y - g_unk006457e0 &&
+                                               other->collision_min.y < to->p.y - g_unk006457e0) {
+                                        continue;
+                                    }
+                                    radius = other->ai_packet.mover + other->ai_packet.mover + packet->mover;
+                                    offset.x = other->position.x - to->p.x;
+                                    if (offset.x < radius && offset.x > -radius) {
+                                        offset.z = other->position.z - to->p.z;
+                                        /* The second test is of x again, not of z. */
+                                        if (offset.z < radius && offset.x > -radius && other->collision_max.y >= to->p.y &&
+                                            other->collision_min.y <= to->p.y + owner->scaled_height &&
+                                            offset.x * offset.x + offset.z * offset.z < radius * radius) {
+                                            blocked = 1;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (blocked) {
+                                packet->jumpmode = 1;
+                            } else {
+                                packet->jumptonode = to;
+                                owner->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                            }
+                            break;
+                    }
+                    object->push_priority |= 0x2000;
+                    return 1;
+                }
+            }
+            if ((capabilities & 0x18) != 0) {
+                cnx = packet->pathinfo.cnx;
+                if (owner->special_move_timer == 0.0f) {
+                    to = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir == 0]];
+                    if (owner->player.character_context == 0xf || owner->player.character_context == 0x11 ||
+                        (owner->player.character_context == 0 && owner->player.action_movement_state == 6)) {
+                        packet->goalp = to->p;
+                        packet->goalr = 0.0f;
+                        owner->ai_packet.jumptonode = to;
+                        owner->helper_type = 1;
+                        owner->helper_wait = 0;
+                        owner->special_move_timer = 0.0f;
+                        object->push_priority |= 0x2000;
+                        return 1;
+                    }
+                    if (TryToTeleportToNextNode(owner, to) != 0) {
+                        return 0;
+                    }
+                    packet->goalp = packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]].p;
+                    packet->goalr = 0.0f;
+                    owner->player.pad->buttons_held |= GAMEPAD_SPECIAL;
+                    owner->player.pad->buttons_pressed |= GAMEPAD_SPECIAL;
+                    object->push_priority |= 0x2000;
+                    return 1;
+                }
+                packet->goalp = object->pos;
+                packet->goalr = 0.0f;
+                object->push_priority |= 0x2000;
+                return 1;
+            }
+            if ((capabilities & 0x20000000) != 0) {
+                cnx = packet->pathinfo.cnx;
+                if (packet->pathinfo.dist > 0.5f) {
+                    far_end = 0;
+                } else {
+                    far_end = 1;
+                }
+                from = &packet->pathinfo.path->nodes[cnx->ix[far_end == 0]];
+                to = &packet->pathinfo.path->nodes[cnx->ix[far_end]];
+                offset.x = to->p.x - from->p.x;
+                offset.y = 0.0f;
+                offset.z = to->p.z - from->p.z;
+                radius = from->r - packet->mover;
+                if (radius < 0.0f) {
+                    radius = 0.0f;
+                }
+                NuVecScale(&offset, &offset, radius / cnx->xzdist);
+                NuVecAdd(&packet->goalp, &from->p, &offset);
+                offset.x = packet->pathinfo.width;
+                offset.y = 0.0f;
+                offset.z = 0.0f;
+                NuVecRotateY(&offset, &offset, cnx->roty);
+                NuVecAdd(&packet->goalp, &packet->goalp, &offset);
+                packet->goalr = 0.0f;
+                distance = NuVecXZDistSqr(&object->pos, &packet->goalp, &offset);
+                if (!(distance < g_unk006457d4 * g_unk006457d4) ||
+                    (packet->dest_pathinfo.cnx == cnx && (far_end != 0 ? packet->dest_pathinfo.dist < 1.0f - to->r / cnx->xzdist
+                                                                       : to->r / cnx->xzdist < packet->dest_pathinfo.dist))) {
+                    packet->jumpmode = 0;
+                } else {
+                    if (packet->pathinfo.dir == far_end) {
+                        return 0;
+                    }
+                    switch (packet->jumpmode) {
+                        case 0:
+                            if (cnx->open == 0) {
+                                packet->jumpmode = 1;
+                            }
+                            break;
+                        case 1:
+                            if (cnx->open != 0) {
+                                packet->jumptonode = to;
+                            }
+                            break;
+                    }
+                }
+                object->push_priority |= 0x2000;
+                return 1;
+            }
+            if ((capabilities & 0x40) != 0) {
+                cnx = packet->pathinfo.cnx;
+                index = cnx->ix[packet->pathinfo.dir == 0];
+                from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
+                to = &packet->pathinfo.path->nodes[index];
+                packet->goalp = from->p;
+                packet->goalr = 0.0f;
+                if ((cnx->flags[packet->pathinfo.dir] & 0x200) == 0 &&
+                    (packet->pathinfo.path->occupied[index / 8] & (1 << (index % 8))) != 0) {
+                    if (TryToTeleportToNextNode(owner, to) != 0) {
+                        return 0;
+                    }
+                    packet->jumpmode = 0;
+                } else {
+                    if (packet->jumpmode != 0 && TryToTeleportToNextNode(owner, to) != 0) {
+                        return 0;
+                    }
+                    switch (packet->jumpmode) {
+                        case 0:
+                            if (owner->player.character_context != 0x12) {
+                                break;
+                            }
+                            packet->jumpmode = 1;
+                        case 1:
+                            if (owner->player.character_context == 0x12 &&
+                                !(owner->collision_min.y > WORLD->tubes[(unsigned char)owner->player.unknown_68f].top &&
+                                  owner->velocity.y > 0.0f)) {
+                                break;
+                            }
+                            packet->jumpmode = 2;
+                        case 2:
+                            packet->jumptonode = to;
+                            packet->jumpmode = 0;
+                            packet->goalp = to->p;
+                            packet->goalr = 0.0f;
+                            break;
+                    }
+                }
+                object->push_priority |= 0x2000;
+                return 1;
+            }
+            if ((capabilities & 0x1000) != 0) {
+                cnx = packet->pathinfo.cnx;
+                to = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir == 0]];
+                if ((cnx->flags[packet->pathinfo.dir] & 0x800) != 0) {
+                    packet->goalp = packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]].p;
+                    packet->stuck_dont_jump_now = 1;
+                    packet->goalr = 0.0f;
+                    object->push_priority |= 0x2000;
+                    return 1;
+                }
+                if (TryToTeleportToNextNode(owner, to) != 0) {
+                    return 0;
+                }
+                StartBigJump(owner, &to->p, 0, 0.5f, 1.0f, 0);
+                owner->ai_packet.jumptonode = to;
+                owner->helper_type = 2;
+                owner->helper_wait = 0;
+                owner->special_move_timer = 0.0f;
+                return 0;
+            }
+            if ((capabilities & 0x8000) != 0 && (owner->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) != 0) {
+                other = owner->player.takeover_source;
+                if (other != NULL) {
+                    to = &packet->pathinfo.path->nodes[packet->pathinfo.cnx->ix[packet->pathinfo.dir == 0]];
+                    ReleaseTakeOver(other);
+                    StartBigJump(other, &to->p, 0, 0.5f, 1.0f, 0);
+                    other->ai_packet.jumptonode = to;
+                    other->helper_type = 2;
+                    other->helper_wait = 0;
+                    other->special_move_timer = 0.0f;
+                }
+                return 1;
+            }
+        }
+    }
+    if (packet->can_teleport && !owner->tag_disabled && drop_back_in_timer > 0.0f &&
+        (packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0xd8000000) == 0) {
+        TryToTeleportToNextNode(owner, &packet->pathinfo.path->nodes[packet->pathinfo.cnx->ix[packet->pathinfo.dir == 0]]);
+    }
     return 0;
 }
 

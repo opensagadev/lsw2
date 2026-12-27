@@ -37,6 +37,9 @@ extern "C" {
     void ResetRumble(RUMBLE_PACKET_RESOURCE *rumble);
     void PortalCreature(GAMEOBJECT *obj, int on, int flag, i16 room);
     void ResetCode(GAMEOBJECT *obj);
+    void TerrainPlayer(GAMEOBJECT *obj);
+    void KeepOnScreen(GAMEOBJECT *obj);
+    void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound);
     extern int g_unk0066a380; /* no creatures are added while it is set */
 #ifdef __cplusplus
 }

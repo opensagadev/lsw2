@@ -17,6 +17,8 @@
 #include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legoapi/cheats.h"
+#include "legoapi/doors.h"
+#include "legoapi/gamemessages.h"
 #include "legoapi/zipups.h"
 #include "legogame/creature.h"
 #include "legogame/customise.h"
@@ -28,6 +30,7 @@
 #include "legogame/game_obj.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
+#include "legogame/missions.h"
 #include "legogame/motion.h"
 #include "legogame/move.h"
 #include "legogame/players.h"
@@ -39,6 +42,8 @@ extern "C" {
 #include "gameapi/gamelib/audio.h"
 #include "gameapi/gamelib/NewTerrain.h"
 #include "gameapi/rtl/rtl.h"
+#include "gameapi/ai/aisys/socksys.h"
+#include "nu2api/nu3d/nuportal.h"
 #include "nu2api/gamelib/debris.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nufloat.h"
@@ -46,6 +51,30 @@ extern "C" {
 #include "nu2api/numath/nurand.h"
 
     void NuSoundClearLoopHold(NUVEC *position, int unknown);
+    void SetPlayer(void);
+    void PlayerRumble(GAMEOBJECT *object);
+    void MovePlayerSpline(GAMEOBJECT *object);
+    void MovePlayer(GAMEOBJECT *object);
+    void AnimatePlayer(GAMEOBJECT *object);
+    int TagCode(GAMEOBJECT *from, GAMEOBJECT *to, int silent);
+    void RememberPlayerIDs(int force, int first, int second);
+    int InDoubleScoreZone(GAMEOBJECT *object);
+    extern float Hub_PadSpeed[2];
+    extern GAMEOBJECT *CarWashHack;
+    extern signed char (*adtab)[4];
+    extern int g_unk037060b8;
+    extern int timebase_updates;
+    extern float InteractionArrowScale;
+    extern unsigned char *RoomVisible;
+    extern NUVEC g_unk03735dfc;
+    extern float g_unk0066b6e0[2];
+    extern float Fade;
+    extern int DoubleScore;
+    extern int dagobah_training;
+    extern GAMEOBJECT *player_tag_to;
+    extern GAMEOBJECT *player_tag_from;
+    extern float player_tag_timer;
+    extern int do_player_tag;
 }
 
 float g_unk00645788 = 0.0f;
@@ -54,6 +83,7 @@ int g_unk00645790 = 0;
 float g_unk00645794 = 0.1f;
 float g_unk00645798 = 1.0f;
 NUVEC g_unk0064579c = {0.0f, 0.0f, 0.0f};
+int g_unk006457ac = 1; /* the adaptive difficulty: 0 easier, 2 harder */
 
 /* A speeder bike that flies on after its rider was killed. */
 typedef struct BIKEPART {
@@ -1857,6 +1887,489 @@ extern "C" void ManageGameObjects(void) {
                 }
             }
         }
+    }
+}
+
+/* A quotient that is 0 when either operand is 0. */
+static float GameObjFdiv(float numerator, float denominator) {
+    if (numerator == 0.0f || denominator == 0.0f) {
+        return 0.0f;
+    }
+    return numerator / denominator;
+}
+
+void UpdateGameObjects(void) {
+    NUVEC position;
+    NUVEC offset;
+    char text[112];
+    GAMEMESSAGE *message;
+    GAMEOBJECT *object;
+    GAMEOBJECT *luke;
+    NUVEC *velocity;
+    int near_luke;
+    int i;
+    int step;
+    int joint;
+    int lighting_start;
+    int show[2];
+    int green;
+    int blue;
+    unsigned int interval;
+    float distance;
+    float frame_time;
+    float value;
+    float arrow_offset;
+    float base;
+    float phase;
+    if (WORLD->level_idx == 0xb0) {
+        Hub_PadSpeed[1] = 0.0f;
+        Hub_PadSpeed[0] = 0.0f;
+    }
+    SetPlayer();
+    CarWashHack = NULL;
+    g_unk006457ac = 1;
+    if (ExtrasCheats[25].on != 0) {
+        step = adtab[adaptivedifficulty.level][3];
+        if (step == 1) {
+            g_unk006457ac = 0;
+        } else if (step == -1) {
+            g_unk006457ac = 2;
+        }
+    }
+    GhostLightMul = SeekLinearF(GhostLightMul, 0.5f * (qrand() * (1.0f / 65535.0f)) + 0.75f, FRAMETIME + FRAMETIME);
+    if (GhostLightMul == GhostLightTargetMul) {
+        GhostLightTargetMul = 0.5f * (qrand() * (1.0f / 65535.0f)) + 0.75f;
+    }
+    g_unk037060b8 = 0;
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if ((object->flags_1fc_word & 1) == 0 || (object->flags_1fc_word & 0x1000) == 0) {
+            continue;
+        }
+        if ((object->flags_ef4 & 1) != 0) {
+            object->ai_elapsed_time = 0.0f;
+        }
+        object->ai_elapsed_time += FRAMETIME;
+        interval = 1;
+        if (timebase_updates != 0 && object->creature) {
+            if (object->unknown_dcc_24 || object->no_time_based_update || (CInfo[object->player.character_context].flags & 0x200) != 0 ||
+                object->supporting_platform_id != -1) {
+                interval = 1;
+            } else if (object->player.rider != NULL && object->player.character_context == 0x3d) {
+                interval = 1;
+            } else if (RoomVisible[object->portal_room] == 0 || object->model_draw_result == 0) {
+                interval = 10;
+            } else if (object->ground_flags == 0) {
+                interval = 1;
+            } else {
+                distance = NuVecDistSqr(&object->collision_position, &g_unk03735dfc, &offset);
+                for (step = 0; step < 4; step++) {
+                    if (object->character_data->game_character->ai_update_intervals[step] == 0) {
+                        break;
+                    }
+                    if (distance > object->character_data->game_character->ai_update_distances[step] *
+                                       object->character_data->game_character->ai_update_distances[step]) {
+                        interval = object->character_data->game_character->ai_update_intervals[step];
+                        break;
+                    }
+                }
+            }
+        }
+        if (interval == 1) {
+            object->flags_ef4 |= 2;
+        } else {
+            object->flags_ef4 &= ~2;
+        }
+        if ((object->object_id + GameTimer.update_count) % interval == 0) {
+            object->flags_ef4 |= 1;
+            if (object->creature) {
+                object->position = object->ai_update_position;
+            }
+        } else {
+            object->flags_ef4 &= ~1;
+        }
+    }
+    GameAIProcess();
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if ((object->flags_1fc_word & 1) == 0 || (object->flags_1fc_word & 0x1000) == 0 || !object->creature) {
+            continue;
+        }
+        if ((object->flags_ef4 & 1) != 0) {
+            frame_time = FRAMETIME;
+            FRAMETIME = object->ai_elapsed_time;
+            object->player.flags_e20 &= ~0x40;
+            if (object->spawn_protection_timer > 0.0f) {
+                object->spawn_protection_timer -= FRAMETIME;
+            }
+            object->in_jump_context = object->player.character_context == 0;
+            object->vehicle_hit_timer -= FRAMETIME;
+            if (object->player.shield_timer > 0.0f) {
+                object->player.shield_timer -= FRAMETIME;
+            }
+            if (object->move_override != NULL) {
+                object->move_override(object);
+            } else if (object->movement_spline_position.spline != NULL) {
+                MovePlayerSpline(object);
+            } else {
+                MovePlayer(object);
+            }
+            if ((object->portal_flags & 0x40000) != 0 && (object->flags_1fc & 4) == 0) {
+                object->portal_room = -1;
+                if ((object->portal_flags & 0x80000) != 0 && WORLD->current_gscn != NULL) {
+                    object->portal_room = NuPortalWhichRoom(WORLD->current_gscn, &object->collision_position);
+                }
+            }
+            FRAMETIME = frame_time;
+        }
+        if (object->character_data->game_character->variant == 9) {
+            if (object->model_draw_result != 0) {
+                if ((object->flags_ef4 & 0x20) == 0 && g_unk0066b6e0[0] <= 0.0f) {
+                    PlaySfx("veh_tie_by", &object->collision_position);
+                    g_unk0066b6e0[0] = (qrand() * (1.0f / 65535.0f)) * 0.5f + 0.5f;
+                }
+            } else if ((object->flags_ef4 & 0x20) != 0 && g_unk0066b6e0[1] <= 0.0f) {
+                PlaySfx("veh_tie_by", &object->collision_position);
+                g_unk0066b6e0[1] = (qrand() * (1.0f / 65535.0f)) * 0.5f + 0.5f;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        object = Player[i];
+        if (object == NULL || (object->flags_1fc_word & 1) == 0 || (object->flags_1fc_word & 0x1000) == 0) {
+            continue;
+        }
+        object->player.update_skipped =
+            VehicleArea != 0 && (object->player_slot == 0 || object->player_slot == 1) && !object->player_controlled;
+        if (object->player.hud_icon_timer > 0.0f) {
+            object->player.hud_icon_timer -= FRAMETIME;
+        }
+        if (object->player.unknown_5fc > 0.0f) {
+            object->player.unknown_5fc -= FRAMETIME;
+        }
+        if (object->spawn_protection_timer > 0.0f) {
+            object->spawn_protection_timer -= FRAMETIME;
+        }
+        if (object->player_controlled && ExtrasCheats[16].on != 0 && object->current_hp > 0 && object->current_hp < object->max_hitpoints &&
+            object->vehicle_hit_timer <= 0.0f && object->spawn_protection_timer <= 0.0f && qrand() < 0x400) {
+            object->current_hp++;
+            PlaySfx("PickupHeart", &object->collision_position);
+        }
+        value = 1.0f;
+        if (object->vehicle_hit_timer > 0.0f && object->player_controlled && ExtrasCheats[25].on != 0) {
+            step = adtab[adaptivedifficulty.level][2];
+            if (step == 1) {
+                value = 2.0f;
+            } else if (step == -1) {
+                value = 0.5f;
+            }
+        }
+        object->vehicle_hit_timer -= FRAMETIME * value;
+        if (object->player.shield_timer > 0.0f) {
+            object->player.shield_timer -= FRAMETIME;
+        }
+        object->in_jump_context = object->player.character_context == 0;
+        if (object->player_controlled) {
+            if (object->player.pad->bound_pad != NULL) {
+                PlayerRumble(object);
+                TogglePlayerCharacter(object, 0, 1);
+            }
+        } else if (FreePlay != 0) {
+            TogglePlayerCharacter(object, 0, 0);
+        }
+        if (object->move_override != NULL) {
+            object->move_override(object);
+        } else if (object->movement_spline_position.spline != NULL) {
+            MovePlayerSpline(object);
+        } else {
+            MovePlayer(object);
+        }
+        if ((object->portal_flags & 0x40000) != 0 && (object->flags_1fc & 4) == 0) {
+            object->portal_room = -1;
+            if ((object->portal_flags & 0x80000) != 0 && WORLD->current_gscn != NULL) {
+                object->portal_room = NuPortalWhichRoom(WORLD->current_gscn, &object->collision_position);
+            }
+        }
+    }
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if ((object->flags_1fc_word & 1) != 0 && (object->flags_1fc_word & 0x1000) != 0 && object->creature) {
+            if ((object->flags_ef4 & 1) != 0) {
+                frame_time = FRAMETIME;
+                FRAMETIME = object->ai_elapsed_time;
+                TerrainPlayer(object);
+                FRAMETIME = frame_time;
+                object->ai_update_position = object->position;
+                object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
+            } else {
+                ResetCode(object);
+                object->position.x += object->velocity.x * FRAMETIME;
+                object->position.y += object->ai_vertical_velocity * FRAMETIME;
+                object->position.z += object->velocity.z * FRAMETIME;
+                GameObjectOrigin(object);
+            }
+            AnimatePlayer(object);
+            if (WORLD->sock_sys != NULL && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) != 0) {
+                ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                    &object->sock_position);
+                ComplexSockAngles(&object->player.sock_angles);
+            } else {
+                object->sock_position.segment = -1;
+                object->sock_position.sock_index = -1;
+            }
+            if (WORLD->level_idx != 0x8c || disable_narrow_socks != 0 || object->id != ID_SPEEDERBIKE || object->dead == 0) {
+                UpdateLastSafePosition(object);
+            }
+            if (object->dead == 1) {
+                object->collision_scale = 1.0f - object->death_timer / object->death_delay;
+            } else {
+                object->collision_scale = 1.0f;
+            }
+            if (object->snake_body != NULL) {
+                object->collision_scale *= object->snake_body->scale;
+            }
+            if (object->scale_override != 1000000000.0f) {
+                object->collision_scale = object->scale_override;
+            }
+            object->origin_scale = object->character_data->model_scale * object->collision_scale;
+            ScaleGameObject(object);
+            GameObjectDimensions(object);
+            AddSurfaceRipples(object);
+            if (object->use_model_origin < 0xff) {
+                object->use_model_origin++;
+            }
+            NuCameraTransformScreenClip(&object->player.camera_screen_position, &object->collision_position, 1, NULL);
+            GameObjectToCameraCode(object);
+        }
+        object->portal_flags &= ~1;
+        if (object->unknown_db0 > 0.0f) {
+            object->unknown_db0 -= FRAMETIME;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        object = Player[i];
+        if (object == NULL || (object->flags_1fc_word & 1) == 0 || (object->flags_1fc_word & 0x1000) == 0) {
+            continue;
+        }
+        if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
+            velocity = &object->velocity;
+            object->player.reset_velocity = *velocity;
+            object->player.pre_terrain_speed = NuFsqrt(velocity->x * velocity->x + velocity->y * velocity->y + velocity->z * velocity->z);
+        }
+        TerrainPlayer(object);
+        object->ai_update_position = object->position;
+        object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
+        AnimatePlayer(object);
+        if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
+            object->player.post_terrain_speed = NuFsqrt(object->velocity.y * object->velocity.y + object->velocity.z * object->velocity.z +
+                                                        object->velocity.x * object->velocity.x);
+        }
+        if (object->player.previous_sock_position != NULL) {
+            *object->player.previous_sock_position = object->sock_position;
+        }
+        if (WORLD->sock_sys != NULL && (object->player_controlled || VehicleArea != 0)) {
+            ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                &object->sock_position);
+            ComplexSockAngles(&object->player.sock_angles);
+        } else {
+            object->sock_position.segment = -1;
+            object->sock_position.sock_index = -1;
+            if (object->player.previous_sock_position != NULL) {
+                object->player.previous_sock_position->segment = -1;
+                object->player.previous_sock_position->sock_index = -1;
+            }
+        }
+        UpdateLastSafePosition(object);
+        if (object->sock_position.sock_index != -1) {
+            plr_lastpos = object->start_position;
+            if (object->player.previous_sock_position != NULL && object->player.previous_sock_position->sock_index == -1) {
+                *object->player.previous_sock_position = object->sock_position;
+            }
+        } else {
+            plr_lastpos = object->position;
+        }
+        KeepOnScreen(object);
+        CheckDoors(object);
+        UpdateCoinPacket(object->player.coin_packet, object->player_controlled);
+        if (object->player_controlled && object->dead == 0 && object->player.character_context != 0x2c &&
+            !(object->player.character_context == 0xf && object->player.context_phase == 1)) {
+            PickupCollide(object);
+        } else {
+            ResetCoinPacket(object->player.coin_packet);
+        }
+        if (object->dead == 1) {
+            object->collision_scale = 1.0f - object->death_timer / object->death_delay;
+        } else {
+            object->collision_scale = 1.0f;
+        }
+        if (object->scale_override != 1000000000.0f) {
+            object->collision_scale = object->scale_override;
+        }
+        object->origin_scale = object->character_data->model_scale * object->collision_scale;
+        ScaleGameObject(object);
+        GameObjectDimensions(object);
+        AddSurfaceRipples(object);
+        if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 && object->dead == 0 && object->model_draw_result != 0 &&
+            !object->player.update_skipped) {
+            AddSurfaceDebris(object);
+        }
+        if (object->use_model_origin < 0xff) {
+            object->use_model_origin++;
+        }
+        NuCameraTransformScreenClip(&object->player.camera_screen_position, &object->collision_position, 1, NULL);
+        GameObjectToCameraCode(object);
+        if (object->player_controlled && Fade == -0.1f && InDoubleScoreZone(object) != 0) {
+            DoubleScore |= 1 << object->player_slot;
+        }
+    }
+    if (MainFrameCounters.third_frame == -1) {
+        lighting_start = 0;
+    } else {
+        lighting_start = MainFrameCounters.third_frame * HIGHGAMEOBJECT / 3;
+    }
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if (RoomVisible[object->portal_room] == 0 || (object->flags_1fc_word & 1) == 0 || (object->flags_1fc_word & 0x1000) == 0) {
+            continue;
+        }
+        /* A character that can be carried and stands in front of the player's Luke, near him. */
+        near_luke = 0;
+        if (object->can_be_carried && dagobah_training != 0 && object->player.rider == NULL) {
+            luke = FindGameObject(0x99, 0, 1, 1, 0);
+            if (luke != NULL && (luke->flags_1fc & 0x80) != 0 && NuVecDistSqr(&object->position, &luke->position, &offset) < 0.7f * 0.7f) {
+                NuVecRotateY(&offset, &offset, -luke->movement_angle);
+                if (offset.z > 0.0f) {
+                    near_luke = 1;
+                }
+            }
+        }
+        value = 1.0f;
+        if ((object->player.flags_e24 & 0x40) == 0 && near_luke == 0) {
+            value = 0.0f;
+        }
+        object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, value, FRAMETIME + FRAMETIME);
+        if (object->model_draw_result == 0) {
+            continue;
+        }
+        if (i >= lighting_start && i < HIGHGAMEOBJECT) {
+            LightGameObject(object);
+        }
+        if (object->player.arrow_blend > 0.0f) {
+            joint = object->character_data->game_character->ride_locator;
+            if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
+                position = *(NUVEC *)&object->player.locator_matrices[joint]._30;
+            } else {
+                position = object->upper_position;
+            }
+            arrow_offset = object->bounds_half_height * (object->id == 0x2a ? 0.35f : 0.5f);
+            if (arrow_offset < 0.21f) {
+                arrow_offset = 0.21f;
+            }
+            position.y += arrow_offset;
+            arrow_offset = object->bounds_radius * 0.05f;
+            base = (u16)((object->object_id & 7) << 13);
+            phase = NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5f;
+            position.x += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
+            phase = NuFmod(GameTimer.time_elapsed, 1.174f) / 1.174f;
+            position.y += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset * 0.75f;
+            phase = NuFmod(GameTimer.time_elapsed, 1.259f) / 1.259f;
+            position.z += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
+            NuStrCpy(text, "\xc2\xa3");
+            gamemsg_align = 4;
+            message = AddGameMessage(text, &position, InteractionArrowScale, NULL, 0.0f, 0xff, 0xff, 0xff,
+                                     GAMEMSG_ONE_FRAME | GAMEMSG_KEEP | 3, 0.0f);
+            if (message != NULL) {
+                phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f;
+                message->alpha = (int)((NU_SIN_LUT_F(phase * 65536.0f) * 24.0f + 104.0f) * object->player.arrow_blend);
+            }
+        }
+    }
+    CollideGameObjects();
+    if (do_player_tag != 0) {
+        if (player_tag_to != NULL && player_tag_from != NULL && player_tag_to != player_tag_from &&
+            (player_tag_to->flags_1fc_word & 1) != 0 && (player_tag_to->flags_1fc_word & 0x1000) != 0 && player_tag_to->dead == 0 &&
+            (player_tag_to->portal_flags & 0x200000) == 0 && (player_tag_from->flags_1fc_word & 1) != 0 &&
+            (player_tag_from->flags_1fc_word & 0x1000) != 0 && player_tag_from->dead == 0 &&
+            (player_tag_from->portal_flags & 0x200000) == 0 && TagCode(player_tag_to, player_tag_from, 0) != 0) {
+            PlaySfx("SwChar", &player_tag_to->collision_position);
+            GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+            RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->id : -1, Player[1] != NULL ? Player[1]->id : -1);
+            NewTransfer(player_tag_to, player_tag_from);
+            NewTransfer(player_tag_from, player_tag_to);
+            player_tag_to->player.hud_icon_timer = 2.0f;
+            player_tag_from->player.hud_icon_timer = 2.0f;
+        }
+        player_tag_to = NULL;
+        player_tag_from = NULL;
+        player_tag_timer = 0.0f;
+        do_player_tag = 0;
+    } else if (player_tag_timer > 0.0f) {
+        player_tag_timer -= FRAMETIME;
+        if (player_tag_timer < 0.0f || player_tag_to == NULL || player_tag_from == NULL || (player_tag_to->flags_1fc_word & 1) == 0 ||
+            (player_tag_to->flags_1fc_word & 0x1000) == 0 || player_tag_to->dead != 0 || (player_tag_to->portal_flags & 0x200000) != 0 ||
+            (player_tag_from->flags_1fc_word & 1) == 0 || (player_tag_from->flags_1fc_word & 0x1000) == 0 || player_tag_from->dead != 0 ||
+            (player_tag_from->portal_flags & 0x200000) != 0) {
+            player_tag_to = NULL;
+            player_tag_from = NULL;
+            player_tag_timer = 0.0f;
+            do_player_tag = 0;
+        }
+    }
+    show[0] = show[1] = 0;
+    if ((VehicleArea != 0 || (BonusArea != 0 && WORLD->area_index == 0x1b) || (WORLD->level_idx == 0x8c && disable_narrow_socks == 0)) &&
+        Player[0] != NULL && (Player[0]->flags_1fc & 0x80) != 0 && Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0) {
+        show[0] = show[1] = 1;
+    } else {
+        if (Player[0] != NULL && (Player[0]->flags_1fc & 0x80) != 0 && (Player[0]->player.flags_e24 & 0x2000) != 0 &&
+            Player[0]->player.rider != NULL && (Player[0]->id == 0xa0 || Player[0]->id == 0xe1 || Player[0]->id == 0x2a)) {
+            show[0] = 2;
+        }
+        if (Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0 && (Player[1]->player.flags_e24 & 0x2000) != 0 &&
+            Player[1]->player.rider != NULL && (Player[1]->id == 0xa0 || Player[1]->id == 0xe1 || Player[1]->id == 0x2a)) {
+            show[1] = 2;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        object = Player[i];
+        if (object == NULL || show[i] == 0 || object->dead != 0) {
+            continue;
+        }
+        if (object->player.hud_icon_timer > 0.0f) {
+            continue;
+        }
+        if (show[i] == 2) {
+            joint = object->character_data->game_character->ride_locator;
+            if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
+                position = *(NUVEC *)&object->player.locator_matrices[joint]._30;
+            } else {
+                position = object->upper_position;
+            }
+            if (object->id == 0x2a) {
+                position.y += 0.35f * object->bounds_half_height;
+            } else {
+                position.y += 0.5f * object->bounds_half_height;
+            }
+        } else {
+            position.x = object->collision_position.x;
+            position.y = object->bounds_half_height * 1.5f + object->collision_position.y;
+            position.z = object->collision_position.z;
+        }
+        gamemsg_align = 4;
+        if (i == 0) {
+            green = 0x7f;
+            blue = 0xff;
+        } else {
+            green = 0xff;
+            blue = 0;
+        }
+        message = AddGameMessage("\xc2\xa3", &position, 0.666f, NULL, 0.0f, 0, green, blue, GAMEMSG_ONE_FRAME | 3, 0.0f);
+        if (message != NULL) {
+            phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f;
+            message->alpha = (int)(NU_SIN_LUT_F(phase * 65536.0f) * 48.0f + 80.0f);
+        }
+    }
+    if (MissionMode != 0 && CurrentMission != NULL) {
+        CheckMissionEnd();
     }
 }
 

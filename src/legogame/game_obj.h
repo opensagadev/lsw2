@@ -9,6 +9,7 @@
 extern "C" {
 #endif
     void ClearGameObjects(void);
+    void UpdateGameObjects(void);
     void CountGameObjects(void);
     GAMEOBJECT *AddGameObject(void);
     void RemoveGameObject(GAMEOBJECT *object);

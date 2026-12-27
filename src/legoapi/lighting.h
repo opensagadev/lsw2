@@ -14,6 +14,7 @@ extern "C" {
 
     extern RTLDATA LevelLightingData;
     extern float GhostLightMul;
+    extern float GhostLightTargetMul;
 
     void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1, NUVEC *direction1, NUVEC *colour2, NUVEC *direction2, NUVEC *ambient);
     void SetLights_RTLDATA(RTLDATA *data, float scale);

@@ -44,15 +44,6 @@ extern "C" {
 #include "nu2api/nusound3/nusound.h"
 }
 
-/* Things that happen only every second, third or fourth frame. */
-typedef struct FRAMECOUNTERS {
-    signed char warmup_frame;
-    signed char every_frame;
-    signed char alternate_frame;
-    signed char third_frame;
-    signed char fourth_frame;
-} FRAMECOUNTERS;
-
 extern "C" {
     extern VARIPTR g_unk0066a3dc; /* the buffer of what stays loaded */
     extern VARIPTR g_unk0066a3e0; /* and its end */
@@ -68,7 +59,6 @@ extern "C" {
     extern int g_unk0064e2f0; /* the size of the character buffer */
 
     extern int do_multiframe_update;
-    extern FRAMECOUNTERS MainFrameCounters;
 
     extern int NuMainRendererControl;
     extern int g_unk0066a410; /* only the debris goes on */
@@ -115,7 +105,6 @@ extern "C" {
     void BuildIts_Draw(WORLDINFO *world);
     void InitForceOnScreenTab(void);
     void ManageGameObjects(void);
-    void FUN_00443f80(void);
     void PlayerRumble(GAMEOBJECT *obj);
     void ShoveObjectSysReset(void);
     void FUN_004ae950(WORLDINFO *world);
@@ -302,7 +291,7 @@ void NuMainUpdateFrame(int *moved) {
         InitForceOnScreenTab();
         if (CUTSTOPGAME == 0) {
             ManageGameObjects();
-            FUN_00443f80();
+            UpdateGameObjects();
         } else {
             for (index = 0; index < 8; index++) {
                 if (Player[index] != NULL && Player[index]->player_controlled && Player[index]->player.pad->bound_pad != NULL) {

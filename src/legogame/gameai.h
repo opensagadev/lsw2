@@ -80,6 +80,24 @@ extern "C" {
     void AIPathCnxControlSysUpdate(AIPATHCNXCONTROLSYS *system);
     AIPATHCNXCONTROLSYS *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *buffer_end, int count);
     AILOCATORGROUPSYS *AILocatorGroupSysCreate(VARIPTR *buffer, VARIPTR *buffer_end);
+    extern int GameAiLosDivisor;           /* how many times a second everyone's lines of sight are checked */
+    extern float DEFENDTIME;               /* how long a weapon stays out after an opponent was near */
+    extern float jump_stuck_time;          /* stuck for so long: jump */
+    extern float draw_attention_distance;  /* how much farther one is seen that draws attention */
+    extern float GameAiPartyFollowSpacing; /* how far apart the party follows */
+    extern float g_unk006457d4;            /* close enough to where it goes */
+    extern float g_unk006457d8;            /* how far from its target a jump starts */
+    extern float g_unk006457dc;            /* the same for a double jump */
+    extern float g_unk006457e0;            /* the height by which one is above or below a place */
+    extern int WALKSTEALTH;                /* walking makes no noise */
+    extern float timetogetlos;
+    extern int test_new_interaction;
+    extern int debug_ignore_players;
+    extern float party_follow_offsets[8];
+    extern int active_goody_count;
+    extern int active_baddy_count;
+    extern int active_neutral_count;
+    void GameAIProcess(void);
     void GameAISysInit(void);
     void GameAISysReset(AISYS *system);
     void GameAISysStartFrame(AISYS *system);

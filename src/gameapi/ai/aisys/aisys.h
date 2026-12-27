@@ -667,7 +667,6 @@ void DestroyAIGroup(AIGROUP *group);
 void AISysProcess(AISYS *aisys, APIOBJECT *player, APIOBJECT *player2);
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *p, float r);
 void AIAntinodeCullSingleFrame(void);
-void AISysFindRoute(AIPACKET *ai);
 void LEGO_AISysCreatureInteraction2D(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, int *dontpush, float _FRAMETIME);
 void AISysCreatureAntinodeInteraction(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, int *dontpush);
 void AISysCharacterSetPath(AIPACKET *ai, AIPATH *path);
@@ -774,4 +773,5 @@ extern char default_max_n_respawns;
 extern float default_min_t_respawn;
 extern float default_max_t_respawn;
 
+void AISysFindRoute(AIPACKET *ai);
 #endif

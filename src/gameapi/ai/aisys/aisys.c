@@ -1562,7 +1562,7 @@ int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int g
 
 /* Pick the next special route that both the connection and the character allow
  *. */
-static void AISysFindRoute(AIPACKET *ai) {
+void AISysFindRoute(AIPACKET *ai) {
     unsigned char nroutes;
     int route;
     int start_route;

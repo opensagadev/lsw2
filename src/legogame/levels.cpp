@@ -93,6 +93,7 @@ extern "C" {
 
     extern u16 g_unk03707530[8];    /* the angle of each player at the start */
     extern NUVEC *g_unk037079a0[8]; /* the position of each player at the start */
+    void NuSoundStopRumble(void);
     extern float DoubleScoreTime;
     extern int g_unk0066a2b0;
     extern int g_unk0066b3c4;
@@ -1486,6 +1487,10 @@ extern "C" void ReadPads(void) {
     g_unk00669c6c = 0;
 }
 
+extern "C" void StopPadMotors(void) {
+    NuSoundStopRumble();
+}
+
 /* Pauses the game when the pad of a player is gone. */
 static void FUN_00467e50(int index) {
     if (Paused == 0 && NoPad(index, 1) != 0 && g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 &&
@@ -1786,11 +1791,13 @@ extern "C" int FindLevel(char *name, int area) {
 }
 
 extern "C" int IsCategory(GAMEOBJECT *object, int category) {
-    if ((object->character_data->model_flags & CharCategory[category].model_flags) == CharCategory[category].model_flags &&
-        object->id != 0xa2 && object->id != 0xa3 &&
-        ((CharCategory[category].model_flags & CHARACTER_MODEL_JEDI) == 0 ||
-         (object->id != 0x37 && object->id != 0x3b && object->id != 0xbd))) {
-        return 1;
+    int id;
+    if ((object->character_data->model_flags & CharCategory[category].model_flags) == CharCategory[category].model_flags) {
+        id = object->id;
+        if (id != 0xa2 && id != 0xa3 &&
+            ((CharCategory[category].model_flags & CHARACTER_MODEL_JEDI) == 0 || (id != 0x37 && id != 0x3b && id != 0xbd))) {
+            return 1;
+        }
     }
     return 0;
 }

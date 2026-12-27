@@ -8,10 +8,20 @@ typedef struct TIMER_s {
     unsigned int update_count;
 } TIMER;
 
+/* Things that happen only every second, third or fourth frame. */
+typedef struct FRAMECOUNTERS {
+    signed char warmup_frame;
+    signed char every_frame;
+    signed char alternate_frame;
+    signed char third_frame;
+    signed char fourth_frame;
+} FRAMECOUNTERS;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
     extern float FRAMETIME;
+    extern FRAMECOUNTERS MainFrameCounters;
     extern TIMER AreaTimer;
     extern TIMER GamePlayTimer;
     extern TIMER GameTimer;

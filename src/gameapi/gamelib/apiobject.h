@@ -223,6 +223,8 @@ extern "C" {
                        unsigned int layer_mask);
     struct GameObject_s *APIObjectCreate(struct APIOBJECTSYS *system);
     void APIObjectDestroy(struct APIOBJECTSYS *system, struct GameObject_s *object);
+    void APIObjectLOSChecks(struct APIOBJECTSYS *system, int checks, int source_count, struct GameObject_s **sources, int target_count,
+                            struct GameObject_s **targets, float ray_step);
     void APIObjectDestroyAll(struct APIOBJECTSYS *system);
     int APIObjectCollision2D(struct APIOBJECT_s *first_input, struct APIOBJECT_s *second_input);
     void APIObjectCollisions(int count, struct APIOBJECT_s **objects, NUVEC *minimums, NUVEC *maximums,

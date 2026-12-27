@@ -19,6 +19,7 @@ float Lighting_RedFlashGreen = 0.0f;
 float Lighting_RedFlashBlue = 0.0f;
 float Lighting_BlueFlickerRed = 0.0f;
 float GhostLightMul = 1.0f;
+float GhostLightTargetMul = 1.0f;
 NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
 NUVEC PanelLightingDirections[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
 NUVEC PanelLightingAmbient = {1.0f, 1.0f, 1.0f};

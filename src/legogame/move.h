@@ -28,6 +28,8 @@ extern "C" {
     void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim);
     float GetVehicleHoverHeight(GAMEOBJECT *object, float *offset);
     void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object);
+    void SetHeadTarget(GAMEOBJECT *object, NUVEC *target, int priority, float time, float minimum_delay, float maximum_delay);
+    void SetObjAsHeadTarget(GAMEOBJECT *object, GAMEOBJECT *target, int priority, float time, float minimum_delay, float maximum_delay);
     int UnderWater(GAMEOBJECT *object);
     int IntersectWater(GAMEOBJECT *object);
     void BigJumpCode(GAMEOBJECT *object);

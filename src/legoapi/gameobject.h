@@ -236,7 +236,7 @@ typedef struct PLAYERPACKET {
             unsigned int : 4;
             unsigned int unknown_e20_4 : 1;
             unsigned int unknown_e20_5 : 1;
-            unsigned int : 1;
+            unsigned int update_skipped : 1; /* a vehicle that waits for a player */
             unsigned int combo_in_time : 1;
             unsigned int : 2;
             unsigned int mind_trick : 1; /* the force push only confuses its victim */
@@ -674,7 +674,7 @@ typedef struct GameObject_s {
     u16 tilt_target_roll;                         /* 0xf1e */
     u16 previous_movement_angle;                  /* 0xf20 */
     i16 id;                                       /* 0xf22 */
-    u16 unknown_f24;                              /* 0xf24 */
+    i16 unknown_f24;                              /* 0xf24, the character that it looks for a route with, -1 */
     i16 portal_room;                              /* 0xf26 */
     i16 terrain_platform_id;                      /* 0xf28 */
     i16 excluded_platform_id;                     /* 0xf2a */
@@ -698,9 +698,10 @@ typedef struct GameObject_s {
     struct GameObject_s *last_attacker;           /* 0xf44 */
     struct snake_body_s *snake_body;              /* 0xf48 */
     void (*move_override)(struct GameObject_s *); /* 0xf4c */
-    unsigned int unknown_f50;                     /* 0xf50 */
+    float ai_elapsed_time;                        /* 0xf50, since its last update */
     NUVEC ai_update_position;                     /* 0xf54 */
-    unsigned int unknown_f60[2];                  /* 0xf60 */
+    float ai_vertical_velocity;                   /* 0xf60 */
+    unsigned int unknown_f64;                     /* 0xf64 */
 } GAMEOBJECT;
 
 typedef char check_GAMEOBJECT_size[sizeof(GAMEOBJECT) == 0xf68 ? 1 : -1];
