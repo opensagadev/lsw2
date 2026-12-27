@@ -4533,7 +4533,7 @@ int TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
         shape->offset.x += shape->radius * TerI->movement_normal.x * 0.05f;
         shape->offset.z += shape->radius * TerI->movement_normal.z * 0.05f;
     } else {
-        float axis_impact = TerI->impact_normal.x * axis.x + TerI->impact_normal.z * axis.z;
+        float axis_impact = TerI->impact_normal.x * axis.x + (TerI->impact_normal.z * axis.z);
         if (axis_impact == 0.0f) {
             axis_impact = (shape->offset.x * axis.x + shape->offset.z * axis.z) / shape->radius;
             if (axis_impact == 0.0f) {

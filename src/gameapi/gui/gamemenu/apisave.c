@@ -18,6 +18,7 @@ extern int apisave_6c9540;
 extern int apisave_6c956c;
 extern float apisave_6c9570;
 extern float apisave_6c9574;
+extern void (*apisave_6c95f4)(void);
 extern int DAT_006c9578;
 extern int memcard_autosavedisabled;
 extern int MenuLoadOccurred;
@@ -33,6 +34,19 @@ int memcard_autosave;
 static unsigned int (*SaveHashFn)(void);
 
 static int memcard_autosaveneeded;
+
+void SaveSystemInitialiseEx(int numslots, unsigned int (*hashfn)(void), void *data, int size, int autosave, void (*autosavefn)(void)) {
+    SAVESLOTS = numslots;
+    if (numslots >= 6) {
+        SAVESLOTS = 6;
+    }
+    SaveHashFn = hashfn;
+    SaveSlotSize = size;
+    SaveSlotPointer = data;
+    SaveSlotBackup = NuMemAllocFn(size + 4, ".\\gui\\gamemenu\\apisave.c", 307);
+    memcard_autosave = autosave;
+    apisave_6c95f4 = autosavefn;
+}
 
 /* The sum of a save's data taken as ints, which the save is checked against. */
 unsigned int ChecksumSaveData(void *data, int size) {

@@ -12,7 +12,6 @@ extern "C" {
     extern char *PcRestoreDisplayText;
     extern char *PcAntialiasNames[5];
     extern char *PcLangText[2402];
-    extern int PcCtlCount;
     extern char PcCtlBlank1[36];
     extern char *PcCtlBackText;
     extern char *PcCtlApplyText;

@@ -71,10 +71,11 @@ typedef struct GAMEPAD {
 struct GameObject_s;
 
 #ifdef __cplusplus
-void ClearGamePadDB(void);
-
 extern "C" {
 #endif
+    void ClearGamePadDB(void);
+    /* The game leaves the pads alone while the controls screen waits for a key. */
+    extern unsigned char g_unk00669c70;
     extern GAMEPAD GamePad[64];
     /* The magnitude and the angle of the input of both players, one and two frames ago. */
     extern float g_unk0370fd00[2];

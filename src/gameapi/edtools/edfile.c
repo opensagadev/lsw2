@@ -42,6 +42,14 @@ static __inline void EdFileSwapEndianess32(void *pdata) {
     p[2] = t;
 }
 
+void EdFileSetMedia(int media) {
+    edfile_media = media;
+}
+
+void EdFileSetPakFile(void *pakfile) {
+    edfile_pakfile = pakfile;
+}
+
 /* Refill the buffer from the open file. */
 void EdFileFillBuffer(void) {
     if (edfile_handle != -1) {

@@ -36,19 +36,21 @@ typedef struct PADCAPS_s {
 #include "nu2api/nucore/nulang.h"
 PADSTATE *NuPCReadPadValues(int pad);
 PADCAPS *NuPCReadPadCaps(int pad);
+struct _DIMOUSESTATE *NuPCReadMouse(void);
 void NudxInput_SetUsageFlags(int *used, int count);
 void NuSetGameControls(NUCONFIGSETTINGS *table);
 const unsigned char *PcInput_GetMouseSample(void);
 int PcInput_GetKeyboardOverride(void);
 int NuInputIsKeyboardKey(unsigned int key);
+void api_pc_runconfigmenu(void);
 
 /* The controls screen's state (names ours). */
 NUCONFIGSETTINGS *PcCtlTable1;
 NUCONFIGSETTINGS *PcCtlTable2;
 char *PcCtlLabel;
 char PcCtlBlank2[36] = "                                ";
-int PcCtlPlayer;
-int PcCtlWaiting;
+static int PcCtlPlayer;
+static int PcCtlWaiting;
 int PcCtlRow[24];
 int PcCtlMouseKeyA;
 int PcCtlMouseKeyB;
@@ -67,7 +69,7 @@ char *PcCtlEnterText;
 char **PcCtlNames1;
 char **PcCtlNames2;
 char **PcCtlText2;
-extern int PcMousePlayer;
+int PcMousePlayer = 0;
 extern char *PcMouseKeyNamesFrench[];
 char PcCtlName1[36];
 char PcCtlNameBuf2[24][128];
@@ -75,10 +77,68 @@ char *PcCtlNamePtrs1[24];
 char PcCtlNameBuf1[24][128];
 char *PcCtlNamePtrs2[24];
 int PcCtlReady;
+static int PcCtlMousePlayerSaved = -1;
+static int PcCtlOldRow;
+static int PcCtlCount = 24;
+static PADSTATE *PcCtlOldPad1;
+static PADSTATE *PcCtlOldPad2;
+unsigned int PcCtlNewMask1;
+unsigned int PcCtlNewMask2;
 extern int menu_6c9794;
 extern int menu_3546c24;
 extern int menu_6c9790;
 extern int menu_6c978c;
+extern unsigned char g_unk00669c70;
+void ClearGamePadDB(void);
+int FUN_00597380(int key);
+int FUN_005aa140(void);
+void FUN_005aa120(int value);
+
+/* The video screen (pcstarwars.cpp fills in its texts). */
+extern int nurndr_pixel_width;
+extern int nurndr_pixel_height;
+extern int nurndr_pixel_refresh;
+extern int pc_mode_count;
+extern int g_unk00684fd8;
+extern int g_unk00684fdc;
+extern int g_unk00684fe0;
+extern char *(*menunames)[2];
+extern char *(*g_unk0066a980)[2];
+extern char *g_unk00651cd8[4];
+extern char *g_unk03739a88;
+extern char *g_unk03739d00;
+extern char *g_unk03739d08;
+extern char *g_unk03739d0c;
+extern char *g_unk03739d10;
+extern char **g_unk03739d1c;
+extern char *g_unk03739d2c;
+extern char *g_unk03739d30;
+extern char *g_unk03739d3c;
+extern char *g_unk03739d40;
+int PcIsVistaOrLater(void);
+void PCGetResolutionEx(int i, int *width, int *height, int *mode_format, int *format, int *refresh);
+void PCSetVideoMode(int width, int height, int refresh, int windowed);
+int *PCGetConfigTable(void);
+int PCGetConfigValue(int index);
+void PCSetConfigValue(int index, int value);
+int PCGetHwFeature(int feature);
+void Set_global_RenderSetting(int feature, int on);
+void NuRndrFlush(void);
+void FUN_005a7810(int index);
+int FUN_005a7830(int index);
+int FUN_0059ece0(void);
+__declspec(dllimport) unsigned long __stdcall GetTickCount(void);
+static int g_unk00651ca8[4] = {10, 11, 14, 15};
+static int g_unk00651cb8[4] = {51, 50, 59, 54};
+static int g_unk00651cc8[4] = {1, 0, 9, 4};
+static int menu_saved_width = 640;
+static int menu_saved_height = 480;
+static int menu_saved_refresh = 60;
+static int g_unk00684f88;
+static int g_unk00684f90[16];
+static int g_unk00684fe4;
+static int g_unk00684ff4;
+static unsigned int g_unk03739d38;
 
 /* A string copy as the original's inlined loop. */
 static __inline void StrCopy(char *dst, char *src) {
@@ -90,6 +150,193 @@ static __inline void StrCopy(char *dst, char *src) {
     } while (c != '\0');
 }
 
+/* The first mode from i on, upwards or downwards, that fits the shape of the screen: 4:3, 16:9 or 16:10. */
+int FUN_0053dd40(int i, int shape, int up) {
+    int width;
+    int height;
+    int mode_format;
+    int format;
+    int refresh;
+    int start;
+
+    start = i;
+    if (PcIsVistaOrLater() == 0) {
+        return i;
+    }
+    while (1) {
+        PCGetResolutionEx(i, &width, &height, &mode_format, &format, &refresh);
+        switch (shape) {
+            case 0:
+                if (width >= 800 && height >= 600) {
+                    return i;
+                }
+                break;
+            case 1:
+                if (width >= 1280 && height >= 720) {
+                    return i;
+                }
+                break;
+            case 2:
+                if (width >= 1152 && height >= 720) {
+                    return i;
+                }
+                break;
+        }
+        if (up != 0) {
+            if (i >= pc_mode_count - 1) {
+                return start;
+            }
+            i++;
+        } else {
+            if (i <= 0) {
+                return start;
+            }
+            i--;
+        }
+    }
+}
+
+/* Switches to mode `index`, or for -1 back to the one before. */
+int FUN_0053de10(int index) {
+    int width;
+    int height;
+    int mode_format;
+    int format;
+    int refresh;
+    int shape;
+    int *table;
+
+    if (index != -1) {
+        menu_saved_width = nurndr_pixel_width;
+        menu_saved_height = nurndr_pixel_height;
+        menu_saved_refresh = nurndr_pixel_refresh;
+        g_unk00684ff4 = g_unk00684fd8;
+        PCGetResolutionEx(index, &width, &height, &mode_format, &format, &refresh);
+        shape = g_unk00684fdc;
+        g_unk00684fd8 = shape;
+        FUN_005a7810(g_unk00684fe0);
+    } else {
+        width = menu_saved_width;
+        height = menu_saved_height;
+        refresh = menu_saved_refresh;
+        shape = g_unk00684ff4;
+        g_unk00684fd8 = shape;
+        g_unk00684fdc = shape;
+        FUN_005a7810(PCGetConfigValue(9));
+    }
+    PCSetVideoMode(width, height, refresh, 0);
+    g_unk00684fd8 = shape;
+    menu_3546c24 = 0;
+    table = PCGetConfigTable();
+    table[0] = width;
+    table[1] = height;
+    NuRndrFlush();
+    SetQFont2D();
+    return index;
+}
+
+void MenuDrawPCVideo(MENU *menu) {
+    char text[128];
+    char option[256];
+    int width;
+    int height;
+    int mode_format;
+    int format;
+    int refresh;
+    int i;
+    int n;
+
+    switch (g_unk00684fdc) {
+        case 1:
+            sprintf(text, "%s 16:9", (*g_unk0066a980)[1]);
+            break;
+        case 2:
+            sprintf(text, "%s 16:10", (*g_unk0066a980)[1]);
+            break;
+        default:
+            sprintf(text, (*g_unk0066a980)[0]);
+            break;
+    }
+    DrawMenuEntry(menu, text);
+    menu_6c9790 = FUN_0053dd40(menu_6c9790, g_unk00684fdc, 1);
+    PCGetResolutionEx(menu_6c9790, &width, &height, &mode_format, &format, &refresh);
+    sprintf(text, "%d x %d", width, height);
+    DrawMenuEntry(menu, text);
+    menu->draw_y -= 0.025f;
+    memset(g_unk00684f90, 0, sizeof(g_unk00684f90));
+    if (FUN_0059ece0() != -1) {
+        sprintf(text, "%s %s", g_unk03739d08, g_unk03739d30);
+    } else {
+        sprintf(text, "%s %s", g_unk03739d08, g_unk00651cd8[g_unk00684fe0]);
+    }
+    for (i = 1; i < 4; i++) {
+        if (FUN_005a7830(i) == 1) {
+            g_unk00684fe4 = 1;
+        }
+    }
+    if (g_unk00684fe4 != 0) {
+        DrawMenuEntry(menu, text);
+    }
+    n = 0;
+    for (i = 0; i < 4; i++) {
+        if (PCGetHwFeature(g_unk00651cb8[i]) != 0) {
+            g_unk00684f90[n] = i;
+            if ((*menunames)[i] != NULL) {
+                StrCopy(option, (*menunames)[i]);
+            }
+            strcat(option, " ");
+            if (PCGetHwFeature(g_unk00651cc8[i]) == 0) {
+                strcat(option, g_unk03739a88);
+            } else {
+                strcat(option, g_unk03739d2c);
+            }
+            DrawMenuEntry(menu, option);
+            n++;
+        }
+    }
+    g_unk00684f88 = n;
+    if (menu_6c9794 == 1) {
+        DrawMenuEntry(menu, "Control Configuration");
+    }
+    if (menu_6c978c == menu_6c9790 && g_unk00684fd8 == g_unk00684fdc && menu_3546c24 == 0 && g_unk00684fe0 == PCGetConfigValue(9)) {
+        DrawMenuEntry(menu, g_unk03739d00);
+    } else {
+        DrawMenuEntry(menu, g_unk03739d10);
+    }
+}
+
+/* Whether to keep the mode: ten seconds to say yes. */
+void MenuDrawPCVideoOK(MENU *menu) {
+    char text[128];
+    int seconds;
+
+    seconds = 9 - (GetTickCount() - g_unk03739d38) / 1000;
+    if (seconds < 0) {
+        menu_3546c24 = 0;
+        FUN_0053de10(-1);
+        BackupMenu();
+        BackupMenu();
+    }
+    sprintf(text, "%s %d", g_unk03739d40, seconds);
+    DrawMenuEntry(menu, text);
+    DrawMenuEntry(menu, g_unk03739d3c);
+}
+
+void MenuUpdatePCVideoOK(MENU *menu) {
+    if (menu->SELECT != 0) {
+        if (menu->y == 0) {
+            FUN_0053de10(-1);
+            BackupMenu();
+            BackupMenu();
+        } else {
+            menu_6c978c = menu_6c9790;
+            PCSetConfigValue(9, g_unk00684fe0);
+            BackupMenu();
+            BackupMenu();
+        }
+    }
+}
+
 void MenuCallSystemOptions(int a) {
     menu_6c9794 = a;
     menu_3546c24 = 0;
@@ -99,10 +346,65 @@ void MenuCallSystemOptions(int a) {
 
 /* Whether a key index is a keyboard key. */
 
-extern i32 g_unk00684fd8;
-
 i32 Unk_0053e350(void) {
     return g_unk00684fd8;
+}
+
+void MenuUpdatePCVideo(MENU *menu) {
+    int first;
+    int samples;
+
+    first = 3;
+    if (g_unk00684fe4 == 0) {
+        first = 2;
+    }
+    if (menu->y == 1) {
+        if (menu->LEFT != 0) {
+            if (menu_6c9790 > 0) {
+                menu_6c9790--;
+            }
+            menu_6c9790 = FUN_0053dd40(menu_6c9790, g_unk00684fdc, 0);
+        }
+        if (menu->RIGHT != 0) {
+            if (menu_6c9790 < pc_mode_count - 1) {
+                menu_6c9790++;
+            }
+            menu_6c9790 = FUN_0053dd40(menu_6c9790, g_unk00684fdc, 1);
+        }
+    }
+    if (menu->CANCEL != 0) {
+        BackupMenu();
+        menu->sfx = GetSfxId("MenuBack");
+    }
+    if (menu->SELECT != 0) {
+        if ((menu->y == g_unk00684f88 + first && menu_6c9794 == 0) || menu->y == g_unk00684f88 + first + 1) {
+            if (menu_6c978c == menu_6c9790 && g_unk00684fd8 == g_unk00684fdc && g_unk00684fe0 == PCGetConfigValue(9)) {
+                BackupMenu();
+            } else {
+                menu_3546c24 = 0;
+                FUN_0053de10(menu_6c9790);
+                g_unk03739d38 = GetTickCount();
+                NewMenu(1024, 0, -1);
+            }
+        } else if (menu->y == g_unk00684f88 + first && menu_6c9794 != 0) {
+            api_pc_runconfigmenu();
+        } else if (g_unk00684fe4 != 0 && menu->y == 2) {
+            samples = g_unk00684fe0;
+            do {
+                samples = (samples + 1) & 3;
+            } while (FUN_005a7830(samples) != 1);
+            g_unk00684fe0 = samples;
+        } else if (menu->y == 0) {
+            g_unk00684fdc++;
+            if (g_unk00684fdc > 2) {
+                g_unk00684fdc = 0;
+            }
+        } else if (menu->y != 1) {
+            Set_global_RenderSetting(g_unk00651cc8[g_unk00684f90[menu->y - first]],
+                                     (PCGetHwFeature(g_unk00651cc8[g_unk00684f90[menu->y - first]]) - 1) & 1);
+            PCSetConfigValue(g_unk00651ca8[g_unk00684f90[menu->y - first]], PCGetHwFeature(g_unk00651cc8[g_unk00684f90[menu->y - first]]));
+        }
+    }
 }
 
 int NuInputIsKeyboardKey(unsigned int key) {
@@ -449,6 +751,93 @@ void MenuDrawControlText(MENU *menu, char *txt, unsigned char alpha, float xoff,
     }
 }
 
+/* The controls screen: a column of keys for each player. */
+void FUN_0053ef00(MENU *menu) {
+    char slider[32];
+    char text[256];
+    int row;
+    int i;
+    char *name;
+
+    row = menu->y;
+    menu->y = 0;
+    menu->scale = 0.4f;
+    menu->dy = -0.09f;
+    menu->draw_y = 0.51f;
+    if (PcCtlPlayer == 0) {
+        menu->y = 0;
+    } else {
+        menu->y = -1;
+    }
+    MenuDrawControlText(menu, g_unk03739d1c[1], 0xff, -0.6f, PcCtlPlayer == 0);
+    if (PcCtlPlayer == 1) {
+        menu->y = 0;
+    } else {
+        menu->y = -1;
+    }
+    MenuDrawControlText(menu, g_unk03739d1c[2], 0xff, 0.6f, PcCtlPlayer == 1);
+    menu->y = -1;
+    if (row < 11 || (row == 11 && PcMousePlayer == 0)) {
+        MENUENTRYR += 0x80;
+        MENUENTRYG += 0x40;
+        MenuDrawControlText(menu, "< >", 0xff, 0.0f, 1);
+        MENUENTRYR -= 0x80;
+        MENUENTRYG -= 0x40;
+    }
+    menu->draw_y -= 0.09f;
+    menu->y = row;
+    for (i = 0; i < PcCtlCount; i++) {
+        if (i > 1 && i < 4 && PcMousePlayer == 1) {
+            name = PcCtlBlank2;
+        } else if (PcCtlWaiting != 0 && PcCtlPlayer != 1 && i == menu->y) {
+            name = ".........";
+        } else {
+            name = NuInputKeyName(PcCtlTable1->v[PcCtlRow[i]]);
+        }
+        MenuDrawControlText(menu, name, 0xff, -0.6f, PcCtlPlayer == 0);
+        if (i > 1 && i < 4 && PcMousePlayer == 2) {
+            name = PcCtlBlank2;
+        } else if (PcCtlWaiting != 0 && PcCtlPlayer != 0 && i == menu->y) {
+            name = ".........";
+        } else {
+            name = NuInputKeyName(PcCtlTable2->v[PcCtlRow[i]]);
+        }
+        MenuDrawControlText(menu, name, 0xff, 0.6f, PcCtlPlayer == 1);
+        if (PcCtlPlayer == PcMousePlayer - 1 && PcCtlText2 != NULL) {
+            DrawMenuEntry(menu, PcCtlText2[PcCtlRow[i]]);
+        } else {
+            DrawMenuEntry(menu, ((char **)PcControlUsed)[PcCtlRow[i]]);
+        }
+    }
+    if (PcCtlText2 != NULL) {
+        memset(slider, 'I', sizeof(slider));
+        slider[FUN_005aa140() - 14] = '\0';
+        if (PcMousePlayer == 1) {
+            MenuDrawControlText(menu, slider, 0xff, -0.6f, PcCtlPlayer == 0);
+        } else {
+            MenuDrawControlText(menu, g_unk03739d1c[0], 0xff, -0.6f, PcCtlPlayer == 0);
+        }
+        if (PcMousePlayer == 2) {
+            MenuDrawControlText(menu, slider, 0xff, 0.6f, PcCtlPlayer == 1);
+        } else {
+            MenuDrawControlText(menu, g_unk03739d1c[0], 0xff, 0.6f, PcCtlPlayer == 1);
+        }
+        if (PcMousePlayer == PcCtlPlayer + 1 && menu->y == 11) {
+            NuStrCpy(text, "< ");
+            NuStrCat(text, PcCtlLabel);
+            NuStrCat(text, " >");
+            DrawMenuEntry(menu, text);
+        } else {
+            DrawMenuEntry(menu, PcCtlLabel);
+        }
+    }
+    DrawMenuEntry(menu, g_unk03739d10);
+    if (PcCtlWaiting == 0 && menu->y != menu->y_max && (PcCtlPlayer + 1 != PcMousePlayer || menu->y < 2 || menu->y > 3)) {
+        Text3DEx((unsigned char *)g_unk03739d0c, 0.0f, -0.75f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 200, 0x40, 0x40, 0x80);
+    }
+    Text3DEx((unsigned char *)PcCtlBlank1, 0.0f, -0.85f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 0x80, 0xbf, 0xff, 0x80);
+}
+
 /* Binds a key to a row of the controls screen, for a player. */
 void PcCtlBind(int player, int row, int key) {
     int index;
@@ -660,4 +1049,187 @@ int PcCtlPollKey(void) {
         }
     }
     return key;
+}
+
+/* The controls screen: another player's column, a new key for a row, the mouse for a player, or the default keys. */
+void FUN_0053fa90(MENU *menu) {
+    int last;
+    int value;
+    int key;
+    int key1;
+    int key2;
+
+    last = menu->y_max - 1;
+    if (PcCtlMousePlayerSaved == -1) {
+        PcCtlMousePlayerSaved = PcMousePlayer;
+    }
+    PcCtlMouse = (const unsigned char *)NuPCReadMouse();
+    PcCtlOldPad1 = PcCtlPad1;
+    PcCtlOldPad2 = PcCtlPad2;
+    PcCtlPad1 = NuPCReadPadValues(0);
+    PcCtlPad2 = NuPCReadPadValues(1);
+    PcCtlCaps1 = NuPCReadPadCaps(0);
+    PcCtlCaps2 = NuPCReadPadCaps(1);
+    PcCtlNewMask1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
+    PcCtlNewMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
+    PcCtlMouseKeyA = key1 = PcPadFirstInput(PcCtlPad1, PcCtlCaps1, PcCtlPadMask1 & PcCtlNewMask1);
+    key2 = PcPadFirstInput(PcCtlPad2, PcCtlCaps2, PcCtlPadMask2 & PcCtlNewMask2);
+    if ((1 << key1 & PcCtlPadMask1 & PcCtlNewMask1 & 0xf0ff) != 0) {
+        key1 = -1;
+    }
+    PcCtlMouseKeyA = key1;
+    if ((1 << key2 & PcCtlPadMask2 & PcCtlNewMask2 & 0xf0ff) != 0) {
+        key2 = -1;
+    }
+    PcCtlMouseKeyB = key2;
+    if ((menu->RIGHT != 0 || menu->LEFT != 0) && PcCtlWaiting == 0) {
+        if (menu->y == last && PcMousePlayer == PcCtlPlayer + 1) {
+            value = FUN_005aa140();
+            if (menu->RIGHT != 0 && value < 25) {
+                value++;
+            } else if (menu->LEFT != 0 && value > 15) {
+                value--;
+            }
+            FUN_005aa120(value);
+        } else {
+            PcCtlPlayer = (PcCtlPlayer - 1) & 1;
+        }
+    }
+    if (menu->CANCEL != 0 && PcCtlWaiting == 0) {
+        g_unk00669c70 = 0;
+        PcMousePlayer = PcCtlMousePlayerSaved;
+        BackupMenu();
+        menu->sfx = GetSfxId("MenuBack");
+    }
+    if (menu->SELECT != 0) {
+        if (menu->y < last) {
+            if (PcCtlPlayer + 1 != PcMousePlayer || menu->y < 2 || menu->y > 3) {
+                if (PcCtlWaiting == 0) {
+                    PcCtlWaiting = 1;
+                    PcCtlOldRow = menu->y;
+                }
+            }
+        } else if (menu->y == last && PcCtlText2 != NULL) {
+            if (PcMousePlayer == PcCtlPlayer + 1) {
+                PcMousePlayer = 0;
+                if (PcCtlPlayer == 0) {
+                    PcCtlBind(0, 0, 0x1e);
+                    PcCtlBind(0, 1, 0x20);
+                    PcCtlBind(0, 2, 0x11);
+                    PcCtlBind(0, 3, 0x1f);
+                    PcCtlBind(0, 4, 0x25);
+                    PcCtlBind(0, 5, 0x24);
+                    PcCtlBind(0, 6, 0x16);
+                    PcCtlBind(0, 7, 0x23);
+                    PcCtlBind(0, 8, 0x39);
+                    PcCtlBind(0, 9, 0x1d);
+                    PcCtlBind(0, 10, 0x1c);
+                } else {
+                    PcCtlBind(1, 0, 0xcb);
+                    PcCtlBind(1, 1, 0xcd);
+                    PcCtlBind(1, 2, 0xc8);
+                    PcCtlBind(1, 3, 0xd0);
+                    PcCtlBind(1, 4, 0x51);
+                    PcCtlBind(1, 5, 0x50);
+                    PcCtlBind(1, 6, 0x4c);
+                    PcCtlBind(1, 7, 0x4f);
+                    PcCtlBind(1, 8, 0x52);
+                    PcCtlBind(1, 9, 0x9d);
+                    PcCtlBind(1, 10, 0x9c);
+                }
+            } else {
+                if (PcMousePlayer == 1) {
+                    PcCtlBind(0, 0, 0x1e);
+                    PcCtlBind(0, 1, 0x20);
+                    PcCtlBind(0, 2, 0x11);
+                    PcCtlBind(0, 3, 0x1f);
+                    PcCtlBind(0, 4, 0x25);
+                    PcCtlBind(0, 5, 0x24);
+                    PcCtlBind(0, 6, 0x16);
+                    PcCtlBind(0, 7, 0x23);
+                    PcCtlBind(0, 8, 0x39);
+                    PcCtlBind(0, 9, 0x1d);
+                    PcCtlBind(0, 10, 0x1c);
+                } else if (PcMousePlayer == 2) {
+                    PcCtlBind(1, 0, 0xcb);
+                    PcCtlBind(1, 1, 0xcd);
+                    PcCtlBind(1, 2, 0xc8);
+                    PcCtlBind(1, 3, 0xd0);
+                    PcCtlBind(1, 4, 0x51);
+                    PcCtlBind(1, 5, 0x50);
+                    PcCtlBind(1, 6, 0x4c);
+                    PcCtlBind(1, 7, 0x4f);
+                    PcCtlBind(1, 8, 0x52);
+                    PcCtlBind(1, 9, 0x9d);
+                    PcCtlBind(1, 10, 0x9c);
+                }
+                PcMousePlayer = PcCtlPlayer + 1;
+                if (PcCtlPlayer == 0) {
+                    PcCtlBind(0, 0, 0x20);
+                    PcCtlBind(0, 1, 0x1e);
+                    PcCtlBind(0, 2, 0x25);
+                    PcCtlBind(0, 3, 0x24);
+                    PcCtlBind(0, 4, 0x11);
+                    PcCtlBind(0, 5, 0x1f);
+                    PcCtlBind(0, 7, 0xf3);
+                    PcCtlBind(0, 6, 0xf4);
+                    PcCtlBind(0, 8, 0x39);
+                    PcCtlBind(0, 9, 0x1d);
+                    PcCtlBind(0, 10, 0x1c);
+                } else {
+                    PcCtlBind(1, 1, 0xcb);
+                    PcCtlBind(1, 0, 0xcd);
+                    PcCtlBind(1, 2, 0x51);
+                    PcCtlBind(1, 3, 0x50);
+                    PcCtlBind(1, 4, 0xc8);
+                    PcCtlBind(1, 5, 0xd0);
+                    PcCtlBind(1, 7, 0xf3);
+                    PcCtlBind(1, 6, 0xf4);
+                    PcCtlBind(1, 8, 0x52);
+                    PcCtlBind(1, 9, 0x9d);
+                    PcCtlBind(1, 10, 0x9c);
+                }
+            }
+            PCSetConfigValue(7, PcMousePlayer);
+        } else {
+            *PcInputSrc1 = PcInputCur1;
+            *PcInputSrc2 = PcInputCur2;
+            PcCtlMousePlayerSaved = PcMousePlayer;
+            BackupMenu();
+        }
+    }
+    if (PcCtlWaiting != 0) {
+        menu->y = PcCtlOldRow;
+        menu->itemwait_time = 0.0f;
+    }
+    if (PcCtlWaiting == 1) {
+        g_unk00669c70 = 1;
+        if (PcInput_GetKeyboardOverride() == 0 && PcCtlPollKey() == -1) {
+            PcCtlWaiting = 2;
+        }
+    }
+    if (PcCtlWaiting == 2) {
+        key = PcCtlPollKey();
+        if (key != -1) {
+            PcCtlBind(PcCtlPlayer, menu->y, key);
+            g_unk00669c70 = 0;
+            ClearGamePadDB();
+        }
+    }
+    if (FUN_00597380(0x3b) != 0) {
+        PcInputCur1 = *PcInputSrc1;
+        PcInputCur2 = *PcInputSrc2;
+        PcMousePlayer = 0;
+    }
+    if (FUN_00597380(0x3d) != 0) {
+        if (PcCtlPlayer == 0) {
+            PcInputCur1 = *(NUCONFIGSETTINGS *)(PCGetKeyFlag(0) != 0 ? PcInputDefaults[2] : PcInputDefaults[0]);
+        }
+        if (PcCtlPlayer == 1) {
+            PcInputCur2 = *(NUCONFIGSETTINGS *)(PCGetKeyFlag(1) != 0 ? PcInputDefaults[3] : PcInputDefaults[1]);
+        }
+        if (PcMousePlayer == PcCtlPlayer + 1) {
+            PcMousePlayer = 0;
+        }
+    }
 }

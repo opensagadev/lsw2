@@ -1379,7 +1379,7 @@ void HothBattleE_Update(WORLDINFO *world) {
 GAMEPAD GamePad[64];
 static NUPAD *g_unk00669c68; /* the pad that was read last */
 static int g_unk00669c6c;    /* the pads are read in any state of the game */
-static unsigned char g_unk00669c70;
+unsigned char g_unk00669c70;
 float g_unk0370fd00[2];
 u16 g_unk0370fd08[2];
 float g_unk0370fd10[2];
