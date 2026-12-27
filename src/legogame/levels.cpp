@@ -2405,7 +2405,7 @@ void BlockadeRunnerB_Reset(WORLDINFO *world) {
     }
 }
 
-void BlockadeRunnerB_Update(WORLDINFO *world) {
+void BlockadeRunnerB_Update(void) {
     LevUpdateChainCounter(0x7f, 0, 0xff, 1);
     if (LevPickup[1] == 0 && LevObstFinished(0, 1, 0) != 0) {
         SetLevPickupFlag(1);

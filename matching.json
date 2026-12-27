@@ -985,7 +985,7 @@
     {"name": "Action_AttackOpponent", "symbol": "?Action_AttackOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x004549b0", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 516, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_EngageOpponent", "symbol": "?Action_EngageOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00454bc0", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 1744, "exact_match": false, "status": "different", "objdiff_percent": 96.2},
     {"name": "Action_ShootAtOpponent", "symbol": "?Action_ShootAtOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00455290", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 975, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "Action_EngageObject", "symbol": "?Action_EngageObject@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00455660", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 705, "exact_match": false, "status": "different", "objdiff_percent": 96.5},
+    {"name": "Action_EngageObject", "symbol": "?Action_EngageObject@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00455660", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 705, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_GrabVictim", "symbol": "?Action_GrabVictim@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00455930", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 172, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_EatVictim", "symbol": "?Action_EatVictim@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x004559e0", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 39, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Action_ReleaseVictim", "symbol": "?Action_ReleaseVictim@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z", "address": "0x00455a10", "units": ["src/legogame/gameaiscript.cpp"], "target_size": 39, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -1262,7 +1262,7 @@
     {"name": "BlockadeRunnerA_Init", "symbol": "?BlockadeRunnerA_Init@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469b20", "units": ["src/legogame/levels.cpp"], "target_size": 24, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BlockadeRunnerB_Init", "symbol": "?BlockadeRunnerB_Init@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469b40", "units": ["src/legogame/levels.cpp"], "target_size": 468, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BlockadeRunnerB_Reset", "symbol": "?BlockadeRunnerB_Reset@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469d20", "units": ["src/legogame/levels.cpp"], "target_size": 369, "exact_match": false, "status": "different", "objdiff_percent": 61.4},
-    {"name": "BlockadeRunnerB_Update", "symbol": "?BlockadeRunnerB_Update@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469ea0", "units": ["src/legogame/levels.cpp"], "target_size": 125, "exact_match": false, "status": "different", "objdiff_percent": 74.1},
+    {"name": "BlockadeRunnerB_Update", "symbol": "?BlockadeRunnerB_Update@@YAXXZ", "address": "0x00469ea0", "units": ["src/legogame/levels.cpp"], "target_size": 125, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BlockadeRunnerC_Init", "symbol": "?BlockadeRunnerC_Init@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469f20", "units": ["src/legogame/levels.cpp"], "target_size": 42, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BlockadeRunnerC_Update", "symbol": "?BlockadeRunnerC_Update@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469f50", "units": ["src/legogame/levels.cpp"], "target_size": 108, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BlockadeRunnerD_Init", "symbol": "?BlockadeRunnerD_Init@@YAXPAUWORLDINFO_s@@@Z", "address": "0x00469fc0", "units": ["src/legogame/levels.cpp"], "target_size": 259, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1245390,
-    "exact_match_percent": 71.52230481243191,
-    "fuzzy_coverage_percent": 94.41991539464787,
+    "exact_match_bytes": 1246220,
+    "exact_match_percent": 71.56997141726599,
+    "fuzzy_coverage_percent": 94.42319175585965,
     "functions": 6201,
-    "exact_functions": 5575,
-    "different_functions": 410,
+    "exact_functions": 5577,
+    "different_functions": 408,
     "unwritten_functions": 216
   }
 }

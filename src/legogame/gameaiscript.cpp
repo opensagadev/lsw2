@@ -3742,7 +3742,7 @@ int Action_EngageObject(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
         object->portal_flags |= 0x1008;
         if (processor->action_timer <= 0.0f) {
             object->engage_predictive = processor->action_data1;
-            processor->action_timer = (float)((double)(NuRandFloat() * processor->action_data5) + processor->action_data5 * 0.5f);
+            processor->action_timer = (NuRandFloat() * processor->action_data5) + (processor->action_data5 * 0.5f);
             object->player.pad->buttons_pressed |= 0x80;
         }
     }
