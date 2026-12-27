@@ -1,0 +1,109 @@
+// from saga-pc src/legogame/game.h, legoapi/audio/audio.h
+#pragma once
+
+#include "common.h"
+
+typedef struct OPTIONSSAVE {
+    unsigned char rumble[2];
+    unsigned char dolby_surround;
+    unsigned char sound_volume;
+    unsigned char music_volume;
+    unsigned char master_volume;
+    unsigned char music_enabled;
+    signed char screen_x;
+    signed char screen_y;
+    unsigned char option_0009;
+    unsigned char option_000a;
+    unsigned char widescreen;
+    unsigned char brightness;
+} OPTIONSSAVE;
+
+/* What the player has done in an area. */
+typedef struct AREA_SAVE {
+    unsigned char unlocked;
+    unsigned char complete;
+    unsigned char unknown_2;
+    unsigned char unknown_3;
+    unsigned char minikit_complete;
+    unsigned char minikit_count;
+    unsigned char red_brick_collected;
+    unsigned char unknown_7;
+    float challenge_time;
+} AREA_SAVE;
+
+typedef struct EPISODESAVE {
+    unsigned int unknown_0;
+    float superstory_time_limit;
+    int superstory_score_target;
+    unsigned char superstory_complete;
+    unsigned char pad_d[3];
+} EPISODESAVE;
+
+typedef struct GAMESAVE {
+    unsigned char header_00;                  /* 0x000 */
+    unsigned char save_version;               /* 0x001 */
+    unsigned char header_02;                  /* 0x002 */
+    unsigned char areas_opened;               /* 0x003 */
+    OPTIONSSAVE options_save;                 /* 0x004 */
+    unsigned char level_save[0x16b];          /* 0x011 */
+    AREA_SAVE area_save[29];                  /* 0x17c */
+    EPISODESAVE episode_save[3];              /* 0x2d8 */
+    unsigned int gold_brick_bits[2];          /* 0x308 */
+    unsigned char unknown_310[0xc];           /* 0x310 */
+    unsigned int unknown_31c;                 /* 0x31c, eight bits that each give a gold brick */
+    unsigned char customiser[0x18];           /* 0x320 */
+    unsigned int character_purchased_bits[8]; /* 0x338 */
+    unsigned char unknown_358[0x378 - 0x358]; /* 0x358 */
+    unsigned int extra_purchased_bits;        /* 0x378 */
+    unsigned char unknown_37c[0x388 - 0x37c]; /* 0x37c */
+    u16 completion_points;                    /* 0x388 */
+    unsigned char gold_bricks;                /* 0x38a */
+    unsigned char unknown_38b;                /* 0x38b */
+    unsigned int game_time;                   /* 0x38c */
+    unsigned char unknown_390;                /* 0x390 */
+    unsigned char unknown_391;                /* 0x391 */
+    unsigned char unknown_392;                /* 0x392 */
+    unsigned char unknown_393[0x3bc - 0x393]; /* 0x393 */
+    unsigned char missions_complete[10];      /* 0x3bc */
+    unsigned char unknown_3c6[2];             /* 0x3c6 */
+    char weirdo_names[2][16];                 /* 0x3c8 */
+    unsigned char unknown_3e8[4];             /* 0x3e8 */
+} GAMESAVE;
+
+typedef char check_GAMESAVE_size[sizeof(GAMESAVE) == 0x3ec ? 1 : -1];
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern GAMESAVE Game;
+    extern OPTIONSSAVE TempOptions;
+    extern int GAMEDEMO;
+    extern int FreePlay;
+    extern int NextArea_FreePlay;
+    extern int SuperStory;
+    extern int UsePlayerList;
+    extern int Paused;
+    extern int pause_i_pad;
+    extern int new_mode;
+    extern int ResetBits;
+    extern int reset_restart;
+    extern int reset_area;
+    extern int gone_through_door_to_new_level;
+    extern int editor_active;
+    /* The level to go to, -1 for none. */
+    extern int new_level;
+
+    void NewGame(void);
+    void NewGameMode(int mode);
+    void ResumeGame(int resume_sfx);
+    void RestoreOptions(void);
+    void NewLevelFromMenu(int level);
+    float GameSetSoundVolume(OPTIONSSAVE *options);
+    float GameGetMusicVolume(OPTIONSSAVE *options);
+    float GameSetMusicVolume(OPTIONSSAVE *options);
+    void ReCalculateCompletionPoints(void);
+    void UpdateGameComplete(void);
+    int DropOut(int player, int effect, int force);
+#ifdef __cplusplus
+}
+#endif

@@ -65,7 +65,6 @@ extern "C" {
     extern float lightning_endw[2];
     extern GAMEOBJECT *player;
     extern GAMEOBJECT *player2;
-    extern GAMEOBJECT *Player[2];
     extern float FormationTimer;
     extern float FormationRange[8];
     extern int FreePlay;

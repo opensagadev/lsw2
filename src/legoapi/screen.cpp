@@ -39,8 +39,8 @@ extern "C" {
     } AREAFLAGS;
 
     extern OPTIONSSAVE g_unk03710b24;
-    extern OPTIONSSAVE g_unk03711530;
-    extern int NewLData;
+    extern OPTIONSSAVE TempOptions;
+    extern int new_level;
     extern int LastLData;
     extern int GAMEDEMO;
     extern int waiting_for_level;
@@ -53,7 +53,7 @@ extern "C" {
     extern NUMTX g_unk03735d98;
     extern AREAFLAGS g_unk0064bba2[];
     extern int g_unk006439cc;
-    extern int g_unk0064c7b4;
+    extern int Area;
     extern float CutBorderScale;
     extern int g_unk0066a2b0;
     extern int g_unk0066a37c;
@@ -62,25 +62,34 @@ extern "C" {
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
     extern int g_unk0370b0c0;
-    extern float g_unk037063c4;
-    extern float g_unk03713104;
-    extern signed char g_unk03707940;
+    extern float newgamealpha;
+    extern float CreditsAlpha;
+    extern signed char LevFlag;
     extern float g_unk0066bc7c;
     extern unsigned char g_unk0066bce2;
     extern unsigned char g_unk0066bcfc[];
     extern float CutSceneCameraFocalLength;
 
+    extern float Fade;
+    extern float g_unk0066b3b8;
+    extern int g_unk0066b3c0;
+    extern int g_unk0066b3c4;
+    extern int pause_rndr_on;
+    extern int grab_screen_image;
+    extern int g_unk0066b3e0;
+
     void dummyFunc2Arg(int x, int y);
     unsigned char nupc_getwidescreen(void);
-    int GetMenuID(void);
     void SetGameFog(void);
     void PauseGameMusic(void);
     void RestoreGameMusic(void);
     void NudxTx_CopyBackBuffer0(int texture);
 }
 
-int g_unk03700474 = 0;
-int g_unk03700478 = 0;
+int GetMenuID(void);
+
+int new_screen_y = 0;
+int new_screen_x = 0;
 int g_unk037004b4 = 0;
 int g_unk037004b8 = 0;
 NUHSPECIAL RenderBackdropSpecials[4] = {0};
@@ -90,7 +99,7 @@ int back_rgba[2] = {0};
 NUMTL *ScreenFadeMtl = 0;
 float pause_fade = 0;
 
-float g_unk0064e5f8 = 1.0f;
+float Fade = 1.0f;
 int g_unk0064e5fc = 1;
 int g_unk0064e600 = 1;
 float ScreenPauseFadeSpeed = 2.0f;
@@ -103,7 +112,7 @@ int g_unk0066b3c8 = 0;
 int pause_rndr_on = 0;
 int old_pause_state = 0;
 static int pause_rt = 0;
-int g_unk0066b3d8 = 0;
+int grab_screen_image = 0;
 int g_unk0066b3dc = 0;
 int g_unk0066b3e0 = 0;
 int g_unk0066b3e4 = 0;
@@ -133,26 +142,26 @@ static float RenderBackdropWait = 0.0f;
 
 extern "C" int MoveScreen(void) {
     int moved = 0;
-    int distance = g_unk03700478 - g_unk037004b4;
+    int distance = new_screen_x - g_unk037004b4;
     if (distance != 0) {
         distance /= 4;
         if (distance != 0) {
             g_unk037004b4 += distance;
-        } else if (g_unk037004b4 < g_unk03700478) {
+        } else if (g_unk037004b4 < new_screen_x) {
             ++g_unk037004b4;
-        } else if (g_unk037004b4 > g_unk03700478) {
+        } else if (g_unk037004b4 > new_screen_x) {
             --g_unk037004b4;
         }
         moved = 1;
     }
-    distance = g_unk03700474 - g_unk037004b8;
+    distance = new_screen_y - g_unk037004b8;
     if (distance != 0) {
         distance /= 4;
         if (distance != 0) {
             g_unk037004b8 += distance;
-        } else if (g_unk037004b8 < g_unk03700474) {
+        } else if (g_unk037004b8 < new_screen_y) {
             ++g_unk037004b8;
-        } else if (g_unk037004b8 > g_unk03700474) {
+        } else if (g_unk037004b8 > new_screen_y) {
             --g_unk037004b8;
         }
         moved = 1;
@@ -165,13 +174,13 @@ extern "C" void SetScreenPos(void) {
 }
 
 extern "C" void InitScreenPos(void) {
-    g_unk037004b4 = g_unk03700478 = g_unk03710b24.screen_x;
-    g_unk037004b8 = g_unk03700474 = g_unk03710b24.screen_y;
+    g_unk037004b4 = new_screen_x = g_unk03710b24.screen_x;
+    g_unk037004b8 = new_screen_y = g_unk03710b24.screen_y;
 }
 
 extern "C" void RestoreScreenPos(void) {
-    g_unk03700478 = g_unk03710b24.screen_x;
-    g_unk03700474 = g_unk03710b24.screen_y;
+    new_screen_x = g_unk03710b24.screen_x;
+    new_screen_y = g_unk03710b24.screen_y;
 }
 
 extern "C" void FadeOut(void) {
@@ -181,22 +190,22 @@ extern "C" void FadeOut(void) {
     g_unk0064e600 = g_unk0064e5fc;
     g_unk0066b3b8 = 2.0f;
     if (g_unk006439cc == -1) {
-        if (NewLData == -1) {
+        if (new_level == -1) {
             return;
         }
-        if ((g_unk0064c7b4 == -1 || LDataList[NewLData].area_index != g_unk0064c7b4) && !(WORLD->current_level->flags & LEVEL_STATUS) &&
+        if ((Area == -1 || LDataList[new_level].area_index != Area) && !(WORLD->current_level->flags & LEVEL_STATUS) &&
             WORLD->level_idx != 0xb3) {
             return;
         }
     }
-    if (GAMEDEMO != 0 && (NewLData == 0xb0 || NewLData == 0xb1)) {
+    if (GAMEDEMO != 0 && (new_level == 0xb0 || new_level == 0xb1)) {
         return;
     }
-    g_unk0064e5f8 = 1.0f;
-    if (((WORLD->current_level->flags & LEVEL_STATUS) || WORLD->level_idx == 0xb3) && NewLData == 0xb2) {
+    Fade = 1.0f;
+    if (((WORLD->current_level->flags & LEVEL_STATUS) || WORLD->level_idx == 0xb3) && new_level == 0xb2) {
         g_unk0066b3c0 = 0;
         g_unk0066b3c4 = 1;
-    } else if (((WORLD->current_level->flags & LEVEL_STATUS) || WORLD->level_idx == 0xb3) && NewLData == 0xb0) {
+    } else if (((WORLD->current_level->flags & LEVEL_STATUS) || WORLD->level_idx == 0xb3) && new_level == 0xb0) {
         g_unk0066b3c0 = 0;
         g_unk0066b3c4 = 0;
     } else {
@@ -206,34 +215,34 @@ extern "C" void FadeOut(void) {
 }
 
 extern "C" void UpdateFade(void) {
-    float old = g_unk0064e5f8;
-    g_unk0064e5f8 += g_unk0066b3b8 * FRAMETIME;
-    if (g_unk0064e5f8 > 1.0f) {
-        g_unk0064e5f8 = 1.0f;
-    } else if (g_unk0064e5f8 < -0.1f) {
-        g_unk0064e5f8 = -0.1f;
+    float old = Fade;
+    Fade += g_unk0066b3b8 * FRAMETIME;
+    if (Fade > 1.0f) {
+        Fade = 1.0f;
+    } else if (Fade < -0.1f) {
+        Fade = -0.1f;
     }
-    if (old < 1.0f && g_unk0064e5f8 == 1.0f) {
+    if (old < 1.0f && Fade == 1.0f) {
         g_unk0066b3bc = 1;
     } else if (g_unk0066b3bc != 0) {
         --g_unk0066b3bc;
     }
-    if (g_unk0064e5f8 == -0.1f || g_unk0064e5f8 == 1.0f) {
+    if (Fade == -0.1f || Fade == 1.0f) {
         g_unk0066b3b8 = 0.0f;
     }
-    if (g_unk0064e5f8 == -0.1f && old > -0.1f) {
+    if (Fade == -0.1f && old > -0.1f) {
         g_unk0066b3c0 = 0;
     }
 }
 
 extern "C" void StartFadeUp(void) {
     if (g_unk0066b3c4 != 0) {
-        g_unk0064e5f8 = -0.1f;
+        Fade = -0.1f;
         g_unk0066b3b8 = 0.0f;
         g_unk0066b3c4 = 0;
         return;
     }
-    g_unk0064e5f8 = 1.0f;
+    Fade = 1.0f;
     if (g_unk0066a2b0 == 0 && g_unk0066b3c0 == 0) {
         g_unk0066b3b8 = -2.0f;
         return;
@@ -250,7 +259,7 @@ static void DrawFadeScreenWipe(void) {
     int width = 0x2800;
     int height = 0xe00;
     int position;
-    float edge = g_unk0064e5f8;
+    float edge = Fade;
     int skip_solid = edge < 0.0f;
     NUCOLOUR32 colours[4];
 
@@ -346,8 +355,8 @@ extern "C" void DrawFade(void) {
         g_unk0066b3c8 = 0;
         return;
     }
-    if (g_unk0066b3c0 == 0 && g_unk0064e5f8 > -0.1f) {
-        if (g_unk0064e5f8 < 1.0f) {
+    if (g_unk0066b3c0 == 0 && Fade > -0.1f) {
+        if (Fade < 1.0f) {
             DrawFadeScreenWipe();
         } else {
             NuRndrRect2di(-0x10, -0x10, 0x2810, 0xe10, 0, SolidMtl);
@@ -433,8 +442,8 @@ static void DrawPauseScreenWipe(void) {
                 colours[1] = 0x80808080;
                 colours[2] = 0x808080;
                 colours[3] = 0x80808080;
-                x = (int)((1.0f - g_unk0064e5f8) * 10260.0f);
-                u0 = 1.0f - g_unk0064e5f8;
+                x = (int)((1.0f - Fade) * 10260.0f);
+                u0 = 1.0f - Fade;
                 width -= x;
                 NuRndrGradRectUV2di(x - 0x402, y, 0x402, height, u0 - 0.1f, 0.0f, u0, 1.0f, colours, pause_rndr_mtl);
             } else {
@@ -442,8 +451,8 @@ static void DrawPauseScreenWipe(void) {
                 colours[1] = 0x808080;
                 colours[2] = 0x80808080;
                 colours[3] = 0x808080;
-                width = (int)(g_unk0064e5f8 * 10260.0f);
-                u1 = g_unk0064e5f8;
+                width = (int)(Fade * 10260.0f);
+                u1 = Fade;
                 NuRndrGradRectUV2di(width - 0x20, -0xc, 0x402, 0xe08, u1, 0.0f, u1 + 0.1f, 1.0f, colours, pause_rndr_mtl);
             }
         } else if ((g_unk0064e5fc & 0xc) != 0) {
@@ -452,8 +461,8 @@ static void DrawPauseScreenWipe(void) {
                 colours[1] = 0x808080;
                 colours[2] = 0x80808080;
                 colours[3] = 0x80808080;
-                y = (int)((1.0f - g_unk0064e5f8) * 3592.0f);
-                v0 = 1.0f - g_unk0064e5f8;
+                y = (int)((1.0f - Fade) * 3592.0f);
+                v0 = 1.0f - Fade;
                 height -= y;
                 NuRndrGradRectUV2di(-0x20, y - 0x167, 0x2814, 0x167, 0.0f, v0 - 0.1f, 1.0f, v0, colours, pause_rndr_mtl);
             } else {
@@ -461,8 +470,8 @@ static void DrawPauseScreenWipe(void) {
                 colours[1] = 0x80808080;
                 colours[2] = 0x808080;
                 colours[3] = 0x808080;
-                height = (int)(g_unk0064e5f8 * 3592.0f);
-                v1 = g_unk0064e5f8;
+                height = (int)(Fade * 3592.0f);
+                v1 = Fade;
                 NuRndrGradRectUV2di(-0x20, height - 0xc, 0x2814, 0x167, 0.0f, v1, 1.0f, v1 + 0.1f, colours, pause_rndr_mtl);
             }
         }
@@ -727,9 +736,9 @@ extern "C" void GameDisplaySettings(int *colours) {
     blue[1] = (int)RenderBackdropBottomB;
     alpha = 1.0f;
     if (WORLD->level_idx == 0xb1) {
-        alpha = g_unk037063c4;
-    } else if (WORLD->level_idx == 0xb2 && g_unk03707940 == 3) {
-        alpha = g_unk03713104;
+        alpha = newgamealpha;
+    } else if (WORLD->level_idx == 0xb2 && LevFlag == 3) {
+        alpha = CreditsAlpha;
     } else if (GetMenuID() == 0x11 && g_unk0066bcfc[g_unk0066bce2] == 0xc) {
         alpha = g_unk0066bc7c < 0.5f ? 1.0f - g_unk0066bc7c * 2.0f : 0.0f;
     }
@@ -751,9 +760,9 @@ extern "C" void SetSpotLightMode(void) {
 
 extern "C" void WidescreenCode(void) {
     OPTIONSSAVE *options;
-    g_unk03711530.widescreen = nupc_getwidescreen();
+    TempOptions.widescreen = nupc_getwidescreen();
     g_unk03710b24.widescreen = nupc_getwidescreen();
-    options = GetMenuID() == 5 ? &g_unk03711530 : &g_unk03710b24;
+    options = GetMenuID() == 5 ? &TempOptions : &g_unk03710b24;
     switch (options->widescreen) {
         case 1:
             pNuCam->aspect = 0.5625f;
@@ -812,9 +821,9 @@ extern "C" void DrawStarField(float alpha) {
         return;
     }
     if (WORLD != NULL && WORLD->level_idx == 0xb1) {
-        alpha *= g_unk037063c4;
-    } else if (WORLD != NULL && WORLD->level_idx == 0xb2 && g_unk03707940 == 3) {
-        alpha *= g_unk03713104;
+        alpha *= newgamealpha;
+    } else if (WORLD != NULL && WORLD->level_idx == 0xb2 && LevFlag == 3) {
+        alpha *= CreditsAlpha;
     } else if (GetMenuID() == 0x11 && g_unk0066bcfc[g_unk0066bce2] == 0xc) {
         alpha = g_unk0066bc7c < 0.5f ? 1.0f - g_unk0066bc7c * 2.0f : 0.0f;
     }
@@ -846,19 +855,19 @@ extern "C" void HandlePauseRender(void) {
         }
         NuRndrEndScene();
     }
-    if (g_unk0066b3d8 != 2) {
-        if (g_unk0066b3c0 != 0 && g_unk0064e5f8 > -0.1f && g_unk0066b3b8 < 0.0f && pause_rt != 0) {
+    if (grab_screen_image != 2) {
+        if (g_unk0066b3c0 != 0 && Fade > -0.1f && g_unk0066b3b8 < 0.0f && pause_rt != 0) {
             DrawPauseScreenWipe();
         } else if (pause_rndr_on != 0 && pause_rt != 0) {
             DrawPauseScreen();
         }
     }
-    if ((Paused != 0 && old_pause_state == 0) || g_unk0066b3d8 != 0) {
+    if ((Paused != 0 && old_pause_state == 0) || grab_screen_image != 0) {
         GrabPauseScreen();
         if (Paused != 0) {
             PauseGameMusic();
         }
-        if (g_unk0066b3d8 != 1) {
+        if (grab_screen_image != 1) {
             pause_rndr_on = 1;
         }
         if (g_unk0066a37c != 0) {
@@ -872,13 +881,13 @@ extern "C" void HandlePauseRender(void) {
     old_pause_state = Paused;
     if (waiting_for_level != -1 && (gone_through_door_to_new_level != 0 || cut_waiting_for_new_level != 0 || waiting_for_new_level != 0)) {
         pause_rndr_on = 1;
-    } else if (NewLData == 0xb2 && LastLData == 0xb3) {
+    } else if (new_level == 0xb2 && LastLData == 0xb3) {
         pause_rndr_on = 1;
-    } else if (NewLData == 0xb2 && g_unk03707784 != 0x1b) {
+    } else if (new_level == 0xb2 && g_unk03707784 != 0x1b) {
         pause_rndr_on = 1;
-    } else if ((NewLData == 0xb3 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0) ||
-               (NewLData == 0xb3 && GAMEDEMO != 0) ||
-               (NewLData == 0xb0 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0)) {
+    } else if ((new_level == 0xb3 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0) ||
+               (new_level == 0xb3 && GAMEDEMO != 0) ||
+               (new_level == 0xb0 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0)) {
         pause_rndr_on = 1;
     } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
         pause_rndr_on = 1;
@@ -890,9 +899,9 @@ extern "C" void HandlePauseRender(void) {
     if (screendump != 0) {
         pause_rndr_on = 0;
     }
-    g_unk0066b3d8 = 0;
+    grab_screen_image = 0;
     if (menu == 0x3ff || menu == 3) {
-        g_unk0066b3d8 = 2;
+        grab_screen_image = 2;
         pause_rndr_on = 0;
     }
 }

@@ -6,16 +6,16 @@ typedef struct MISSION_MENU_PACKET {
     unsigned char customise_other_player[2];
     unsigned char selected[2];
 } MISSION_MENU_PACKET;
-extern struct MISSION_MENU_PACKET MissionMenuPacket;
+extern struct MISSION_MENU_PACKET MapPacket;
 
 void Customiser_GetActiveWeirdoIndex(int *index, int *count) {
-    if (MissionMenuPacket.active_player[0] != 0) {
-        if (MissionMenuPacket.active_player[1] == 0) {
+    if (MapPacket.active_player[0] != 0) {
+        if (MapPacket.active_player[1] == 0) {
             *index = 0;
             *count = 1;
             return;
         }
-    } else if (MissionMenuPacket.active_player[1] != 0) {
+    } else if (MapPacket.active_player[1] != 0) {
         *index = 1;
         *count = 1;
         return;

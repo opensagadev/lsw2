@@ -1,24 +1,8 @@
 // from saga-pc src/legoapi/gamepads.cpp
+#include "legoapi/gamepads.h"
+
+#include "legoapi/timing.h"
 #include "nu2api/nucore/nutypes.h"
-
-typedef struct RUMBLE_PACKET_RESOURCE {
-    union {
-        unsigned char unknown_00[4];
-        float intensity;
-    };
-
-    float amount;
-
-    union {
-        unsigned char unknown_08[4];
-        float decay_duration;
-    };
-
-    float duration;
-    unsigned char active;
-} RUMBLE_PACKET_RESOURCE;
-
-extern float FRAMETIME;
 
 void UpdateRumble(struct RUMBLE_PACKET_RESOURCE *packet) {
     if (packet->duration > 0.0f) {

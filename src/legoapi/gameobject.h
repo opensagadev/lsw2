@@ -570,6 +570,7 @@ typedef char check_GAMEOBJECT_size[sizeof(GAMEOBJECT) == 0xf68 ? 1 : -1];
 extern "C" {
 #endif
 
+    extern GAMEOBJECT *Player[8];
     extern GAMEOBJECT *Obj;
     extern int HIGHGAMEOBJECT;
 

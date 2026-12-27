@@ -76,20 +76,20 @@ extern "C" {
     extern TERSURFACE g_unk00645630[];
     extern OBJTAB g_unk00643c34[];
     extern LEVELDATA LDataList[MAX_LEVELS];
-    extern CHARACTERDATA g_unk0063caf0[];
+    extern CHARACTERDATA CDataList[];
     extern GameObject_s *Player[8];
     extern int g_unk03735dc8;
     extern NUMTL *g_unk037106f4;
     extern unsigned char g_unk03710b2e;
     extern unsigned int g_unk006620f4;
-    extern int NewLData;
-    extern int g_unk0066a24c;
-    extern int g_unk0066a250;
+    extern int new_level;
+    extern int FreePlay;
+    extern int NextArea_FreePlay;
     extern int GAMEDEMO;
     extern int g_unk0066a3c4;
-    extern int g_unk03706254;
-    extern float g_unk0064e5f8;
-    extern int g_unk006620ec;
+    extern int MissionMode;
+    extern float Fade;
+    extern int reset_restart;
     extern int Paused;
     extern unsigned char g_unk03735f0c;
     extern int g_unk03735c24;
@@ -97,16 +97,16 @@ extern "C" {
     extern int nuvideo_global_vbcnt;
     extern AREADATA ADataList[];
     extern AREASAVE g_unk03710c9c[];
-    extern int g_unk0066a248;
+    extern int SuperStory;
     extern float g_unk0066b3b8;
     extern int g_unk0066b3c0;
     extern int g_unk0066b3c4;
-    extern int g_unk0066b3d8;
+    extern int grab_screen_image;
     extern int g_unk0066b3e0;
     extern int g_unk00661be0;
     extern int g_unk0066a37c;
     extern int waiting_for_level;
-    extern int g_unk03710f0c;
+    extern int GameMode;
     extern int g_unk006439cc;
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
@@ -215,7 +215,7 @@ static void *FindCutChar(WORLDINFO *world, char *name, int is_character, int *id
     }
     if (is_character) {
         for (i = 0; i < apicharsys->loaded_model_count; i++) {
-            if (NuStrICmp(name, g_unk0063caf0[apicharsys->models[i].model_id].name) == 0) {
+            if (NuStrICmp(name, CDataList[apicharsys->models[i].model_id].name) == 0) {
                 if (id) {
                     *id = apicharsys->models[i].model_id;
                 }
@@ -526,7 +526,7 @@ extern "C" void ResetCutScenes(void) {
     CutSceneWaiting = 0;
     cutaudiopaused = 0;
     CutBorderScale = 0.0f;
-    if (g_unk006620ec && ((WORLD->current_level->flags & 0x20) || WORLD->level_progress == NULL || !(*(int *)WORLD->level_progress & 2))) {
+    if (reset_restart && ((WORLD->current_level->flags & 0x20) || WORLD->level_progress == NULL || !(*(int *)WORLD->level_progress & 2))) {
         found = NULL;
         if (CutScenePlayer && WORLD->cutscene_count > 0) {
             found = &WORLD->cutscenes[CutScenePlayer->cutscene];
@@ -552,7 +552,7 @@ extern "C" void ResetCutScenes(void) {
 }
 
 extern "C" i32 CutSkippable(CUTINFO *cut) {
-    if (g_unk0064e5f8 == -0.1f && cut && (CutStopInfo != cut || !CutSceneWaiting || !cutaudiopaused)) {
+    if (Fade == -0.1f && cut && (CutStopInfo != cut || !CutSceneWaiting || !cutaudiopaused)) {
         if (GAMEDEMO) {
             return 0;
         }
@@ -563,7 +563,7 @@ extern "C" i32 CutSkippable(CUTINFO *cut) {
 extern "C" void EndCutScenes(void) {
     int i;
 
-    if (CutScenePlayer && NewLData == LEVEL_MAP) {
+    if (CutScenePlayer && new_level == LEVEL_MAP) {
         return;
     }
     if (CutInstEndCount > 0) {
@@ -988,7 +988,7 @@ extern "C" i32 ConfigureCutScenes(WORLDINFO *world, char *text) {
     int extracted;
     int i;
 
-    if (text == NULL || (g_unk0066a24c && !(world->current_level->flags & 0x20)) || g_unk03706254) {
+    if (text == NULL || (FreePlay && !(world->current_level->flags & 0x20)) || MissionMode) {
         return 0;
     }
     CS_worldinfo = world;
@@ -1073,7 +1073,7 @@ extern "C" i32 ConfigureCutScenes(WORLDINFO *world, char *text) {
 extern "C" void StartCutScenePlayer(CUTSCENEPLAYERCLIP *clip) {
     NewLevelFromMenu(clip->level);
     CutScenePlayer = clip;
-    g_unk0066a24c = g_unk0066a250 = 0;
+    FreePlay = NextArea_FreePlay = 0;
 }
 
 extern "C" i32 CanStartCutScenePlayer(CUTSCENEPLAYERCLIP *clip) {
@@ -1204,13 +1204,13 @@ void UpdateCutScenes(i32 paused) {
                         NewLevelFromMenu(LEVEL_MAP);
                         RenderHubFromCutscenePlayer = 1;
                     } else if (WORLD->area && (WORLD->area->flags & 2)) {
-                        if (g_unk0066a248) {
-                            NewLData = 0xb3;
+                        if (SuperStory) {
+                            new_level = 0xb3;
                             g_unk0066b3c0 = 1;
                             g_unk0066b3e0 = 1;
                         } else {
-                            NewLData = 0xb2;
-                            g_unk0066b3d8 = 1;
+                            new_level = 0xb2;
+                            grab_screen_image = 1;
                             g_unk0066b3c0 = 1;
                             g_unk0066b3e0 = 1;
                             if (WORLD->area->episode != -1) {
@@ -1224,12 +1224,12 @@ void UpdateCutScenes(i32 paused) {
                     NewLevelFromMenu(LEVEL_MAP);
                     RenderHubFromCutscenePlayer = 1;
                 } else {
-                    NewLData = level;
+                    new_level = level;
                 }
-                if (GAMEDEMO && NewLData != -1 && (LDataList[NewLData].flags & 0x40)) {
-                    NewLData = 0xb3;
+                if (GAMEDEMO && new_level != -1 && (LDataList[new_level].flags & 0x40)) {
+                    new_level = 0xb3;
                 }
-                g_unk0066b3d8 = 1;
+                grab_screen_image = 1;
                 if (cut->flags & CUTINFO_SNAP_OUT) {
                     g_unk0066b3c4 = 1;
                 }
@@ -1246,17 +1246,17 @@ void UpdateCutScenes(i32 paused) {
                     RenderHubFromCutscenePlayer = 1;
                 } else {
                     if (cut->flags & CUTINFO_NEW_MODE) {
-                        g_unk0066b3d8 = 1;
-                        g_unk006439cc = g_unk03710f0c;
+                        grab_screen_image = 1;
+                        g_unk006439cc = GameMode;
                     } else if (cut->door_name[0]) {
                         door = FindDoor(WORLD, cut->door_name);
                         if (door) {
                             GoThroughDoor(door, 1);
                         }
                     } else if (cut->flags & CUTINFO_WIPE_OUT) {
-                        g_unk0064e5f8 = 1.0f;
+                        Fade = 1.0f;
                         g_unk0066b3c0 = 1;
-                        g_unk0066b3d8 = 2;
+                        grab_screen_image = 2;
                         g_unk0066b3b8 = -1.0f;
                         g_unk0066a37c = 1;
                         PlaySfx("WipeScreen", NULL);
