@@ -22,7 +22,7 @@ extern "C" {
                                    void *unknown_5, void *unknown_6, int unknown_7, int unknown_8);
 }
 
-extern "C" BOMBGENERATORSYS *CreateBombGeneratorSys(VARIPTR *buffer, VARIPTR *buffer_end) {
+extern "C" BOMBGENERATORSYS *CreateBombGeneratorSys(VARIPTR *buffer, VARIPTR *buffer_end, NUGSCN *scene) {
     BOMBGENERATORSYS *system;
 
     buffer->intaddr = (buffer->intaddr + 3) & ~3;

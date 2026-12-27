@@ -25,7 +25,7 @@ typedef char check_BOMBGENERATORSYS_size[sizeof(BOMBGENERATORSYS) == 0x64 ? 1 : 
 #ifdef __cplusplus
 extern "C" {
 #endif
-    BOMBGENERATORSYS *CreateBombGeneratorSys(VARIPTR *buffer, VARIPTR *buffer_end);
+    BOMBGENERATORSYS *CreateBombGeneratorSys(VARIPTR *buffer, VARIPTR *buffer_end, NUGSCN *scene);
     BOMBGENERATOR *CreateBombGenerator(WORLDINFO *world, char *special_name, char *obstacle_name);
     void ResetBombGenerators(BOMBGENERATORSYS *system);
     void UpdateBombGeneratorSys(BOMBGENERATORSYS *system);

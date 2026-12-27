@@ -133,6 +133,7 @@ void SwapMusic(int Mode);
 void SoundUpdate(float frametime);
 int MusicState(void);
 void SfxBitsSetAll(u16 *bits);
+void SetSfxBitTab_Off(SoundTable *table, int sfx);
 void SfxBitsStore(u16 *bits);
 void SfxBitsRestore(u16 *bits);
 void SfxBitMaskTable(u16 *bits, u16 *mask);

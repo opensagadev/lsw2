@@ -1699,7 +1699,7 @@ extern "C" void UpdateZipUps(WORLDINFO *world) {
                     }
                 }
             }
-            if (zipup->active && zipup->unknown_3b && world->level_idx == 40) {
+            if (zipup->active && zipup->hack && world->level_idx == 40) {
                 int phase = world->chain_phase[0];
                 if (phase == 0) {
                     zipup->active = 0;

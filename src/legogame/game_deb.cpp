@@ -954,9 +954,9 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                 matrix._32 = object->water_height;
                 matrix._33 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.z;
                 g_unk0064560c = object->bounds_radius + object->bounds_radius + object->bounds_radius;
-                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4].lifetime, 0.0f,
-                          WORLD->ripple_effects[g_unk037007c4].start_color, WORLD->ripple_effects[g_unk037007c4].end_color, 7,
-                          WORLD->ripple_effects[g_unk037007c4].material, NULL);
+                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                          WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }
     } else {
@@ -994,9 +994,9 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                 matrix._32 += normal.y * 0.03f;
                 matrix._33 += normal.z * 0.03f;
                 g_unk0064560c = object->bounds_radius + object->bounds_radius + object->bounds_radius;
-                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4].lifetime, 0.0f,
-                          WORLD->ripple_effects[g_unk037007c4].start_color, WORLD->ripple_effects[g_unk037007c4].end_color, 7,
-                          WORLD->ripple_effects[g_unk037007c4].material, NULL);
+                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                          WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }
     }

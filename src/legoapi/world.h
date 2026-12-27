@@ -7,6 +7,7 @@ extern "C" {
 #endif
 #include "legoapi/bolts.h"
 #include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/audio.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/levels.h"
 #include "legoapi/minikits.h"
@@ -230,9 +231,10 @@ typedef struct WORLDINFO_s {
     struct nugspline_s *customise_spline;        /* 0x1188 */
     struct nugspline_s *double_score_splines[5]; /* 0x118c, the areas where studs count double */
     unsigned char unknown_11a0[0x11ac - 0x11a0];
-    LEVELSFXENTRY level_sfx[64]; /* 0x11ac */
-    int level_sfx_count;         /* 0x15ac */
-    unsigned char unknown_15b0[0x163c - 0x15b0];
+    LEVELSFXENTRY level_sfx[64];                  /* 0x11ac */
+    int level_sfx_count;                          /* 0x15ac */
+    SoundTable sfx_remove;                        /* 0x15b0, the sounds that the level does not load */
+    int default_sfx[4];                           /* 0x162c, for picking an item of a menu, its form, a switch, none */
     struct FADER_s *faders;                       /* 0x163c */
     int fader_count;                              /* 0x1640 */
     struct BOLTTYPE_s bolt_types[8];              /* 0x1644 */

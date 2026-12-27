@@ -44,10 +44,10 @@ typedef struct gizforce_s {
     unsigned char unknown_00_3 : 1;
     unsigned char unknown_00_4 : 4;
     unsigned char unknown_01[5];
-    i16 platform;       /* 0x06, -1 without one */
-    char *name;         /* 0x08 */
-    NUHSPECIAL special; /* 0x0c */
-    unsigned char unknown_18[4];
+    i16 platform;                      /* 0x06, -1 without one */
+    char *name;                        /* 0x08 */
+    NUHSPECIAL special;                /* 0x0c */
+    NUVEC *sfx_position;               /* 0x18 */
     struct GameObject_s *using_object; /* 0x1c */
 
     union {        /* 0x20 */
@@ -75,7 +75,11 @@ typedef struct gizforce_s {
     unsigned char unknown_78[0x9c - 0x78];
     struct GameObject_s *user;        /* 0x9c */
     struct gizforce_s *next_in_stack; /* 0xa0 */
-    unsigned char unknown_a4[0xc8 - 0xa4];
+    unsigned char unknown_a4[0xbc - 0xa4];
+    i16 process_sfx;  /* 0xbc, -1 without one */
+    i16 complete_sfx; /* 0xbe */
+    i16 return_sfx;   /* 0xc0 */
+    unsigned char unknown_c2[0xc8 - 0xc2];
 } GIZFORCE;
 
 typedef char check_GIZFORCE_size[sizeof(GIZFORCE) == 0xc8 ? 1 : -1];

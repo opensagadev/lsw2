@@ -55,9 +55,9 @@ typedef struct tag_transfer_s {
 extern "C" {
     extern TAG_TRANSFER TagTransfers[2];
     extern struct ripple_set_s *RippleSet;
-    extern unsigned char g_unk037007c4; /* the ripple of the water */
-    extern unsigned char g_unk037007c5; /* and of the force field */
-    extern int FalconDebKey[2];         /* the burning ship of each player */
+    extern unsigned char g_unk037007c4[]; /* the ripples of each kind of effect, first those of the water */
+    extern unsigned char g_unk037007c5;   /* and of the force field */
+    extern int FalconDebKey[2];           /* the burning ship of each player */
     extern int g_unk00644eb0;
     extern int g_unk00644eb4;
 

@@ -15,9 +15,23 @@ enum LEVEL_FLAGS {
     LEVEL_DOUBLE_SCORE = 0x800        /* double_score */
 };
 
-typedef struct level_data_s {      // size 0x78
-    i32 name_id;                   // 0x000
-    u32 flags;                     // 0x004
+typedef struct level_data_s { // size 0x78
+    i32 name_id;              // 0x000
+
+    union {
+        u32 flags; // 0x004, LEVEL_
+
+        struct {
+            u32 loaded_config : 1;
+            u32 unknown_flags_1 : 3;
+            u32 flat_terrain : 1;
+            u32 unknown_flags_5 : 2;
+            u32 metal : 1;
+            u32 unknown_flags_8 : 3;
+            u32 double_score : 1;
+        };
+    };
+
     char *dir;                     // 0x008
     char *name;                    // 0x00c
     unsigned char pad_010[8];      // 0x010

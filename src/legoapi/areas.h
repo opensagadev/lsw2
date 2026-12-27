@@ -8,7 +8,9 @@
 /* An area: a group of levels (its other members are not known yet). */
 typedef struct area_data_s {
     i16 *levels; /* 0x00 */
-    unsigned char unknown_04[0x24];
+    char *dir;   /* 0x04, of its config file below levels */
+    char *file;  /* 0x08 */
+    unsigned char unknown_0c[0x28 - 0xc];
     i16 minikit_id;           /* 0x28, a character of the list */
     u16 flags;                /* 0x2a */
     int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */
@@ -20,7 +22,8 @@ typedef struct area_data_s {
     struct AREA_SAVE *save; /* 0x3c */
     unsigned char unknown_40[0x64 - 0x40];
     i16 *free_play_characters; /* 0x64, ends with -1 */
-    unsigned char unknown_68[4];
+    i16 music_index;           /* 0x68 */
+    unsigned char unknown_6a[2];
 } AREA_DATA;
 
 typedef struct episode_data_s {

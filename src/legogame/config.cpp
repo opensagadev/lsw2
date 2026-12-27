@@ -1,16 +1,31 @@
 // from saga-pc src/legoapi/charconfig.cpp
+#include "legoapi/areas.h"
 #include "legoapi/characters.h"
+#include "legoapi/gizforce.h"
+#include "legoapi/minikits.h"
+#include "legoapi/ripples.h"
+#include "legoapi/tubes.h"
+#include "legoapi/utilities.h"
 #include "legoapi/world.h"
+#include "legoapi/zipups.h"
+#include "legogame/game_deb.h"
+#include "legogame/gizbombgen.h"
+#include "legogame/levels.h"
+#include "legogame/missions.h"
 
 extern "C" {
 #include "gameapi/ai/aisys/socksys.h"
 #include "gameapi/gamelib/audio.h"
+#include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nucore/nufile.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 }
 
 #include <stdio.h>
+#include <string.h>
 
 typedef void CONFIGFN(int value, float fvalue);
 
@@ -46,6 +61,32 @@ PLAYERCHARACTERCONFIG *g_unk00660c9c;
 WORLDINFO *g_unk03724400;
 LEVELDATA *levelconfig_ldata;
 char g_unk03724420[0x11800];
+
+/* Which levels are loaded together with a level. */
+typedef struct LEVELSTREAMING {
+    i16 level;
+    i16 unknown_2;
+    i16 unknown_4;
+    i16 unknown_6;
+} LEVELSTREAMING;
+
+extern "C" {
+    extern int g_unk03706580;
+    extern int g_unk0370b050;
+    extern int g_unk03707788;
+    extern int g_unk03707998;
+    extern int g_unk03707990;
+    extern APICHARACTERMODELLIST g_unk03707960[]; /* the players, g_unk03706580 of them */
+    extern APICHARACTERMODELLIST g_unk037065a0[]; /* g_unk0370b050 of them */
+    extern APICHARACTERMODELLIST g_unk037075e0[]; /* the residents, g_unk03707788 of them */
+    extern APICHARACTERMODELLIST g_unk0370dfa0[]; /* g_unk03707998 of them */
+    extern LEVELSTREAMING g_unk03706520[];        /* g_unk03707990 of them */
+    extern i16 g_unk03706680[];
+    extern int g_unk03700448;
+
+    void CheckOverflow(WORLDINFO *world);
+    void AddLevelSfx(WORLDINFO *world, NUVEC *position, char *name, int sfx_id);
+}
 
 extern "C" int GetMusicIndex(char *name, struct nusound_filename_info_s *music, int count);
 
@@ -94,9 +135,8 @@ extern "C" int GetSettingI(char *text, char *name, int *value) {
     int setting;
     char *found;
 
-    g_unk00660d08 = NuStrIStr(text, name);
-    found = g_unk00660d08;
-    if (found) {
+    found = g_unk00660d08 = NuStrIStr(text, name);
+    if (g_unk00660d08) {
         found += NuStrLen(name);
         if (IntFromString(found, &setting)) {
             *value = setting;
@@ -111,7 +151,7 @@ extern "C" int GetSettingF(char *text, char *name, float *value) {
     char *found;
 
     found = g_unk00660d08 = NuStrIStr(text, name);
-    if (found) {
+    if (g_unk00660d08) {
         g_unk00660c7c = g_unk00660d08;
         found += NuStrLen(name);
         if (FloatFromString(found, &setting)) {
@@ -354,9 +394,11 @@ static void LC_campos_seek(int value, float fvalue) {
 
     levelconfig_ldata->cam_pos_seek = value;
     if (g_unk03724400->sock_sys != NULL) {
-        for (i = 0; i < 0x20; i++) {
+        i = 0;
+        do {
             g_unk03724400->sock_sys->socks[i].cam_pos_seek = levelconfig_ldata->cam_pos_seek;
-        }
+            i++;
+        } while (i < 0x20);
     }
 }
 
@@ -365,9 +407,11 @@ static void LC_camang_seek(int value, float fvalue) {
 
     levelconfig_ldata->cam_angle_seek = value;
     if (g_unk03724400->sock_sys != NULL) {
-        for (i = 0; i < 0x20; i++) {
+        i = 0;
+        do {
             g_unk03724400->sock_sys->socks[i].cam_angle_seek = levelconfig_ldata->cam_angle_seek;
-        }
+            i++;
+        } while (i < 0x20);
     }
 }
 
@@ -401,15 +445,15 @@ static void LC_reflect_y(int value, float fvalue) {
 }
 
 static void LC_metal(int value, float fvalue) {
-    levelconfig_ldata->flags = levelconfig_ldata->flags | LEVEL_METAL;
+    levelconfig_ldata->metal = 1;
 }
 
 static void LC_double_score(int value, float fvalue) {
-    levelconfig_ldata->flags = levelconfig_ldata->flags | LEVEL_DOUBLE_SCORE;
+    levelconfig_ldata->double_score = 1;
 }
 
 static void LC_flat_terrain(int value, float fvalue) {
-    levelconfig_ldata->flags = levelconfig_ldata->flags | LEVEL_FLAT_TERRAIN;
+    levelconfig_ldata->flat_terrain = 1;
 }
 
 static void LC_cam_tilt(int value, float fvalue) {
@@ -494,7 +538,10 @@ int LC_getmusicid(char *text) {
 }
 
 static void LC_music(int value, float fvalue) {
-    levelconfig_ldata->music_index = levelconfig_ldata->music_other_index = LC_getmusicid((char *)value);
+    i16 id = LC_getmusicid((char *)value);
+
+    levelconfig_ldata->music_other_index = id;
+    levelconfig_ldata->music_index = id;
 }
 
 static void LC_music_other(int value, float fvalue) {
@@ -1469,4 +1516,1071 @@ extern "C" CONFIGENTRY *Unk_InlineUser_00412960(int which, char *text) {
         }
     }
     return NULL;
+}
+
+extern "C" int ConfigureBombGenerators(WORLDINFO *world, char *text) {
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[32];
+    char obstacle[32];
+    BOMBGENERATOR *generator;
+    char *body;
+    char *next;
+    char *section_end;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    NuStrCpy(start, "bombgenerator_start");
+    NuStrCpy(end, "bombgenerator_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        if (world->bomb_generators == NULL && !(world->current_level->flags & 0x60)) {
+            world->bomb_generators = CreateBombGeneratorSys(&world->giz_buffer, &world->buffer_end, world->current_gscn);
+        }
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "obj=\"");
+            text = NuStrIStr(body, key);
+            if (text != NULL && ExtractConfigString(text + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
+                NuStrCpy(key, "obstacle=\"");
+                text = NuStrIStr(body, key);
+                if (text != NULL && ExtractConfigString(text + NuStrLen(key), obstacle, 31, 0, 0, 0) > 0) {
+                    generator = CreateBombGenerator(world, name, obstacle);
+                    if (generator != NULL) {
+                        generator->active = NuStrIStr(body, "inactive") == NULL;
+                    }
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+extern "C" int ConfigureZipUps(WORLDINFO *world, char *text) {
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[64];
+    int values[2];
+    NUHSPECIAL special;
+    NUINSTANIM *anim;
+    ZIPUP *zipup;
+    char *body;
+    char *cursor;
+    char *next;
+    char *section_end;
+    int value;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    if (world->current_gscn == NULL) {
+        return 0;
+    }
+    world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
+    zipup = (ZIPUP *)world->giz_buffer.voidptr;
+    world->zipups = zipup;
+    NuStrCpy(start, "zipup_start");
+    NuStrCpy(end, "zipup_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "spline=\"");
+            cursor = NuStrIStr(body, key);
+            if (cursor != NULL) {
+                value = ExtractConfigString(cursor + NuStrLen(key), name, 31, 0, 0, 0);
+                if (value > 0) {
+                    zipup->path = NuSplineFind(world->current_gscn, name);
+                    if (zipup->path != NULL && zipup->path->len == 3) {
+                        zipup->active = 0;
+                        zipup->swing = 0;
+                        zipup->in_use = 0;
+                        zipup->no_draw = 0;
+                        zipup->hack = 0;
+                        zipup->force = NULL;
+                        NuStrCpy(key, "force=\"");
+                        cursor = NuStrIStr(body, key);
+                        if (cursor != NULL) {
+                            value = ExtractConfigString(cursor + NuStrLen(key), name, 31, 0, 0, 0);
+                            if (value > 0) {
+                                zipup->force = FindForceObject(world, name, NULL);
+                            }
+                        }
+                        if (NuStrIStr(body, "swing")) {
+                            zipup->swing = 1;
+                        }
+                        if (NuStrIStr(body, "no_draw")) {
+                            zipup->no_draw = 1;
+                        }
+                        if (GetSettingI(body, "hack=", &value)) {
+                            zipup->hack = value;
+                        }
+                        zipup->chain = -1;
+                        NuStrCpy(key, "trigger_chain=");
+                        cursor = NuStrIStr(body, key);
+                        if (cursor != NULL && ExtractMultipleInts(cursor + NuStrLen(key), values, 2) == 2 && values[0] >= 1 &&
+                            values[0] <= 64 && values[1] >= 1 && values[1] <= 127) {
+                            zipup->chain = values[0] - 1;
+                            zipup->chain_phase = values[1] - 1;
+                        }
+                        memset(&zipup->special, 0, sizeof(zipup->special));
+                        NuStrCpy(key, "trigger_objanim=\"");
+                        cursor = NuStrIStr(body, key);
+                        if (cursor != NULL && ExtractConfigString(cursor + NuStrLen(key), name, 63, 0, 0, 0) > 0) {
+                            NuSpecialFind(world->current_gscn, &special, name, 1);
+                            anim = NuSpecialGetInstAnim(&special);
+                            if (anim != NULL && special.scene->instanimdata[anim->anim_ix] != NULL) {
+                                zipup->special = special;
+                            }
+                        }
+                        zipup->position = (NUVEC *)zipup->path->pts;
+                        zipup++;
+                        world->zipup_count++;
+                    }
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->zipup_count > 0) {
+        world->giz_buffer.intaddr = ((int)zipup + 15) & ~15;
+    } else {
+        world->zipups = NULL;
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
+    char start[64];
+    char key[64];
+    char type_key[64];
+    char end[64];
+    char name[64];
+    RIPPLE_EFFECT *effect;
+    char *body;
+    char *next;
+    char *section_end;
+    char *cursor;
+    float fvalue;
+    int value;
+    int length;
+    int count;
+    int index;
+    int i;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    world->ripple_effects = (RIPPLE_EFFECT *)world->giz_buffer.voidptr;
+    NuStrCpy(start, "rippleeffects_start");
+    NuStrCpy(end, "rippleeffects_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            world->ripple_effect_count = 0;
+            while (world->ripple_effect_count < 2) {
+                NuStrCpy(key, "texture_name=\"");
+                length = NuStrLen(key);
+                if (body == NULL) {
+                    break;
+                }
+                cursor = NuStrIStr(body, key);
+                count = ExtractConfigString(cursor + length, name, 15, 0, 0, 0);
+                if (count > 0) {
+                    effect = &world->ripple_effects[world->ripple_effect_count];
+                    NuStrCpy(effect->name, name);
+                    cursor += NuStrLen(name) + length;
+                    next = NuStrIStr(cursor, key);
+                    NuStrCpy(type_key, "effect_type=\"");
+                    text = NuStrIStr(cursor, type_key);
+                    if (text != NULL && ExtractConfigString(text + NuStrLen(type_key), name, 31, 1, 0, 0) > 0) {
+                        index = LookupRippleEffectIndex(name);
+                        if (index != -1) {
+                            g_unk037007c4[index] = world->ripple_effect_count;
+                        }
+                    }
+                    world->ripple_effect_count++;
+                    if (GetSettingI(cursor, "start_colour_r=", &value)) {
+                        effect->start_rgba[0] = value;
+                    } else {
+                        effect->start_rgba[0] = 0x40;
+                    }
+                    if (GetSettingI(cursor, "start_colour_g=", &value)) {
+                        effect->start_rgba[1] = value;
+                    } else {
+                        effect->start_rgba[1] = 0x40;
+                    }
+                    if (GetSettingI(cursor, "start_colour_b=", &value)) {
+                        effect->start_rgba[2] = value;
+                    } else {
+                        effect->start_rgba[2] = 0x40;
+                    }
+                    if (GetSettingI(cursor, "start_colour_a=", &value)) {
+                        effect->start_rgba[3] = value;
+                    } else {
+                        effect->start_rgba[3] = 0xff;
+                    }
+                    if (GetSettingI(cursor, "end_colour_r=", &value)) {
+                        effect->end_rgba[0] = value;
+                    } else {
+                        effect->end_rgba[0] = 0;
+                    }
+                    if (GetSettingI(cursor, "end_colour_g=", &value)) {
+                        effect->end_rgba[1] = value;
+                    } else {
+                        effect->end_rgba[1] = 0;
+                    }
+                    if (GetSettingI(cursor, "end_colour_b=", &value)) {
+                        effect->end_rgba[2] = value;
+                    } else {
+                        effect->end_rgba[2] = 0;
+                    }
+                    if (GetSettingI(cursor, "end_colour_a=", &value)) {
+                        effect->end_rgba[3] = value;
+                    } else {
+                        effect->end_rgba[3] = 0;
+                    }
+                    if (GetSettingF(cursor, "life=", &fvalue)) {
+                        effect->lifetime = fvalue;
+                    } else {
+                        effect->lifetime = 2.0f;
+                    }
+                    if (GetSettingF(cursor, "start_radius=", &fvalue)) {
+                        effect->initial_size = fvalue;
+                    } else {
+                        effect->initial_size = 0.0f;
+                    }
+                    if (GetSettingF(cursor, "end_radius=", &fvalue)) {
+                        effect->end_size = fvalue;
+                    } else {
+                        effect->end_size = 1.0f;
+                    }
+                    body = next;
+                } else {
+                    body = cursor + length + count + 1;
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->ripple_effect_count > 0) {
+        world->giz_buffer.intaddr = ((int)&world->ripple_effects[world->ripple_effect_count] + 15) & ~15;
+    } else {
+        world->ripple_effects = NULL;
+    }
+    for (i = 0; i < world->ripple_effect_count; i++) {
+        InitRippleMtl(world->ripple_effects[i].name, &world->ripple_effects[i].material, &world->giz_buffer, &world->buffer_end);
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+extern "C" int ConfigurePickupIDs(WORLDINFO *world, char *text) {
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[64];
+    PICKUPLOCK *lock;
+    PICKUPLOCK *last;
+    GIZFORCE *force;
+    char *body;
+    char *cursor;
+    char *next;
+    char *next_id;
+    char *next_force;
+    char *section_end;
+    int count = 0;
+    int length;
+    int name_length;
+    int id;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    lock = (PICKUPLOCK *)world->giz_buffer.voidptr;
+    world->pickup_locks = lock;
+    NuStrCpy(start, "pickupids_start");
+    NuStrCpy(end, "pickupids_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            cursor = body;
+            for (;;) {
+                NuStrCpy(key, "pid=");
+                length = NuStrLen(key);
+                if (!GetSettingI(cursor, key, &id)) {
+                    break;
+                }
+                memset(lock, 0, sizeof(PICKUPLOCK));
+                count++;
+                lock->id = id;
+                lock->forces = (GIZFORCE **)(lock + 1);
+                cursor += length;
+                next_id = NuStrIStr(cursor, key);
+                if (cursor == NULL) {
+                    break;
+                }
+                for (;;) {
+                    NuStrCpy(key, "forcename=\"");
+                    cursor = NuStrIStr(cursor, key);
+                    if (cursor == NULL) {
+                        goto done;
+                    }
+                    next = cursor + NuStrLen(key);
+                    next_force = NuStrIStr(next, key);
+                    length = NuStrLen(key);
+                    name_length = ExtractConfigString(cursor + length, name, 20, 0, 0, 0);
+                    if (name_length <= 0) {
+                        goto done;
+                    }
+                    force = FindForceObject(world, name, NULL);
+                    if (force != NULL) {
+                        lock->forces[lock->force_count] = force;
+                        lock->force_count++;
+                    }
+                    cursor += name_length + length;
+                    if (next_force != NULL && (next_id == NULL || next_force < next_id)) {
+                        continue;
+                    }
+                    if ((next_force != NULL && next_force >= next_id) || (next_force == NULL && next_id != NULL)) {
+                        cursor = next_id;
+                    }
+                    break;
+                }
+                last = lock;
+                lock = (PICKUPLOCK *)&last->forces[last->force_count];
+                last->next = lock;
+            }
+        done:
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (count > 0) {
+        lock = world->pickup_locks;
+        last = NULL;
+        while (lock != NULL && lock->force_count > 0) {
+            last = lock;
+            lock = lock->next;
+        }
+        if (last != NULL) {
+            last->next = NULL;
+        }
+        world->giz_buffer.intaddr = ((int)lock + 15) & ~15;
+        CheckOverflow(world);
+    } else {
+        world->pickup_locks = NULL;
+    }
+    return 1;
+}
+
+extern "C" int ConfigurePortalDoors(WORLDINFO *world, char *text) {
+    char start[32];
+    char key[32];
+    char end[32];
+    char name[64];
+    PORTALDOOR *door;
+    char *body;
+    char *next;
+    char *section_end;
+    int value;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
+    door = (PORTALDOOR *)world->giz_buffer.voidptr;
+    world->portal_doors = door;
+    NuStrCpy(start, "portaldoor_start");
+    NuStrCpy(end, "portaldoor_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL && world->portal_door_count < 16) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            memset(door, 0, sizeof(PORTALDOOR));
+            NuStrCpy(key, "obj=\"");
+            text = NuStrIStr(body, key);
+            if (text != NULL && ExtractConfigString(text + NuStrLen(key), name, 63, 0, 0, 0) > 0 &&
+                NuSpecialFind(world->current_gscn, &door->special, name, 1)) {
+                if (GetSettingI(body, "p_id=", &value)) {
+                    door->portal = value;
+                }
+                if (NuStrIStr(body, "trigger_at_end")) {
+                    door->open_at_end = 1;
+                }
+                world->portal_door_count++;
+                door++;
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->portal_door_count > 0) {
+        world->giz_buffer.intaddr = ((int)door + 3) & ~3;
+    } else {
+        world->portal_doors = NULL;
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
+    int groups_done[208];
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[64];
+    GIZFORCE *force;
+    GIZFORCE *other;
+    char *body;
+    char *cursor;
+    char *next;
+    char *section_end;
+    int length;
+    int sfx_length;
+    int count;
+    int i;
+    char saved;
+
+    memset(groups_done, 0, sizeof(groups_done));
+    if (text == NULL) {
+        return 0;
+    }
+    NuStrCpy(start, "forcesfx_start");
+    NuStrCpy(end, "forcesfx_end");
+    for (i = 0; i < world->force_count; i++) {
+        force = &world->forces[i];
+        force->process_sfx = -1;
+        force->complete_sfx = -1;
+        force->return_sfx = -1;
+    }
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            cursor = body;
+            NuStrCpy(key, "forcename=\"");
+            length = NuStrLen(key);
+            while (cursor != NULL) {
+                cursor = NuStrIStr(cursor, key);
+                if (cursor != NULL) {
+                    count = ExtractConfigString(cursor + length, name, 21, 0, 0, 0);
+                    if (count > 0) {
+                        force = FindForceObject(world, name, NULL);
+                        cursor += NuStrLen(name) + length;
+                        if (force != NULL) {
+                            NuStrCpy(key, "processsfx=\"");
+                            sfx_length = NuStrLen(key);
+                            if (cursor != NULL) {
+                                cursor = NuStrIStr(cursor, key);
+                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                    force->process_sfx = -1;
+                                    force->process_sfx = GetSfxId(name);
+                                    cursor += NuStrLen(name) + sfx_length;
+                                }
+                            }
+                            NuStrCpy(key, "completesfx=\"");
+                            sfx_length = NuStrLen(key);
+                            if (cursor != NULL) {
+                                cursor = NuStrIStr(cursor, key);
+                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                    force->complete_sfx = -1;
+                                    force->complete_sfx = GetSfxId(name);
+                                    cursor += NuStrLen(name) + sfx_length;
+                                }
+                            }
+                            NuStrCpy(key, "returnsfx=\"");
+                            sfx_length = NuStrLen(key);
+                            if (cursor != NULL) {
+                                cursor = NuStrIStr(cursor, key);
+                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                    force->return_sfx = -1;
+                                    force->return_sfx = GetSfxId(name);
+                                    cursor += NuStrLen(name) + sfx_length;
+                                    name[0] = '\0';
+                                }
+                            }
+                            if (force->process_sfx != -1) {
+                                AddLevelSfx(world, force->sfx_position, NULL, force->process_sfx);
+                            }
+                            if (force->complete_sfx != -1) {
+                                AddLevelSfx(world, force->sfx_position, NULL, force->complete_sfx);
+                            }
+                            if (force->return_sfx != -1) {
+                                AddLevelSfx(world, force->sfx_position, NULL, force->return_sfx);
+                            }
+                            if ((force->process_sfx != -1 || force->complete_sfx != -1 || force->return_sfx) && force->config->type == 1 &&
+                                !groups_done[force->config->group_index]) {
+                                for (i = 0; i < force->group->count; i++) {
+                                    other = force->group->forces[i];
+                                    if (other != force) {
+                                        if (other->process_sfx == -1 && force->process_sfx != -1) {
+                                            other->process_sfx = force->process_sfx;
+                                        }
+                                        if (other->complete_sfx == -1 && force->complete_sfx != -1) {
+                                            other->complete_sfx = force->complete_sfx;
+                                        }
+                                        if (other->return_sfx == -1 && force->return_sfx != -1) {
+                                            other->return_sfx = force->return_sfx;
+                                        }
+                                    }
+                                }
+                                groups_done[force->config->group_index] = 1;
+                            }
+                        }
+                    } else {
+                        cursor += length + count + 1;
+                    }
+                }
+                NuStrCpy(key, "forcename=\"");
+                length = NuStrLen(key);
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    return 1;
+}
+
+extern "C" int ConfigureTubes(WORLDINFO *world, char *text) {
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[64];
+    int values[2];
+    NUGSPLINE *spline;
+    TUBE *tube;
+    char *body;
+    char *cursor;
+    char *next;
+    char *section_end;
+    float speed;
+    int length;
+    int i;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    tube = (TUBE *)world->giz_buffer.voidptr;
+    world->tubes = tube;
+    NuStrCpy(start, "tube_start");
+    NuStrCpy(end, "tube_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "spline=\"");
+            text = NuStrIStr(body, key);
+            if (text != NULL) {
+                length = NuStrLen(key);
+                if (ExtractConfigString(text + length, name, 127, 0, 0, 0) > 0) {
+                    spline = NuSplineFind(world->current_gscn, name);
+                    if (spline != NULL && (spline->len == 3 || spline->len == 5)) {
+                        if (length < 15) {
+                            NuStrCpy(tube->name, name);
+                        }
+                        tube->x = ((NUVEC *)spline->pts)[1].x;
+                        tube->z = ((NUVEC *)spline->pts)[1].z;
+                        tube->bottom = ((NUVEC *)spline->pts)[1].y;
+                        tube->top = ((NUVEC *)spline->pts)[2].y;
+                        tube->radius_squared = NuVecXZDistSqr(&((NUVEC *)spline->pts)[1], (NUVEC *)spline->pts, NULL);
+                        tube->active = 0;
+                        if (GetSettingF(body, "speed=", &speed)) {
+                            tube->rise_speed = speed;
+                        } else {
+                            tube->rise_speed = 1.0f;
+                        }
+                        tube->force = NULL;
+                        NuStrCpy(key, "trigger_force=\"");
+                        text = NuStrIStr(body, key);
+                        if (text != NULL && ExtractConfigString(text + NuStrLen(key), name, 63, 0, 0, 0) > 0) {
+                            tube->force = FindForceObject(world, name, NULL);
+                        }
+                        tube->chain[0] = -1;
+                        tube->chain[1] = -1;
+                        cursor = body;
+                        NuStrCpy(key, "trigger_chain=");
+                        length = NuStrLen(key);
+                        i = 0;
+                        while (i < 2) {
+                            cursor = NuStrIStr(cursor, key);
+                            if (cursor == NULL) {
+                                break;
+                            }
+                            cursor += length;
+                            if (ExtractMultipleInts(cursor, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
+                                values[1] <= 127) {
+                                tube->chain[i] = values[0] - 1;
+                                tube->chain_phase[i] = values[1] - 1;
+                                i++;
+                            }
+                        }
+                        world->tube_count++;
+                        tube++;
+                    }
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->tube_count > 0) {
+        world->giz_buffer.intaddr = ((int)tube + 15) & ~15;
+    } else {
+        world->tubes = NULL;
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+extern "C" int ConfigureSfxRemove(WORLDINFO *world, char *text) {
+    char start[64];
+    char end[64];
+    char name[64];
+    char *body;
+    char *next;
+    char *section_end;
+    int sfx;
+    int i;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    NuStrCpy(start, "sfxremove_start");
+    NuStrCpy(end, "sfxremove_end");
+    SfxBitsSetAll(world->sfx_remove.bits);
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            while (*body != '\0') {
+                while (*body == '\t' || *body == '\n' || *body == '\r' || *body == ' ') {
+                    body++;
+                }
+                i = 0;
+                while ((*body >= 'a' && *body <= 'z') || (*body >= 'A' && *body <= 'Z') || (*body >= '0' && *body <= '9') || *body == '_' ||
+                       *body == '-') {
+                    if (i >= 63) {
+                        break;
+                    }
+                    name[i++] = *body++;
+                }
+                name[i] = '\0';
+                sfx = GetSfxId(name);
+                if (sfx != -1) {
+                    SetSfxBitTab_Off(&world->sfx_remove, sfx);
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    return 1;
+}
+
+extern "C" void ConfigureAreaResidents(VARIPTR *buffer) {
+    char name[64];
+    char path[256];
+    char start[64];
+    char key[64];
+    char end[64];
+    AREA_DATA *area = AData;
+    char *text;
+    char *body;
+    char *next;
+    char *section_end;
+    int value;
+    int length;
+    int name_length;
+    int count;
+    int id;
+    int i;
+    int j;
+    char saved;
+
+    buffer->intaddr = (buffer->intaddr + 3) & ~3;
+    for (i = 0; i < AREA_COUNT; i++, area++) {
+        area->free_play_characters = NULL;
+        if (i == AREA_COUNT - 1) {
+            continue;
+        }
+        if (area->flags & 2) {
+            continue;
+        }
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, area->dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, area->file);
+        NuStrCat(path, ".txt");
+        length = NuFileLoadBuffer(path, g_unk03724420, sizeof(g_unk03724420));
+        if (length <= 0) {
+            continue;
+        }
+        g_unk03724420[length] = '\0';
+        length = StripComments(g_unk03724420, g_unk03724420);
+        g_unk03724420[length] = '\0';
+        count = 0;
+        NuStrCpy(start, "characters_start");
+        NuStrCpy(end, "characters_end");
+        text = NuStrIStr(g_unk03724420, start);
+        if (text != NULL) {
+            body = text + NuStrLen(start);
+            next = NuStrIStr(body, start);
+            section_end = NuStrIStr(body, end);
+            if (section_end != NULL && (next == NULL || next >= section_end)) {
+                saved = *section_end;
+                *section_end = '\0';
+                area->free_play_characters = (i16 *)buffer->voidptr;
+                NuStrCpy(key, "character=\"");
+                length = NuStrLen(key);
+                text = NuStrIStr(body, key);
+                while (text != NULL) {
+                    name_length = ExtractConfigString(text + length, name, 63, 0, 0, 0);
+                    if (name_length > 0) {
+                        id = CharIDFromName(name);
+                        if (id != -1) {
+                            body = text + name_length + length + 1;
+                            if (NuStrIStr(body, ",resident") == body) {
+                                area->free_play_characters[count] = id;
+                                count++;
+                                body += 9;
+                            }
+                        } else {
+                            body = text + name_length + length + 1;
+                        }
+                    } else {
+                        body += length;
+                    }
+                    text = NuStrIStr(body, key);
+                }
+                *section_end = saved;
+            }
+        }
+        if (area->free_play_characters != NULL) {
+            if (count > 0) {
+                area->free_play_characters[count] = -1;
+                buffer->voidptr = &area->free_play_characters[count + 1];
+            } else {
+                area->free_play_characters = NULL;
+            }
+        }
+        if (GetSettingI(g_unk03724420, "story_coins=", &value)) {
+            area->buildup_target[0] = value;
+        }
+        if (GetSettingI(g_unk03724420, "freeplay_coins=", &value)) {
+            area->buildup_target[1] = value;
+        }
+        if (GetSettingI(g_unk03724420, "timetrial_time=", &value)) {
+            area->challenge_trial_time = value;
+        }
+        NuStrCpy(key, "music=\"");
+        text = NuStrIStr(g_unk03724420, key);
+        if (text != NULL && ExtractConfigString(text + NuStrLen(key), name, 63, 0, 0, 0) > 0) {
+            area->music_index = GetMusicIndex(name, g_unk03700444, -1);
+            if (area->music_index != -1) {
+                for (j = 0; j < area->level_count; j++) {
+                    if ((LDataList[area->levels[j]].flags & (LEVEL_STATUS | 0x422)) == 2) {
+                        LDataList[area->levels[j]].music_index = area->music_index;
+                        LDataList[area->levels[j]].music_other_index = area->music_index;
+                    }
+                }
+            }
+        }
+    }
+    buffer->intaddr = (buffer->intaddr + 3) & ~3;
+}
+
+extern "C" void ConfigureArea(int area, int level) {
+    char path[128];
+    char start[64];
+    char key[64];
+    char end[64];
+    char name[64];
+    char *text;
+    char *body;
+    char *next;
+    char *section_end;
+    int length;
+    int count;
+    int id;
+    int a;
+    int b;
+    int i;
+    char saved;
+
+    g_unk03707960[0].model_id = -1;
+    g_unk03706580 = 0;
+    g_unk037065a0[0].model_id = -1;
+    g_unk0370b050 = 0;
+    g_unk037075e0[0].model_id = -1;
+    g_unk03707788 = 0;
+    g_unk0370dfa0[0].model_id = -1;
+    g_unk03707998 = 0;
+    g_unk03706520[0].level = -1;
+    g_unk03707990 = 0;
+    g_unk03700448 = area != -1 ? AData[area].music_index : -1;
+    {
+        i16 hunters[8];
+
+        NuMemMove(hunters, BountyHunterIDList, sizeof(hunters));
+        if (BOUNTYHUNTERIDCOUNT > 2) {
+            for (i = BOUNTYHUNTERIDCOUNT * 3; i > 0; i--) {
+                a = qrand() / (0xffff / BOUNTYHUNTERIDCOUNT + 1);
+                b = (qrand() / (0xffff / (BOUNTYHUNTERIDCOUNT - 1) + 1) + a) % BOUNTYHUNTERIDCOUNT;
+                i16 hunter = hunters[a];
+                hunters[a] = hunters[b];
+                hunters[b] = hunter;
+            }
+        }
+        for (i = 0; i < BOUNTYHUNTERIDCOUNT; i++) {
+            if (g_unk03707998 < 48) {
+                g_unk0370dfa0[g_unk03707998].model_id = hunters[i];
+                g_unk0370dfa0[g_unk03707998].count = 1;
+                g_unk03707998++;
+            }
+            if (MissionMode && g_unk03706580 < 8) {
+                g_unk03707960[g_unk03706580].model_id = hunters[i];
+                g_unk03707960[g_unk03706580].count = 1;
+                g_unk03706580++;
+            }
+        }
+    }
+    if (MissionMode && CurrentMission != NULL && g_unk03707998 < 48) {
+        g_unk0370dfa0[g_unk03707998].model_id = CurrentMission->find_character;
+        g_unk0370dfa0[g_unk03707998].count = 1;
+        g_unk03707998++;
+    }
+    if (area != -1 && AData[area].dir != NULL && AData[area].file != NULL) {
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, AData[area].dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, AData[area].file);
+        NuStrCat(path, ".txt");
+    } else {
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, LDataList[level].dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, LDataList[level].name);
+        NuStrCat(path, ".txt");
+    }
+    length = NuFileLoadBuffer(path, g_unk03724420, sizeof(g_unk03724420));
+    if (length <= 0) {
+        return;
+    }
+    g_unk03724420[length] = '\0';
+    length = StripComments(g_unk03724420, g_unk03724420);
+    g_unk03724420[length] = '\0';
+    NuStrCpy(start, "characters_start");
+    NuStrCpy(end, "characters_end");
+    text = NuStrIStr(g_unk03724420, start);
+    if (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "character=\"");
+            length = NuStrLen(key);
+            text = NuStrIStr(body, key);
+            while (text != NULL) {
+                count = ExtractConfigString(text + length, name, 63, 0, 0, 0);
+                if (count > 0) {
+                    id = CharIDFromName(name);
+                    if (id != -1) {
+                        body = text + count + length + 1;
+                        if (NuStrIStr(body, ",player") == body) {
+                            if (!MissionMode && g_unk03706580 < 8) {
+                                g_unk03707960[g_unk03706580].model_id = id;
+                                g_unk03707960[g_unk03706580].count = 1;
+                                g_unk03706580++;
+                            }
+                            if (g_unk0370b050 < 48) {
+                                g_unk037065a0[g_unk0370b050].model_id = id;
+                                g_unk037065a0[g_unk0370b050].count = 1;
+                                g_unk0370b050++;
+                            }
+                            body += 7;
+                        } else if (NuStrIStr(body, ",resident") == body) {
+                            if (g_unk0370b050 < 48) {
+                                g_unk037065a0[g_unk0370b050].model_id = id;
+                                g_unk037065a0[g_unk0370b050].count = 1;
+                                g_unk0370b050++;
+                            }
+                            if (g_unk03707788 < 48) {
+                                g_unk037075e0[g_unk03707788].model_id = id;
+                                g_unk037075e0[g_unk03707788].count = 1;
+                                g_unk03707788++;
+                            }
+                            if (g_unk03707998 < 48) {
+                                g_unk0370dfa0[g_unk03707998].model_id = id;
+                                g_unk0370dfa0[g_unk03707998].count = 1;
+                                g_unk03707998++;
+                            }
+                            body += 9;
+                        } else if (NuStrIStr(body, ",cutscene") == body) {
+                            if (g_unk0370b050 < 48) {
+                                g_unk037065a0[g_unk0370b050].model_id = id;
+                                g_unk037065a0[g_unk0370b050].count = 0;
+                                g_unk0370b050++;
+                            }
+                            body += 9;
+                        }
+                    } else {
+                        body = text + count + length + 1;
+                    }
+                } else {
+                    body += length;
+                }
+                text = NuStrIStr(body, key);
+            }
+            *section_end = saved;
+        }
+    }
+    if (g_unk03706580 == 0) {
+        id = g_unk037065a0[0].model_id != -1 ? g_unk037065a0[0].model_id : g_unk037075e0[0].model_id != -1 ? g_unk037075e0[0].model_id : -1;
+        if (id != -1) {
+            g_unk03707960[0].model_id = id;
+            g_unk03707960[0].count = 0;
+            g_unk03707960[1].model_id = id;
+            g_unk03707960[1].count = 0;
+            g_unk03707960[2].model_id = -1;
+            g_unk03706580 = 2;
+        }
+    } else if (g_unk03706580 == 1) {
+        g_unk03707960[1].model_id = g_unk03707960[0].model_id;
+        g_unk03707960[1].count = 1;
+        g_unk03706580 = 2;
+    }
+    g_unk037065a0[g_unk0370b050].model_id = -1;
+    g_unk037075e0[g_unk03707788].model_id = -1;
+    g_unk0370dfa0[g_unk03707998].model_id = -1;
+    g_unk03707960[g_unk03706580].model_id = -1;
+    for (i = 0; i < g_unk03706580; i++) {
+        g_unk03706680[i] = g_unk03707960[i].model_id;
+    }
+    g_unk03706680[i] = -1;
+    if (area == -1) {
+        return;
+    }
+    NuStrCpy(start, "streaming_start");
+    NuStrCpy(end, "streaming_end");
+    text = NuStrIStr(g_unk03724420, start);
+    if (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            char names[3][64];
+            char *values[3];
+
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "streaming=\"");
+            length = NuStrLen(key);
+            text = NuStrIStr(body, key);
+            while (text != NULL) {
+                values[0] = names[0];
+                values[1] = names[1];
+                values[2] = names[2];
+                count = ExtractMultipleStrings(text + length, values, 63, 3, &text);
+                if (count >= 2) {
+                    g_unk03706520[g_unk03707990].level = FindLevel(names[0], area);
+                    if (g_unk03706520[g_unk03707990].level != -1) {
+                        g_unk03706520[g_unk03707990].unknown_2 = FindLevel(names[1], area);
+                        if (g_unk03706520[g_unk03707990].unknown_2 != -1) {
+                            g_unk03706520[g_unk03707990].unknown_4 = -1;
+                            if (count >= 3) {
+                                g_unk03706520[g_unk03707990].unknown_4 = FindLevel(names[2], area);
+                            }
+                            if (g_unk03706520[g_unk03707990].unknown_4 == -1) {
+                                g_unk03706520[g_unk03707990].unknown_4 = g_unk03706520[g_unk03707990].unknown_2;
+                            }
+                            g_unk03707990++;
+                        }
+                    }
+                    body = text;
+                } else {
+                    body += length;
+                }
+                text = NuStrIStr(body, key);
+            }
+            *section_end = saved;
+        }
+    }
+    g_unk03706520[g_unk03707990].level = -1;
 }

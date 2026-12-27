@@ -25,12 +25,14 @@ typedef struct zipup_s {
         unsigned char flags;
 
         struct {
-            unsigned char flags_0 : 1;
+            unsigned char swing : 1;
             unsigned char in_use : 1;
+            unsigned char flags_2 : 1;
+            unsigned char no_draw : 1;
         };
     };
 
-    unsigned char unknown_3b;
+    unsigned char hack; /* 0x3b */
 } ZIPUP;
 
 typedef char check_ZIPUP_size[sizeof(ZIPUP) == 0x3c ? 1 : -1];
