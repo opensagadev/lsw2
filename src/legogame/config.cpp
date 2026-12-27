@@ -272,11 +272,10 @@ extern "C" int ExtractMultipleInts(char *text, int *values, int max) {
     int length;
 
     while (count < max) {
-        length = IntFromString(text, values);
+        length = IntFromString(text, &values[count]);
         if (length != 0) {
             text += length;
             count++;
-            values++;
             if (*text == ',') {
                 text++;
                 continue;
@@ -292,11 +291,10 @@ extern "C" int ExtractMultipleFloats(char *text, float *values, int max) {
     int length;
 
     while (count < max) {
-        length = FloatFromString(text, values);
+        length = FloatFromString(text, &values[count]);
         if (length != 0) {
             text += length;
             count++;
-            values++;
             if (*text == ',') {
                 text++;
                 continue;
@@ -2790,9 +2788,9 @@ static void FUN_004143c0(void) {
         for (entry = g_unk0063c2f8; entry[1].name != NULL; entry++) {
             if (entry[0].name[0] > entry[1].name[0]) {
                 temp = entry[0];
+                swapped = 1;
                 entry[0] = entry[1];
                 entry[1] = temp;
-                swapped = 1;
             }
         }
     } while (swapped);

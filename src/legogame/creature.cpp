@@ -369,7 +369,7 @@ static float DropInOutScale(GAMEOBJECT *obj) {
     if (obj->player.character_context == 0x24) {
         angle = obj->player.context_timer / obj->player.context_duration * 16384.0f;
     } else if (obj->player.character_context == 0x25) {
-        angle = obj->player.context_timer / obj->player.context_duration * 16384.0f + 16384.0f;
+        angle = (obj->player.context_timer / obj->player.context_duration * 16384.0f) + 16384.0f;
     } else {
         return 1.0f;
     }
@@ -558,6 +558,7 @@ static void CLOUDCITYCITIZEN_Set(GAMEOBJECT *obj) {
 }
 
 extern "C" NUVEC *PlayerStartPos(GAMEOBJECT *obj) {
+    NUVEC *position;
     int i;
 
     if (obj->player_index >= 0 && obj->player_index < MAX_PLAYERS) {
@@ -569,10 +570,11 @@ extern "C" NUVEC *PlayerStartPos(GAMEOBJECT *obj) {
         obj->flags_ef4 |= 8;
     }
     i %= MAX_PLAYERS;
-    if (g_unk037079a0[i]) {
-        return g_unk037079a0[i];
+    position = g_unk037079a0[i];
+    if (!position) {
+        position = g_unk037079a0[0];
     }
-    return g_unk037079a0[0];
+    return position;
 }
 
 extern "C" int PlayerStartYRot(GAMEOBJECT *obj) {
@@ -3876,14 +3878,14 @@ extern "C" void ResetPlayer(GAMEOBJECT *obj, int move, NUVEC *position, int on_s
     obj->flags_1fc_word &= 0xfffdfa83;
     obj->collision_scale = 1.0f;
     obj->player.unknown_5c8[3] = 1.0f;
-    obj->flags_ef0 |= 0x10;
+    obj->flags_1f8 |= 0x100;
     obj->dead = 0;
     obj->invulnerable_timer = 0.0f;
     obj->player.wall_run_state = 0;
     obj->player.keep_time = 0.0f;
     obj->effect_flags = 0;
-    obj->flags_1f8 |= 0x100;
     obj->flags_1f8 ^= 0x100;
+    obj->flags_ef0 |= 0x10;
     obj->previous_floor_height = NO_TERRAIN;
     obj->player.hover_blend = 0.0f;
     obj->offscreen_time = 0.0f;
@@ -4468,9 +4470,11 @@ extern "C" int GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET 
                 opacity = (NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f)) * 0.2f + 0.8f) * opacity;
                 NuSpecialDrawAtAlpha(&WORLD->level_objects[0x5c].special, &object_mtx, opacity);
             } else {
-                alpha = obj->character_data->game_character->blob_shadow_alpha < 255
-                            ? obj->character_data->game_character->blob_shadow_alpha
-                            : WORLD->current_level->blob_shadow_alpha;
+                if (obj->character_data->game_character->blob_shadow_alpha < 255) {
+                    alpha = obj->character_data->game_character->blob_shadow_alpha;
+                } else {
+                    alpha = WORLD->current_level->blob_shadow_alpha;
+                }
                 if (alpha > 0) {
                     radius = obj->character_data->game_character->shadow_radius < 99.0f ? obj->character_data->game_character->shadow_radius
                                                                                         : obj->character_data->collision_radius;
@@ -4942,7 +4946,9 @@ extern "C" void InitPlayers(void) {
     memset(Player, 0, sizeof(Player));
     PLAYERCOUNT = 0;
     if (WORLD->current_level->flags & 2) {
-        if (WORLD->area_index != 0x1c && !FreePlay) {
+        if (!(WORLD->area_index != 0x1c && !FreePlay)) {
+            list = FreePlayPlayers;
+        } else {
             if (UsePlayerList == 1) {
                 list = FreePlayPlayers;
                 if (FreePlayPlayers[0] != -1) {
@@ -4955,8 +4961,6 @@ extern "C" void InitPlayers(void) {
             } else {
                 list = g_unk03706680;
             }
-        } else {
-            list = FreePlayPlayers;
         }
         for (i = 0; list[i] != -1 && i < MAX_PLAYERS; i++) {
             obj = AddCreature(list[i], 1);

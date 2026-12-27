@@ -894,11 +894,11 @@ static int BoltHitPlat(BOLT *bolt, unsigned char *hit_flags) {
 }
 
 void updateBolt_PhotonTorpedo(BOLT *bolt) {
-    NUVEC delta;
-
     if (bolt->owner && bolt->owner->player.torpedo) {
         HomeNearestTorpTarget(bolt, bolt->owner->player.torpedo);
         if (bolt->owner->player.torpedo->target) {
+            NUVEC delta;
+
             NuVecSub(&delta, &bolt->owner->player.torpedo->target->position, &bolt->position);
             if (NuVecMagSqr(&delta) < bolt->owner->player.torpedo->target->radius) {
                 EndBolt(bolt, 1);
@@ -1074,7 +1074,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
             distance = bolt->lifetime * bolt->speed;
             NuVecScale(&movement, &bolt->direction, bolt->speed * BOLT_RAY_TIME);
             if (bolt->acceleration_y != 0.0f) {
-                movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * 0.02f;
+                movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * (0.5f * BOLT_RAY_TIME * BOLT_RAY_TIME);
             }
             if (owner) {
                 if ((owner->character_data->model_flags & CHARACTER_MODEL_VEHICLE) ||
@@ -1154,7 +1154,7 @@ extern "C" void UpdateBolts(void) {
                 NuVecScale(&movement, &bolt->direction, bolt->speed * BOLT_RAY_TIME);
                 bolt->ray_time = BOLT_RAY_TIME;
                 if (bolt->acceleration_y != 0.0f) {
-                    movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * 0.02f;
+                    movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * (0.5f * BOLT_RAY_TIME * BOLT_RAY_TIME);
                 }
                 NuVecAdd(&end, &bolt->position, &movement);
                 NuVecSub(&movement, &end, &bolt->ray_end);

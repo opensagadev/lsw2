@@ -151,14 +151,14 @@ static void VuMtxRotateX(NUMTX *mtx, int angle) {
     float c = mtx->_21;
     float d = mtx->_31;
 
-    mtx->_01 = a * cosine - mtx->_02 * sine;
-    mtx->_02 = mtx->_02 * cosine + a * sine;
-    mtx->_11 = b * cosine - mtx->_12 * sine;
-    mtx->_12 = mtx->_12 * cosine + b * sine;
-    mtx->_21 = c * cosine - mtx->_22 * sine;
-    mtx->_22 = c * sine + mtx->_22 * cosine;
-    mtx->_31 = d * cosine - mtx->_32 * sine;
-    mtx->_32 = mtx->_32 * cosine + d * sine;
+    mtx->_01 = (cosine * a) - (sine * mtx->_02);
+    mtx->_02 = (cosine * mtx->_02) + (sine * a);
+    mtx->_11 = (cosine * b) - (sine * mtx->_12);
+    mtx->_12 = (cosine * mtx->_12) + (sine * b);
+    mtx->_21 = (cosine * c) - (sine * mtx->_22);
+    mtx->_22 = (cosine * mtx->_22) + (sine * c);
+    mtx->_31 = (cosine * d) - (sine * mtx->_32);
+    mtx->_32 = (cosine * mtx->_32) + (sine * d);
 }
 
 static void VuMtxRotateY(NUMTX *mtx, int angle) {

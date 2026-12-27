@@ -375,8 +375,8 @@ extern "C" void GameCam_Blend(GAMECAMERA *camera, float duration, float curve, i
         camera->blend_start_roll = camera->desired_roll;
         camera->blend_mode = mode ? 2 : 1;
         camera->blend_curve = curve;
-        camera->blend_duration = duration;
         camera->unknown_22e = camera->previous_mode;
+        camera->blend_duration = duration;
         camera->blend_start_position = camera->desired_position;
         camera->blend_start_target = camera->target;
         camera->reset_blend = 1;

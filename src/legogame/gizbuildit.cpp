@@ -349,7 +349,7 @@ static float BuildIt_ScaleWobbleRotation(NUVEC *axis) {
 
     NuVecNorm(&direction, axis);
     up = NuFabs(NuVecDot(&direction, &v010));
-    return 1.0f - (1.0f - NU_SIN_LUT((int)(up * 16384.0f + 16384.0f))) * up;
+    return 1.0f - (1.0f - NU_SIN_LUT((int)((up * 16384.0f) + 16384.0f))) * up;
 }
 
 extern "C" GIZBUILDIT *BuildIt_FindNearest(WORLDINFO *world, GAMEOBJECT *object, int to_build) {
@@ -519,7 +519,7 @@ extern "C" void DrawBuildItPiece(GAMEOBJECT *object, int reflect) {
         return;
     }
     piece = &buildit->pieces[buildit->built_count];
-    ratio = 1.0f - buildit->time / buildit->step_time;
+    ratio = 1.0f - (buildit->time / buildit->step_time);
     mtx = *NuSpecialGetDrawMtx(&piece->start_special);
     if (ratio > 0.0f) {
         start_mtx = mtx;
@@ -532,9 +532,9 @@ extern "C" void DrawBuildItPiece(GAMEOBJECT *object, int reflect) {
         NuQuatToMtx(&rotation, &rotation_mtx);
         start = *(NUVEC *)&mtx._30;
         end = piece->end_position;
-        rotation_mtx._30 = (end.x - start.x) * ratio + start.x;
-        rotation_mtx._31 = (end.y - start.y) * ratio + NU_SIN_LUT((int)(ratio * 32768.0f)) * 0.1f + start.y;
-        rotation_mtx._32 = (end.z - start.z) * ratio + start.z;
+        rotation_mtx._30 = ((end.x - start.x) * ratio) + start.x;
+        rotation_mtx._31 = ((end.y - start.y) * ratio) + (NU_SIN_LUT((int)(ratio * 32768.0f)) * 0.1f) + start.y;
+        rotation_mtx._32 = ((end.z - start.z) * ratio) + start.z;
         mtx = rotation_mtx;
     }
     NuSpecialDrawAt(&piece->end_special, &mtx);
@@ -701,7 +701,7 @@ extern "C" void BuildItPushAwayFromEnd(GAMEOBJECT *object) {
                 piece = *NuSpecialGetDrawPos(&buildit->pieces[j].end_special);
                 dx = piece.x - position.x;
                 dz = piece.z - position.z;
-                distance = dx * dx + dz * dz;
+                distance = (dx * dx) + (dz * dz);
                 if (distance < nearest_distance) {
                     nearest_distance = distance;
                     nearest = piece;
@@ -722,7 +722,7 @@ extern "C" void BuildItPushAwayFromEnd(GAMEOBJECT *object) {
                 maximum.z = maximum.z > dz ? maximum.z : dz;
                 minimum.x = minimum.x < dx ? minimum.x : dx;
                 minimum.z = minimum.z < dz ? minimum.z : dz;
-                distance = dx * dx + dz * dz;
+                distance = (dx * dx) + (dz * dz);
                 if (distance > largest_distance) {
                     largest_distance = distance;
                 }

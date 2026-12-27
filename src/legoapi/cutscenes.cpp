@@ -10,9 +10,15 @@
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 
+#include "gameapi/gamelib/NewTerrain.h"
+#include "legoapi/lighting.h"
+
 extern "C" {
+#include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
 #include "nu2api/gamelib/gcutscn.h"
+#include "nu2api/nu3d/nuanimbuffer.h"
+#include "nu2api/nu3d/nuhgobj.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nucore/bgproc.h"
@@ -82,6 +88,25 @@ extern "C" {
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
 
+    /* The character that a hat is drawn on when it is no game object. */
+    extern int g_unk00641028;
+    extern PLAYERCHARACTERCONFIG *g_unk00661b98;
+    extern CHARACTER_MODEL_LAYERS *g_unk00661b9c;
+    extern int g_unk00661ba0;
+    extern int g_unk00661ba4;
+    extern float g_unk0064102c;
+    extern unsigned char g_unk00643a0e;
+
+    int GetDisguiseObj(void);
+    void FUN_00421210(GAMEOBJECT *obj, int model, int locator, NUMTX *locators, int reflect, unsigned int layers);
+    float BlobShadowFade(NUVEC *position, float fade_near, float fade_far, float alpha);
+    float FindReflectionNoPlatforms(NUVEC *position);
+    void DrawCharacterScene(WORLDINFO *world, int id, NUMTX *mtx, NUMTX *reflection);
+    void PCStoreModelLocatorCoordinates(CHARACTER_MODEL_LAYERS *model, NUMTX *world_matrix, NUMTX *joint_matrices, NUVEC *positions,
+                                        NUMTX *matrices);
+    void APITransparentCharDraw(NUHGOBJ *hierarchy, NUMTX *world, int render_count, i16 *indices, NUMTX *joints,
+                                DEFORMERWEIGHTSARRAY **weights, int render_flags);
+    void NuRndrAddShadow(NUVEC *position, float radius, int alpha, int x_rotation, int y_rotation, int z_rotation);
     int ShadowInfo(void);
     void NuRndrStartReflectionRender(int);
     void NuRndrEndReflectionRender(void);
@@ -235,8 +260,336 @@ static void CUT_ResetCharacters(instNUGCUTSCENE *icutscene) {
     }
 }
 
+/* Draws a character of a cut scene: blends its animations, its shadow, its reflection and what hangs on its locators. */
 void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNUGCUTCHAR *icutchar, NUGCUTCHAR *cutchar,
-                       float current_frame, int paused);
+                       float current_frame, int paused) {
+    i16 layers[32];
+    NUMTX joints[256];
+    NUMTX locator_matrices[16];
+    NUVEC locator_positions[16];
+    NUMTX locator_parent;
+    NUMTX shadow_mtx;
+    NUMTX reflection;
+    NUMTX mtx;
+    NUVEC shadow_position;
+    GameObject_s *obj = NULL;
+    CUTINFO *cut = NULL;
+    DEFORMERWEIGHTSARRAY **weights;
+    float reflection_height = 2000000.0f;
+    float ground_height;
+    float radius;
+    float alpha;
+    float rate;
+    float frames;
+    float blend_frames;
+    float start_frame;
+    int layer_mask = -1;
+    int is_visible;
+    unsigned int animation;
+    CHARACTER_MODEL_LAYERS *model;
+    CHARACTERDATA *character;
+    PLAYERCHARACTERCONFIG *config;
+    NUHGOBJ *hierarchy;
+    NUANIMDATA2 *joint_anim;
+    NUANIMDATA2 *joint_anim_b;
+    NUANIMDATA2 *face_anim;
+    NUANIMDATA2 *face_anim_b;
+    NUGCUTLOCATORSYS *locators;
+    instNUGCUTLOCATORSYS *ilocators;
+    NUMTX *scene_mtx;
+    u16 x_rotation;
+    u16 z_rotation;
+    int id;
+    int layer_count;
+    int shadow_alpha;
+    int surface;
+    int platform;
+    int shadow_done;
+    int index;
+    int i;
+
+    for (i = 0; i < WORLD->cutscene_count && cut == NULL; i++) {
+        if (WORLD->cutscenes[i].instance == icutscene) {
+            cut = &WORLD->cutscenes[i];
+        }
+    }
+    if (cutchar->flags & 2) {
+        model = (CHARACTER_MODEL_LAYERS *)icutchar->character;
+    } else {
+        obj = (GameObject_s *)icutchar->character;
+        model = obj->character_model;
+    }
+    hierarchy = model->hierarchy;
+    if (hierarchy == NULL) {
+        return;
+    }
+    id = model->model_id;
+    character = &apicharsys->char_data[id];
+    config = character->game_character;
+    NuGCutCharAnimProcess(cutchar, current_frame, &mtx, &is_visible, &animation, &rate, &blend_frames, &start_frame, &layer_mask);
+    if (paused) {
+        rate = 0.0f;
+    }
+    if (layer_mask == -1) {
+        layer_mask = config->layer_mask_special;
+    }
+    if (icutscene->has_mtx) {
+        NuMtxMul(&mtx, &mtx, &icutscene->mtx);
+    }
+    if (obj != NULL) {
+        obj->transform = mtx;
+        obj->position = *(NUVEC *)&mtx._30;
+    }
+    if (!is_visible) {
+        return;
+    }
+    layer_count = PCBuildModelLayerList(model, layers, layer_mask);
+    if (layer_count < 1) {
+        return;
+    }
+    if (animation != icutchar->prev_animix) {
+        if (blend_frames > 0.0f && icutchar->prev_animix != 0xff) {
+            if (icutchar->flags & 1) {
+                icutchar->current_animix = icutchar->blendto_animix;
+                icutchar->frame1 = icutchar->frame2;
+            } else if (icutchar->prev_animix > 0) {
+                icutchar->current_animix = icutchar->prev_animix;
+            } else {
+                icutchar->current_animix = animation;
+                icutchar->frame1 = current_frame;
+            }
+            icutchar->blendto_animix = animation;
+            if (start_frame > 1.0f) {
+                icutchar->frame2 = start_frame;
+            } else {
+                icutchar->frame2 = 1.0f;
+            }
+            if ((unsigned char)animation != icutchar->current_animix) {
+                icutchar->blend = 0.0f;
+                icutchar->flags |= 1;
+            }
+        } else {
+            icutchar->current_animix = animation;
+            if (start_frame > 1.0f) {
+                icutchar->frame1 = start_frame;
+            } else {
+                icutchar->frame1 = 1.0f;
+            }
+        }
+        icutchar->prev_animix = animation;
+    }
+    if (icutchar->flags & 1) {
+        if (blend_frames <= 0.0f) {
+            icutchar->blend = 1.0f;
+        } else {
+            frames = FRAMETIME * 60.0f;
+            icutchar->blend += 1.0f / blend_frames * frames;
+        }
+        if (icutchar->blend >= 1.0f) {
+            icutchar->blend = 0.0f;
+            icutchar->current_animix = icutchar->blendto_animix;
+            icutchar->frame1 = icutchar->frame2;
+            icutchar->flags ^= 1;
+        }
+    }
+    if (icutchar->current_animix == 0) {
+        icutchar->frame1 = current_frame;
+        joint_anim = cutchar->joint_anim;
+        face_anim = cutchar->face_anim;
+    } else {
+        joint_anim = (NUANIMDATA2 *)model->model_data_b[icutchar->current_animix - 1];
+        face_anim = model->model_data_c[icutchar->current_animix - 1];
+    }
+    if (icutchar->flags & 1) {
+        if (icutchar->blendto_animix == 0) {
+            icutchar->frame2 = current_frame;
+            joint_anim_b = cutchar->joint_anim;
+            face_anim_b = cutchar->face_anim;
+        } else {
+            joint_anim_b = (NUANIMDATA2 *)model->model_data_b[icutchar->blendto_animix - 1];
+            face_anim_b = model->model_data_c[icutchar->blendto_animix - 1];
+        }
+        if (joint_anim != NULL) {
+            if (joint_anim_b != NULL) {
+                NuHGobjEvalAnimBlend2(hierarchy, joint_anim, icutchar->frame1, joint_anim_b, icutchar->frame2, icutchar->blend, 0, NULL,
+                                      joints);
+            } else {
+                NuHGobjEvalAnim2(hierarchy, joint_anim, icutchar->frame1, 0, NULL, joints);
+            }
+        } else if (joint_anim_b != NULL) {
+            NuHGobjEvalAnim2(hierarchy, joint_anim_b, icutchar->frame2, 0, NULL, joints);
+        } else {
+            NuHGobjEval(hierarchy, 0, NULL, joints);
+        }
+        if (face_anim != NULL && face_anim_b != NULL) {
+            weights =
+                NuHGobjEvalDwaBlend2(layer_count, layers, face_anim, icutchar->frame1, face_anim_b, icutchar->frame2, icutchar->blend);
+        } else {
+            weights = NULL;
+        }
+        if (joint_anim_b != NULL && icutchar->blendto_animix != 0xff && icutchar->blendto_animix > 0 &&
+            (cut == NULL || cut != CutStopInfo || !CutSceneWaiting)) {
+            frames = FRAMETIME * 60.0f;
+            icutchar->frame2 += frames * rate;
+            if (icutchar->frame2 > joint_anim_b->_endframe) {
+                if (model->animation_configs[icutchar->blendto_animix - 1]->flags & CHARANIM_CYCLE) {
+                    icutchar->frame2 = icutchar->frame2 - joint_anim_b->_endframe + 1.0f;
+                } else {
+                    icutchar->frame2 = joint_anim_b->_endframe;
+                }
+            }
+        }
+    } else {
+        if (joint_anim != NULL) {
+            NuHGobjEvalAnim2(hierarchy, joint_anim, icutchar->frame1, 0, NULL, joints);
+        } else {
+            NuHGobjEval(hierarchy, 0, NULL, joints);
+        }
+        if (face_anim != NULL) {
+            weights = NuHGobjEvalDwa2(layer_count, layers, face_anim, icutchar->frame1);
+        } else {
+            weights = NULL;
+        }
+    }
+    PCStoreModelLocatorCoordinates(model, &mtx, joints, locator_positions, locator_matrices);
+    if (joint_anim != NULL && icutchar->current_animix != 0xff && icutchar->current_animix > 0 &&
+        (cut == NULL || cut != CutStopInfo || !CutSceneWaiting)) {
+        frames = FRAMETIME * 60.0f;
+        icutchar->frame1 += frames * rate;
+        if (icutchar->frame1 > joint_anim->_endframe) {
+            if (model->animation_configs[icutchar->current_animix - 1]->flags & CHARANIM_CYCLE) {
+                icutchar->frame1 = icutchar->frame1 - joint_anim->_endframe + 1.0f;
+            } else {
+                icutchar->frame1 = joint_anim->_endframe;
+            }
+        }
+    }
+    FindAndSetLights((NUVEC *)&mtx._30, 1.0f);
+    if (!(cutchar->flags & 0x20) && (character->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) && (cutchar->flags & 0x10)) {
+        hierarchy->shadowoff = 0;
+    } else {
+        hierarchy->shadowoff = 1;
+    }
+    if (config->flags & 0x8000) {
+        APITransparentCharDraw(hierarchy, &mtx, layer_count, layers, joints, weights, cutchar->flags & 8);
+    }
+    NuHGobjRndrMtxDwa(hierarchy, &mtx, layer_count, layers, joints, weights, cutchar->flags & 8);
+    i = config->thingy_locator;
+    if (i != -1 && model->points_of_interest[i] != NULL) {
+        scene_mtx = &locator_matrices[i];
+    } else {
+        scene_mtx = &mtx;
+    }
+    DrawCharacterScene(WORLD, id, scene_mtx, NULL);
+    ground_height = 2000000.0f;
+    surface = -1;
+    platform = -1;
+    shadow_done = 0;
+    if ((cutchar->flags & 0x10) && CutBlobShadowAlpha > 0 && !(character->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) && id != 0xef) {
+        if (config->blob_shadow_alpha < 255) {
+            shadow_alpha = config->blob_shadow_alpha;
+        } else {
+            shadow_alpha = CutBlobShadowAlpha;
+        }
+        if (shadow_alpha > 0) {
+            if (config->shadow_locators != 0) {
+                radius = config->shadow_radius < 99.0f ? config->shadow_radius : character->model_scale * character->collision_radius;
+                if (radius > 0.0f) {
+                    alpha = BlobShadowFade((NUVEC *)&mtx._30, CutBlobShadowFadeNear, CutBlobShadowFadeFar, 1.0f);
+                    if (alpha > 0.0f) {
+                        alpha = shadow_alpha * alpha;
+                        for (i = 0; i < 16; i++) {
+                            if ((config->shadow_locators & (1 << i)) && model->points_of_interest[i] != NULL) {
+                                shadow_position.x = locator_positions[i].x;
+                                shadow_position.y = GameShadow(NULL, &locator_positions[i], 5.0f, -1);
+                                shadow_position.z = locator_positions[i].z;
+                                if (shadow_position.y != 2000000.0f && ShadNorm.y > 0.0f) {
+                                    shadow_position.y += 0.005f;
+                                    FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
+                                    NuRndrAddShadow(&shadow_position, radius, (int)(alpha * ShadNorm.y), x_rotation, 0, z_rotation);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                radius =
+                    config->shadow_radius < 99.0f ? config->shadow_radius : character->model_scale * character->collision_radius * 2.0f;
+                if (radius > 0.0f) {
+                    ground_height = GameShadow(NULL, (NUVEC *)&mtx._30, 5.0f, -1);
+                    shadow_done = 1;
+                    if (ground_height != 2000000.0f) {
+                        platform = NewShadowOnPlatform();
+                        surface = ShadowInfo();
+                        if (ShadNorm.y > 0.0f) {
+                            shadow_mtx._30 = mtx._30;
+                            shadow_mtx._31 = ground_height + 0.005f;
+                            shadow_mtx._32 = mtx._32;
+                            alpha = BlobShadowFade((NUVEC *)&shadow_mtx._30, CutBlobShadowFadeNear, CutBlobShadowFadeFar, ShadNorm.y);
+                            if (alpha > 0.0f) {
+                                FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
+                                NuRndrAddShadow((NUVEC *)&shadow_mtx._30, radius, (int)(shadow_alpha * alpha * ShadNorm.y), x_rotation, 0,
+                                                z_rotation);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if ((cutchar->flags & 0x20) && !(config->flags & 0x8000) &&
+        NuVecDistSqr((NUVEC *)&mtx._30, (NUVEC *)&g_unk03735dc8, NULL) < CutReflectRange2) {
+        if (!shadow_done) {
+            ground_height = GameShadow(NULL, (NUVEC *)&mtx._30, 5.0f, -1);
+            if (ground_height != 2000000.0f) {
+                platform = NewShadowOnPlatform();
+                surface = ShadowInfo();
+            }
+        }
+        if (surface < 0 || surface >= 32 || !(TerSurface[surface].flags & 2)) {
+            ground_height = 2000000.0f;
+        }
+        if (ground_height == 2000000.0f && platform != -1) {
+            ground_height = FindReflectionNoPlatforms((NUVEC *)&mtx._30);
+        }
+        if (ground_height != 2000000.0f) {
+            reflection_height = ground_height;
+            reflection = mtx;
+            reflection._01 = -reflection._01;
+            reflection._11 = -reflection._11;
+            reflection._21 = -reflection._21;
+            reflection._31 = ground_height - (reflection._31 - ground_height);
+            NuRndrStartReflectionRender(0);
+            NuHGobjRndrMtxDwa(hierarchy, &reflection, layer_count, layers, joints, weights, cutchar->flags & 8);
+            DrawCharacterScene(WORLD, id, NULL, &reflection);
+            NuRndrEndReflectionRender();
+        }
+    }
+    if (g_unk00643a0e) {
+        g_unk00641028 = id;
+        g_unk00661b98 = config;
+        g_unk00661b9c = model;
+        g_unk00661ba0 = 0;
+        g_unk00661ba4 = reflection_height != 2000000.0f ? 2 : 0;
+        g_unk0064102c = reflection_height;
+        FUN_00421210(NULL, GetDisguiseObj(), config->head_locator, locator_matrices, reflection_height != 2000000.0f, layer_mask);
+    }
+    if (cutchar->first_locator != 0xff) {
+        locators = cutscene->locators;
+        ilocators = icutscene->ilocators;
+        for (i = 0; i < cutchar->nlocators; i++) {
+            index = cutchar->first_locator + i;
+            if (locators->locators[index].joint_ix == 0xff) {
+                instNuGCutLocatorUpdate(icutscene, locators, &ilocators->ilocators[index], &locators->locators[index], current_frame, &mtx,
+                                        paused);
+            } else {
+                NuMtxMulVU0(&locator_parent, &joints[locators->locators[index].joint_ix], &mtx);
+                instNuGCutLocatorUpdate(icutscene, locators, &ilocators->ilocators[index], &locators->locators[index], current_frame,
+                                        &locator_parent, paused);
+            }
+        }
+    }
+}
 
 static void CUT_EvalCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNUGCUTCHAR *icutchar, NUGCUTCHAR *cutchar,
                               float current_frame) {
