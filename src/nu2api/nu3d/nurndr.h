@@ -5,6 +5,7 @@
 #include "nu2api/nu3d/numtl.h"
 
 extern NUMTL *nurndr_forced_mtl;
+extern int g_unk008f8880; /* set while a character is drawn reflected */
 extern NUMTL **nurndr_forced_mtl_table;
 extern int nurndr_nforced_mtls;
 
@@ -38,6 +39,9 @@ DEFORMERWEIGHTSARRAY *NuRndrCreateBlendShapeDeformerWeightsArray(int nweights);
 DEFORMERWEIGHTSARRAY **NuRndrCreateBlendShapeDWAPointers(int nlayers);
 
 /* NuHGobjEval.c */
+int NuHGobjRndrRandShadowSurfacePoints(NUHGOBJ *hgobj, NUMTX *wm, NUMTX *mtx_array, int count, NUVEC *pnts, int drawflags);
+void NuRndrStartReflectionRender(int WasDrawnUnreflected);
+void NuRndrEndReflectionRender(void);
 void NuHGobjEval(NUHGOBJ *hgobj, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array);
 
 void d3dSetTransform(int state, NUMTX *m);

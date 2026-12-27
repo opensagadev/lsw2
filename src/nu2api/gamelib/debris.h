@@ -343,6 +343,7 @@ extern int globalframes;
 extern float renderglobaltime;
 extern float renderpanelglobaltime;
 extern float timeincrement;
+extern int EDPP_MAX_TYPES;
 extern debinftype **debtab;
 extern debkeydatatype *debkeydata;
 extern PartHeader **DmaDebTypes;

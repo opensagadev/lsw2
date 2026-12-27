@@ -43,7 +43,7 @@ extern "C" {
 
 int pc_hw_feature_8_supported;
 
-int pc_hw_feature_10;
+extern "C" int pc_hw_feature_10 = 0;
 
 int pc_hw_feature_10_supported;
 

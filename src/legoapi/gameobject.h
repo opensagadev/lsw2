@@ -257,8 +257,8 @@ typedef struct GameObject_s {
     float bounds_radius;                     /* 0x1ec */
     float bounds_half_height;                /* 0x1f0 */
     unsigned char unknown_01e4[4];           /* 0x1f4 */
-    unsigned int collision_identity_mask[2]; /* 0x1f8 */
-    unsigned int collision_contact_mask[2];  /* 0x200 */
+    u64 collision_identity_mask;             /* 0x1f8 */
+    u64 collision_contact_mask;              /* 0x200 */
 
     union { /* 0x208 */
         unsigned int flags_1f8;
@@ -345,10 +345,7 @@ typedef struct GameObject_s {
     u16 ai_resolved_collision_priority;  /* 0x2a4 */
     struct APIOBJECT_s *collision_link;  /* 0x2a8 */
 
-    union { /* 0x2b0 */
-        unsigned int collision_exclusion_mask[2];
-        u64 collision_exclusion_bits;
-    };
+    u64 collision_exclusion_mask; /* 0x2b0 */
 
     AIPACKET ai_packet;      /* 0x2b8 */
     RTLDATA lighting_packet; /* 0x4a8 */

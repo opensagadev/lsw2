@@ -179,6 +179,8 @@ void NuPause(int paused);
 int NuIsPaused(void);
 NUANIMDATA2 *NuAnimData2Fixup(int fsize, NUANIMDATAHDR **animhdr);
 NUANIMDATA2 *NuAnimData2LoadBuffEx(char *file, VARIPTR *buff, VARIPTR *endbuff, NUANIMDATAHDR **animhdr);
+NUANIMDATA2 *NuAnimData2LoadBuffFromPAK(void *data, int size);
+float NuAnimEndFrame(NUANIMDATA2 *animdata);
 NUANIMDATA2 *NuAnimData2LoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff);
 
 /* nuanimbuffer */

@@ -56,35 +56,28 @@ typedef char check_ANIMPACKET_size[sizeof(ANIMPACKET) == 0x54 ? 1 : -1];
 #define CHARANIM_FOOTSTEPS 0x100         /* footsteps */
 #define CHARANIM_GUN_OFF 0x400           /* gun_off, gun off */
 #define CHARANIM_GUN_ON 0x800            /* gun_on, gun on */
+#define CHARANIM_NO_LOAD 0x8000          /* not loaded for this level */
 
 typedef struct CHARACTERANIM_CONFIG {
     char *name;                        /* 0x00 */
-    unsigned int flags;                /* 0x04 */
-    i16 action_id;                     /* 0x08 */
+    i16 action_id;                     /* 0x04 */
+    unsigned char minimum_repetitions; /* 0x06 */
+    unsigned char maximum_repetitions; /* 0x07 */
+    u16 flags;                         /* 0x08 */
     unsigned char load_group;          /* 0x0a */
     unsigned char priority;            /* 0x0b */
-    unsigned char minimum_repetitions; /* 0x0c */
-    unsigned char maximum_repetitions; /* 0x0d */
-    unsigned char unknown_0e[2];       /* 0x0e */
-    float blend_in_time;               /* 0x10 */
-    float blend_out_time;              /* 0x14 */
-    float playback_rate;               /* 0x18 */
-    float movement_speed;              /* 0x1c */
-    float movement_rate_cap;           /* 0x20 */
-    float action_speed;                /* 0x24 */
+    float blend_in_time;               /* 0x0c */
+    float blend_out_time;              /* 0x10 */
+    float playback_rate;               /* 0x14 */
+    float movement_speed;              /* 0x18 */
+    float movement_rate_cap;           /* 0x1c */
+    float action_speed;                /* 0x20 */
+    float event_frames[4];             /* 0x24 */
+    float stop_frame;                  /* 0x34 */
+    NUVEC root_translation;            /* 0x38 */
+} CHARACTERANIM_CONFIG;
 
-    union { /* 0x28 */
-
-        struct {
-            float event_frame_1;
-            float event_frame_2;
-            float event_frame_3;
-            float event_frame_4;
-        };
-
-        float event_frames[4];
-    };
-} CHARACTERANIM_CONFIG; /* its tail and its size are not checked yet */
+typedef char check_CHARACTERANIM_CONFIG_size[sizeof(CHARACTERANIM_CONFIG) == 0x44 ? 1 : -1];
 
 /* A loaded character model with its animations by action. */
 typedef struct CHARACTER_MODEL_LAYERS {
@@ -157,5 +150,79 @@ typedef struct APIOBJECTSYS {
         unsigned int flags_word;
     };
 } APIOBJECTSYS;
+
+/* CHARACTER_EFFECT_CONFIG.flags: the keywords of an effect_start block of a character's animation (CC_ReadAnimEffect). */
+#define CHAREFFECT_PARTICLE_COUNT 0x1            /* num_particles, particles_per_frame */
+#define CHAREFFECT_TIMING_CONSTANT 0x4           /* timing constant */
+#define CHAREFFECT_TIMING_BETWEEN 0x8            /* timing between */
+#define CHAREFFECT_ON_GROUND 0x10                /* condition on_ground */
+#define CHAREFFECT_UNDER_WATER 0x20              /* condition under_water */
+#define CHAREFFECT_ABOVE_WATER 0x40              /* condition above_water */
+#define CHAREFFECT_INTERSECT_WATER 0x80          /* condition intersect_water */
+#define CHAREFFECT_IN_ONLY 0x100                 /* in_only */
+#define CHAREFFECT_NOT_IN 0x200                  /* not_in */
+#define CHAREFFECT_PLAYER_ONLY 0x400             /* player_only */
+#define CHAREFFECT_AT_LOCATOR_AVERAGE 0x800      /* at_locator_average */
+#define CHAREFFECT_AT_OBJ_BOTTOM 0x1000          /* at_obj_bottom */
+#define CHAREFFECT_AT_TER_SURFACE 0x2000         /* at_ter_surface */
+#define CHAREFFECT_AT_TER_LAYER 0x4000           /* at_ter_layer */
+#define CHAREFFECT_SFX_3D 0x8000                 /* set by default, sfx_2d clears it */
+#define CHAREFFECT_VOLUME 0x10000                /* volume */
+#define CHAREFFECT_MIN_XZ_SPEED 0x40000          /* min_mode xz_speed */
+#define CHAREFFECT_MAX_XZ_SPEED 0x80000          /* max_mode xz_speed */
+#define CHAREFFECT_MIN_XYZ_SPEED 0x100000        /* min_mode xyz_speed */
+#define CHAREFFECT_MAX_XYZ_SPEED 0x200000        /* max_mode xyz_speed */
+#define CHAREFFECT_AT_OBJ_SPEED 0x400000         /* at_obj_speed */
+#define CHAREFFECT_PARTICLES_PER_SECOND 0x800000 /* particles_per_second (with CHAREFFECT_PARTICLE_COUNT) */
+#define CHAREFFECT_LEFT_FOOTPRINT 0x1000000      /* left_footprint */
+#define CHAREFFECT_RIGHT_FOOTPRINT 0x2000000     /* right_footprint */
+#define CHAREFFECT_USE_LOCATOR_MATRIX 0x4000000  /* use_locator_matrix */
+
+typedef struct CHARACTER_EFFECT_CONFIG {
+    i16 character_id;             /* 0x00 */
+    i16 debris_id;                /* 0x02 */
+    i16 action_id;                /* 0x04 */
+    unsigned char bits_on;        /* 0x06 */
+    unsigned char bits_off;       /* 0x07 */
+    float frame[2];               /* 0x08 */
+    float particle_rate;          /* 0x10 */
+    unsigned int flags;           /* 0x14 */
+    u16 locators;                 /* 0x18 */
+    unsigned char random;         /* 0x1a */
+    unsigned char particle_count; /* 0x1b */
+    float rumble;                 /* 0x1c */
+    float shake;                  /* 0x20 */
+    float judder;                 /* 0x24 */
+    i16 sound_id;                 /* 0x28 */
+    u16 surfaces;                 /* 0x2a */
+    float minimum;                /* 0x2c */
+    float maximum;                /* 0x30 */
+} CHARACTER_EFFECT_CONFIG;
+
+typedef struct GAMEDEBRISENTRY {
+    int effect;
+    char name[16];
+} GAMEDEBRISENTRY;
+
+typedef struct APIDEBRISSYS {
+    int named_count;
+    int capacity;
+    struct GAMEDEBRISENTRY *entries;
+} APIDEBRISSYS;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern int pc_hw_feature_10;
+    void dummyFunc(void);
+    int NewRayCast(NUVEC *position, NUVEC *movement, float radius, int scan_flags);
+    float APIObjectSafeDivide(float a, float b);
+    void AddFiniteShotDebrisEffect2(int *handle, int effect, NUVEC *position, NUVEC *emitter_momentum, NUVEC *particle_momentum, int count);
+    void RootFnEx(NUMTX *matrix, void *data, NUVEC *sampled_root, NUVEC *unused_target, NUVEC *translation, float unused_blend,
+                  int include_y);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

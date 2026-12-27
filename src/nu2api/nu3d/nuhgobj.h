@@ -113,6 +113,8 @@ struct nuhgobj_s {
 };
 
 void NuHGobjDestroy(NUHGOBJ *hgobj);
+NUPOINTOFINTEREST *NuHGobjGetPOI(NUHGOBJ *hgobj, unsigned char poi_ix);
+void NuHGobjPOIMtx(NUHGOBJ *hgobj, unsigned char poi_ix, NUMTX *world_mtx, NUMTX *mtx_array, NUMTX *mtx);
 void NuHGobjPOILocalMtxFromIX(NUHGOBJ *hgobj, unsigned char poi_ix, NUMTX *mtx_array, NUMTX *mtx);
 void NuGHGFixupGobj(VARIPTR start, NUGOBJPC *gobj, NUHGOBJ *hgo);
 NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end);

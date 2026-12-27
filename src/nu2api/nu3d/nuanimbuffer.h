@@ -34,6 +34,10 @@ void NuHGobjEvalAnim2X_3(NUHGOBJ *hgobj, NUMTX *xmtx, i16 *xid, i16 xcnt, ANI3_A
                          nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
 void NuHGobjEvalAnim2X(NUHGOBJ *hgobj, NUMTX *xmtx, i16 *xid, i16 xcnt, NUANIMDATA2 *animdata, float time, NUMTX *mtx_array,
                        nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
+void NuHGobjEvalAnimBlend2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, NUANIMDATA2 *animdata2, float time2, float blend,
+                           int njanims, NUJOINTANIM *janim, NUMTX *mtx_array);
+void NuHGobjEvalAnimBlend2Root(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, NUANIMDATA2 *animdata2, float time2, float blend,
+                               int njanims, NUJOINTANIM *janim, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
 DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim, float vtxtime);
 DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim1, float vtxtime1, NUANIMDATA2 *vtxanim2,
                                             float vtxtime2, float blend);
