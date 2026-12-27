@@ -97,7 +97,6 @@ extern "C" {
     extern int makeplayerlist_freeplay;
     extern int makefreeplaymodellist;
     extern int GameMode;
-    extern int Area;
     extern int shop_quit;
     extern int shop_save_done;
     extern int customise_quit;
@@ -649,7 +648,7 @@ void MenuDrawDemoBlurb(MENU *menu) {
     char score[64];
     int i;
     float line;
-    float pulse = NU_SIN_LUT((int)(NuFmod(GlobalTimer.time_elapsed, 0.5f) * 2.0f * 65536.0)) * 0.5f + 0.5f;
+    float pulse = NU_SIN_LUT((int)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0)) * 0.5f + 0.5f;
     for (i = 0; i < 3; i++) {
         int red = (int)((((float)colour[i][0] + 255.0f) * 0.5f - (float)colour[i][0]) * pulse + (float)colour[i][0]);
         int green = (int)((((float)colour[i][1] + 255.0f) * 0.5f - (float)colour[i][1]) * pulse + (float)colour[i][1]);
@@ -1194,7 +1193,7 @@ void MenuDrawPauseRestart(MENU *menu) {
     SmartTextEx((unsigned char *)text, menu->draw_x, menu->draw_y - MENUDY * 1.5f, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0,
                 255, 191, 0, 1.7f, 1, NULL, 0, MenuA);
     if (warning != NULL && menu->i == menu->y_min) {
-        float pulse = NuTrigTable[(int)(NuFmod(GlobalTimer.time_elapsed, 0.5f) * 2.0f * 65536.0) >> 1 & 0x7fff] * 0.5f + 0.5f;
+        float pulse = NuTrigTable[(int)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0) >> 1 & 0x7fff] * 0.5f + 0.5f;
         SmartTextEx((unsigned char *)warning, menu->draw_x, menu->draw_y + MENUDY * 1.5f + MENUDY, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE,
                     MENUTEXTSCALE, 0, (int)((255 - 191) * pulse + 191), (int)((31 - 95) * pulse + 95), (int)((0 - 0) * pulse + 0), 1.7f, 1,
                     NULL, 0, MenuA);

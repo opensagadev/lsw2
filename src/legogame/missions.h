@@ -55,7 +55,7 @@ extern "C" {
     void MenuDrawEndMission(MENU *menu);
     void InitMission(int index);
     void EndMission(int state);
-    struct GameObject_s *FindMissionTarget(unsigned int *mask);
+    struct GameObject_s *FindMissionTarget(u64 *mask);
     void CheckMissionEnd(void);
     int CountMissionsComplete(void);
 #ifdef __cplusplus

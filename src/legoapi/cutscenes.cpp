@@ -1,4 +1,5 @@
 // from saga-pc src/legoapi/cutscenes.cpp
+#include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/surfaces.h"
@@ -45,15 +46,6 @@ typedef struct OBJTAB_s {
     int kind;
 } OBJTAB;
 
-/* An area: a group of levels (its other members are not known yet). */
-typedef struct area_data_s {
-    unsigned char unknown_00[0x2a];
-    unsigned char flags; /* 0x2a */
-    unsigned char unknown_2b[0xd];
-    i8 episode; /* 0x38 */
-    unsigned char unknown_39[0x33];
-} AREADATA;
-
 typedef struct AREASAVE_s {
     unsigned char unknown_00;
     unsigned char unknown_01;
@@ -88,7 +80,6 @@ extern "C" {
     extern int g_unk03735c24;
     extern instNUGCUTSCENE *g_unk033abd4c;
     extern int nuvideo_global_vbcnt;
-    extern AREADATA ADataList[];
     extern AREASAVE g_unk03710c9c[];
     extern int SuperStory;
     extern float g_unk0066b3b8;
@@ -1075,8 +1066,8 @@ extern "C" i32 CanStartCutScenePlayer(CUTSCENEPLAYERCLIP *clip) {
     if (area == -1) {
         return 0;
     }
-    if (ADataList[area].flags & 2) {
-        episode = ADataList[area].episode;
+    if (AData[area].flags & 2) {
+        episode = AData[area].episode_index;
         if (episode != -1 && EpisodeComplete(episode, 0)) {
             return episode + 2;
         }
@@ -1205,8 +1196,8 @@ void UpdateCutScenes(i32 paused) {
                             grab_screen_image = 1;
                             g_unk0066b3c0 = 1;
                             g_unk0066b3e0 = 1;
-                            if (WORLD->area->episode != -1) {
-                                g_unk00661be0 = WORLD->area->episode;
+                            if (WORLD->area->episode_index != -1) {
+                                g_unk00661be0 = WORLD->area->episode_index;
                             }
                         }
                     } else {

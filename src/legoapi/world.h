@@ -8,6 +8,7 @@ extern "C" {
 #include "gameapi/ai/aisys/aisys.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/levels.h"
+#include "legoapi/minikits.h"
 #include "nu2api/nu3d/nugscn.h"
 #ifdef __cplusplus
 }
@@ -68,7 +69,10 @@ typedef struct WORLDINFO_s {
     void *terrain;                           /* 0x014c */
     struct gameanimsys_s *game_anim_sys;     /* 0x0150 */
     NUGSCN *icons_scene;                     /* 0x0154 */
-    unsigned char unknown_158[0x1a8 - 0x158];
+    MINIKIT minikit;                         /* 0x0158, the area's */
+    unsigned char unknown_170[0x1a0 - 0x170];
+    MINIKIT **minikits; /* 0x01a0 */
+    unsigned char unknown_1a4[4];
     struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
     int teleport_count;                /* 0x01ac */
     unsigned char unknown_1b0[0x1c0 - 0x1b0];

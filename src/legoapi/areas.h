@@ -3,12 +3,14 @@
 
 #include "common.h"
 
-/* What a level pack ("area") is made of. */
+#define AREA_COUNT 29
+
+/* An area: a group of levels (its other members are not known yet). */
 typedef struct area_data_s {
     i16 *levels; /* 0x00 */
     unsigned char unknown_04[0x24];
-    i16 name_id; /* 0x28 */
-    u16 flags;   /* 0x2a */
+    i16 minikit_id; /* 0x28, a character of the list */
+    u16 flags;      /* 0x2a */
     unsigned char unknown_2c[0x37 - 0x2c];
     u8 level_count;   /* 0x37 */
     i8 episode_index; /* 0x38 */
@@ -16,3 +18,12 @@ typedef struct area_data_s {
 } AREA_DATA;
 
 typedef char check_AREA_DATA_size[sizeof(AREA_DATA) == 0x6c ? 1 : -1];
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern AREA_DATA AData[AREA_COUNT];
+    extern int Area;
+#ifdef __cplusplus
+}
+#endif
