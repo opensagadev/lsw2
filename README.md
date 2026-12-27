@@ -1,19 +1,19 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 19.218%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 18.485%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 1,871 / 6,202" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/starwars2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/starwars2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 19.308%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 18.576%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 1,879 / 6,202" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/starwars2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/starwars2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 320,011 of 1,731,149 bytes of game code sit in functions that compile to the
+- **Exact match**: 321,585 of 1,731,149 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 1,871 of 6,202 game functions. Statically linked libraries are
+- **Functions matched**: by count, 1,879 of 6,202 game functions. Statically linked libraries are
   not counted.
-- 37 more are written but not exact, 146 are not written but have a name, and
-  4,148 have no name yet.
+- 37 more are written but not exact, 143 are not written but have a name, and
+  4,143 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>
