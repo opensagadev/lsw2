@@ -2351,7 +2351,7 @@ address,symbol,size,ctype,unit
 0x004def50,_AIPathFindNode,112,,gameapi/ai/aisys/aisys.c
 0x004defc0,_AIPAthFindPathCnx,190,,gameapi/ai/aisys/aisys.c
 0x004df080,_AIPathNodeUpdatePos,747,,gameapi/ai/aisys/aisys.c
-0x004df370,_WithinConnection,1482,,gameapi/ai/aisys/aisys.c
+0x004df370,_WithinConnection,1375,,gameapi/ai/aisys/aisys.c
 0x004df8e0,_AISysFindRoute,148,,gameapi/ai/aisys/aisys.c
 0x004df980,_AISysCharacterSetPathCnx,381,,gameapi/ai/aisys/aisys.c
 0x004dfb00,gameapi/ai/aisys/aisys.c:_GetNextConnection,661,,
@@ -2371,7 +2371,7 @@ address,symbol,size,ctype,unit
 0x004e2c40,_InitFn_PreparingForSpecialMove,10,,gameapi/ai/aisys/aisys.c
 0x004e2c50,_InitFn_MidSpecialMove,10,,gameapi/ai/aisys/aisys.c
 0x004e2c60,_InitFn_GetNamedAPIObject,10,,gameapi/ai/aisys/aisys.c
-0x004e2c70,gameapi/ai/aisys/aisys.c:_AISysCharacterTestPathCnx,3473,,
+0x004e2c70,gameapi/ai/aisys/aisys.c:_AISysCharacterTestPathCnx,3663,,
 0x004e3ac0,_AISysGetCharacterPathPos,676,,gameapi/ai/aisys/aisys.c
 0x004e3d70,_AIMoveInstruction,246,,gameapi/ai/aisys/aisys.c
 0x004e3e70,_AIFormationFollow,415,,gameapi/ai/aisys/aisys.c
@@ -2380,7 +2380,7 @@ address,symbol,size,ctype,unit
 0x004e42e0,_AISysCharacterMovement,380,,gameapi/ai/aisys/aisys.c
 0x004e4460,_CreateAIMessageSys,136,,gameapi/ai/aisys/aisys.c
 0x004e44f0,_SetAIMessage,35,,gameapi/ai/aisys/aisys.c
-0x004e4520,_AISysProcessCharacter,1865,,gameapi/ai/aisys/aisys.c
+0x004e4520,_AISysProcessCharacter,1864,,gameapi/ai/aisys/aisys.c
 0x004e4c70,_SetAnimBlendMode,10,,gameapi/gamelib/apiobject.c
 0x004e4c80,_APIObjectSysInit,122,,gameapi/gamelib/apiobject.c
 0x004e4d00,_APIObjectCreate,88,,gameapi/gamelib/apiobject.c
@@ -2555,7 +2555,7 @@ address,symbol,size,ctype,unit
 0x004f24d0,_ScanTerrIDRemovePlat,57,,gameapi/gamelib/newterr.c
 0x004f2510,_AllocTerrId,43,,gameapi/gamelib/newterr.c
 0x004f2540,_NewScanRot,4700,,gameapi/gamelib/newterr.c
-0x004f37a0,_NewCast,3583,,gameapi/gamelib/newterr.c
+0x004f37a0,_NewCast,3567,,gameapi/gamelib/newterr.c
 0x004f45a0,_NewShadowEx,230,,gameapi/gamelib/newterr.c
 0x004f4690,_NewShadow,30,,gameapi/gamelib/newterr.c
 0x004f46b0,_CheckCylinder,2094,,gameapi/gamelib/newterr.c
@@ -2655,7 +2655,7 @@ address,symbol,size,ctype,unit
 0x004fff60,_DebrisProcessControlChunks,2018,,gameapi/gamelib/debris.c
 0x00500780,_DebrisSetTimeIncrement,10,,gameapi/gamelib/debris.c
 0x00500790,_DebrisTimeSlip,992,,gameapi/gamelib/debris.c
-0x00500b70,_DebrisProcessTimeSlip,148,,gameapi/gamelib/debris.c
+0x00500b70,_DebrisProcessTimeSlip,93,,gameapi/gamelib/debris.c
 0x00500bd0,_DebrisCleanUpDmaDebTypeTables,185,,gameapi/gamelib/debris.c
 0x00500c90,_DebrisReScale,519,,gameapi/gamelib/debris.c
 0x00500ea0,_LookupDebrisEffectPageIgnore,293,,gameapi/gamelib/debris.c
@@ -2738,7 +2738,7 @@ address,symbol,size,ctype,unit
 0x005082d0,gameapi/ai/aisys/aiscript.c:_AIScriptCopyState,1490,,
 0x005088a0,gameapi/ai/aisys/aiscript.c:_AIScriptBuildDerivedScript,430,,
 0x00508a50,_AIScriptFindRefScripts,446,,gameapi/ai/aisys/aiscript.c
-0x00508c10,_AIScriptInitConditions,437,,gameapi/ai/aisys/aiscript.c
+0x00508c10,_AIScriptInitConditions,376,,gameapi/ai/aisys/aiscript.c
 0x00508d90,gameapi/ai/aisys/aiscript.c:_AIScriptNextAction,77,,
 0x00508de0,_AIScriptSetState,39,,gameapi/ai/aisys/aiscript.c
 0x00508e10,_AIScriptSetStateByName,59,,gameapi/ai/aisys/aiscript.c
@@ -2856,7 +2856,7 @@ address,symbol,size,ctype,unit
 0x0050e0d0,_AIScriptLoadAll,177,,gameapi/ai/aisys/aiscript.c
 0x0050e190,_AIScriptSetBaseScriptStateByName,104,,gameapi/ai/aisys/aiscript.c
 0x0050e200,gameapi/ai/aisys/aiscript.c:_AIScriptEvalComplexParams,114,,
-0x0050e280,gameapi/ai/aisys/aiscript.c:_AIScriptProcessStateConditions,564,,
+0x0050e280,gameapi/ai/aisys/aiscript.c:_AIScriptProcessStateConditions,572,,
 0x0050e4c0,gameapi/ai/aisys/aiscript.c:_AIScriptCheckReferenceScripts,396,,
 0x0050e650,_AIScriptProcess,964,,gameapi/ai/aisys/aiscript.c
 0x0050ea20,gameapi/ai/aisys/socksys.c:_AdjustMinMaxBox,107,,
@@ -8775,6 +8775,7 @@ address,symbol,size,ctype,unit
 0x005ed6e8,??_C@_0BE@DHCBGAOC@levels?2?$CFs?2?$CFs?2?$CFs?4ai2?$AA@,,,
 0x005ed6fc,??_C@_0BE@KIOHJHCK@levels?2?$CFs?2?$CFs?2ai?4pak?$AA@,,,
 0x005ed710,__real@7f7fffff,,,
+0x005ed71c,??_C@_0L@KHNOELMI@Initialise?$AA@,,,
 0x005ed728,??_C@_04INKFDBMF@?4ghg?$AA@,,,
 0x005ed730,??_C@_04ILJJOLGE@?4fpk?$AA@,,,
 0x005ed738,??_C@_04PMFCCKOA@?4bsa?$AA@,,,
@@ -11570,6 +11571,7 @@ address,symbol,size,ctype,unit
 0x0064f780,_default_activate_difficulty,1,,gameapi/ai/aisys/aisys.c
 0x0064f78c,_ai_usepackfile,4,,gameapi/ai/aisys/aisys.c
 0x0064f790,_ai_moveradius,4,,gameapi/ai/aisys/aisys.c
+0x0064f794,gameapi/ai/aisys/aisys.c:?checkstep@?1??AISysProcessCharacter@@9@9,4,,
 0x0064f798,_antinode_time,4,,gameapi/ai/aisys/aisys.c
 0x0064f79c,_antinode_reverse_time,4,,gameapi/ai/aisys/aisys.c
 0x0064f7a0,_checkantinodefns,12,,gameapi/ai/aisys/aisys.c

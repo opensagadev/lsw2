@@ -1383,7 +1383,7 @@ void DeRotatePoint(NUVEC *point) {
 }
 
 short InsideLineF(float point_u, float point_v, float line_start_u, float line_start_v, float line_end_u, float line_end_v) {
-    if ((point_u - line_start_u) * (line_end_v - line_start_v) + (point_v - line_start_v) * (line_start_u - line_end_u) < 0.0f) {
+    if (((point_u - line_start_u) * (line_end_v - line_start_v)) + ((point_v - line_start_v) * (line_start_u - line_end_u)) < 0.0f) {
         return 0;
     }
     return 1;
@@ -1943,8 +1943,8 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
 
 float NewCast(NUVEC *position, float height_above, float roof_range) {
     TERRAIN_SCAN_WORD *scan;
-    i16 roof_group;
-    i16 eroof_group;
+    int roof_group;
+    int eroof_group;
     float floor_y;
     float roof_y;
     NUVEC floor_normal;
@@ -1981,10 +1981,8 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
     while (scan->header.shape_count > 0) {
         TERRAIN_SCAN_WORD *entry;
         group_index = scan->header.terrain_group;
-        x = position->x;
-        x -= CurrentTerrain->groups[scan->header.terrain_group].origin.x;
-        z = position->z;
-        z -= CurrentTerrain->groups[scan->header.terrain_group].origin.z;
+        x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
+        z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
         entry = scan + 1;
         for (i = scan->header.shape_count; i > 0; --i, ++entry) {
             TERRAIN_POLYGON_INFO *surface = entry->shape;
@@ -2017,7 +2015,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                         efloor_poly = surface;
                         efloor_normal = surface->normals[0];
                         TerrainShadowFloorIndex = group_index;
-                    } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
+                    } else if (y > position->y && y <= eroof_y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
                         eroof_poly = surface;
                         eroof_normal = surface->normals[0];
                         eroof_y = y;
@@ -2029,7 +2027,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                         floor_poly = surface;
                         floor_normal = surface->normals[0];
                         castnum = group_index;
-                    } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
+                    } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
                         roof_poly = surface;
                         roof_normal = surface->normals[0];
                         roof_y = y;
@@ -2086,7 +2084,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                             efloor_y = y;
                             efloor_normal = surface->normals[1];
                             TerrainShadowFloorIndex = group_index;
-                        } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
+                        } else if (y > position->y && y <= eroof_y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
                             eroof_poly = surface;
                             eroof_normal = surface->normals[1];
                             eroof_y = y;
@@ -2098,7 +2096,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                             floor_y = y;
                             floor_normal = surface->normals[1];
                             castnum = group_index;
-                        } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
+                        } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
                             roof_poly = surface;
                             roof_normal = surface->normals[1];
                             roof_y = y;
@@ -2115,7 +2113,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                             efloor_y = y;
                             efloor_normal = surface->normals[0];
                             TerrainShadowFloorIndex = group_index;
-                        } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
+                        } else if (y > position->y && y <= eroof_y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
                             eroof_poly = surface;
                             eroof_normal = surface->normals[0];
                             eroof_y = y;
@@ -2127,7 +2125,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                             floor_y = y;
                             floor_normal = surface->normals[0];
                             castnum = group_index;
-                        } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
+                        } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
                             roof_poly = surface;
                             roof_normal = surface->normals[0];
                             roof_y = y;
@@ -2147,11 +2145,9 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
         } else {
             TerrainCastAuxValid = 1;
             TerrainShadowHeight = eroof_y;
+            TerrainCastAuxNormal = eroof_normal;
             TerrainCastAuxPolygon = eroof_poly;
             TerrainCastAuxIndex = eroof_group;
-            TerrainCastAuxNormal.x = eroof_normal.x;
-            TerrainCastAuxNormal.y = eroof_normal.y;
-            TerrainCastAuxNormal.z = eroof_normal.z;
         }
     } else {
         TerrainCastAuxPolygon = NULL;
@@ -2159,72 +2155,62 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
     }
 
     if (eroof_y < 2000000.0f && eroof_normal.y > 0.0f && eroof_y < position->y + roof_range) {
-        if (roof_y < 2000000.0f && roof_normal.y < 0.0f && roof_y < position->y + roof_range && eroof_y > roof_y) {
+        if (roof_y < 2000000.0f && roof_normal.y < 0.0f && roof_y < position->y + roof_range && roof_y < eroof_y) {
             TerrainWaterCastIndex = 3;
-            EShadPoly = NULL;
             EShadY = 2000000.0f;
             GetSurfaceInfoWaterNormal.y = 1.0f;
+            EShadPoly = NULL;
         } else {
-            TerrainWaterCastIndex = 1;
             EShadY = eroof_y;
+            GetSurfaceInfoWaterNormal = eroof_normal;
+            TerrainWaterCastIndex = 1;
             EShadPoly = eroof_poly;
             TerrainShadowFloorIndex = eroof_group;
-            GetSurfaceInfoWaterNormal.x = eroof_normal.x;
-            GetSurfaceInfoWaterNormal.y = eroof_normal.y;
-            GetSurfaceInfoWaterNormal.z = eroof_normal.z;
         }
     } else if (efloor_y > -2000000.0f) {
         if (floor_y > -2000000.0f && floor_y > efloor_y) {
             TerrainWaterCastIndex = 3;
-            EShadPoly = NULL;
             EShadY = 2000000.0f;
             GetSurfaceInfoWaterNormal.y = 1.0f;
+            EShadPoly = NULL;
         } else {
             EShadY = efloor_y;
+            GetSurfaceInfoWaterNormal = efloor_normal;
             TerrainWaterCastIndex = 2;
-            GetSurfaceInfoWaterNormal.x = efloor_normal.x;
             EShadPoly = efloor_poly;
-            GetSurfaceInfoWaterNormal.y = efloor_normal.y;
-            GetSurfaceInfoWaterNormal.z = efloor_normal.z;
         }
     } else {
         TerrainWaterCastIndex = 3;
-        EShadPoly = NULL;
         EShadY = 2000000.0f;
         GetSurfaceInfoWaterNormal.y = 1.0f;
+        EShadPoly = NULL;
     }
 
     if (roof_y < 2000000.0f && roof_normal.y < 0.0f && roof_y < position->y + roof_range) {
-        TerrainRoofValid = 1;
         GetSurfaceInfoRoofHeight = roof_y;
+        TerrainRoofNormal = roof_normal;
+        TerrainRoofValid = 1;
         ShadRoofPoly = roof_poly;
         TerrainRoofIndex = roof_group;
-        TerrainRoofNormal.x = roof_normal.x;
-        TerrainRoofNormal.y = roof_normal.y;
-        TerrainRoofNormal.z = roof_normal.z;
     } else {
-        ShadRoofPoly = NULL;
         GetSurfaceInfoRoofHeight = 2000000.0f;
+        ShadRoofPoly = NULL;
     }
 
     if (roof_y < 2000000.0f && roof_normal.y > 0.0f && roof_y < position->y + height_above) {
-        ShadPoly = roof_poly;
         position->y = roof_y;
-        castnum = roof_group;
-        ShadNorm.x = roof_normal.x;
+        ShadNorm = roof_normal;
         TerrainSurfaceClass = 1;
-        ShadNorm.y = roof_normal.y;
-        ShadNorm.z = roof_normal.z;
+        ShadPoly = roof_poly;
+        castnum = roof_group;
     } else if (floor_y > -2000000.0f) {
-        ShadNorm.x = floor_normal.x;
-        ShadNorm.y = floor_normal.y;
+        ShadNorm = floor_normal;
         TerrainSurfaceClass = 2;
         ShadPoly = floor_poly;
-        ShadNorm.z = floor_normal.z;
         position->y = floor_y;
     } else {
-        position->y = 2000000.0f;
         TerrainSurfaceClass = 3;
+        position->y = 2000000.0f;
         ShadNorm.y = 1.0f;
         ShadPoly = NULL;
     }

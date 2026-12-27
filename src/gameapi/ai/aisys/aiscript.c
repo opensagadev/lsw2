@@ -361,11 +361,13 @@ AISTATE *AIStateFind(char *name, AISCRIPT *aiscript) {
     if (name != NULL) {
         for (; aistate != NULL; aistate = (AISTATE *)NuListGetNext(&aiscript->states, &aistate->lnk)) {
             if (NuStrICmp(name, aistate->name) == 0) {
-                return aistate;
+                goto end;
             }
         }
     }
-    return NULL;
+    aistate = NULL;
+end:
+    return aistate;
 }
 
 AISCRIPT *AIScriptFind(AISYS *aisys, char *name, int can_use_default, int look_on_level_list, int look_on_global_list) {
@@ -2549,45 +2551,45 @@ static int Action_GoToNode(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *a
         return 1;
     }
     if (init) {
-        if (nparams == 0) {
-            return 0;
-        }
-        for (i = 1; i < nparams; i++) {
-            if (AIActionParseSpeedFn == NULL || !AIActionParseSpeedFn(params[i], &ai->speed)) {
-                ai->goalrange = AIParamToFloatEx(ai, processor, params[i]);
+        if (nparams != 0) {
+            for (i = 1; i < nparams; i++) {
+                if (AIActionParseSpeedFn == NULL || !AIActionParseSpeedFn(params[i], &ai->speed)) {
+                    ai->goalrange = AIParamToFloatEx(ai, processor, params[i]);
+                }
             }
-        }
-        node = AIPathFindNode(aisys, ai->pathinfo.path, params[0]);
-        processor->action_data3 = node;
-        if (node != NULL && node->ncnx != 0) {
-            path = ai->pathinfo.path;
-            i = (int)(node - path->nodes);
-            processor->action_pathinfo.path = path;
-            cnx = node->cnxs[0];
-            processor->action_pathinfo.cnx = cnx;
-            if (cnx->ix[0] == i) {
-                processor->action_pathinfo.dist = 0.0f;
+            node = AIPathFindNode(aisys, ai->pathinfo.path, params[0]);
+            processor->action_data3 = node;
+            if (node != NULL && node->ncnx != 0) {
+                path = ai->pathinfo.path;
+                i = (int)(node - path->nodes);
+                processor->action_pathinfo.path = path;
+                cnx = node->cnxs[0];
+                processor->action_pathinfo.cnx = cnx;
+                if (cnx->ix[0] == i) {
+                    processor->action_pathinfo.dist = 0.0f;
+                } else {
+                    processor->action_pathinfo.dist = 1.0f;
+                }
+                processor->action_pathinfo.dir = 0;
+                processor->action_pathinfo.onpath |= 1;
+                processor->action_pathinfo.width = 0.0f;
+                AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
             } else {
-                processor->action_pathinfo.dist = 1.0f;
+                return 1;
             }
-            processor->action_pathinfo.dir = 0;
-            processor->action_pathinfo.onpath |= 1;
-            processor->action_pathinfo.width = 0.0f;
-            AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
-            return 0;
         }
-        return 1;
+    } else {
+        node = (AIPATHNODE *)processor->action_data3;
+        if (node == NULL) {
+            return 1;
+        }
+        dist = NuVecXZDistSqr(&ai->aipos, &node->p, &dp);
+        AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
+        if (dist < node->r2) {
+            return 1;
+        }
     }
-    node = (AIPATHNODE *)processor->action_data3;
-    if (node == NULL) {
-        return 1;
-    }
-    dist = NuVecXZDistSqr(&ai->aipos, &node->p, &dp);
-    AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
-    if (!(dist < node->r2)) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 static int Action_GoToNodeRandom(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
@@ -2602,44 +2604,44 @@ static int Action_GoToNodeRandom(AISYS *aisys, AISCRIPTPROCESS *processor, AIPAC
         return 1;
     }
     if (init) {
-        if (nparams == 0) {
-            return 0;
-        }
-        i = (int)(NuRandFloat() * (float)nparams);
-        if (i >= nparams) {
-            i = nparams - 1;
-        }
-        node = AIPathFindNode(aisys, ai->pathinfo.path, params[i]);
-        processor->action_data3 = node;
-        if (node != NULL && node->ncnx != 0) {
-            path = ai->pathinfo.path;
-            i = (int)(node - path->nodes);
-            processor->action_pathinfo.path = path;
-            cnx = node->cnxs[0];
-            processor->action_pathinfo.cnx = cnx;
-            if (cnx->ix[0] == i) {
-                processor->action_pathinfo.dist = 0.0f;
-            } else {
-                processor->action_pathinfo.dist = 1.0f;
+        if (nparams != 0) {
+            i = (int)(NuRandFloat() * (float)nparams);
+            if (i >= nparams) {
+                i = nparams - 1;
             }
-            processor->action_pathinfo.dir = 0;
-            processor->action_pathinfo.onpath |= 1;
-            processor->action_pathinfo.width = 0.0f;
-            AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
-            return 0;
+            node = AIPathFindNode(aisys, ai->pathinfo.path, params[i]);
+            processor->action_data3 = node;
+            if (node != NULL && node->ncnx != 0) {
+                path = ai->pathinfo.path;
+                i = (int)(node - path->nodes);
+                processor->action_pathinfo.path = path;
+                cnx = node->cnxs[0];
+                processor->action_pathinfo.cnx = cnx;
+                if (cnx->ix[0] == i) {
+                    processor->action_pathinfo.dist = 0.0f;
+                } else {
+                    processor->action_pathinfo.dist = 1.0f;
+                }
+                processor->action_pathinfo.dir = 0;
+                processor->action_pathinfo.onpath |= 1;
+                processor->action_pathinfo.width = 0.0f;
+                AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
+            } else {
+                return 1;
+            }
         }
-        return 1;
+    } else {
+        node = (AIPATHNODE *)processor->action_data3;
+        if (node == NULL) {
+            return 1;
+        }
+        dist = NuVecXZDistSqr(&ai->aipos, &node->p, &dp);
+        AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
+        if (dist < node->r2) {
+            return 1;
+        }
     }
-    node = (AIPATHNODE *)processor->action_data3;
-    if (node == NULL) {
-        return 1;
-    }
-    dist = NuVecXZDistSqr(&ai->aipos, &node->p, &dp);
-    AIMoveInstruction(ai, &node->p, 0.0f, &processor->action_pathinfo, AIMOVE_TOWARDS, ai->goalrange);
-    if (!(dist < node->r2)) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 static int Action_GoToOrigin(AISYS *aisys, AISCRIPTPROCESS *processor, AIPACKET *ai, char **params, int nparams, int init, float dt) {
@@ -3595,9 +3597,9 @@ static AICONDITION *AIScriptProcessStateConditions(AISYS *aisys, NULISTHDR *cond
                 aicondition = (AICONDITION *)NuListGetNext(conditions_hdr, &aicondition->lnk);
             }
         }
-        AIScriptEvalComplexParams(aicondition, conditions_hdr, ai, processor, stacklevel);
-        processor->paramstack[stacklevel].firsttimestate = 0;
     }
+    AIScriptEvalComplexParams(aicondition, conditions_hdr, ai, processor, stacklevel);
+    processor->paramstack[stacklevel].firsttimestate = 0;
     return NULL;
 }
 

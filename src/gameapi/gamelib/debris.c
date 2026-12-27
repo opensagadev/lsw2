@@ -1905,15 +1905,13 @@ void DebrisTimeSlip(int whichtimer) {
 }
 
 void DebrisProcessTimeSlip(void) {
-    if (globaltime - 1.0f > renderglobaltime) {
-        DebrisTimeSlip(0);
-    } else if (globaltime > 900.0f) {
+    if (globaltime > 900.0f) {
         renderglobaltime -= 800.0f;
+        DebrisTimeSlip(0);
     }
-    if (panelglobaltime - 1.0f > renderpanelglobaltime) {
-        DebrisTimeSlip(1);
-    } else if (panelglobaltime > 900.0f) {
+    if (panelglobaltime > 900.0f) {
         renderpanelglobaltime -= 800.0f;
+        DebrisTimeSlip(1);
     }
 }
 
