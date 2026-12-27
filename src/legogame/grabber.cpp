@@ -51,7 +51,6 @@ extern "C" {
                               GAMEOBJECT *object, unsigned int flags, NUJOINTANIM *joint_overrides, int joint_override_count, int paused,
                               float frame_time, NUMTX *output_matrices, void (*footprint_callback)(void *, GAMEOBJECT *, int, int),
                               APIDEBRISSYS *debris_sys);
-    void ConstantForceRumble(GAMEOBJECT *object, float strength, float duration);
     int FindPlatInst(int instance);
     int GetInputAngle(GAMEOBJECT *object, GAMEPAD *pad);
     int MatrixReflection(NUMTX *matrix, int axis, float plane, NUMTX *result);

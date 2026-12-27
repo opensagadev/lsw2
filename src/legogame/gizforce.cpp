@@ -269,9 +269,9 @@ void ResetForceObjectSingle(GIZFORCE *force, int all) {
     if (all) {
         force->unknown_00_3 = 0;
     }
-    force->unknown_44.x = 0.0f;
-    force->unknown_44.y = 0.0f;
-    force->unknown_44.z = 0.0f;
+    force->offset.x = 0.0f;
+    force->offset.y = 0.0f;
+    force->offset.z = 0.0f;
     force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
     force->hits_left = force->config->hit_points;
     force->next_in_stack = NULL;
@@ -1399,8 +1399,8 @@ extern "C" void ResetForceLineOfSight(GAMEOBJECT *object) {
     if (object->player.gizforce_los_info != NULL) {
         memset(object->player.gizforce_los_info, 0, 0x600);
     }
-    if (object->player.unknown_070 != NULL) {
-        memset(object->player.unknown_070, -1, 0x30);
+    if (object->player.gizforce_blocked != NULL) {
+        memset(object->player.gizforce_blocked, -1, 0x30);
     }
 }
 
@@ -1637,9 +1637,9 @@ void SetupForceGlobalArray(WORLDINFO *world) {
             }
         }
         if (FORCE_IS_STACK(force)) {
-            force->unknown_44.x = 0.0f;
-            force->unknown_44.y = 0.0f;
-            force->unknown_44.z = 0.0f;
+            force->offset.x = 0.0f;
+            force->offset.y = 0.0f;
+            force->offset.z = 0.0f;
             force->size.x = maximum.x - minimum.x;
             force->size.y = maximum.y - minimum.y;
             force->size.z = maximum.z - minimum.z;
@@ -2322,26 +2322,26 @@ extern "C" void ProcessForceObject(GIZFORCE *force) {
     switch (force->config->type) {
         case FORCE_TYPE_STACK_X:
         case FORCE_TYPE_STACK_MINUS_X:
-            offset = &force->unknown_44.x;
-            force->unknown_44.y = 0.0f;
-            force->unknown_44.z = 0.0f;
+            offset = &force->offset.x;
+            force->offset.y = 0.0f;
+            force->offset.z = 0.0f;
             break;
         case FORCE_TYPE_STACK_Z:
         case FORCE_TYPE_STACK_MINUS_Z:
-            force->unknown_44.x = 0.0f;
-            offset = &force->unknown_44.z;
-            force->unknown_44.y = 0.0f;
+            force->offset.x = 0.0f;
+            offset = &force->offset.z;
+            force->offset.y = 0.0f;
             break;
         case FORCE_TYPE_STACK_Y:
         case FORCE_TYPE_STACK_MINUS_Y:
-            force->unknown_44.x = 0.0f;
-            offset = &force->unknown_44.y;
-            force->unknown_44.z = 0.0f;
+            force->offset.x = 0.0f;
+            offset = &force->offset.y;
+            force->offset.z = 0.0f;
             break;
         default:
-            force->unknown_44.x = 0.0f;
-            offset = &force->unknown_44.y;
-            force->unknown_44.z = 0.0f;
+            force->offset.x = 0.0f;
+            offset = &force->offset.y;
+            force->offset.z = 0.0f;
             break;
     }
     if ((force->flags & 4) != 0) {
@@ -2845,9 +2845,9 @@ extern "C" void ResetForce(WORLDINFO *world) {
     }
     for (i = 0; i < world->force_count; i++, force++) {
         force->playback = 0.0f;
-        force->unknown_44.x = 0.0f;
-        force->unknown_44.y = 0.0f;
-        force->unknown_44.z = 0.0f;
+        force->offset.x = 0.0f;
+        force->offset.y = 0.0f;
+        force->offset.z = 0.0f;
         force->screen_position.z = 0.0f;
         force->flags = (force->flags & 0xfefc) | 0x4000;
         force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
@@ -3147,26 +3147,26 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         switch (config->type) {
             case FORCE_TYPE_STACK_X:
             case FORCE_TYPE_STACK_MINUS_X:
-                offset = &force->unknown_44.x;
-                force->unknown_44.z = 0.0f;
-                force->unknown_44.y = 0.0f;
+                offset = &force->offset.x;
+                force->offset.z = 0.0f;
+                force->offset.y = 0.0f;
                 break;
             case FORCE_TYPE_STACK_Z:
             case FORCE_TYPE_STACK_MINUS_Z:
-                force->unknown_44.x = 0.0f;
-                offset = &force->unknown_44.z;
-                force->unknown_44.y = 0.0f;
+                force->offset.x = 0.0f;
+                offset = &force->offset.z;
+                force->offset.y = 0.0f;
                 break;
             case FORCE_TYPE_STACK_Y:
             case FORCE_TYPE_STACK_MINUS_Y:
-                force->unknown_44.x = 0.0f;
-                offset = &force->unknown_44.y;
-                force->unknown_44.z = 0.0f;
+                force->offset.x = 0.0f;
+                offset = &force->offset.y;
+                force->offset.z = 0.0f;
                 break;
             default:
-                force->unknown_44.x = 0.0f;
-                offset = &force->unknown_44.y;
-                force->unknown_44.z = 0.0f;
+                force->offset.x = 0.0f;
+                offset = &force->offset.y;
+                force->offset.z = 0.0f;
                 break;
         }
         if ((force->flags & 0x18) != 0) {
@@ -3175,7 +3175,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         if (force->hits_left > 0.0f) {
             force->hits_left -= FRAMETIME;
             if (force->hits_left <= 0.0f) {
-                SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, force->unknown_44.y, config->type);
+                SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, force->offset.y, config->type);
                 force->flags &= 0xfffd;
             }
         } else {

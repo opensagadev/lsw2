@@ -76,6 +76,11 @@ void ClearGamePadDB(void);
 extern "C" {
 #endif
     extern GAMEPAD GamePad[64];
+    /* The magnitude and the angle of the input of both players, one and two frames ago. */
+    extern float g_unk0370fd00[2];
+    extern u16 g_unk0370fd08[2];
+    extern float g_unk0370fd10[2];
+    extern u16 g_unk0370e4e8[2];
     extern unsigned int GAMEPAD_MENUSELECT;
     extern unsigned int GAMEPAD_MENUCANCEL;
     void InitPads(void);

@@ -85,7 +85,7 @@ extern "C" {
 int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
                           float elapsed);
 unsigned int ParseAIPathCnxFlag(char *name);
-int FindForcePushTarget(GAMEOBJECT *object, int unknown_1, int unknown_2);
+void FindForcePushTarget(GAMEOBJECT *object, int unknown_1, int unknown_2);
 
 void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *left, NUVEC *right);
 

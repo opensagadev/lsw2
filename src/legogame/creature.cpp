@@ -18,6 +18,7 @@
 #include "legogame/shop.h"
 #include "legogame/move.h"
 #include "legogame/creature.h"
+#include "legogame/gamecam.h"
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
@@ -49,6 +50,13 @@ extern "C" {
 
 #define CHARACTER_NAME_NONE (-1)
 
+/* PLAYERPACKET.character_context */
+#define CONTEXT_DOOMED 44
+#define CONTEXT_SLIDE 52
+#define CONTEXT_EATEN 59
+
+#define MENU_MINIKIT 12
+
 typedef struct ANIMREDIRECT_s {
     char *name;
     i16 action_id;
@@ -76,7 +84,7 @@ typedef struct player_coin_packet_s {
 } PLAYERCOINPACKET;
 
 typedef struct UNK661918_s {
-    unsigned char unknown_00[0x30];
+    int blocked[12];
 } UNK661918;
 
 extern "C" {
@@ -118,7 +126,6 @@ extern "C" {
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
     extern NUVEC ShadNorm;
-    extern float animduration_blendouttime;
     extern float TOGGLEHOLDTIME;
     extern float g_unk00641010;
     extern float g_unk00641014;
@@ -163,6 +170,17 @@ extern "C" {
     extern int g_unk03707784;
     extern int netclient;
     extern float g_unk00640ff8;
+    extern int newgamecam;
+    extern unsigned char g_unk03735f0c;
+    extern float g_unk006457c4;
+    extern float g_unk037063e0[2];
+    extern u16 g_unk037063f4[2];
+    extern int g_unk0066a384; /* a button lifts the player */
+    extern int g_unk00661b8c;
+    extern float g_unk00641000; /* the time between two changes while the button is held */
+    extern i16 g_unk006439a8[3];
+    extern int g_unk03710710;
+    extern int Done_AnyToggle;
 
     void ResetKillMode(GAMEOBJECT *obj, int, int);
     void DestroySnakeBody(GAMEOBJECT *obj);
@@ -174,6 +192,7 @@ extern "C" {
     float BuildItMul(GAMEOBJECT *obj);
     void AutoWeaponOnOff(GAMEOBJECT *obj);
     void APIObjectVelocities(GAMEOBJECT *obj);
+    void ShoveSystemCheckGameObject(GAMEOBJECT *object);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *obj);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
@@ -623,8 +642,8 @@ extern "C" void ResetPlayerPacket(PLAYERPACKET *packet, CHARACTERDATA *character
         packet->sabre_streaks[i][1] = NULL;
     }
     packet->unknown_68f = -1;
-    packet->unknown_554[0] = 0;
-    packet->unknown_554[1] = 0;
+    packet->force_in_reach = NULL;
+    packet->throw_highlight = NULL;
     packet->terrain_origin_floor_offset = 0.0f;
     packet->fall_recovery_timer = 0.0f;
     ResetForceGlow(packet);
@@ -1285,6 +1304,218 @@ extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
         }
         obj->player.movement_lean_angle = SeekRot(obj->player.movement_lean_angle, lean, 8.0f);
     }
+    APIObjectVelocities(obj);
+    GameObjectOrigin(obj);
+}
+
+extern "C" void MovePlayer(GAMEOBJECT *obj) {
+    GAMEPAD *pad = obj->player.pad;
+    NUPAD *bound_pad = pad->bound_pad;
+    int analogue_x;
+    int analogue_y;
+    int menu;
+    int index;
+    float x;
+    float z;
+    float magnitude;
+    float run_speed;
+    float walk_speed;
+    NUVEC input;
+    NUVEC axis;
+    NUVEC delta;
+    int angle;
+
+    obj->player.flags_e20 &= ~0x40000000;
+    if (bound_pad != NULL) {
+        analogue_x = bound_pad->l_alg_x;
+        analogue_y = bound_pad->l_alg_y;
+    } else {
+        analogue_x = analogue_y = 0;
+    }
+    obj->start_position = obj->position;
+    obj->initial_position = obj->collision_position;
+    obj->previous_floor_height = obj->floor_height;
+    obj->previous_ground_flags = obj->ground_flags;
+    pad->previous_input_angle = pad->input_angle;
+    pad->previous_input_magnitude = pad->input_magnitude;
+    obj->previous_movement_angle = obj->movement_angle;
+    obj->flags_ef0 &= ~0x800;
+    if (obj->model_draw_result != 0) {
+        obj->offscreen_time = 0.0f;
+    } else {
+        obj->offscreen_time += FRAMETIME;
+    }
+    if (obj->player.character_context == CONTEXT_DOOMED) {
+        obj->player.turn_braking += FRAMETIME;
+    }
+    if (obj->dead) {
+        return;
+    }
+    pad->runtime_flags &= ~8;
+    pad->waggle_magnitude = 0.0f;
+    obj->flags_ef0 &= ~0x80;
+    obj->excluded_platform_id = -1;
+    menu = GetMenuID();
+    if ((obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->flags_1fc_word & 0x100)) {
+        if (Fade > -0.1f || newgamecam != 0 || (WORLD->area_index == 0x1c && g_unk03735f0c == 4) || MiniCutCam == 2 ||
+            (menu != -1 && menu != MENU_MINIKIT)) {
+            input.x = input.z = 0.0f;
+            pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+            pad->input_mode = 1;
+        } else if (obj->player.pad == ViewCamGetGamePad()) {
+            pad->input_magnitude = 0.0f;
+        } else {
+            if (pad->buttons_held & 0xf000) {
+                x = (pad->buttons_held & 0x8000) ? -127.5f : (pad->buttons_held & 0x2000) ? 127.5f : 0.0f;
+                z = (pad->buttons_held & 0x4000) ? -127.5f : (pad->buttons_held & 0x1000) ? 127.5f : 0.0f;
+                if (x != 0.0f || z != 0.0f) {
+                    pad->input_mode = 1;
+                }
+            } else {
+                x = analogue_x - 127.5f;
+                z = -(analogue_y - 127.5f);
+                if (x * x + z * z < 1806.25f) {
+                    z = x = 0.0f;
+                } else if (x != 0.0f || z != 0.0f) {
+                    pad->input_mode = 2;
+                }
+            }
+            input.x = x * (1.0f / 127.5f);
+            input.z = z * (1.0f / 127.5f);
+            angle = NuAtan2D(input.x, input.z);
+            axis.x = axis.y = 0.0f;
+            axis.z = NuFabs(input.x) > NuFabs(input.z) ? NuFabs(input.x) : NuFabs(input.z);
+            NuVecRotateY(&input, &axis, angle);
+            magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
+            index = -1;
+            if (obj == Player[0]) {
+                index = 0;
+            } else if (obj == Player[1]) {
+                index = 1;
+            }
+            if (index != -1) {
+                g_unk0370fd00[index] = g_unk0370fd10[index];
+                g_unk0370fd08[index] = g_unk0370e4e8[index];
+                g_unk0370fd10[index] = pad->input_magnitude;
+                g_unk0370e4e8[index] = pad->input_angle;
+            }
+            if (magnitude < 0.2f) {
+                pad->input_magnitude = 0.0f;
+            } else if ((obj->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) &&
+                       ((obj->player_slot != 0xff && obj->player.saved_hitpoints < 3) ||
+                        (obj->player_slot == 0xff && obj->current_hp < 3))) {
+                pad->input_magnitude = obj->character_data->game_character->walk_speed;
+            } else if (magnitude < 0.5f && !(obj->character_data->game_character->flags & CHARACTER_GAME_NO_TIPTOE)) {
+                pad->input_magnitude = obj->character_data->game_character->tiptoe_speed;
+            } else if (magnitude < 0.8f) {
+                pad->input_magnitude = obj->character_data->game_character->walk_speed;
+            } else {
+                pad->input_magnitude = obj->character_data->game_character->run_speed;
+            }
+            pad->input_direction_z = input.x;
+            pad->input_direction_x = input.z;
+            if (pad->input_magnitude > 0.0f) {
+                pad->input_angle = NuAtan2D(pad->input_direction_z, pad->input_direction_x);
+            }
+            pad->waggle_magnitude = obj == Player[0] || obj == Player[1] ? PadRotate(obj) : 0.0f;
+        }
+    } else {
+        if (obj->dont_move) {
+            pad->input_magnitude = 0.0f;
+            obj->player.pad->buttons_held = 0;
+            obj->player.pad->buttons_pressed = 0;
+        } else {
+            if (obj->ai_packet.control_system == 1) {
+                pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+            } else {
+                delta.x = obj->ai_packet.movep.x - obj->position.x;
+                delta.z = obj->ai_packet.movep.z - obj->position.z;
+                if (delta.x == 0.0f && delta.z == 0.0f) {
+                    pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+                } else {
+                    magnitude = NuFsqrt(delta.x * delta.x + delta.z * delta.z);
+                    pad->input_magnitude = magnitude / ai_moveradius;
+                    if (pad->input_magnitude > 1.0f) {
+                        pad->input_magnitude = 1.0f;
+                    }
+                    magnitude = 1.0f / magnitude;
+                    pad->input_direction_x = delta.x * magnitude;
+                    pad->input_direction_z = delta.z * magnitude;
+                    pad->input_angle = NuAtan2D(pad->input_direction_x, pad->input_direction_z);
+                    pad->input_angle = NuAngSub(pad->input_angle, GameCam->heading);
+                }
+            }
+            pad->input_mode = 1;
+        }
+        if (obj->context_target_position != NULL) {
+            pad->input_magnitude = 0.0f;
+        } else {
+            run_speed = obj->run_speed_override != 1000000000.0f ? obj->run_speed_override : obj->character_data->game_character->run_speed;
+            walk_speed =
+                obj->walk_speed_override != 1000000000.0f ? obj->walk_speed_override : obj->character_data->game_character->walk_speed;
+            if (obj->ai_packet.flags & AIPACKET_ZERO_ACCELERATION) {
+                pad->input_magnitude = 0.0f;
+            } else {
+                pad->input_magnitude *= run_speed;
+            }
+            if (!(obj->ai_packet.flags & 0x80000) && pad->input_magnitude < obj->character_data->game_character->tiptoe_speed * 0.5f) {
+                pad->input_magnitude = 0.0f;
+            }
+            if (!obj->ai_packet.ignore_speed && obj->ai_packet.speed != 0) {
+                if (obj->ai_packet.speed == 1) {
+                    if (pad->input_magnitude > walk_speed) {
+                        pad->input_magnitude = walk_speed;
+                    }
+                } else if (obj->ai_packet.speed == 2 && pad->input_magnitude > obj->character_data->game_character->tiptoe_speed) {
+                    pad->input_magnitude = obj->character_data->game_character->tiptoe_speed;
+                }
+            }
+            if (!obj->creature && !(obj->portal_flags & 0x400000) &&
+                (obj->offscreen_time >= g_unk006457c4 ||
+                 (obj->model_draw_result == 0 && !(obj->portal_flags & 0x200000) && drop_back_in_timer > 0.0f)) &&
+                (pad->input_magnitude + 0.001f >= walk_speed || obj->id == 0x19)) {
+                obj->flags_ef0 |= 0x80;
+            }
+        }
+        obj->player.pad->operator_data = obj->ai_packet.facepos;
+    }
+    if ((obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && menu == MENU_MINIKIT && (obj == Player[0] || obj == Player[1])) {
+        index = obj != Player[0];
+        g_unk037063e0[index] = pad->input_magnitude;
+        g_unk037063f4[index] = pad->input_angle;
+        pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+        pad->input_mode = 1;
+    }
+    if (pad->input_magnitude > 0.0f) {
+        pad->animation_input_magnitude = pad->input_magnitude;
+    }
+    if (obj->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER || obj->player.character_context == CONTEXT_EATEN) {
+        return;
+    }
+    obj->movement_mode = 2;
+    ShoveSystemCheckGameObject(obj);
+    if (obj->id == 0x31) {
+        MovePlayer_ROLLING(obj);
+    } else if (obj->character_data->model_flags & CHARACTER_MODEL_VEHICLE) {
+        MovePlayer_VEHICLEDIRECTIONAL(obj);
+    } else {
+        MovePlayer_DIRECTIONAL(obj);
+    }
+    if (g_unk0066a384 != 0 && menu == -1 && !obj->dead && obj->player.character_context != CONTEXT_DOOMED &&
+        !(obj->character_data->game_character->flags & CHARACTER_GAME_DONT_MOVE) && (obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
+        (pad->buttons_held & 8) && pad != ViewCamGetGamePad()) {
+        obj->position.y += FRAMETIME * 1.5f;
+        obj->velocity.y = 0.0f;
+        obj->ground_flags = 0;
+        obj->terrain_contact_mask = 0;
+        if (obj->player.character_context == CONTEXT_SLIDE) {
+            obj->player.character_context = CHARACTER_CONTEXT_NONE;
+        }
+    }
+    obj->flags_1fc_word |= 0x10000;
+    obj->previous_velocity.x = obj->velocity.x;
+    obj->previous_velocity.y = obj->velocity.y;
+    obj->previous_velocity.z = obj->velocity.z;
     APIObjectVelocities(obj);
     GameObjectOrigin(obj);
 }
@@ -2540,6 +2771,163 @@ extern "C" GAMEOBJECT *AddCreature(int id, int takeover) {
     return obj;
 }
 
+/* Changes the character of a player in free play: the next or the last one of the list that it may be. */
+extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound) {
+    float hold_time = obj->player.input_toggle_hold_time;
+    GAMEPAD *pad;
+    int old_id;
+    int left;
+    int right;
+    int right_mask;
+    int index;
+    int attempts;
+    int allowed;
+    int id;
+    int area;
+    int i;
+
+    g_unk00661b8c = 0;
+    if (Fade != -0.1f || (CInfo[obj->player.character_context].flags & 0x100) || obj->player.takeover_source != NULL ||
+        WORLD->area_index == 0x1c || !FreePlay) {
+        return;
+    }
+    pad = obj->player.pad;
+    if ((MiniCutCam && (obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->flags_1fc_word & 0x100)) || obj->dead ||
+        pad == ViewCamGetGamePad() || obj->player.character_context == 15 || obj->player.character_context == 32 ||
+        obj->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER || obj->player.character_context == CONTEXT_EATEN ||
+        obj->player.takeover_source != NULL || obj->player.character_context == 62) {
+        obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
+        return;
+    }
+    old_id = obj->id;
+    if (direction != 0) {
+        left = direction <= 1;
+    } else {
+        right_mask = g_unk0066a384 ? 2 : 10;
+        left = pad->buttons_pressed & 5;
+        right = pad->buttons_pressed & right_mask;
+        if (left && right) {
+            left = right = 0;
+        }
+        if (!left && !right && (obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+            left = pad->buttons_held & 5;
+            right = pad->buttons_held & right_mask;
+            if (left && right) {
+                left = right = 0;
+            }
+            if (!left && !right) {
+                obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
+            } else {
+                obj->player.input_toggle_hold_time -= FRAMETIME;
+                if (obj->player.input_toggle_hold_time <= 0.0f) {
+                    obj->player.input_toggle_hold_time = g_unk00641000;
+                } else {
+                    left = right = 0;
+                }
+            }
+        }
+        hold_time = obj->player.input_toggle_hold_time;
+        if (!left && !right) {
+            return;
+        }
+    }
+    for (index = 0; index < apicharsys->loaded_model_count; index++) {
+        if (obj->id == apicharsys->models[index].model_id) {
+            break;
+        }
+    }
+    if (index >= apicharsys->loaded_model_count) {
+        return;
+    }
+    allowed = 0;
+    attempts = 0;
+    do {
+        if (left) {
+            index--;
+            if (index == -1) {
+                index = apicharsys->loaded_model_count - 1;
+            }
+        } else {
+            index++;
+            if (index == apicharsys->loaded_model_count) {
+                index = 0;
+            }
+        }
+        id = apicharsys->models[index].model_id;
+        attempts++;
+        if (CDataList[id].move_fn == Move_DEFAULT) {
+            continue;
+        }
+        if (VehicleArea) {
+            if (!(CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) &&
+                (!BonusArea || !(CDataList[id].model_flags & CHARACTER_MODEL_MINIKIT))) {
+                continue;
+            }
+            if (BonusArea) {
+                area = AreaFromMiniKitID(id);
+                if (area != -1) {
+                    if (!Game.area_save[area].minikit_complete) {
+                        continue;
+                    }
+                } else {
+                    if (id < 0x69 || id > 0x79) {
+                        continue;
+                    }
+                    area = Old_AreaFromMiniKitID(id);
+                    if (area == -1 || !Old_Game.characters[area][0]) {
+                        continue;
+                    }
+                }
+            }
+        } else if ((CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) || (g_unk037135c0[id].flags & CHARACTER_GAME_CAN_TAKE_OVER)) {
+            continue;
+        }
+        if (!BonusArea || !VehicleArea) {
+            if (g_unk037135c0[id].flags & CHARACTER_GAME_EXTRA_TOGGLE) {
+                if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) || (!g_unk006439e6 && (!GAMEDEMO || id != 0xa1))) {
+                    continue;
+                }
+            } else if (g_unk037135c0[id].collect_index == -1 || !Collected(id)) {
+                continue;
+            }
+        }
+        if (GAMEDEMO) {
+            for (i = 0; i < 3; i++) {
+                if (id == g_unk006439a8[i]) {
+                    break;
+                }
+            }
+            if (i < 3 && g_unk03710710 <= i) {
+                continue;
+            }
+        }
+        if (obj->floor_height != NO_TERRAIN && obj->roof_height != NO_TERRAIN && obj->character_data->move_fn != Move_DEFAULT &&
+            obj->roof_height - obj->floor_height <= CDataList[id].top - CDataList[id].bottom) {
+            PlaySfx("MenuNoEntry", &obj->collision_position);
+            continue;
+        }
+        if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && id == 0x3c) {
+            continue;
+        }
+        allowed = 1;
+    } while (attempts <= apicharsys->loaded_model_count && !allowed && id != obj->id);
+    if (attempts >= apicharsys->loaded_model_count) {
+        return;
+    }
+    if (obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) {
+        Done_AnyToggle = 1;
+        if (!VehicleArea) {
+            GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        }
+    }
+    NewPlayerCharacter(obj, id, old_id);
+    RememberPlayerIDs(0, Player[0] ? Player[0]->id : -1, Player[1] ? Player[1]->id : -1);
+    obj->player.input_toggle_hold_time = hold_time;
+    if (sound) {
+        PlaySfx("ToggleChar", &obj->collision_position);
+    }
+}
+
 unsigned char DrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, NUMTX *mtx, NUMTX *secondary, NUMTX *tertiary,
                                  NUMTX *locators, GAMEOBJECT *obj, unsigned int layers);
 void DrawParaphernalia(GAMEOBJECT *obj);
@@ -2735,7 +3123,7 @@ extern "C" void InitPlayers(void) {
                 Player[i]->player.coin_packet->coins = g_unk03713500[i];
             }
             Player[i]->player.gizforce_los_info = &g_unk00660d18[i];
-            Player[i]->player.unknown_070 = &g_unk00661918[i];
+            Player[i]->player.gizforce_blocked = g_unk00661918[i].blocked;
         }
     }
     RememberPlayerIDs(0, Player[0] ? Player[0]->id : -1, Player[1] ? Player[1]->id : -1);

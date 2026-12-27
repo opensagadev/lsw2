@@ -627,7 +627,7 @@ void AddSlamDebris(GAMEOBJECT *object) {
     NUVEC position;
 
     FindSlamOrigin(object, &position, NULL);
-    AddExplosion(&position, 0.6f, 0.4f, object, (signed char)object->player.unknown_6a2,
+    AddExplosion(&position, 0.6f, 0.4f, object, object->player.slam_effect,
                  EXPLOSION_HITS_CHARACTERS | EXPLOSION_HITS_BLOWUPS | EXPLOSION_HITS_PARTS | EXPLOSION_AS_BOLT);
     if ((object->id == 5 || object->id == 0xde) && object->ground_layer == 1 && position.y < object->water_height) {
         AddWaterSplash(object, &position);

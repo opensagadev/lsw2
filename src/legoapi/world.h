@@ -300,7 +300,7 @@ extern "C" {
     void DestroyRippleMtls(WORLDINFO *world);
     void DrawWorldScenes(void);
     void UpdateLevelLoad(void);
-    void ConveyorCode(int unknown, NUVEC *velocity);
+    void ConveyorCode(struct GameObject_s *object, NUVEC *velocity);
     void InitPositions(WORLDINFO *world);
     void NewArea(void);
     int ResetWorldInfo(WORLDINFO *world, int level);

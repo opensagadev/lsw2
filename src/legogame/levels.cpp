@@ -1380,10 +1380,10 @@ GAMEPAD GamePad[64];
 static NUPAD *g_unk00669c68; /* the pad that was read last */
 static int g_unk00669c6c;    /* the pads are read in any state of the game */
 static unsigned char g_unk00669c70;
-static float g_unk0370fd00[2];
-static u16 g_unk0370fd08[2];
-static float g_unk0370fd10[2];
-static u16 g_unk0370e4e8[2];
+float g_unk0370fd00[2];
+u16 g_unk0370fd08[2];
+float g_unk0370fd10[2];
+u16 g_unk0370e4e8[2];
 
 void ClearGamePadDB(void) {
     GamePad[0].bound_pad->paddata_db = 0;
@@ -7889,7 +7889,7 @@ static void AddConveyorSpeed(NUVEC *velocity, float *speed) {
     velocity->z += speed[1];
 }
 
-void ConveyorCode(int unknown, NUVEC *velocity) {
+void ConveyorCode(struct GameObject_s *object, NUVEC *velocity) {
     switch (WORLD->level_idx) {
         case 0xc:
             AddConveyorSpeed(velocity, g_unk00646460);

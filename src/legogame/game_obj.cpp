@@ -2738,15 +2738,15 @@ void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
     int shield_damage;
     unsigned char flags;
     if (kind == 0 && ExtrasCheats[9].on != 0) {
-        attacker->player.unknown_690[1] *= 2;
+        attacker->player.sabre_damage *= 2;
     }
     if (kind == 0 && !target->unknown_dcc_24) {
-        damage = attacker->player.unknown_690[1];
-        shield_damage = attacker->player.unknown_690[1];
+        damage = attacker->player.sabre_damage;
+        shield_damage = attacker->player.sabre_damage;
     } else {
         damage = 1;
         if (kind == 0) {
-            shield_damage = attacker->player.unknown_690[1];
+            shield_damage = attacker->player.sabre_damage;
         } else {
             shield_damage = 1;
         }

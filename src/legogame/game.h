@@ -166,6 +166,9 @@ extern "C" {
     void UpdateGameComplete(void);
     void DropOut(int player, int resume, int force);
     void Game_KillPart(struct PART_s *part, int reason);
+    void DeflectPart(struct PART_s *part, struct GameObject_s *object, float speed, float gravity, int deflect, int debris);
+    void FUN_004398e0(struct PART_s *part, int reason);
+    struct PART_s *FindIncomingPart(void *owner, struct nuvec_s *position, float radius, unsigned int flags, float range);
 #ifdef __cplusplus
 }
 #endif

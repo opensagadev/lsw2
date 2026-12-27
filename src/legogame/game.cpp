@@ -1407,7 +1407,7 @@ extern "C" void Game_KillPart(PART *part, int reason) {
     }
 }
 
-extern "C" void FUN_004398e0(PART *part) {
+extern "C" void FUN_004398e0(PART *part, int reason) {
     if (WORLD->level_idx == 0x71) {
         AddGameDebris(WORLD->game_debris_sys, 0x72, (NUVEC *)&part->mtx._30);
         AddPartDebris(WORLD->part_debris_sys, 8, (NUVEC *)&part->mtx._30);

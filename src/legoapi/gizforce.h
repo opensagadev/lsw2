@@ -39,7 +39,8 @@ typedef struct gizforce_config_s {
         u16 flags;
 
         struct {
-            u16 unknown_0 : 3;
+            u16 light_side : 1; /* 0, a jedi can use it */
+            u16 unknown_1 : 2;
             u16 dark_side : 1; /* 3, only the dark side can use it */
             u16 reflected : 1; /* 4, DrawForceReflections */
             u16 unknown_5 : 2;
@@ -58,8 +59,8 @@ typedef struct gizforce_config_s {
     int coin_score;            /* 0x1c, of each coin */
     unsigned char heart_count; /* 0x20 */
     unsigned char unknown_21[3];
-    float radius; /* 0x24 */
-    unsigned char unknown_28[4];
+    float radius;           /* 0x24 */
+    float unknown_28;       /* how near a character sets it off when the type is 0x2000 */
     NUVEC pickup_direction; /* 0x2c */
     float pickup_scale;     /* 0x38 */
     float reflect_y;        /* 0x3c, the height of the mirror over the object */
@@ -76,8 +77,8 @@ typedef struct gizforce_s {
     unsigned char unknown_00_2 : 1;
     unsigned char unknown_00_3 : 1; /* its pickups have been thrown out */
     unsigned char unknown_00_4 : 4;
-    unsigned char height; /* 0x01, in its stack */
-    signed char room;     /* 0x02 */
+    signed char height; /* 0x01, in its stack, -1 without one */
+    signed char room;   /* 0x02 */
     unsigned char unknown_03;
     i16 index;          /* 0x04, in WORLDINFO.forces */
     i16 platform;       /* 0x06, -1 without one */
@@ -106,7 +107,7 @@ typedef struct gizforce_s {
     NUHSPECIAL shadow_special;        /* 0x30, "<name>_shadow" */
     NUVEC *shadow_origin;             /* 0x3c */
     GIZFORCE_CONFIG *config;          /* 0x40 */
-    NUVEC unknown_44;                 /* 0x44 */
+    NUVEC offset;                     /* 0x44, how far it was moved */
     NUVEC size;                       /* 0x50 */
     float time_left;                  /* 0x5c */
     struct GIZFORCEGROUP *group;      /* 0x60 */
@@ -231,6 +232,10 @@ extern "C" {
     int ResetForceObject(GIZFORCE *force, int all);
     void StoreProgressForce(WORLDINFO *world);
     void CompleteForceObject(GIZFORCE *force, char *name);
+    void ProcessForceObject(GIZFORCE *force);
+    void ConstantForceRumble(void *pad, float strength, float offset);
+    void StartForceUnstack(GIZFORCE *force);
+    void SetForceOffset(NUMTX *matrix, NUVEC *origin, float offset, int type);
     int AngleToForce(NUVEC *position, GIZFORCE *force);
     void VehicleMiniKitDetector(WORLDINFO *world);
     void ReSpawnBlowUps(WORLDINFO *world);

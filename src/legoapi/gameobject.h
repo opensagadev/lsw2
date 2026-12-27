@@ -83,7 +83,7 @@ typedef struct PLAYERPACKET {
     SOCKROT sock_angles;                               /* 0x064 */
     struct player_coin_packet_s *coin_packet;          /* 0x068 */
     struct player_force_los_slot_s *gizforce_los_info; /* 0x06c */
-    struct UNK661918_s *unknown_070;                   /* 0x070 */
+    int *gizforce_blocked;                             /* 0x070, a bit for each force object that is out of sight */
     NUMTX locator_matrices[16];                        /* 0x074 */
 
     union { /* 0x474 */
@@ -112,7 +112,8 @@ typedef struct PLAYERPACKET {
     struct TORPEDOPACKET *torpedo;         /* 0x4dc */
     struct gizforce_s *gizforce_target;    /* 0x4e0 */
     struct zipup_s *attached_zipup;        /* 0x4e4 */
-    unsigned char unknown_4e8[8];          /* 0x4e8 */
+    NUMTX *throw_matrix;                   /* 0x4e8, where the object that is thrown is */
+    NUHSPECIAL *throw_special;             /* 0x4ec */
     struct gizforce_s *force_opponent;     /* 0x4f0 */
     struct PART_s *incoming_part;          /* 0x4f4 */
     struct PART_s *blocked_part;           /* 0x4f8 */
@@ -139,17 +140,23 @@ typedef struct PLAYERPACKET {
         struct DETONATOR_s *detonator;
     };
 
-    void *sabre_streaks[4][2];                      /* 0x514 */
-    struct GameObject_s *force_target;              /* 0x534 */
-    struct GameObject_s *block_attacker;            /* 0x538 */
-    struct GameObject_s *incoming_melee;            /* 0x53c */
-    struct GameObject_s *incoming_special;          /* 0x540 */
-    struct bolt_s *incoming_bolt;                   /* 0x544 */
-    struct bolt_s *blocked_bolt;                    /* 0x548 */
-    struct obstacle_s *obstacle;                    /* 0x54c, the one it pulls the lever of */
-    int spawn_state;                                /* 0x550 */
-    int unknown_554[2];                             /* 0x554 */
-    unsigned int unknown_55c;                       /* 0x55c */
+    void *sabre_streaks[4][2];             /* 0x514 */
+    struct GameObject_s *force_target;     /* 0x534 */
+    struct GameObject_s *block_attacker;   /* 0x538 */
+    struct GameObject_s *incoming_melee;   /* 0x53c */
+    struct GameObject_s *incoming_special; /* 0x540 */
+    struct bolt_s *incoming_bolt;          /* 0x544 */
+    struct bolt_s *blocked_bolt;           /* 0x548 */
+    struct obstacle_s *obstacle;           /* 0x54c, the one it pulls the lever of */
+
+    union { /* 0x550 */
+        int spawn_state;
+        struct gizforce_s *thrown_force;
+    };
+
+    struct gizforce_s *force_in_reach;              /* 0x554 */
+    struct gizforce_s *throw_highlight;             /* 0x558 */
+    struct GameObject_s *throw_target;              /* 0x55c */
     void *glow_object;                              /* 0x560 */
     void *glow_pending;                             /* 0x564 */
     struct GameObject_s *airborne_collision_target; /* 0x568 */
@@ -206,7 +213,9 @@ typedef struct PLAYERPACKET {
     float post_terrain_speed;                       /* 0x648 */
     NUVEC reset_velocity;                           /* 0x64c */
     int dynamic_light_id;                           /* 0x658 */
-    u16 unknown_65c[3];                             /* 0x65c */
+    u16 unknown_65c;                                /* 0x65c */
+    u16 force_heading;                              /* 0x65e, to the force object */
+    u16 unknown_660;                                /* 0x660 */
     u16 unknown_662;                                /* 0x662 */
     u16 unknown_664;                                /* 0x664 */
     i16 context_animation;                          /* 0x666 */
@@ -226,7 +235,8 @@ typedef struct PLAYERPACKET {
         struct {
             unsigned int : 7;
             unsigned int combo_in_time : 1;
-            unsigned int : 3;
+            unsigned int : 2;
+            unsigned int mind_trick : 1; /* the force push only confuses its victim */
             unsigned int force_highlight_only : 1;
             unsigned int : 4;
             unsigned int flags_e20_bit_16 : 1;
@@ -252,7 +262,7 @@ typedef struct PLAYERPACKET {
             u16 weapon_was_out : 1; /* before the punch */
             u16 : 4;
             u16 boundary_turn : 1;
-            u16 : 1;
+            u16 teleport_reverse : 1; /* from the start of the teleport's spline to its end */
             u16 loop_turn : 1;
             u16 locators_updated : 1;
         };
@@ -267,11 +277,15 @@ typedef struct PLAYERPACKET {
     unsigned char jump_sequence;         /* 0x688 */
     unsigned char action_movement_state; /* 0x689 */
     unsigned char block_latch;           /* 0x68a */
-    unsigned char unknown_68b[2];        /* 0x68b */
+    unsigned char unknown_68b;           /* 0x68b */
+    unsigned char shot_latched;          /* 0x68c, the bolt of this shot has gone */
     unsigned char jump_variant_state;    /* 0x68d */
     unsigned char weapon_draw_state;     /* 0x68e */
     signed char unknown_68f;             /* 0x68f, -1 at a reset */
-    unsigned char unknown_690[4];        /* 0x690 */
+    unsigned char sabre_flags;           /* 0x690, SABRE_ */
+    unsigned char sabre_damage;          /* 0x691 */
+    unsigned char unknown_692;           /* 0x692 */
+    unsigned char unknown_693;           /* 0x693 */
     unsigned char wall_run_state;        /* 0x694 */
     unsigned char shield_hitpoints;      /* 0x695 */
     unsigned char saved_hitpoints;       /* 0x696 */
@@ -298,15 +312,15 @@ typedef struct PLAYERPACKET {
         };
     };
 
-    unsigned char unknown_6a0;     /* 0x6a0 */
+    signed char shot_bolt;         /* 0x6a0, the kind of the bolt to shoot after the animation, -1 */
     signed char character_context; /* 0x6a1 */
-    unsigned char unknown_6a2;     /* 0x6a2 */
+    signed char slam_effect;       /* 0x6a2, -1 without one */
     unsigned char combo_style;     /* 0x6a3 */
     signed char tag_player_index;  /* 0x6a4 */
     unsigned char raw_surface;     /* 0x6a5, as ShadowInfo gives it */
     unsigned char unknown_6a6;     /* 0x6a6 */
     signed char blade_index;       /* 0x6a7 */
-    unsigned char unknown_6a8[4];  /* 0x6a8, 0xff at a reset */
+    signed char blade_colours[4];  /* 0x6a8, into BladeTab, -1 without a streak */
 } PLAYERPACKET;
 
 typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6ac ? 1 : -1];
@@ -317,8 +331,13 @@ typedef struct CHARACTER_CONTEXT_INFO {
 } CHARACTER_CONTEXT_INFO;
 
 /* The character context PLAYERPACKET.character_context without one. */
+#define HELMET_BOUNTY_HUNTER 6
 #define HELMET_STORMTROOPER 5 /* opens stormtrooper panels, the baddies forget the party */
 #define CHARACTER_CONTEXT_NONE (-1)
+/* PLAYERPACKET.sabre_flags */
+#define SABRE_PUSH 1   /* pushes away what it touches */
+#define SABRE_STREAK 2 /* leaves a streak */
+#define SABRE_DAMAGE 4 /* hits what it touches */
 #define APIOBJECT_SIDE_GOODIE_BADDIE 0x10000
 #define CHARACTER_CONTEXT_INTERFACE 11
 #define APIOBJECT_SIDE_NEUTRAL 0x4

@@ -8,6 +8,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object);
+    void MovePlayer_ROLLING(GAMEOBJECT *object);
+    void MovePlayer_DIRECTIONAL(GAMEOBJECT *object);
     int ZapTarget(GAMEOBJECT *object);
     void EatVictim(GAMEOBJECT *object);
     void ReleaseEat(GAMEOBJECT *);

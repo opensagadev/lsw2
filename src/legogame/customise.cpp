@@ -9,6 +9,8 @@
 #include "legoapi/world.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/gamecam.h"
+#include "legoapi/gamepads.h"
 #include "legogame/missions.h"
 #include "legogame/players.h"
 
@@ -46,6 +48,16 @@ extern "C" {
     extern char *g_unk036f7700[];
     extern int language;
     extern int customise_quit;
+    extern int g_unk0064f714;
+    /* The time and the count of the repeats of each direction, by player. */
+    extern float g_unk03706268[2];
+    extern float g_unk03706278[2];
+    extern float g_unk03706280[2];
+    extern float g_unk037062a8[2];
+    extern unsigned char g_unk03706264[2];
+    extern unsigned char g_unk03706298[2];
+    extern unsigned char g_unk037062a4[2];
+    extern unsigned char g_unk037063c0[2];
     extern VARIPTR g_unk0066a3ec;
     extern VARIPTR g_unk0066a3f0;
 
@@ -92,6 +104,11 @@ static int g_unk00661ff4[2];
 static NUVEC g_unk00661ffc[2];
 static float g_unk00662014;
 static int g_unk00662018[2];
+/* The arrows that light up: right, left, up and down, by player. */
+static unsigned char g_unk00661fa0[2];
+static unsigned char g_unk00661fa4[2];
+static unsigned char g_unk00661fb0[2];
+static unsigned char g_unk00661be8[2];
 NUVEC g_unk037130a0[2];
 NUVEC g_unk037130c0[2];
 NUVEC g_unk037130e0[2];
@@ -418,7 +435,8 @@ static int Customise_PieceAvailable(CUSTOMISEPIECE *piece) {
 static int Customise_SelectLeft(int index, int count, int player, int category) {
     int i;
 
-    for (i = 0;; i++) {
+    i = 0;
+    do {
         if (i >= count) {
             break;
         }
@@ -426,10 +444,8 @@ static int Customise_SelectLeft(int index, int count, int player, int category) 
         if (index < 0) {
             index += count;
         }
-        if (Customise_PieceAvailable(&g_unk00643600[category].pieces[index])) {
-            break;
-        }
-    }
+        i++;
+    } while (!Customise_PieceAvailable(&g_unk00643600[category].pieces[index]));
     return index;
 }
 
@@ -843,6 +859,218 @@ extern "C" void Customise_DrawNames(void) {
             }
         }
     }
+}
+
+/* The menu where the players dress and name their own characters. Returns whether it is to be left. */
+extern "C" int Customise_UpdateMenu(MENU *menu) {
+    int index;
+    int count;
+    int player;
+    int side;
+    int held;
+    int pressed;
+    int i;
+
+    Customiser_GetActiveWeirdoIndex(&index, &count);
+    g_unk00661be8[0] = g_unk00661be8[1] = g_unk00661fb0[0] = g_unk00661fb0[1] = g_unk00661fa0[0] = g_unk00661fa0[1] = g_unk00661fa4[0] =
+        g_unk00661fa4[1] = 0;
+    for (i = 0; i < 2; i++) {
+        g_unk00661e60[i] = g_unk00661f90[i] == CUSTOMISE_NAME_EDIT ? 1.0f : 0.0f;
+        g_unk00661fdc[i] = SeekLinearF(g_unk00661fdc[i], g_unk00661e60[i], FRAMETIME * 4.0f);
+        g_unk00661fec[i] = SeekLinearF(g_unk00661fec[i], 1.0f, FRAMETIME * 5.0f);
+    }
+    if (MapPacket.active_player[0] && MapPacket.active_player[1] && g_unk00661f90[0] != CUSTOMISE_NAME_EDIT &&
+        g_unk00661f90[1] != CUSTOMISE_NAME_EDIT) {
+        for (i = 0; i < 2; i++) {
+            if (GamePad[i].buttons_pressed & GAMEPAD_TAG) {
+                MapPacket.selected[i] = MapPacket.selected[i] == 0;
+            }
+            if (MapPacket.selected[0] && MapPacket.selected[1]) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if ((MapPacket.active_player[0] && (GamePad[0].buttons_pressed & GAMEPAD_TAG)) ||
+        (MapPacket.active_player[1] && (GamePad[1].buttons_pressed & GAMEPAD_TAG))) {
+        return 1;
+    }
+    if (menu->SELECT && count == 1 && g_unk00661f90[0] != CUSTOMISE_NAME_EDIT && g_unk00661f90[1] != CUSTOMISE_NAME_EDIT) {
+        MapPacket.customise_other_player[index] = MapPacket.customise_other_player[index] == 0;
+        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        NewBuzzFrames(Player[index]->player.pad->bound_pad, 1);
+        return 0;
+    }
+    for (player = 0; player < 2; player++) {
+        if (!MapPacket.active_player[player]) {
+            continue;
+        }
+        held = GamePad[player].buttons_held | GamePad[player].left_held;
+        pressed = GamePad[player].buttons_pressed | GamePad[player].left_pressed;
+        side = player;
+        if (count == 1 && MapPacket.customise_other_player[player]) {
+            side = player == 0;
+        }
+        if ((pressed & GAMEPAD_ACTION) && g_unk00661f90[side] != CUSTOMISE_NAME_EDIT) {
+            NUVEC *position = &g_unk037130c0[side];
+            NUVEC offset;
+            NUMTX matrix;
+            int piece;
+
+            PlaySfx("ToggleChar", position);
+            NewBuzzFrames(GamePad[player].bound_pad, 1);
+            for (i = 0; i < CUSTOM_CATEGORIES; i++) {
+                do {
+                    piece = qrand() / (0xffff / g_unk00643600[i].count + 1);
+                } while (!Customise_PieceAvailable(&g_unk00643600[i].pieces[piece]));
+                Game.customiser[side][i] = piece;
+            }
+            Customise_SetNameAndIcon(side);
+            offset.x = 0.0f;
+            offset.y = 0.21f;
+            offset.z = 0.0f;
+            VuMtxInitRotZ(&matrix, NU_SIN_LUT(g_unk00661fe4[side]) * 910.0f);
+            VuMtxRotateX(&matrix, NU_SIN_LUT(g_unk00661f98[side]) * 910.0f);
+            VuMtxRotateY(&matrix, NU_SIN_LUT(g_unk00661fe8[side]) * 10922.0f);
+            NuVecMtxRotate(&offset, &offset, &matrix);
+            NuVecAdd(&offset, &offset, position);
+            AddGameDebris(WORLD->game_debris_sys, 0x78, &offset);
+            AddGameDebris(WORLD->game_debris_sys, 0x59, &offset);
+        } else if (g_unk0064f714 ? pressed & GAMEPAD_SPECIAL : pressed & GAMEPAD_TAG) {
+            int old_mode;
+            int length;
+
+            PlaySfx("MenuSelect", NULL);
+            old_mode = g_unk00661f90[side];
+            g_unk00661f90[side]++;
+            if (g_unk00661f90[side] == 3) {
+                g_unk00661f90[side] = 0;
+            }
+            if (g_unk00661f90[side] == CUSTOMISE_NAME_EDIT) {
+                length = NuStrLen(Game.weirdo_names[side]);
+                if (length < 15) {
+                    Game.weirdo_names[side][length] = ' ';
+                }
+                g_unk00661e58[side] = Customise_FindLetter(Game.weirdo_names[side][g_unk00662018[side]]);
+                g_unk00661fec[side] = 1.0f;
+                Game.weirdo_named[side] = 1;
+            } else {
+                if (old_mode == CUSTOMISE_NAME_EDIT) {
+                    Game.weirdo_names[side][g_unk00662018[side]] = CustomiseLetter[g_unk00661e58[side]];
+                    length = 14;
+                    while (Game.weirdo_names[side][length] == ' ') {
+                        length--;
+                    }
+                    if (length < 0) {
+                        NuStrCpy(Game.weirdo_names[side], TTab[side ? 817 : 816]);
+                        FinishWeirdoNames(side);
+                    } else {
+                        Game.weirdo_names[side][length + 1] = '\0';
+                    }
+                }
+                Game.weirdo_named[side] = 1;
+            }
+        } else {
+            float delay = g_unk00661f90[side] == CUSTOMISE_NAME_EDIT ? 0.1f : 0.25f;
+            int category = g_unk00661ff4[side];
+            int pieces = g_unk00643600[category].count;
+            int piece = Game.customiser[side][category];
+            int old_category = category;
+            int old_piece = piece;
+            int up = pressed & 0x1000;
+            int down = pressed & 0x4000;
+            int left = pressed & 0x8000;
+            int right = pressed & 0x2000;
+            int up_held = held & 0x1000;
+            int down_held = held & 0x4000;
+            int left_held = held & 0x8000;
+            int right_held = held & 0x2000;
+
+            if (up && down) {
+                up = down = 0;
+            }
+            if (left && right) {
+                left = right = 0;
+            }
+            if (up_held && down_held) {
+                up_held = down_held = 0;
+            }
+            if (left_held && right_held) {
+                left_held = right_held = 0;
+            }
+            MenuRepeat(&up_held, &up, &g_unk03706280[player], &g_unk037062a4[player], 0.1f, FRAMETIME);
+            MenuRepeat(&down_held, &down, &g_unk03706278[player], &g_unk037063c0[player], 0.1f, FRAMETIME);
+            MenuRepeat(&left_held, &left, &g_unk037062a8[player], &g_unk03706298[player], delay, FRAMETIME);
+            MenuRepeat(&right_held, &right, &g_unk03706268[player], &g_unk03706264[player], delay, FRAMETIME);
+            if (g_unk00661f90[side] == CUSTOMISE_NAME_EDIT) {
+                int old_cursor = g_unk00662018[side];
+                int old_letter = g_unk00661e58[side];
+
+                if (left) {
+                    if (g_unk00662018[side] > 0) {
+                        Game.weirdo_names[side][g_unk00662018[side]] = CustomiseLetter[g_unk00661e58[side]];
+                        g_unk00662018[side]--;
+                        g_unk00661e58[side] = Customise_FindLetter(Game.weirdo_names[side][g_unk00662018[side]]);
+                    }
+                } else if (right) {
+                    NuStrLen(Game.weirdo_names[side]);
+                    if (g_unk00662018[side] < 14) {
+                        Game.weirdo_names[side][g_unk00662018[side]] = CustomiseLetter[g_unk00661e58[side]];
+                        g_unk00662018[side]++;
+                        g_unk00661e58[side] = Customise_FindLetter(Game.weirdo_names[side][g_unk00662018[side]]);
+                    }
+                } else if (up) {
+                    g_unk00661e58[side]++;
+                    if (g_unk00661e58[side] == 38) {
+                        g_unk00661e58[side] = 0;
+                    }
+                } else if (down) {
+                    g_unk00661e58[side]--;
+                    if (g_unk00661e58[side] == -1) {
+                        g_unk00661e58[side] = 37;
+                    }
+                }
+                if (g_unk00662018[side] != old_cursor || g_unk00661e58[side] != old_letter) {
+                    PlaySfx("MenuMove", NULL);
+                    g_unk00661fec[side] = 1.5f;
+                }
+            } else {
+                if (up_held && category > 0) {
+                    g_unk00661fb0[player] = 1;
+                } else if (down_held && category < CUSTOM_CATEGORIES - 1) {
+                    g_unk00661be8[player] = 1;
+                }
+                if (left_held) {
+                    g_unk00661fa4[player] = 1;
+                } else if (right_held) {
+                    g_unk00661fa0[player] = 1;
+                }
+                if (up) {
+                    if (category > 0) {
+                        category--;
+                    }
+                } else if (down) {
+                    if (category < CUSTOM_CATEGORIES - 1) {
+                        category++;
+                    }
+                } else if (left) {
+                    piece = Customise_SelectLeft(piece, pieces, side, category);
+                } else if (right) {
+                    piece = Customise_SelectRight(piece, pieces, side, category);
+                }
+                Game.customiser[side][old_category] = piece;
+                g_unk00661ff4[side] = category;
+                if (piece != old_piece || category != old_category) {
+                    PlaySfx("MenuMove", NULL);
+                    g_unk00661fa8[side] = 0.0f;
+                }
+                if (piece != old_piece) {
+                    Customise_SetNameAndIcon(side);
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 extern "C" void Customise_Draw3D(void) {
