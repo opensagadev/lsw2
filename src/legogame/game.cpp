@@ -746,7 +746,7 @@ OBJECTTABLE ObjectTable[OBJECT_COUNT] = {{1, "parallax"},
                                          {0, "zip_flower2"},
                                          {0, "zip_flower3"},
                                          {3, "FalconGlow"}};
-int PartSpread = 30;
+static int PartSpread = 30;
 char *TexAnimScripts[] = {"arrow",          "blink_01", "blink_02",  "blink_03",    "coin",   "coin_pause", "control",    "ds_esc_intro_1",
                           "ds_esc_intro_2", "ds_1",     "helpmeobi", "lightening1", "plasma", "screen",     "Dso_screen", NULL};
 /* The snow troopers: what they look like at each step, how fast they go and turn, how high they hop. */
@@ -1519,8 +1519,7 @@ extern "C" void DeflectPart(PART *part, GAMEOBJECT *object, float speed, float g
         if (object->player_controlled && owner->player_index == -1) {
             MakeThrowVector(&momentum, (NUVEC *)&matrix._30, &owner->collision_position, &owner->velocity, speed, gravity);
         } else {
-            momentum.x = 0.0f;
-            momentum.y = 0.0f;
+            momentum.x = momentum.y = 0.0f;
             momentum.z = 2.0f;
             random = qrand() / 65535.0f;
             NuVecRotateX(&momentum, &momentum, (int)(random * -5461.0f));
@@ -1532,8 +1531,8 @@ extern "C" void DeflectPart(PART *part, GAMEOBJECT *object, float speed, float g
         params.mom = &momentum;
         params.radius = radius;
         params.gravity = gravity;
-        params.hspecial = special;
         params.i_obj = part_object;
+        params.hspecial = special;
         params.flags = flags;
         params.owner = object;
         params.owner_flags = ObjHitObj_Flags(object);
@@ -1994,8 +1993,7 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
             world->giz_buffer.intaddr = (world->giz_buffer.intaddr + trooperteamcount * MINITROOPERS * 3 * sizeof(NUMTX) + 63) & ~63;
         }
         for (i = 0; i < trooperteamcount; i++) {
-            team = &world->mini_trooper_teams[i];
-            team->waypoint_count = 0;
+            world->mini_trooper_teams[i].waypoint_count = 0;
         }
         for (j = 0; j < trooperteamcount; j++) {
             team = &world->mini_trooper_teams[j];
@@ -2145,7 +2143,7 @@ extern "C" void TrooperMoveCode(MINISNOWTROOPER *trooper) {
 
     if (!trooper->stopped) {
         movement = v001;
-        movement.z = FRAMETIME * movement.z * trooperspeedtab[trooper->slot];
+        movement.z = (FRAMETIME * movement.z) * trooperspeedtab[trooper->slot];
         NuVecRotateY(&movement, &movement, trooper->rotation);
         trooper->shot_position.x += movement.x;
         trooper->shot_position.z += movement.z;

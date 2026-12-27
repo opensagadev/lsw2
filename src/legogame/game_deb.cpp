@@ -226,7 +226,9 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
     float scale;
     float fraction;
     WORLDINFO *world;
-    NUVEC delta;
+    float dx;
+    float dy;
+    float dz;
     NUVEC current;
     NUVEC previous;
     NUVEC position;
@@ -244,15 +246,15 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
     scale = 1.0f;
     height = 0.0f;
     if (object->id == 0xa) {
+        effect = 0x63;
         speed = object->horizontal_velocity_magnitude;
         run_speed = object->character_data->game_character->run_speed;
-        effect = 0x63;
         rate = 20.0f;
         minimum = 0.0f;
     } else if (world->area_index == 9) {
+        effect = 0x53;
         speed = object->horizontal_velocity_magnitude;
         run_speed = object->character_data->game_character->run_speed;
-        effect = 0x53;
         rate = 100.0f;
         minimum = 10.0f;
         height = 3.0f;
@@ -271,7 +273,7 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
             scale = 1.0f;
         }
     }
-    speed = speed / run_speed * rate;
+    speed = rate * (speed / run_speed);
     if (speed < minimum) {
         speed = minimum;
     }
@@ -288,14 +290,14 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
     }
     count = ParticlesPerSecond(speed, FRAMETIME);
     if (count > 0) {
-        delta.x = current.x - previous.x;
-        delta.y = current.y - previous.y;
-        delta.z = current.z - previous.z;
+        dx = current.x - previous.x;
+        dy = current.y - previous.y;
+        dz = current.z - previous.z;
         for (; count; count--) {
             fraction = qrand() * (1.0f / 65535.0f);
-            position.x = delta.x * fraction + previous.x;
-            position.y = delta.y * fraction + previous.y;
-            position.z = delta.z * fraction + previous.z;
+            position.x = dx * fraction + previous.x;
+            position.y = dy * fraction + previous.y;
+            position.z = dz * fraction + previous.z;
             AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[effect].effect, &position, 1, 0, 0);
         }
     }
@@ -663,8 +665,8 @@ extern "C" void AddFootSteps(GAMEOBJECT *object) {
     if (current == previous) {
         return;
     }
-    step = 0;
     in_order = 0;
+    step = 0;
     if (packet->flags & 2) {
         if (current < previous) {
             in_order = 1;
@@ -822,7 +824,6 @@ void UpdateTransfers(void) {
     TAG_TRANSFER *transfer;
     int player;
     int i;
-    int effect;
     float blend;
     NUVEC from;
     NUVEC position;
@@ -838,7 +839,7 @@ void UpdateTransfers(void) {
             } else {
                 blend = transfer->elapsed;
                 blend += blend;
-                effect = (player != 0) + 0x25;
+
                 for (i = 0; i < 3; i++) {
                     GetTransferPosition(transfer->source, transfer->height_fraction[i], &from);
                     GetTransferPosition(Player[player], transfer->height_fraction[i], &position);
@@ -855,7 +856,8 @@ void UpdateTransfers(void) {
                     } else if (i == 2) {
                         position.y += NU_COS_LUT_F(blend * 32768.0f) * 0.01f;
                     }
-                    AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[effect].effect, &position, 180, FRAMETIME, 0, 0, 0);
+                    AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[(player != 0) + 0x25].effect, &position, 180,
+                                                      FRAMETIME, 0, 0, 0);
                     transfer->previous[i] = position;
                 }
             }

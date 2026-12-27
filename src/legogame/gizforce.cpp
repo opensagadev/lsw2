@@ -1227,20 +1227,22 @@ extern "C" void DrawTwinForceObjects(void) {
     NUMTX matrix;
     NUINSTANIM *animation;
     NUANIMDATA *data;
+    NUVEC *position;
     int i;
 
     if (WORLD->unknown_7e8 != 0) {
         return;
     }
     for (i = 0; i < WORLD->twin_force_count; i++) {
-        if (!NuSpecialGetVisibilityFn(&WORLD->twin_forces[i]->special) && WORLD->twin_forces[i]->complete) {
+        if (!NuSpecialGetVisibilityFn(&WORLD->twin_forces[i]->special) && (WORLD->twin_forces[i]->flags & 0x100) != 0) {
             matrix = *NuSpecialGetDrawMtx(&WORLD->twin_forces[i]->special);
             animation = NuSpecialGetInstAnim(&WORLD->twin_forces[i]->second_special);
             if (animation != NULL) {
                 data = WORLD->twin_forces[i]->second_special.scene->instanimdata[animation->anim_ix];
                 if (data != NULL) {
                     NuAnimData2CalcMatrix(data, 0, animation->ltime, &matrix);
-                    *(NUVEC *)&matrix._30 = *(NUVEC *)&NuSpecialGetDrawMtx(&WORLD->twin_forces[i]->special)->_30;
+                    position = (NUVEC *)&NuSpecialGetDrawMtx(&WORLD->twin_forces[i]->special)->_30;
+                    *(NUVEC *)&matrix._30 = *position;
                 }
             }
             NuSpecialDrawAt(&WORLD->twin_forces[i]->second_special, &matrix);
@@ -1967,11 +1969,12 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
                         other->flags &= 0xfffc;
                         animation = NuSpecialGetInstAnim(&other->special);
                         if (animation != NULL) {
-                            if (other->special.scene->instanimdata[animation->anim_ix] != NULL &&
-                                animation->ltime >= NuAnimEndFrameOld(other->special.scene->instanimdata[animation->anim_ix])) {
-                                FinishForceObject(other);
+                            if (other->special.scene->instanimdata[animation->anim_ix] != NULL) {
+                                if (animation->ltime >= NuAnimEndFrameOld(other->special.scene->instanimdata[animation->anim_ix])) {
+                                    FinishForceObject(other);
+                                }
+                                animation->tfactor = -animation->fparam1;
                             }
-                            animation->tfactor = -animation->fparam1;
                         }
                         other->playback = 0.0f;
                     }
@@ -2013,7 +2016,7 @@ void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
 void UpdateProximityObject(WORLDINFO *world, GIZFORCE *force) {
     NUINSTANIM *animation;
 
-    if (force->complete) {
+    if ((force->flags & 0x100) != 0) {
         return;
     }
     if (NuSpecialExistsFn(&force->special) && NuSpecialGetInstAnim(&force->special) != NULL) {
@@ -3102,11 +3105,11 @@ extern "C" void UpdateForce(WORLDINFO *world) {
     for (i = 0; i < world->force_count; i++) {
         force = &world->forces[i];
         config = world->forces[i].config;
-        if (force->unknown_21_5) {
+        if ((force->flags & 0x2000) != 0) {
             continue;
         }
         if ((config->type == FORCE_TYPE_PROXIMITY || config->type == 0x2000 || config->type == FORCE_TYPE_PUSH_BLOCK) &&
-            NuSpecialExistsFn(&force->decal_special) && !force->unknown_21_1 && !NuSpecialGetVisibilityFn(&force->special)) {
+            NuSpecialExistsFn(&force->decal_special) && (force->flags & 0x200) == 0 && !NuSpecialGetVisibilityFn(&force->special)) {
             if (force->decal_time > 0.0f) {
                 force->decal_time -= FRAMETIME;
                 decal_matrix = *NuSpecialGetMtx(&force->decal_special);
@@ -3125,7 +3128,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
             }
         }
         if (config->type == FORCE_TYPE_BLEND && !NuSpecialGetVisibilityFn(&force->special)) {
-            if (force->complete && config->random_time + config->time > 0.0f) {
+            if ((force->flags & 0x100) != 0 && config->random_time + config->time > 0.0f) {
                 force->time_left -= FRAMETIME;
                 if (force->time_left <= 0.0f) {
                     NuSpecialSetVisibility(&force->special, 1);
@@ -3133,7 +3136,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
                 }
             }
         }
-        if (force->complete) {
+        if ((force->flags & 0x100) != 0) {
             continue;
         }
         if (force->platform != -1 && NuSpecialGetVisibilityFn(&force->special) && NuSpecialGetInstAnim(&force->special) != NULL &&

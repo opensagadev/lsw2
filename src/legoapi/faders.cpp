@@ -81,7 +81,7 @@ extern "C" int Faders_Configure(WORLDINFO *world, char *config) {
             *end = saved;
             config = end + NuStrLen(end_tag);
         } else {
-            config = body + NuStrLen(start_tag);
+            config += NuStrLen(start_tag);
         }
         config = NuStrIStr(config, start_tag);
     }

@@ -77,12 +77,12 @@ extern "C" {
     extern int do_player_tag;
 }
 
-float g_unk00645788 = 0.0f;
-float g_unk0064578c = 0.0f;
-int g_unk00645790 = 0;
-float g_unk00645794 = 0.1f;
-float g_unk00645798 = 1.0f;
-NUVEC g_unk0064579c = {0.0f, 0.0f, 0.0f};
+float g_unk00645788 = 22.4f;
+float g_unk0064578c = -22.4f;
+static int g_unk00645790 = 200000;
+static float g_unk00645794 = 0.1f;
+static float g_unk00645798 = 2.0f;
+static NUVEC g_unk0064579c = {0.0f, 0.0f, -0.05f};
 int g_unk006457ac = 1; /* the adaptive difficulty: 0 easier, 2 harder */
 
 /* A speeder bike that flies on after its rider was killed. */
@@ -152,7 +152,7 @@ GAMEOBJECT *AddGameObject(void) {
 
 void RemoveGameObject(GAMEOBJECT *object) {
     GAMEOBJECT *other;
-    AIAREA *area;
+
     int i;
     if (object == NULL) {
         return;
@@ -174,9 +174,8 @@ void RemoveGameObject(GAMEOBJECT *object) {
     }
     if (WORLD->ai_sys != NULL) {
         for (i = 0; i < WORLD->ai_sys->nareas; i++) {
-            area = &WORLD->ai_sys->areas[i];
-            if ((((u64)1 << object->object_id) & area->checks) != 0) {
-                CheckAIArea(area);
+            if ((((u64)1 << object->object_id) & WORLD->ai_sys->areas[i].checks) != 0) {
+                CheckAIArea(&WORLD->ai_sys->areas[i]);
             }
         }
     }
@@ -392,9 +391,9 @@ void DropOut(int player, int resume, int force) {
         ReleaseTakeOver(object);
     }
     object = Player[player];
+    secondary = object->player.secondary_lean_angle;
     movement = object->player.movement_lean_angle;
     tertiary = object->player.tertiary_lean_angle;
-    secondary = object->player.secondary_lean_angle;
     ReleaseEat(object);
     if (VehicleArea != 0) {
         ResetPlayerPacket(&object->player, object->character_data);
@@ -497,7 +496,7 @@ void CollideGameObjects(void) {
     NUVEC *maximum;
     NUVEC direction;
     PLAYERCHARACTERCONFIG *config;
-    unsigned int bit;
+    u64 bit;
     int controlled;
     int i;
     int j;
@@ -507,25 +506,25 @@ void CollideGameObjects(void) {
     for (i = 0; i < HIGHGAMEOBJECT; i++) {
         object = &Obj[i];
         if ((object->flags_1fc_word & 1) != 0) {
-            bit = (unsigned int)((u64)1 << object->object_id);
+            bit = (u64)1 << object->object_id;
             if (object->player_index != -1) {
-                player_slot_mask |= bit;
+                player_slot_mask |= (unsigned int)bit;
             }
             config = object->character_data->game_character;
             if (config->hover_height > 0.0f) {
-                hover_mask |= bit;
+                hover_mask |= (unsigned int)bit;
             } else {
-                no_hover_mask |= bit;
+                no_hover_mask |= (unsigned int)bit;
             }
             controlled = object->player_controlled;
             if ((controlled || (WORLD->level_idx == 0x4e && object->id == 7)) && (config->flags & 0x40) == 0) {
-                player_mask |= bit;
+                player_mask |= (unsigned int)bit;
             }
             if (object->player.character_context == 0x3f && !controlled) {
-                flattened_mask |= bit;
+                flattened_mask |= (unsigned int)bit;
             }
             if (WORLD->level_idx == 0x8c && disable_narrow_socks == 0 && object->id == 0x19 && object->player_index != -1) {
-                narrow_mask |= bit;
+                narrow_mask |= (unsigned int)bit;
             }
         }
     }
@@ -605,11 +604,11 @@ void InitSurfaceInfo(void) {
 }
 
 void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
-    int raw_surface;
     int surface;
+    char raw_surface;
+    int id;
     if (floor_height != 2000000.0f) {
-        surface = ShadowInfo();
-        raw_surface = surface;
+        id = surface = ShadowInfo();
         if (surface < 0 || surface >= 32) {
             surface = 0;
         }
@@ -621,6 +620,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
             object->reflection_height = 2000000.0f;
             object->terrain_platform_id = NewShadowOnPlatform();
         }
+        raw_surface = id;
     } else {
         surface = 0;
         raw_surface = 0;
@@ -689,6 +689,8 @@ void GameObjectRotation(GAMEOBJECT *object, int mode) {
     float distance;
     float limit;
     float rate;
+    u16 pitch;
+    u16 roll;
     if ((object->flags_1fc & 4) == 0) {
         if (object->surface_normal.x == 0.0f && object->surface_normal.y == 1.0f && object->surface_normal.z == 0.0f) {
             object->surface_roll = object->surface_pitch = 0;
@@ -754,15 +756,15 @@ void GameObjectRotation(GAMEOBJECT *object, int mode) {
             if (sliding) {
                 object->pitch_angle = object->tilt_target_pitch;
                 object->roll_angle = object->tilt_target_roll;
-                return;
-            }
-            if (surface == 2 || object->surface_normal.y > g_unk038a7460) {
+            } else if (surface == 2 || object->surface_normal.y > g_unk038a7460) {
                 object->pitch_angle = z;
                 object->roll_angle = x;
-                return;
+            } else {
+                object->pitch_angle = object->roll_angle = 0;
             }
+        } else {
+            object->pitch_angle = object->roll_angle = 0;
         }
-        object->pitch_angle = object->roll_angle = 0;
     } else if (mode == 2) {
         if (object->shadow_pitch != object->surface_pitch) {
             object->shadow_pitch = SeekRot(object->shadow_pitch, z, 8.0f);
@@ -772,21 +774,24 @@ void GameObjectRotation(GAMEOBJECT *object, int mode) {
         }
         if (object->movement_mode == 2) {
             if (sliding) {
-                z = object->tilt_target_pitch;
-                x = object->tilt_target_roll;
-            } else if (surface != 2 && !(surface != 0 && object->surface_normal.y > g_unk038a7460)) {
-                z = x = 0;
+                pitch = object->tilt_target_pitch;
+                roll = object->tilt_target_roll;
+            } else if (surface == 2 || (surface != 0 && object->surface_normal.y > g_unk038a7460)) {
+                pitch = z;
+                roll = x;
+            } else {
+                pitch = roll = 0;
             }
             if (object->id == 0xa0 && VehicleArea == 0) {
                 rate = 3.0f;
             } else {
                 rate = 8.0f;
             }
-            if (object->pitch_angle != z) {
-                object->pitch_angle = SeekRot(object->pitch_angle, z, rate);
+            if (object->pitch_angle != pitch) {
+                object->pitch_angle = SeekRot(object->pitch_angle, pitch, rate);
             }
-            if (object->roll_angle != x) {
-                object->roll_angle = SeekRot(object->roll_angle, x, rate);
+            if (object->roll_angle != roll) {
+                object->roll_angle = SeekRot(object->roll_angle, roll, rate);
             }
         }
     }
@@ -1157,7 +1162,8 @@ void AtatPark_Stop(PART *part) {
 }
 
 void AtatPart_Update(PART *part) {
-    float choice = NuFloatRand(&GAMERAND) * 100 + 1;
+    float choice = NuFloatRand(&GAMERAND);
+    choice = choice * 100.0f + 1.0f;
     if (part->life < 1.0f) {
         AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[115].effect, (NUVEC *)&part->mtx._30, ((int)(part->life * 20.0f)),
                                           FRAMETIME, 0, 0, 0);
@@ -1205,8 +1211,8 @@ void TieSpinZPart_Move(PART *part, float time) {
     NUVEC trail;
     u16 rotation;
     part->rotate_speed[0] = g_unk00645790;
-    rotation = (int)(g_unk00645790 * FRAMETIME);
-    part->zrot = rotation;
+    part->zrot = (int)(g_unk00645790 * FRAMETIME);
+    rotation = part->zrot;
     rotation =
         (int)((1.0f - (NU_SIN_LUT((int)(g_unk00645798 * GameTimer.time_elapsed_mod_seconds * 32768.0f + 16384.0f)) + 1.0f) * 0.5f + 1.0f) *
               rotation);
@@ -1305,7 +1311,6 @@ void SpeederPart_Update(PART *part) {
     NUMTX matrix;
     if (bike->position.spline != NULL) {
         u16 tilt_angle;
-        float tilt;
         float tilt_magnitude;
         u16 spin;
         u16 yaw;
@@ -1319,11 +1324,10 @@ void SpeederPart_Update(PART *part) {
             pitch = -pitch;
         }
         tilt_angle = (u16)(((int)(-((1.0f - (NU_COS_LUT_F(time * 32768.0f) + 1.0f) * 0.5f) * 5461.0f))));
-        tilt = NU_COS_LUT_F(time * 32768.0f);
-        tilt_magnitude = NuFabs(tilt);
+        tilt_magnitude = NuFabs(NU_COS_LUT_F(time * 32768.0f));
         spin = (u16)(((int)((NU_COS_LUT_F(time * 16384.0f + 32768.0f) + 1.0f) * 196608.0f)));
         part->xrot = SeekRot(part->xrot, tilt_angle - pitch, 10.0f);
-        part->yrot = SeekRot(part->yrot, yaw + ((int)(2730.0f - (1.0f - tilt_magnitude) * 5461.0f)), 10.0f);
+        part->yrot = SeekRot(part->yrot, yaw - (int)((1.0f - tilt_magnitude) * 5461.0f - 2730.0f), 10.0f);
         part->zrot = SeekRot(part->zrot, spin + yaw, 10.0f);
         GameShadow(NULL, &bike->position.position, 3.0f, 0);
         NuMtxSetIdentity(&matrix);
@@ -1377,9 +1381,9 @@ void SpeederPart_Update(PART *part) {
         bike->rider->position = bike->rider_position;
         bike->rider->ai_update_position = bike->rider->position;
         bike->rider->velocity = velocity;
-        bike->rider->pitch_angle += (int)(NuFloatRand(&GAMERAND) * 2730.0f);
-        bike->rider->movement_angle += (int)(NuFloatRand(&GAMERAND) * 2730.0f);
-        bike->rider->roll_angle += (int)(NuFloatRand(&GAMERAND) * 2730.0f);
+        bike->rider->pitch_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->pitch_angle);
+        bike->rider->movement_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->movement_angle);
+        bike->rider->roll_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->roll_angle);
         bike->rider->lighting_state.intensity[0].x = 1.0f;
         bike->rider->lighting_state.intensity[0].y = 1.0f;
         bike->rider->lighting_state.intensity[0].z = 1.0f;
@@ -1549,7 +1553,7 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
     float best_distance;
     float distance;
     float dot;
-    int angle;
+    u16 angle;
     int i;
     if (object->player_controlled) {
         if ((WORLD->level_idx == 0x98 || WORLD->level_idx == 0x56) && bolt_id != 9 && bolt_id != 0x14) {
@@ -1585,8 +1589,11 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
             target->player.character_context == 0x3e) {
             continue;
         }
-        if (model_mask != 0 ? (target->character_data->model_flags & model_mask) == 0
-                            : ((target->flags_1f8 ^ object->flags_1f8) & 0x10001) == 0) {
+        if (model_mask != 0) {
+            if ((target->character_data->model_flags & model_mask) == 0) {
+                continue;
+            }
+        } else if (((target->flags_1f8 ^ object->flags_1f8) & 0x10001) == 0) {
             continue;
         }
         if (object->player_controlled && !(WORLD->area_index == 9 && target->id == 0xe1 && target->player.character_context == 0x3f)) {
@@ -1626,7 +1633,7 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
         }
     }
     if (best == NULL && previous != NULL) {
-        return previous;
+        best = previous;
     }
     return best;
 }
@@ -1657,6 +1664,8 @@ extern "C" void ManageGameObjects(void) {
     AILOCATOR *respawn_locator;
     unsigned int limit;
     int saved_bit;
+    int respawnable;
+    int at_origin;
     int alive;
     int i;
     int j;
@@ -1842,7 +1851,9 @@ extern "C" void ManageGameObjects(void) {
                             continue;
                         }
                         creature = &WORLD->ai_sys->creatures[object->ai_packet.creatdataix];
-                        if (!object->respawnable) {
+                        respawnable = object->respawnable;
+                        at_origin = object->respawn_at_origin;
+                        if (!respawnable) {
                             if (creature->max_n_respawns != -1 && object->ai_packet.respawn_locator == NULL) {
                                 limit = (creature->max_n_respawns - creature->min_n_respawns) * (Game.difficulty - 1) / 9 +
                                         creature->min_n_respawns + 1;
@@ -1854,7 +1865,7 @@ extern "C" void ManageGameObjects(void) {
                                 object->ai_packet.state = 4;
                                 continue;
                             }
-                        } else if (!object->respawn_at_origin) {
+                        } else if (!at_origin) {
                             object->invulnerable_timer = 1.0f;
                             continue;
                         }
@@ -1904,7 +1915,7 @@ static float GameObjFdiv(float numerator, float denominator) {
 void UpdateGameObjects(void) {
     NUVEC position;
     NUVEC offset;
-    char text[112];
+    char text[128];
     GAMEMESSAGE *message;
     GAMEOBJECT *object;
     GAMEOBJECT *luke;
@@ -2319,7 +2330,7 @@ void UpdateGameObjects(void) {
         }
     }
     show[0] = show[1] = 0;
-    if ((VehicleArea != 0 || (BonusArea != 0 && WORLD->area_index == 0x1b) || (WORLD->level_idx == 0x8c && disable_narrow_socks == 0)) &&
+    if ((VehicleArea != 0 || (BonusArea != 0 && WORLD->area_index != 0x1b) || (WORLD->level_idx == 0x8c && disable_narrow_socks == 0)) &&
         Player[0] != NULL && (Player[0]->flags_1fc & 0x80) != 0 && Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0) {
         show[0] = show[1] = 1;
     } else {
@@ -2768,7 +2779,7 @@ void KillParts_SpeederBike(ADDPART *params, int unused1, int unused2, GAMEOBJECT
     params->mom = &velocity;
     part = AddPart(params);
     if (part != NULL) {
-        part->lifeleft = part->maxlifeleft = 1.5f;
+        part->maxlifeleft = part->lifeleft = 1.5f;
         part->general_float = (float)FindFreeBikePart();
         if (part->general_float != -1.0f && object->movement_spline_position.spline != NULL) {
             float distance;
@@ -2804,7 +2815,7 @@ void KillParts_SpeederBike(ADDPART *params, int unused1, int unused2, GAMEOBJECT
 
 void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, float vertical_scale) {
     int retry = 0;
-    int part_index = 0;
+    int part_index;
     int render_count;
     int rotation_a;
     int rotation_b;
@@ -2851,8 +2862,8 @@ void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, 
                 params.gravity = -10.0f;
                 params.hspecial = &kit->pieces[i].special;
                 params.rtl = &object->lighting_packet;
-                params.frametime = FRAMETIME;
                 params.flags = mode != 0 ? 0x90 : 0x480;
+                params.frametime = FRAMETIME;
                 params.StopFn = PartStop_Flickerer;
                 params.DrawFn = PartDraw_Flickerer;
                 params.ImpactFn = PartImpact_Brick;
@@ -2865,6 +2876,7 @@ void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, 
         }
         return;
     }
+    part_index = 0;
     random = qrand() / 65535.0f;
     rotation_a = (int)(random * 25486.0f - 12743.0f);
     random = qrand() / 65535.0f;
@@ -3029,7 +3041,7 @@ int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned cha
     }
     hitter = GetRealObj(attacker);
     victim = GetRealObj(target);
-    if (target->player_index != -1) {
+    if (victim != NULL && victim->player_index != -1) {
         g_unk03735fbc = 0;
     }
     if (hitter != NULL && hitter->player_controlled) {
@@ -3256,17 +3268,8 @@ void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
     if (kind == 0 && ExtrasCheats[9].on != 0) {
         attacker->player.sabre_damage *= 2;
     }
-    if (kind == 0 && !target->unknown_dcc_24) {
-        damage = attacker->player.sabre_damage;
-        shield_damage = attacker->player.sabre_damage;
-    } else {
-        damage = 1;
-        if (kind == 0) {
-            shield_damage = attacker->player.sabre_damage;
-        } else {
-            shield_damage = 1;
-        }
-    }
+    damage = kind == 0 && !target->unknown_dcc_24 ? attacker->player.sabre_damage : 1;
+    shield_damage = kind == 0 ? attacker->player.sabre_damage : 1;
     NewRumble(attacker->player.pad->bound_pad, 0.75f);
     if ((target->flags_1fc_word & 1) == 0 || (target->flags_1fc_word & 0x1000) == 0 || target->dead != 0) {
         return;
@@ -3283,15 +3286,11 @@ void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
         return;
     }
     if (target->player.shield_scale == 1.0f) {
-        if (kind == 0) {
-            if (attacker->player.character_context == 5 && attacker->player.combo_branch == 7) {
-                ObjHitShield(attacker, target, target->player.shield_hitpoints);
-            } else {
-                ObjHitShield(attacker, target, shield_damage);
-            }
-        } else {
-            ObjHitShield(attacker, target, 0);
-        }
+        ObjHitShield(attacker, target,
+                     kind == 0
+                         ? (attacker->player.character_context == 5 && attacker->player.combo_branch == 7 ? target->player.shield_hitpoints
+                                                                                                          : shield_damage)
+                         : 0);
         return;
     }
     flags = ObjHitObj_Flags(attacker) | 0x40;

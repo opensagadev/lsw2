@@ -1085,13 +1085,14 @@ void GameAIProcess(void) {
 }
 
 void CheckAIArea(AIAREA *area) {
-    GAMEOBJECT *object = Obj;
+    GAMEOBJECT *object;
     NUVEC local_position;
     int i;
     area->checks = 0;
     area->flags &= ~7;
+    object = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
-        if ((object->flags_1fc & 1) != 0 && object->character &&
+        if (object->flags_1fc_word & 1 && object->flags_1fc_word & 0x1000 &&
             (object->dead == 0 || object->invulnerable_timer > 0.0f || object->player_controlled)) {
             NuVecSub(&local_position, &object->position, &area->pos);
             NuVecRotateY(&local_position, &local_position, -area->roty);
@@ -1603,8 +1604,8 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
         } else {
             if (packet->pathinfo.onpath && (capabilities & 4) != 0) {
                 cnx = packet->pathinfo.cnx;
-                from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
                 index = cnx->ix[packet->pathinfo.dir == 0];
+                from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
                 to = &packet->pathinfo.path->nodes[index];
                 if ((flags & 0x800) != 0) {
                     offset.x = to->p.x - from->p.x;
