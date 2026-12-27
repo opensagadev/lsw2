@@ -1,11 +1,21 @@
 // from saga-pc src/legogame/speederchase.cpp
 extern "C" {
 #include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/audio.h"
 #include "legoapi/levels.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "nu2api/nu3d/nuanimv3.h"
+#include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nuvec.h"
+
+    extern int FreePlay;
+    extern int g_unk0066b91c;
+    extern unsigned char LevSfxFlag[12];
+    int GoingForwardsAlongNarrowSock(GAMEOBJECT *object);
 }
+
+void UpdateTrooperCannons(WORLDINFO *world);
 #include "legogame/levels.h"
 #include "legogame/speederchase.h"
 
@@ -21,6 +31,52 @@ void SpeederChaseA_Reset(WORLDINFO *world) {
     LevAIMessage[4] = CheckAIMessage(gizaimessagesys, "KeepPlayersOnSpeeders", NULL);
     LevAIMessage[5] = CheckAIMessage(gizaimessagesys, "SpeederMode", NULL);
     players_going_forward = 1;
+}
+
+void SpeederChaseA_Update(WORLDINFO *world) {
+    NUINSTANIM *animation;
+    NUANIMDATA *data;
+    NUVEC *position;
+    int i;
+
+    if (FreePlay != 0) {
+        FinishObstCompleteLevel(0, 0, 1, 3.0f);
+    } else {
+        FinishObstPlayCutScene(0, 0, 1, 3.0f, "speederchase_outro");
+    }
+    UpdateTrooperCannons(world);
+    if (LevAIMessage[4] != NULL && LevAIMessage[4]->val == 1.0f) {
+        g_unk0066b91c = 1;
+    } else {
+        g_unk0066b91c = 0;
+    }
+    players_going_forward = 1;
+    for (i = 0; i < 2; ++i) {
+        if (Player[i] != NULL && Player[i]->player_controlled) {
+            if (GoingForwardsAlongNarrowSock(Player[i]) == 0 || Player[i]->player.character_context == 0x2b) {
+                players_going_forward = 0;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 9; ++i) {
+        animation = NuSpecialGetInstAnim(&LevHSpecial[i]);
+        position = NuSpecialGetDrawPos(&LevHSpecial[i]);
+        if (animation != NULL) {
+            data = WORLD->current_gscn->instanimdata[animation->anim_ix];
+            if (LevSfxFlag[i] == 0) {
+                if (animation->ltime > 0.0f && animation->ltime != NuAnimEndFrameOld(data)) {
+                    PlaySfx("env_laser_gate_on", position);
+                    LevSfxFlag[i] = 1;
+                }
+            } else if (!animation->playing && animation->ltime == NuAnimEndFrameOld(data)) {
+                PlaySfx("env_laser_gate_off", position);
+                LevSfxFlag[i] = 0;
+            } else {
+                PlaySfx("env_laser_gate_lp", position);
+            }
+        }
+    }
 }
 
 void SpeederChaseA_Panel(WORLDINFO *world) {

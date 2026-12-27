@@ -1,5 +1,6 @@
 // from saga-pc src/legoapi/bolts.cpp
 #include "legoapi/bolts.h"
+#include "legoapi/spinners.h"
 #include "legoapi/world.h"
 #include "legoapi/audio.h"
 #include "legoapi/cheats.h"
@@ -49,8 +50,6 @@ extern "C" {
     void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     void ThermalDetonate(NUVEC *position);
     int TerrainPlatId(void);
-    struct GIZSPINNER_s *Spinner_Find(WORLDINFO *world, NUVEC *position, int);
-    int Spinner_Spin(struct GIZSPINNER_s *spinner, int surface);
     int FUN_00434c10(GAMEOBJECT *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, int how,
                      unsigned char *hit_flags);
     int MatrixReflectionVU0_AXISY(NUMTX *mtx, float height, NUMTX *reflection);

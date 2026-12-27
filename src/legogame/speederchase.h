@@ -9,6 +9,7 @@
 
 #ifdef __cplusplus
 void SpeederChaseA_Reset(WORLDINFO *world);
+void SpeederChaseA_Update(WORLDINFO *world);
 void SpeederChaseA_Panel(WORLDINFO *world);
 extern "C" {
 #endif

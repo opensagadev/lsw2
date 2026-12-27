@@ -3459,7 +3459,7 @@ void JabbasPalaceB_Init(WORLDINFO *world) {
 void JabbasPalaceB_Update(WORLDINFO *world) {
     if (g_unk00669dc4 != NULL) {
         if (g_unk00669dc8 != NULL) {
-            if (g_unk00669dc4->unknown_2f != -1 && g_unk00669dc8->unknown_2f != -1) {
+            if (g_unk00669dc4->player != -1 && g_unk00669dc8->player != -1) {
                 g_unk00669dc4->flags &= ~0x20;
                 g_unk00669dc8->flags &= ~0x20;
             } else {

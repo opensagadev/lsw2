@@ -1618,13 +1618,15 @@ address,symbol,size,ctype,unit
 0x004cc2c0,_UpdateSpecialSfx,694,,legoapi/specialsfx.cpp
 0x004cc580,_LoadSpecialSfxFile,159,,legoapi/specialsfx.cpp
 0x004cc890,?SpeederChaseA_Reset@@YAXPAUWORLDINFO_s@@@Z,176,,legogame/speederchase.cpp
+0x004cc940,?SpeederChaseA_Update@@YAXPAUWORLDINFO_s@@@Z,380,,legogame/speederchase.cpp
 0x004ccac0,?SpeederChaseA_Panel@@YAXPAUWORLDINFO_s@@@Z,208,,legogame/speederchase.cpp
 0x004ccb90,_ObjIsTargetSpeeder,62,,legogame/speederchase.cpp
 0x004ccbd0,_SpeedersDroppedBack,44,,legogame/speederchase.cpp
 0x004cd500,_SpeederChaseATATInOutMul,70,,legogame/speederchase.cpp
-0x004cde90,_Spinner_Find,,,
-0x004cdf30,_Spinner_FindBySpecialName,,,
-0x004cdfa0,_Spinner_Spin,,,
+0x004cdd40,_Spinners_Reset,327,,legoapi/spinners.cpp
+0x004cde90,_Spinner_Find,149,,legoapi/spinners.cpp
+0x004cdf30,_Spinner_FindBySpecialName,103,,legoapi/spinners.cpp
+0x004cdfa0,_Spinner_Spin,318,,legoapi/spinners.cpp
 0x004cedf0,_FUN_004cedf0,,,
 0x004cf9f0,_NewStatusRumbleBuzz,340,,legogame/status.cpp
 0x004cfb50,_StatusRumbleUpdate,170,,legogame/status.cpp
@@ -5976,6 +5978,10 @@ address,symbol,size,ctype,unit
 0x005ed15c,??_C@_05CGFGLDKK@Phase?$AA@,,,
 0x005ed164,??_C@_05BOPNLACL@Stage?$AA@,,,
 0x005ed16c,??_C@_0P@BKHDFDPI@SpeedersToKill?$AA@,,,
+0x005ed17c,??_C@_0BC@GMKNGJDD@env_laser_gate_lp?$AA@,,,
+0x005ed190,??_C@_0BD@IGAFHAHC@env_laser_gate_off?$AA@,,,
+0x005ed1a4,??_C@_0BC@LKKKOILF@env_laser_gate_on?$AA@,,,
+0x005ed1b8,??_C@_0BD@HPFLCGKI@speederchase_outro?$AA@,,,
 0x005ed670,??_C@_07NCNPLILN@?$CFi?4?$CF?42i?$AA@,,,
 0x005ed678,??_C@_07EKJIPIDA@?$CFi?3?$CF?42i?$AA@,,,
 0x005ed680,??_C@_0N@PMNPDFCG@?$CFi?3?$CF?42i?4?$CF?42i?$AA@,,,
@@ -8812,6 +8818,7 @@ address,symbol,size,ctype,unit
 0x0066b8a4,legogame/shop.cpp:_subpush,12,,
 0x0066b8b4,_SHOPACTIVE,,,
 0x0066b8f8,legoapi/snake.cpp:_snake_hspecials,36,,
+0x0066b91c,_g_unk0066b91c,,,
 0x0066bc48,_StatusPacket,,,
 0x0066bc7c,_g_unk0066bc7c,,,
 0x0066bce2,_g_unk0066bce2,,,

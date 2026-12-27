@@ -2,6 +2,7 @@
 #ifndef GIZMO_H
 #define GIZMO_H
 
+#include "legoapi/spinners.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/world.h"
 
@@ -58,14 +59,6 @@ typedef struct GIZBUILDIT {
 
 typedef char check_GIZBUILDIT_size[sizeof(GIZBUILDIT) == 0xec ? 1 : -1];
 
-/* Something that is turned by pushing. */
-typedef struct GIZSPINNER_s {
-    unsigned char unknown_00[0x2c];
-    u16 flags; /* 0x2c */
-    unsigned char unknown_2e;
-    signed char unknown_2f;
-} GIZSPINNER;
-
 typedef struct gizmo_s { // size 0x8
 
     union { // size 0x4
@@ -111,7 +104,6 @@ typedef struct gizmo_s { // size 0x8
 extern "C" {
 #endif
     struct GIZBUILDIT *BuildIt_Find(WORLDINFO *world, char *name);
-    struct GIZSPINNER_s *Spinner_FindBySpecialName(WORLDINFO *world_ptr, char *name);
 #ifdef __cplusplus
 }
 #endif

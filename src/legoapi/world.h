@@ -41,7 +41,11 @@ typedef struct level_progress_s {
         unsigned char unknown_10[2];
     } unknown_138[8];
 
-    unsigned char unknown_1c8[0x208 - 0x1c8];
+    struct {
+        float position; /* of the animation, 0 to 1 */
+        u16 rotation;
+    } spinners[8]; /* 0x1c8 */
+
     unsigned char buildits_built[0x40]; /* 0x208, how many pieces of each buildit are in place */
     unsigned int push_blocks_stored;    /* 0x248, a bit for each push block that has a position here */
     unsigned int push_blocks_hidden;    /* 0x24c */
@@ -179,8 +183,9 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_870[4];
     int blownup_count; /* 0x0874 */
     unsigned char unknown_878[4];
-    struct BLOWNUP **blownups; /* 0x087c */
-    unsigned char unknown_880[8];
+    struct BLOWNUP **blownups;              /* 0x087c */
+    struct GIZSPINNER_s *spinners;          /* 0x0880 */
+    int spinner_count;                      /* 0x0884 */
     struct GIZBUILDIT *buildit_buffer;      /* 0x0888, one after another */
     int buildit_count;                      /* 0x088c */
     struct GIZBUILDIT **buildits;           /* 0x0890 */
