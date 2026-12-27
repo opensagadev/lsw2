@@ -9,13 +9,13 @@
 typedef struct area_data_s {
     i16 *levels; /* 0x00 */
     unsigned char unknown_04[0x24];
-    i16 minikit_id;        /* 0x28, a character of the list */
-    u16 flags;             /* 0x2a */
-    int buildup_target[2]; /* 0x2c, coins that fill the bar, in the story and in free play */
-    unsigned char unknown_34[2];
-    i8 cheat_index;   /* 0x36, in Cheat, what the red brick gives; -1 for none */
-    u8 level_count;   /* 0x37 */
-    i8 episode_index; /* 0x38 */
+    i16 minikit_id;           /* 0x28, a character of the list */
+    u16 flags;                /* 0x2a */
+    int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */
+    u16 challenge_trial_time; /* 0x34, seconds */
+    i8 cheat_index;           /* 0x36, in Cheat, what the red brick gives; -1 for none */
+    u8 level_count;           /* 0x37 */
+    i8 episode_index;         /* 0x38 */
     unsigned char unknown_39[3];
     struct AREA_SAVE *save; /* 0x3c */
     unsigned char unknown_40[0x64 - 0x40];

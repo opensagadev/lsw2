@@ -20,7 +20,8 @@ typedef struct level_data_s {      // size 0x78
     u32 flags;                     // 0x004
     char *dir;                     // 0x008
     char *name;                    // 0x00c
-    unsigned char pad_010[0xc];    // 0x010
+    unsigned char pad_010[8];      // 0x010
+    void (*reset)(void *world);    // 0x018
     void (*update)(void *world);   // 0x01c
     unsigned char pad_020[4];      // 0x020
     void (*draw)(void *world);     // 0x024

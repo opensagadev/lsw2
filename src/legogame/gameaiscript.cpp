@@ -106,6 +106,11 @@ float g_unk006457ec = 1.5f;
 float g_unk006457f0 = 1.5f;
 float g_unk006457f4 = 0.5f;
 float g_unk006457f8 = 100.0f;
+float guided_speed = 30.0f;
+float guided_life = 8.0f;
+float guided_start_time = 0.5f;
+int guided_rotate_speed = 240000;
+float test_missile_scale = 8.0f;
 static int g_unk00669afc;
 static NUGSPLINE *g_unk00669b00;
 
@@ -4315,6 +4320,133 @@ int Action_AddPartDebris(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
         if (type != -1) {
             NuVecAdd(&position, &position, &offset);
             AddFiniteShotPART(type, &position, 1);
+        }
+    }
+    return 1;
+}
+
+/* A missile that turns to its target once it has flown for a while. */
+void GuidedMissile_Move(PART *part, float time) {
+    NUVEC position;
+    NUVEC scale;
+    GAMEOBJECT *target;
+    float drop;
+    int yaw;
+    int pitch;
+    int count;
+
+    target = (GAMEOBJECT *)part->target;
+    if (part->life > guided_life) {
+        part->rotate_speed[0] = (int)SeekValF((float)part->rotate_speed[0], 0.0f, 2.0f);
+    } else if (target != NULL && part->life > guided_start_time) {
+        NUVEC direction;
+
+        NuVecSub(&direction, &target->collision_position, (NUVEC *)&part->mtx._30);
+        yaw = NuAtan2D(direction.x, direction.z);
+        NuVecRotateY(&direction, &direction, -yaw);
+        direction.y = target->collision_position.y + 0.5f - part->mtx._31;
+        pitch = -NuAtan2D(direction.y, direction.z);
+        part->xrot = SeekRot(part->xrot, pitch, 1.0f);
+        part->yrot = SeekRot(part->yrot, yaw, 3.0f);
+        part->rotate_speed[0] = guided_rotate_speed;
+    } else {
+        part->rotate_speed[0] = guided_rotate_speed;
+    }
+    part->zrot += (int)(part->rotate_speed[0] * FRAMETIME);
+    part->mom.x = 0.0f;
+    part->mom.y = 0.0f;
+    part->mom.z = guided_speed;
+    NuVecRotateX(&part->mom, &part->mom, part->xrot);
+    NuVecRotateY(&part->mom, &part->mom, part->yrot);
+    position.x = part->mtx._30 + part->mom.x * time;
+    drop = part->gravity * time;
+    position.y = drop + part->mom.y * time + part->mtx._31;
+    position.z = part->mtx._32 + part->mom.z * time;
+    NuMtxSetRotationX(&part->mtx, NuAngAdd(part->xrot, 0x4000));
+    NuMtxRotateY(&part->mtx, part->yrot);
+    NuMtxPreRotateY(&part->mtx, part->zrot);
+    NuMtxTranslate(&part->mtx, &position);
+    if (part->life < 0.2f) {
+        scale.x = scale.y = scale.z = part->life / 0.2f;
+        NuMtxPreScale(&part->mtx, &scale);
+    }
+    if (part->use_target_pos) {
+        NUVEC momentum;
+
+        count = ParticlesPerFrame(1.0f, FRAMETIME);
+        momentum.x = -part->mom.x;
+        momentum.y = -part->mom.y;
+        momentum.z = -part->mom.z;
+        AddGameDebrisMom(WORLD->game_debris_sys, 10, &position, count, &momentum);
+    }
+}
+
+void GuidedMissile_Kill(PART *part, int reason) {
+    AddGameDebris(WORLD->game_debris_sys, 0x7a, (NUVEC *)&part->mtx._30);
+    AddGameDebris(WORLD->game_debris_sys, 0x1f, (NUVEC *)&part->mtx._30);
+    GameCam_Judder(GameCam, 0.2f, 0, NULL);
+    Game_KillPart(part, reason);
+    NewRumbleAllPlayers(0.7f, 0.1f, 0);
+}
+
+int Action_LaunchGuidedMissile(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                               float elapsed) {
+    NUVEC offset = {0.0f, 0.0f, 0.0f};
+    NUMTX matrix;
+    NUVEC scale;
+    NUVEC direction;
+    NUVEC centre;
+    ADDPART part;
+    NUHSPECIAL source;
+    int index;
+    char *value;
+
+    if (first_time) {
+        memset(&source, 0, sizeof(source));
+        for (index = 0; index < count; index++) {
+            value = NuStrIStr(params[index], "from=");
+            if (value != NULL) {
+                NuSpecialFind(WORLD->current_gscn, &source, value + 5, 1);
+            } else if ((value = NuStrIStr(params[index], "dx=")) != NULL) {
+                offset.x = AIParamToFloat(processor, value + 3);
+            } else if ((value = NuStrIStr(params[index], "dy=")) != NULL) {
+                offset.y = AIParamToFloat(processor, value + 3);
+            } else if ((value = NuStrIStr(params[index], "dz=")) != NULL) {
+                offset.z = AIParamToFloat(processor, value + 3);
+            }
+        }
+        if (NuSpecialExistsFn(&source)) {
+            matrix = *NuSpecialGetDrawMtx(&source);
+            scale = NuMtxGetScale(&matrix);
+            scale.x = 1.0f / scale.x;
+            scale.y = 1.0f / scale.y;
+            scale.z = 1.0f / scale.z;
+            NuMtxPreScale(&matrix, &scale);
+            if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
+                NuMtxTranslate(&matrix, &offset);
+            }
+            direction.x = 0.0f;
+            direction.y = 0.0f;
+            direction.z = 1.0f;
+            NuVecMtxRotate(&direction, &direction, &matrix);
+            part = Default_ADDPART;
+            part.mtx = &matrix;
+            part.mom = &direction;
+            NuSpecialGetRadius(&WORLD->level_objects[0x20a].special, &centre, &part.radius);
+            part.i_obj = 0x20a;
+            part.radius *= test_missile_scale;
+            part.collide_radius = part.radius;
+            part.hspecial = &WORLD->level_objects[0x20a].special;
+            part.target = player;
+            part.flags = 0x831b;
+            part.KillFn = GuidedMissile_Kill;
+            part.MoveFn = GuidedMissile_Move;
+            part.DeflectFn = BobaRocket_Deflect;
+            part.CollideFn = (PartFn_Collide *)PartCollide_3D;
+            part.frametime = FRAMETIME;
+            part.gravity = 0.0f;
+            part.draw_scale = test_missile_scale;
+            AddPart(&part);
         }
     }
     return 1;

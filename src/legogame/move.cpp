@@ -217,7 +217,6 @@ extern "C" {
     float SpeederChaseATATInOutMul(NUVEC *from, NUVEC *to);
     void AICreatureResumeScript(GAMEOBJECT *object);
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);
-    int ParticlesPerFrame(float per_second, float elapsed);
     extern OBSTACLE *LevGizObst[];
     extern CHARACTER_CONTEXT_INFO *CInfo;
     extern i16 g_unk0064cf00[][8];

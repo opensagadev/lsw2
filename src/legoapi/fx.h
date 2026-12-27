@@ -13,6 +13,7 @@ extern "C" {
     extern struct APIDEBRISSYS *perm_debrissys;
     void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     int FindGameDebris(APIDEBRISSYS *, char *);
+    int ParticlesPerFrame(float, float);
 #ifdef __cplusplus
 }
 #endif

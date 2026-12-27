@@ -4,7 +4,8 @@
 #include "common.h"
 
 typedef struct OPTIONSSAVE {
-    unsigned char rumble[2];
+    unsigned char rumble_1; /* for each player */
+    unsigned char rumble_2;
     unsigned char dolby_surround;
     unsigned char sound_volume;
     unsigned char music_volume;
@@ -153,6 +154,7 @@ extern "C" {
     void ReCalculateCompletionPoints(void);
     void UpdateGameComplete(void);
     void DropOut(int player, int resume, int force);
+    void Game_KillPart(struct PART_s *part, int reason);
 #ifdef __cplusplus
 }
 #endif

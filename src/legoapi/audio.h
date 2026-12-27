@@ -29,6 +29,8 @@ extern "C" {
     void ChatterSfx(struct GameObject_s *object, char *name, float wait);
     void LevChatterSfx(char *name, NUVEC *position);
     void ResetRepeatSfx(void);
+    extern float ChatterWait;
+    extern int LastChatterSfx;
     void PlayRepeatSfx(char *name, int sfx_id, float start_delay, char play_count, float repeat_delay, NUVEC *position);
     void UpdateRepeatSfx(void);
     void PlayJumpSfx(struct GameObject_s *object, int type);

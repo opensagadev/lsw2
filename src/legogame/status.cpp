@@ -37,7 +37,7 @@ extern "C" {
 
         for (i = 0; i < 2; ++i, ++rumble) {
             UpdateRumble(rumble);
-            if (Game.options_save.rumble[i] != 0 && StatusPacket.player_active[i] != 0) {
+            if ((&Game.options_save.rumble_1)[i] != 0 && StatusPacket.player_active[i] != 0) {
                 if (rumble->amount > 0.0f) {
                     motor = ((rumble->amount * rumble->intensity) * 255.0f) / rumble->decay_duration;
                 } else {

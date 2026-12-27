@@ -14,6 +14,7 @@ extern "C" {
     extern float GameDeflectPartGravity;
     extern float GameDeflectPartSpeed;
     void PartCollide_3D(PART *part);
+    void Game_KillPart(PART *part, int reason);
     void MakeThrowVector(NUVEC *velocity, NUVEC *from, NUVEC *to, NUVEC *to_velocity, float speed, float gravity);
 
     void SetKillPartMom(NUVEC *momentum);

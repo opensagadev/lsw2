@@ -99,7 +99,7 @@ extern "C" void process_shadowmap_casting(void) {
     }
 }
 
-extern "C" void FUN_004b8410(void) {
+extern "C" void InitMenuButtons(void) {
     if (g_unk0064f714 == 0) {
         g_unk0370fd0c = 0x20;
         g_unk0370e4e4 = 0x10;
@@ -125,8 +125,8 @@ extern "C" void SetMasterConfigData(void) {
     PCSetConfigValue(16, Game.options_save.music_enabled);
     PCSetConfigValue(4, Game.options_save.master_volume);
     PCSetConfigValue(18, Game.options_save.option_000a);
-    ((unsigned char *)&rumble)[0] = Game.options_save.rumble[0];
-    ((unsigned char *)&rumble)[1] = Game.options_save.rumble[1];
+    ((unsigned char *)&rumble)[0] = Game.options_save.rumble_1;
+    ((unsigned char *)&rumble)[1] = Game.options_save.rumble_2;
     ((unsigned char *)&rumble)[2] = 0;
     ((unsigned char *)&rumble)[3] = 0;
     PCSetConfigValue(17, rumble);
@@ -145,7 +145,7 @@ extern "C" void GetMasterConfigData(void) {
     g_unk00684fe0 = PCGetConfigValue(9);
     g_unk00684fdc = g_unk00684fd8;
     rumble = PCGetConfigValue(17);
-    Game.options_save.rumble[0] = ((unsigned char *)&rumble)[0];
-    Game.options_save.rumble[1] = ((unsigned char *)&rumble)[1];
+    Game.options_save.rumble_1 = ((unsigned char *)&rumble)[0];
+    Game.options_save.rumble_2 = ((unsigned char *)&rumble)[1];
     PcMousePlayer = PCGetConfigValue(7);
 }

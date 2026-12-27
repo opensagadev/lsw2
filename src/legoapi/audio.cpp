@@ -91,8 +91,8 @@ extern "C" {
     extern int CurrentMusicPair_Quiet;
 }
 
-static float ChatterWait = 0.0f;
-static int LastChatterSfx = -1;
+extern "C" float ChatterWait = 0.0f;
+extern "C" int LastChatterSfx = -1;
 
 extern "C" void ChatterSfx(GAMEOBJECT *object, char *name, float wait) {
     if (ChatterWait <= 0.0f && qrand() < 0x400) {

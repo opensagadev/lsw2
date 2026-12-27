@@ -26,6 +26,7 @@ extern "C" {
     void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object);
 #ifdef __cplusplus
 }
+void BobaRocket_Deflect(struct PART_s *part);
 #endif
 
 #endif

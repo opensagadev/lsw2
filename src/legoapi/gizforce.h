@@ -125,6 +125,10 @@ extern "C" {
     void BlowUpForceObject(GIZFORCE *force, int unknown_1, int unknown_2);
     void AddForcePickups(GIZFORCE *force, int unknown, NUVEC *position);
     void HitForceJudder(void);
+    void ResetForce(WORLDINFO *world);
+    void ResetBlowUps(WORLDINFO *world);
+    void ResetBlowUpEffectKeys(WORLDINFO *world);
+    void Force_FixUpBlowUpsAndTurrets(WORLDINFO *world);
     int HitForce(struct GameObject_s *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, struct bolt_s *bolt,
                  int how, unsigned char *hit_flags);
 

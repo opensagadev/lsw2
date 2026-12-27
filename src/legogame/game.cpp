@@ -1,6 +1,11 @@
 // from saga-pc src/legogame/game.cpp and src/legoapi/utilities.cpp
 #include "legogame/game.h"
 
+extern "C" {
+#include "nu2api/nusound3/nusound.h"
+}
+
+#include <stdio.h>
 #include <string.h>
 
 #include "legoapi/areas.h"
@@ -25,6 +30,27 @@
 #include "legogame/move.h"
 #include "legogame/panel.h"
 #include "legogame/players.h"
+#include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/apiobject.h"
+#include "legoapi/bolts.h"
+#include "legoapi/explosions.h"
+#include "legoapi/faders.h"
+#include "legoapi/gamemessages.h"
+#include "legoapi/gizforce.h"
+#include "legoapi/gizturret.h"
+#include "legoapi/lighting.h"
+#include "legoapi/obstacles.h"
+#include "legoapi/pushblocks.h"
+#include "legoapi/spinners.h"
+#include "legoapi/text.h"
+#include "legogame/collection.h"
+#include "legogame/customise.h"
+#include "legogame/game_deb.h"
+#include "legogame/gameai.h"
+#include "legogame/gizbombgen.h"
+#include "legogame/hint.h"
+#include "legogame/hub.h"
+#include "legogame/levels.h"
 
 extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
@@ -37,6 +63,7 @@ extern "C" {
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nu3d/nutexanim.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
@@ -44,6 +71,43 @@ extern "C" {
     extern int g_unk006439cc;
     extern int g_unk0064bb70; /* set while there is no new mode to go to */
     extern GAMECAMERA *g_unk0063c07c;
+    extern int g_unk0064f714;    /* the language */
+    extern int g_unk00641cdc[6]; /* the pieces that the two made up characters start with */
+    extern int g_unk0066a32c;    /* every area of the episodes is complete */
+    extern int g_unk0370fed8[2];
+    extern int g_unk03710710;
+    extern int PlayerID[2];
+    extern TIMER g_unk036f6060;
+    extern TIMER g_unk036f6070;
+    extern TIMER g_unk036f6090;
+    extern float JoinInTime;
+    extern int g_unk0066bedc;
+    extern float g_unk0066b6e0[2];
+    extern unsigned int BonusCoinTotal;
+    extern unsigned int BonusCoinTarget;
+    extern int makebaddiesforgetinresetbits;
+    extern u64 LevHSpecialExists;
+    extern int g_unk00660c5c;
+    extern int g_unk00660c64;
+    extern int g_unk0066a2ac;
+    extern NUVEC g_unk03735f90;
+    extern NUVEC g_unk03735c30;
+    extern CUTINFO *newmode_cutinfo;
+    void InitMenuButtons(void);
+    void ShoveObjectSysReset(void);
+    void ResetTeleports(WORLDINFO *world);
+    void ResetForceBack(void);
+    void ReStoreStatusTakeOverObjectSys(int restore_progress);
+    void BuildIts_Reset(WORLDINFO *world);
+    void LevBuildIt_Reset(WORLDINFO *world);
+    void StartCutAudio(void);
+    void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
+                                int borders);
+    void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders, int unknown);
+    void NewLanguage(int language);
+    void StopPadMotors(void);
+    void Grabber_Reset(WORLDINFO *world);
+    void RestoreSceneState(NUGSCN *scene, NUGSCN *secondary);
     extern float g_unk03706228;
     extern int g_unk00646408;   /* the episode of the super story */
     extern TIMER g_unk036f60f0; /* and how long it takes */
@@ -1277,6 +1341,62 @@ extern "C" void RestoreOptions(void) {
     GameSetMusicVolume(&Game.options_save);
 }
 
+/* Clears the save, but keeps the options, and gives what is there from the start. */
+extern "C" void NewGame(void) {
+    OPTIONSSAVE saved_options;
+    int i;
+
+    saved_options = Game.options_save;
+    memset(&Game, 0, sizeof(Game));
+    TempOptions = saved_options;
+    Game.options_save = saved_options;
+    memset(&adaptivedifficulty, 0, sizeof(adaptivedifficulty));
+    adaptivedifficulty.level = 0;
+    adaptivedifficulty.accumulator = 0.5f;
+    adaptivedifficulty.unknown_8 = 0.0f;
+    NewLanguage(g_unk0064f714);
+    Game.save_version = 5;
+    Game.area_save[EDataList[0].areas[0]].unlocked = 1;
+    Game.character_purchased_bits[0] |= 0x40000;
+    Game.character_purchased_bits[6] |= 0x400;
+    Game.character_purchased_bits[5] |= 0xc;
+    if (GAMEDEMO) {
+        Game.character_purchased_bits[0] |= 0x800000;
+        Game.character_purchased_bits[1] |= 0x80000;
+        PlayerID[0] = 0x17;
+        PlayerID[1] = 0x33;
+        g_unk0370fed8[0] = 0;
+        g_unk0370fed8[1] = 0;
+        g_unk03710710 = 0;
+    } else {
+        PlayerID[0] = 0x12;
+        PlayerID[1] = 0xca;
+    }
+    SetCollectionFromGameState();
+    g_unk0066a32c = 0;
+    TurnCheatsOff(0);
+    Game.extra_purchased_bits |= 0x2000000;
+    ExtrasCheats[25].on = 1;
+    ClearHintsAndDoneFlags();
+    InitMenuButtons();
+    for (i = 0; i < 3; i++) {
+        Game.episode_save[i].superstory_time_limit = 3600.0f;
+        Game.episode_save[i].superstory_score_target = 100000;
+    }
+    for (i = 0; i < 29; i++) {
+        Game.area_save[i].challenge_time = AData[i].challenge_trial_time;
+    }
+    NuMemMove(Game.customiser, g_unk00641cdc, sizeof(Game.customiser));
+    if (TTab[816] != NULL) {
+        NuStrCpy(Game.weirdo_names[0], TTab[816]);
+    }
+    if (TTab[817] != NULL) {
+        NuStrCpy(Game.weirdo_names[1], TTab[817]);
+    }
+    FinishWeirdoNames(-1);
+    map_forceshopsave = 0;
+}
+
 extern "C" void InitSuperStory(int episode) {
     int i;
 
@@ -1289,6 +1409,234 @@ extern "C" void InitSuperStory(int episode) {
     for (i = 0; i < 26; i++) {
         ExtrasCheats[i].on = 0;
     }
+}
+
+/* Puts the level back to how it starts, as much of it as ResetBits says. */
+extern "C" void CheckResetBits(void) {
+    char script[0x20];
+    int i;
+
+    if (ResetBits & 0x80) {
+        RestoreSceneState(WORLD->current_gscn, WORLD->secondary_gscn);
+    }
+    texanimbits = 0;
+    SetTexAnimSignals();
+    SetTexAnimSignals();
+    ResetCutScenes();
+    if (!NOSOUND) {
+        NuSoundUpdate();
+    }
+    InitGameMode();
+    if (!NOSOUND) {
+        NuSoundUpdate();
+    }
+    ResetPushBlocks(WORLD, 0);
+    Customise_SetUpCharacterData();
+    ResetStreaks();
+    ResetBolts();
+    ResetParts();
+    ResetExplosions();
+    ShoveObjectSysReset();
+    ResetPanelPositions();
+    GameCam_Reset(GameCam);
+    ResetGameMessages();
+    ResetTransfers();
+    ResetHints();
+    CancelHint();
+    ResetTeleports(WORLD);
+    StopPadMotors();
+    ResetTimer(&GameTimer, 0.0f);
+    ResetTimer(&g_unk036f6060, 0.0f);
+    ResetTimer(&g_unk036f6070, 0.0f);
+    ResetTimer(&g_unk036f6090, 0.0f);
+    JoinInTime = 0.0f;
+    g_unk0066bedc = 0;
+    SetHint(-1, 0);
+    ResetRepeatSfx();
+    DEFAULT_MOVE_RANGE = 0.0f;
+    alert_obj = NULL;
+    alert_timer = 0.0f;
+    drop_back_in_timer = 0.0f;
+    SetCoinVariations(WORLD->pickups, 0x100);
+    Spinners_Reset(WORLD);
+    Grabber_Reset(WORLD);
+    Faders_Reset(WORLD);
+    ChatterWait = 3.0f;
+    LastChatterSfx = -1;
+    g_unk0066b6e0[0] = 1.0f;
+    g_unk0066b6e0[1] = 1.0f;
+    FalconDebKey[1] = -1;
+    FalconDebKey[0] = -1;
+    memset(&LevelLightingData, 0, sizeof(LevelLightingData));
+    if (VehicleArea) {
+        if (WORLD->area_index == 0x14) {
+            TargetDist_Near2 = 1.0f;
+            TargetDist_Mid2 = 9.0f;
+        } else {
+            TargetDist_Near2 = 6.25f;
+            TargetDist_Mid2 = 100.0f;
+        }
+        TargetDeg_Near = 0x2aaa;
+        TargetDeg_Mid = 0x1c71;
+        TargetDeg_Far = 0xe38;
+    } else {
+        TargetDist_Near2 = 0.25f;
+        TargetDist_Mid2 = 1.0f;
+        TargetDeg_Near = 0x2aaa;
+        TargetDeg_Mid = 0x2000;
+        TargetDeg_Far = 0x1555;
+    }
+    party_under_cover = 0;
+    nbaddies_can_see_players = 0;
+    if (reset_restart) {
+        LevTime[1] = 0.0f;
+        LevTime[0] = 0.0f;
+        ResetPickups(WORLD);
+        ResetForce(WORLD);
+        ResetPushBlocks(WORLD, 0);
+        BonusCoinTotal = 0;
+    }
+    if (WORLD->object_sys != NULL) {
+        WORLD->object_sys->flags_word &= ~1;
+    }
+    if (ResetBits & 1) {
+        ResetForceBack();
+        ResetTurrets(WORLD);
+        ClearAICreatures();
+        GameAISysReset(WORLD->ai_sys);
+        ReStoreStatusTakeOverObjectSys(1);
+        AIScriptInitConditions(WORLD->ai_sys);
+        for (i = 0; i < 8; i++) {
+            if (Player[i] == NULL) {
+                continue;
+            }
+            InitPlayerAI(Player[i]);
+            if (FreePlay) {
+                if (AIScriptFind(WORLD->ai_sys, "Freeplay", 0, 1, 0) != NULL) {
+                    sprintf(script, "Freeplay");
+                } else if (AIScriptFind(WORLD->ai_sys, "party", 0, 1, 0) != NULL) {
+                    sprintf(script, "party");
+                } else {
+                    sprintf(script, "GeneralParty");
+                }
+            } else if (MissionMode) {
+                if (AIScriptFind(WORLD->ai_sys, "Mission", 0, 1, 0) != NULL) {
+                    sprintf(script, "Mission");
+                } else if (AIScriptFind(WORLD->ai_sys, "party", 0, 1, 0) != NULL) {
+                    sprintf(script, "party");
+                } else {
+                    sprintf(script, "GeneralParty");
+                }
+            } else if (AIScriptFind(WORLD->ai_sys, Player[i]->character_data->name, 0, 1, 0) != NULL) {
+                sprintf(script, Player[i]->character_data->name);
+            } else {
+                if (Player[i]->character_data->model_flags & 8) {
+                    sprintf(script, "Jedi");
+                } else if (Player[i]->character_data->model_flags & 0x80) {
+                    sprintf(script, "Blaster");
+                } else {
+                    sprintf(script, "NoWeapon");
+                }
+                if (AIScriptFind(WORLD->ai_sys, script, 0, 1, 0) == NULL) {
+                    if (AIScriptFind(WORLD->ai_sys, "party", 0, 1, 0) != NULL) {
+                        sprintf(script, "party");
+                    } else {
+                        sprintf(script, "GeneralParty");
+                    }
+                }
+            }
+            AIScriptProcessorInit(WORLD->ai_sys, &Player[i]->ai_packet, &Player[i]->ai_packet.processor, NULL, script, NULL, 1, NULL, NULL);
+            if (!FreePlay && !MissionMode && Player[i]->player.rider == NULL &&
+                AIScriptSetBaseScriptStateByName(&Player[i]->ai_packet.processor, "InActive")) {
+                Player[i]->flags_1fc_word &= ~0x1000;
+            }
+        }
+    } else {
+        ReStoreStatusTakeOverObjectSys(0);
+    }
+    BuildIts_Reset(WORLD);
+    if (makebaddiesforgetinresetbits) {
+        MakeBaddiesForgetAboutParty(0);
+    }
+    if (ResetBits & 2) {
+        for (i = 0; i < 8; i++) {
+            if (Player[i] != NULL) {
+                Player[i]->player.saved_hitpoints = 4;
+            }
+        }
+    }
+    if (ResetBits & 4) {
+        for (i = 0; i < 2; i++) {
+            if (Player[i] != NULL && Player[i]->player_controlled) {
+                Player[i]->spawn_protection_timer = 2.5f;
+            }
+        }
+    }
+    if (ResetBits & 0x20) {
+        Obstacles_ResetProgress(WORLD);
+    }
+    Obstacles_Reset(WORLD);
+    ObstacleChains_Reset(WORLD);
+    LevBuildIt_Reset(WORLD);
+    ResetUpdateLevChainChars();
+    ResetForce(WORLD);
+    ResetPushBlocks(WORLD, 0);
+    ResetBlowUps(WORLD);
+    ResetBlowUpEffectKeys(WORLD);
+    Force_FixUpBlowUpsAndTurrets(WORLD);
+    ResetBombGenerators(WORLD->bomb_generators);
+    if (ResetBits & 0x10) {
+        for (i = 0; i < 8; i++) {
+            if (Player[i] != NULL) {
+                ResetPlayer(Player[i], 1, NULL, 0);
+            }
+        }
+        g_unk03706228 = GetVehicleAreaRememberSpeed();
+    }
+    LevHSpecialExists = 0;
+    for (i = 0; i < 88; i++) {
+        if (NuSpecialExistsFn(&LevHSpecial[i])) {
+            LevHSpecialExists |= (u64)1 << i;
+        }
+    }
+    ResetMinikitPickupIDs(WORLD);
+    if (WORLD->current_level->reset != NULL) {
+        WORLD->current_level->reset(WORLD);
+    }
+    if (WORLD->level_idx == 0xb0 && g_unk00660c5c == 2) {
+        GameCameraMakeMiniCut2(&g_unk03735f90, &g_unk03735c30, 0.0f, 3.0f, 0.0f, 1.0f, 0, 0);
+        g_unk00660c5c = 0;
+    }
+    ResetLevVehicleHSpecials();
+    SetSoundFadeDist();
+    TempOptions.sound_volume = Game.options_save.sound_volume;
+    TempOptions.music_volume = Game.options_save.music_volume;
+    TempOptions.master_volume = Game.options_save.master_volume;
+    if (WORLD->level_progress != NULL && !(WORLD->level_progress->flags & 2) && WORLD->start_cam_spline != NULL && !g_unk0066a2ac &&
+        !gone_through_door_to_new_level) {
+        GameCameraMakeMiniCut(WORLD->start_cam_spline, 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
+    }
+    g_unk0066a2ac = 0;
+    if (newmode_cutinfo != NULL) {
+        NewCutScene(newmode_cutinfo, NULL, NULL);
+        newmode_cutinfo = NULL;
+    }
+    if (BonusArea || WORLD->area_index == 0x1b) {
+        TurnCheatsOff(1);
+    }
+    BonusCoinTarget = TotalLevelCoinTally(WORLD, NULL, NULL, NULL);
+    if (BonusCoinTarget > 1000000) {
+        BonusCoinTarget = 1000000;
+    }
+    ResetBits = 0;
+    reset_restart = 0;
+    g_unk036f60d0 = 0;
+    StartCutAudio();
+    if (!NOSOUND) {
+        NuSoundUpdate();
+    }
+    WORLD->reset_flags = 1;
+    g_unk00660c64 = 0;
 }
 
 extern "C" void SetAnimFrame(NUHSPECIAL *special, float frame) {
