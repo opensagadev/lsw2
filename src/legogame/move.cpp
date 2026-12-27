@@ -1201,7 +1201,7 @@ extern "C" int TagCode(GAMEOBJECT *from, GAMEOBJECT *to, int silent) {
         } else {
             from->player.hud_icon_timer = 0.0f;
             from->player.input_toggle_hold_time = TOGGLEHOLDTIME;
-            from->unknown_dc0[2] = 0.0f;
+            from->camera_blocked_time = 0.0f;
             from->flags_ef0 = (from->flags_ef0 & ~0x30000) | 0x10;
             to->player.hud_icon_timer = 2.0f;
             to->player.input_toggle_hold_time = TOGGLEHOLDTIME;
@@ -1234,7 +1234,7 @@ extern "C" int TagCode(GAMEOBJECT *from, GAMEOBJECT *to, int silent) {
         }
         ResetForceLineOfSight(to);
         to->flags_ef0 &= ~0x30000;
-        to->unknown_dc0[2] = 0.0f;
+        to->camera_blocked_time = 0.0f;
         to->player.unknown_5fc = 0.5f;
         if (from == player_tag_to && to != player_tag_from) {
             player_tag_to = NULL;

@@ -146,8 +146,8 @@ typedef struct WORLDINFO_s {
     struct AITRIGGERSETSYS_s *ai_trigger_set;     /* 0x07d8 */
     struct AILOCATORGROUPSYS *locator_groups;     /* 0x07dc */
     struct GIZTURRETSYS_s *turret_sys;            /* 0x07e0 */
-    unsigned char unknown_7e4[4];
-    int unknown_7e8; /* 0x07e8, without it there are no force objects */
+    struct BOMBGENERATORSYS_s *bomb_generators;   /* 0x07e4 */
+    int unknown_7e8;                              /* 0x07e8, without it there are no force objects */
     unsigned char unknown_7ec[0x7f8 - 0x7ec];
     struct gizforce_s *forces; /* 0x07f8 */
     int force_count;           /* 0x07fc */
@@ -197,9 +197,10 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_1154[0x1160 - 0x1154];
     struct nugspline_s *door_line; /* 0x1160, two points: the side of it tells the next level */
     unsigned char unknown_1164[0x1184 - 0x1164];
-    struct nugspline_s **camera_splines;  /* 0x1184 */
-    struct nugspline_s *customise_spline; /* 0x1188 */
-    unsigned char unknown_118c[0x11ac - 0x118c];
+    struct nugspline_s **camera_splines;         /* 0x1184 */
+    struct nugspline_s *customise_spline;        /* 0x1188 */
+    struct nugspline_s *double_score_splines[5]; /* 0x118c, the areas where studs count double */
+    unsigned char unknown_11a0[0x11ac - 0x11a0];
     LEVELSFXENTRY level_sfx[64]; /* 0x11ac */
     int level_sfx_count;         /* 0x15ac */
     unsigned char unknown_15b0[0x163c - 0x15b0];

@@ -1,4 +1,5 @@
 // from saga-pc src/legoapi/cutscenes.cpp
+#include "legogame/gamecam.h"
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
@@ -111,7 +112,6 @@ extern "C" {
     void ResetPanelPositions(void);
     void ResetGameFog(void);
     void SetLevelLights(float scale);
-    void ResetGameCamera(void *camera);
     void GameCameraMakeMiniCut(void *spline, float blend_in, float duration, float blend_out, float scale, int, int);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
     void NewLevelFromMenu(int level);
@@ -119,7 +119,6 @@ extern "C" {
     void CheckOverflow(WORLDINFO *world);
     void NuGCutSceneFixUpExtra(NUGCUTSCENE *cutscene, int);
     void NuSetCutSceneRigidPostRenderFn(NUCUTSCENERIGIDPOSTRENDER *fn);
-    extern unsigned char g_unk03735ce0[];
 }
 
 static unsigned char CutBlobShadowAlpha;
@@ -554,7 +553,7 @@ extern "C" void EndCutScenes(void) {
             if (i == CutInstEndStop) {
                 CUTSTOPGAME = 0;
                 CutStopInfo = NULL;
-                ResetGameCamera(g_unk03735ce0);
+                GameCam_Reset(GameCam);
             }
         }
         if (g_unk00662030 && WORLD->start_cam_spline) {

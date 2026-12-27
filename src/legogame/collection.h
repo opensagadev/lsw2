@@ -32,6 +32,7 @@ typedef struct COLLECT {
 extern "C" {
 #endif
     extern COLLECT MasterCollection;
+    extern COLLECT g_unk00641bb0; /* the one that the free play menus show */
 
     int Collected(int id);
     int CollectIndex(COLLECT *collect, int id);

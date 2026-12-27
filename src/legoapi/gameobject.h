@@ -41,6 +41,8 @@ extern "C" {
 #define APIOBJECT_SIDE_BADDIE 0x1
 #define APIOBJECT_UPDATE_SOCK_POS 0x800 /* UpdateSockPos (also UseCurrentSpeed, RaceOpponent) */
 #define CHARACTER_CONTEXT_BEEN_TAKEN_OVER 61
+#define CHARACTER_CONTEXT_FLATTEN 63
+#define CHARACTER_CONTEXT_ACTIVATE 67
 #define CHARACTER_CONTEXT_BIG_JUMP 32
 #define CHARACTER_CONTEXT_DEACTIVATED 24
 #define CHARACTER_CONTEXT_FORCED_BACK 35
@@ -50,6 +52,7 @@ extern "C" {
 #define CHARACTER_CONTEXT_COUNT 69
 #define CHARACTER_CONTEXT_FORCE_PUSH 28
 #define CHARACTER_CONTEXT_PUSH_SPINNER 41
+#define CHARACTER_CONTEXT_TURN 43
 
 struct DETONATOR_s;
 struct GAMEPAD;
@@ -481,7 +484,8 @@ typedef struct GameObject_s {
     float unknown_db4;                                  /* 0xdb4 */
     float run_speed_override;                           /* 0xdb8 */
     float walk_speed_override;                          /* 0xdbc */
-    float unknown_dc0[3];                               /* 0xdc0 */
+    float unknown_dc0[2];                               /* 0xdc0 */
+    float camera_blocked_time;                          /* 0xdc8, since the camera sees it or does not */
 
     union { /* 0xdcc */
         unsigned int portal_flags;
@@ -546,7 +550,9 @@ typedef struct GameObject_s {
             unsigned int : 1;
             unsigned int walk_backwards : 1;
             unsigned int head_turn_restricted : 1;
-            unsigned int : 4;
+            unsigned int : 2;
+            unsigned int camera_blocked_now : 1;
+            unsigned int camera_blocked : 1;
             unsigned int flags_ef0_bit_18 : 1;
             unsigned int invulnerable : 1;
             unsigned int can_pull_levers : 1;

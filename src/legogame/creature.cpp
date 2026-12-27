@@ -2301,7 +2301,7 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     obj->current_hp = hitpoints;
     obj->max_hitpoints = max_hitpoints;
     obj->flags_1fc_bit_13 = flag;
-    obj->unknown_dc0[2] = 0.0f;
+    obj->camera_blocked_time = 0.0f;
     if (obj->player.flags_e20 & 0x80000) {
         obj->player.weapon_scale = 1.0f;
     } else {
