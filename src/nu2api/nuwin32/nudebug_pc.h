@@ -44,6 +44,7 @@ typedef struct PC_NATIVE_DEBUG_STATE {
     ~PC_NATIVE_DEBUG_STATE(void);
     void Shutdown(void);
     void SetDebugEnabled(unsigned char value);
+    void FUN_005b0c30(void);
     void Initialize(void);
     void InitializeHeader(void);
     void UpdateGeometry(void);

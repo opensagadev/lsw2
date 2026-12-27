@@ -52,6 +52,17 @@ extern float g_unk0369d628;
 extern float g_unk0065dec8;
 extern unsigned char g_unk0065f328;
 
+PCEFFECT::PCEFFECT(void) {
+    memset(this, 0, sizeof(PCEFFECT));
+}
+
+PCEFFECT::~PCEFFECT(void) {
+    if (type != 90 && effect != NULL) {
+        effect->Release();
+        effect = NULL;
+    }
+}
+
 /* Sets one of the effect's vector parameters. */
 void PCEFFECT::SetVector(int index, const void *vector) {
     if (params[index].handle != NULL) {

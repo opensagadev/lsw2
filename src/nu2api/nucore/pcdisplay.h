@@ -94,6 +94,8 @@ struct PCDISPLAY {
     D3DDISPLAYMODE *FindRefreshRate(int width, int height);
     int GetRefreshRates(int width, int height, int *rates);
     int GetField188(void);
+    int FUN_005a9a70(void);
+    float FUN_005a9c30(void);
 
     IDirect3DSurface9 *GetBackBuffer(void);
 };
@@ -213,7 +215,8 @@ struct PCEFFECT {
     PCEFFECTINFO default_info; /* +0x2cc */
 
     PCEFFECT(void);
-    void Release(void);
+    ~PCEFFECT(void);
+    ID3DXEffect *FUN_00547bf0(void);
     void SetVector(int index, const void *vector);
     int Create(const void *data, UINT size, int type, void *pool, const PCEFFECTINFO *info);
     int FUN_005ac0a0(int type, void *pool, const PCEFFECTINFO *info);

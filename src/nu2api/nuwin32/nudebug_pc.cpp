@@ -14,6 +14,11 @@ extern "C" {
 
 extern HWND pc_hwnd;
 
+/* What the warnings go through. */
+extern "C" {
+    PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+}
+
 /* The line the printers write out, and the formatted message. */
 char PCNativeDebugOutputBuffer[2048];
 
@@ -74,6 +79,9 @@ void PC_NATIVE_DEBUG_STATE::Initialize(void) {
 
 void PC_NATIVE_DEBUG_STATE::SetDebugEnabled(unsigned char value) {
     enabled = value;
+}
+
+void PC_NATIVE_DEBUG_STATE::FUN_005b0c30(void) {
 }
 
 void PC_NATIVE_DEBUG_STATE::InitializeHeader(void) {

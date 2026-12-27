@@ -70,6 +70,37 @@ struct IDirect3DTexture9 {
     virtual HRESULT __stdcall AddDirtyRect(const RECT *pDirtyRect) = 0;
 };
 
+typedef struct _D3DLOCKED_BOX {
+    INT RowPitch;
+    INT SlicePitch;
+    void *pBits;
+} D3DLOCKED_BOX;
+
+struct IDirect3DVolumeTexture9 {
+    virtual HRESULT __stdcall QueryInterface(const void *riid, void **ppvObj) = 0;
+    virtual ULONG __stdcall AddRef(void) = 0;
+    virtual ULONG __stdcall Release(void) = 0;
+    virtual HRESULT __stdcall GetDevice(void **ppDevice) = 0;
+    virtual HRESULT __stdcall SetPrivateData(const void *refguid, const void *pData, DWORD SizeOfData, DWORD Flags) = 0;
+    virtual HRESULT __stdcall GetPrivateData(const void *refguid, void *pData, DWORD *pSizeOfData) = 0;
+    virtual HRESULT __stdcall FreePrivateData(const void *refguid) = 0;
+    virtual DWORD __stdcall SetPriority(DWORD PriorityNew) = 0;
+    virtual DWORD __stdcall GetPriority(void) = 0;
+    virtual void __stdcall PreLoad(void) = 0;
+    virtual DWORD __stdcall GetType(void) = 0;
+    virtual DWORD __stdcall SetLOD(DWORD LODNew) = 0;
+    virtual DWORD __stdcall GetLOD(void) = 0;
+    virtual DWORD __stdcall GetLevelCount(void) = 0;
+    virtual HRESULT __stdcall SetAutoGenFilterType(DWORD FilterType) = 0;
+    virtual DWORD __stdcall GetAutoGenFilterType(void) = 0;
+    virtual void __stdcall GenerateMipSubLevels(void) = 0;
+    virtual HRESULT __stdcall GetLevelDesc(UINT Level, void *pDesc) = 0;
+    virtual HRESULT __stdcall GetVolumeLevel(UINT Level, void **ppVolumeLevel) = 0;
+    virtual HRESULT __stdcall LockBox(UINT Level, D3DLOCKED_BOX *pLockedVolume, const void *pBox, DWORD Flags) = 0;
+    virtual HRESULT __stdcall UnlockBox(UINT Level) = 0;
+    virtual HRESULT __stdcall AddDirtyBox(const void *pDirtyBox) = 0;
+};
+
 struct IDirect3DSurface9 {
     virtual HRESULT __stdcall QueryInterface(const void *riid, void **ppvObj) = 0;
     virtual ULONG __stdcall AddRef(void) = 0;
@@ -438,6 +469,7 @@ struct IDirect3DDevice9 {
 #define D3DERR_DEVICELOST ((HRESULT)0x88760868L)
 #define D3DERR_DEVICENOTRESET ((HRESULT)0x88760869L)
 #define D3DTEXF_NONE 0
+#define D3DTEXF_POINT 1
 #define D3DTEXF_LINEAR 2
 #define D3DTS_VIEW 2
 #define D3DTS_PROJECTION 3

@@ -193,6 +193,25 @@ void ShaderGenWriteHeader(char *buf, PCEFFECTINFO *info) {
     NuStrCat(buf, "\n");
 }
 
+/* Copies the flags of an effect, with those that others imply and without those that the shader model can't do. */
+void ShaderGenAdaptDescriptor(PCEFFECTINFO *dst, PCEFFECTINFO *src) {
+    *dst = *src;
+    if (src->flags & 0x200) {
+        dst->flags |= 0x100;
+    }
+    if (src->flags & 0x20) {
+        dst->flags |= 2;
+    }
+    if (src->flags & 0x40) {
+        dst->flags &= ~2;
+    }
+    if (shader_model == 1) {
+        dst->flags &= ~(0x4 | 0x8 | 0x80 | 0x2000 | 0x20000 | 0x40000);
+    } else if (shader_model == 2) {
+        dst->flags &= ~8;
+    }
+}
+
 /* The declaration with its register number after it (the line is built in a shared buffer). */
 inline char *ShaderGenAppendSemantic(const char *decl, int index, const char *comment) {
     int len;
@@ -819,6 +838,15 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
     NuStrCat(buf, "\n");
 
     NuStrCat(buf, "\treturn(poutput);\n}\n\n");
+}
+
+/* Sets or clears flags that every effect then gets. */
+void FUN_005b5ae0(unsigned int flags, int set) {
+    if (set) {
+        shadergen_flags_b0 |= flags;
+    } else {
+        shadergen_flags_b0 &= -1 - flags;
+    }
 }
 
 /* The whole source of an effect: the adapted flags go through the passes that write the vertex

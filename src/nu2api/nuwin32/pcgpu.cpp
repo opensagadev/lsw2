@@ -317,3 +317,25 @@ int PCDetectGpuVendor(void) {
     pc_gpu_record = record;
     return hr;
 }
+
+/* The card's record. */
+extern "C" PCGPURECORD *PCGetGpuRecord(void) {
+    if (!pc_gpu_detected) {
+        PCDetectGpuVendor();
+    }
+    return pc_gpu_record;
+}
+
+extern "C" UINT PCGetAdapterVendorId(void) {
+    if (!pc_gpu_detected) {
+        PCDetectGpuVendor();
+    }
+    return pc_vendor_id;
+}
+
+extern "C" UINT PCGetAdapterDeviceId(void) {
+    if (!pc_gpu_detected) {
+        PCDetectGpuVendor();
+    }
+    return pc_device_id;
+}

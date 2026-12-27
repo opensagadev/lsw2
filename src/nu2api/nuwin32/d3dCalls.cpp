@@ -49,6 +49,10 @@ void d3dBeginScene(void) {
     FUN_005a4c40(d3d_result, "d3dBeginScene");
 }
 
+extern "C" void d3dBeginStateBlock(void) {
+    FUN_005a4c40("d3dBeginStateBlock not supported yet!");
+}
+
 /* Wraps Clear. */
 void d3dClear(DWORD count, const void *rects, DWORD flags, DWORD colour, float z, DWORD stencil) {
     d3d_result = d3d_device->Clear(count, rects, flags, colour, z, stencil);
@@ -643,7 +647,7 @@ static void FUN_005a3720(const char *text);
 
 /* The vertex declarations have replaced the vertex formats. */
 void d3dSetFVF(DWORD fvf) {
-    FUN_005a3720("You are not allowed to use SetFVF anymore, use NuWin32SetVertexDeclaration instead");
+    FUN_005a3720("u are not allowed to use SetFVF anymore, use NuWin32SetVertexDeclaration instead");
 }
 
 /* Nothing on the PC. */

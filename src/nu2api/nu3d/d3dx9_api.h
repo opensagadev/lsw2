@@ -78,7 +78,7 @@ struct ID3DXEffectCompiler {
     virtual void __stdcall Slot17(void) = 0;
     virtual void __stdcall Slot18(void) = 0;
     virtual void __stdcall Slot19(void) = 0;
-    virtual void __stdcall Slot20(void) = 0;
+    virtual HRESULT __stdcall SetValue(const char *hParameter, const void *pData, UINT bytes) = 0;
     virtual void __stdcall Slot21(void) = 0;
     virtual void __stdcall Slot22(void) = 0;
     virtual void __stdcall Slot23(void) = 0;
@@ -180,7 +180,7 @@ struct ID3DXEffect {
     virtual void __stdcall Slot17(void) = 0;
     virtual void __stdcall Slot18(void) = 0;
     virtual void __stdcall Slot19(void) = 0;
-    virtual void __stdcall Slot20(void) = 0;
+    virtual HRESULT __stdcall SetValue(const char *hParameter, const void *pData, UINT bytes) = 0;
     virtual void __stdcall Slot21(void) = 0;
     virtual void __stdcall Slot22(void) = 0;
     virtual void __stdcall Slot23(void) = 0;

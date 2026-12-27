@@ -44,6 +44,7 @@ extern "C" {
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/numath.h"
     void NuVpSetSize(float w, float h);
     void NuVpUpdate(void);
@@ -514,6 +515,129 @@ extern "C" void PCFrameUnlock(void) {
     NuThreadCriticalSectionEnd(pc_frame_section);
 }
 
+extern "C" {
+#include "nu2api/nu3d/nuqfnt.h"
+    float NuQFntPrintLenV(VUFNT *font, const char *format, va_list arguments);
+    void NuQFntPrintV(VUFNT *font, const char *format, va_list arguments);
+    void NuQFntSetPointSize(VUFNT *font, float width, float height);
+    float FUN_0056ff10(void);
+    float FUN_0056ff20(void);
+    extern float g_unk03898ce8;
+    extern int g_unk0369d4fc;
+    extern int g_unk0369d500;
+    extern int g_unk0369d504;
+    extern int g_unk0369d508;
+    extern int g_unk0369d51c;
+    extern int g_unk0369d520;
+}
+
+void FUN_0059bd80(void);
+
+/* Prints a debug text in a colour at a place: aligned left (0), right (1) or centred (2). */
+extern "C" void FUN_005a5a60(unsigned int colour, float x, float y, int align, const char *format, ...) {
+    va_list argptr;
+    float len;
+
+    va_start(argptr, format);
+    len = NuQFntPrintLenV((VUFNT *)system_qfont, format, argptr);
+    x += FUN_0056ff10() * 1.0f;
+    y -= FUN_0056ff20() * 0.5f;
+    switch (align) {
+        case 0:
+            NuQFntMove((VUFNT *)system_qfont, x, y, 0.0f);
+            break;
+        case 1:
+            NuQFntMove((VUFNT *)system_qfont, x - len, y, 0.0f);
+            break;
+        case 2:
+            NuQFntMove((VUFNT *)system_qfont, x - len / 2.0f, y, 0.0f);
+            break;
+    }
+    NuQFntSetColour(system_qfont, colour);
+    NuQFntPrintV((VUFNT *)system_qfont, format, argptr);
+    va_end(argptr);
+}
+
+/* The same with a black shadow behind it. */
+extern "C" void FUN_005a5b60(unsigned int colour, float x, float y, int align, const char *format, ...) {
+    va_list argptr;
+    float len;
+
+    va_start(argptr, format);
+    len = NuQFntPrintLenV((VUFNT *)system_qfont, format, argptr);
+    switch (align) {
+        case 0:
+            NuQFntMove((VUFNT *)system_qfont, x, y, 0.0f);
+            break;
+        case 1:
+            NuQFntMove((VUFNT *)system_qfont, x - len, y, 0.0f);
+            break;
+        case 2:
+            NuQFntMove((VUFNT *)system_qfont, x - len / 2.0f, y, 0.0f);
+            break;
+    }
+    NuQFntSetColour(system_qfont, 0x80000000);
+    NuQFntPrintV((VUFNT *)system_qfont, format, argptr);
+    x += FUN_0056ff10() * 1.0f;
+    y -= FUN_0056ff20() * 0.5f;
+    switch (align) {
+        case 0:
+            NuQFntMove((VUFNT *)system_qfont, x, y, 0.0f);
+            break;
+        case 1:
+            NuQFntMove((VUFNT *)system_qfont, x - len, y, 0.0f);
+            break;
+        case 2:
+            NuQFntMove((VUFNT *)system_qfont, x - len / 2.0f, y, 0.0f);
+            break;
+    }
+    NuQFntSetColour(system_qfont, colour);
+    NuQFntPrintV((VUFNT *)system_qfont, format, argptr);
+    va_end(argptr);
+}
+
+/* Prints the frame rate and what the last frame drew, then clears those counts. */
+extern "C" void FUN_005a5d00(float x, float y) {
+    float fps;
+    float h;
+
+    NuQFntPushPrintMode(2);
+    NuQFntPushCoordinateSystem(1);
+    NuQFntSet((VUFNT *)system_qfont);
+    NuQFntSetPointSize((VUFNT *)system_qfont, 1.0f, 1.0f);
+    h = NuQFntHeight(system_qfont) * 0.8f;
+    if (g_unk03898ce8 > 0.0f) {
+        fps = 1.0f / g_unk03898ce8;
+    } else if (pc_display.frame_rate > 0.0f) {
+        fps = pc_display.frame_rate;
+    } else {
+        fps = 9999.0f;
+    }
+    FUN_005a5a60(0x80008080, x, y, 0, "FPS %3.1f", fps);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Scene Gobj drawn %d of %d", g_unk0369d500, g_unk0369d4fc);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Opaque Geoms drawn %d", g_unk0369d51c);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Trans Geoms drawn %d", g_unk0369d520);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Total 3d geoms drawn %d", g_unk0369d508);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Total DIP calls %d", draw_indexed_primitive_count);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Total DP calls %d", draw_primitive_count);
+    y += h;
+    FUN_005a5a60(0x80008080, x, y, 0, "Blank 3d Gobjs drawn %d", g_unk0369d504);
+    y += h;
+    NuQFntPopPrintMode();
+    NuQFntPopCoordinateSystem();
+    FUN_0059bd80();
+}
+
+extern "C" void FUN_005a5f20(void) {
+    FUN_005a5d00(0.0f, 160.0f);
+}
+
 /* Printed a message in a debug build. */
 static void FUN_005a5fd0(const char *format, ...) {
 }
@@ -579,6 +703,31 @@ extern "C" int PCBeginScene(int target) {
     }
     d3dBeginScene();
     return 0;
+}
+
+extern "C" int FUN_005a6060(void) {
+    FUN_005a5fe0("NudxFw_GetBackBufferCopyTID function is broken");
+    return 0;
+}
+
+extern "C" int FUN_005a6080(void) {
+    return 1;
+}
+
+extern "C" int FUN_005a6090(void) {
+    return 1;
+}
+
+extern "C" int FUN_005a60a0(void) {
+    return 1;
+}
+
+extern "C" IDirect3DSurface9 *FUN_005a60b0(void) {
+    return pc_display.back_buffer;
+}
+
+extern "C" IDirect3DSurface9 *FUN_005a60c0(void) {
+    return pc_display.depth_surface;
 }
 
 extern "C" {
@@ -695,8 +844,83 @@ extern "C" int PCDisplayGetField188(void) {
     return pc_display.GetField188();
 }
 
+/* Locks a whole vertex buffer; returns its vertices. */
+extern "C" void *FUN_005a6390(IDirect3DVertexBuffer9 *buffer) {
+    void *data;
+
+    buffer->Lock(0, 0, &data, 0);
+    return data;
+}
+
+extern "C" int FUN_005a63c0(IDirect3DVertexBuffer9 *buffer) {
+    buffer->Unlock();
+    return 0;
+}
+
+/* Locks a part of a vertex buffer. */
+extern "C" void *FUN_005a63e0(IDirect3DVertexBuffer9 *buffer, int offset, int size) {
+    void *data;
+
+    buffer->Lock(offset, size, &data, 0);
+    return data;
+}
+
+/* Direct3D's primitive type for the game's. */
+extern "C" int FUN_005a6410(int type) {
+    switch (type) {
+        case 0:
+            return 1;
+        case 1:
+        case 4:
+            return 2;
+        case 2:
+        case 5:
+            return 4;
+        case 3:
+        case 6:
+            return 5;
+    }
+    FUN_005a5fd0("NudxFw_GetD3DPrimType : Unknown primitive type!");
+    return 1;
+}
+
+/* Locks a texture's level, or a rectangle of it. */
+extern "C" void NudxTx_LockTextureRect(IDirect3DTexture9 *texture, int level, const RECT *rect, int flags, D3DLOCKED_RECT *locked) {
+    if (texture == NULL) {
+        return;
+    }
+    if (texture->LockRect(level, locked, rect, flags) < 0) {
+        FUN_005a5fd0("Failed to  pTexture->LockRect");
+    }
+}
+
+extern "C" void NudxTx_UnlockTextureRect(IDirect3DTexture9 *texture, int level) {
+    if (texture == NULL) {
+        return;
+    }
+    if (texture->UnlockRect(level) < 0) {
+        FUN_005a5fd0("Failed to  pTexture->UnlockRect");
+    }
+}
+
 extern "C" void PCCopyBackBuffer(IDirect3DSurface9 *surface) {
     d3dStretchRect(pc_display.GetBackBuffer(), NULL, surface, NULL, D3DTEXF_NONE);
+}
+
+extern "C" void *FUN_005a6520(IDirect3DVertexBuffer9 *buffer, int offset, int size) {
+    return FUN_005a63e0(buffer, offset, size);
+}
+
+extern "C" HRESULT FUN_005a6540(int offset, int size, void **data, int flags, IDirect3DVertexBuffer9 *buffer) {
+    return buffer->Lock(offset, size, data, flags);
+}
+
+extern "C" HRESULT FUN_005a6570(IDirect3DVertexBuffer9 *buffer) {
+    return buffer->Unlock();
+}
+
+extern "C" ULONG FUN_005a6590(IUnknown *object) {
+    return object->Release();
 }
 
 /* Releases a COM object, if there is one. */
@@ -715,6 +939,27 @@ extern "C" void NudxTx_CreateTexture(int format, int width, int height, int leve
     } else {
         d3dCreateTexture(width, height, 1, D3DUSAGE_RENDERTARGET, format, D3DPOOL_DEFAULT, texture);
     }
+}
+
+extern "C" void NuBuildGammaTable(float gamma, float scale, unsigned char *table);
+
+unsigned char g_unk036e9eb0[256];
+
+/* Gives the screen a gamma. */
+extern "C" void FUN_005a6620(float gamma) {
+    int j;
+    WORD ramp[3][256];
+    int value;
+
+    NuBuildGammaTable(gamma, 1.0f, g_unk036e9eb0);
+    for (j = 0; j < 256; j++) {
+        value = g_unk036e9eb0[j];
+        value <<= 8;
+        ramp[0][j] = value;
+        ramp[1][j] = value;
+        ramp[2][j] = value;
+    }
+    PCDeviceSetGammaRamp(ramp);
 }
 
 NUVEC pc_stored_vec;
@@ -776,6 +1021,117 @@ extern "C" int PCSetRenderTarget(int target) {
     return 0;
 }
 
+struct PC_SCREEN_VERTEX {
+    NUVEC pos;
+    float rhw;
+    unsigned int colour;
+    float u;
+    float v;
+};
+
+extern "C" int NuKeyboard(int key);
+
+int g_unk036e9fb4;
+
+/* The texture that FUN_005a7280 shows, and its square. */
+int g_unk0065dfb4 = 1;
+PC_SCREEN_VERTEX g_unk0065dfb8[4] = {
+    {{0.0f, 0.0f, 0.01f}, 0.1f, 0xffffffff, 0.0f, 0.0f},
+    {{150.0f, 0.0f, 0.01f}, 0.1f, 0xffffffff, 1.0f, 0.0f},
+    {{0.0f, 150.0f, 0.01f}, 0.1f, 0xffffffff, 0.0f, 1.0f},
+    {{150.0f, 150.0f, 0.01f}, 0.1f, 0xffffffff, 1.0f, 1.0f},
+};
+
+/* Shows a texture in the screen's corner; F8 and F9 pick the next and the one before (held with shift: quickly), F10 goes
+ * back to the first. */
+extern "C" void FUN_005a7280(void) {
+    D3DMATERIAL9 material;
+
+    d3dSetVertexShader(NULL);
+    PCSetVertexDeclaration(0x13);
+    d3dSetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    d3dSetRenderState(28 /* D3DRS_FOGENABLE */, FALSE);
+    d3dSetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    d3dSetRenderState(140 /* D3DRS_FOGVERTEXMODE */, 0);
+    d3dSetRenderState(D3DRS_ZENABLE, FALSE);
+    d3dSetRenderState(D3DRS_SRCBLEND, 2 /* D3DBLEND_ONE */);
+    d3dSetRenderState(D3DRS_DESTBLEND, 1 /* D3DBLEND_ZERO */);
+    material.Diffuse.r = 1.0f;
+    material.Diffuse.g = 1.0f;
+    material.Diffuse.b = 1.0f;
+    material.Diffuse.a = 1.0f;
+    material.Ambient.r = 1.0f;
+    material.Ambient.g = 1.0f;
+    material.Ambient.b = 1.0f;
+    material.Ambient.a = 1.0f;
+    material.Specular.r = 1.0f;
+    material.Specular.g = 1.0f;
+    material.Specular.b = 1.0f;
+    material.Specular.a = 1.0f;
+    material.Emissive.r = 1.0f;
+    material.Emissive.g = 1.0f;
+    material.Emissive.b = 1.0f;
+    material.Emissive.a = 1.0f;
+    material.Power = 1.0f;
+    d3dSetMaterial(&material);
+    d3dSetTextureStageState(0, D3DTSS_COLOROP, 4 /* D3DTOP_MODULATE */);
+    d3dSetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    d3dSetTexture(0, (IDirect3DBaseTexture9 *)NuTexGetD3DTexture(g_unk0065dfb4));
+    d3dBeginScene();
+    d3dDrawPrimitiveUP(5 /* D3DPT_TRIANGLESTRIP */, 2, g_unk0065dfb8, sizeof(PC_SCREEN_VERTEX));
+    d3dEndScene();
+    if (NuKeyboard(DIK_F8) && !g_unk036e9fb4) {
+        g_unk0065dfb4++;
+        if (g_unk0065dfb4 > 1023) {
+            g_unk0065dfb4 = 1023;
+        }
+        if (NuKeyboard(DIK_LSHIFT) + NuKeyboard(DIK_RSHIFT) == 0) {
+            g_unk036e9fb4 = 1;
+        }
+    }
+    if (NuKeyboard(DIK_F9) && !g_unk036e9fb4) {
+        g_unk0065dfb4--;
+        if (g_unk0065dfb4 < 0) {
+            g_unk0065dfb4 = 0;
+        }
+        if (NuKeyboard(DIK_LSHIFT) + NuKeyboard(DIK_RSHIFT) == 0) {
+            g_unk036e9fb4 = 1;
+        }
+    }
+    if (!NuKeyboard(DIK_F8) && !NuKeyboard(DIK_F9)) {
+        g_unk036e9fb4 = 0;
+    }
+    if (NuKeyboard(DIK_F10)) {
+        g_unk0065dfb4 = 0;
+    }
+}
+
+extern "C" void FUN_005a74c0(void) {
+    nu_keyboard_owner.ReInitialize();
+}
+
+/* Makes a string of wide characters of one of bytes; size is the room in characters. */
+extern "C" HRESULT FUN_005a74d0(WCHAR *dest, const char *src, int size) {
+    int res;
+
+    if (dest == NULL || src == NULL || size < 1) {
+        return E_INVALIDARG;
+    }
+    res = MultiByteToWideChar(CP_ACP, 0, src, -1, dest, size);
+    dest[size - 1] = 0;
+    if (res == 0) {
+        return E_FAIL;
+    }
+    return S_OK;
+}
+
+extern "C" HRESULT FUN_005a7530(WCHAR *dest, const char *src, int size) {
+    if (dest == NULL || src == NULL || size < 1) {
+        return E_INVALIDARG;
+    }
+    return FUN_005a74d0(dest, src, size);
+}
+
 /* Puts the device's render, sampler and texture stage states back to the game's defaults. */
 extern "C" void PCResetDevice(void) {
     int i;
@@ -821,6 +1177,53 @@ extern "C" int PCPickClosestValue(int unused, int *values, int count) {
     return closest;
 }
 
+extern "C" void FUN_005a7780(void) {
+}
+
+extern "C" HRESULT __stdcall D3DXSaveTextureToFileA(const char *file, int format, void *texture, const void *palette);
+
+/* Saves a material's texture as a bitmap. */
+extern "C" void FUN_005a7790(NUMTL *mtl, const char *file) {
+    void *texture;
+
+    if (mtl->tid) {
+        texture = NuTexGetD3DTexture(mtl->tid);
+        D3DXSaveTextureToFileA(file, 0, texture, NULL);
+    }
+}
+
+extern "C" IDirect3DSurface9 *PCGetBackBuffer(void) {
+    return pc_display.GetBackBuffer();
+}
+
+extern "C" IDirect3DTexture9 *FUN_005a77e0(void) {
+    return pc_display.GetRenderTexture();
+}
+
+extern "C" int FUN_005a77f0(void) {
+    return pc_display.IsCreated();
+}
+
+extern "C" int FUN_005a7800(void) {
+    return pc_display.FUN_005a9a70();
+}
+
+extern "C" int FUN_005a7810(int index) {
+    return pc_display.SetMultisampleChecked(index);
+}
+
+extern "C" int FUN_005a7830(int index) {
+    return pc_display.SupportsMultisample(index);
+}
+
+extern "C" void FUN_005a7850(int width, int height, int refresh) {
+    pc_display.SetRequestedMode(width, height, refresh);
+}
+
+extern "C" void FUN_005a7870(int windowed) {
+    pc_display.SetRequestedWindowed(windowed);
+}
+
 /* Chains the particle sets' DMA tags: each points at the next, the last ends the chain. */
 extern "C" void LinkDmaParticalSets(int **table, int count) {
     int *tag;
@@ -845,14 +1248,6 @@ int pc_copy_back_buffer_pending;
 int pc_unknown_3518780;
 int pc_feature_3513dec;
 int pc_feature_3513e0c;
-
-struct PC_SCREEN_VERTEX {
-    NUVEC pos;
-    float rhw;
-    unsigned int colour;
-    float u;
-    float v;
-};
 
 /* Draws the render texture over the screen (half-texel offset, clamped, linear) into the
  * back buffer; while the device is being created, only resets the state. */
@@ -936,6 +1331,79 @@ extern "C" int PCPresentFrame(void) {
     return 0;
 }
 
+extern "C" int FUN_005a6c60(void) {
+    return pc_display.pp.BackBufferWidth;
+}
+
+extern "C" int FUN_005a6c70(void) {
+    return pc_display.pp.BackBufferHeight;
+}
+
+extern "C" int NudxFw_IsFullscreen(void) {
+    if (pc_display.pp.Windowed) {
+        return 0;
+    }
+    return 1;
+}
+
+IDirect3DVolumeTexture9 *g_unk036e9e68;
+
+/* Makes a cube texture (size texels a side) of how much a point light gives: none at the middle's distance and on the
+ * faces, the most in the middle. */
+extern "C" void FUN_005a6ca0(int size) {
+    unsigned int diff;
+    int jj;
+    int j;
+    float d;
+    unsigned char c;
+    unsigned int *pixels;
+    unsigned char *table;
+    D3DLOCKED_BOX lockbox;
+    unsigned char ay;
+    int i;
+    unsigned char a;
+    int count;
+
+    d3dCreateVolumeTexture(size, size, size, 0, 0, 32 /* D3DFMT_A8B8G8R8 */, D3DPOOL_MANAGED, (void **)&g_unk036e9e68);
+    g_unk036e9e68->LockBox(0, &lockbox, NULL, 0);
+    pixels = (unsigned int *)lockbox.pBits;
+    table = new unsigned char[size];
+    for (i = 0; i < size; i++) {
+        d = i;
+        d = d - (size / 2.0f - 0.5f);
+        d = d / (size / 2.0f - 0.5f);
+        d = d * d;
+        if (d > 1.0f) {
+            d = 1.0f;
+        }
+        if (d < 0.0f) {
+            d = 0.0f;
+        }
+        table[i] = d * 255.0f;
+        table[0] = 255;
+        table[size - 1] = 255;
+    }
+    count = 0;
+    for (i = 0; i < size; i++) {
+        a = table[i];
+        for (j = 0; j < size; j++) {
+            ay = table[j];
+            for (jj = 0; jj < size; jj++) {
+                c = table[jj];
+                diff = a + ay + c;
+                if (diff > 255) {
+                    diff = 255;
+                }
+                diff = 255 - diff;
+                pixels[count] = 0xff000000 | (diff & 0xff) << 16 | (diff & 0xff) << 8 | (diff & 0xff);
+                count++;
+            }
+        }
+    }
+    delete table;
+    g_unk036e9e68->UnlockBox(0);
+}
+
 /* Sets up the display adapter and frame timer, the keyboard and mouse, the render queue
  * buffers and the warning box; the frame critical section unless the device is
  * multithreaded. */
@@ -953,6 +1421,85 @@ extern "C" void PCInitPlatform(HWND hwnd, HINSTANCE instance) {
     PCNativeWarningDebugState.Initialize();
 }
 
+extern "C" void FUN_005a6f30(void) {
+    pc_display.UpdateFrameTimer();
+}
+
+extern "C" void FUN_005a6f40(float *time) {
+    *time = pc_display.frame_time;
+}
+
+/* Times the frame: the last one's time, at most the maximum, or the default before there was one. */
+extern "C" float NudxFw_ClockTickAndClampedFrameTime(float standard, float maximum) {
+    float time;
+
+    pc_display.UpdateFrameTimer();
+    time = pc_display.frame_time;
+    if (time <= 0.0f) {
+        return standard;
+    }
+    if (time > maximum) {
+        return maximum;
+    }
+    return time;
+}
+
+char g_unk036ae500[20000];
+int g_unk036e9e58;
+
+extern "C" void FUN_005a6fa0(void) {
+    memset(g_unk036ae500, 0, sizeof(g_unk036ae500));
+    g_unk036e9e58 = 1;
+}
+
+extern "C" void *FUN_005a6fd0(IDirect3DVertexBuffer9 *buffer) {
+    void *data;
+    void *res;
+
+    buffer->Lock(0, 0, &data, 0);
+    res = data;
+    return data;
+}
+
+extern "C" int FUN_005a7000(IDirect3DVertexBuffer9 *buffer) {
+    int res = 0;
+
+    buffer->Unlock();
+    return res;
+}
+
+extern "C" void *FUN_005a7020(IDirect3DVertexBuffer9 *buffer, int flags) {
+    void *data;
+
+    buffer->Lock(0, 0, &data, flags);
+    return data;
+}
+
+extern "C" DWORD FUN_005a7050(IDirect3DTexture9 *texture) {
+    DWORD res;
+
+    res = texture->GetLevelCount();
+    return res;
+}
+
+extern "C" void FUN_00594f70(void);
+
+/* Closes what PCInitPlatform opened. */
+void FUN_005a7070(void) {
+    PCNativeWarningDebugState.Shutdown();
+    nu_keyboard_owner.Release();
+    PCReleaseRenderResources();
+    pc_display.Shutdown();
+    FUN_00594f70();
+}
+
+extern "C" float FUN_005a70a0(void) {
+    float res;
+
+    res = pc_display.FUN_005a9c30();
+    return res;
+}
+
 /* Releases the effects, the textures, the render queue buffers and the debris buffers. */
 extern "C" void PCShutdownRender(void) {
     PCReleaseEffectPool();
@@ -961,4 +1508,19 @@ extern "C" void PCShutdownRender(void) {
     FUN_00581250();
     NuRndrQueueReleaseBuffers();
     DebrisReleaseD3DBuffers();
+}
+
+extern "C" void FUN_005a76c0(void *ramp) {
+    PCDeviceSetGammaRamp(ramp);
+}
+
+WORD g_unk036e9fb8[3][256];
+
+/* The screen's gamma ramp. */
+extern "C" void *FUN_005a76e0(void) {
+    d3dGetGammaRamp(g_unk036e9fb8);
+    return g_unk036e9fb8;
+}
+
+extern "C" void FUN_005a7700(void) {
 }
