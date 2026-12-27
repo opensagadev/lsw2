@@ -1106,7 +1106,7 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
 /* Makes the screen-sized quad (the back buffer's size, in the screen's pre-transformed
  * coordinates, black with alpha 0x4b). */
 
-void Unk_00580200(void) {
+extern "C" void Unk_00580200(int unused) {
 }
 
 void Unk_00580210(void) {

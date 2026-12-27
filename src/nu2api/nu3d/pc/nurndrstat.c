@@ -3,6 +3,7 @@
 #include "nu2api/nu3d/nudlist.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/numath/numtx.h"
 
 #include <string.h>
@@ -48,6 +49,27 @@ void RenderBufferSwap(void) {
         }
     }
     render_buffer_current = (render_buffer_current + 1) % 2;
+    RenderBufferSelect();
+}
+
+/* Makes the two halves of the item buffer (from buff when it is given, 32-byte aligned, else
+ * from the heap), clears them and selects the first. */
+void NuRndrStreamInit(int streambuffersize, VARIPTR *buff) {
+    unsigned int b;
+
+    if (buff == NULL) {
+        render_buffer_a = (unsigned int)NuMemAllocFn(streambuffersize, ".\\pc\\nustream.c", 0x6a);
+        b = (unsigned int)NuMemAllocFn(streambuffersize, ".\\pc\\nustream.c", 0x6b);
+    } else {
+        render_buffer_a = (buff->intaddr + 0x1f) & ~0x1f;
+        b = (render_buffer_a + streambuffersize + 0x1f) & ~0x1f;
+        buff->intaddr = ((render_buffer_a + streambuffersize + 0x1f) & ~0x1f) + streambuffersize;
+    }
+    memset((void *)render_buffer_a, 0, streambuffersize);
+    render_buffer_b = b;
+    memset((void *)b, 0, streambuffersize);
+    render_buffer_size = streambuffersize;
+    render_buffer_current = 0;
     RenderBufferSelect();
 }
 

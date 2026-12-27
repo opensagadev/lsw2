@@ -1,6 +1,7 @@
 // from matohero src/nu2api/numath/pc/nuvu0_pc.c
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/numath/nuvu0.h"
 
@@ -26,6 +27,40 @@ void NuVec4MtxRotateVU0(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
     v->y = y;
     v->z = z;
     v->w = v0->w;
+}
+
+void NuVec4MtxTransformVU0x3(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        NuVec4MtxTransformH(&v[i], &v0[i], m0);
+    }
+}
+
+void NuMtxSetRotationXYVU0(NUMTX *m, NUANGVEC *a) {
+    float cx = NU_COS_LUT(a->x);
+    float sx = NU_SIN_LUT(a->x);
+    float cy = NU_COS_LUT(a->y);
+    float sy = NU_SIN_LUT(a->y);
+    float cz = NU_COS_LUT(0);
+    float sz = NU_SIN_LUT(0);
+
+    m->_00 = cy * cz;
+    m->_01 = cy * sz;
+    m->_02 = -sy;
+    m->_03 = 0.0f;
+    m->_10 = sx * sy * cz - cx * sz;
+    m->_11 = sx * sy * sz + cx * cz;
+    m->_12 = sx * cy;
+    m->_13 = 0.0f;
+    m->_20 = cx * sy * cz + sx * sz;
+    m->_21 = cx * sy * sz - sx * cz;
+    m->_22 = cx * cy;
+    m->_23 = 0.0f;
+    m->_30 = 0.0f;
+    m->_31 = 0.0f;
+    m->_32 = 0.0f;
+    m->_33 = 1.0f;
 }
 
 unsigned int NuVecToRGBA(NUVEC *v, float alpha) {

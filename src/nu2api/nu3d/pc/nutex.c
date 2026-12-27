@@ -131,6 +131,54 @@ void NuTexRecreateRenderTargets(void) {
     }
 }
 
+/* The first free slot, 3000 if there is none. */
+int FUN_005622c0(void) {
+    int i;
+
+    for (i = 0; i < 3000; i++) {
+        if (tinfo[i].d3dtexture == NULL) {
+            if (i > nutex_max_slot) {
+                nutex_max_slot = i;
+            }
+            return i;
+        }
+    }
+    return 3000;
+}
+
+/* Makes the texture of tid's slot as tex describes it. */
+int NuTexCreateD3D(int tid, NUTEX *tex) {
+    int id = tid - 1;
+
+    if (tex->type == NUTEX_RTT32 || tex->type == NUTEX_RT32 || tex->type == NUTEX_RTT24 || tex->type == 0x1e) {
+        tinfo[id].format = 0x15; /* D3DFMT_A8R8G8B8 */
+        tinfo[id].usage = 1;
+        tinfo[id].unknown_30 = 1;
+        tex->mmcnt = 1;
+        NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
+    } else if (tex->type == NUTEX_RGB24) {
+        return 0;
+    } else if (tex->type == NUTEX_RGBA32) {
+        tinfo[id].unknown_30 = 0;
+        tinfo[id].format = 0x15;
+        tinfo[id].usage = 0;
+        tex->mmcnt = 0;
+        NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 0, &tinfo[id].d3dtexture);
+    } else {
+        tinfo[id].unknown_30 = 0;
+        tinfo[id].d3dtexture = NULL;
+    }
+    tinfo[id].tex.bits = NULL;
+    tinfo[id].tex.d3dsurface = NULL;
+    tinfo[id].tex.type = tex->type;
+    tinfo[id].tex.unknown_18 = tex->unknown_18;
+    tinfo[id].tex.unknown_1a = tex->unknown_1a;
+    tinfo[id].tex.width = tex->width;
+    tinfo[id].tex.height = tex->height;
+    tinfo[id].tex.mmcnt = tex->mmcnt;
+    return tid;
+}
+
 int NuTexCreate(NUTEX *tex) {
     int id;
 
@@ -844,7 +892,51 @@ int NuTexTypeFlag(int tid) {
     return 0;
 }
 
+void FUN_00563750(int tid, int l, int k) {
+    if (tid > 0) {
+        tinfo[tid - 1].tex.unknown_18 = l;
+        tinfo[tid - 1].tex.unknown_1a = k;
+    }
+}
+
 void Unk_00563780(void) {
+}
+
+/* With mark, paints the whole texture magenta, by way of a texture of its size. */
+int FUN_00563790(int tid, int mark) {
+    void *surface;
+    void *marksurface;
+    void *marktex;
+    NUTEXLOCK lock;
+    void *tex;
+    int width;
+    int height;
+    int size;
+    unsigned int *bits;
+    int i;
+
+    height = NuTexHeight(tid);
+    width = NuTexWidth(tid);
+    tex = tinfo[tid - 1].d3dtexture;
+    if (!mark) {
+        return 0;
+    }
+    size = width * height;
+    if (size != 0) {
+        NudxTx_CreateTexture(0x15, width, height, 0, 0, &marktex);
+        NudxTx_GetTextureSurface(marktex, 0, &marksurface);
+        NudxTx_GetTextureSurface(tex, 0, &surface);
+        D3DXLoadSurfaceFromSurface(marksurface, NULL, NULL, surface, NULL, NULL, 0xffffffff, 0);
+        NudxTx_LockTextureRect(marktex, 0, NULL, 0, &lock);
+        bits = lock.bits;
+        for (i = 0; i < size; i++) {
+            bits[i] = 0xffff00ff;
+        }
+        NudxTx_UnlockTextureRect(marktex, 0);
+        D3DXLoadSurfaceFromSurface(surface, NULL, NULL, marksurface, NULL, NULL, 0xffffffff, 0);
+        D3DXFilterTexture(tex, NULL, 0xffffffff, 0xffffffff);
+    }
+    return 0;
 }
 
 void NuTexReleaseForReset(void) {

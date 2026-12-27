@@ -10,6 +10,8 @@ extern "C" {
     void PCFlagClearPair(void);
 }
 
+static void FUN_00597150(const char *format);
+
 /* Printed a message in a debug build. */
 static void FUN_00596fc0(const char *format, ...) {
 }
@@ -28,6 +30,9 @@ int pc_flag_0_count;
 
 int pc_flag_1_count;
 
+extern "C" void FUN_00596800(void) {
+}
+
 extern "C" void PCFlagSet(int which) {
     if (which == 1) {
         pc_flag_1 = 1;
@@ -44,6 +49,10 @@ extern "C" void PCFlagClear(int which) {
     }
 }
 
+extern "C" int FUN_00596870(void) {
+    return 0;
+}
+
 extern "C" void PCFlagCountDecrement(void) {
     if (--pc_flag_0_count == 0) {
         pc_flag_0 = 1;
@@ -55,6 +64,16 @@ extern "C" void PCFlagCountIncrement(void) {
         pc_flag_0 = 0;
     }
     pc_flag_0_count++;
+}
+
+extern "C" void PCFlagThunkA(void) {
+    PCFlagSetPair();
+    PCFlagCountDecrement();
+}
+
+extern "C" void PCFlagThunkB(void) {
+    PCFlagClearPair();
+    PCFlagCountIncrement();
 }
 
 extern "C" void PCFlagSetPair(void) {
@@ -74,9 +93,22 @@ extern "C" void PCFlagClearPair(void) {
     }
 }
 
+extern "C" void FUN_00596b90(void) {
+}
+
+extern "C" void FUN_00596cd0(void) {
+}
+
+extern "C" void FUN_00596ce0(void) {
+}
+
 static unsigned char pc_scratchpad[0x4000];
 
 unsigned int pc_scratch_top = (unsigned int)pc_scratchpad;
+
+extern "C" void FUN_00596cf0(void) {
+    pc_scratch_top = (unsigned int)pc_scratchpad;
+}
 
 extern "C" void *NuScratchAlloc32(int size) {
     unsigned int previous;
@@ -100,12 +132,81 @@ extern "C" void *NuScratchAlloc64(int size) {
     return (void *)block;
 }
 
+extern "C" void *NuScratchAlloc128(int size) {
+    unsigned int previous;
+    unsigned int block;
+    previous = pc_scratch_top;
+    block = (pc_scratch_top + 15) & ~15;
+    pc_scratch_top = ((size + 3) & ~3) + block;
+    *(unsigned int *)pc_scratch_top = previous;
+    pc_scratch_top += 4;
+    return (void *)block;
+}
+
 extern "C" void NuScratchRelease(void) {
     pc_scratch_top = ((unsigned int *)pc_scratch_top)[-1];
 }
 
+extern "C" void FUN_00596e10(void) {
+}
+
+extern "C" void FUN_00596e20(void) {
+}
+
+extern "C" void FUN_00596e30(void) {
+}
+
+extern "C" void FUN_00596e40(void) {
+}
+
+extern "C" void FUN_00596e50(void) {
+}
+
+extern "C" int FUN_00596e60(void) {
+    return -1;
+}
+
+extern "C" int FUN_00596e70(void) {
+    return 1;
+}
+
 extern "C" int NuPs2ReadPad(NUPAD *pad) {
     return NuPCReadPad(pad, -1);
+}
+
+extern "C" void FUN_00596ea0(void) {
+}
+
+extern "C" void FUN_00596eb0(void) {
+}
+
+extern "C" void FUN_00596ec0(void) {
+}
+
+extern "C" void FUN_00596ed0(void) {
+}
+
+extern "C" void FUN_00596ee0(void) {
+}
+
+extern "C" int FUN_00596ef0(void) {
+    return 0;
+}
+
+extern "C" void FUN_00596f00(void) {
+}
+
+extern "C" void FUN_00596f10(void) {
+}
+
+extern "C" int FUN_00596f20(void) {
+    return 0;
+}
+
+extern "C" void FUN_00596f40(void) {
+}
+
+extern "C" void FUN_00596f50(void) {
 }
 
 unsigned int pc_dmatag_start;
@@ -142,6 +243,35 @@ extern "C" VARIPTR vpDmaTag_EndEx(VARIPTR ptr, unsigned int d0, unsigned int d1)
     return ptr;
 }
 
+extern "C" void FUN_00597040(void) {
+}
+
+extern "C" void FUN_00597060(void) {
+}
+
+extern "C" int FUN_00597070(void) {
+    return 0;
+}
+
+extern "C" void *FUN_00597130(void) {
+    FUN_00597150("renderpsdma does not work, returning NULL");
+    return NULL;
+}
+
+/* Printed a message in a debug build. */
+static void FUN_00597150(const char *format) {
+}
+
+extern "C" int FUN_00597160(void) {
+    return 0;
+}
+
+extern "C" void FUN_00597170(void) {
+}
+
+extern "C" void FUN_00597180(void) {
+}
+
 /* A stick axis (0-255) with a dead zone around the centre, scaled to -127..127. */
 extern "C" int NuPs2ApplyDeadZone(int v, int deadrng) {
     v -= 0x80;
@@ -152,4 +282,44 @@ extern "C" int NuPs2ApplyDeadZone(int v, int deadrng) {
         return (v + deadrng) * 0x7f / (0x7f - deadrng);
     }
     return 0;
+}
+
+extern "C" int FUN_005971e0(void) {
+    return 1;
+}
+
+extern "C" int FUN_005971f0(void) {
+    return 1;
+}
+
+extern "C" void FUN_00597200(void) {
+}
+
+extern "C" void FUN_00597210(void) {
+}
+
+extern "C" void FUN_00597220(void) {
+}
+
+extern "C" int FUN_00597230(void) {
+    return 0;
+}
+
+extern "C" int FUN_00597240(void) {
+    return 0;
+}
+
+extern "C" int FUN_00597250(void) {
+    return 0;
+}
+
+extern "C" int FUN_00597260(void) {
+    return 0;
+}
+
+extern "C" int FUN_00597270(void) {
+    return 0;
+}
+
+extern "C" void FUN_00597280(void) {
 }
