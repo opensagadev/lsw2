@@ -1,0 +1,46 @@
+#ifndef OBSTACLES_H
+#define OBSTACLES_H
+
+#include "legoapi/world.h"
+
+/* A door, gadget or other animated thing that opens and closes. */
+typedef struct obstacle_s {
+    unsigned char unknown_00[0x24];
+    int anim_state; /* 0x24, 2 at the end */
+    unsigned char unknown_28[0x34 - 0x28];
+    NUGSPLINE *lever; /* 0x34, two points when a character pulls it: the lever and where to stand from it */
+    unsigned char unknown_38[0x54 - 0x38];
+    float unknown_54;
+    float unknown_58;
+    unsigned char unknown_5c[0x70 - 0x5c];
+    unsigned char flags; /* 0x70, 8: only a character that can pull levers */
+    unsigned char unknown_71[0x88 - 0x71];
+    signed char chain; /* 0x88, -1 without one */
+    unsigned char unknown_89[2];
+    unsigned char unknown_8b_0 : 3;
+    unsigned char disabled : 1;
+    unsigned char unknown_8b_4 : 4;
+} OBSTACLE;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+    void Obstacle_SetVisibility(OBSTACLE *obstacle, int visible);
+    OBSTACLE *Obstacle_Find(WORLDINFO *world, char *name);
+    void Obstacle_Reset(WORLDINFO *world, OBSTACLE *obstacle, int unknown_1, int unknown_2);
+    int FUN_004abcb0(OBSTACLE *obstacle);
+    void Obstacle_Lock(char *name, OBSTACLE *obstacle);
+    void Obstacle_Unlock(char *name, OBSTACLE *obstacle);
+    void Obstacle_PlayForwards(char *name, OBSTACLE *obstacle, int unknown, int stay_open);
+    void Obstacle_PlayBackwards(char *name, OBSTACLE *obstacle);
+    int Obstacle_Finished(OBSTACLE *obstacle);
+    void Obstacle_SetToEnd(OBSTACLE *obstacle);
+    void Obstacle_SetRepeating(OBSTACLE *obstacle, int repeating);
+    void ObstacleChain_SetPhase(WORLDINFO *world, int chain, int phase, int unknown);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

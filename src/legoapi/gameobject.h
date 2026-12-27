@@ -70,7 +70,8 @@ typedef struct PLAYERPACKET {
     struct GAMEPAD *pad;                   /* 0x4d4 */
     unsigned int unknown_4d8;              /* 0x4d8 */
     struct TORPEDOPACKET *torpedo;         /* 0x4dc */
-    unsigned char unknown_4e0[0x10];       /* 0x4e0 */
+    struct gizforce_s *gizforce_target;    /* 0x4e0 */
+    unsigned char unknown_4e4[0xc];        /* 0x4e4 */
     struct GIZMOBLOWUP *blowup_target;     /* 0x4f0 */
     struct PART_s *incoming_part;          /* 0x4f4 */
     struct PART_s *blocked_part;           /* 0x4f8 */
@@ -106,7 +107,7 @@ typedef struct PLAYERPACKET {
     struct GameObject_s *incoming_special;          /* 0x540 */
     struct bolt_s *incoming_bolt;                   /* 0x544 */
     struct bolt_s *blocked_bolt;                    /* 0x548 */
-    unsigned int unknown_54c;                       /* 0x54c */
+    struct obstacle_s *obstacle;                    /* 0x54c, the one it pulls the lever of */
     int spawn_state;                                /* 0x550 */
     unsigned char unknown_554[0xc];                 /* 0x554 */
     void *glow_object;                              /* 0x560 */
@@ -179,7 +180,21 @@ typedef struct PLAYERPACKET {
     i16 tertiary_lean_angle;                        /* 0x676 */
 
     /* the bits of saga-pc's flags_e20 and context_variant_flags are here, at other places */
-    unsigned int flags_e20;                /* 0x678 */
+    union { /* 0x678 */
+        unsigned int flags_e20;
+
+        struct {
+            unsigned int : 11;
+            unsigned int force_highlight_only : 1;
+            unsigned int : 7;
+            unsigned int weapon_out : 1;
+            unsigned int : 2;
+            unsigned int unknown_e20_22 : 1;
+            unsigned int : 2;
+            unsigned int unknown_e20_25 : 1;
+        };
+    };
+
     u16 flags_e24;                         /* 0x67c */
     i16 glow_model;                        /* 0x67e */
     unsigned char effect_noise[4];         /* 0x680 */
@@ -417,6 +432,23 @@ typedef struct GameObject_s {
             unsigned char combat_flags3;
             unsigned char combat_flags4;
         };
+
+        struct {
+            unsigned int : 2;
+            unsigned int keep_weapon_out : 1;
+            unsigned int : 1;
+            unsigned int can_hit_force_objects : 1;
+            unsigned int : 1;
+            unsigned int can_attack : 1;
+            unsigned int : 14;
+            unsigned int tag_disabled : 1;
+            unsigned int catch_up_forbidden : 1;
+            unsigned int cannot_drop_in : 1;
+            unsigned int : 1;
+            unsigned int can_shoot_obstructions : 1;
+            unsigned int : 1;
+            unsigned int prefers_players : 1;
+        };
     };
 
     union { /* 0xdd0 */
@@ -428,11 +460,37 @@ typedef struct GameObject_s {
             unsigned char turning_flags;
             unsigned char flags_ef3;
         };
+
+        struct {
+            unsigned int bolts_dont_get_deflected_back : 1;
+            unsigned int : 4;
+            unsigned int deflect_players_part : 1;
+            unsigned int : 6;
+            unsigned int walk_backwards : 1;
+            unsigned int : 7;
+            unsigned int can_pull_levers : 1;
+            unsigned int not_with_party : 1;
+            unsigned int : 5;
+            unsigned int can_take_over : 1;
+            unsigned int : 2;
+            unsigned int can_be_carried : 1;
+        };
     };
 
     union { /* 0xdd4 */
         unsigned int flags_ef4;
         unsigned char ai_update_flags;
+
+        struct {
+            unsigned int : 2;
+            unsigned int no_time_based_update : 1;
+            unsigned int : 1;
+            unsigned int awkward_shape_override : 1;
+            unsigned int : 2;
+            unsigned int ignore_slide_terrain : 1;
+            unsigned int : 1;
+            unsigned int spline_follow_terrain : 1;
+        };
     };
 
     int route_frame_state;                        /* 0xdd8 */

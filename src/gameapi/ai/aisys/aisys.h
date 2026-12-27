@@ -599,9 +599,9 @@ typedef struct AIPATHCNXCONTROLSYS_s {
 
 typedef void CHECKANTINODEFN(APIOBJECT *apiobj, AIANTINODE *antinode, NUVEC *dp, float min_dist_apart);
 
-typedef unsigned char LEVELCHARACTERTYPEID();
+typedef unsigned char LEVELCHARACTERTYPEID(char *name);
 typedef char *LEVELCHARACTERNAME();
-typedef unsigned char LEVELCHARACTERGLOBALID();
+typedef unsigned char LEVELCHARACTERGLOBALID(int type);
 typedef int GLOBALCHARACTERTYPEID();
 typedef char *GLOBALCHARACTERNAME();
 typedef void GLOBALCHARACTERRENDER();
@@ -613,7 +613,7 @@ typedef float GETHEARDISTANCEFN();
 typedef float GETMAXVIEWHEIGHTFN();
 typedef float GETMINVIEWHEIGHTFN();
 typedef int FINDALTERNATIVESPECIALOBJECT();
-typedef int AIACTIONPARSESPEED();
+typedef int AIACTIONPARSESPEED(char *param, unsigned char *speed);
 typedef void SCRIPTPROCESSFIRSTTIMEACTION(struct AISYS_s *aisys, AIPACKET *ai, AISCRIPTPROCESS *processor);
 typedef int AIRESPAWNONPATH();
 typedef int AIBIGJUMPTODESTINATION(APIOBJECT *apiobj, NUVEC *dest);

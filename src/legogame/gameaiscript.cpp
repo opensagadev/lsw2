@@ -1,6 +1,92 @@
 // from saga-pc src/legogame/gameaiscript.cpp
+#include "legoapi/gamepads.h"
+#include "legoapi/gameobject.h"
+#include "legoapi/gizforce.h"
+#include "legoapi/gizturret.h"
+#include "legoapi/obstacles.h"
+#include "legoapi/world.h"
+#include "legogame/aitrigger.h"
+#include "legogame/cable.h"
+#include "legogame/gameai.h"
+#include "legogame/torpedo.h"
+
+#include <string.h>
+
 extern "C" {
-#include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/audio.h"
+#include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/numath/nurand.h"
+#include "nu2api/numath/nutrig.h"
+
+    void AISysGetPathPos2(AISYS *system, NUVEC *position, AIPATHINFO *pathinfo, NUVEC *path_position, void *unknown, int flags);
+    extern LEVELCHARACTERTYPEID *LevelCharacterTypeIDFn;
+    extern LEVELCHARACTERGLOBALID *LevelCharacterGlobalIDFn;
+    void ResetAnimPacket(ANIMPACKET *packet, int animation);
+    void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet);
+    void ClearPlayerContext(GAMEOBJECT *object, int unknown);
+    void ResetPlayerContexts(PLAYERPACKET *player);
+    int TagCharacter(GAMEOBJECT *object, GAMEOBJECT *target);
+    void SetPlayer(void);
+    void ObjHitObj(GAMEOBJECT *hitter, GAMEOBJECT *object, int damage, int unknown);
+    int IsCategory(GAMEOBJECT *object, int category);
+    int IsSRHacked3(void);
+    int PlayRepeatSfx(char *name, int unknown, float start_delay, char count, float repeat_delay, NUVEC *position);
+    void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
+                                int borders);
+    void SetForceBack(GAMEOBJECT *object, NUVEC *position, float radius, int type);
+    void ResetForceBack(void);
+    void SetHeadTarget(GAMEOBJECT *object, NUVEC *target, int priority, float unknown_1, float unknown_2, float unknown_3);
+    extern int MiniCutCam;
+    extern float ObstacleCamTime;
+    extern float ObstacleCamEnd;
+    extern float ObstacleCamBlendOutTime;
+    int TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
+    void ReleaseTakeOver(GAMEOBJECT *object);
+    void RegisterTakeOverObject(GAMEOBJECT *object);
+    void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
+    float GameShadow(void *unknown, NUVEC *position, float height, int unknown_1);
+    void FUN_004695e0(int pickup);
+    void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
+    void AddMiscPickups(NUVEC *position, int unknown, int value, int torpedoes);
+    GAMEOBJECT *AddDynamicCreature(int model, NUVEC *position, int unknown_1, char *script, void *unknown_2, void *unknown_3, int unknown_4,
+                                   void *unknown_5, void *unknown_6, int unknown_7, int unknown_8);
+    float AnimDuration(int character, int animation, int unknown_1, int unknown_2, int unknown_3);
+    void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *left, NUVEC *right);
+    void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *origin, NUVEC *direction, unsigned int colour, float endw,
+                    float distance);
+    void AddLevelSfx(WORLDINFO *world, NUVEC *position, char *name, int unknown);
+    extern AIMESSAGESYS *gizaimessagesys;
+    extern int lightning_type;
+    extern float lightning_sizew[2];
+    extern float lightning_sizel[2];
+    extern float lightning_sizewab[2];
+    extern unsigned int lightning_col[2];
+    extern float lightning_endw[2];
+    extern GAMEOBJECT *player;
+    extern GAMEOBJECT *player2;
+    extern GAMEOBJECT *Player[2];
+    extern float FormationTimer;
+    extern float FormationRange[8];
+    extern int FreePlay;
+    extern GAMEOBJECT *Obj;
+    extern int HIGHGAMEOBJECT;
+}
+int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed);
+unsigned int ParseAIPathCnxFlag(char *name);
+int FindForcePushTarget(GAMEOBJECT *object, int unknown_1, int unknown_2);
+
+extern "C" GAMEOBJECT *GetNamedGameObject(AISYS *system, char *name) {
+    APIOBJECT *found;
+
+    if (GetNamedAPIObjectFn != NULL) {
+        found = GetNamedAPIObjectFn(system, name);
+        if (found != NULL) {
+            return (GAMEOBJECT *)found->objptr;
+        }
+    }
+    return NULL;
 }
 
 void *Condition_NumForceObjectsInit(AISYS *system, char *name, AISCRIPT *unused2) {
@@ -71,4 +157,2554 @@ int Action_DisableNarrowSocks(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
     }
     disable_narrow_socks = 1;
     return 1;
+}
+
+int Action_MoveAwayFromLastAttacker(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                    float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            if (AIActionParseSpeedFn != NULL && AIActionParseSpeedFn(params[index], &packet->speed) != 0) {
+                continue;
+            }
+            if (NuStrICmp(params[index], "face") == 0) {
+                processor->action_data1 = 1;
+            } else {
+                packet->goalrange = AIParamToFloat(processor, params[index]);
+            }
+        }
+    }
+
+    if (object != NULL && object->last_attacker != NULL) {
+        AIMoveInstruction(packet, &object->last_attacker->ai_packet.pathpos, object->last_attacker->ai_packet.mover,
+                          &object->last_attacker->ai_packet.pathinfo, 2, packet->goalrange);
+        if (processor->action_data1 != 0) {
+            packet->facepos = &object->last_attacker->position;
+        }
+    }
+    return 0;
+}
+
+int Action_GoToOriginalPath(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                            float elapsed) {
+    NUVEC difference;
+    GAMEOBJECT *object;
+    AIPATH *original_path;
+    AIPATH *current_path;
+    AIPATHNODE *node;
+    AIPATHNODE *target_node;
+    AIPATHCNX *connection;
+    int index;
+    int node_index;
+    float distance;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (system == NULL || system->aipathsys == NULL || !object->creature || object->ai_packet.creatdataix == 0xff) {
+        return 0;
+    }
+    original_path = system->creatures[packet->creatdataix].pathinfo.path;
+    current_path = packet->pathinfo.path;
+    if (first_time != 0) {
+        if (current_path == original_path) {
+            return 1;
+        }
+        for (index = 0; index < count; ++index) {
+            if (AIActionParseSpeedFn != NULL) {
+                AIActionParseSpeedFn(params[index], &packet->speed);
+            }
+        }
+        current_path = packet->pathinfo.path;
+        packet->goalnode = NULL;
+        if (current_path == NULL) {
+            return 0;
+        }
+        if (current_path != system->aipathsys->levelpath || packet->pathinfo.cnx == NULL || (original_path->flags & 2) == 0) {
+            return 0;
+        }
+        for (node_index = 0; node_index < original_path->nnodes; ++node_index) {
+            node = &original_path->nodes[node_index];
+            if (node->flags & 1) {
+                processor->action_data3 = node;
+                AISysCharacterSetPath(packet, packet->pathinfo.path);
+                processor->action_pathinfo.cnx = &system->aipathsys->levelpath->cnxs[node->levelcnx];
+                processor->action_pathinfo.onpath = 1;
+                processor->action_pathinfo.dir = 0;
+                connection = processor->action_pathinfo.cnx;
+                target_node = &processor->action_pathinfo.path->nodes[connection->ix[0]];
+                difference.x = node->p.x - target_node->p.x;
+                difference.z = node->p.z - target_node->p.z;
+                NuVecRotateY(&difference, &difference, -connection->roty);
+                processor->action_pathinfo.dist = difference.z / processor->action_pathinfo.cnx->xzdist;
+                processor->action_pathinfo.width = difference.x;
+                AIMoveInstruction(packet, &node->p, 0.0f, &processor->action_pathinfo, 1, packet->goalrange);
+                return 0;
+            }
+        }
+        return 1;
+    }
+    node = (AIPATHNODE *)processor->action_data3;
+    if (node == NULL) {
+        return 0;
+    }
+    distance = NuVecXZDistSqr(&packet->apiobj->pos, &node->p, &difference);
+    if (distance < node->r2) {
+        memset(&packet->pathinfo, 0, sizeof(packet->pathinfo));
+        AISysCharacterSetPath(packet, original_path);
+        AISysCharacterSetPathCnx(packet, &packet->apiobj->pos, packet->dest_pathinfo.cnx, 0);
+        return 1;
+    }
+    AIMoveInstruction(packet, &node->p, 0.0f, &processor->action_pathinfo, 1, packet->goalrange);
+    return 0;
+}
+
+int Action_SetAnimation(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    GAMEOBJECT *object;
+    i16 animation;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0 && count == 1) {
+        animation = FindAnimIX(object->character_data, params[0]);
+        if (animation != -1) {
+            ResetAnimPacket(&object->anim_packet, animation);
+        }
+    }
+    return 1;
+}
+
+int Action_AnimTimeRandom(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    GAMEOBJECT *object;
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        SetAnimTimeRandom(object->character_model, &object->anim_packet);
+    }
+    return 1;
+}
+
+int Action_LockDoor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    if (first_time != 0 && count != 0) {
+        Obstacle_Lock(params[0], 0);
+    }
+    return 1;
+}
+
+int Action_UnLockDoor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                      float elapsed) {
+    if (first_time != 0 && count != 0) {
+        Obstacle_Unlock(params[0], 0);
+    }
+    return 1;
+}
+
+int Action_CloseDoor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    if (first_time != 0 && count != 0) {
+        Obstacle_PlayBackwards(params[0], NULL);
+    }
+    return 1;
+}
+
+int Action_OpenDoor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    int i;
+    char *name = NULL;
+    OBSTACLE *obstacle;
+    int stay_open = 0;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            if (NuStrICmp(params[i], "stayopen") == 0) {
+                stay_open = 1;
+            } else {
+                name = params[i];
+            }
+        }
+        if (name != NULL) {
+            obstacle = Obstacle_Find(WORLD, name);
+            if (obstacle != NULL) {
+                Obstacle_PlayForwards(NULL, obstacle, 1, stay_open);
+                obstacle->unknown_54 = obstacle->unknown_58;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_ActivateGadget(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int i;
+    OBSTACLE *obstacle = NULL;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            obstacle = Obstacle_Find(WORLD, params[i]);
+        }
+        if (obstacle != NULL) {
+            Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+        }
+    }
+    return 1;
+}
+
+int Action_PlayObstacle(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int i;
+    char *value;
+    OBSTACLE *obstacle = NULL;
+    int backwards = 0;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            value = NuStrIStr(params[i], "name=");
+            if (value != NULL) {
+                obstacle = Obstacle_Find(WORLD, value + 5);
+            } else if (NuStrICmp(params[i], "backwards") == 0) {
+                backwards = 1;
+            }
+        }
+        if (obstacle != NULL) {
+            if (backwards != 0) {
+                Obstacle_PlayBackwards(NULL, obstacle);
+            } else {
+                Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_DisableObstacle(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    int i;
+    char *value;
+    OBSTACLE *obstacle = NULL;
+    int disabled = 1;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            value = NuStrIStr(params[i], "name=");
+            if (value != NULL) {
+                obstacle = Obstacle_Find(WORLD, value + 5);
+            } else if (NuStrICmp(params[i], "FALSE") == 0) {
+                disabled = 0;
+            }
+        }
+        if (obstacle != NULL) {
+            obstacle->disabled = disabled;
+        }
+    }
+    return 1;
+}
+
+int Action_ResetObstacle(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    int i;
+    char *value;
+    OBSTACLE *obstacle = NULL;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            value = NuStrIStr(params[i], "name=");
+            if (value != NULL) {
+                obstacle = Obstacle_Find(WORLD, value + 5);
+            }
+        }
+        if (obstacle != NULL) {
+            Obstacle_Reset(WORLD, obstacle, 0, 0);
+        }
+    }
+    return 1;
+}
+
+int Action_SetObstacleToEnd(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                            float elapsed) {
+    int i;
+    char *value;
+    OBSTACLE *obstacle = NULL;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            value = NuStrIStr(params[i], "name=");
+            if (value != NULL) {
+                obstacle = Obstacle_Find(WORLD, value + 5);
+            }
+        }
+        if (obstacle != NULL) {
+            Obstacle_SetToEnd(obstacle);
+        }
+    }
+    return 1;
+}
+
+int Action_SetObstacleChainPhase(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                 float elapsed) {
+    int i;
+    char *value;
+    int phase = -1;
+    OBSTACLE *obstacle = NULL;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            value = NuStrIStr(params[i], "phase");
+            if (value != NULL) {
+                phase = (int)AIParamToFloat(&packet->processor, value + 6);
+            } else {
+                obstacle = Obstacle_Find(WORLD, params[i]);
+            }
+        }
+        if (obstacle != NULL && obstacle->chain != -1) {
+            ObstacleChain_SetPhase(WORLD, obstacle->chain, phase - 1, 0);
+        }
+    }
+    return 1;
+}
+
+int Action_SetObstacleVisbility(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                float elapsed) {
+    int visible = 1;
+    OBSTACLE *obstacle = NULL;
+    int i;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            if (NuStrICmp(params[i], "FALSE") == 0) {
+                visible = 0;
+            } else {
+                obstacle = Obstacle_Find(WORLD, params[i]);
+            }
+        }
+        if (obstacle != NULL) {
+            Obstacle_SetVisibility(obstacle, visible);
+        }
+    }
+    return 1;
+}
+
+int Action_SetObstacleRepeating(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                float elapsed) {
+    int repeating = 1;
+    OBSTACLE *obstacle = NULL;
+    int i;
+
+    if (first_time != 0 && count != 0) {
+        for (i = 0; i < count; i++) {
+            if (NuStrICmp(params[i], "FALSE") == 0) {
+                repeating = 0;
+            } else {
+                obstacle = Obstacle_Find(WORLD, params[i]);
+            }
+        }
+        if (obstacle != NULL) {
+            Obstacle_SetRepeating(obstacle, repeating);
+        }
+    }
+    return 1;
+}
+
+int Action_CanOpenDoors(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        object->flags_1044 |= 1;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "TRUE") == 0) {
+                object->flags_1044 |= 1u;
+            } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->flags_1044 &= ~1u;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_CanShootOffScreen(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                             float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        object->flags_1044 |= 4u;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "TRUE") == 0) {
+                object->flags_1044 |= 4u;
+            } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->flags_1044 &= ~4u;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_KeepWeaponOut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    int index;
+    GAMEOBJECT *object = NULL;
+    int keep_out = 1;
+    char *value;
+
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; ++index) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    keep_out = 0;
+                } else {
+                    value = NuStrIStr(params[index], "character=");
+                    if (value != NULL) {
+                        object = GetNamedGameObject(system, value + 10);
+                    }
+                }
+            }
+        }
+        if (object != NULL) {
+            object->keep_weapon_out = keep_out;
+        }
+    }
+    return 1;
+}
+
+int Action_SnapWeaponOut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    int enabled;
+    int keep_out;
+    char *value;
+
+    object = NULL;
+    keep_out = -1;
+    enabled = 1;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; ++index) {
+                value = NuStrIStr(params[index], "character=");
+                if (value != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                } else if ((value = NuStrIStr(params[index], "keep_out=")) != NULL) {
+                    keep_out = NuStrICmp(value + 9, "TRUE") == 0;
+                } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                }
+            }
+        }
+
+        if (object != NULL) {
+            if (enabled != 0) {
+                object->player.weapon_out = 1;
+                object->player.weapon_scale = 1.0f;
+                if (keep_out != -1) {
+                    object->keep_weapon_out = keep_out;
+                }
+            } else {
+                object->player.weapon_out = 0;
+                object->player.weapon_scale = 0.0f;
+                object->keep_weapon_out = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_ResetContext(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    GAMEOBJECT *object;
+    char *value;
+    int index;
+    object = NULL;
+    if (!first_time) {
+        return 1;
+    }
+    if (packet != NULL && packet->apiobj != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            }
+        }
+    }
+    if (object != NULL) {
+        ClearPlayerContext(object, 1);
+        ResetPlayerContexts(&object->player);
+    }
+    return 1;
+}
+
+int Action_PrefersPlayers(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    object->prefers_players = 1;
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->prefers_players = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_SetBoltsDontGetDeflectedBack(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count,
+                                        int first_time, float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    object->bolts_dont_get_deflected_back = 1;
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->bolts_dont_get_deflected_back = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_CanShootObstructions(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    object->can_shoot_obstructions = 1;
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->can_shoot_obstructions = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_CanHitForceObjects(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                              float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    object->can_hit_force_objects = 1;
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->can_hit_force_objects = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_CatchUpForbidden(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                            float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    int forbidden;
+    char *parameter;
+
+    object = NULL;
+    forbidden = 1;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; ++index) {
+                parameter = NuStrIStr(params[index], "character=");
+                if (parameter != NULL) {
+                    object = GetNamedGameObject(system, parameter + 10);
+                } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                    forbidden = 0;
+                }
+            }
+        }
+        if (object != NULL) {
+            object->catch_up_forbidden = forbidden;
+        }
+    }
+    return 1;
+}
+
+int Action_SetTaggable(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                       float elapsed) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *target = NULL;
+    char *value;
+    int index;
+    int disabled = 0;
+    object = NULL;
+    if (first_time) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count > 0) {
+            for (index = 0; index < count; ++index) {
+                value = NuStrIStr(params[index], "character=");
+                if (value != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                } else if ((value = NuStrIStr(params[index], "tag_to=")) != NULL) {
+                    target = GetNamedGameObject(system, value + 7);
+                } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                    disabled = 1;
+                }
+            }
+        }
+        if (object != NULL) {
+            if (disabled && object->player_controlled) {
+                if (TagCharacter(object, target) == 0) {
+                    disabled = 0;
+                }
+                SetPlayer();
+            }
+            object->tag_disabled = disabled;
+        }
+    }
+    return 1;
+}
+
+int Action_CannotDropIn(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    int enabled;
+    char *value;
+
+    object = NULL;
+    enabled = 1;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            } else if ((value = NuStrIStr(params[index], "tag_to=")) != NULL) {
+                GetNamedGameObject(system, value + 7);
+            } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                enabled = 0;
+            }
+        }
+        if (object != NULL) {
+            object->cannot_drop_in = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_NotWithParty(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int index;
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *name;
+
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            name = NuStrIStr(params[index], "character=");
+            if (name != NULL) {
+                object = GetNamedGameObject(system, name + 10);
+            } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                enabled = 0;
+            }
+        }
+        if (object != NULL) {
+            object->not_with_party = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_CanAttack(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    int index;
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *name;
+
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            name = NuStrIStr(params[index], "character=");
+            if (name != NULL) {
+                object = GetNamedGameObject(system, name + 10);
+            } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                enabled = 0;
+            }
+        }
+        if (object != NULL) {
+            object->can_attack = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_TakeDamage(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                      float elapsed) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *hitter;
+    GAMEOBJECT *candidate;
+    char *value;
+    int index;
+    int damage;
+    int creature_set;
+    object = NULL;
+    hitter = NULL;
+    damage = 1;
+    creature_set = 0;
+    if (!first_time) {
+        return 1;
+    }
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (count > 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            } else if ((value = NuStrIStr(params[index], "hitter=")) != NULL) {
+                hitter = GetNamedGameObject(system, value + 7);
+            } else if ((value = NuStrIStr(params[index], "damage=")) != NULL) {
+                damage = (int)AIParamToFloat(&packet->processor, value + 7);
+            } else if (NuStrIStr(params[index], "opponent") != NULL) {
+                if (packet != NULL && packet->opponent != NULL) {
+                    if (packet->opponent->objptr != NULL) {
+                        object = (GAMEOBJECT *)packet->opponent->objptr;
+                        if (packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+                            hitter = (GAMEOBJECT *)packet->apiobj->objptr;
+                        }
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "set=")) != NULL) {
+                creature_set = (int)AIParamToFloat(&packet->processor, value + 4);
+                if (creature_set < 0 || creature_set > 16) {
+                    creature_set = 0;
+                }
+            }
+        }
+    }
+    if (creature_set != 0) {
+        candidate = Obj;
+        for (index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
+            if (candidate->flags_1fc_bit_0 && candidate->creature_set == creature_set) {
+                ObjHitObj(hitter, candidate, damage, 0);
+            }
+        }
+    } else if (object != NULL) {
+        ObjHitObj(hitter, object, damage, 0);
+    }
+    return 1;
+}
+
+int Action_TagCharacter(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *target = NULL;
+    char *value;
+    int index;
+    object = NULL;
+    if (!first_time) {
+        return 1;
+    }
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (count == 0) {
+        return 1;
+    }
+    for (index = 0; index < count; ++index) {
+        value = NuStrIStr(params[index], "character=");
+        if (value != NULL) {
+            object = GetNamedGameObject(system, value + 10);
+        } else if ((value = NuStrIStr(params[index], "tag_to=")) != NULL) {
+            target = GetNamedGameObject(system, value + 7);
+        }
+    }
+    if (object != NULL) {
+        TagCharacter(object, target);
+        SetPlayer();
+    }
+    return 1;
+}
+
+int Action_UseForce(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    GAMEOBJECT *object;
+    GIZFORCE *force;
+    GIZFORCE *candidates[16];
+    char *name;
+    int index;
+    int candidate_count = 0;
+
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        processor->action_data3 = NULL;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "throwable") == 0) {
+                processor->action_data1 = 1;
+            } else if (NuStrICmp(params[index], "inrange") == 0) {
+                processor->action_data2 = 1;
+            } else {
+                name = NuStrIStr(params[index], "name");
+                name = name != NULL ? name + 5 : params[index];
+                if (name != NULL && candidate_count < 16) {
+                    candidates[candidate_count] = FindForceObject(WORLD, name, 0);
+                    if (candidates[candidate_count] != NULL && NuSpecialGetVisibilityFn(&candidates[candidate_count]->special) != 0) {
+                        ++candidate_count;
+                    }
+                }
+            }
+        }
+        if (candidate_count != 0) {
+            processor->action_data3 = candidates[NuRandInt() % candidate_count];
+        }
+    }
+    force = (GIZFORCE *)processor->action_data3;
+    if (force == NULL || NuSpecialExistsFn(&force->special) == 0) {
+        return 1;
+    }
+    if (((force->config->flags & 8) != 0 || IsCategory(object, 0) == 0) && IsCategory(object, 1) == 0) {
+        if (FreePlay != 0) {
+            processor->action_timer -= elapsed;
+            if (processor->action_timer < 0.0f) {
+                processor->action_timer = 0.5f;
+                object->player.pad->buttons_pressed |= 5;
+            }
+        }
+    } else if (NuSpecialExistsFn(&force->special) != 0) {
+        packet->facepos = NuSpecialGetDrawPos(&force->special);
+        object->player.pad->runtime_flags |= 4;
+        object->player.gizforce_target = force;
+        if (processor->action_data1 != 0) {
+            if (packet->nearest_opponent == NULL) {
+                object->player.pad->runtime_flags &= ~4;
+                object->player.gizforce_target = NULL;
+            }
+            return 1;
+        }
+        if (force->complete) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int Action_TriggerBlowUp(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    int index;
+    char *name;
+    GIZFORCE *force = NULL;
+
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            name = NuStrIStr(params[index], "name=");
+            if (name != NULL) {
+                name += 5;
+                if (WORLD->level_idx == 0x86 && IsSRHacked3() != 0 && NuStrICmp(name, "boba_pop") == 0) {
+                    force = NULL;
+                } else {
+                    force = FindForceObject(WORLD, name, 0);
+                }
+            }
+        }
+        if (force != NULL) {
+            BlowUpForceObject(force, 1, -1);
+        }
+    }
+    return 1;
+}
+
+int Action_ForcePush(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *action_object;
+    int index;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        processor->action_data3 = NULL;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "target=opponent") == 0) {
+                processor->action_data3 = packet->opponent;
+                if (processor->action_data3 == NULL) {
+                    return 1;
+                }
+            } else {
+                char *value = NuStrIStr(params[index], "target=");
+                if (value != NULL) {
+                    processor->action_data3 = GetNamedGameObject(system, value + 7);
+                    if (processor->action_data3 == NULL) {
+                        return 1;
+                    }
+                } else if (NuStrICmp(params[index], "forcepush_highlight_only") == 0) {
+                    processor->action_data1 = 1;
+                }
+            }
+        }
+        if (object->player.character_context == 0x1c && processor->action_data1 == 0 && object->player.force_target != NULL &&
+            processor->action_data3 == NULL) {
+            object->player.pad->runtime_flags |= 0x10;
+            object->player.force_action_target = (unsigned int)object->player.force_target;
+            object->player.force_highlight_only = processor->action_data1;
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            object->player.unknown_e20_22 = 0;
+            FindForcePushTarget(object, 0, 0);
+        }
+    }
+    if (IsCategory(object, 0) == 0 && IsCategory(object, 1) == 0) {
+        if (FreePlay != 0) {
+            float timer = processor->action_timer - elapsed;
+            processor->action_timer = timer;
+            if (timer < 0.0f) {
+                processor->action_timer = 0.5f;
+                object->player.pad->buttons_pressed |= 5;
+            }
+        }
+    } else {
+        object->player.pad->runtime_flags |= 0x10;
+        object->player.force_action_target = (unsigned int)processor->action_data3;
+        object->player.force_highlight_only = processor->action_data1;
+        action_object = *(GAMEOBJECT **)&processor->action_data4;
+        if (action_object != NULL) {
+            if (action_object != object->player.force_target) {
+                return 1;
+            }
+        } else if (object->player.character_context == 0x1c && object->player.force_target != NULL) {
+            *(GAMEOBJECT **)&processor->action_data4 = object->player.force_target;
+        }
+    }
+    return 0;
+}
+
+int Action_DeflectPlayersPart(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                              float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL || !first_time) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    object->deflect_players_part = 1;
+    if (count != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "FALSE") == 0) {
+                object->deflect_players_part = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_SetPathCnxFlag(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    char *from;
+    char *to;
+    unsigned int add_flags;
+    unsigned int remove_flags;
+    int set;
+    int both_ways;
+    int index;
+    int direction;
+    both_ways = 0;
+    set = 1;
+    add_flags = 0;
+    remove_flags = 0;
+    from = NULL;
+    to = NULL;
+    if (system == NULL || system->aipathsys == NULL || system->aipathsys->npaths == 0 || first_time == 0) {
+        return 1;
+    }
+
+    for (index = 0; index < count; ++index) {
+        unsigned int flag;
+        char *match = NuStrIStr(params[index], (char *)"from");
+        if (match != NULL) {
+            from = match + 5;
+            continue;
+        }
+        match = NuStrIStr(params[index], "to");
+        if (match != NULL) {
+            to = match + 3;
+            continue;
+        }
+        flag = ParseAIPathCnxFlag(params[index]);
+        if (flag != 0) {
+            add_flags |= flag;
+            if (flag == 0x400) {
+                remove_flags |= 0x800;
+            } else if (flag == 0x800) {
+                remove_flags |= 0x400;
+            } else if (flag == 0x20000000u) {
+                both_ways = 1;
+            }
+            continue;
+        }
+        if (NuStrICmp(params[index], "bothways") == 0) {
+            both_ways = 1;
+        } else if (NuStrICmp(params[index], "FALSE") == 0) {
+            set = 0;
+        }
+    }
+
+    if (from != NULL && to != NULL) {
+        AIPATHCNX *connection = (AIPATHCNX *)AIPAthFindPathCnx(system, system->aipathsys->levelpath, from, to, &direction);
+        if (connection != NULL) {
+            if (set) {
+                connection->flags[direction] |= add_flags;
+                connection->flags[direction] &= ~remove_flags;
+            } else {
+                connection->flags[direction] &= ~add_flags;
+            }
+            if (both_ways) {
+                if (set) {
+                    connection->flags[!direction] |= add_flags;
+                    connection->flags[!direction] &= ~remove_flags;
+                } else {
+                    connection->flags[!direction] &= ~add_flags;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_PlaySfx(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    NUVEC position;
+    NUVEC *position_ptr;
+    char *name;
+    char play_count;
+    float repeat_delay;
+    float start_delay;
+    int index;
+
+    play_count = 1;
+    start_delay = 0.0f;
+    repeat_delay = 0.0f;
+    position_ptr = NULL;
+    name = NULL;
+    position.x = 1000000000.0f;
+    position.y = 1000000000.0f;
+    position.z = 1000000000.0f;
+    if (first_time == 0) {
+        return 1;
+    }
+
+    for (index = 0; index < count; ++index) {
+        char *value;
+
+        value = NuStrIStr(params[index], "name=");
+        if (value != NULL) {
+            name = value + 5;
+            continue;
+        }
+        value = NuStrIStr(params[index], "playcount=");
+        if (value != NULL) {
+            play_count = (char)AIParamToFloat(processor, value + 10);
+            continue;
+        }
+        value = NuStrIStr(params[index], "repdelay=");
+        if (value != NULL) {
+            repeat_delay = AIParamToFloat(processor, value + 9);
+            continue;
+        }
+        value = NuStrIStr(params[index], "startdelay=");
+        if (value != NULL) {
+            start_delay = AIParamToFloat(processor, value + 11);
+            continue;
+        }
+        value = NuStrIStr(params[index], "x=");
+        if (value != NULL) {
+            position.x = AIParamToFloat(processor, value + 2);
+            continue;
+        }
+        value = NuStrIStr(params[index], "y=");
+        if (value != NULL) {
+            position.y = AIParamToFloat(processor, value + 2);
+            continue;
+        }
+        value = NuStrIStr(params[index], "z=");
+        if (value != NULL) {
+            position.z = AIParamToFloat(processor, value + 2);
+            continue;
+        }
+        value = NuStrIStr(params[index], "character_pos=");
+        if (value != NULL) {
+            GAMEOBJECT *object;
+            object = GetNamedGameObject(system, value + 14);
+            position_ptr = &object->collision_position;
+        }
+    }
+
+    if (position_ptr == NULL && position.x != 1000000000.0f && position.y != 1000000000.0f && position.z != 1000000000.0f) {
+        position_ptr = &position;
+    }
+    if (name != NULL) {
+        PlayRepeatSfx(name, -1, start_delay, play_count, repeat_delay, position_ptr);
+    }
+    return 1;
+}
+
+int Action_CameraCut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    NUVEC target_position;
+    NUVEC camera_position;
+    NUVEC camera_delta;
+    float range;
+    int rotation_x;
+    int rotation_y;
+    char *target_locator;
+    char *target_character;
+    char *target_object;
+    char *camera_locator;
+    int follow_target;
+    int borders;
+    int use_current_camera;
+    float start;
+    float end;
+    float blend_in;
+    float blend_out;
+    char *value;
+    NUVEC *target;
+    AILOCATOR *locator;
+    GAMEOBJECT *object;
+    nuhspecial_s special;
+    NUMTX *matrix;
+    int index;
+
+    follow_target = 0;
+    use_current_camera = 0;
+    borders = 1;
+    start = 0.0f;
+    end = 1000000000.0f;
+    blend_in = 0.0f;
+    blend_out = 0.0f;
+    target_position.x = 1000000000.0f;
+    target_position.y = 1000000000.0f;
+    target_position.z = 1000000000.0f;
+    camera_position.x = 1000000000.0f;
+    camera_position.y = 1000000000.0f;
+    camera_position.z = 1000000000.0f;
+    camera_delta.x = 0.0f;
+    camera_delta.y = 0.0f;
+    camera_delta.z = 0.0f;
+    target_locator = NULL;
+    target_character = NULL;
+    target_object = NULL;
+    camera_locator = NULL;
+    rotation_y = 0;
+    rotation_x = 0;
+    range = 1.0f;
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp("Reset", params[index]) == 0) {
+                GameCameraMakeMiniCut2(NULL, NULL, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0);
+                return 1;
+            } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
+                use_current_camera = 1;
+            } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
+                start = AIParamToFloat(&packet->processor, value + 11);
+            } else if (NuStrICmp("end_time=infinite", params[index]) == 0) {
+                end = 1000000000.0f;
+            } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
+                end = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
+                blend_in = AIParamToFloat(&packet->processor, value + 14);
+            } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
+                blend_out = AIParamToFloat(&packet->processor, value + 15);
+            } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
+                target_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
+                target_character = value + 14;
+            } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
+                target_object = value + 8;
+            } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
+                camera_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+                range = AIParamToFloat(&packet->processor, value + 6);
+            } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
+                rotation_y = (int)AIParamToFloat(&packet->processor, value + 5) * (65536 / 360.0f);
+            } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
+                rotation_x = -(int)AIParamToFloat(&packet->processor, value + 5) * (65536 / 360.0f);
+            } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
+                follow_target = 1;
+            } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
+                camera_delta.x = AIParamToFloat(&packet->processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
+                camera_delta.y = AIParamToFloat(&packet->processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
+                camera_delta.z = AIParamToFloat(&packet->processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
+                camera_position.x = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
+                camera_position.y = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
+                camera_position.z = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
+                target_position.x = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
+                target_position.y = AIParamToFloat(&packet->processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
+                target_position.z = AIParamToFloat(&packet->processor, value + 9);
+            } else if (NuStrICmp("no_borders", params[index]) == 0) {
+                borders = 0;
+            }
+        }
+
+        target = NULL;
+        if (target_locator != NULL) {
+            locator = AIPathFindLocator(system, target_locator);
+            if (locator == NULL) {
+                return 1;
+            }
+            target = &locator->pos;
+        } else if (target_character != NULL) {
+            if (packet != NULL && packet->apiobj != NULL && NuStrICmp(target_character, "myself") == 0) {
+                object = (GAMEOBJECT *)packet->apiobj->objptr;
+            } else {
+                object = GetNamedGameObject(system, target_character);
+            }
+            if (object == NULL) {
+                return 1;
+            }
+            target = &object->collision_position;
+        } else if (target_object != NULL) {
+            if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) == 0) {
+                return 1;
+            }
+            target = NuSpecialGetDrawPos(&special);
+        } else {
+            if (target_position.x == 1000000000.0f || target_position.y == 1000000000.0f || target_position.z == 1000000000.0f) {
+                return 1;
+            }
+            target = &target_position;
+        }
+        if (target == NULL) {
+            return 1;
+        }
+
+        if (use_current_camera != 0) {
+            matrix = NuCameraGetMtx();
+            if (matrix != NULL) {
+                camera_position = (*(NUVEC *)&matrix->_30);
+                NuVecAdd(&camera_position, &camera_position, &camera_delta);
+                goto camera_ready;
+            }
+        } else {
+            if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f && camera_position.z != 1000000000.0f) {
+                goto camera_ready;
+            }
+            if (camera_locator != NULL) {
+                locator = AIPathFindLocator(system, camera_locator);
+                if (locator != NULL) {
+                    camera_position = locator->pos;
+                    goto camera_ready;
+                }
+            }
+        }
+        camera_position.x = 0.0f;
+        camera_position.y = 0.0f;
+        camera_position.z = range;
+        NuVecRotateX(&camera_position, &camera_position, rotation_x);
+        NuVecRotateY(&camera_position, &camera_position, rotation_y);
+        NuVecAdd(&camera_position, &camera_position, target);
+    camera_ready:
+        GameCameraMakeMiniCut2(&camera_position, target, start, end, blend_in, blend_out, follow_target, borders);
+    }
+    return 1;
+}
+
+int Action_EndCameraCut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    char *value;
+    int i;
+
+    if (first_time != 0 && MiniCutCam != 0) {
+        for (i = 0; i < count; ++i) {
+            value = NuStrIStr(params[i], "end_time=");
+            if (value != NULL) {
+                ObstacleCamEnd = AIParamToFloat(&packet->processor, value + 9);
+                ObstacleCamEnd += ObstacleCamTime;
+            } else {
+                value = NuStrIStr(params[i], "blend_out_time=");
+                if (value != NULL) {
+                    ObstacleCamBlendOutTime = AIParamToFloat(&packet->processor, value + 15);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_DontRaycastLOS(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int index;
+    if (first_time != 0 && WORLD->object_sys != NULL) {
+        WORLD->object_sys->flags_word |= 1u;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp(params[index], "false") == 0) {
+                WORLD->object_sys->flags_word &= ~1u;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_SetForceBack(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    NUVEC *position;
+    float radius;
+    int type;
+    int enabled;
+    char *value;
+    AILOCATOR *locator;
+
+    object = NULL;
+    enabled = 1;
+    type = 0;
+    radius = 1.5f;
+    position = NULL;
+    if (first_time == 0) {
+        return 1;
+    }
+
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    for (index = 0; index < count; ++index) {
+        value = NuStrIStr(params[index], "character=");
+        if (value != NULL) {
+            object = GetNamedGameObject(system, value + 10);
+        } else if ((value = NuStrIStr(params[index], "locator=")) != NULL) {
+            locator = AIPathFindLocator(system, value + 8);
+            if (locator != NULL) {
+                position = &locator->pos;
+            }
+        } else if ((value = NuStrIStr(params[index], "radius=")) != NULL) {
+            radius = AIParamToFloat(&packet->processor, value + 7);
+        } else if (NuStrICmp(params[index], "FALSE") == 0) {
+            enabled = 0;
+        } else if (NuStrICmp(params[index], "type=CHOKE") == 0) {
+            type = 1;
+        } else if (NuStrICmp(params[index], "type=DROID") == 0) {
+            type = 2;
+        } else if (NuStrICmp(params[index], "type=ComboOpponent") == 0) {
+            type = 3;
+        }
+    }
+
+    if (enabled != 0) {
+        if (object != NULL || position != NULL) {
+            SetForceBack(object, position, radius, type);
+        }
+    } else {
+        ResetForceBack();
+    }
+    return 1;
+}
+
+int Action_FaceCamera(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                      float elapsed) {
+    GAMEOBJECT *object;
+    NUMTX *camera;
+    float minimum_time = 0.0f;
+    float maximum_time = 0.0f;
+    if (packet == NULL || packet->apiobj == NULL || (GAMEOBJECT *)packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        int index;
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp("look_at_camera", params[index]) == 0) {
+                processor->action_data1 = 1;
+            } else {
+                char *value = NuStrIStr(params[index], (char *)"mintime");
+                if (value != NULL) {
+                    minimum_time = AIParamToFloatEx(packet, processor, value + 8);
+                } else if ((value = NuStrIStr(params[index], (char *)"maxtime")) != NULL) {
+                    maximum_time = AIParamToFloatEx(packet, processor, value + 8);
+                } else {
+                    processor->action_timer = AIParamToFloat(processor, params[index]);
+                }
+            }
+        }
+        if (processor->action_timer == 0.0f && maximum_time > minimum_time) {
+            processor->action_timer = NuRandFloat() * (maximum_time - minimum_time) + minimum_time;
+        }
+    }
+
+    camera = NuCameraGetMtx();
+    if (camera != NULL) {
+        packet->facepos = &(*(NUVEC *)&camera->_30);
+        if (processor->action_data1 != 0) {
+            SetHeadTarget(object, object->ai_packet.facepos, 5, 1.0f, 0.0f, 0.0f);
+        }
+    }
+    if (processor->action_timer > 0.0f) {
+        processor->action_timer -= elapsed;
+        if (processor->action_timer <= 0.0f) {
+            processor->action_timer = 0.0f;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int Action_FaceCharacter(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    if (first_time != 0) {
+        int index;
+        for (index = 0; index < count; ++index) {
+            char *value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                processor->action_data3 = GetNamedGameObject(system, value + 10);
+            } else {
+                processor->action_timer = AIParamToFloat(processor, params[index]);
+            }
+        }
+    }
+    if (packet != NULL && processor->action_data3 != NULL) {
+        packet->facepos = &((GAMEOBJECT *)processor->action_data3)->position;
+    }
+    if (processor->action_timer > 0.0f) {
+        processor->action_timer -= elapsed;
+        if (processor->action_timer <= 0.0f) {
+            processor->action_timer = 0.0f;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int Action_FollowCharacter(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    int index;
+    char *value;
+    GAMEOBJECT *target;
+    GAMEOBJECT *owner;
+    if (packet == NULL) {
+        return 1;
+    }
+    if (first_time != 0) {
+        for (index = 0; index < count; index++) {
+            if (AIActionParseSpeedFn != NULL && AIActionParseSpeedFn(params[index], &packet->speed) != 0) {
+                continue;
+            }
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                processor->action_data3 = GetNamedGameObject(system, value + 10);
+            } else if (NuStrICmp(params[index], "ignore_radius") == 0) {
+                processor->action_data1 |= 2;
+            } else if (NuStrICmp(params[index], "can_go_off_path") == 0) {
+                processor->action_data1 |= 1;
+            } else if (NuStrICmp(params[index], "Opponent") == 0) {
+                processor->action_data3 = packet->opponent;
+            } else if (NuStrICmp(params[index], "TakeOverTarget") == 0) {
+                owner = (GAMEOBJECT *)packet->apiobj->objptr;
+                processor->action_data3 = owner->takeover_target;
+            } else {
+                packet->goalrange = AIParamToFloat(processor, params[index]);
+            }
+        }
+    }
+    target = (GAMEOBJECT *)processor->action_data3;
+    if (target != NULL) {
+        FollowAPIObject((APIOBJECT *)packet->apiobj, (APIOBJECT *)target, processor->action_data1, packet->goalrange);
+    }
+    return 0;
+}
+
+int Action_FollowPlayer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int index;
+    float goalrange;
+    GAMEOBJECT *target;
+    if (packet == NULL || system == NULL || system->player == NULL) {
+        return 1;
+    }
+    if (first_time != 0) {
+        for (index = 0; index < count; index++) {
+            if (AIActionParseSpeedFn != NULL && AIActionParseSpeedFn(params[index], &packet->speed) != 0) {
+                continue;
+            }
+            if (NuStrICmp(params[index], "ignore_radius") == 0) {
+                processor->action_data1 |= 2;
+            } else if (NuStrICmp(params[index], "can_go_off_path") == 0) {
+                processor->action_data1 |= 1;
+            } else if (NuStrICmp(params[index], "nearest") == 0) {
+                processor->action_data3 =
+                    (player == NULL || player2 == NULL ||
+                     NuVecDist(&packet->apiobj->pos, &player->position, NULL) <= NuVecDist(&packet->apiobj->pos, &player2->position, NULL))
+                        ? player
+                        : player2;
+            } else if (packet->goalrange == 0.0f) {
+                packet->goalrange = AIParamToFloat(processor, params[index]);
+            }
+        }
+    }
+    target = (GAMEOBJECT *)processor->action_data3;
+    if (target == NULL) {
+        target = player;
+    }
+    if (target != NULL) {
+        if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 && FormationTimer > 0.0f) {
+            goalrange = 0.01f;
+        } else if (((GAMEOBJECT *)packet->apiobj)->player_index != -1) {
+            goalrange = FormationRange[((GAMEOBJECT *)packet->apiobj)->player_index] + packet->goalrange;
+        } else {
+            goalrange = packet->goalrange;
+        }
+        FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, goalrange);
+    }
+    return 0;
+}
+
+int Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                       float elapsed) {
+    GAMEOBJECT *object;
+    int random_direction = 0;
+    int minimum_turn = 0;
+    int maximum_turn = 0;
+    int turn;
+    int index;
+    char *value;
+    NUVEC destination;
+    if (player != NULL && packet != NULL && packet->apiobj != NULL && (GAMEOBJECT *)packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        if (first_time != 0) {
+            processor->action_data4 = (float)object->movement_angle;
+            turn = 0;
+            for (index = 0; index < count; index++) {
+                if (AIActionParseSpeedFn != NULL && AIActionParseSpeedFn(params[index], &packet->speed) != 0) {
+                    continue;
+                }
+                value = NuStrIStr(params[index], "min_turn");
+                if (value != NULL) {
+                    minimum_turn = (int)((int)AIParamToFloat(&packet->processor, value + 9) * 182.04445f);
+                    continue;
+                }
+                value = NuStrIStr(params[index], "max_turn");
+                if (value != NULL) {
+                    maximum_turn = (int)((int)AIParamToFloat(&packet->processor, value + 9) * 182.04445f);
+                    continue;
+                }
+                if (NuStrIStr(params[index], "rand_turn_dir") != NULL) {
+                    random_direction = 1;
+                    continue;
+                }
+                value = NuStrIStr(params[index], "turn");
+                if (value != NULL) {
+                    turn = (int)((int)AIParamToFloat(&packet->processor, value + 5) * 182.04445f);
+                }
+            }
+            if (maximum_turn != 0) {
+                turn = (int)((float)(maximum_turn - minimum_turn) * NuRandFloat()) + minimum_turn;
+            }
+            if (turn != 0) {
+                if (random_direction != 0 && (NuRand(NULL) & 1) != 0) {
+                    turn = -turn;
+                }
+                processor->action_data4 = (float)NuAngAdd((NUANG)processor->action_data4, turn);
+            }
+        }
+        if (packet->pathinfo.onpath) {
+            destination.x = 0.0f;
+            destination.y = 0.0f;
+            destination.z = 10.0f;
+            NuVecRotateY(&destination, &destination, (NUANG)processor->action_data4);
+            NuVecAdd(&destination, &destination, &object->position);
+            AIMoveInstruction(packet, &destination, 0.0f, &packet->pathinfo, 1, 0.01f);
+        }
+    }
+    return 0;
+}
+
+int Action_HelpWithTriggers(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                            float elapsed) {
+    AITRIGGERSETSYS *triggers = WORLD->ai_trigger_set;
+    AITRIGGERSET *set;
+    AILOCATOR *target;
+    GAMEOBJECT *object;
+    NUVEC difference;
+    int trigger;
+    float distance;
+    if (triggers != NULL && packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 &&
+            triggers->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index] != -1) {
+            set = &triggers->sets[triggers->assigned_set[((GAMEOBJECT *)packet->apiobj)->player_index]];
+            trigger = triggers->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index];
+            target = &set->targets[trigger];
+            AIMoveInstruction(packet, &target->pos, 0.0f, &target->pathinfo, 1, 0.0f);
+            if (set->triggers[trigger] != NULL && set->triggers[trigger]->lever != NULL) {
+                if (!object->can_pull_levers) {
+                    if (FreePlay != 0) {
+                        processor->action_timer -= elapsed;
+                        if (processor->action_timer < 0.0f) {
+                            processor->action_timer = 0.5f;
+                            object->player.pad->buttons_pressed |= 5;
+                        }
+                    }
+                } else {
+                    distance = NuVecXZDistSqr(&packet->aipos, &target->pos, &difference);
+                    if (distance < ai_moveradius * ai_moveradius) {
+                        packet->facepos = (NUVEC *)set->triggers[trigger]->lever->pts + 1;
+                        object->player.pad->buttons_pressed |= 0x20;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+int Action_PullLever(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    int index;
+    char *name;
+    GAMEOBJECT *object;
+    OBSTACLE *obstacle;
+    NUVEC *points;
+    NUVEC direction;
+    float height;
+    float distance;
+    int can_pull;
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time != 0) {
+        for (index = 0; index < count; index++) {
+            name = NuStrIStr(params[index], "name=");
+            if (name != NULL) {
+                obstacle = Obstacle_Find(WORLD, name + 5);
+                processor->action_data3 = obstacle;
+                if (obstacle != NULL && obstacle->lever != NULL && FUN_004abcb0(obstacle) == 0) {
+                    points = (NUVEC *)obstacle->lever->pts;
+                    direction.x = points[0].x - points[1].x;
+                    direction.y = 0.0f;
+                    direction.z = points[0].z - points[1].z;
+                    NuVecNorm(&direction, &direction);
+                    NuVecScale(&direction, &direction, 0.1f);
+                    NuVecAdd(&processor->action_pos, points, &direction);
+                    height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
+                    if (height != 2000000.0f) {
+                        processor->action_pos.y = height;
+                    }
+                    AISysGetPathPos2(system, &processor->action_pos, &processor->action_pathinfo, &processor->action_pos, NULL, 0xff);
+                }
+            }
+        }
+    }
+    obstacle = (OBSTACLE *)processor->action_data3;
+    if (obstacle == NULL) {
+        return 1;
+    }
+    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->action_pathinfo, 1, 0.0f);
+    if ((obstacle->flags & 8) != 0) {
+        can_pull = IsCategory(object, 4);
+    } else {
+        can_pull = object->can_pull_levers;
+    }
+    if (can_pull != 0) {
+        distance = NuVecDistSqr(&packet->aipos, &processor->action_pos, &direction);
+        if (distance < ai_moveradius * ai_moveradius) {
+            packet->facepos = (NUVEC *)obstacle->lever->pts + 1;
+            object->player.pad->buttons_pressed |= 0x20;
+        }
+    } else if (FreePlay != 0) {
+        processor->action_timer -= elapsed;
+        if (processor->action_timer < 0.0f) {
+            processor->action_timer = 0.5f;
+            object->player.pad->buttons_pressed |= 5;
+        }
+    }
+    if (object->player.character_context == 0xb && object->player.obstacle == obstacle) {
+        return 1;
+    }
+    return 0;
+}
+
+int Action_AddLocatorGroup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    AILOCATOR *locators[32];
+    char *name = NULL;
+    char *group_name = NULL;
+    AILOCATORGROUP *group;
+    AILOCATOR *swap;
+    int locator_count = 0;
+    int length;
+    int index;
+    int other;
+    if (first_time != 0 && system != NULL && system->nlocators != 0) {
+        for (index = 0; index < count; index++) {
+            char *value = NuStrIStr(params[index], "name=");
+            if (value != NULL) {
+                name = value + 5;
+            } else if ((value = NuStrIStr(params[index], "addtogroup=")) != NULL) {
+                group_name = value + 11;
+            }
+        }
+        if (name != NULL) {
+            length = NuStrLen(name);
+            for (index = 0; index < system->nlocators && locator_count < 32; index++) {
+                if (NuStrNICmp(name, system->locators[index].name, length) == 0) {
+                    locators[locator_count++] = &system->locators[index];
+                }
+            }
+            for (index = 0; index < locator_count - 1; index++) {
+                for (other = index; other >= 0; other--) {
+                    if (NuStrICmp(locators[other]->name, locators[other + 1]->name) > 0 &&
+                        NuStrLen(locators[other]->name) >= NuStrLen(locators[other + 1]->name)) {
+                        swap = locators[other];
+                        locators[other] = locators[other + 1];
+                        locators[other + 1] = swap;
+                    }
+                }
+            }
+            if (locator_count != 0) {
+                if (group_name != NULL) {
+                    group = AILocatorGroupSysFindGroup(WORLD->locator_groups, group_name);
+                    if (group == NULL) {
+                        group = AILocatorGroupCreate(WORLD->locator_groups);
+                        if (group == NULL) {
+                            return 1;
+                        }
+                        NuStrNCpy(group->name, group_name, 16);
+                    }
+                } else {
+                    group = AILocatorGroupCreate(WORLD->locator_groups);
+                    if (group == NULL) {
+                        return 1;
+                    }
+                    NuStrNCpy(group->name, name, 16);
+                }
+                for (index = 0; index < locator_count; index++) {
+                    AILocatorGroupAddLocator(group, locators[index]);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_ReleaseLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int index;
+    GAMEOBJECT *object = NULL;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            char *value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + sizeof("character=") - 1);
+            }
+        }
+        if (object != NULL) {
+            object->ai_packet.locator = NULL;
+        }
+    }
+    return 1;
+}
+
+int Action_ObstacleTriggerSet(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                              float elapsed) {
+    OBSTACLE *triggers[8];
+    OBSTACLE *obstacle = NULL;
+    AITRIGGERSET *set;
+    char *name;
+    int trigger_count = 0;
+    int check_phase = 0;
+    int index;
+    if (first_time != 0) {
+        for (index = 0; index < count; index++) {
+            name = NuStrIStr(params[index], "trigger=");
+            if (name != NULL) {
+                if (trigger_count < 8) {
+                    triggers[trigger_count] = Obstacle_Find(WORLD, name + 8);
+                    if (triggers[trigger_count] != NULL) {
+                        trigger_count++;
+                    }
+                }
+            } else if ((name = NuStrIStr(params[index], "obstacle=")) != NULL) {
+                obstacle = Obstacle_Find(WORLD, name + 9);
+            } else if (NuStrICmp(params[index], "check_phase") == 0) {
+                check_phase = 1;
+            }
+        }
+        if (trigger_count > 1) {
+            set = AITriggerSetCreate(WORLD->ai_trigger_set, obstacle, check_phase);
+            if (set != NULL) {
+                for (index = 0; index < trigger_count; index++) {
+                    AITriggerSetSysAddPair(WORLD->ai_sys, set, triggers[index]);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_ProbeDroid(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                      float elapsed) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *towing_player;
+    GAMEOBJECT *bomb;
+    NUVEC difference;
+    float distance;
+    char *engage_params[2];
+    if (packet == NULL || packet->apiobj == NULL || packet->apiobj->objptr == NULL) {
+        return 1;
+    }
+    object = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (player->cable != NULL && player->cable->target != NULL && player->cable->target->id == 0x31) {
+        bomb = player->cable->target;
+        towing_player = player;
+    } else if (player2 != NULL && player2->cable != NULL && player2->cable->target != NULL && player2->cable->target->id == 0x31) {
+        bomb = player2->cable->target;
+        towing_player = player2;
+    } else {
+        bomb = NULL;
+        towing_player = NULL;
+    }
+    if (bomb != NULL && towing_player != NULL) {
+        if (object->cable != NULL && object->cable->target != bomb) {
+            object->cable->source = NULL;
+            object->cable = NULL;
+        }
+        if (object->cable == NULL) {
+            distance = NuVecXZDistSqr(&object->collision_position, &bomb->collision_position, &difference);
+            if (distance < max_cable_length * max_cable_length) {
+                object->cable = CreateCable(object, bomb, 1);
+            }
+        }
+        if (object->cable != NULL) {
+            if (object->ai_packet.locator != NULL) {
+                AIMoveInstruction(packet, &object->ai_packet.locator->pos, 0.0f, &object->ai_packet.locator->pathinfo, 1, 0.0f);
+            } else {
+                AIMoveInstruction(packet, &towing_player->ai_packet.pathpos, towing_player->ai_packet.mover,
+                                  &towing_player->ai_packet.pathinfo, 2, 99.0f);
+            }
+        } else {
+            AIMoveInstruction(packet, &bomb->ai_packet.pathpos, bomb->ai_packet.mover, &bomb->ai_packet.pathinfo, 1, 0.0f);
+        }
+    } else {
+        if (object->cable != NULL) {
+            object->cable->source = NULL;
+            object->cable = NULL;
+        }
+        AIMoveInstruction(packet, NULL, 0.0f, NULL, 4, packet->goalrange);
+    }
+    engage_params[0] = "goalrange 10";
+    engage_params[1] = "firerange 15";
+    Action_EngageOpponent(system, processor, packet, engage_params, 2, first_time, elapsed);
+    return 0;
+}
+
+int Action_AlertCreatures(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    GAMEOBJECT *object = NULL;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; index++) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            }
+        }
+        if (object != NULL) {
+            AlertSurroundingCreatures(object, &object->collision_position);
+        }
+    }
+    return 1;
+}
+
+int Action_SetLastAttacker(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    int index;
+    GAMEOBJECT *victim;
+    GAMEOBJECT *attacker;
+    char *value;
+
+    victim = NULL;
+    attacker = NULL;
+    if (first_time == 0) {
+        return 1;
+    }
+
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        victim = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    for (index = 0; index < count; ++index) {
+        value = NuStrIStr(params[index], "victim=");
+        if (value != NULL) {
+            victim = GetNamedGameObject(system, value + 7);
+            continue;
+        }
+        if (NuStrICmp(params[index], "attacker=opponent") == 0) {
+            if (packet != NULL && packet->opponent != NULL) {
+                attacker = (GAMEOBJECT *)packet->opponent->objptr;
+            }
+            continue;
+        }
+        value = NuStrIStr(params[index], "attacker=");
+        if (value != NULL) {
+            attacker = GetNamedGameObject(system, value + 9);
+        } else if (NuStrICmp(params[index], "attacker=player") == 0) {
+            attacker = (GAMEOBJECT *)system->player->objptr;
+        }
+    }
+    if (victim != NULL && attacker != NULL) {
+        victim->last_attacker = attacker;
+    }
+    return 1;
+}
+
+int Action_LinkTurretToController(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                  float elapsed) {
+    int index;
+    GIZTURRET *turret = NULL;
+    GAMEOBJECT *controller = NULL;
+    char *value;
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "turret=");
+            if (value != NULL) {
+                turret = FindTurret(WORLD->turret_sys, value + 7);
+            } else if ((value = NuStrIStr(params[index], "controller=")) != NULL) {
+                controller = GetNamedGameObject(system, value + 11);
+            }
+        }
+        if (turret != NULL) {
+            turret->controller = controller;
+        }
+    }
+    return 1;
+}
+
+int Action_TakeOver(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    int index;
+    int release = 0;
+    GAMEOBJECT *object = NULL;
+    GAMEOBJECT *target = NULL;
+    char *value;
+    int player_index;
+    if (first_time == 0) {
+        return 1;
+    }
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        target = object->takeover_target;
+    }
+    for (index = 0; index < count; ++index) {
+        value = NuStrIStr(params[index], "character=");
+        if (value != NULL) {
+            object = GetNamedGameObject(system, value + 10);
+        } else if ((value = NuStrIStr(params[index], "player=")) != NULL) {
+            player_index = (int)AIParamToFloat(&packet->processor, value + 7) - 1;
+            if (player_index >= 0 && player_index < 2) {
+                object = Player[player_index];
+            }
+        } else if ((value = NuStrIStr(params[index], "target=")) != NULL) {
+            target = GetNamedGameObject(system, value + 7);
+        } else if (NuStrIStr(params[index], "Opponent") != NULL) {
+            if (packet->opponent != NULL) {
+                target = (GAMEOBJECT *)packet->opponent->objptr;
+            }
+        } else if (NuStrIStr(params[index], "release") != NULL) {
+            release = 1;
+        }
+    }
+    if (object != NULL) {
+        if (target != NULL && release == 0) {
+            if ((target->character_data->model_flags & 0x40000000) != 0 &&
+                (target->player.character_context == 0x18 || target->player.character_context == 0x40)) {
+                return 0;
+            }
+            if (target->player.takeover_source == NULL && (target->character_data->game_character->flags & 0x40) != 0 &&
+                (object->character_data->model_flags & 0x10) == 0) {
+                TakeOverGameObject(object, target, 1, 0);
+            }
+        } else if (release != 0) {
+            ReleaseTakeOver(object);
+        }
+    }
+    return 1;
+}
+
+int Action_ReleaseTakeOver(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    GAMEOBJECT *object = NULL;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; index++) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            }
+        }
+        if (object != NULL && object->player.takeover_source != NULL) {
+            ReleaseTakeOver(object);
+        }
+    }
+    return 1;
+}
+
+int Action_RegisterTakeOverObject(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                  float elapsed) {
+    GAMEOBJECT *object = NULL;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; index++) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            }
+        }
+        if (object != NULL) {
+            RegisterTakeOverObject(object);
+        }
+    }
+    return 1;
+}
+
+int Action_EnablePickup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    int pickup;
+    int index;
+    if (first_time != 0) {
+        pickup = -1;
+        for (index = 0; index < count; index++) {
+            pickup = (int)AIParamToFloat(processor, params[index]);
+        }
+        if (pickup > -1) {
+            FUN_004695e0(pickup);
+        }
+    }
+    return 1;
+}
+
+int Action_AddGameMsgCount(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                           float elapsed) {
+    int index;
+    int current = 0;
+    int total = 0;
+    unsigned char red = 0;
+    unsigned char green = 0;
+    unsigned char blue = 0;
+    NUVEC *position = NULL;
+    GAMEOBJECT *object = NULL;
+    char *value;
+    AIMESSAGE *message;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            if (NuStrICmp("mypos", params[index]) == 0 && object != NULL) {
+                position = &object->collision_position;
+            } else if ((value = NuStrIStr(params[index], "total=")) != NULL) {
+                total = (int)AIParamToFloat(&packet->processor, value + 6);
+            } else if ((value = NuStrIStr(params[index], "count=")) != NULL) {
+                current = (int)AIParamToFloat(&packet->processor, value + 6);
+            } else if ((value = NuStrIStr(params[index], "messageval=")) != NULL) {
+                message = CheckAIMessage(gizaimessagesys, value + 11, NULL);
+                if (message != NULL) {
+                    current = (int)message->val;
+                }
+            } else if ((value = NuStrIStr(params[index], "Red=")) != NULL) {
+                red = (int)AIParamToFloat(&packet->processor, value + 4);
+            } else if ((value = NuStrIStr(params[index], "Green=")) != NULL) {
+                green = (int)AIParamToFloat(&packet->processor, value + 6);
+            } else if ((value = NuStrIStr(params[index], "Blue=")) != NULL) {
+                blue = (int)AIParamToFloat(&packet->processor, value + 5);
+            }
+        }
+        if (current != 0 && current <= total) {
+            AddGameMsgCount(position, current, total, red, green, blue);
+        }
+    }
+    return 1;
+}
+
+int Action_SetCanTakeOver(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    object = NULL;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (object != NULL) {
+            for (index = 0; index < count; ++index) {
+                if (NuStrICmp("True", params[index]) == 0) {
+                    object->can_take_over = 1;
+                } else if (NuStrIStr(params[index], "false") != NULL) {
+                    object->can_take_over = 0;
+                }
+            }
+            return 1;
+        }
+    }
+    return 1;
+}
+
+int Action_CanBeCarried(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                } else if ((value = NuStrIStr(params[index], "character=")) != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                }
+            }
+        }
+        if (object != NULL) {
+            if (object->player.character_context == 0x3e || object->player.takeover_source != NULL) {
+                ClearPlayerContext(object, 1);
+            }
+            object->can_be_carried = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_AwkwardShapeOverride(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                                float elapsed) {
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                } else if ((value = NuStrIStr(params[index], "character=")) != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                }
+            }
+        }
+        if (object != NULL) {
+            if (object->player.character_context == 0x3e || object->player.takeover_source != NULL) {
+                ClearPlayerContext(object, 1);
+            }
+            object->awkward_shape_override = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_IgnoreSlideTerrain(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                              float elapsed) {
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                } else if ((value = NuStrIStr(params[index], "character=")) != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                }
+            }
+        }
+        if (object != NULL) {
+            object->ignore_slide_terrain = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_SplineFollowTerrain(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                               float elapsed) {
+    GAMEOBJECT *object = NULL;
+    int enabled = 1;
+    char *value;
+    int index;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count != 0) {
+            for (index = 0; index < count; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                } else if ((value = NuStrIStr(params[index], "character=")) != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                }
+            }
+        }
+        if (object != NULL) {
+            object->spline_follow_terrain = enabled;
+        }
+    }
+    return 1;
+}
+
+int Action_AddMiscPickups(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    int value = 0;
+    int torpedo = 0;
+    GAMEOBJECT *object = NULL;
+    NUVEC *position;
+    int index;
+    char *parameter;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            parameter = NuStrIStr(params[index], "character=");
+            if (parameter != NULL) {
+                object = GetNamedGameObject(system, parameter + 10);
+            } else if ((parameter = NuStrIStr(params[index], "value=")) != NULL) {
+                value = (int)AIParamToFloat(&packet->processor, parameter + 6);
+            } else if ((parameter = NuStrIStr(params[index], "torpedo=")) != NULL) {
+                torpedo = (int)AIParamToFloat(&packet->processor, parameter + 8);
+            }
+        }
+        if (object != NULL) {
+            position = &object->collision_position;
+            if (position != NULL && (value != 0 || torpedo != 0)) {
+                AddMiscPickups(position, -1, value, torpedo);
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_SetLayer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time, float elapsed) {
+    int index;
+    unsigned int set_layers = 0;
+    unsigned int clear_layers = 0;
+    GAMEOBJECT *object = NULL;
+    char *value;
+    int layer;
+    if (first_time != 0) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                object = GetNamedGameObject(system, value + 10);
+            } else if ((value = NuStrIStr(params[index], "set_layer=")) != NULL) {
+                layer = (int)AIParamToFloat(&packet->processor, value + 10);
+                if (layer > 0 && layer <= 32) {
+                    set_layers |= 1 << (layer - 1);
+                }
+            } else if ((value = NuStrIStr(params[index], "clear_layer=")) != NULL) {
+                layer = (int)AIParamToFloat(&packet->processor, value + 12);
+                if (layer > 0 && layer <= 32) {
+                    clear_layers |= 1 << (layer - 1);
+                }
+            }
+        }
+        if (object != NULL) {
+            object->extra_layer_mask = (object->extra_layer_mask | set_layers) & ~clear_layers;
+        }
+    }
+    return 1;
+}
+
+int Action_CreateRider(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                       float elapsed) {
+    int index;
+    GAMEOBJECT *vehicle = NULL;
+    GAMEOBJECT *rider;
+    int model = -1;
+    char *script = NULL;
+    char *value;
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        vehicle = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "type");
+            if (value != NULL) {
+                if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
+                    model = LevelCharacterTypeIDFn(value + 5);
+                    if (model != 0xff) {
+                        model = LevelCharacterGlobalIDFn(model);
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "script")) != NULL) {
+                script = value + 7;
+            }
+        }
+        if (model != -1 && vehicle->player.takeover_source == NULL) {
+            if (script != NULL) {
+                rider = AddDynamicCreature(model, &vehicle->collision_position, 0, script, NULL, NULL, 0, NULL, NULL, 0, 0);
+            } else {
+                rider = AddDynamicCreature(model, &vehicle->collision_position, 0, "default", NULL, NULL, 0, NULL, NULL, 0, 0);
+            }
+            if (rider != NULL) {
+                TakeOverGameObject(rider, vehicle, 0, 1);
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_AddTorpedoPacket(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                            float elapsed) {
+    GAMEOBJECT *object = NULL;
+    int torpedoes = 0;
+    int index;
+    char *value;
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (first_time != 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "torpedo");
+            if (value != NULL) {
+                torpedoes = (int)AIParamToFloat(&packet->processor, value + 8);
+                if (torpedoes < 0) {
+                    torpedoes = 0;
+                } else if (torpedoes > getMaxTorpedos(NULL)) {
+                    torpedoes = getMaxTorpedos(NULL);
+                }
+            }
+        }
+    }
+    if (object != NULL) {
+        if (object->player.torpedo != NULL) {
+            FreeTorpedoPacket(object->player.torpedo);
+        }
+        object->player.torpedo = GetTorpedoPacket();
+        if (object->player.torpedo != NULL && torpedoes != 0) {
+            object->player.torpedo->count = torpedoes;
+            for (index = 0; index < torpedoes; ++index) {
+                object->player.torpedo->pickup_positions[index] = object->collision_position;
+                object->player.torpedo->pickup_timer = 0.8f;
+            }
+        }
+    }
+    return 1;
+}
+
+int Action_ThrowThermal(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                        float elapsed) {
+    GAMEOBJECT *object;
+    if (packet != NULL && packet->apiobj != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        object->player.character_context = 0x2f;
+        if (object->player.jump_variant_state == 1) {
+            object->player.context_animation = 0x71;
+        } else if (object->player.weapon_out) {
+            object->player.context_animation = 0x70;
+        } else {
+            object->player.context_animation = 0x67;
+        }
+        if (object->character_model->action_animations[object->player.context_animation] == NULL) {
+            object->player.context_animation = 0x67;
+        }
+        object->player.unknown_e20_25 = 0;
+        if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0, 0, 1);
+        } else {
+            object->player.context_timer = 1.0f;
+        }
+    }
+    return 1;
+}
+
+int Action_UseTimeBasedUpdate(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                              float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    int enabled = 0;
+    if (packet != NULL && packet->apiobj != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        if (first_time != 0) {
+            for (index = 0; index < count; ++index) {
+                if (NuStrICmp(params[index], "TRUE") == 0) {
+                    enabled = 1;
+                } else if (NuStrICmp(params[index], "FALSE") == 0) {
+                    enabled = 0;
+                }
+            }
+        }
+        object->no_time_based_update = enabled == 0;
+    }
+    return 1;
+}
+
+int Action_WalkBackwards(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                         float elapsed) {
+    int index;
+    GAMEOBJECT *object;
+    if (packet == NULL) {
+        return 1;
+    }
+    if (first_time != 0) {
+        packet->goalrange = 1.0f;
+        for (index = 0; index < count; ++index) {
+            if (AIActionParseSpeedFn == NULL || AIActionParseSpeedFn(params[index], &packet->speed) == 0) {
+                packet->goalrange = AIParamToFloatEx(packet, processor, params[index]);
+            }
+        }
+    }
+    if (packet->opponent != NULL && packet->opponent->ai != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+        AIMoveInstruction(packet, &packet->opponent->ai->pathpos, packet->opponent->ai->mover, &packet->opponent->ai->pathinfo, 2,
+                          packet->goalrange);
+        object->walk_backwards = 1;
+        object->ai_packet.speed = 1;
+    }
+    return 0;
+}
+
+int Action_ForceLightning(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                          float elapsed) {
+    GAMEOBJECT *object = NULL;
+    NUVEC target;
+    NUVEC direction;
+    NUVEC origins[2];
+    AILOCATOR *locator;
+    char *value;
+    float distance;
+    int index;
+    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+        object = (GAMEOBJECT *)packet->apiobj->objptr;
+    }
+    if (first_time != 0 && count > 0) {
+        for (index = 0; index < count; ++index) {
+            value = NuStrIStr(params[index], "locator=");
+            if (value != NULL) {
+                locator = AIPathFindLocator(system, value + 8);
+                if (locator != NULL) {
+                    processor->action_pos = locator->pos;
+                    processor->action_data1 = 1;
+                }
+            } else {
+                value = NuStrIStr(params[index], "randxz=");
+                if (value != NULL) {
+                    processor->action_data4 = AIParamToFloat(&packet->processor, value + 7);
+                }
+            }
+        }
+    }
+    if (object != NULL && processor->action_data1 != 0) {
+        ForceLightning_Origin(object, &origins[0], &origins[1]);
+        target = processor->action_pos;
+        if (processor->action_data4 > 0.0f) {
+            target.x += processor->action_data4 - 2.0f * (NuRandFloat() * processor->action_data4);
+            target.z += processor->action_data4 - 2.0f * (NuRandFloat() * processor->action_data4);
+        }
+        for (index = 0; index < 2; ++index) {
+            if (origins[index].y != 1000000000.0f) {
+                distance = NuVecDist(&target, &origins[index], &direction);
+                NuLgtLaser(lightning_type, lightning_sizew[0], lightning_sizel[0], lightning_sizewab[0], &origins[index], &direction,
+                           lightning_col[0], lightning_endw[0], distance);
+                PlaySfx("ForceLightningLp", &processor->action_pos);
+            }
+        }
+        packet->facepos = &processor->action_pos;
+    }
+    return 0;
+}
+
+void GameAIScriptAddLevelSfx(WORLDINFO *world, NULISTHDR *scripts) {
+    AISCRIPT *script;
+    AISTATE *state;
+    AIACTION *action;
+    char *name;
+    int index;
+    if (scripts != NULL) {
+        for (script = (AISCRIPT *)NuListGetHead(scripts); script != NULL; script = (AISCRIPT *)NuListGetNext(scripts, &script->lnk)) {
+            for (state = (AISTATE *)NuListGetHead(&script->states); state != NULL;
+                 state = (AISTATE *)NuListGetNext(&script->states, &state->lnk)) {
+                for (action = (AIACTION *)NuListGetHead(&state->actions); action != NULL;
+                     action = (AIACTION *)NuListGetNext(&state->actions, &action->lnk)) {
+                    if (action->actiondef != NULL && action->actiondef->fn == Action_PlaySfx) {
+                        for (index = 0; index < action->nparams; index++) {
+                            name = NuStrIStr(action->params[index], "name=");
+                            if (name != NULL) {
+                                AddLevelSfx(world, NULL, name + 5, -1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
