@@ -87,9 +87,7 @@ typedef struct PLAYERPACKET {
             NUVEC external_force;
             NUVEC launch_origin;
             NUVEC context_position_offset;
-            float context_animation_timer;
-            float unknown_770;
-            unsigned char unknown_774[4];
+            NUVEC camera_screen_position; /* where the camera sees it, z is negative behind the camera */
         };
 
         struct { /* the zip-up context: the path from where the player grabbed on to the landing */

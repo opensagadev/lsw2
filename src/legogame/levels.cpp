@@ -200,7 +200,7 @@ extern "C" {
     int qrand(void);
     int Collected(int character);
     void CollectDemoCharacters(void);
-    void FUN_004a8680(GAMEOBJECT *object);
+    void Move_DEFAULT(GAMEOBJECT *object);
     extern GAMEOBJECT *player;
     extern GAMEOBJECT *player2;
     int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1);
@@ -584,7 +584,7 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
         if (list != NULL && InModelList(list, id, NULL) != 0) {
             continue;
         }
-        if (CDataList[id].game_character == &g_unk0063c9d0 || CDataList[id].move_fn == FUN_004a8680) {
+        if (CDataList[id].game_character == &g_unk0063c9d0 || CDataList[id].move_fn == Move_DEFAULT) {
             continue;
         }
         if ((CDataList[id].model_flags & flags) != flags && ((flags & CHARACTER_MODEL_BOUNTY_HUNTER) == 0 || id != 0x7c)) {
