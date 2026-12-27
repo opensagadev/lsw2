@@ -40,7 +40,7 @@ extern "C" {
     void StartUpSequence(void);
 }
 
-extern int g_unk0066bed0;
+extern "C" int g_unk0066bed0;
 
 float g_unk0064f584 = 6.0f; /* how long the legal text stays */
 float g_unk0064f588 = 1.7f;

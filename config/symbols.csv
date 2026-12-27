@@ -13087,7 +13087,7 @@ address,symbol,size,ctype,unit
 0x0066bec4,?TextCrawlRotateY@@3GA,2,,legoapi/text.cpp
 0x0066bec8,?TextCrawlRotateZ@@3GA,2,,legoapi/text.cpp
 0x0066becc,?TextCrawlRed@@3IA,4,,legoapi/text.cpp
-0x0066bed0,_g_unk0066bed0,,,
+0x0066bed0,_g_unk0066bed0,4,,legoapi/text.cpp
 0x0066bed4,_g_unk0066bed4,,,
 0x0066bedc,_g_unk0066bedc,,,
 0x0066bee0,?TorpedoPackets@@3PAUTORPEDOPACKET@@A,2048,,legogame/torpedo.cpp

@@ -62,7 +62,9 @@ NUQFNT *g_unk0066bec0;
 u16 TextCrawlRotateY;
 u16 TextCrawlRotateZ;
 unsigned int TextCrawlRed;
-int g_unk0066bed0; /* whether the player chooses the language first */
+extern "C" {
+    int g_unk0066bed0; /* whether the player chooses the language first */
+}
 float TextCrawlTime;
 
 extern "C" {

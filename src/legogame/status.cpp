@@ -69,7 +69,7 @@ extern "C" {
     extern float g_unk00641bd4;
     extern int g_unk0064c9dc; /* the colour of the texts */
     extern int g_unk0064c9e0;
-    extern int g_unk0066a8c8;
+    extern int HubEpisodeBlue;
     void DrawCollection(COLLECT *collect, float x, float y, float size, struct APICHARACTERMODELLIST_s *list, float alpha, int not_loaded);
     extern int hub_from_superstory;
     extern int hub_from_mission;
@@ -1245,7 +1245,7 @@ extern "C" void DrawStatusPacket(void) {
                         }
                         DrawPlayerIcon(id, x, scale, 0.0f, size, 0x1c9, slide, slide, 1);
                         SmartTextEx((unsigned char *)TTab[CDataList[id].name_id], 0.0f, g_unk0064f5c8, 1.0f, g_unk0064f5cc, g_unk0064f5cc,
-                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, value * 128.0f);
+                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, value * 128.0f);
                     }
                 } else {
                     float from = -((1.0f - NuFabs(g_unk00641bbc)) + 1.0f);
@@ -1286,22 +1286,22 @@ extern "C" void DrawStatusPacket(void) {
                                     TTab[EDataList[packet->episode_id].text_id]);
                             value = g_unk0064f644 * 0.75f;
                             SmartTextEx((unsigned char *)text, 0.0f, g_unk0064f63c, 1.0f, value, value, value, 0, g_unk0064c9dc,
-                                        g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x4a], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == STATUS_STAGE_AREA_COMPLETE) {
                             SmartTextEx((unsigned char *)TTab[0x45], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x46], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == 7) {
                             SmartTextEx((unsigned char *)TTab[0x33c], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644,
-                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x33d], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644,
-                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == 8) {
                             SmartTextEx((unsigned char *)TTab[0x3d], 0.0f, 0.0f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                        g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == STATUS_STAGE_MISSION) {
                             if (packet->mission_state == MISSION_STATE_COMPLETE) {
                                 red = green = blue = 255;
@@ -1309,7 +1309,7 @@ extern "C" void DrawStatusPacket(void) {
                             } else {
                                 red = g_unk0064c9dc;
                                 green = g_unk0064c9e0;
-                                blue = g_unk0066a8c8;
+                                blue = HubEpisodeBlue;
                                 id = 0x36;
                             }
                             SmartTextEx((unsigned char *)TTab[id], 0.0f, 0.0f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, red,
@@ -1319,9 +1319,9 @@ extern "C" void DrawStatusPacket(void) {
                                                           : stage == STATUS_STAGE_EPISODE2_COMPLETE ? TTab[0x212]
                                                                                                     : TTab[0x226]),
                                         0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, g_unk0064c9dc,
-                                        g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x47], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         }
                     }
                 }
@@ -1384,7 +1384,7 @@ extern "C" void DrawStatusPacket(void) {
                     }
                     if (t > 0.0f) {
                         SmartTextEx((unsigned char *)TTab[0x45], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                    g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, t * 128.0f);
+                                    g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, t * 128.0f);
                     }
                 }
                 if (packet->step == 0) {
@@ -1413,7 +1413,7 @@ extern "C" void DrawStatusPacket(void) {
                         }
                     }
                     SmartTextEx((unsigned char *)TTab[0x4f], 0.0f, 0.05f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, ratio * 128.0f);
+                                g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, ratio * 128.0f);
                     rotation = 65536.0f * (NuFmod(GlobalTimer.time_elapsed, 4.0f) / 4.0f);
                     DrawPanel3DObjectNoAlpha(0.0f, ratio - 1.5f, 1.0f, 1.0f, 1.0f, 1.0f, NU_SIN_LUT(rotation * 2) * 1820.0f, rotation, 0,
                                              &WORLD->level_objects[0x1f2].special, 2);
@@ -1526,11 +1526,11 @@ extern "C" void DrawStatusPacket(void) {
                         }
                         DrawPlayerIcon(6, 0.0f, y + 0.225f, 0.0f, 0.4f, 0x1c9, slide, slide, 1);
                         SmartTextEx((unsigned char *)TTab[CDataList[6].name_id], 0.0f, -0.1f, 1.0f, g_unk0064f5cc, g_unk0064f5cc,
-                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, slide * 128.0f);
+                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, slide * 128.0f);
                     }
                     if (value > 0.0f) {
                         Text3DEx((unsigned char *)TTab[0x4b], 0.0f, 0.225f, 1.0f, g_unk0064f648, g_unk0064f648, g_unk0064f648, 0,
-                                 g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, value * 128.0f);
+                                 g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, value * 128.0f);
                     }
                 }
                 break;
@@ -1946,662 +1946,659 @@ extern "C" {
                 }
             }
         }
-        if (packet->player_count != 0) {
-            switch (packet->phases[packet->phase]) {
-                case STATUS_STAGE_COINS:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
+        if (packet->player_count == 0) {
+            return;
+        }
+        switch (packet->phases[packet->phase]) {
+            case STATUS_STAGE_COINS:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 1.0f;
+                        StatusDrawPlayerIcons = 1;
+                        break;
+                    case 1:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            packet->step = 2;
+                        }
+                        break;
+                    case 2:
+                        packet->unknown_93 = 0;
+                        for (i = 0; i < 2; ++i) {
+                            if (packet->coins_remaining[i] > 0) {
+                                limit = 100;
+                                count = 30;
+                                while (packet->coins_remaining[i] >= limit) {
+                                    limit *= 10;
+                                    count *= 10;
+                                }
+                                amount = count * elapsed;
+                                if (amount > packet->coins_remaining[i]) {
+                                    amount = packet->coins_remaining[i];
+                                } else if (amount < 1) {
+                                    amount = 1;
+                                }
+                                packet->coins_remaining[i] -= amount;
+                                IncreaseScore(packet->score, amount, 0);
+                                if (packet->coins_remaining[i] != 0) {
+                                    continue;
+                                }
+                            }
+                            ++packet->unknown_93;
+                        }
+                        PlaySfx("PickupCoin", NULL);
+                        if (packet->unknown_93 == 2) {
+                            packet->step = 3;
                             packet->phase_time = 0.0f;
                             packet->phase_duration = 1.0f;
-                            StatusDrawPlayerIcons = 1;
-                            break;
-                        case 1:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                packet->step = 2;
-                            }
-                            break;
-                        case 2:
-                            packet->unknown_93 = 0;
-                            for (i = 0; i < 2; ++i) {
-                                if (packet->coins_remaining[i] > 0) {
-                                    limit = 100;
-                                    count = 30;
-                                    while (packet->coins_remaining[i] >= limit) {
-                                        limit *= 10;
-                                        count *= 10;
-                                    }
-                                    amount = count * elapsed;
-                                    if (amount > packet->coins_remaining[i]) {
-                                        amount = packet->coins_remaining[i];
-                                    } else if (amount < 1) {
-                                        amount = 1;
-                                    }
-                                    packet->coins_remaining[i] -= amount;
-                                    IncreaseScore(packet->score, amount, 0);
-                                    if (packet->coins_remaining[i] != 0) {
-                                        continue;
-                                    }
-                                }
-                                ++packet->unknown_93;
-                            }
-                            PlaySfx("PickupCoin", NULL);
-                            if (packet->unknown_93 == 2) {
-                                packet->step = 3;
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 1.0f;
-                                if (packet->coins_total[0] + packet->coins_total[1] == 0) {
-                                    PlaySfx("MenuNoEntry", NULL);
-                                } else {
-                                    PlaySfx("Shop_BuyCheat", NULL);
-                                }
-                            }
-                            break;
-                        case 3:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_MINIKIT:
-                    switch (packet->step) {
-                        case 0:
-                            StatusNewMinikitCount = packet->new_minikits;
-                            if (StatusNewMinikitCount <= 0) {
-                                currentminikit = Game.area_save[packet->area_id].minikit_count;
+                            if (packet->coins_total[0] + packet->coins_total[1] == 0) {
+                                PlaySfx("MenuNoEntry", NULL);
                             } else {
-                                currentminikit = Game.area_save[packet->area_id].minikit_count - StatusNewMinikitCount;
+                                PlaySfx("Shop_BuyCheat", NULL);
                             }
+                        }
+                        break;
+                    case 3:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_MINIKIT:
+                switch (packet->step) {
+                    case 0:
+                        StatusNewMinikitCount = packet->new_minikits;
+                        if (StatusNewMinikitCount <= 0) {
+                            currentminikit = Game.area_save[packet->area_id].minikit_count;
+                        } else {
+                            currentminikit = Game.area_save[packet->area_id].minikit_count - StatusNewMinikitCount;
+                        }
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 1.0f;
+                        packet->step = 1;
+                        break;
+                    case 1:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
                             packet->phase_time = 0.0f;
-                            packet->phase_duration = 1.0f;
-                            packet->step = 1;
-                            break;
-                        case 1:
+                            if (StatusNewMinikitCount == 0) {
+                                PlaySfx("TrueJedi_NOT", NULL);
+                                packet->phase_duration = 1.0f;
+                                packet->step = 4;
+                                g_unk0066b95c = 0.0f;
+                            } else {
+                                packet->phase_duration = 0.5f;
+                                packet->step = 2;
+                                slideseek = 1.0f;
+                            }
+                        }
+                        break;
+                    case 2:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            packet->phase_time = 0.0f;
+                            packet->phase_duration = g_unk0064f5d8;
+                            packet->step = 3;
+                            PlaySfx("Jp_Ana_Jump", NULL);
+                        }
+                        break;
+                    case 3:
+                        if (StatusNewMinikitCount > 0) {
+                            old_time = packet->phase_time;
                             packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
+                            when = packet->phase_duration - jibberlen;
+                            if (old_time < when && packet->phase_time >= when) {
+                                NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                                PlaySfx("MK-Panel", NULL);
+                            }
+                            if (UpdateNewMiniKits(packet) == 1) {
                                 packet->phase_time = 0.0f;
-                                if (StatusNewMinikitCount == 0) {
-                                    PlaySfx("TrueJedi_NOT", NULL);
+                                if (currentminikit >= packet->minikit_count) {
                                     packet->phase_duration = 1.0f;
                                     packet->step = 4;
                                     g_unk0066b95c = 0.0f;
                                 } else {
                                     packet->phase_duration = 0.5f;
                                     packet->step = 2;
-                                    slideseek = 1.0f;
                                 }
                             }
-                            break;
-                        case 2:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = g_unk0064f5d8;
-                                packet->step = 3;
-                                PlaySfx("Jp_Ana_Jump", NULL);
-                            }
-                            break;
-                        case 3:
-                            if (StatusNewMinikitCount > 0) {
-                                old_time = packet->phase_time;
-                                packet->phase_time += elapsed;
-                                when = packet->phase_duration - jibberlen;
-                                if (old_time < when && packet->phase_time >= when) {
-                                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
-                                    PlaySfx("MK-Panel", NULL);
-                                }
-                                if (UpdateNewMiniKits(packet) == 1) {
-                                    packet->phase_time = 0.0f;
-                                    if (currentminikit >= packet->minikit_count) {
-                                        packet->phase_duration = 1.0f;
-                                        packet->step = 4;
-                                        g_unk0066b95c = 0.0f;
-                                    } else {
-                                        packet->phase_duration = 0.5f;
-                                        packet->step = 2;
-                                    }
-                                }
-                            } else {
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 3.0f;
-                                packet->step = 4;
-                                g_unk0066b95c = 0.0f;
-                            }
-                            if (packet->step == 4) {
-                                if (packet->new_minikit_complete != 0) {
-                                    packet->step = 6;
-                                    packet->phase_duration = 1.0f;
-                                } else {
-                                    PlaySfx("TrueJedi_NOT", NULL);
-                                }
-                            }
-                            break;
-                        case 4:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            }
-                            break;
-                        case 6:
-                            SetDrawGoldBrick(packet);
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                if (old_time < packet->phase_duration) {
-                                    AddStatusMiniKitParts();
-                                    NewStatusRumbleBuzz(-1, 1.0f, 0.1f, 0);
-                                    PlaySfx("Explode1", NULL);
-                                } else if (FindGameMsgsWithID(5, 0) == 0) {
-                                    PlaySfx("Shop_BuyCheat", NULL);
-                                    NextStatusPhase(packet);
-                                }
-                            } else if (GameTimer.update_count % 6 < 3 && (GameTimer.update_count - 1) % 6 >= 3) {
-                                NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_TRUE_JEDI:
-                case STATUS_STAGE_TRUE_JEDI_SCORE:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 1.0f;
-                            break;
-                        case 1:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                packet->step = 2;
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 3.0f;
-                                packet->buildup_percent = 0.0f;
-                                g_unk0064f638 = 5.0f;
-                            }
-                            break;
-                        case 2:
-                            SetDrawGoldBrick(packet);
-                            if (packet->buildup_done == 0) {
-                                target = (packet->buildup_coins * 100.0f) / packet->buildup_target;
-                                if (target > 99.0f) {
-                                    target = 99.0f;
-                                }
-                            } else {
-                                target = 100.0f;
-                            }
-                            packet->phase_time += elapsed;
-                            packet->buildup_percent += (100.0f / packet->phase_duration) * elapsed;
-                            if (packet->buildup_percent > target) {
-                                packet->buildup_percent = target;
-                            } else if (packet->buildup_percent >= g_unk0064f638) {
-                                PlaySfx("Status_GoldBarDec", NULL);
-                                g_unk0064f638 += 10.0f;
-                            }
-                            if (packet->phase_time > packet->phase_duration) {
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 1.0f;
-                                if (packet->phases[packet->phase] == STATUS_STAGE_TRUE_JEDI_SCORE) {
-                                    packet->step = 6;
-                                    PlaySfx("TrueJedi_NOT", NULL);
-                                } else {
-                                    packet->step = 3;
-                                    PlaySfx("TrueJedi_100pc", NULL);
-                                }
-                            }
-                            break;
-                        case 3:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 1.0f;
-                                packet->step = 6;
-                                g_unk0066b95c = 0.0f;
-                            }
-                            break;
-                        case 6:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_NEW_CHARACTERS:
-                    packet->phase_time += elapsed;
-                    if (packet->step != 0) {
-                        if (packet->phase_time >= packet->phase_duration) {
-                            AddToCollection(StatusNewCharacterIds[packet->step - 1]);
-                            PlaySfx("LegoClicks", NULL);
-                            ++packet->step;
+                        } else {
                             packet->phase_time = 0.0f;
                             packet->phase_duration = 3.0f;
-                            if (StatusNewCharacterIds[packet->step - 1] == -1) {
-                                NextStatusPhase(packet);
-                            }
+                            packet->step = 4;
+                            g_unk0066b95c = 0.0f;
                         }
-                    } else {
-                        packet->phase_duration = 1.0f;
-                        if (packet->phase_time >= packet->phase_duration) {
-                            packet->step = 1;
-                            if (StatusNewCharacterIds[0] == -1) {
-                                PlaySfx("MenuNoEntry", NULL);
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                                NextStatusPhase(packet);
+                        if (packet->step == 4) {
+                            if (packet->new_minikit_complete != 0) {
+                                packet->step = 6;
+                                packet->phase_duration = 1.0f;
                             } else {
-                                packet->phase_time = 0.0f;
-                                packet->phase_duration = 3.0f;
+                                PlaySfx("TrueJedi_NOT", NULL);
                             }
                         }
-                    }
-                    break;
-                case 6:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
+                        break;
+                    case 4:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        }
+                        break;
+                    case 6:
+                        SetDrawGoldBrick(packet);
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            if (old_time < packet->phase_duration) {
+                                AddStatusMiniKitParts();
+                                NewStatusRumbleBuzz(-1, 1.0f, 0.1f, 0);
+                                PlaySfx("Explode1", NULL);
+                            } else if (FindGameMsgsWithID(5, 0) == 0) {
+                                PlaySfx("Shop_BuyCheat", NULL);
+                                NextStatusPhase(packet);
+                            }
+                        } else if (GameTimer.update_count % 6 < 3 && (GameTimer.update_count - 1) % 6 >= 3) {
+                            NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_TRUE_JEDI:
+            case STATUS_STAGE_TRUE_JEDI_SCORE:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 1.0f;
+                        break;
+                    case 1:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            packet->step = 2;
+                            packet->phase_time = 0.0f;
+                            packet->phase_duration = 3.0f;
+                            packet->buildup_percent = 0.0f;
+                            g_unk0064f638 = 5.0f;
+                        }
+                        break;
+                    case 2:
+                        SetDrawGoldBrick(packet);
+                        if (packet->buildup_done == 0) {
+                            target = (packet->buildup_coins * 100.0f) / packet->buildup_target;
+                            if (target > 99.0f) {
+                                target = 99.0f;
+                            }
+                        } else {
+                            target = 100.0f;
+                        }
+                        packet->phase_time += elapsed;
+                        packet->buildup_percent += (100.0f / packet->phase_duration) * elapsed;
+                        if (packet->buildup_percent > target) {
+                            packet->buildup_percent = target;
+                        } else if (packet->buildup_percent >= g_unk0064f638) {
+                            PlaySfx("Status_GoldBarDec", NULL);
+                            g_unk0064f638 += 10.0f;
+                        }
+                        if (packet->phase_time > packet->phase_duration) {
                             packet->phase_time = 0.0f;
                             packet->phase_duration = 1.0f;
-                            break;
-                        case 1:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
+                            if (packet->phases[packet->phase] == STATUS_STAGE_TRUE_JEDI_SCORE) {
+                                packet->step = 6;
+                                PlaySfx("TrueJedi_NOT", NULL);
+                            } else {
+                                packet->step = 3;
+                                PlaySfx("TrueJedi_100pc", NULL);
                             }
-                            break;
-                    }
-                    break;
-                case 7:
-                case 8:
-                case STATUS_STAGE_EPISODE1_COMPLETE:
-                case STATUS_STAGE_EPISODE2_COMPLETE:
-                case STATUS_STAGE_EPISODE3_COMPLETE:
-                case STATUS_STAGE_AREA_COMPLETE:
-                case STATUS_STAGE_SUPER_STORY_COMPLETE:
-                case STATUS_STAGE_MISSION:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
+                        }
+                        break;
+                    case 3:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
                             packet->phase_time = 0.0f;
-                            packet->phase_duration = 4.0f;
+                            packet->phase_duration = 1.0f;
+                            packet->step = 6;
+                            g_unk0066b95c = 0.0f;
+                        }
+                        break;
+                    case 6:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_NEW_CHARACTERS:
+                packet->phase_time += elapsed;
+                if (packet->step != 0) {
+                    if (packet->phase_time >= packet->phase_duration) {
+                        AddToCollection(StatusNewCharacterIds[packet->step - 1]);
+                        PlaySfx("LegoClicks", NULL);
+                        ++packet->step;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 3.0f;
+                        if (StatusNewCharacterIds[packet->step - 1] == -1) {
+                            NextStatusPhase(packet);
+                        }
+                    }
+                } else {
+                    packet->phase_duration = 1.0f;
+                    if (packet->phase_time >= packet->phase_duration) {
+                        packet->step = 1;
+                        if (StatusNewCharacterIds[0] == -1) {
+                            PlaySfx("MenuNoEntry", NULL);
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                            NextStatusPhase(packet);
+                        } else {
+                            packet->phase_time = 0.0f;
+                            packet->phase_duration = 3.0f;
+                        }
+                    }
+                }
+                break;
+            case 6:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 1.0f;
+                        break;
+                    case 1:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        }
+                        break;
+                }
+                break;
+            case 7:
+            case 8:
+            case STATUS_STAGE_EPISODE1_COMPLETE:
+            case STATUS_STAGE_EPISODE2_COMPLETE:
+            case STATUS_STAGE_EPISODE3_COMPLETE:
+            case STATUS_STAGE_AREA_COMPLETE:
+            case STATUS_STAGE_SUPER_STORY_COMPLETE:
+            case STATUS_STAGE_MISSION:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 4.0f;
+                        break;
+                    case 1:
+                        SetDrawGoldBrick(packet);
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            if (packet->phases[packet->phase] == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
+                                *packet->score = packet->reward_score;
+                            }
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            if (packet->phases[packet->phase] == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP) {
+                                PlaySfx("MenuNoEntry", NULL);
+                            } else {
+                                PlaySfx("StatusAward", NULL);
+                            }
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        } else if (packet->phases[packet->phase] == STATUS_STAGE_MISSION &&
+                                   packet->mission_state == MISSION_STATE_COMPLETE) {
+                            when = packet->phase_duration - 0.75f;
+                            if (old_time < when && packet->phase_time >= when) {
+                                CoinTotalScale = 1.5f;
+                                NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                                PlaySfx("Shop_BuyCheat", NULL);
+                            } else if (packet->phase_time >= 0.75f && packet->phase_time < when) {
+                                PlaySfx("PickupCoin", NULL);
+                            }
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_RED_BRICK:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 5.0f;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.75f && packet->phase_time >= 0.75f) {
+                            PlaySfx("TrueJedi_100pc", NULL);
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_GOLD_BRICK:
+                count = Game.gold_bricks - packet->previous_gold_bricks - 1;
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = count * 2.5f + 7.0f;
+                        cointotal_i_obj[0] = cointotal_i_obj[1] = 0x1e5;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
                             break;
-                        case 1:
-                            SetDrawGoldBrick(packet);
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                if (packet->phases[packet->phase] == STATUS_STAGE_MISSION &&
-                                    packet->mission_state == MISSION_STATE_COMPLETE) {
-                                    *packet->score = packet->reward_score;
-                                }
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                if (packet->phases[packet->phase] == STATUS_STAGE_MISSION &&
-                                    packet->mission_state == MISSION_STATE_TIME_UP) {
-                                    PlaySfx("MenuNoEntry", NULL);
-                                } else {
-                                    PlaySfx("StatusAward", NULL);
-                                }
+                        }
+                        for (i = 0; i <= count; ++i) {
+                            when = i * 2.5f + 2.0f;
+                            if (old_time < when && packet->phase_time >= when) {
+                                PlaySfx("TrueJedi_100pc", NULL);
                                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            } else if (packet->phases[packet->phase] == STATUS_STAGE_MISSION &&
-                                       packet->mission_state == MISSION_STATE_COMPLETE) {
-                                when = packet->phase_duration - 0.75f;
-                                if (old_time < when && packet->phase_time >= when) {
+                                amount = packet->previous_gold_bricks + i + 1;
+                                sprintf(text, "%i/%i", amount, GOLDBRICKPOINTS);
+                                AddFancyMessage(text, 0.0f, 0.3f, 0.75f, 1.25f, 1, 1);
+                                message_position.x = 0.0f;
+                                message_position.y = 0.0375f;
+                                message_position.z = 1.0f;
+                                if (packet->gold_brick_messages[i] == 0x4d) {
+                                    NuStrCpy(text, TTab[packet->gold_brick_messages[i]]);
+                                    NuStrCat(text, " - ");
+                                    NuStrCat(text, TTab[packet->free_play != 0 ? 0x338 : 0x337]);
+                                    message = text;
+                                } else {
+                                    message = TTab[packet->gold_brick_messages[i]];
+                                }
+                                AddGameMessage(message, &message_position, 0.7f, &message_position, 0.7f, 255, 0, 127, 0x4020, 2.0f);
+                                if (amount > 60) {
+                                    IncreaseScore(packet->score, 100000, 0);
                                     CoinTotalScale = 1.5f;
-                                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
                                     PlaySfx("Shop_BuyCheat", NULL);
-                                } else if (packet->phase_time >= 0.75f && packet->phase_time < when) {
+                                    Text_MakeScore(100000, text);
+                                    AddFancyMessage(text, 0.0f, -STATSPOSY, 0.5f, 1.25f, 0, 0);
+                                }
+                            }
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_BONUS_WIN:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 4.0f;
+                        StatusDrawPlayerIcons = 1;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        } else if (old_time < 2.0f && packet->phase_time >= 2.0f) {
+                            PlaySfx("TrueJedi_100pc", NULL);
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                            ++BonusScore[packet->bonus_winner];
+                            sprintf(text, "%i", BonusScore[packet->bonus_winner]);
+                            if (packet->bonus_winner == 0) {
+                                position.x = -0.015f;
+                                gamemsg_align = 8;
+                            } else {
+                                position.x = 0.015f;
+                                gamemsg_align = 2;
+                            }
+                            position.y = STATSPOSY;
+                            position.z = 1.0f;
+                            AddGameMessage(text, &position, 0.7f, &position, 2.1f, 255, 255, 255, 0x4028, 1.0f);
+                        } else if (packet->phase_time < 2.0f && NuFmod(old_time, 0.2f) < 0.1f && NuFmod(packet->phase_time, 0.2f) >= 0.1f) {
+                            PlaySfx("PickupHeart", NULL);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_BONUS_TIME:
+            case 27:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 4.0f;
+                        break;
+                    case 1:
+                        SetDrawGoldBrick(packet);
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            if (packet->new_best_time != 0.0f) {
+                                PlaySfx("StatusAward", NULL);
+                            } else {
+                                PlaySfx("MenuNoEntry", NULL);
+                            }
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_BONUS_COMPLETE:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        when = packet->newly_completed != 0 ? 4.0f : 0.5f;
+                        packet->phase_duration = when;
+                        StatusDrawPlayerIcons = 1;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        } else if (packet->newly_completed != 0 && old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            PlaySfx("StatusAward", NULL);
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_ALL_MINIKITS:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 6.5f;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            PlaySfx("StatusAward", NULL);
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        } else if (old_time < 4.0f && packet->phase_time >= 4.0f) {
+                            PlaySfx("Char_Icon_App", NULL);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_PROMPT:
+                packet->phase_time += elapsed;
+                if (packet->phase_time >= 0.5f) {
+                    for (i = 0; i < 2; ++i) {
+                        if (selected) {
+                            break;
+                        }
+                        if (packet->player_active[i] != 0) {
+                            if ((GamePad[i].buttons_pressed & g_unk0370fd0c) != 0) {
+                                selected = 1;
+                            } else if ((packet->free_play == 0 && packet->continue_story != 0 &&
+                                        (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||
+                                         Game.area_save[packet->next_area].unlocked != 0)) ||
+                                       packet->super_bonus != 0 || packet->unknown_a7 != 0 || packet->mission_state != MISSION_STATE_NONE) {
+                                if (status_prompt > 0 &&
+                                    ((GamePad[i].left_pressed & 0x1000) != 0 || (GamePad[i].buttons_pressed & 0x1000) != 0)) {
+                                    PlaySfx("MenuMove", NULL);
+                                    --status_prompt;
+                                } else if (status_prompt < 1 &&
+                                           ((GamePad[i].left_pressed & 0x4000) != 0 || (GamePad[i].buttons_pressed & 0x4000) != 0)) {
+                                    PlaySfx("MenuMove", NULL);
+                                    ++status_prompt;
+                                }
+                            }
+                        }
+                    }
+                    if (selected) {
+                        if (packet->continue_story != 0 && packet->next_area != -1 && (packet->area->flags & 2) == 0 &&
+                            Game.area_save[packet->next_area].unlocked == 0) {
+                            packet->exit = 1;
+                        } else {
+                            packet->exit = status_prompt;
+                        }
+                        NextStatusPhase(packet);
+                        PlaySfx("MenuSelect", NULL);
+                        packet->phase_duration = 1.0f;
+                    }
+                }
+                break;
+            case STATUS_STAGE_EXIT:
+                packet->phase_time += elapsed;
+                if (packet->phase_time >= packet->phase_duration) {
+                    NextStatusPhase(packet);
+                    if (packet->phase < packet->phase_count - 1) {
+                        packet->phase_duration = 0.1f;
+                    } else {
+                        FinishStatusPacket(packet->exit);
+                    }
+                }
+                break;
+            case STATUS_STAGE_SAVE:
+                if (packet->save_step == 3) {
+                    packet->phase_time += elapsed;
+                    if (packet->phase_time >= packet->phase_duration) {
+                        if (packet->super_story != 0) {
+                            NextStatusPhase(packet);
+                        } else if (packet->exit != 0 || packet->free_play != 0 || packet->mission_state != MISSION_STATE_NONE) {
+                            NextStatusPhase(packet);
+                        } else {
+                            FinishStatusPacket(0);
+                        }
+                    }
+                } else if (packet->save_step == 0) {
+                    packet->save_step = 1;
+                    if (TriggerAutoSave() == 0) {
+                        packet->save_step = 3;
+                        NewMenu(1000, -1, -1);
+                    }
+                } else if (DAT_006c9578 == 0) {
+                    packet->save_step = 3;
+                }
+                break;
+            case STATUS_STAGE_FADE:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 0.6f;
+                        break;
+                    case 1:
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            FinishStatusPacket(packet->exit);
+                        }
+                        break;
+                }
+                break;
+            case STATUS_STAGE_SUPER_STORY_TIME:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 5.0f;
+                        packet->original_score = *packet->score;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
+                        packet->phase_time += elapsed;
+                        if (packet->phase_time >= packet->phase_duration) {
+                            *packet->score = packet->time_reward_score;
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            if (packet->new_best_time != 0.0f) {
+                                PlaySfx("StatusAward", NULL);
+                            } else {
+                                PlaySfx("MenuNoEntry", NULL);
+                            }
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                        }
+                        if (packet->new_best_time != 0.0f) {
+                            if (old_time < 4.0f && packet->phase_time >= 4.0f) {
+                                CoinTotalScale = 1.5f;
+                                NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                                PlaySfx("Shop_BuyCheat", NULL);
+                            }
+                            if (packet->phase_time >= 4.5f) {
+                                *packet->score = packet->time_reward_score;
+                            } else if (packet->phase_time >= 0.5f && packet->phase_time < 4.0f) {
+                                target = NU_SIN_LUT_F(16384.0f * ((packet->phase_time - 0.5f) / 3.5f));
+                                reward = (packet->time_reward_score - packet->original_score) * target;
+                                *packet->score = packet->original_score;
+                                IncreaseScore(packet->score, reward, 0);
+                                if ((int)(old_time * 5.0f) != (int)(packet->phase_time * 5.0f)) {
                                     PlaySfx("PickupCoin", NULL);
                                 }
                             }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_RED_BRICK:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 5.0f;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.75f && packet->phase_time >= 0.75f) {
-                                PlaySfx("TrueJedi_100pc", NULL);
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_GOLD_BRICK:
-                    count = Game.gold_bricks - packet->previous_gold_bricks - 1;
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = count * 2.5f + 7.0f;
-                            cointotal_i_obj[0] = cointotal_i_obj[1] = 0x1e5;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                                break;
-                            }
-                            for (i = 0; i <= count; ++i) {
-                                when = i * 2.5f + 2.0f;
-                                if (old_time < when && packet->phase_time >= when) {
-                                    PlaySfx("TrueJedi_100pc", NULL);
-                                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                                    amount = packet->previous_gold_bricks + i + 1;
-                                    sprintf(text, "%i/%i", amount, GOLDBRICKPOINTS);
-                                    AddFancyMessage(text, 0.0f, 0.3f, 0.75f, 1.25f, 1, 1);
-                                    message_position.x = 0.0f;
-                                    message_position.y = 0.0375f;
-                                    message_position.z = 1.0f;
-                                    if (packet->gold_brick_messages[i] == 0x4d) {
-                                        NuStrCpy(text, TTab[packet->gold_brick_messages[i]]);
-                                        NuStrCat(text, " - ");
-                                        NuStrCat(text, TTab[packet->free_play != 0 ? 0x338 : 0x337]);
-                                        message = text;
-                                    } else {
-                                        message = TTab[packet->gold_brick_messages[i]];
-                                    }
-                                    AddGameMessage(message, &message_position, 0.7f, &message_position, 0.7f, 255, 0, 127, 0x4020, 2.0f);
-                                    if (amount > 60) {
-                                        IncreaseScore(packet->score, 100000, 0);
-                                        CoinTotalScale = 1.5f;
-                                        PlaySfx("Shop_BuyCheat", NULL);
-                                        Text_MakeScore(100000, text);
-                                        AddFancyMessage(text, 0.0f, -STATSPOSY, 0.5f, 1.25f, 0, 0);
-                                    }
-                                }
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_BONUS_WIN:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 4.0f;
-                            StatusDrawPlayerIcons = 1;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            } else if (old_time < 2.0f && packet->phase_time >= 2.0f) {
-                                PlaySfx("TrueJedi_100pc", NULL);
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                                ++BonusScore[packet->bonus_winner];
-                                sprintf(text, "%i", BonusScore[packet->bonus_winner]);
-                                if (packet->bonus_winner == 0) {
-                                    position.x = -0.015f;
-                                    gamemsg_align = 8;
-                                } else {
-                                    position.x = 0.015f;
-                                    gamemsg_align = 2;
-                                }
-                                position.y = STATSPOSY;
-                                position.z = 1.0f;
-                                AddGameMessage(text, &position, 0.7f, &position, 2.1f, 255, 255, 255, 0x4028, 1.0f);
-                            } else if (packet->phase_time < 2.0f && NuFmod(old_time, 0.2f) < 0.1f &&
-                                       NuFmod(packet->phase_time, 0.2f) >= 0.1f) {
-                                PlaySfx("PickupHeart", NULL);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_BONUS_TIME:
-                case 27:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 4.0f;
-                            break;
-                        case 1:
-                            SetDrawGoldBrick(packet);
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                if (packet->new_best_time != 0.0f) {
-                                    PlaySfx("StatusAward", NULL);
-                                } else {
-                                    PlaySfx("MenuNoEntry", NULL);
-                                }
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_BONUS_COMPLETE:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            when = packet->newly_completed != 0 ? 4.0f : 0.5f;
-                            packet->phase_duration = when;
-                            StatusDrawPlayerIcons = 1;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            } else if (packet->newly_completed != 0 && old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                PlaySfx("StatusAward", NULL);
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_ALL_MINIKITS:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 6.5f;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                PlaySfx("StatusAward", NULL);
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            } else if (old_time < 4.0f && packet->phase_time >= 4.0f) {
-                                PlaySfx("Char_Icon_App", NULL);
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_PROMPT:
-                    packet->phase_time += elapsed;
-                    if (packet->phase_time >= 0.5f) {
-                        for (i = 0; i < 2; ++i) {
-                            if (selected) {
-                                break;
-                            }
-                            if (packet->player_active[i] != 0) {
-                                if ((GamePad[i].buttons_pressed & g_unk0370fd0c) != 0) {
-                                    selected = 1;
-                                } else if ((packet->free_play == 0 && packet->continue_story != 0 &&
-                                            (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||
-                                             Game.area_save[packet->next_area].unlocked != 0)) ||
-                                           packet->super_bonus != 0 || packet->unknown_a7 != 0 ||
-                                           packet->mission_state != MISSION_STATE_NONE) {
-                                    if (status_prompt > 0 &&
-                                        ((GamePad[i].left_pressed & 0x1000) != 0 || (GamePad[i].buttons_pressed & 0x1000) != 0)) {
-                                        PlaySfx("MenuMove", NULL);
-                                        --status_prompt;
-                                    } else if (status_prompt < 1 &&
-                                               ((GamePad[i].left_pressed & 0x4000) != 0 || (GamePad[i].buttons_pressed & 0x4000) != 0)) {
-                                        PlaySfx("MenuMove", NULL);
-                                        ++status_prompt;
-                                    }
-                                }
-                            }
                         }
-                        if (selected) {
-                            if (packet->continue_story != 0 && packet->next_area != -1 && (packet->area->flags & 2) == 0 &&
-                                Game.area_save[packet->next_area].unlocked == 0) {
-                                packet->exit = 1;
-                            } else {
-                                packet->exit = status_prompt;
-                            }
-                            NextStatusPhase(packet);
-                            PlaySfx("MenuSelect", NULL);
-                            packet->phase_duration = 1.0f;
-                        }
-                    }
-                    break;
-                case STATUS_STAGE_EXIT:
-                    packet->phase_time += elapsed;
-                    if (packet->phase_time >= packet->phase_duration) {
-                        NextStatusPhase(packet);
-                        if (packet->phase < packet->phase_count - 1) {
-                            packet->phase_duration = 0.1f;
-                        } else {
-                            FinishStatusPacket(packet->exit);
-                        }
-                    }
-                    break;
-                case STATUS_STAGE_SAVE:
-                    if (packet->save_step == 3) {
+                        break;
+                }
+                break;
+            case STATUS_STAGE_SUPER_STORY_SCORE:
+                switch (packet->step) {
+                    case 0:
+                        packet->step = 1;
+                        packet->phase_time = 0.0f;
+                        packet->phase_duration = 5.0f;
+                        packet->original_score = *packet->score;
+                        break;
+                    case 1:
+                        old_time = packet->phase_time;
                         packet->phase_time += elapsed;
                         if (packet->phase_time >= packet->phase_duration) {
-                            if (packet->super_story != 0) {
-                                NextStatusPhase(packet);
-                            } else if (packet->exit != 0 || packet->free_play != 0 || packet->mission_state != MISSION_STATE_NONE) {
-                                NextStatusPhase(packet);
+                            *packet->score = packet->final_reward_score;
+                            NextStatusPhase(packet);
+                        } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
+                            if (packet->new_best_score != 0) {
+                                PlaySfx("StatusAward", NULL);
                             } else {
-                                FinishStatusPacket(0);
+                                PlaySfx("MenuNoEntry", NULL);
                             }
+                            NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                         }
-                    } else if (packet->save_step == 0) {
-                        packet->save_step = 1;
-                        if (TriggerAutoSave() == 0) {
-                            packet->save_step = 3;
-                            NewMenu(1000, -1, -1);
-                        }
-                    } else if (DAT_006c9578 == 0) {
-                        packet->save_step = 3;
-                    }
-                    break;
-                case STATUS_STAGE_FADE:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 0.6f;
-                            break;
-                        case 1:
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                FinishStatusPacket(packet->exit);
+                        if (packet->final_reward_score != packet->original_score) {
+                            if (old_time < 4.0f && packet->phase_time >= 4.0f) {
+                                CoinTotalScale = 1.5f;
+                                NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                                PlaySfx("Shop_BuyCheat", NULL);
                             }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_SUPER_STORY_TIME:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 5.0f;
-                            packet->original_score = *packet->score;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
-                                *packet->score = packet->time_reward_score;
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                if (packet->new_best_time != 0.0f) {
-                                    PlaySfx("StatusAward", NULL);
-                                } else {
-                                    PlaySfx("MenuNoEntry", NULL);
-                                }
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            }
-                            if (packet->new_best_time != 0.0f) {
-                                if (old_time < 4.0f && packet->phase_time >= 4.0f) {
-                                    CoinTotalScale = 1.5f;
-                                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
-                                    PlaySfx("Shop_BuyCheat", NULL);
-                                }
-                                if (packet->phase_time >= 4.5f) {
-                                    *packet->score = packet->time_reward_score;
-                                } else if (packet->phase_time >= 0.5f && packet->phase_time < 4.0f) {
-                                    target = NU_SIN_LUT_F(16384.0f * ((packet->phase_time - 0.5f) / 3.5f));
-                                    reward = (packet->time_reward_score - packet->original_score) * target;
-                                    *packet->score = packet->original_score;
-                                    IncreaseScore(packet->score, reward, 0);
-                                    if ((int)(old_time * 5.0f) != (int)(packet->phase_time * 5.0f)) {
-                                        PlaySfx("PickupCoin", NULL);
-                                    }
-                                }
-                            }
-                            break;
-                    }
-                    break;
-                case STATUS_STAGE_SUPER_STORY_SCORE:
-                    switch (packet->step) {
-                        case 0:
-                            packet->step = 1;
-                            packet->phase_time = 0.0f;
-                            packet->phase_duration = 5.0f;
-                            packet->original_score = *packet->score;
-                            break;
-                        case 1:
-                            old_time = packet->phase_time;
-                            packet->phase_time += elapsed;
-                            if (packet->phase_time >= packet->phase_duration) {
+                            if (packet->phase_time >= 4.0f) {
                                 *packet->score = packet->final_reward_score;
-                                NextStatusPhase(packet);
-                            } else if (old_time < 0.5f && packet->phase_time >= 0.5f) {
-                                if (packet->new_best_score != 0) {
-                                    PlaySfx("StatusAward", NULL);
-                                } else {
-                                    PlaySfx("MenuNoEntry", NULL);
-                                }
-                                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                            }
-                            if (packet->final_reward_score != packet->original_score) {
-                                if (old_time < 4.0f && packet->phase_time >= 4.0f) {
-                                    CoinTotalScale = 1.5f;
-                                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
-                                    PlaySfx("Shop_BuyCheat", NULL);
-                                }
-                                if (packet->phase_time >= 4.0f) {
-                                    *packet->score = packet->final_reward_score;
-                                } else if (packet->phase_time >= 0.5f && packet->phase_time < 4.0f) {
-                                    target = 1.0f - NU_COS_LUT_F(16384.0f * ((packet->phase_time - 0.5f) / 3.5f));
-                                    reward = target * (packet->final_reward_score - packet->original_score);
-                                    *packet->score = packet->original_score;
-                                    IncreaseScore(packet->score, reward, 0);
-                                    if ((int)(old_time * 5.0f) != (int)(packet->phase_time * 5.0f)) {
-                                        PlaySfx("PickupCoin", NULL);
-                                    }
+                            } else if (packet->phase_time >= 0.5f && packet->phase_time < 4.0f) {
+                                target = 1.0f - NU_COS_LUT_F(16384.0f * ((packet->phase_time - 0.5f) / 3.5f));
+                                reward = target * (packet->final_reward_score - packet->original_score);
+                                *packet->score = packet->original_score;
+                                IncreaseScore(packet->score, reward, 0);
+                                if ((int)(old_time * 5.0f) != (int)(packet->phase_time * 5.0f)) {
+                                    PlaySfx("PickupCoin", NULL);
                                 }
                             }
-                            break;
-                    }
-                    break;
-            }
+                        }
+                        break;
+                }
+                break;
         }
         StatusRumbleUpdate();
         if (packet->player_count == 0 && GameTimer.time_elapsed >= 5.0f) {
