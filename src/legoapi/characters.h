@@ -141,7 +141,7 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     f32 layer_distance_low;            // 0x0bc
     f32 ai_update_distances[4];        // 0x0c0
     u8 ai_update_intervals[4];         // 0x0d0
-    unsigned char pad_0d4[0xc];        // 0x0d4
+    i16 sfx_misc[6];                   // 0x0d4, up to the first -1
     i16 sfx_die;                       // 0x0e0
     i16 sfx_hurt;                      // 0x0e2
     i16 sfx_engine;                    // 0x0e4

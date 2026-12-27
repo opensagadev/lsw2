@@ -14,8 +14,8 @@ extern "C" {
 
 /* A teleport: a spline a character crawls or flies along, with two flaps at its ends. */
 typedef struct TELEPORT_CONFIG {
-    NUGSPLINE *path; /* 0x00 */
-    float unknown_04;
+    NUGSPLINE *path;             /* 0x00 */
+    float duration;              /* 0x04 */
     float range_squared;         /* 0x08 */
     unsigned char flags;         /* 0x0c, 1: no way back, 2: with a range of its own, 4: slow, 8: the flaps open the other way */
     signed char chain;           /* 0x0d, of obstacles, -1 without one */

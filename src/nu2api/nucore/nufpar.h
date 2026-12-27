@@ -67,6 +67,7 @@ void NuFParResume(NUFPAR *fp);
 void NuFParInit(int max_fpars, int buffsize);
 void NuFParClose(NUFPAR *fp);
 NUFPAR *NuFParOpen(NUFILE fh);
+NUFPAR *NuFParCreateMem(char *name, void *start, int size);
 void NuFParDestroy(NUFPAR *fp);
 NUFPAR *NuFParCreate(char *fname);
 

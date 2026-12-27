@@ -510,3 +510,21 @@ NUFPAR *NuFParCreate(char *fname) {
     }
     return NULL;
 }
+
+NUFPAR *NuFParCreateMem(char *name, void *start, int size) {
+    NUFILE fh;
+    NUFPAR *fp;
+
+    if (size != 0 && start != NULL) {
+        fh = NuMemFileOpen(start, size, NUFILE_READ);
+        if (fh != 0) {
+            fp = NuFParOpen(fh);
+            if (fp != NULL) {
+                NuStrCpy(fp->fname, name);
+                return fp;
+            }
+            NuFileClose(fh);
+        }
+    }
+    return NULL;
+}
