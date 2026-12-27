@@ -34,8 +34,6 @@ typedef struct binkplayer_s {
     int unknown_0c;
     int playing;
     NUTEX tex; /* a material's render target */
-    int unknown_30;
-    int unknown_34;
     int tid;
     IDirect3DSurface9 *surface; /* tex's, drawn into instead of the screen */
     int width;

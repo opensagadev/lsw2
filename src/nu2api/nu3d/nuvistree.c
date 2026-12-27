@@ -3,7 +3,7 @@
 
 #define VISIBILITY_ALTERNATE_WIDTH zxs
 extern int TreeInitialised;
-void VisibilityZeroMatrix(NUMTX *matrix);
+void NuMtxSetZero(NUMTX *matrix);
 extern NUMTX VisibilityPrimaryPlaneMatrix;
 extern NUMTX VisibilityAlternatePlaneMatrix;
 
@@ -24,7 +24,7 @@ void VisibilityTreeInitialise(void) {
         inverse_horizontal = 1.0f / NuFsqrt(squared);
         squared = vertical * vertical + near_squared;
         inverse_vertical = 1.0f / NuFsqrt(squared);
-        VisibilityZeroMatrix(&VisibilityPrimaryPlaneMatrix);
+        NuMtxSetZero(&VisibilityPrimaryPlaneMatrix);
         VisibilityPrimaryPlaneMatrix._00 = -near_distance * inverse_horizontal;
         VisibilityPrimaryPlaneMatrix._20 = -horizontal * inverse_horizontal;
         VisibilityPrimaryPlaneMatrix._01 = -VisibilityPrimaryPlaneMatrix._00;
@@ -46,7 +46,7 @@ void VisibilityTreeInitialise(void) {
         inverse_horizontal = 1.0f / NuFsqrt(squared);
         squared = vertical * vertical + near_squared;
         inverse_vertical = 1.0f / NuFsqrt(squared);
-        VisibilityZeroMatrix(&VisibilityAlternatePlaneMatrix);
+        NuMtxSetZero(&VisibilityAlternatePlaneMatrix);
         VisibilityAlternatePlaneMatrix._00 = -near_distance * inverse_horizontal;
         VisibilityAlternatePlaneMatrix._20 = -horizontal * inverse_horizontal;
         VisibilityAlternatePlaneMatrix._01 = -VisibilityAlternatePlaneMatrix._00;

@@ -23,4 +23,6 @@ float NuExp10(float x);
 float NuAtan2(float dx, float dy);
 float NuPowFast(float x, float y);
 
+float NuAtan2DAF(float dx, float dy);
+
 #endif

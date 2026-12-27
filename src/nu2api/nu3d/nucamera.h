@@ -34,6 +34,17 @@ typedef struct nuclipplanes_s {
     _VUMTX AbsScissorPlanes;
 } NUCLIPPLANES;
 
+/* A camera's own clip matrix (NuCameraCalcClipMtx). */
+typedef struct nucamclip_s {
+    NUMTX clip;
+    NUMTX proj;
+    int flags; /* 1: proj is set */
+    float farclip;
+    float nearclip;
+    float xscale;
+    float yscale;
+} NUCAMCLIP;
+
 /* Outcodes of a point against the frustum (or the scissor region) in view space. */
 #define NUCAMERA_OUT_LEFT 0x01
 #define NUCAMERA_OUT_RIGHT 0x02

@@ -35,4 +35,7 @@ void NuVecMtxTransform(NUVEC *v, NUVEC *v0, NUMTX *m0);
 
 void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
 
+void NuVec4MtxTransformHVU0(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0);
+int NuVecClipTestPointVU0(NUVEC *v, NUMTX *m);
+
 #endif

@@ -39,12 +39,12 @@ typedef struct nutex_s {
     int *pal;
     i16 unknown_18; /* copied into the slot (both 0xfe) */
     i16 unknown_1a;
+    int unknown_1c;
+    void *d3dsurface;
 } NUTEX;
 
 typedef struct nusystex_s {
     NUTEX tex;
-    int unknown_1c;
-    void *d3dsurface;
     void *d3dtexture;
     int ref;
     int unknown_2c;

@@ -50,7 +50,7 @@ float g_unk00653a8c = 0.5f;
 
 int g_unk008f881c;
 
-int g_unk008fcba4;
+extern int g_unk008fcba4;
 
 static VARIPTR buffer_start;
 
