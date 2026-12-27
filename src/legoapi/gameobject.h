@@ -142,7 +142,8 @@ typedef struct PLAYERPACKET {
     struct bolt_s *blocked_bolt;                    /* 0x548 */
     struct obstacle_s *obstacle;                    /* 0x54c, the one it pulls the lever of */
     int spawn_state;                                /* 0x550 */
-    unsigned char unknown_554[0xc];                 /* 0x554 */
+    int unknown_554[2];                             /* 0x554 */
+    unsigned int unknown_55c;                       /* 0x55c */
     void *glow_object;                              /* 0x560 */
     void *glow_pending;                             /* 0x564 */
     struct GameObject_s *airborne_collision_target; /* 0x568 */
@@ -460,6 +461,13 @@ typedef struct GameObject_s {
         unsigned int portal_flags;
 
         struct {
+            unsigned int portal_flags_low : 18;
+            unsigned int in_portal : 1;
+            unsigned int in_portal_flag : 1;
+            unsigned int portal_flags_high : 12;
+        };
+
+        struct {
             unsigned char combat_flags;
             unsigned char combat_flags2;
             unsigned char combat_flags3;
@@ -523,7 +531,7 @@ typedef struct GameObject_s {
             unsigned int : 1;
             unsigned int being_towed : 1;
             unsigned int ignore_slide_terrain : 1;
-            unsigned int : 1;
+            unsigned int flags_ef4_bit_8 : 1;
             unsigned int spline_follow_terrain : 1;
         };
     };

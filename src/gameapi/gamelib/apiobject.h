@@ -61,11 +61,11 @@ typedef char check_ANIMPACKET_size[sizeof(ANIMPACKET) == 0x54 ? 1 : -1];
 typedef struct CHARACTERANIM_CONFIG {
     char *name;                        /* 0x00 */
     i16 action_id;                     /* 0x04 */
-    unsigned char minimum_repetitions; /* 0x06 */
-    unsigned char maximum_repetitions; /* 0x07 */
+    unsigned char load_group;          /* 0x06 */
+    unsigned char priority;            /* 0x07 */
     u16 flags;                         /* 0x08 */
-    unsigned char load_group;          /* 0x0a */
-    unsigned char priority;            /* 0x0b */
+    unsigned char minimum_repetitions; /* 0x0a */
+    unsigned char maximum_repetitions; /* 0x0b */
     float blend_in_time;               /* 0x0c */
     float blend_out_time;              /* 0x10 */
     float playback_rate;               /* 0x14 */
@@ -215,6 +215,15 @@ extern "C" {
 #endif
     extern int pc_hw_feature_10;
     void dummyFunc(void);
+    void APIObjectRegisterAnimRedirect(int (*callback)(CHARACTERANIM_CONFIG *, char *));
+    void APILoadCharacterModels(APICHARACTERMODELLIST *list, int area_animation, VARIPTR *buffer, VARIPTR buffer_end, int area_models);
+    void APIDumpCharacterModels(int mode);
+    int InModelList(APICHARACTERMODELLIST *list, int id, int *out_index);
+    float AnimDuration(int character_id, int animation, float start_frame, float end_frame, int subtract_blend_out);
+    void ResetAnimPacket(ANIMPACKET *packet, int animation);
+    float *AnimPlaying(ANIMPACKET *packet, int animation, int target, int source);
+    int CurrentAnim(ANIMPACKET *packet);
+    float AnimSpeed(CHARACTER_MODEL_LAYERS *model, int animation);
     int NewRayCast(NUVEC *position, NUVEC *movement, float radius, int scan_flags);
     float APIObjectSafeDivide(float a, float b);
     void AddFiniteShotDebrisEffect2(int *handle, int effect, NUVEC *position, NUVEC *emitter_momentum, NUVEC *particle_momentum, int count);

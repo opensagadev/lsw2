@@ -526,7 +526,7 @@ extern "C" void ResetCutScenes(void) {
     CutSceneWaiting = 0;
     cutaudiopaused = 0;
     CutBorderScale = 0.0f;
-    if (reset_restart && ((WORLD->current_level->flags & 0x20) || WORLD->level_progress == NULL || !(*(int *)WORLD->level_progress & 2))) {
+    if (reset_restart && ((WORLD->current_level->flags & 0x20) || WORLD->level_progress == NULL || !(WORLD->level_progress->flags & 2))) {
         found = NULL;
         if (CutScenePlayer && WORLD->cutscene_count > 0) {
             found = &WORLD->cutscenes[CutScenePlayer->cutscene];

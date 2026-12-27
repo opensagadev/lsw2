@@ -21,6 +21,13 @@ typedef struct LEVELSFXENTRY {
     unsigned char unknown_00f; /* 0xf */
 } LEVELSFXENTRY;
 
+/* What the player has done in a level: kept when the level is left (more members follow). */
+typedef struct level_progress_s {
+    unsigned int flags; /* 0x0 */
+    unsigned int unknown_04;
+    u64 disabled_ai_objects; /* 0x8, a bit for each game object that is switched off */
+} LEVELPROGRESS;
+
 /* An object of the game in the level's scene. */
 typedef struct LEVEL_OBJECT_RUNTIME {
     NUHSPECIAL special;   /* 0x0 */
@@ -103,8 +110,8 @@ typedef struct WORLDINFO_s {
     struct rtlset *rtl_set;                 /* 0x113c */
     unsigned char unknown_1140[8];
     struct LEVEL_OBJECT_RUNTIME *level_objects; /* 0x1148 */
-    unsigned char unknown_114c[4];
-    struct nugspline_s *start_cam_spline; /* 0x1150 */
+    void *player_starts;                        /* 0x114c */
+    struct nugspline_s *start_cam_spline;       /* 0x1150 */
     unsigned char unknown_1154[0x1184 - 0x1154];
     struct nugspline_s **camera_splines; /* 0x1184 */
     unsigned char unknown_1188[0x11ac - 0x1188];
