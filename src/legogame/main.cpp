@@ -183,7 +183,7 @@ extern "C" {
     extern int PLAYERCOUNT;
     extern int LastLData;
     extern int makefreeplaymodellist;
-    extern int level_already_loaded;
+    extern volatile int level_already_loaded; // shared with the thread that loads levels; saga-pc declares it so
     extern int next_level;
     extern WORLDINFO *LWORLD;
     extern int new_level_from_menu;
@@ -587,7 +587,7 @@ void NuMainRenderWorld(void) {
 
 extern "C" int NuMain(int argc, char **argv) {
     int moved;
-    char id[64];
+    char id[61];
     float saved_frametime;
     WORLDINFO *saved_world;
     int previous_vbcnt;
@@ -685,7 +685,7 @@ extern "C" int NuMain(int argc, char **argv) {
         if (g_unk0066a340 == 0) {
             ReArrangeLevelBuffers();
         }
-        if (level_already_loaded == -1 || Level != level_already_loaded) {
+        if (level_already_loaded == -1 || level_already_loaded != Level) {
             next_level = Level;
             g_unk03707748 = 0;
             WorldInfo_StreamLevel(NULL);
@@ -759,9 +759,14 @@ extern "C" int NuMain(int argc, char **argv) {
             pause_fade = 0.0f;
             moved = 0;
             RenderBufferSwap();
-            FRAMETIME = g_unk036f60b4;
+            // The counter is volatile: the original loads it three times here and uses none of the values. Which
+            // variables took them is a guess.
+            g_unk0066a3a8 = nuvideo_global_vbcnt;
+            g_unk0066a3b0 = nuvideo_global_vbcnt;
+            previous_vbcnt = nuvideo_global_vbcnt;
             g_unk0066a3a8 = 0;
             g_unk0066a3b0 = 0;
+            FRAMETIME = g_unk036f60b4;
             if (g_unk0064bb70 != 0) {
                 g_unk0064bb64 = -1;
                 waiting_for_level = -1;

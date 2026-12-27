@@ -273,9 +273,10 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     NUMTX mtx;
     NUVEC shadow_position;
     GameObject_s *obj = NULL;
-    CUTINFO *cut = NULL;
-    DEFORMERWEIGHTSARRAY **weights;
+    CUTINFO *cut;
     float reflection_height = 2000000.0f;
+    int layer_mask = -1;
+    DEFORMERWEIGHTSARRAY **weights;
     float ground_height;
     float radius;
     float alpha;
@@ -283,7 +284,6 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     float frames;
     float blend_frames;
     float start_frame;
-    int layer_mask = -1;
     int is_visible;
     unsigned int animation;
     CHARACTER_MODEL_LAYERS *model;
@@ -308,6 +308,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     int index;
     int i;
 
+    cut = NULL;
     for (i = 0; i < WORLD->cutscene_count && cut == NULL; i++) {
         if (WORLD->cutscenes[i].instance == icutscene) {
             cut = &WORLD->cutscenes[i];
@@ -382,8 +383,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
         if (blend_frames <= 0.0f) {
             icutchar->blend = 1.0f;
         } else {
-            frames = FRAMETIME * 60.0f;
-            icutchar->blend += 1.0f / blend_frames * frames;
+            icutchar->blend += (FRAMETIME * 60.0f) * (1.0f / blend_frames);
         }
         if (icutchar->blend >= 1.0f) {
             icutchar->blend = 0.0f;
@@ -430,8 +430,9 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
         if (joint_anim_b != NULL && icutchar->blendto_animix != 0xff && icutchar->blendto_animix > 0 &&
             (cut == NULL || cut != CutStopInfo || !CutSceneWaiting)) {
             frames = FRAMETIME * 60.0f;
-            icutchar->frame2 += frames * rate;
-            if (icutchar->frame2 > joint_anim_b->_endframe) {
+            frames = icutchar->frame2 + frames * rate;
+            icutchar->frame2 = frames;
+            if (frames > joint_anim_b->_endframe) {
                 if (model->animation_configs[icutchar->blendto_animix - 1]->flags & CHARANIM_CYCLE) {
                     icutchar->frame2 = icutchar->frame2 - joint_anim_b->_endframe + 1.0f;
                 } else {
@@ -455,8 +456,9 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     if (joint_anim != NULL && icutchar->current_animix != 0xff && icutchar->current_animix > 0 &&
         (cut == NULL || cut != CutStopInfo || !CutSceneWaiting)) {
         frames = FRAMETIME * 60.0f;
-        icutchar->frame1 += frames * rate;
-        if (icutchar->frame1 > joint_anim->_endframe) {
+        frames = icutchar->frame1 + frames * rate;
+        icutchar->frame1 = frames;
+        if (frames > joint_anim->_endframe) {
             if (model->animation_configs[icutchar->current_animix - 1]->flags & CHARANIM_CYCLE) {
                 icutchar->frame1 = icutchar->frame1 - joint_anim->_endframe + 1.0f;
             } else {
@@ -481,9 +483,9 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
         scene_mtx = &mtx;
     }
     DrawCharacterScene(WORLD, id, scene_mtx, NULL);
-    ground_height = 2000000.0f;
     surface = -1;
     platform = -1;
+    ground_height = 2000000.0f;
     shadow_done = 0;
     if ((cutchar->flags & 0x10) && CutBlobShadowAlpha > 0 && !(character->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) && id != 0xef) {
         if (config->blob_shadow_alpha < 255) {
@@ -622,6 +624,7 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
     int surface;
     int i;
     NUHSPECIAL *special;
+    OBJECTTABLE *object;
 
     if (rigid->flags & CUTRIGID_REFLECTION) {
         if (NuVecDistSqr((NUVEC *)&mtx->_30, (NUVEC *)&g_unk03735dc8, NULL) < CutReflectRange2) {
@@ -635,12 +638,13 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
                     reflection._21 = -reflection._21;
                     reflection._31 = height - (reflection._31 - height);
                     special = NULL;
-                    for (i = LEVELOBJECT_REF_FIRST; special == NULL && i < LEVELOBJECT_REF_END;) {
-                        if (WORLD->level_objects[i].active &&
-                            NuStrICmp(NuSpecialGetName(&irigid->special), ObjectTable[i - 0x21].name) == 0) {
+                    for (object = &ObjectTable[LEVELOBJECT_REF_FIRST - 0x21], i = LEVELOBJECT_REF_FIRST;
+                         special == NULL && i < LEVELOBJECT_REF_END;) {
+                        if (WORLD->level_objects[i].active && NuStrICmp(NuSpecialGetName(&irigid->special), object->name) == 0) {
                             special = &WORLD->level_objects[i].special;
                         } else {
                             i++;
+                            object++;
                         }
                     }
                     if (special == NULL) {

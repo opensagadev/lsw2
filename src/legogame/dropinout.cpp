@@ -51,8 +51,9 @@ static void CheckForPlayersTurnedOff(void) {
         if (Player[i] != NULL && !(Player[i]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
             !(Player[i]->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
             for (j = 2; j < 8; j++) {
-                if (Player[j] != NULL && !(Player[j]->portal_flags & 0xa00000) && Player[j]->player.character_context != 0x25 &&
-                    Player[j]->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && ON_GROUND(Player[j])) {
+                if (Player[j] != NULL && !Player[j]->tag_disabled && !Player[j]->cannot_drop_in &&
+                    Player[j]->player.character_context != 0x25 && Player[j]->player.character_context != CHARACTER_CONTEXT_BIG_JUMP &&
+                    ON_GROUND(Player[j])) {
                     TagCharacter(Player[i], Player[j]);
                 }
             }
@@ -101,56 +102,60 @@ extern "C" int PlayersDropInOut(void) {
         if (obj == NULL || Paused || menu != -1 || (obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
             continue;
         }
-        if (!((VehicleArea && obj->player.character_context != 0x25) ||
-              (!CUTSTOPGAME && MiniCutCam != 2 && !(obj->portal_flags & 0xa00000) && obj->player.character_context != 0x25 &&
-               obj->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && ((obj->model_draw_result && ON_SCREEN(obj)) || force_join) &&
-               (force_join || obj->ground_flags != 0 || obj->id == 0x19 ||
-                (obj->player.jump_variant_state == 1 && obj->character_data->game_character->hover_height > 0.0f))))) {
-            joined = 0;
+        joined = 0;
+        if ((VehicleArea && obj->player.character_context != 0x25) ||
+            (!CUTSTOPGAME && MiniCutCam != 2 && !obj->tag_disabled && !obj->cannot_drop_in && obj->player.character_context != 0x25 &&
+             obj->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && ((obj->model_draw_result && ON_SCREEN(obj)) || force_join) &&
+             (force_join || obj->ground_flags != 0 || obj->id == 0x19 ||
+              (obj->player.jump_variant_state == 1 && obj->character_data->game_character->hover_height > 0.0f)))) {
+            joined = 1;
+        } else {
             for (j = 2; j < 8; j++) {
-                if (Player[j] != NULL &&
+                GAMEOBJECT *target = Player[j];
+
+                if (target != NULL &&
                     ((VehicleArea && obj->player.character_context != 0x25) ||
-                     (!CUTSTOPGAME && MiniCutCam != 2 && !(Player[j]->portal_flags & 0xa00000) &&
-                      Player[j]->player.character_context != 0x25 && Player[j]->player.character_context != CHARACTER_CONTEXT_BIG_JUMP &&
-                      Player[j]->model_draw_result && ON_GROUND(Player[j]) && ON_SCREEN(Player[j]))) &&
-                    TagCharacter(obj, Player[j])) {
-                    obj = Player[j];
+                     (!CUTSTOPGAME && MiniCutCam != 2 && !target->tag_disabled && !target->cannot_drop_in &&
+                      target->player.character_context != 0x25 && target->player.character_context != CHARACTER_CONTEXT_BIG_JUMP &&
+                      target->model_draw_result && ON_GROUND(target) && ON_SCREEN(target))) &&
+                    TagCharacter(obj, target)) {
+                    obj = target;
                     joined = 1;
                     break;
                 }
             }
-            if (!joined) {
-                if (!VehicleArea) {
-                    if (drop_back_in_timer == 0.0f && !force_join) {
-                        drop_back_in_timer = DropBackInDelay;
-                    }
-                    if (GamePad[i].buttons_pressed & PADBIT_START) {
-                        obj->flags_ef0 |= 0x40000;
-                    }
+        }
+        if (joined) {
+            obj->flags_1fc_word |= APIOBJECT_FLAG_PLAYER_ACTIVE;
+            obj->player.hud_icon_timer = 2.0f;
+            obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
+            pc_storescreendata();
+            JoinInTime = 0.0f;
+            changed = 1;
+            SetHitPoints(obj, g_unk03713108[i]);
+            ResetForceLineOfSight(obj);
+            obj->flags_ef0 &= ~0x30000;
+            obj->camera_blocked_time = 0.0f;
+            if (MiniCutCam != 2 && !VehicleArea) {
+                GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+            }
+            if (VehicleArea && obj->player.character_context != 0x25) {
+                StartDropIn(obj);
+            }
+            obj->flags_ef0 |= 0x10;
+            PlaySfx("SwChar", &obj->collision_position);
+            drop_back_in_timer = 0.0f;
+            force_join = 0;
+        } else {
+            if (!VehicleArea) {
+                if (drop_back_in_timer == 0.0f && !force_join) {
+                    drop_back_in_timer = DropBackInDelay;
                 }
-                continue;
+                if (GamePad[i].buttons_pressed & PADBIT_START) {
+                    obj->flags_ef0 |= 0x40000;
+                }
             }
         }
-        obj->flags_1fc_word |= APIOBJECT_FLAG_PLAYER_ACTIVE;
-        obj->player.hud_icon_timer = 2.0f;
-        obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
-        pc_storescreendata();
-        JoinInTime = 0.0f;
-        changed = 1;
-        SetHitPoints(obj, g_unk03713108[i]);
-        ResetForceLineOfSight(obj);
-        obj->flags_ef0 &= ~0x30000;
-        obj->camera_blocked_time = 0.0f;
-        if (MiniCutCam != 2 && !VehicleArea) {
-            GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
-        }
-        if (VehicleArea && obj->player.character_context != 0x25) {
-            StartDropIn(obj);
-        }
-        obj->flags_ef0 |= 0x10;
-        PlaySfx("SwChar", &obj->collision_position);
-        drop_back_in_timer = 0.0f;
-        force_join = 0;
     }
     if (!VehicleArea && !CUTSTOPGAME && !MiniCutCam && menu != 0xb && menu != 0xa && menu != 0xc && menu != 9) {
         drop = -1;
@@ -167,8 +172,9 @@ extern "C" int PlayersDropInOut(void) {
                             Player[j]->flags_ef0 &= ~0x40000;
                         }
                     }
-                } else if (obj->player.keep_time < 2.0f && (obj->model_draw_result || !FAR_OFF_SCREEN(obj)) &&
-                           !(obj->portal_flags & 0xa00000)) {
+                } else if (obj->player.keep_time >= 2.0f) {
+                    continue;
+                } else if ((obj->model_draw_result || !FAR_OFF_SCREEN(obj)) && !obj->tag_disabled && !obj->cannot_drop_in) {
                     drop_back_in_timer = 0.000001f;
                 }
             } else if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&

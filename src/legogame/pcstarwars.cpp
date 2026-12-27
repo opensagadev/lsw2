@@ -24,7 +24,7 @@ extern "C" {
     extern GAMEOBJECT *player;
     extern int next_level;
     extern int waiting_for_level;
-    extern int level_already_loaded;
+    extern volatile int level_already_loaded; // shared with the thread that loads levels; saga-pc declares it so
     extern int casting_shadowmap;
     extern int g_unk0064f714;
     extern int g_unk0370fd0c;

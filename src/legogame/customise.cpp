@@ -219,7 +219,7 @@ static void UpdateCustomPieceAnim(CUSTOMPIECEANIM *anim, u16 minimum, u16 maximu
         anim->elapsed += FRAMETIME;
         if (anim->elapsed >= anim->duration) {
             anim->elapsed = anim->duration;
-            anim->hold_time = 0.5f * (qrand() * (1.0f / 65535.0f)) + 0.5f;
+            anim->hold_time = (float)(0.5f * (qrand() * (1.0f / 65535.0f))) + 0.5f;
         }
         anim->current_angle = RotDiff(anim->start_angle, anim->target_angle) *
                                   (1.0f - (NU_SIN_LUT((int)(anim->elapsed / anim->duration * 32768.0f + 16384.0f)) + 1.0f) * 0.5f) +
@@ -289,8 +289,8 @@ void Customise_SetNameAndIcon(int index) {
         name = g_unk00661e68[side];
         name[0] = '\0';
         first = NULL;
-        second.piece = NULL;
         third.piece = NULL;
+        second.piece = NULL;
         for (i = 0; i < 11; i++) {
             counts[i] = 0;
         }
@@ -440,36 +440,38 @@ static int Customise_PieceAvailable(CUSTOMISEPIECE *piece) {
 }
 
 static int Customise_SelectLeft(int index, int count, int player, int category) {
-    int i;
+    int i = 0;
+    int found = 0;
 
-    i = 0;
-    do {
-        if (i >= count) {
-            break;
-        }
+    while (!found && i < count) {
         index--;
         if (index < 0) {
             index += count;
         }
-        i++;
-    } while (!Customise_PieceAvailable(&g_unk00643600[category].pieces[index]));
+        if (Customise_PieceAvailable(&g_unk00643600[category].pieces[index])) {
+            found = 1;
+        } else {
+            i++;
+        }
+    }
     return index;
 }
 
 static int Customise_SelectRight(int index, int count, int player, int category) {
-    int i;
+    int i = 0;
+    int found = 0;
 
-    i = 0;
-    do {
-        if (i >= count) {
-            break;
-        }
+    while (!found && i < count) {
         index++;
         if (index >= count) {
             index -= count;
         }
-        i++;
-    } while (!Customise_PieceAvailable(&g_unk00643600[category].pieces[index]));
+        if (Customise_PieceAvailable(&g_unk00643600[category].pieces[index])) {
+            found = 1;
+        } else {
+            i++;
+        }
+    }
     return index;
 }
 
@@ -943,7 +945,7 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
             NuVecAdd(&offset, &offset, position);
             AddGameDebris(WORLD->game_debris_sys, 0x78, &offset);
             AddGameDebris(WORLD->game_debris_sys, 0x59, &offset);
-        } else if (g_unk0064f714 ? pressed & GAMEPAD_SPECIAL : pressed & GAMEPAD_TAG) {
+        } else if ((g_unk0064f714 && (pressed & GAMEPAD_SPECIAL)) || (!g_unk0064f714 && (pressed & GAMEPAD_TAG))) {
             int old_mode;
             int length;
 
@@ -980,15 +982,15 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
         } else {
             float delay = g_unk00661f90[side] == CUSTOMISE_NAME_EDIT ? 0.1f : 0.25f;
             int category = g_unk00661ff4[side];
-            int pieces = g_unk00643600[category].count;
-            int piece = Game.customiser[side][category];
             int old_category = category;
-            int old_piece = piece;
+            int pieces = g_unk00643600[category].count;
+            int old_piece = Game.customiser[side][category];
+            int piece = old_piece;
+            int right = pressed & 0x2000;
             int up = pressed & 0x1000;
+            int up_held = held & 0x1000;
             int down = pressed & 0x4000;
             int left = pressed & 0x8000;
-            int right = pressed & 0x2000;
-            int up_held = held & 0x1000;
             int down_held = held & 0x4000;
             int left_held = held & 0x8000;
             int right_held = held & 0x2000;
@@ -1097,6 +1099,7 @@ extern "C" void Customise_Draw3D(void) {
     int flash;
     int i;
     int j;
+    int blade;
 
     if (!WORLD->customise_spline) {
         return;
@@ -1158,11 +1161,12 @@ extern "C" void Customise_Draw3D(void) {
                 if (&WORLD->level_objects[11].special) {
                     NuSpecialDrawAt(&WORLD->level_objects[11].special, &mtx);
                 }
-                if (&WORLD->level_objects[piece->weapon_model + 1].special) {
-                    NuSpecialDrawAt(&WORLD->level_objects[piece->weapon_model + 1].special, &mtx);
+                blade = piece->weapon_model + 1;
+                if (&WORLD->level_objects[blade].special) {
+                    NuSpecialDrawAt(&WORLD->level_objects[blade].special, &mtx);
                     if (flash) {
                         NuVecAdd((NUVEC *)&mtx._30, (NUVEC *)&mtx._30, &g_unk037130e0[i]);
-                        NuSpecialDrawAt(&WORLD->level_objects[piece->weapon_model + 1].special, &mtx);
+                        NuSpecialDrawAt(&WORLD->level_objects[blade].special, &mtx);
                     }
                 }
                 continue;
@@ -1209,8 +1213,7 @@ extern "C" void Customise_Draw3D(void) {
             NuSpecialDrawAt(special, &mtx);
             if (j == 4) {
                 scale.x = -1.0f;
-                scale.y = 1.0f;
-                scale.z = 1.0f;
+                scale.y = scale.z = 1.0f;
                 NuMtxPreScale(&mtx, &scale);
                 NuSpecialDrawAt(special, &mtx);
             } else if (j == 5) {
@@ -1247,19 +1250,14 @@ extern "C" void Customise_MenuDrawPanel(void) {
     alternate[0] = alternate[1] = -1;
     if (GAMEDEMO) {
         if (MapPacket.active_player[0] && MapPacket.active_player[1]) {
-            if (MapPacket.selected[0]) {
-                select[0] = -1;
-                other[0] = -1;
-                back[0] = 0x2d8;
-            } else {
-                back[0] = 0x56;
-            }
-            if (MapPacket.selected[1]) {
-                select[1] = -1;
-                other[1] = -1;
-                back[1] = 0x2d8;
-            } else {
-                back[1] = 0x56;
+            for (i = 0; i < 2; i++) {
+                if (MapPacket.selected[i]) {
+                    select[i] = -1;
+                    other[i] = -1;
+                    back[i] = 0x2d8;
+                } else {
+                    back[i] = 0x56;
+                }
             }
         } else {
             back[0] = back[1] = 0x2ca;
@@ -1272,9 +1270,7 @@ extern "C" void Customise_MenuDrawPanel(void) {
                 side = i;
             }
             if (g_unk00661f90[side] == CUSTOMISE_NAME_EDIT) {
-                select[i] = -1;
-                back[i] = -1;
-                other[i] = -1;
+                select[i] = other[i] = back[i] = -1;
                 alternate[i] = 0x14e;
             } else if (g_unk00661f90[side] == 0) {
                 alternate[i] = 0x14d;

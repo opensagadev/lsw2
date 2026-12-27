@@ -279,12 +279,14 @@ ICONLIST g_unk03713550[3];
 ICONPOSITION g_unk03724000[MAX_COLLECTED];
 
 extern "C" void InitGameCData(void) {
+    PLAYERCHARACTERCONFIG *config = g_unk037135c0;
     int i;
 
     g_unk037135c0[0] = g_unk0063c9d0;
-    memcpy(&g_unk037135c0[1], &g_unk037135c0[0], sizeof(g_unk037135c0) - sizeof(g_unk037135c0[0]));
-    for (i = 0; i < MAX_CHARACTERS; i++) {
-        CDataList[i].game_character = &g_unk037135c0[i];
+    memcpy(&config[1], config, sizeof(g_unk037135c0) - sizeof(g_unk037135c0[0]));
+    // Exact, but this spelling is a guess: the loop ends with a signed comparison of the address
+    for (i = 0; (int)config < (int)&g_unk037135c0[MAX_CHARACTERS]; i++, config++) {
+        CDataList[i].game_character = config;
         CDataList[i].extra_flags = 0;
         if (CDataList[i].name_id == CHARACTER_NAME_NONE) {
             CDataList[i].name_id = 1;
@@ -346,7 +348,7 @@ static int RedirectAnim(CHARACTERANIM_CONFIG *anim, char *path) {
     return 0;
 }
 
-extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area, int unknown) {
+extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area_animation, int area) {
     int all;
 
     if (CutScenePlayer == NULL || area == 0x1c) {
@@ -356,8 +358,8 @@ extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area, i
     }
     APIObjectRegisterAnimRedirect(RedirectAnim);
     nopakfile = g_unk0063c9b8 == 0;
-    if (area) {
-        APILoadCharacterModels(list, area, &g_unk0066a3dc, g_unk0066a3e0, all);
+    if (area_animation) {
+        APILoadCharacterModels(list, area_animation, &g_unk0066a3dc, g_unk0066a3e0, all);
     } else {
         APILoadCharacterModels(list, 0, &characterbuffer_ptr, characterbuffer_end, all);
     }
@@ -397,8 +399,6 @@ static int LocatorSkip(GAMEOBJECT *obj, int locator) {
 
 extern "C" void UpdateLocatorShadows(void) {
     GAMEOBJECT *obj = Obj;
-    CHARACTER_SHADOW_RESET_SLOT *shadow;
-    NUMTX *locator;
     NUVEC position;
     float height;
     float ground;
@@ -424,37 +424,34 @@ extern "C" void UpdateLocatorShadows(void) {
                 obj->shadow_radius = obj->character_data->collision_radius;
             }
             count = 0;
-            shadow = obj->player.shadows.shadows;
-            locator = obj->player.locator_matrices;
-            for (j = 0; j < MAX_LOCATORS && count < MAX_SHADOW_LOCATORS; j++, locator++) {
+            for (j = 0; j < MAX_LOCATORS && count < MAX_SHADOW_LOCATORS; j++) {
                 if ((obj->shadow_joint_mask & (1 << j)) && obj->character_model->points_of_interest[j] && !LocatorSkip(obj, j)) {
-                    shadow->position.x = locator->_30;
-                    shadow->position.z = locator->_32;
+                    obj->player.shadows.shadows[count].position.x = obj->player.locator_matrices[j]._30;
+                    obj->player.shadows.shadows[count].position.z = obj->player.locator_matrices[j]._32;
                     if (obj->flags_1fc & 0x10) {
-                        shadow->position.y = obj->floor_height;
-                        shadow->opacity = 1.0f;
-                        shadow->x_rotation = 0;
-                        shadow->z_rotation = 0;
+                        obj->player.shadows.shadows[count].position.y = obj->floor_height;
+                        obj->player.shadows.shadows[count].opacity = 1.0f;
+                        obj->player.shadows.shadows[count].x_rotation = 0;
+                        obj->player.shadows.shadows[count].z_rotation = 0;
                     } else {
-                        position = *(NUVEC *)&locator->_30;
+                        position = *(NUVEC *)&obj->player.locator_matrices[j]._30;
                         ground = GameShadow(obj, &position, 5.0f, -1);
-                        shadow->position.y = ground;
+                        obj->player.shadows.shadows[count].position.y = ground;
                         if (ground != NO_TERRAIN) {
                             surface = EShadowInfo();
                             height = g_unk037519cc;
                             if (height != NO_TERRAIN && surface >= 0 && surface < 11 && (TerSurface[surface + 32].flags & 1) &&
-                                (ground < height || locator->_31 + 0.075f < ground)) {
-                                shadow->position.y = NO_TERRAIN;
+                                (ground < height || obj->player.locator_matrices[j]._31 + 0.075f < ground)) {
+                                obj->player.shadows.shadows[count].position.y = NO_TERRAIN;
                             } else {
-                                shadow->opacity = ShadNorm.y;
+                                obj->player.shadows.shadows[count].opacity = ShadNorm.y;
                                 FindAnglesZX(&ShadNorm, 0, 0);
-                                shadow->x_rotation = temp_zrot;
-                                shadow->z_rotation = temp_xrot;
+                                obj->player.shadows.shadows[count].x_rotation = temp_zrot;
+                                obj->player.shadows.shadows[count].z_rotation = temp_xrot;
                             }
                         }
                     }
                     count++;
-                    shadow++;
                 }
             }
             for (; count < MAX_SHADOW_LOCATORS; count++) {
@@ -998,8 +995,15 @@ extern "C" void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPA
     obj->ai_update_position = obj->position;
     obj->velocity = v000;
     InitPlayerShadow(obj);
-    if (on_surface) {
-        SetPlayerOnSurface(obj, 0);
+    // Exact, but this spelling is a guess: SetPlayerOnSurface(obj, 0), which the original has inline here.
+    if (on_surface && obj->floor_height != NO_TERRAIN) {
+        if (obj->id == 0x5 || obj->id == 0xde) {
+            obj->position.y -= obj->character_bottom * obj->origin_scale;
+            obj->collision_position.y -= obj->character_bottom * obj->origin_scale;
+        }
+        obj->collision_position.y = obj->initial_position.y = obj->position.y =
+            obj->floor_height - obj->character_bottom * obj->origin_scale + 0.1f;
+        obj->velocity.y = -1.0f;
     }
     if (pathinfo) {
         obj->ai_packet.pathinfo = *pathinfo;
@@ -1248,8 +1252,14 @@ extern "C" void SetPlayer(void) {
 
 extern "C" void DeflectPlayer(NUVEC *normal, NUVEC *velocity, NUVEC *result, int mode) {
     float dot;
+    float dx;
+    float dy;
+    float dz;
 
-    dot = (-(normal->x * velocity->x) + -(normal->z * velocity->z)) + -(normal->y * velocity->y);
+    dx = -(normal->x * velocity->x);
+    dy = -(normal->y * velocity->y);
+    dz = -(normal->z * velocity->z);
+    dot = dy + (dx + dz); // Exact, but this spelling is a guess: the order of the sum.
     if (mode == 2) {
         dot += FRAMETIME * 0.015f;
     } else if (mode == 1) {
@@ -1261,23 +1271,11 @@ extern "C" void DeflectPlayer(NUVEC *normal, NUVEC *velocity, NUVEC *result, int
 }
 
 /* Takes out of a velocity what goes against a surface. */
-#define SURFACE_DEFLECT(normal, velocity, result)                                                                                          \
-    distance_x = -((velocity).x * (normal).x);                                                                                             \
-    distance_y = -((velocity).y * (normal).y);                                                                                             \
-    distance_z = -((velocity).z * (normal).z);                                                                                             \
-    distance = distance_x + distance_y + distance_z;                                                                                       \
-    (result).x = (normal).x * distance + (velocity).x;                                                                                     \
-    (result).z = (normal).z * distance + (velocity).z
 
 /* Pushes a player back who leaves the part of the level that the camera shows. */
 extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     float keep_time = obj->player.keep_time;
     float speed;
-    float distance;
-    float distance_x;
-    float distance_y;
-    float distance_z;
-    NUVEC *velocity;
     NUVEC movement;
     int constrained;
     int i;
@@ -1300,22 +1298,21 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     }
     speed = VehicleArea ? obj->character_data->game_character->walk_speed : obj->character_data->game_character->run_speed;
     constrained = 0;
-    velocity = &obj->velocity;
-    movement = *velocity;
+    movement = obj->velocity;
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[0].point, &g_unk03735c40[0].normal, NULL, 0.0f, NULL)) {
-        SURFACE_DEFLECT(g_unk03735c40[0].normal, movement, movement);
+        DeflectPlayer(&g_unk03735c40[0].normal, &movement, &movement, 0);
         movement.x += g_unk03735c40[0].normal.x * speed;
         movement.z += g_unk03735c40[0].normal.z * speed;
         constrained = 1;
     }
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[2].point, &g_unk03735c40[2].normal, NULL, -obj->bounds_radius, NULL)) {
-        SURFACE_DEFLECT(g_unk03735c40[2].normal, *velocity, movement);
+        DeflectPlayer(&g_unk03735c40[2].normal, &obj->velocity, &movement, 0);
         movement.x += g_unk03735c40[2].normal.x * speed;
         movement.z += g_unk03735c40[2].normal.z * speed;
         constrained = 1;
     } else if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[1].point, &g_unk03735c40[1].normal, NULL, -obj->bounds_radius,
                                NULL)) {
-        SURFACE_DEFLECT(g_unk03735c40[1].normal, *velocity, movement);
+        DeflectPlayer(&g_unk03735c40[1].normal, &obj->velocity, &movement, 0);
         movement.x += g_unk03735c40[1].normal.x * speed;
         movement.z += g_unk03735c40[1].normal.z * speed;
         constrained = 1;
@@ -1330,7 +1327,7 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
         i = -1;
     }
     if (i != -1) {
-        SURFACE_DEFLECT(g_unk03735c40[i].normal, *velocity, movement);
+        DeflectPlayer(&g_unk03735c40[i].normal, &obj->velocity, &movement, 0);
         movement.x += g_unk03735c40[i].normal.x * speed;
         movement.z += g_unk03735c40[i].normal.z * speed;
         constrained = 1;
@@ -1458,10 +1455,10 @@ extern "C" void MovePlayer(GAMEOBJECT *obj) {
     }
     obj->start_position = obj->position;
     obj->initial_position = obj->collision_position;
-    obj->previous_floor_height = obj->floor_height;
     obj->previous_ground_flags = obj->ground_flags;
-    pad->previous_input_angle = pad->input_angle;
+    obj->previous_floor_height = obj->floor_height;
     pad->previous_input_magnitude = pad->input_magnitude;
+    pad->previous_input_angle = pad->input_angle;
     obj->previous_movement_angle = obj->movement_angle;
     obj->flags_ef0 &= ~0x800;
     if (obj->model_draw_result != 0) {
@@ -1808,7 +1805,8 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
             } else {
                 threshold = 0.0f;
             }
-            speed_squared = obj->velocity.x * obj->velocity.x + obj->velocity.y * obj->velocity.y + obj->velocity.z * obj->velocity.z;
+            speed_squared = obj->velocity.x * obj->velocity.x + obj->velocity.z * obj->velocity.z;
+            speed_squared += obj->velocity.y * obj->velocity.y;
             if (!(obj->flags_ef0 & 4) && !special_path && obj->ai_packet.jumptonode == NULL &&
                 !(obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->player.flags_e24 & 4) &&
                 obj->player.jump_variant_state == 0 && obj->player.character_context != 0 && obj->player.character_context != 0x1d &&
@@ -1830,10 +1828,10 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                     } else {
                         NUVEC movement;
 
+                        object_index = ((unsigned int)obj - (unsigned int)Obj) / sizeof(GAMEOBJECT);
                         position.x = obj->position.x;
                         position.y = obj->character_bottom * obj->origin_scale + obj->position.y;
                         position.z = obj->position.z;
-                        object_index = ((unsigned int)obj - (unsigned int)Obj) / sizeof(GAMEOBJECT);
                         NuVecScale(&movement, &obj->velocity, FRAMETIME);
                         obj->contact_material_word = 0;
                         if (obj->use_model_origin > 0 && obj->ground_flags && (movement.x != 0.0f || movement.z != 0.0f) &&
@@ -1936,7 +1934,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                             NuVecScale(&obj->velocity, &movement, 0.0f);
                         }
                         obj->position.x = position.x;
-                        obj->position.y = position.y - obj->character_bottom * obj->origin_scale;
+                        obj->position.y = -(obj->character_bottom * obj->origin_scale) + position.y;
                         obj->position.z = position.z;
                         if (!obj->dead && obj->supporting_platform_id != -1) {
                             NUMTX *previous = NULL;
@@ -2215,7 +2213,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                             doomed = 1;
                         }
                         if (!doomed) {
-                            if (obj->id == 0x80 && !(obj->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) &&
+                            if (obj->id != 0x80 && !(obj->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) &&
                                 obj->ground_layer == 9 && obj->collision_max.y < obj->water_height) {
                                 if (BonusWinner == -1) {
                                     coins = LoseCoins(obj, 2);
@@ -2248,8 +2246,8 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                                 if (g_unk00645730[obj->ground_layer].flags & 0x20) {
                                     obj->player.wall_run_state = 3;
                                 } else if (obj->ground_layer == 6) {
-                                    obj->velocity.y = -0.25f;
                                     obj->player.wall_run_state = 2;
+                                    obj->velocity.y = -0.25f;
                                     NewBuzz(obj->player.pad->bound_pad, 0.1f);
                                 } else {
                                     obj->player.wall_run_state = 1;
@@ -3375,9 +3373,9 @@ extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, A
             rows = count / columns + 1;
             icon_y = y - (rows - 1) * step_y * 0.5f;
             left = x - (columns - 1) * step_x * 0.5f;
-            for (row = 0; row < rows; row++) {
+            for (row = 0; row < rows; row++, icon_y += step_y) {
                 icon_x = left;
-                for (column = 0; column < columns; column++) {
+                for (column = 0; column < columns; column++, icon_x += step_x) {
                     index = row * columns + column;
                     if (index < count) {
                         id = collect->items[index].id;
@@ -3388,14 +3386,14 @@ extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, A
                             icon_alpha = 1.0f;
                             if (list && InModelList(list, id, &listed)) {
                                 if (not_loaded) {
-                                    icon_x += step_x;
                                     continue;
                                 }
                                 if (listed == 0) {
                                     icon = 0x1c7;
-                                    icon_alpha = NU_SIN_LUT((int)(g_unk036f60c8 * 65536.0f)) * 0.125f + 0.375f;
                                 } else if (listed == 1) {
                                     icon = 0x1c5;
+                                }
+                                if (listed == 0 || listed == 1) {
                                     icon_alpha = NU_SIN_LUT((int)(g_unk036f60c8 * 65536.0f)) * 0.125f + 0.375f;
                                 } else {
                                     icon_alpha = 0.25f;
@@ -3411,9 +3409,7 @@ extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, A
                             }
                         }
                     }
-                    icon_x += step_x;
                 }
-                icon_y += step_y;
             }
         }
     }
@@ -3611,9 +3607,15 @@ extern "C" int AvailableToPlayer(unsigned int flags, int variant, int unknown, i
                     return 1;
                 }
             }
-            if (unknown == 0 || Player[i]->helmet == unknown) {
-                return 1;
+            if (unknown != 0) {
+                if (Player[i]->helmet != unknown) {
+                    continue;
+                }
+                if (!all) {
+                    return 1;
+                }
             }
+            return 1;
         }
     }
     if (FreePlay || WORLD->level_idx == 0xb0) {
@@ -3720,7 +3722,7 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
             }
         }
     }
-    obj->flags_ef4 &= ~0x2d4;
+
     obj->run_speed_override = 1000000000.0f;
     obj->walk_speed_override = 1000000000.0f;
     obj->creature_set = 0;
@@ -3728,6 +3730,7 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     obj->flags_ef0 &= ~0x63000327;
     obj->portal_flags &= ~0xff400076;
     obj->portal_flags |= 2;
+    obj->flags_ef4 &= ~0x2d4;
     obj->gravity_height = 1000000000.0f;
     obj->scale_override = 1000000000.0f;
     obj->extra_layer_mask = 0;
@@ -3747,7 +3750,7 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     obj->not_with_party = 0;
     obj->ai_packet.working_opponent_is_threat = 0;
     obj->ai_packet.been_spotted = 0;
-    obj->portal_flags &= ~0xb20101;
+
     obj->ai_packet.working_nearest_opponent_range = 1000000000.0f;
     obj->ai_packet.working_opponent_rng = 1000000000.0f;
     obj->alert_target = NULL;
@@ -3763,6 +3766,7 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     obj->ai_packet.antinode_timer = 0.0f;
     obj->excluded_opponents = 0;
     obj->unknown_db0 = 0.0f;
+    obj->portal_flags &= ~0xb20101;
     memset(obj->joint_overrides, 0, 2 * sizeof(obj->joint_overrides[0]));
     obj->joint_override_count = 0;
     obj->head_target = NULL;
@@ -3924,8 +3928,8 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     obj->character_data = &apicharsys->char_data[id];
     velocity = obj->velocity;
     hitpoints = obj->current_hp;
-    escape_locator = obj->doomed_escape_locator;
     max_hitpoints = obj->max_hitpoints;
+    escape_locator = obj->doomed_escape_locator;
     flag = obj->flags_1fc_bit_13;
     keep = obj->flags_ef0_bit_18;
     current_route = obj->ai_packet.current_route;
@@ -3956,13 +3960,13 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
     obj->flags_ef0 |= 0x10;
     InitPlayerShadow(obj);
-    moved = SetPlayerOnSurface(obj, id == 0x5 || id == 0xde ? 2 : 1);
+    moved = SetPlayerOnSurface(obj, old_id == 0x5 || old_id == 0xde ? 2 : 1);
     ResetForceLineOfSight(obj);
     obj->flags_ef0 &= ~0x10000;
+    obj->camera_blocked_time = 0.0f;
     obj->current_hp = hitpoints;
     obj->max_hitpoints = max_hitpoints;
     obj->flags_1fc_bit_13 = flag;
-    obj->camera_blocked_time = 0.0f;
     if (obj->player.flags_e20 & 0x80000) {
         obj->player.weapon_scale = 1.0f;
     } else {
@@ -4261,19 +4265,25 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
         WORLD->area_index == 0x1c || !FreePlay) {
         return;
     }
-    pad = obj->player.pad;
     if ((MiniCutCam && (obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->flags_1fc_word & 0x100)) || obj->dead ||
-        pad == ViewCamGetGamePad() || obj->player.character_context == 15 || obj->player.character_context == 32 ||
+        obj->player.pad == ViewCamGetGamePad() || obj->player.character_context == 15 || obj->player.character_context == 32 ||
         obj->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER || obj->player.character_context == CONTEXT_EATEN ||
         obj->player.takeover_source != NULL || obj->player.character_context == 62) {
         obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
         return;
     }
     old_id = obj->id;
+    pad = obj->player.pad;
     if (direction != 0) {
-        left = direction <= 1;
+        left = 0;
+        if (direction <= 1) {
+            left = 1;
+        }
     } else {
-        right_mask = g_unk0066a384 ? 2 : 10;
+        right_mask = 10;
+        if (g_unk0066a384) {
+            right_mask = 2;
+        }
         left = pad->buttons_pressed & 5;
         right = pad->buttons_pressed & right_mask;
         if (left && right) {
@@ -4340,11 +4350,11 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
                         continue;
                     }
                 } else {
-                    if (id < 0x69 || id > 0x79) {
-                        continue;
-                    }
-                    area = Old_AreaFromMiniKitID(id);
-                    if (area == -1 || !Old_Game.characters[area][0]) {
+                    if (id >= 0x69 && id <= 0x79 && (area = Old_AreaFromMiniKitID(id)) != -1) {
+                        if (!Old_Game.characters[area][0]) {
+                            continue;
+                        }
+                    } else {
                         continue;
                     }
                 }
@@ -4354,25 +4364,39 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
         }
         if (!BonusArea || !VehicleArea) {
             if (g_unk037135c0[id].flags & CHARACTER_GAME_EXTRA_TOGGLE) {
-                if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) || (!g_unk006439e6 && (!GAMEDEMO || id != 0xa1))) {
+                if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                     continue;
                 }
-            } else if (g_unk037135c0[id].collect_index == -1 || !Collected(id)) {
-                continue;
+                if (!g_unk006439e6 && (!GAMEDEMO || id != 0xa1)) {
+                    continue;
+                }
+            } else {
+                int collected = g_unk037135c0[id].collect_index != -1;
+                if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && !collected) {
+                    continue;
+                }
+                if (!collected || !Collected(id)) {
+                    continue;
+                }
             }
         }
         if (GAMEDEMO) {
-            for (i = 0; i < 3; i++) {
+            int found = 0;
+
+            i = 0;
+            while (!found && i < 3) {
                 if (id == g_unk006439a8[i]) {
-                    break;
+                    found = 1;
+                } else {
+                    i++;
                 }
             }
-            if (i < 3 && DemoCoinTrigger <= i) {
+            if (found && DemoCoinTrigger <= i) {
                 continue;
             }
         }
         if (obj->floor_height != NO_TERRAIN && obj->roof_height != NO_TERRAIN && obj->character_data->move_fn != Move_DEFAULT &&
-            obj->roof_height - obj->floor_height <= CDataList[id].top - CDataList[id].bottom) {
+            CDataList[id].top - CDataList[id].bottom >= obj->roof_height - obj->floor_height) {
             PlaySfx("MenuNoEntry", &obj->collision_position);
             continue;
         }
@@ -4706,7 +4730,8 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
         } else {
             tertiary = NULL;
         }
-        layers = AdjustLayerBits(rider->character_data->game_character->layer_mask_medium, rider);
+        layers = rider->character_data->game_character->layer_mask_medium;
+        layers = AdjustLayerBits(layers, rider);
         model = rider->character_model;
         model->hierarchy->shadowoff = 1;
         drawcharactermodel_keepmergeaction = casting_shadowmap;
