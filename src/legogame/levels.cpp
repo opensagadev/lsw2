@@ -701,6 +701,7 @@ void AsteroidChase_D_Init(WORLDINFO *world) {
     char name[16];
     int model;
     int i;
+    unsigned int turrets = 4;
     g_unk00669b08 = NULL;
     memset(&melee, 0, sizeof(melee));
     memset(g_unk00669b10, 0, 0x20);
@@ -713,7 +714,7 @@ void AsteroidChase_D_Init(WORLDINFO *world) {
     NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[5], "rebelcruiser1", 0);
     NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[6], "transport4", 0);
     for (i = 0; i < 16; i++) {
-        sprintf(name, "star%dturret%d", i / 4u + 1, i % 4u + 1);
+        sprintf(name, "star%dturret%d", i / turrets + 1, i % turrets + 1);
         force = FindForceObject(world, name, NULL);
         if (force != NULL) {
             blowup = FindForceBlowUp(WORLD, force, NULL, NULL);
@@ -914,24 +915,25 @@ void DeathStar2BattleFire_Update(WORLDINFO *world) {
 
 void DeathStar2BattleFire_Draw(WORLDINFO *world) {
     NUMTX matrix;
+    u16 yaw = 0;
+    u16 pitch = 0;
     NUVEC point = v000;
     NUVEC average;
     NUVEC delta;
     SPLINEPOS position;
     float distance;
-    u16 yaw = 0;
-    u16 pitch = 0;
     position = fireSplinePos;
     while (position.along > 0.0f) {
         NuMtxSetIdentity(&matrix);
         PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
         AveragePlayerPos(&average, NULL);
-        delta.x = point.x - average.x;
-        delta.y = point.y - average.y;
-        delta.z = point.z - average.z;
+        delta.x = average.x - position.position.x;
+        delta.y = average.y - position.position.y;
+        delta.z = average.z - position.position.z;
         distance = NuVecMagSqr(&delta);
         if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &point, 33, FRAMETIME, pitch, yaw, 0);
+            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 33, FRAMETIME, pitch, yaw,
+                                              0);
         }
         MoveSplinePosition(&position, -40.0f);
     }
@@ -940,12 +942,13 @@ void DeathStar2BattleFire_Draw(WORLDINFO *world) {
         NuMtxSetIdentity(&matrix);
         PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
         AveragePlayerPos(&average, NULL);
-        delta.x = point.x - average.x;
-        delta.y = point.y - average.y;
-        delta.z = point.z - average.z;
+        delta.x = average.x - position.position.x;
+        delta.y = average.y - position.position.y;
+        delta.z = average.z - position.position.z;
         distance = NuVecMagSqr(&delta);
         if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &point, 67, FRAMETIME, pitch, yaw, 0);
+            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 67, FRAMETIME, pitch, yaw,
+                                              0);
         }
         MoveSplinePosition(&position, 40.0f);
     }
@@ -954,12 +957,13 @@ void DeathStar2BattleFire_Draw(WORLDINFO *world) {
         NuMtxSetIdentity(&matrix);
         PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
         AveragePlayerPos(&average, NULL);
-        delta.x = point.x - average.x;
-        delta.y = point.y - average.y;
-        delta.z = point.z - average.z;
+        delta.x = average.x - position.position.x;
+        delta.y = average.y - position.position.y;
+        delta.z = average.z - position.position.z;
         distance = NuVecMagSqr(&delta);
         if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &point, 33, FRAMETIME, pitch, yaw, 0);
+            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 33, FRAMETIME, pitch, yaw,
+                                              0);
         }
         MoveSplinePosition(&position, -40.0f);
     }
@@ -1598,18 +1602,16 @@ void GenericForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off) {
 
 /* Marks the chains that are done already when the room is entered. */
 static void FUN_00468420(void) {
-    unsigned char done = 0;
     int index;
-    LevChainCounterDone = done;
+    LevChainCounterDone = 0;
     for (index = 0; index < LevChainCounterCount; index++) {
         if (WORLD->chain_phase[LevChainCounter[index].chain] >= LevChainCounter[index].phase) {
             LevChainCounter[index].done = 1;
-            done++;
+            LevChainCounterDone++;
         } else {
             LevChainCounter[index].done = 0;
         }
     }
-    LevChainCounterDone = done;
 }
 
 static void LevUpdateChainCounter(int red, int green, int blue, int pickup) {
@@ -1660,7 +1662,6 @@ extern "C" void ResetLevVehicleHSpecials(void) {
 }
 
 extern "C" void UpdateLevVehicleHSpecials(void) {
-    LEVVEHICLE *vehicle;
     GAMEOBJECT *object;
     NUMTX *matrix;
     float bounce;
@@ -1668,26 +1669,26 @@ extern "C" void UpdateLevVehicleHSpecials(void) {
     int index;
     int other;
     for (index = 0; index < LevVehicleCount; index++) {
-        vehicle = &LevVehicle[index];
-        if (vehicle->character != -1) {
+        if (LevVehicle[index].character != -1) {
             object = Obj;
             visible = 0;
             for (other = 0; other < HIGHGAMEOBJECT; other++, object++) {
-                if (object->flags_1fc_bit_0 && object->character && object->dead == 0 && object->level_object_index == vehicle->platform) {
-                    matrix = NuSpecialGetDrawMtx(&vehicle->special);
+                if (object->flags_1fc_bit_0 && object->character && object->dead == 0 &&
+                    object->level_object_index == LevVehicle[index].platform) {
+                    matrix = NuSpecialGetDrawMtx(&LevVehicle[index].special);
                     if (matrix != NULL) {
                         *matrix = object->transform;
                         bounce = GameTimer.time_elapsed * 2.0f;
                         if (bounce < 1.0f) {
                             matrix->_31 -= 1.0f - bounce;
                         }
-                        NuSpecialUpdate(&vehicle->special);
+                        NuSpecialUpdate(&LevVehicle[index].special);
                     }
                     visible = 1;
                     break;
                 }
             }
-            NuSpecialSetVisibility(&vehicle->special, visible);
+            NuSpecialSetVisibility(&LevVehicle[index].special, visible);
         }
     }
 }
@@ -1985,8 +1986,8 @@ static int FUN_00468f90(int character) {
  * category that is still missing. */
 extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area, int level, int unknown) {
     int characters[2];
-    i16 minikits[0xe8];
-    unsigned int flags;
+    i16 minikits[CHARCOUNT + 1];
+    unsigned char flags;
     i16 *extra;
     int index;
     int id;
@@ -2697,36 +2698,37 @@ void TatooineE_Reset(WORLDINFO *world) {
 
 void TatooineBInit(WORLDINFO *world) {
     char name[32];
-    int found = 0;
-    int index;
+    int found;
     int obstacle;
-    int special;
-    int force;
+    int special = 0;
+    GIZFORCE **force;
     LevSfxId[0] = GetSfxId("conveyorlp");
-    for (index = 0; index < world->tube_count; index++) {
-        if (NuStrCmp(world->tubes[index].name, "tube1") == 0) {
-            g_unk03706590[0] = &world->tubes[index];
+    found = 0;
+    for (int i = 0; i < world->tube_count; i++) {
+        if (NuStrCmp(world->tubes[i].name, "tube1") == 0) {
+            g_unk03706590[0] = &world->tubes[i];
             found++;
-        } else if (NuStrCmp(world->tubes[index].name, "tube2") == 0) {
-            g_unk03706590[1] = &world->tubes[index];
+        } else if (NuStrCmp(world->tubes[i].name, "tube2") == 0) {
+            g_unk03706590[1] = &world->tubes[i];
             found++;
-        } else if (NuStrCmp(world->tubes[index].name, "tube3") == 0) {
-            g_unk03706590[2] = &world->tubes[index];
+        } else if (NuStrCmp(world->tubes[i].name, "tube3") == 0) {
+            g_unk03706590[2] = &world->tubes[i];
             found++;
         }
         if (found == 3) {
             break;
         }
     }
-    obstacle = 0;
-    LevGizObst[obstacle++] = Obstacle_Find(world, "R2_opendoor2");
-    for (index = 1; index <= 8; index++) {
-        sprintf(name, "gateopen_t%d", index);
-        LevGizObst[obstacle++] = Obstacle_Find(world, name);
+    LevGizObst[0] = Obstacle_Find(world, "R2_opendoor2");
+    obstacle = 1;
+    for (int i = 1; i <= 8; i++) {
+        sprintf(name, "gateopen_t%d", i);
+        LevGizObst[obstacle] = Obstacle_Find(world, name);
+        obstacle++;
     }
     memset(name, 0, sizeof(name));
-    for (index = 0; index < 5; index++) {
-        sprintf(name, "corrlight_0%d", index + 1);
+    for (int i = 0; i < 5; i++) {
+        sprintf(name, "corrlight_0%d", i + 1);
         LevGizObst[obstacle++] = Obstacle_Find(world, name);
     }
     LevGizObst[obstacle++] = Obstacle_Find(world, "r2_cover");
@@ -2738,15 +2740,16 @@ void TatooineBInit(WORLDINFO *world) {
     LevGizObst[obstacle++] = Obstacle_Find(world, "main_gate_open");
     LevGizObst[obstacle] = Obstacle_Find(world, "mgate_handle1c");
     LevGizObst[obstacle + 1] = Obstacle_Find(world, "mgate_handle2c");
-    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "repulsor1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[special++], "repulsor1", 1);
     g_unk0066a25c = NuSpecialGetDrawMtx(&LevHSpecial[0])->_31;
-    for (index = 1; index <= 3; index++) {
-        sprintf(name, "cage%d_greenlight", index);
-        NuSpecialFind(world->current_gscn, &LevHSpecial[index], name, 1);
+
+    for (int i = 1; i <= 3; i++) {
+        sprintf(name, "cage%d_greenlight", i);
+        NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
-    for (index = 1; index <= 3; index++) {
-        sprintf(name, "cage%d_redlight", index);
-        NuSpecialFind(world->current_gscn, &LevHSpecial[3 + index], name, 1);
+    for (int i = 1; i <= 3; i++) {
+        sprintf(name, "cage%d_redlight", i);
+        NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
     NuSpecialSetVisibility(&LevHSpecial[1], 0);
     NuSpecialSetVisibility(&LevHSpecial[2], 0);
@@ -2754,36 +2757,35 @@ void TatooineBInit(WORLDINFO *world) {
     NuSpecialSetVisibility(&LevHSpecial[4], 1);
     NuSpecialSetVisibility(&LevHSpecial[5], 1);
     NuSpecialSetVisibility(&LevHSpecial[6], 1);
-    for (index = 1; index <= 8; index++) {
-        sprintf(name, "gateopen_so%d", index);
-        NuSpecialFind(world->current_gscn, &LevHSpecial[6 + index], name, 1);
+    for (int i = 1; i <= 8; i++) {
+        sprintf(name, "gateopen_so%d", i);
+        NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
-    for (index = 1; index <= 8; index++) {
-        sprintf(name, "gateopen_sp%d", index);
-        NuSpecialFind(world->current_gscn, &LevHSpecial[14 + index], name, 1);
+    for (int i = 1; i <= 8; i++) {
+        sprintf(name, "gateopen_sp%d", i);
+        NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
     sprintf(name, "repulsorlights");
-    NuSpecialFind(world->current_gscn, &LevHSpecial[23], name, 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     sprintf(name, "repulsor_particle");
-    NuSpecialFind(world->current_gscn, &LevHSpecial[24], name, 1);
-    special = 25;
-    for (index = 1; index <= 8; index++) {
-        sprintf(name, "gateopen_t%d", index);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
+    for (int i = 1; i <= 8; i++) {
+        sprintf(name, "gateopen_t%d", i);
         NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
     g_unk037072e0[0] = 0;
     g_unk037072e0[1] = 0;
     g_unk037072e0[2] = 0;
     g_unk037072e0[3] = 0;
-    force = 0;
-    for (index = 1; index < 6; index++) {
-        sprintf(name, "wallmachine%d_handle", index);
-        LevForceObj[force++] = FindForceObject(world, name, 0);
+    force = LevForceObj;
+    for (int i = 1; i < 6; i++, force++) {
+        sprintf(name, "wallmachine%d_handle", i);
+        *force = FindForceObject(world, name, 0);
         g_unk037072e0[0]++;
     }
-    for (index = 7; index < 12; index++) {
-        sprintf(name, "wallmachine%d_handle", index);
-        LevForceObj[force++] = FindForceObject(world, name, 0);
+    for (int i = 7; i < 12; i++, force++) {
+        sprintf(name, "wallmachine%d_handle", i);
+        *force = FindForceObject(world, name, 0);
         g_unk037072e0[0]++;
     }
     if (NuSpecialFind(world->current_gscn, &LevHSpecial[special], "df_floorgrate_01", 1) != 0) {
@@ -3345,14 +3347,15 @@ void DeathStarRescueC_Update(WORLDINFO *world) {
     if (NuSpecialExistsFn(&LevHSpecial[0]) != 0 && LevPathNode[0] != NULL && LevPathNode[1] != NULL && LevPathNode[2] != NULL &&
         LevPathNode[3] != NULL && LevPathCnx[0] != NULL && LevPathCnx[1] != NULL) {
         NuVecMtxRotate(&direction, &direction, NuSpecialGetDrawMtx(&LevHSpecial[0]));
-        angle = NuAngAdd((int)(NuAtan2(direction.x, direction.z) * 10430.378f), -0x16a8);
+        float yaw = NuAtan2(direction.x, direction.z);
+        angle = NuAngAdd((int)(yaw * 10430.378f), -0x16a8);
         old = LevPathNode[0]->p;
         offset.x = 0.0f;
         offset.y = 0.1f;
         offset.z = 0.8f;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&LevPathNode[0]->p, NuSpecialGetDrawPos(&LevHSpecial[0]), &offset);
-        moved = old.x != LevPathNode[0]->p.x || old.y != LevPathNode[0]->p.y || old.z != LevPathNode[0]->p.z;
+        moved = old.x != LevPathNode[0]->p.x || LevPathNode[0]->p.y != old.y || old.z != LevPathNode[0]->p.z;
         Local_AIPathNodeMoved(world->ai_sys->aipathsys->levelpath, LevPathNode[0], moved);
         offset.x = 0.0f;
         offset.y = 0.1f;
@@ -4228,8 +4231,10 @@ void FUN_0046edc0(WORLDINFO *world) {
         asteroid->special = specials[index];
         name = NuSpecialGetName(&asteroid->special);
         type = 0;
-        if (name != NULL && NuStrIStr(name, "asteroid_a") == NULL) {
-            if (NuStrIStr(name, "asteroid_pop") != NULL) {
+        if (name != NULL) {
+            if (NuStrIStr(name, "asteroid_a") != NULL) {
+                type = 0;
+            } else if (NuStrIStr(name, "asteroid_pop") != NULL) {
                 type = 0;
             } else if (NuStrIStr(name, "asteroid_b") != NULL) {
                 type = 1;
@@ -4244,9 +4249,8 @@ void FUN_0046edc0(WORLDINFO *world) {
             }
         }
         speed = maxrotspd[type];
-        step = 0xffff / (speed * 2) + 1;
-        asteroid->rotation_speed_x = speed - qrand() / step;
-        asteroid->rotation_speed_y = speed - qrand() / step;
+        asteroid->rotation_speed_x = speed - qrand() / (0xffff / (speed * 2) + 1);
+        asteroid->rotation_speed_y = speed - qrand() / (0xffff / (speed * 2) + 1);
         nasteroids++;
     }
 }
@@ -5022,10 +5026,14 @@ void JabbasPalaceE_Update(WORLDINFO *world) {
         } else {
             for (index = 0; index < 8; index++) {
                 object = Player[index];
-                if (object != NULL && ((LevArea[0] != NULL && (LevArea[0]->checks & ((u64)1 << object->object_id)) != 0) ||
-                                       (LevArea[1] != NULL && (LevArea[1]->checks & ((u64)1 << object->object_id)) != 0) ||
-                                       (LevArea[2] != NULL && (LevArea[2]->checks & ((u64)1 << object->object_id)) != 0))) {
-                    LevGameObject[0]->excluded_opponents |= (u64)1 << object->object_id;
+                if (object != NULL) {
+                    if ((LevArea[0] != NULL && (LevArea[0]->checks & ((u64)1 << object->object_id)) != 0)) {
+                        LevGameObject[0]->excluded_opponents |= (u64)1 << object->object_id;
+                    } else if ((LevArea[1] != NULL && (LevArea[1]->checks & ((u64)1 << object->object_id)) != 0)) {
+                        LevGameObject[0]->excluded_opponents |= (u64)1 << object->object_id;
+                    } else if ((LevArea[2] != NULL && (LevArea[2]->checks & ((u64)1 << object->object_id)) != 0)) {
+                        LevGameObject[0]->excluded_opponents |= (u64)1 << object->object_id;
+                    }
                 }
             }
         }
@@ -5871,7 +5879,8 @@ void DeathStar2BattleA_Update(WORLDINFO *world) {
         NuMtxSetIdentity(&matrix);
         NuVecSub(&offset, (NUVEC *)&GameCam[0].mtx._30, &centre);
         angle = (int)(NuFloatRand(&GAMERAND) * 49152.0f - 24576.0f);
-        NuVecRotateY(&position, &offset, (int)(NuFloatRand(&GAMERAND) * 49152.0f - 24576.0f));
+        int around = (int)(NuFloatRand(&GAMERAND) * 49152.0f - 24576.0f);
+        NuVecRotateY(&position, &offset, around);
         NuVecRotateZ(&position, &position, angle);
         NuVecAdd(&position, &position, &centre);
         NuMtxRotateY(&matrix, qrand());
@@ -7120,7 +7129,7 @@ extern int g_unk0066b3c0;
 extern struct nusound_filename_info_s *g_unk03700444;
 extern ICONLIST g_unk03713550[3];
 
-#define BACKDROP_RGBA(r, g, b) ((((0xffff8000 | ((int)(b) & 0xff)) << 8 | ((int)(g) & 0xff)) << 8) | ((int)(r) & 0xff))
+#define BACKDROP_RGBA(r, g, b) ((((0xffff8000 | ((b) & 0xff)) << 8 | ((g) & 0xff)) << 8) | ((r) & 0xff))
 
 void LoadPerm1(void) {
     char path[0x100];
@@ -7196,12 +7205,11 @@ void LoadPerm1(void) {
 void LoadPerm2(void) {
     int index;
     ConfigureAllCharacters(1);
-    g_unk0066a3dc.intaddr = (g_unk0066a3dc.intaddr + 3) & ~3;
-    g_unk00641b98.items = (COLLECT_ITEM *)g_unk0066a3dc.voidptr;
+    g_unk00641b98.items = (COLLECT_ITEM *)((g_unk0066a3dc.intaddr + 3) & ~3);
     g_unk00641b98.extra_count = 0;
     g_unk00641b98.grid_count = 0;
     for (index = 0; index < MasterCollection.extra_count; index++) {
-        if (MasterCollection.items[index].price != 0 && g_unk037135c0[MasterCollection.items[index].id].shop_cost != 0) {
+        if (MasterCollection.items[index].price > 0 && g_unk037135c0[MasterCollection.items[index].id].shop_cost != 0) {
             MasterCollection.items[index].price = g_unk037135c0[MasterCollection.items[index].id].shop_cost;
         }
         if (!(CDataList[MasterCollection.items[index].id].model_flags & CHARACTER_MODEL_VEHICLE)) {
@@ -7223,8 +7231,8 @@ void LoadPerm2(void) {
         }
     }
     g_unk00641ba4.items[g_unk00641ba4.extra_count].id = -1;
-    g_unk00641ba4.grid_count = g_unk00641ba4.extra_count;
     g_unk0066a3dc.voidptr = &g_unk00641ba4.items[g_unk00641ba4.extra_count + 1];
+    g_unk00641ba4.grid_count = g_unk00641ba4.extra_count;
     ConfigureAreaResidents(&g_unk0066a3dc, &g_unk0066a3e0);
     for (index = 0; index < AREA_COUNT; index++) {
         if (index != 0x1b && (AData[index].flags & 4)) {
@@ -7239,10 +7247,12 @@ void LoadPerm2(void) {
     }
     BOUNTYHUNTERIDCOUNT = 0;
     for (index = 0; index < CHARCOUNT; index++) {
-        if ((CDataList[index].model_flags & CHARACTER_MODEL_BOUNTY_HUNTER) && g_unk037135c0[index].collect_index != -1 &&
-            MasterCollection.items[g_unk037135c0[index].collect_index].kind != 4) {
-            BountyHunterIDList[BOUNTYHUNTERIDCOUNT] = index;
-            BOUNTYHUNTERIDCOUNT++;
+        if (CDataList[index].model_flags & CHARACTER_MODEL_BOUNTY_HUNTER) {
+            int item = g_unk037135c0[index].collect_index;
+            if (item != -1 && MasterCollection.items[item].kind != 4) {
+                BountyHunterIDList[BOUNTYHUNTERIDCOUNT] = index;
+                BOUNTYHUNTERIDCOUNT++;
+            }
         }
     }
     for (index = 0; index < LEVELCOUNT; index++) {
@@ -7319,15 +7329,11 @@ void LoadAreaData(BGPROCINFO *info) {
         list = FreePlayCharacters;
         story = g_unk037065a0;
         makefreeplaymodellist = 0;
-    } else if (area != -1) {
-        if (area != g_unk03707784) {
-            FUN_004776e0(area, &list, &story);
-        } else {
-            list = NULL;
-            story = NULL;
-        }
+    } else if (area != -1 && area == g_unk03707784) {
+        list = NULL;
+        story = NULL;
     } else {
-        FUN_004776e0(-1, &list, &story);
+        FUN_004776e0(area, &list, &story);
     }
     if (list != NULL) {
         g_unk0066a334 = list;
@@ -7454,7 +7460,7 @@ void LoadAreaCharacters(void) {
     }
     VehicleArea = Area != -1 && (AData[Area].flags & 1);
     BonusArea = Area != -1 && (AData[Area].flags & 4);
-    BlowUpMiniKitArea = (VehicleArea != 0 && BonusArea != 0) || Area == 0x14;
+    BlowUpMiniKitArea = (VehicleArea != 0 && BonusArea == 0) || Area == 0x14;
     SetAreaPickupInfo(Area);
     AreaDataLoaded = 0;
     g_unk0066b3e8 = 0;
@@ -7524,9 +7530,17 @@ void LoadAreaCharacters(void) {
                 NuSoundUpdate();
             }
             if (NuRndrBeginScene(1)) {
-                NuRndrGradClear(0xf00, BACKDROP_RGBA(RenderBackdropTopR, RenderBackdropTopG, RenderBackdropTopB),
-                                BACKDROP_RGBA(RenderBackdropBottomR, RenderBackdropBottomG, RenderBackdropBottomB), 1.0f);
-                DrawStarField(g_unk0066a33c == 0 && LoadTime < 0.5f ? LoadTime * 2.0f : 1.0f);
+                int red[2];
+                int green[2];
+                int blue[2];
+                red[0] = (int)RenderBackdropTopR;
+                green[0] = (int)RenderBackdropTopG;
+                blue[0] = (int)RenderBackdropTopB;
+                red[1] = (int)RenderBackdropBottomR;
+                green[1] = (int)RenderBackdropBottomG;
+                blue[1] = (int)RenderBackdropBottomB;
+                NuRndrGradClear(0xf00, BACKDROP_RGBA(red[0], green[0], blue[0]), BACKDROP_RGBA(red[1], green[1], blue[1]), 1.0f);
+                DrawStarField(g_unk0066a33c != 0 || LoadTime >= 0.5f ? 1.0f : LoadTime * 2.0f);
                 if (AreaDataLoaded != 0) {
                     alpha = LoadWait < 0.1f ? 0.0f : (LoadWait - 0.1f) * 1.1111111f;
                 } else {
@@ -7821,34 +7835,43 @@ void UpdateLevelLoad(void) {
         new_level != -1 || MissionMode != 0) {
         return;
     }
-    if (g_unk0370e068 != 0) {
-        g_unk0064bb64 = -1;
-    } else if (g_unk0064bb68 != -1) {
-        g_unk0064bb64 = g_unk0064bb68;
-    } else {
-        g_unk0064bb64 = -1;
-        for (index = 0; g_unk03706520[index].level != -1 && index < g_unk03707990 && g_unk0064bb64 == -1;) {
-            if (g_unk03706520[index].level == WORLD->level_idx) {
-                if (g_unk03706520[index].next == g_unk03706520[index].next_other) {
-                    g_unk0064bb64 = g_unk03706520[index].next;
+    if (g_unk0370e068 == 0) {
+        if (g_unk0064bb68 != -1) {
+            g_unk0064bb64 = g_unk0064bb68;
+        } else {
+            LEVELSTREAMING *door = g_unk03706520;
+            index = 0;
+            g_unk0064bb64 = -1;
+            while (g_unk0064bb64 == -1) {
+                if (door->level != -1 && index < g_unk03707990) {
+                    if (door->level != WORLD->level_idx) {
+                        door++;
+                        index++;
+                    } else if (door->next == door->next_other) {
+                        g_unk0064bb64 = door->next;
+                    } else {
+                        next = door->next;
+                        next_other = door->next_other;
+                        if (FreePlay != 0) {
+                            if (LDataList[next].flags & 0x20) {
+                                next = WORLD->area->unknown_3a;
+                            }
+                            if (LDataList[next_other].flags & 0x20) {
+                                next_other = WORLD->area->unknown_3a;
+                            }
+                        }
+                        if (FindDoorTo(NULL, next, next_other) == 0) {
+                            door++;
+                            index++;
+                        }
+                    }
                 } else {
-                    next = g_unk03706520[index].next;
-                    next_other = g_unk03706520[index].next_other;
-                    if (FreePlay != 0) {
-                        if (LDataList[next].flags & 0x20) {
-                            next = WORLD->area->unknown_3a;
-                        }
-                        if (LDataList[next_other].flags & 0x20) {
-                            next_other = WORLD->area->unknown_3a;
-                        }
-                    }
-                    if (FindDoorTo(NULL, next, next_other)) {
-                        continue;
-                    }
+                    break;
                 }
             }
-            index++;
         }
+    } else {
+        g_unk0064bb64 = -1;
     }
     switch (WORLD->level_idx) {
         case 0xf:
@@ -7894,26 +7917,27 @@ void UpdateLevelLoad(void) {
 }
 
 /* The rooms where a conveyor belt moves what stands on it. */
-static void AddConveyorSpeed(NUVEC *velocity, float *speed) {
-    velocity->x += speed[0];
-    velocity->z += speed[1];
-}
 
 void ConveyorCode(struct GameObject_s *object, NUVEC *velocity) {
+    float *speed = NULL;
     switch (WORLD->level_idx) {
         case 0xc:
-            AddConveyorSpeed(velocity, g_unk00646460);
+            speed = g_unk00646460;
             break;
         case 0x69:
             if (LevGizObst[0] != NULL && LevGizObst[0]->anim_state == 1) {
-                AddConveyorSpeed(velocity, g_unk006465f8);
+                speed = g_unk006465f8;
             }
             break;
         case 0x6b:
             if (LevGizObst[0] != NULL && LevGizObst[0]->anim_state == 1) {
-                AddConveyorSpeed(velocity, g_unk00646600);
+                speed = g_unk00646600;
             }
             break;
+    }
+    if (speed != NULL) {
+        velocity->x += speed[0];
+        velocity->z += speed[1];
     }
 }
 

@@ -1526,12 +1526,9 @@ float Condition_BeenSpawned(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *p
 
 float Condition_TakeOverTargetInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (packet != NULL && packet->apiobj != NULL) {
-        AIAREA *area = (AIAREA *)argument;
-        GAMEOBJECT *object = (GAMEOBJECT *)packet->apiobj->objptr;
         GAMEOBJECT *target = NULL;
-        if (area == NULL) {
-            area = packet->area;
-        }
+        AIAREA *area = argument != NULL ? (AIAREA *)argument : packet->area;
+        GAMEOBJECT *object = (GAMEOBJECT *)packet->apiobj->objptr;
         if (object != NULL) {
             target = object->takeover_target;
         }
@@ -1554,16 +1551,22 @@ float Condition_TakenOver(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *pac
     GAMEOBJECT *object = (GAMEOBJECT *)argument;
     if (object == NULL) {
         if (name != NULL) {
-            if (NuStrICmp(name, "opponent") == 0) {
-                object = ((GAMEOBJECT *)packet->apiobj->objptr)->ai_packet.opponent != NULL
-                             ? (GAMEOBJECT *)((GAMEOBJECT *)packet->apiobj->objptr)->ai_packet.opponent->objptr
-                             : NULL;
+            if (NuStrICmp(name, "Opponent") == 0) {
+                object = (GAMEOBJECT *)packet->apiobj->objptr;
+                if (object->ai_packet.opponent != NULL) {
+                    object = (GAMEOBJECT *)object->ai_packet.opponent->objptr;
+                } else {
+                    object = NULL;
+                }
             } else if (NuStrICmp(name, "TakeoverTarget") == 0) {
-                if (packet->apiobj->objptr != NULL) {
-                    object = ((GAMEOBJECT *)packet->apiobj->objptr)->takeover_target;
+                object = (GAMEOBJECT *)packet->apiobj->objptr;
+                if (object != NULL && object->takeover_target != NULL) {
+                    object = object->takeover_target;
+                } else {
+                    object = NULL;
                 }
             }
-        } else if (packet != NULL && packet->apiobj != NULL) {
+        } else if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
             object = (GAMEOBJECT *)packet->apiobj->objptr;
         }
     }
@@ -2760,19 +2763,18 @@ int Action_SetLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
             if (name != NULL) {
                 if (nearest != 0) {
                     index = 0;
-                    while (1) {
+                    do {
                         sprintf(buffer, "%s_%d", name, index);
                         index++;
                         locator = AIPathFindLocator(system, buffer);
-                        if (locator == NULL) {
-                            break;
+                        if (locator != NULL) {
+                            distance = NuVecDistSqr(&packet->aipos, &locator->pos, &delta);
+                            if (distance < best_distance) {
+                                best_distance = distance;
+                                best = locator;
+                            }
                         }
-                        distance = NuVecDistSqr(&packet->aipos, &locator->pos, &delta);
-                        if (distance < best_distance) {
-                            best_distance = distance;
-                            best = locator;
-                        }
-                    }
+                    } while (locator != NULL);
                     locator = best;
                 } else {
                     if (indexed != 0 && packet->apiobj->player_id != -1) {
@@ -2832,7 +2834,7 @@ int Action_SnapToLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
                 object = GetNamedGameObject(system, value + 10);
             } else if ((value = NuStrIStr(params[i], "player=")) != NULL) {
                 player = (int)AIParamToFloat(&packet->processor, value + 7) - 1;
-                if ((unsigned int)player <= 1) {
+                if (player >= 0 && player < 2) {
                     object = Player[player];
                 }
             } else if (NuStrIStr(params[i], "dont_check_terrain") != NULL) {
@@ -2864,8 +2866,8 @@ int Action_SnapToLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
             object->facing_angle = locator->roty;
             object->movement_facing_angle = locator->roty;
             object->ai_packet.pathinfo = locator->pathinfo;
-            object->collision_position = object->position;
             object->initial_position = object->position;
+            object->collision_position = object->position;
             plr_lastpos = object->collision_position;
             object->start_position = object->collision_position;
             object->respawn_position = object->position;
@@ -3490,11 +3492,12 @@ int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
 
     distance_squared = NuVecDistSqr(&opponent->position, &packet->apiobj->pos, &difference);
     if (packet->goalrange != 0.0f) {
-        if (((opponent->flags_1fc_word & 0x80) != 0 && object->model_draw_result == 0) ||
-            (((u64)1 << opponent->object_id) & WORLD->object_sys->line_of_sight[packet->apiobj->objid]) == 0) {
+        if ((opponent->flags_1fc_word & 0x80) != 0 && object->model_draw_result == 0) {
             goal_range = 0.1f;
-        } else {
+        } else if ((((u64)1 << opponent->object_id) & WORLD->object_sys->line_of_sight[packet->apiobj->objid]) != 0) {
             goal_range = packet->goalrange;
+        } else {
+            goal_range = 0.1f;
         }
     } else {
         goal_range = packet->goalrange;
@@ -4825,9 +4828,7 @@ int Action_SetRunSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
     }
     if (processor->action_data4 > 0.0f && object->run_speed_override < 1000000000.0f) {
         object->run_speed_override = SeekValF(object->run_speed_override, processor->action_data5, processor->action_data4);
-        speed = object->run_speed_override - processor->action_data5;
-        *(unsigned int *)&speed = *(unsigned int *)&speed & 0x7fffffff;
-        if (speed < 0.01f) {
+        if (NuFabs(object->run_speed_override - processor->action_data5) < 0.01f) {
             object->run_speed_override = processor->action_data5;
             return 1;
         }
@@ -5231,15 +5232,17 @@ int Action_SetHoverPhase(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
     }
 
     if (processor->action_data1 != 0) {
-        if (object->player.jump_variant_state != 1) {
-            object->player.pad->buttons_pressed |= 0x40;
-            return 0;
+        if (object->player.jump_variant_state == 1) {
+            return 1;
         }
-    } else if (object->player.jump_variant_state == 1) {
         object->player.pad->buttons_pressed |= 0x40;
-        return 0;
+    } else {
+        if (object->player.jump_variant_state != 1) {
+            return 1;
+        }
+        object->player.pad->buttons_pressed |= 0x40;
     }
-    return 1;
+    return 0;
 }
 
 int Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
@@ -6824,47 +6827,46 @@ int Action_TakeDamage(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
     hitter = NULL;
     damage = 1;
     creature_set = 0;
-    if (!first_time) {
-        return 1;
-    }
-    if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
-        object = (GAMEOBJECT *)packet->apiobj->objptr;
-    }
-    if (count > 0) {
-        for (index = 0; index < count; ++index) {
-            value = NuStrIStr(params[index], "character=");
-            if (value != NULL) {
-                object = GetNamedGameObject(system, value + 10);
-            } else if ((value = NuStrIStr(params[index], "hitter=")) != NULL) {
-                hitter = GetNamedGameObject(system, value + 7);
-            } else if ((value = NuStrIStr(params[index], "damage=")) != NULL) {
-                damage = (int)AIParamToFloat(&packet->processor, value + 7);
-            } else if (NuStrIStr(params[index], "opponent") != NULL) {
-                if (packet != NULL && packet->opponent != NULL) {
-                    if (packet->opponent->objptr != NULL) {
-                        object = (GAMEOBJECT *)packet->opponent->objptr;
-                        if (packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
-                            hitter = (GAMEOBJECT *)packet->apiobj->objptr;
+    if (first_time) {
+        if (packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+            object = (GAMEOBJECT *)packet->apiobj->objptr;
+        }
+        if (count > 0) {
+            for (index = 0; index < count; ++index) {
+                value = NuStrIStr(params[index], "character=");
+                if (value != NULL) {
+                    object = GetNamedGameObject(system, value + 10);
+                } else if ((value = NuStrIStr(params[index], "hitter=")) != NULL) {
+                    hitter = GetNamedGameObject(system, value + 7);
+                } else if ((value = NuStrIStr(params[index], "damage=")) != NULL) {
+                    damage = (int)AIParamToFloat(&packet->processor, value + 7);
+                } else if (NuStrIStr(params[index], "opponent") != NULL) {
+                    if (packet != NULL && packet->opponent != NULL) {
+                        if (packet->opponent->objptr != NULL) {
+                            object = (GAMEOBJECT *)packet->opponent->objptr;
+                            if (packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+                                hitter = (GAMEOBJECT *)packet->apiobj->objptr;
+                            }
                         }
                     }
-                }
-            } else if ((value = NuStrIStr(params[index], "set=")) != NULL) {
-                creature_set = (int)AIParamToFloat(&packet->processor, value + 4);
-                if (creature_set < 0 || creature_set > 16) {
-                    creature_set = 0;
+                } else if ((value = NuStrIStr(params[index], "set=")) != NULL) {
+                    creature_set = (int)AIParamToFloat(&packet->processor, value + 4);
+                    if (creature_set < 0 || creature_set > 16) {
+                        creature_set = 0;
+                    }
                 }
             }
         }
-    }
-    if (creature_set != 0) {
-        candidate = Obj;
-        for (index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (candidate->flags_1fc_bit_0 && candidate->creature_set == creature_set) {
-                ObjHitObj(hitter, candidate, damage, 0);
+        if (creature_set != 0) {
+            candidate = Obj;
+            for (index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
+                if (candidate->flags_1fc_bit_0 && candidate->creature_set == creature_set) {
+                    ObjHitObj(hitter, candidate, damage, 0);
+                }
             }
+        } else if (object != NULL) {
+            ObjHitObj(hitter, object, damage, 0);
         }
-    } else if (object != NULL) {
-        ObjHitObj(hitter, object, damage, 0);
     }
     return 1;
 }
@@ -7610,29 +7612,31 @@ int Action_FollowPlayer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
             } else if (NuStrICmp(params[index], "can_go_off_path") == 0) {
                 processor->action_data1 |= 1;
             } else if (NuStrICmp(params[index], "nearest") == 0) {
-                processor->action_data3 =
-                    (player == NULL || player2 == NULL ||
-                     NuVecDist(&packet->apiobj->pos, &player->position, NULL) <= NuVecDist(&packet->apiobj->pos, &player2->position, NULL))
-                        ? player
-                        : player2;
+                if (player != NULL && player2 != NULL) {
+                    if (NuVecDist(&packet->apiobj->pos, &player->position, NULL) <=
+                        NuVecDist(&packet->apiobj->pos, &player2->position, NULL)) {
+                        processor->action_data3 = player;
+                    } else {
+                        processor->action_data3 = player2;
+                    }
+                } else {
+                    processor->action_data3 = player;
+                }
             } else if (packet->goalrange == 0.0f) {
-                packet->goalrange = AIParamToFloat(&packet->processor, params[index]);
+                packet->goalrange = AIParamToFloat(processor, params[index]);
             }
         }
     }
-    target = (GAMEOBJECT *)processor->action_data3;
-    if (target == NULL) {
-        target = player;
-    }
+    target = processor->action_data3 != NULL ? (GAMEOBJECT *)processor->action_data3 : player;
     if (target != NULL) {
         if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 && FormationTimer > 0.0f) {
-            goalrange = 0.01f;
+            FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, 0.01f);
         } else if (((GAMEOBJECT *)packet->apiobj)->player_index != -1) {
-            goalrange = FormationRange[((GAMEOBJECT *)packet->apiobj)->player_index] + packet->goalrange;
+            FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1,
+                            FormationRange[((GAMEOBJECT *)packet->apiobj)->player_index] + packet->goalrange);
         } else {
-            goalrange = packet->goalrange;
+            FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, packet->goalrange);
         }
-        FollowAPIObject(packet->apiobj, (APIOBJECT *)player, processor->action_data1, goalrange);
     }
     return 0;
 }
@@ -7699,19 +7703,18 @@ int Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
 
 int Action_HelpWithTriggers(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
                             float elapsed) {
-    AITRIGGERSETSYS *triggers = WORLD->ai_trigger_set;
     AITRIGGERSET *set;
     AILOCATOR *target;
     GAMEOBJECT *object;
     NUVEC difference;
     int trigger;
     float distance;
-    if (triggers != NULL && packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
+    if (WORLD->ai_trigger_set != NULL && packet != NULL && packet->apiobj != NULL && packet->apiobj->objptr != NULL) {
         object = (GAMEOBJECT *)packet->apiobj->objptr;
         if (((GAMEOBJECT *)packet->apiobj)->player_index != -1 &&
-            triggers->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index] != -1) {
-            set = &triggers->sets[triggers->assigned_set[((GAMEOBJECT *)packet->apiobj)->player_index]];
-            trigger = triggers->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index];
+            WORLD->ai_trigger_set->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index] != -1) {
+            set = &WORLD->ai_trigger_set->sets[WORLD->ai_trigger_set->assigned_set[((GAMEOBJECT *)packet->apiobj)->player_index]];
+            trigger = WORLD->ai_trigger_set->assigned_trigger[((GAMEOBJECT *)packet->apiobj)->player_index];
             target = &set->targets[trigger];
             AIMoveInstruction(packet, &target->pos, 0.0f, &target->pathinfo, 1, 0.0f);
             if (set->triggers[trigger] != NULL && set->triggers[trigger]->lever != NULL) {

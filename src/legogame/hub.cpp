@@ -1042,7 +1042,8 @@ void Map_UpdateMiniKits(void) {
         stand->rotation_velocity = SeekRot(stand->rotation_velocity, rate, 8.0f);
         tilt = 0;
         if (speed > 0.0f) {
-            turn = abs(RotDiff(old_rotation, stand->rotation)) / FRAMETIME;
+            int turned = RotDiff(old_rotation, stand->rotation);
+            turn = abs(turned) / FRAMETIME;
             if (turn < 32768.0f) {
                 tilt = (int)((1.0f - turn * (1.0f / 32768.0f)) * 4551.0f);
             }
@@ -1131,7 +1132,7 @@ void Map_DrawMiniKits(WORLDINFO *world) {
         x_rotation = (int)(NU_SIN_LUT(WORLD->minikit_stands[i].phase_x) * 910.0f);
         y_rotation = (int)(NU_SIN_LUT(WORLD->minikit_stands[i].phase_y) * 910.0f);
         z_rotation = (int)(NU_SIN_LUT(WORLD->minikit_stands[i].phase_z) * 910.0f);
-        rotation = (int)(RotDiff(0, y_rotation) * scale + stand->rotation);
+        rotation = (int)((RotDiff(0, y_rotation) * scale) + stand->rotation);
         height = scale * NU_SIN_LUT(stand->phase_height) * 0.025f;
         VuMtxSetRotationX(&matrix, (int)((RotDiff(0, stand->tilt) + RotDiff(0, stand->pitch)) * scale));
         VuMtxRotateX(&matrix, (int)(RotDiff(0, x_rotation) * scale));
@@ -1154,7 +1155,7 @@ void Map_DrawMiniKits(WORLDINFO *world) {
             piece._30 += stand->offset_x;
             piece._31 += 0.005f;
             piece._32 += stand->offset_z;
-            NuSpecialDrawAtAlpha(&kit->shadow, &piece, 1.0f - stand->scale * 0.5f);
+            NuSpecialDrawAtAlpha(&kit->shadow, &piece, 1.0f - (stand->scale * 0.5f));
         }
     }
 }
@@ -1570,9 +1571,9 @@ void Map_Draw(WORLDINFO *world) {
     if (QFont3DZ == NULL) {
         return;
     }
-    yaw = (int)(NU_SIN_LUT((int)((NuFmod(GameTimer.time_elapsed, 5.0f) * 0.2f) * 65536.0f)) * 2730.0f - 8192.0f);
+    yaw = (int)((NU_SIN_LUT((int)((NuFmod(GameTimer.time_elapsed, 5.0f) * 0.2f) * 65536.0f)) * 2730.0f) - 8192.0f);
     height = NU_SIN_LUT((int)((NuFmod(GameTimer.time_elapsed, 3.21f) * (1.0f / 3.21f)) * 65536.0f)) * g_unk0064c9b0;
-    alpha = (int)(g_unk0066a894 * 15.0f + 56.0f);
+    alpha = (int)((g_unk0066a894 * 15.0f) + 56.0f);
     sprintf(text, "%.1f%%", (float)(Game.completion_points * 100) / COMPLETIONPOINTS);
     VuMtxSetRotationY(&matrix, yaw);
     NuMtxTranslate(&matrix, &g_unk0064c91c);
@@ -1603,7 +1604,7 @@ void Map_Draw(WORLDINFO *world) {
         position = *NuSpecialGetDrawPos(&LevHSpecial[15]);
         VuMtxSetRotationY(&matrix, yaw);
         NuMtxTranslate(&matrix, &position);
-        NuSpecialDrawAtAlpha(&LevHSpecial[15], &matrix, g_unk0066a894 * 0.2f + 0.8f);
+        NuSpecialDrawAtAlpha(&LevHSpecial[15], &matrix, (g_unk0066a894 * 0.2f) + 0.8f);
     }
 }
 
@@ -2189,6 +2190,8 @@ void Map_Update(WORLDINFO *world) {
     NUGSPLINE *spline;
     NUVEC *points;
     NUVEC normal;
+    AREA_DATA *adata;
+    NUHSPECIAL *hs;
     int menu;
     int inside;
     int found;
@@ -2321,7 +2324,7 @@ void Map_Update(WORLDINFO *world) {
         if (g_unk03706408 == -1 || !(g_unk03706430 > 0.0f)) {
             for (i = 0; found == -1 && i < 5; i++) {
                 if (i == 4) {
-                    for (j = 0; j < 8 && found == -1; j++) {
+                    for (j = 0; found == -1 && j < 8; j++) {
                         object = Player[j];
                         if (object != NULL && object->player_controlled &&
                             NuVecXZDistSqr(&object->position, &g_unk0064c91c, NULL) < 0.75f * 0.75f) {
@@ -2329,49 +2332,42 @@ void Map_Update(WORLDINFO *world) {
                         }
                     }
                 } else {
-                    area = -1;
-                    if (i != 3) {
-                        if (CountOpenEpisodeAreas(i, -1) > 0) {
-                            area = EDataList[i].areas[12];
-                        }
-                    } else if (GotAllBountyHunters()) {
-                        area = 11;
-                    }
-                    if (area == -1 || ((NUGSPLINE **)&world->player_starts)[area] == NULL) {
-                        continue;
-                    }
-                    spline = ((NUGSPLINE **)&world->player_starts)[area];
-                    points = (NUVEC *)spline->pts;
-                    normal.x = points[1].z - points[0].z;
-                    normal.z = -(points[1].x - points[0].x);
-                    normal.x *= 0.5f;
-                    normal.z *= 0.5f;
-                    length = normal.x * normal.x + normal.z * normal.z;
-                    scale = 1.0f / NuFsqrt(length);
-                    normal.x *= scale;
-                    normal.z *= scale;
-                    for (j = 0; j < 8; j++) {
-                        object = Player[j];
-                        if (object != NULL && object->player_controlled) {
-                            distance = (object->position.x - points[0].x) * normal.x + (object->position.z - points[0].z) * normal.z;
-                            side = NuFabs(distance);
-                            if (side < 0.75f) {
-                                dx = object->position.x - (points[1].x + points[0].x) * 0.5f;
-                                dz = object->position.z - (points[1].z + points[0].z) * 0.5f;
-                                if (dx * dx + dz * dz <= length) {
-                                    found = i;
-                                    break;
+                    if ((i != 3 && CountOpenEpisodeAreas(i, -1) > 0 && (area = EDataList[i].areas[12]) != -1 &&
+                         ((NUGSPLINE **)&world->player_starts)[area] != NULL) ||
+                        (i == 3 && GotAllBountyHunters() && ((NUGSPLINE **)&world->player_starts)[(area = 11)] != NULL)) {
+                        spline = ((NUGSPLINE **)&world->player_starts)[area];
+                        points = (NUVEC *)spline->pts;
+                        normal.x = points[1].z - points[0].z;
+                        normal.z = -(points[1].x - points[0].x);
+                        normal.x *= 0.5f;
+                        normal.z *= 0.5f;
+                        length = normal.x * normal.x + normal.z * normal.z;
+                        scale = 1.0f / NuFsqrt(length);
+                        normal.x *= scale;
+                        normal.z *= scale;
+                        for (j = 0; j < 8; j++) {
+                            object = Player[j];
+                            if (object != NULL && object->player_controlled) {
+                                dx = object->position.x - points[0].x;
+                                dz = object->position.z - points[0].z;
+                                distance = dx * normal.x + dz * normal.z;
+                                side = NuFabs(distance);
+                                if (side < 0.75f) {
+                                    dx = object->position.x - (points[1].x + points[0].x) * 0.5f;
+                                    dz = object->position.z - (points[0].z + points[1].z) * 0.5f;
+                                    if (dx * dx + dz * dz <= length) {
+                                        found = i;
+                                        break;
+                                    }
                                 }
                             }
                         }
                     }
                 }
                 if (found != -1) {
+                    found = i;
                     break;
                 }
-            }
-            if (i < 5) {
-                found = i;
             }
         }
         if (g_unk03706418 == 0.0f) {
@@ -2380,33 +2376,33 @@ void Map_Update(WORLDINFO *world) {
         target = g_unk037063d4 != -1 && g_unk037063d4 == found ? 1.0f : 0.0f;
         g_unk03706418 = SeekLinearF(g_unk03706418, target, FRAMETIME * 2.0f);
     }
-    for (i = 0; i < AREA_COUNT; i++) {
-        if (AData[i].door != NULL && AData[i].door->anim_state != 0 && AData[i].door->anim_state != 3) {
+    for (i = 0, adata = AData; i < AREA_COUNT; i++, adata++) {
+        if (adata->door != NULL && adata->door->anim_state != 0 && adata->door->anim_state != 3) {
             break;
         }
     }
     if (i >= AREA_COUNT) {
-        for (i = 0; i < AREA_COUNT; i++) {
-            if (AData[i].door != NULL) {
+        for (i = 0, adata = AData; i < AREA_COUNT; i++, adata++) {
+            if (adata->door != NULL) {
                 if (i == 27) {
                     if (Game.unknown_38b & 8) {
-                        AData[i].door->locked = 0;
+                        adata->door->locked = 0;
                     }
-                } else if (AData[i].flags & 4) {
-                    j = AData[i].episode_index;
+                } else if (adata->flags & 4) {
+                    j = adata->episode_index;
                     if (j != -1 && EpisodeComplete(j, NULL) && (Game.unknown_38b & (1 << j))) {
-                        AData[i].door->locked = 0;
+                        adata->door->locked = 0;
                     }
                 } else if (Game.area_save[i].unlocked) {
-                    AData[i].door->locked = 0;
+                    adata->door->locked = 0;
                 }
             }
         }
     } else {
-        for (j = 0; j < AREA_COUNT; j++) {
-            if (j != i && AData[j].door != NULL) {
-                Obstacle_PlayBackwards(NULL, AData[j].door);
-                AData[j].door->locked = 1;
+        for (j = 0, adata = AData; j < AREA_COUNT; j++, adata++) {
+            if (j != i && adata->door != NULL) {
+                Obstacle_PlayBackwards(NULL, adata->door);
+                adata->door->locked = 1;
             }
         }
     }
@@ -2434,38 +2430,40 @@ void Map_Update(WORLDINFO *world) {
         g_unk037063e8 = -1;
         g_unk037063fc = 0.0f;
     }
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
+        hs = &LevHSpecial[i * 2 + 1];
         if (LevGizObst[i] == NULL || GameAnimSet_GetAnimPos(LevGizObst[i]->anim_set, 1) >= 1.0f) {
+            Game.header_02 |= 1 << i;
             open = 1;
             closed = 0;
-            Game.header_02 |= 1 << i;
         } else {
             open = 0;
             closed = 1;
         }
-        if (NuSpecialExistsFn(&LevHSpecial[i * 2])) {
-            NuSpecialSetVisibility(&LevHSpecial[i * 2], open);
+        if (NuSpecialExistsFn((hs - 1))) {
+            NuSpecialSetVisibility((hs - 1), open);
         }
-        if (NuSpecialExistsFn(&LevHSpecial[i * 2 + 1])) {
-            NuSpecialSetVisibility(&LevHSpecial[i * 2 + 1], closed);
+        if (NuSpecialExistsFn(hs)) {
+            NuSpecialSetVisibility(hs, closed);
         }
     }
-    for (i = 0; i < AREA_COUNT; i++) {
-        if (AData[i].minikit_door != NULL && AData[i].minikit_door->anim_state != 0) {
+    for (i = 0, adata = AData; i < AREA_COUNT; i++, adata++) {
+        if (adata->minikit_door != NULL && adata->minikit_door->anim_state != 0) {
             break;
         }
     }
-    if (i >= AREA_COUNT) {
-        for (i = 0; i < AREA_COUNT; i++) {
-            if (AData[i].minikit_door != NULL && Game.area_save[i].minikit_count >= 1) {
-                AData[i].minikit_door->locked = 0;
+    if (i < AREA_COUNT) {
+        for (j = 0, adata = AData; j < AREA_COUNT; j++, adata++) {
+            if (j != i && adata->minikit_door != NULL) {
+                Obstacle_PlayBackwards(NULL, adata->minikit_door);
+                adata->minikit_door->locked = 1;
             }
         }
+
     } else {
-        for (j = 0; j < AREA_COUNT; j++) {
-            if (j != i && AData[j].minikit_door != NULL) {
-                Obstacle_PlayBackwards(NULL, AData[j].minikit_door);
-                AData[j].minikit_door->locked = 1;
+        for (int i = 0; i < AREA_COUNT; i++) {
+            if (AData[i].minikit_door != NULL && Game.area_save[i].minikit_count >= 1) {
+                AData[i].minikit_door->locked = 0;
             }
         }
     }

@@ -946,7 +946,7 @@ address,symbol,size,ctype,unit
 0x00450840,?Condition_BeenSpawned@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,50,,legogame/gameaiscript.cpp
 0x00450880,?Condition_TakeOverTargetInTriggerArea@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,110,,legogame/gameaiscript.cpp
 0x004508f0,?Condition_HitPointsInit@@YAPAXPAUAISYS_s@@PAD@Z,44,,legogame/gameaiscript.cpp
-0x00450920,?Condition_TakenOver@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,156,,legogame/gameaiscript.cpp
+0x00450920,?Condition_TakenOver@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,166,,legogame/gameaiscript.cpp
 0x004509d0,?Condition_PlayerTakenOver@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,42,,legogame/gameaiscript.cpp
 0x00450a00,?Condition_BeenTakenOver@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,61,,legogame/gameaiscript.cpp
 0x00450a40,?Condition_OnSpeederBike@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,71,,legogame/gameaiscript.cpp
@@ -992,8 +992,8 @@ address,symbol,size,ctype,unit
 0x004529c0,?Action_SetLastSafePathPos@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,202,,legogame/gameaiscript.cpp
 0x00452a90,?Action_SetDontMove@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,209,,legogame/gameaiscript.cpp
 0x00452b70,?Action_DontSetStoppedFlag@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,213,,legogame/gameaiscript.cpp
-0x00452c50,?Action_SetLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,808,,legogame/gameaiscript.cpp
-0x00452f30,?Action_SnapToLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,953,,legogame/gameaiscript.cpp
+0x00452c50,?Action_SetLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,729,,legogame/gameaiscript.cpp
+0x00452f30,?Action_SnapToLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,955,,legogame/gameaiscript.cpp
 0x004532f0,?Action_BigJumpToLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,670,,legogame/gameaiscript.cpp
 0x00453590,?Action_BigJump@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,760,,legogame/gameaiscript.cpp
 0x00453890,?Action_SetDoomedEscapeLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,629,,legogame/gameaiscript.cpp
@@ -1002,7 +1002,7 @@ address,symbol,size,ctype,unit
 0x00453fd0,?Action_SnapToSockPosition@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1464,,legogame/gameaiscript.cpp
 0x00454590,?Action_SetOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1052,,legogame/gameaiscript.cpp
 0x004549b0,?Action_AttackOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,516,,legogame/gameaiscript.cpp
-0x00454bc0,?Action_EngageOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1738,,legogame/gameaiscript.cpp
+0x00454bc0,?Action_EngageOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1749,,legogame/gameaiscript.cpp
 0x00455290,?Action_ShootAtOpponent@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,975,,legogame/gameaiscript.cpp
 0x00455660,?Action_EngageObject@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,710,,legogame/gameaiscript.cpp
 0x00455930,?Action_GrabVictim@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,172,,legogame/gameaiscript.cpp
@@ -1030,7 +1030,7 @@ address,symbol,size,ctype,unit
 0x00457630,?Action_SelectRandomSpline@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,524,,legogame/gameaiscript.cpp
 0x00457840,?Action_CreateSplineCreatures@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,2110,,legogame/gameaiscript.cpp
 0x00458080,?Action_SetSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,86,,legogame/gameaiscript.cpp
-0x004580e0,?Action_SetRunSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,755,,legogame/gameaiscript.cpp
+0x004580e0,?Action_SetRunSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,765,,legogame/gameaiscript.cpp
 0x004583e0,?Action_SetWalkSpeed@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,104,,legogame/gameaiscript.cpp
 0x00458450,?Action_SetHitPoints@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,308,,legogame/gameaiscript.cpp
 0x00458590,?Action_ActivateTurret@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,189,,legogame/gameaiscript.cpp
@@ -1112,9 +1112,9 @@ address,symbol,size,ctype,unit
 0x0045d900,?Action_FaceCamera@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,446,,legogame/gameaiscript.cpp
 0x0045dac0,?Action_FaceCharacter@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,217,,legogame/gameaiscript.cpp
 0x0045dba0,?Action_FollowCharacter@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,356,,legogame/gameaiscript.cpp
-0x0045dd10,?Action_FollowPlayer@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,487,,legogame/gameaiscript.cpp
+0x0045dd10,?Action_FollowPlayer@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,481,,legogame/gameaiscript.cpp
 0x0045df00,?Action_MoveForward@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,628,,legogame/gameaiscript.cpp
-0x0045e180,?Action_HelpWithTriggers@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,369,,legogame/gameaiscript.cpp
+0x0045e180,?Action_HelpWithTriggers@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,372,,legogame/gameaiscript.cpp
 0x0045e300,?Action_PullLever@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,608,,legogame/gameaiscript.cpp
 0x0045e570,?Action_AddLocatorGroup@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,515,,legogame/gameaiscript.cpp
 0x0045e780,?Action_ReleaseLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,155,,legogame/gameaiscript.cpp
@@ -1182,7 +1182,7 @@ address,symbol,size,ctype,unit
 0x00461f40,_TurnRot,104,,legoapi/utilities.c
 0x00461fb0,legoapi/utilities.c:_SplinePointAngles,277,,
 0x004620d0,_PointAlongSpline,472,,legoapi/utilities.c
-0x004622b0,_MoveSplinePosition,803,,legoapi/utilities.c
+0x004622b0,_MoveSplinePosition,902,,legoapi/utilities.c
 0x00462640,_GetNearestSplinePos,301,,legoapi/utilities.c
 0x00462770,_OnOrInsidePlane,227,,legoapi/utilities.c
 0x00462860,_LineIntersectSphere,135,,legoapi/utilities.c
@@ -1224,7 +1224,7 @@ address,symbol,size,ctype,unit
 0x00465c10,?HothBattleE_Panel@@YAXPAUWORLDINFO_s@@@Z,524,,legogame/levels.cpp
 0x00465e20,_isHothBattleWaveCreature,55,,legogame/levels.cpp
 0x00465e60,_getSpawnLocator,165,,legogame/levels.cpp
-0x00465f10,?AsteroidChase_D_Init@@YAXPAUWORLDINFO_s@@@Z,494,,legogame/levels.cpp
+0x00465f10,?AsteroidChase_D_Init@@YAXPAUWORLDINFO_s@@@Z,495,,legogame/levels.cpp
 0x00466100,?AsteroidChase_D_Update@@YAXPAUWORLDINFO_s@@@Z,588,,legogame/levels.cpp
 0x00466340,?AsteroidChase_D_Panel@@YAXPAUWORLDINFO_s@@@Z,32,,legogame/levels.cpp
 0x00466360,?DeathStar2BattleFire_Init@@YAXPAUWORLDINFO_s@@@Z,122,,legogame/levels.cpp
@@ -1250,11 +1250,11 @@ address,symbol,size,ctype,unit
 0x00467f60,_DoInput,860,,legogame/levels.cpp
 0x004682c0,_PadRotate,252,,legogame/levels.cpp
 0x004683c0,?GenericForceFieldSfxUpdate@@YAXPAUnuhspecial_s@@PAE@Z,88,,legogame/levels.cpp
-0x00468420,legogame/levels.cpp:?FUN_00468420@@YAXXZ,90,,
+0x00468420,legogame/levels.cpp:?FUN_00468420@@YAXXZ,96,,
 0x00468480,legogame/levels.cpp:?LevUpdateChainCounter@@YAXHHHH@Z,173,,
 0x00468530,_PlatIDBelongsToLevVehicle,63,,legogame/levels.cpp
 0x00468570,_ResetLevVehicleHSpecials,156,,legogame/levels.cpp
-0x00468610,_UpdateLevVehicleHSpecials,231,,legogame/levels.cpp
+0x00468610,_UpdateLevVehicleHSpecials,257,,legogame/levels.cpp
 0x00468720,_InitLevChainChar,75,,legogame/levels.cpp
 0x00468770,_ResetUpdateLevChainChars,135,,legogame/levels.cpp
 0x00468800,_UpdateLevChainChar,577,,legogame/levels.cpp
@@ -1277,6 +1277,7 @@ address,symbol,size,ctype,unit
 0x004696f0,_FinishObstCompleteLevel,46,,legogame/levels.cpp
 0x00469720,_FinishObstPlayCutScene,54,,legogame/levels.cpp
 0x00469760,_KillBoss,149,,legogame/levels.cpp
+0x00469800,legogame/levels.cpp:?FindDoorTo@@YAHPAUnuvec_s@@HH@Z,151,,
 0x004698a0,?Titles_Init@@YAXPAUWORLDINFO_s@@@Z,207,,legogame/levels.cpp
 0x00469970,?Titles_Update@@YAXPAUWORLDINFO_s@@@Z,132,,legogame/levels.cpp
 0x00469a00,?Titles_Draw@@YAXPAUWORLDINFO_s@@@Z,278,,legogame/levels.cpp
@@ -1302,7 +1303,7 @@ address,symbol,size,ctype,unit
 0x0046a960,?TatooineDUpdate@@YAXPAUWORLDINFO_s@@@Z,440,,legogame/levels.cpp
 0x0046ab20,?TatooineE_Init@@YAXPAUWORLDINFO_s@@@Z,277,,legogame/levels.cpp
 0x0046ac40,?TatooineE_Reset@@YAXPAUWORLDINFO_s@@@Z,82,,legogame/levels.cpp
-0x0046aca0,?TatooineBInit@@YAXPAUWORLDINFO_s@@@Z,1378,,legogame/levels.cpp
+0x0046aca0,?TatooineBInit@@YAXPAUWORLDINFO_s@@@Z,1345,,legogame/levels.cpp
 0x0046b1f0,?TatooineBUpdate@@YAXPAUWORLDINFO_s@@@Z,2221,,legogame/levels.cpp
 0x0046baa0,?MosEisleyA_Init@@YAXPAUWORLDINFO_s@@@Z,253,,legogame/levels.cpp
 0x0046bba0,?BlockadeRunnerD_Reset@@YAXPAUWORLDINFO_s@@@Z,5,,legogame/levels.cpp
@@ -1324,7 +1325,7 @@ address,symbol,size,ctype,unit
 0x0046c550,?DeathStarRescueB_Update@@YAXPAUWORLDINFO_s@@@Z,205,,legogame/levels.cpp
 0x0046c620,?DeathStarRescueC_Init@@YAXPAUWORLDINFO_s@@@Z,395,,legogame/levels.cpp
 0x0046c7b0,?DeathStarRescueC_Reset@@YAXPAUWORLDINFO_s@@@Z,90,,legogame/levels.cpp
-0x0046c810,?DeathStarRescueC_Update@@YAXPAUWORLDINFO_s@@@Z,1224,,legogame/levels.cpp
+0x0046c810,?DeathStarRescueC_Update@@YAXPAUWORLDINFO_s@@@Z,1218,,legogame/levels.cpp
 0x0046cce0,?DeathStarRescueE_Reset@@YAXPAUWORLDINFO_s@@@Z,49,,legogame/levels.cpp
 0x0046cd20,?DeathStarRescueE_Update@@YAXPAUWORLDINFO_s@@@Z,56,,legogame/levels.cpp
 0x0046cd60,?DeathStarEscapeC_Init@@YAXPAUWORLDINFO_s@@@Z,314,,legogame/levels.cpp
@@ -1419,7 +1420,7 @@ address,symbol,size,ctype,unit
 0x00470e60,?JabbasPalaceD_Update@@YAXPAUWORLDINFO_s@@@Z,83,,legogame/levels.cpp
 0x00470ec0,?JabbasPalaceE_Init@@YAXPAUWORLDINFO_s@@@Z,75,,legogame/levels.cpp
 0x00470f10,?JabbasPalaceE_Reset@@YAXPAUWORLDINFO_s@@@Z,157,,legogame/levels.cpp
-0x00470fb0,?JabbasPalaceE_Update@@YAXPAUWORLDINFO_s@@@Z,1410,,legogame/levels.cpp
+0x00470fb0,?JabbasPalaceE_Update@@YAXPAUWORLDINFO_s@@@Z,1372,,legogame/levels.cpp
 0x00471510,_SarlaccPitDiscoActive,44,,legogame/levels.cpp
 0x00471540,?SarlaccPitB_Init@@YAXPAUWORLDINFO_s@@@Z,869,,legogame/levels.cpp
 0x004719d0,?SarlaccPitB_Reset@@YAXPAUWORLDINFO_s@@@Z,542,,legogame/levels.cpp
@@ -1479,14 +1480,14 @@ address,symbol,size,ctype,unit
 0x00476ba0,_EpisodeComplete,88,,legogame/levels.cpp
 0x00476c00,?FUN_00476c00@@YAHH@Z,86,,legogame/levels.cpp
 0x00476c60,_LoadPerm1,977,,legogame/levels.cpp
-0x00477040,_LoadPerm2,1591,,legogame/levels.cpp
+0x00477040,_LoadPerm2,1564,,legogame/levels.cpp
 0x00477660,_ReArrangeLevelBuffers,113,,legogame/levels.cpp
 0x004776e0,legogame/levels.cpp:?FUN_004776e0@@YAXHPAPAUAPICHARACTERMODELLIST_s@@0@Z,84,,
-0x00477740,?LoadAreaData@@YAXPAUbgprocinfo_s@@@Z,582,,legogame/levels.cpp
+0x00477740,?LoadAreaData@@YAXPAUbgprocinfo_s@@@Z,517,,legogame/levels.cpp
 0x00477950,_ClearUpAreaData,162,,legogame/levels.cpp
 0x00477a00,_DumpAreaData,76,,legogame/levels.cpp
 0x00477a50,_LevelCharacterID,61,,legogame/levels.cpp
-0x00477a90,_LoadAreaCharacters,1996,,legogame/levels.cpp
+0x00477a90,_LoadAreaCharacters,2027,,legogame/levels.cpp
 0x00478270,legogame/levels.cpp:?LoadTerrainFile@@YAXPAUWORLDINFO_s@@@Z,101,,
 0x004782e0,legogame/levels.cpp:?LoadObjectAnimFile@@YAXPAUWORLDINFO_s@@@Z,111,,
 0x00478350,_StoreSceneState,403,,legogame/levels.cpp
@@ -1497,8 +1498,8 @@ address,symbol,size,ctype,unit
 0x004787e0,_DrawWorldScenes,125,,legogame/levels.cpp
 0x00478860,_DumpWorldInfo,353,,legogame/levels.cpp
 0x004789d0,_OtherWorldInfoLevel,39,,legogame/levels.cpp
-0x00478a00,_UpdateLevelLoad,910,,legogame/levels.cpp
-0x00478d80,_ConveyorCode,137,,legogame/levels.cpp
+0x00478a00,_UpdateLevelLoad,882,,legogame/levels.cpp
+0x00478d80,_ConveyorCode,131,,legogame/levels.cpp
 0x00478e10,_StreamingDoorOverride,130,,legogame/levels.cpp
 0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,481,,legogame/levels.cpp
 0x004790c0,?MosEisleyD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
@@ -1562,7 +1563,7 @@ address,symbol,size,ctype,unit
 0x00480d10,_Map_DrawFreePlaySelect,2873,,legogame/hub.cpp
 0x00481850,?FUN_00481850@@YAXXZ,197,,legogame/hub.cpp
 0x00481920,?Map_Init@@YAXPAUWORLDINFO_s@@@Z,1102,,legogame/hub.cpp
-0x00481d70,?Map_Update@@YAXPAUWORLDINFO_s@@@Z,3373,,legogame/hub.cpp
+0x00481d70,?Map_Update@@YAXPAUWORLDINFO_s@@@Z,3355,,legogame/hub.cpp
 0x00482aa0,?Map_Panel@@YAXPAUWORLDINFO_s@@@Z,2601,,legogame/hub.cpp
 0x004834d0,_Map_UpdateSelectMode,1024,,legogame/hub.cpp
 0x004838d0,_Map_UpdateBonusMode,1260,,legogame/hub.cpp
@@ -6715,6 +6716,7 @@ address,symbol,size,ctype,unit
 0x005deafc,??_C@_08EGHPLGIH@Explode1?$AA@,,,
 0x005dec84,??_C@_06CFIKAAOA@goodie?$AA@,,,
 0x005deccc,??_C@_08INHMCBAE@inactive?$AA@,,,
+0x005dedd0,??_C@_07HBIAAFDA@damage?$DN?$AA@,,,
 0x005dee38,__real@43360b61,,,
 0x005dee68,??_C@_0L@BLOIAPOB@obstacle?$DN?$CC?$AA@,,,
 0x005dee74,??_C@_0BC@FAMKNNJC@bombgenerator_end?$AA@,,,
@@ -7660,6 +7662,7 @@ address,symbol,size,ctype,unit
 0x005e5908,__real@41c80000,,,
 0x005e590c,__real@4069999a,,,
 0x005e5910,__real@40b00000,,,
+0x005e5914,??_C@_0P@JALEHAKD@TakeoverTarget?$AA@,,,
 0x005e5924,??_C@_08ICKHEPHG@Opponent?$AA@,,,
 0x005e5930,??_C@_0N@PCNNJGHB@goodiebaddie?$AA@,,,
 0x005e5940,??_C@_0L@IHPJNGCC@goodybaddy?$AA@,,,
@@ -7687,6 +7690,7 @@ address,symbol,size,ctype,unit
 0x005e5a28,??_C@_05MAJJAKPI@FALSE?$AA@,,,
 0x005e5a30,??_C@_05ONEOBAM@?$CFs_?$CFs?$AA@,,,
 0x005e5a38,??_C@_05LFHGFJK@?$CFs_?$CFd?$AA@,,,
+0x005e5a40,??_C@_07NHJEPDMH@nearest?$AA@,,,
 0x005e5a48,??_C@_07KNEBDGNE@indexed?$AA@,,,
 0x005e5a50,??_C@_08MHNJNNCG@personal?$AA@,,,
 0x005e5a5c,??_C@_05DFCJAACA@name?$DN?$AA@,,,
@@ -7770,7 +7774,12 @@ address,symbol,size,ctype,unit
 0x005e5e5c,??_C@_0BE@EPEANIOO@use_selected_spline?$AA@,,,
 0x005e5e70,??_C@_0M@OILLACON@maxdistance?$AA@,,,
 0x005e5e7c,??_C@_0M@HIMIBCAH@mindistance?$AA@,,,
+0x005e5e88,??_C@_0BB@CMLFNEKF@player_run_speed?$AA@,,,
+0x005e5e9c,??_C@_05LAMLLCEA@seek?$DN?$AA@,,,
 0x005e5ea4,??_C@_04OLOPFKCO@max?$DN?$AA@,,,
+0x005e5eac,??_C@_05MEHLAELG@clear?$AA@,,,
+0x005e5eb4,??_C@_0M@DIMCFOMG@max?$DNdefault?$AA@,,,
+0x005e5ec0,??_C@_09ILCKDCJI@multiply?$DN?$AA@,,,
 0x005e5ecc,??_C@_0N@ICPCHDHM@dont_set_max?$AA@,,,
 0x005e5edc,??_C@_0M@BDEABMND@messageval?$DN?$AA@,,,
 0x005e5ee8,??_C@_0L@BGPPMAOI@decrement?$DN?$AA@,,,
@@ -7823,6 +7832,7 @@ address,symbol,size,ctype,unit
 0x005e6158,??_C@_04HCDDPBNL@TRUE?$AA@,,,
 0x005e6160,??_C@_09NEKOFADD@keep_out?$DN?$AA@,,,
 0x005e616c,??_C@_07PNIKGMDN@tag_to?$DN?$AA@,,,
+0x005e6174,??_C@_07CKHJGIMH@hitter?$DN?$AA@,,,
 0x005e617c,??_C@_08OBHMDK@boba_pop?$AA@,,,
 0x005e6188,??_C@_0BJ@GODHOAHG@forcepush_highlight_only?$AA@,,,
 0x005e61a4,??_C@_07MHBGHADJ@target?$DN?$AA@,,,
@@ -7928,6 +7938,13 @@ address,symbol,size,ctype,unit
 0x005e6740,??_C@_05IDIHGKMK@ice_b?$AA@,,,
 0x005e6748,??_C@_0BE@OFBNHBFL@BombGen_ATAT_Killed?$AA@,,,
 0x005e675c,??_C@_0P@BPGKAKFM@bomb_generator?$AA@,,,
+0x005e676c,??_C@_0P@GGHGOAH@star?$CFdturret?$CFd?$AA@,,,
+0x005e677c,??_C@_0L@ECGCGBCO@transport4?$AA@,,,
+0x005e6788,??_C@_0O@CBDKBILO@rebelcruiser1?$AA@,,,
+0x005e6798,??_C@_0L@DPBFJFGL@transport1?$AA@,,,
+0x005e67a4,??_C@_0L@BEDIMGKI@transport2?$AA@,,,
+0x005e67b0,??_C@_0L@NCDPHOJ@transport3?$AA@,,,
+0x005e67bc,??_C@_0O@KBHELHN@rebelcruiser2?$AA@,,,
 0x005e6818,??_C@_09CLMFEGFD@fire_cube?$AA@,,,
 0x005e6824,??_C@_04CGHOBBFK@fire?$AA@,,,
 0x005e682c,??_C@_0P@NGIHEHPC@env_lantern_lp?$AA@,,,
@@ -8171,6 +8188,10 @@ address,symbol,size,ctype,unit
 0x005ea518,??_C@_0P@CFBGKAE@small_pop_bit3?$AA@,,,
 0x005ea528,??_C@_0P@BLEKFLEF@small_pop_bit2?$AA@,,,
 0x005ea538,??_C@_0P@DAGHAIIG@small_pop_bit1?$AA@,,,
+0x005ea548,??_C@_0L@KGBLFNHK@asteroid_c?$AA@,,,
+0x005ea554,??_C@_0L@LPAAGMDL@asteroid_b?$AA@,,,
+0x005ea560,??_C@_0N@OOBCBHLE@asteroid_pop?$AA@,,,
+0x005ea570,??_C@_0L@JECNDPPI@asteroid_a?$AA@,,,
 0x005ea57c,??_C@_0L@DFAINHDF@laser2_off?$AA@,,,
 0x005ea588,??_C@_0L@LDJMKFJL@laser1_off?$AA@,,,
 0x005ea594,??_C@_07FOGBENDF@In_Cave?$AA@,,,
@@ -8430,6 +8451,7 @@ address,symbol,size,ctype,unit
 0x005eb260,??_C@_0P@DFIGHEHL@stuff?2char?4ptl?$AA@,,,
 0x005eb270,??_C@_0BC@BJANKBLJ@stuff?2general?4ptl?$AA@,,,
 0x005eb284,??_C@_0P@FEGDEBAD@stuff?2particle?$AA@,,,
+0x005eb294,??_C@_0N@EPICCDHB@statusscreen?$AA@,,,
 0x005eb2a4,??_C@_0CD@LGPIPCNC@stuff?2icons?2starwars_icons_all?4g@,,,
 0x005eb2e4,??_C@_05JKEKCGBJ@icons?$AA@,,,
 0x005eb2ec,??_C@_05NAEFJMJG@vader?$AA@,,,
@@ -8486,7 +8508,10 @@ address,symbol,size,ctype,unit
 0x005eb5f8,??_C@_04KPICECCB@Area?$AA@,,,
 0x005eb600,??_C@_08LELNAEIC@Table_?$CFd?$AA@,,,
 0x005eb60c,??_C@_0L@NJMPIADL@Table?$CFd_?$CFd?$AA@,,,
+0x005eb624,__real@3e23d70a,,,
 0x005eb628,__real@bf000000,,,
+0x005eb62c,__real@42600000,,,
+0x005eb630,__real@3e9f8066,,,
 0x005eb634,??_C@_03PDOMKJON@bin?$AA@,,,
 0x005eb638,??_C@_07KJOHKOOB@bin_lid?$AA@,,,
 0x005eb640,__real@3ee00000,,,
@@ -11199,6 +11224,7 @@ address,symbol,size,ctype,unit
 0x00646424,_g_unk00646424,,,
 0x0064643c,_g_unk0064643c,,,
 0x00646448,_g_unk00646448,,,
+0x00646460,_g_unk00646460,,,
 0x00646520,_g_unk00646520,,,
 0x00646524,_g_unk00646524,,,
 0x00646528,_g_unk00646528,,,
@@ -11217,6 +11243,8 @@ address,symbol,size,ctype,unit
 0x006465b4,_maxrotspd,,,
 0x006465c0,_spotLightB_yrot,,,
 0x006465c8,_spotLightB_zrot,,,
+0x006465f8,_g_unk006465f8,,,
+0x00646600,_g_unk00646600,,,
 0x00646644,_g_unk00646644,,,
 0x00646648,_g_unk00646648,,,
 0x0064664c,_g_unk0064664c,,,

@@ -354,8 +354,8 @@ void MoveSplinePosition(SPLINEPOS *position, float distance) {
                     next = (NUVEC *)((u8 *)(position->spline)->pts +
                                      ((position->segment + 1) % position->spline->len) * (position->spline)->ptsize);
                     NuVecSub(&offset, next, current);
-                    fraction = position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f;
-                    NuVecScale(&offset, &offset, fraction);
+                    NuVecScale(&offset, &offset,
+                               position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f);
                     NuVecAdd(&position->position, current, &offset);
                     break;
                 }
@@ -401,8 +401,8 @@ void MoveSplinePosition(SPLINEPOS *position, float distance) {
                 if (!position->looping) {
                     position->finished = 1;
                     position->position = *((NUVEC *)((u8 *)(position->spline)->pts + 0 * (position->spline)->ptsize));
-                    position->segment++;
                     position->along = 0.0f;
+                    position->segment++;
                     position->segment_distance = 0.0f;
                     return;
                 }
@@ -418,8 +418,7 @@ void MoveSplinePosition(SPLINEPOS *position, float distance) {
             }
         } while (distance < 0.0f);
     }
-    fraction = position->segment_distance / position->segment_length;
-    position->along = (fraction + position->segment) / (points - 1);
+    position->along = (position->segment_distance / position->segment_length + position->segment) / (points - 1);
 }
 
 void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, int looping) {
