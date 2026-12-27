@@ -1,17 +1,24 @@
 // from saga-pc src/legoapi/gizturret.cpp
 extern "C" {
+#include <stdlib.h>
 #include <string.h>
 #include "gameapi/gamelib/NewTerrain.h"
 #include "gameapi/gamelib/audio.h"
+#include "legoapi/bolts.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/gizforce.h"
 #include "legoapi/gizturret.h"
+#include "legoapi/levels.h"
+#include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/gamecam.h"
+#include "legogame/players.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
@@ -70,6 +77,14 @@ GAMEOBJECT *GetTurretTgt(GIZTURRET *turret, NUMTX *matrix) {
         }
     }
     return best;
+}
+
+static float DistanceSqr(NUVEC *a, NUVEC *b) {
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+
+    return dx * dx + dy * dy + dz * dz;
 }
 
 extern "C" {
@@ -169,6 +184,325 @@ extern "C" {
         }
         if (++system->cursor >= system->count) {
             system->cursor = 0;
+        }
+    }
+
+    /* Aims the turrets, turns their models and lets them shoot. */
+    void UpdateTurretSys(GIZTURRETSYS *system, float elapsed) {
+        int averaged = 0;
+        GIZTURRET *turret;
+        BOLTTYPE *bolt_type;
+        GAMEOBJECT *autoaim_target;
+        NUMTX *draw;
+        NUMTX *base;
+        NUMTX *gun_draw;
+        NUMTX *gun_base;
+        NUMTX *reference;
+        NUVEC *target_position;
+        NUVEC *target_velocity;
+        NUVEC *position;
+        GAMEPAD *pad;
+        NUMTX muzzle_matrix;
+        NUMTX direction_matrix;
+        NUVEC direction;
+        NUVEC local;
+        NUANGVEC angles;
+        char name[16];
+        float distance;
+        float pitch_rate;
+        float yaw_rate;
+        float spread;
+        u16 old_pitch;
+        u16 old_yaw;
+        int desired_pitch;
+        int desired_yaw;
+        int should_fire;
+        NUVEC *offset;
+        int angle;
+        int scatter_pitch;
+        int scatter_yaw;
+        int barrels;
+        int sound_barrel;
+        int i;
+        int j;
+
+        g_unk036f604c[1] = 0;
+        g_unk036f604c[0] = 0;
+        turret = system->turrets;
+        for (i = 0; i < system->count; ++i, ++turret) {
+            autoaim_target = NULL;
+            if (!turret->destroyed && NuSpecialGetVisibilityFn(&turret->special) != 0) {
+                bolt_type = GetBoltTypeByID(turret->bolt_type, WORLD);
+                draw = NuSpecialGetDrawMtx(&turret->special);
+                base = NuSpecialGetMtx(&turret->special);
+                should_fire = 0;
+                if (NuSpecialExistsFn(&turret->gun_special) != 0) {
+                    gun_base = NuSpecialGetMtx(&turret->gun_special);
+                    gun_draw = NuSpecialGetDrawMtx(&turret->gun_special);
+                    reference = gun_base;
+                } else {
+                    gun_base = NULL;
+                    gun_draw = NULL;
+                    reference = base;
+                }
+                turret->fire_timer -= elapsed;
+                if (turret->fire_timer < 0.0f) {
+                    turret->fire_timer = 0.0f;
+                }
+                if (WORLD->level_idx == 0x24) {
+                    desired_pitch = turret->min_x_rot > 0 ? turret->min_x_rot : (turret->max_x_rot < 0 ? turret->max_x_rot : 0);
+                    desired_yaw = turret->min_y_rot > 0 ? turret->min_y_rot : (turret->max_y_rot < 0 ? turret->max_y_rot : 0);
+                } else {
+                    desired_yaw = 0;
+                    desired_pitch = 0;
+                }
+                if (turret->controller != NULL) {
+                    if (turret->controller->player.takeover_source != NULL &&
+                        (turret->controller->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                        pad = turret->controller->player.pad;
+                        pitch_rate = -(pad->input_direction_x * turret->x_turn_factor);
+                        if (pitch_rate < 0.0f) {
+                            desired_pitch = turret->max_x_rot;
+                            pitch_rate = -pitch_rate;
+                        } else if (pitch_rate > 0.0f) {
+                            desired_pitch = turret->min_x_rot;
+                        } else {
+                            desired_pitch = turret->pitch;
+                        }
+                        yaw_rate = -(pad->input_direction_z * turret->y_turn_factor);
+                        if (yaw_rate < 0.0f) {
+                            desired_yaw = turret->max_y_rot;
+                            yaw_rate = -yaw_rate;
+                        } else if (yaw_rate > 0.0f) {
+                            desired_yaw = turret->min_y_rot;
+                        } else {
+                            desired_yaw = turret->yaw;
+                        }
+                        old_pitch = turret->pitch;
+                        old_yaw = turret->yaw;
+                        turret->pitch = SeekRot(turret->pitch, desired_pitch, pitch_rate);
+                        turret->yaw = SeekRot(turret->yaw, desired_yaw, yaw_rate);
+                        if (WORLD->level_idx == 0x24 && gun_draw != NULL) {
+                            if (abs(RotDiff(old_yaw, turret->yaw)) > FRAMETIME * 910.0f) {
+                                PlaySfx("Turret_YawLp", (NUVEC *)&gun_draw->_30);
+                            } else if (abs(RotDiff(old_pitch, turret->pitch)) > FRAMETIME * 910.0f) {
+                                PlaySfx("Turret_PitchLp", (NUVEC *)&gun_draw->_30);
+                            }
+                        }
+                        if (averaged == 0) {
+                            g_unk036f604c[1] = RotDiff(0, turret->pitch) * 0.05f;
+                            g_unk036f604c[0] = RotDiff(0, turret->yaw) * 0.05f;
+                            averaged = 1;
+                        } else if (averaged == 1) {
+                            g_unk036f604c[1] = g_unk036f604c[1] + RotDiff(g_unk036f604c[1], RotDiff(0, turret->pitch) * 0.05f) * 0.5f;
+                            g_unk036f604c[0] = g_unk036f604c[0] + RotDiff(g_unk036f604c[0], RotDiff(0, turret->yaw) * 0.05f) * 0.5f;
+                        }
+                        if (turret->fire_timer > 0.0f && (turret->controller->player.pad->buttons_pressed & GAMEPAD_ACTION) != 0) {
+                            if (turret->fire_timer > turret->fire_interval * g_unk0064f758) {
+                                turret->fire_timer = turret->fire_interval * g_unk0064f758;
+                            }
+                            turret->fire_pending = 1;
+                        }
+                        if (turret->fire_timer == 0.0f &&
+                            ((turret->controller->player.pad->buttons_held & GAMEPAD_ACTION) != 0 || turret->fire_pending != 0)) {
+                            should_fire = 1;
+                            if (turret->fire_pending != 0) {
+                                turret->fire_timer = turret->fire_interval * g_unk0064f758;
+                            } else {
+                                turret->fire_timer = turret->fire_interval;
+                            }
+                            turret->fire_pending = 0;
+                            if (WORLD->level_idx == 0x24) {
+                                autoaim_target = GetTurretTgt(turret, draw);
+                            }
+                        }
+                    } else {
+                        turret->pitch = SeekRot(turret->pitch, desired_pitch, turret->x_turn_factor);
+                        turret->yaw = SeekRot(turret->yaw, desired_yaw, turret->y_turn_factor);
+                        turret->fire_pending = 0;
+                    }
+                } else {
+                    target_velocity = NULL;
+                    target_position = NULL;
+                    if ((turret->flags & 1) == 0) {
+                        if ((turret->flags & 0x40) != 0) {
+                            desired_pitch = turret->disabled_rot_x;
+                            desired_yaw = turret->disabled_rot_y;
+                        } else if ((turret->flags & 0x1002) == 0x1002) {
+                            if ((turret->flags & 0x400) == 0 || NuSpecialGetOnScreenFn(&turret->special) != 0) {
+                                if (turret->fire_timer == 0.0f) {
+                                    turret->fire_timer = (NuRandFloat() + 0.5f) * turret->fire_interval;
+                                    should_fire = 1;
+                                }
+                            }
+                        } else {
+                            if (turret->opponent != NULL) {
+                                target_position = &turret->opponent->collision_position;
+                                target_velocity = &turret->opponent->velocity;
+                                distance = NuVecDistSqr(target_position, (NUVEC *)&reference->_30, &local);
+                            } else if (WORLD->level_idx == 0x56) {
+                                NuStrCpy(name, NuSpecialGetName(&turret->special));
+                                name[0] = name[4];
+                                name[1] = 0;
+                                switch (NuAToI(name)) {
+                                    case 1:
+                                        target_position = NuSpecialGetDrawPos(&g_unk0370fd60[6]);
+                                        break;
+                                    case 2:
+                                        target_position = NuSpecialGetDrawPos(&g_unk0370fd60[4]);
+                                        break;
+                                    case 3:
+                                        target_position = NuSpecialGetDrawPos(&g_unk0370fd60[2]);
+                                        break;
+                                    case 4:
+                                        target_position = NuSpecialGetDrawPos(&g_unk0370fd60[0]);
+                                        break;
+                                    default:
+                                        target_position = NuSpecialGetDrawPos(&g_unk0370fd60[0]);
+                                        break;
+                                }
+                                distance = 1.0f;
+                            } else {
+                                turret->pitch = SeekRot(turret->pitch, 0, turret->x_turn_factor);
+                                turret->yaw = SeekRot(turret->yaw, 0, turret->y_turn_factor);
+                                turret->fire_pending = 0;
+                            }
+                            if (target_position != NULL) {
+                                if ((turret->flags & 0x100) != 0 && target_velocity != NULL) {
+                                    CalculateInterceptVector((NUVEC *)&reference->_30, target_position, target_velocity, bolt_type->speed,
+                                                             &direction, NULL);
+                                } else {
+                                    NuVecSub(&direction, target_position, (NUVEC *)&reference->_30);
+                                }
+                                if ((turret->flags & 0x1002) != 0x1002) {
+                                    NuVecInvMtxRotate(&local, &direction, reference);
+                                    if ((turret->flags & 0x1000) == 0) {
+                                        angle = NuAtan2(-local.x, -local.z) * 10430.378f;
+                                        desired_yaw = NuAngAdd(angle, 0);
+                                        if (turret->max_y_rot != 0 && desired_yaw > turret->max_y_rot) {
+                                            desired_yaw = turret->max_y_rot;
+                                        } else if (turret->min_y_rot != 0 && desired_yaw < turret->min_y_rot) {
+                                            desired_yaw = turret->min_y_rot;
+                                        }
+                                    }
+                                    if ((turret->flags & 2) == 0) {
+                                        if (gun_base != NULL) {
+                                            local.y -= turret->base_matrix._31;
+                                            NuVecInvMtxRotate(&local, &local, &turret->base_matrix);
+                                            local.y -= turret->fire_offset[0].y;
+                                        }
+                                        spread = NuFsqrt(local.x * local.x + local.z * local.z);
+                                        angle = NuAtan2(local.y, spread) * 10430.378f;
+                                        desired_pitch = NuAngAdd(angle, 0);
+                                        if (turret->max_x_rot != 0 && desired_pitch > turret->max_x_rot) {
+                                            desired_pitch = turret->max_x_rot;
+                                        } else if (turret->min_x_rot != 0 && desired_pitch < turret->min_x_rot) {
+                                            desired_pitch = turret->min_x_rot;
+                                        }
+                                    }
+                                }
+                                if ((turret->flags & 0x400) == 0 || NuSpecialGetOnScreenFn(&turret->special) != 0) {
+                                    if (distance < turret->fire_range * turret->fire_range && turret->fire_timer == 0.0f) {
+                                        turret->fire_timer = (NuRandFloat() + 0.5f) * turret->fire_interval;
+                                        should_fire = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if ((turret->flags & 4) != 0) {
+                        turret->pitch = desired_pitch;
+                        turret->yaw = desired_yaw;
+                    } else {
+                        turret->pitch = SeekRot(turret->pitch, desired_pitch, turret->x_turn_factor);
+                        turret->yaw = SeekRot(turret->yaw, desired_yaw, turret->y_turn_factor);
+                    }
+                }
+                if (gun_base != NULL) {
+                    *gun_draw = *gun_base;
+                    if (turret->yaw != 0) {
+                        NuMtxPreRotateY(gun_draw, turret->yaw);
+                    }
+                    NuMtxMul(draw, &turret->base_matrix, gun_draw);
+                    if (turret->pitch != 0 && (turret->flags & 2) == 0) {
+                        NuMtxPreRotateX(draw, turret->pitch);
+                    }
+                } else {
+                    *draw = *base;
+                    if (turret->yaw != 0) {
+                        NuMtxPreRotateY(draw, turret->yaw);
+                    }
+                    if (turret->pitch != 0 && (turret->flags & 2) == 0) {
+                        NuMtxPreRotateX(draw, turret->pitch);
+                    }
+                }
+                NuSpecialUpdate(&turret->special);
+                NuSpecialUpdate(&turret->gun_special);
+                if (turret->sfx_move != -1) {
+                    position = (NUVEC *)&reference->_30;
+                    if (player != NULL &&
+                        ((DistanceSqr(position, &player->collision_position) < 9.0f && player->model_draw_result != 0) ||
+                         (player2 != NULL && DistanceSqr(position, &player2->collision_position) < 9.0f &&
+                          player2->model_draw_result != 0)) &&
+                        (abs((u16)desired_pitch - (u16)turret->pitch) > g_unk0064f760 ||
+                         abs((u16)desired_yaw - (u16)turret->yaw) > g_unk0064f760)) {
+                        PlaySfxById(turret->sfx_move, position);
+                    }
+                }
+                if (should_fire && (MiniCutCam == 0 || WORLD->level_idx == 0x56)) {
+                    barrels = (turret->flags & 8) != 0 ? 2 : 1;
+                    if (turret->sfx_fire != -1) {
+                        PlaySfxById(turret->sfx_fire, (NUVEC *)&reference->_30);
+                        BoltNoSfx = 1;
+                    }
+                    if (bolt_type->random_angle != 0) {
+                        scatter_pitch = (int)(bolt_type->random_angle - NuRandFloat() * bolt_type->random_angle * 2.0f) / 2;
+                        scatter_yaw = (int)(bolt_type->random_angle - NuRandFloat() * bolt_type->random_angle * 2.0f);
+                    } else {
+                        scatter_pitch = 0;
+                        scatter_yaw = 0;
+                    }
+                    if (WORLD->level_idx == 0x24) {
+                        GameCam_Judder(GameCam, 0.1f, 0, NULL);
+                        NewRumbleAllPlayers(0.5f, 0.0f, 1);
+                    }
+                    if (barrels > 1) {
+                        sound_barrel = qrand() / (0xffff / barrels + 1);
+                    } else {
+                        sound_barrel = 0;
+                    }
+                    offset = turret->fire_offset;
+                    for (j = 0; j < barrels; ++j, ++offset) {
+                        muzzle_matrix = *draw;
+                        if (offset->x != 0.0f || offset->y != 0.0f || offset->z != 0.0f) {
+                            NuMtxPreRotateY(&muzzle_matrix, 0x8000);
+                            NuMtxPreTranslate(&muzzle_matrix, offset);
+                        }
+                        direction_matrix = *draw;
+                        if ((turret->flags & 2) != 0) {
+                            NuMtxPreRotateX(&direction_matrix, turret->pitch);
+                        }
+                        NuMtxPreRotateY(&direction_matrix, 0x8000);
+                        if (bolt_type->random_angle != 0) {
+                            NuMtxPreRotateX(&direction_matrix, scatter_pitch);
+                            NuMtxPreRotateY(&direction_matrix, scatter_yaw);
+                        }
+                        if (autoaim_target != NULL) {
+                            CalculateInterceptVector((NUVEC *)&muzzle_matrix._30, &autoaim_target->collision_position,
+                                                     &autoaim_target->velocity, bolt_type->speed, &direction, NULL);
+                            FindAnglesXY(&direction, NULL, NULL);
+                            angles.x = temp_zrot;
+                            angles.y = temp_yrot;
+                            NuMtxSetRotationXYVU0(&direction_matrix, &angles);
+                        }
+                        if (j != sound_barrel) {
+                            BoltNoSfx = 1;
+                        }
+                        AddBolt(NULL, (NUVEC *)&muzzle_matrix._30, &direction_matrix, turret->bolt_type,
+                                turret->controller != NULL ? 4 : 2);
+                    }
+                }
+            }
         }
     }
 
@@ -280,9 +614,9 @@ extern "C" {
         turret = system->turrets;
         for (i = 0; i < system->count; ++i, ++turret) {
             NuSpecialSetDrawMtx(&turret->special, NuSpecialGetMtx(&turret->special));
-            turret->unknown_44 = 0.0f;
-            turret->unknown_38 = 0.0f;
-            turret->unknown_d8 = 0;
+            turret->yaw = 0;
+            turret->pitch = 0;
+            turret->fire_pending = 0;
             if (world->level_progress != NULL && (world->level_progress->destroyed_turrets & (1 << i)) != 0) {
                 system->turrets[i].destroyed = 1;
                 NuSpecialSetVisibility(&turret->special, 0);

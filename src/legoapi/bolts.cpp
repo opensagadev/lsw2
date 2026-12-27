@@ -57,7 +57,6 @@ extern "C" {
     extern NUHSPECIAL LevHSpecial[];
     extern BOLT *g_unk00669ac8; /* the bolt that ObjHitObj is called for */
     extern int g_unk006620bc;
-    extern int g_unk00660c44;   /* the next AddBolt makes no sound */
     extern int g_unk00660c48;   /* the next AddBolt does not add the speed of the owner */
     extern int g_unk03737330;   /* the sound of the last bolt */
     extern NUVEC g_unk03737340; /* and where it is */
@@ -314,7 +313,7 @@ static int BoltHitGameObject(BOLT *bolt, GAMEOBJECT *object, NUVEC *points, floa
                 NewBlockAction(object);
             }
             PlaySfx("SabDefBlas", &points[i]);
-            g_unk00660c44 = 1;
+            BoltNoSfx = 1;
             if ((object->player.character_context == 12 || bolt->time >= 0.1f) && !(bolt->flags & BOLT_NO_DEFLECT)) {
                 if (bolt->owner && (bolt->owner->flags_1fc & APIOBJECT_FLAG_IN_USE)) {
                     CalculateInterceptVector(&points[i], &bolt->owner->collision_position, &bolt->owner->velocity, bolt->speed, &direction,
@@ -1017,7 +1016,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
                 sfx = GetSfxId(type->sfx_name);
             }
             g_unk03737330 = sfx;
-            if (!g_unk00660c44 && sfx != -1) {
+            if (!BoltNoSfx && sfx != -1) {
                 PlaySfxById(sfx, position);
             }
             g_unk03737340 = *position;
@@ -1123,7 +1122,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
             g_unk00660c40 = (g_unk00660c40 + 1) % MAX_BOLTS;
         }
     }
-    g_unk00660c44 = 0;
+    BoltNoSfx = 0;
     g_unk00660c48 = 0;
     return index;
 }
@@ -1445,7 +1444,7 @@ extern "C" void ShootBolt(GAMEOBJECT *object, int type_id, int mode) {
         } else {
             VuMtxSetRotationY(&mtx, angle);
         }
-        g_unk00660c44 = 1;
+        BoltNoSfx = 1;
         bolts[bolt_count++] = AddBolt(object, position, &mtx, type_id, 0);
         if (g_unk03737330 != -1 && sfx_count < 8) {
             sfx_ids[sfx_count] = g_unk03737330;

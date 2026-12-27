@@ -100,6 +100,7 @@ extern "C" {
 #endif
     extern BOLTTYPE g_unk0063b060[GLOBAL_BOLT_TYPES];
     extern BOLT Bolt[MAX_BOLTS];
+    extern int BoltNoSfx; /* the next bolt makes no sound */
 
     void InitBoltTypes(struct WORLDINFO_s *world);
     void ResetBoltTypes(struct WORLDINFO_s *world);

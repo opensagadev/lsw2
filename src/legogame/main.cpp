@@ -27,6 +27,7 @@
 #include "legogame/levels.h"
 #include "legogame/pcstarwars.h"
 #include "legogame/players.h"
+#include "legogame/status.h"
 
 extern "C" {
 #include "gameapi/edtools/edmain.h"
@@ -83,7 +84,6 @@ extern "C" {
     extern GAMECAMERA *g_unk0063c07c;
     extern int drawgameobjects;
     extern int g_unk03706518; /* Paused as it was before the picture is taken */
-    extern unsigned char g_unk0066bce9;
     extern float MainRenderTime;
     extern float g_unk0064c8d8;
     extern struct numtl_s *g_unk03710f14;
@@ -103,7 +103,7 @@ extern "C" {
     void TerrainPlatformNewUpdate(void);
     void FUN_00436060(WORLDINFO *world);
     void ReSpawnBlowUps(WORLDINFO *world);
-    void FUN_004d9fb0(struct GIZTURRETSYS_s *system, float elapsed);
+    void UpdateTurretSys(struct GIZTURRETSYS_s *system, float elapsed);
     void NuGScnUpdate(NUGSCN *scene, float elapsed);
     void edanimUpdateObjects(float elapsed);
     void Grabber_Update(WORLDINFO *world);
@@ -276,7 +276,7 @@ void NuMainUpdateFrame(int *moved) {
             ReSpawnBlowUps(WORLD);
         }
         if (WORLD->turret_sys != NULL) {
-            FUN_004d9fb0(WORLD->turret_sys, FRAMETIME);
+            UpdateTurretSys(WORLD->turret_sys, FRAMETIME);
         }
         if (WORLD->bomb_generators != NULL) {
             UpdateBombGeneratorSys(WORLD->bomb_generators, FRAMETIME);
@@ -451,7 +451,7 @@ void NuMainRenderWorld(void) {
     NuRndrShadPolys(g_unk03710f14);
     NuLgtLaserDraw(paused);
     if (WORLD->level_idx == 0xb1 || (WORLD->current_level->flags & LEVEL_STATUS) || WORLD->level_idx == 0xb2 ||
-        (WORLD->level_idx == 0xb3 && g_unk0066bce9 != 0)) {
+        (WORLD->level_idx == 0xb3 && StatusPacket.super_story != 0)) {
         DrawStarField(1.0f);
     }
     if (MainRenderTime != 1.0f) {

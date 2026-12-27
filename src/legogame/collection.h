@@ -39,6 +39,8 @@ extern "C" {
     int CollectIndex(COLLECT *collect, int id);
     COLLECT_ITEM *CollectIDUnlocked(int id);
     int AddToCollection(int id);
+    void SetCollectionGrid(COLLECT *collect);
+    void RememberPlayerIDs(int force, int id1, int id2);
     void SetCollectionFromGameState(void);
     void CollectAllCharacters(int first, int count);
 #ifdef __cplusplus

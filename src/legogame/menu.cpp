@@ -24,6 +24,7 @@ extern "C" {
 #include "legogame/hub.h"
 #include "legogame/missions.h"
 #include "legogame/shop.h"
+#include "legogame/status.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -107,9 +108,6 @@ extern "C" {
     int Customise_UpdateMenu(MENU *menu);
     void Customise_MenuDrawPanel(void);
     void DrawCredits(void *list, float time);
-    void UpdateStatusPacket(void);
-    void DrawStatusPacket(void);
-    void UpdateAchievements(int a);
     void SoundKillAll(void);
     void CompleteLevel(WORLDINFO *world);
     void loadsaveCallEachFrame(void);

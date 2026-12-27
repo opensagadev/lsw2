@@ -29,6 +29,7 @@ extern "C" {
     int NuSpecialTestAnim(NUHSPECIAL *sph);
     NUVEC *NuSpecialGetPos(NUHSPECIAL *sph);
     NUVEC *NuSpecialGetDrawPos(NUHSPECIAL *sph);
+    void NuSpecialUpdate(NUHSPECIAL *special);
     NUMTX *NuSpecialGetMtx(NUHSPECIAL *sph);
     void NuSpecialSetMtx(NUHSPECIAL *sph, NUMTX *mtx);
     char *NuSpecialGetName(NUHSPECIAL *sph);

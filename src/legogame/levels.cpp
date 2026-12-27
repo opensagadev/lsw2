@@ -76,8 +76,6 @@ extern "C" {
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
 
-    void NuSpecialUpdate(NUHSPECIAL *special);
-
     extern float FRAMETIME;
     extern int HIGHGAMEOBJECT;
     extern int grab_screen_image;
@@ -291,7 +289,6 @@ extern "C" {
     extern float g_unk00646698;
     extern float g_unk00669db0;
     void KillBossPlayCutScene(int character, int lock, float time, char *cutscene);
-    extern int g_unk00660c44;
     extern u64 g_unk037078e8;
     extern u64 g_unk03707758;
     extern unsigned char LevSfxFlag[12];
@@ -414,7 +411,7 @@ static signed char g_unk006463b9 = -1;    /* how far the change to the next wave
 static int g_unk006463bc = 1000;          /* how far from the players the fire is drawn, squared */
 static GIZFORCEBLOWUP *g_unk00669b10[16]; /* the turrets of the star destroyers */
 static OBSTACLE *g_unk00669b08;
-static NUHSPECIAL g_unk0370fd60[8];
+NUHSPECIAL g_unk0370fd60[8] = {0};
 static float runningTotalPos;
 static SPLINEPOS fireSplinePos;
 static SPLINEPOS fireBackPos;
@@ -5875,10 +5872,10 @@ void DeathStar2BattleA_Update(WORLDINFO *world) {
         if (qrand() * (1.0f / 65535.0f) > 0.999f) {
             AddBolt(NULL, &position, &matrix, type, 0);
         } else {
-            saved = g_unk00660c44;
-            g_unk00660c44 = 1;
+            saved = BoltNoSfx;
+            BoltNoSfx = 1;
             AddBolt(NULL, &position, &matrix, type, 0);
-            g_unk00660c44 = saved;
+            BoltNoSfx = saved;
         }
     }
     if (NuFloatRand(&GAMERAND) > 0.8f && g_unk00669db0 > 0.2f) {

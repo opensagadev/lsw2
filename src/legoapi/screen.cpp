@@ -20,6 +20,7 @@ extern "C" {
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/text.h"
 #include "legogame/panel.h"
+#include "legogame/status.h"
 }
 
 #include <d3d9.h>
@@ -67,9 +68,6 @@ extern "C" {
     extern float newgamealpha;
     extern float CreditsAlpha;
     extern signed char LevFlag;
-    extern float g_unk0066bc7c;
-    extern unsigned char g_unk0066bce2;
-    extern unsigned char g_unk0066bcfc[];
     extern float CutSceneCameraFocalLength;
 
     extern float Fade;
@@ -831,8 +829,8 @@ extern "C" void GameDisplaySettings(int *colours) {
         alpha = newgamealpha;
     } else if (WORLD->level_idx == 0xb2 && LevFlag == 3) {
         alpha = CreditsAlpha;
-    } else if (GetMenuID() == 0x11 && g_unk0066bcfc[g_unk0066bce2] == 0xc) {
-        alpha = g_unk0066bc7c < 0.5f ? 1.0f - g_unk0066bc7c * 2.0f : 0.0f;
+    } else if (GetMenuID() == 0x11 && StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_FADE) {
+        alpha = StatusPacket.phase_time < 0.5f ? 1.0f - StatusPacket.phase_time * 2.0f : 0.0f;
     }
     if (alpha != 1.0f) {
         red[0] = (int)(red[0] * alpha);
@@ -916,8 +914,8 @@ extern "C" void DrawStarField(float alpha) {
         alpha *= newgamealpha;
     } else if (WORLD != NULL && WORLD->level_idx == 0xb2 && LevFlag == 3) {
         alpha *= CreditsAlpha;
-    } else if (GetMenuID() == 0x11 && g_unk0066bcfc[g_unk0066bce2] == 0xc) {
-        alpha = g_unk0066bc7c < 0.5f ? 1.0f - g_unk0066bc7c * 2.0f : 0.0f;
+    } else if (GetMenuID() == 0x11 && StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_FADE) {
+        alpha = StatusPacket.phase_time < 0.5f ? 1.0f - StatusPacket.phase_time * 2.0f : 0.0f;
     }
     if (alpha > 0.0f) {
         GameFog.blur = 0.0f;

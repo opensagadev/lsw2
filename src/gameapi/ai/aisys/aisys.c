@@ -427,6 +427,39 @@ AIGROUP *CreateAIGroup(AISYS *aisys, int nacross, float xspacing, float zspacing
     return NULL;
 }
 
+/* Give a creature the next free place of a formation. */
+void AddToAIGroup(AIGROUP *group, APIOBJECT *obj) {
+    int nrows;
+
+    if (group == NULL || obj == NULL || group->nmembers >= 16) {
+        return;
+    }
+    nrows = NuFdiv(group->nmembers + 1, group->nacross);
+    if ((group->nmembers + 1) % group->nacross != 0) {
+        nrows++;
+    }
+    if (nrows > 4) {
+        return;
+    }
+    if (group->nmembers == 0) {
+        group->leader = obj;
+        if (group->xspacing > 0.0f) {
+            group->r = ((float)group->nacross - 1.0f) * group->xspacing * 0.5f;
+            group->rotspeed = (int)(NuFdiv(group->maxspeed, group->r * 60.0f) * 10430.378f);
+        } else {
+            group->r = 0.0f;
+            group->rotspeed = 100;
+        }
+    }
+    group->nrows = nrows;
+    obj->ai->group = group;
+    obj->ai->groupix = group->nmembers;
+    obj->ai->row = (int)NuFdiv(group->nmembers, group->nacross);
+    obj->ai->column = group->nmembers % group->nacross;
+    group->members[group->nmembers] = obj;
+    group->nmembers++;
+}
+
 void DestroyAIGroup(AIGROUP *group) {
     if (group != NULL) {
         memset(group, 0, sizeof(AIGROUP));

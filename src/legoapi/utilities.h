@@ -26,6 +26,7 @@ extern "C" {
     int RotDiff(u16 current, u16 target);
     u16 SeekRot(u16 current, u16 target, float rate);
     void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
+    void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, float speed, NUVEC *direction, NUVEC *intercept);
     void GetRotationAngles(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
     float SeekLinearF(float current, float target, float step);
     void VecRotateAxis(NUVEC *vector, u16 angle, NUVEC *axis);

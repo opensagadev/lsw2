@@ -712,7 +712,7 @@ void NuSpecialSetDrawPos(NUHSPECIAL *special, NUVEC *pos) {
     }
 }
 
-void Unk_0054a4e0(void) {
+void NuSpecialUpdate(NUHSPECIAL *special) {
 }
 
 NUMTX *NuSpecialGetInstanceMtx(NUHSPECIAL *special) {
