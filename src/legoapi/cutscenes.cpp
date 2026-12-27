@@ -1111,7 +1111,7 @@ void UpdateCutScenes(i32 paused) {
     g_unk03713078 = 0;
     CUTLOCKFOG = 0;
     CUTNOFOG = 0;
-    g_unk03713080 = 0;
+    CUTSKIPLOCK = 0;
     cut = WORLD->cutscenes;
     for (stop = 0; stop < WORLD->cutscene_count; stop++, cut++) {
         if (cut->instance && cut->instance->is_playing) {

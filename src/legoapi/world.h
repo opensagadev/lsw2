@@ -114,11 +114,12 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_1a4[4];
     struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
     int teleport_count;                /* 0x01ac */
-    unsigned char unknown_1b0[8];
-    struct TUBE *tubes;   /* 0x01b8 */
-    int tube_count;       /* 0x01bc */
-    struct DOOR_s *doors; /* 0x01c0 */
-    int door_count;       /* 0x01c4 */
+    struct zipup_s *zipups;            /* 0x01b0 */
+    int zipup_count;                   /* 0x01b4 */
+    struct TUBE *tubes;                /* 0x01b8 */
+    int tube_count;                    /* 0x01bc */
+    struct DOOR_s *doors;              /* 0x01c0 */
+    int door_count;                    /* 0x01c4 */
     unsigned char unknown_1c8[4];
     int obstacle_count;                         /* 0x01cc */
     unsigned char chain_phase[0x40];            /* 0x01d0, how far each chain of obstacles is */

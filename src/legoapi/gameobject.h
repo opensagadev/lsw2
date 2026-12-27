@@ -60,6 +60,7 @@ struct GIZSPINNER_s;
 struct PART_s;
 struct TUBE;
 struct bolt_s;
+struct zipup_s;
 
 /* The lights an object was drawn with. */
 typedef struct OBJECT_LIGHT_STATE_GAME {
@@ -104,8 +105,9 @@ typedef struct PLAYERPACKET {
     SOCKPOSITION *previous_sock_position;  /* 0x4d8 */
     struct TORPEDOPACKET *torpedo;         /* 0x4dc */
     struct gizforce_s *gizforce_target;    /* 0x4e0 */
-    unsigned char unknown_4e4[0xc];        /* 0x4e4 */
-    struct GIZMOBLOWUP *blowup_target;     /* 0x4f0 */
+    struct zipup_s *attached_zipup;        /* 0x4e4 */
+    unsigned char unknown_4e8[8];          /* 0x4e8 */
+    struct gizforce_s *force_opponent;     /* 0x4f0 */
     struct PART_s *incoming_part;          /* 0x4f4 */
     struct PART_s *blocked_part;           /* 0x4f8 */
     struct PART_s *force_part;             /* 0x4fc */
@@ -125,7 +127,6 @@ typedef struct PLAYERPACKET {
         struct GIZMOBLOWUP *carried_blowup;
         struct GIZSPINNER_s *pushed_spinner;
         struct PART_s *force_throw_part;
-        struct zipup_s *attached_zipup;
         struct TUBE *attached_tube;
         struct GIZMO_LEVER *lever;
         struct panel_movement_s *panel;
@@ -264,15 +265,25 @@ typedef struct PLAYERPACKET {
     unsigned char takeover_turn_direction; /* 0x69c */
     unsigned char unknown_69d;             /* 0x69d */
     unsigned char in_narrow_socket;        /* 0x69e */
-    unsigned char tag_flags;               /* 0x69f */
-    unsigned char unknown_6a0;             /* 0x6a0 */
-    signed char character_context;         /* 0x6a1 */
-    unsigned char unknown_6a2;             /* 0x6a2 */
-    unsigned char combo_style;             /* 0x6a3 */
-    signed char tag_player_index;          /* 0x6a4 */
-    unsigned char unknown_6a5[2];          /* 0x6a5 */
-    signed char blade_index;               /* 0x6a7 */
-    unsigned int unknown_6a8;              /* 0x6a8 */
+
+    union { /* 0x69f */
+        unsigned char tag_flags;
+
+        struct {
+            unsigned char tag_flags_0 : 1;
+            unsigned char falling_together : 1;
+            unsigned char landing_together : 1;
+        };
+    };
+
+    unsigned char unknown_6a0;     /* 0x6a0 */
+    signed char character_context; /* 0x6a1 */
+    unsigned char unknown_6a2;     /* 0x6a2 */
+    unsigned char combo_style;     /* 0x6a3 */
+    signed char tag_player_index;  /* 0x6a4 */
+    unsigned char unknown_6a5[2];  /* 0x6a5 */
+    signed char blade_index;       /* 0x6a7 */
+    unsigned char unknown_6a8[4];  /* 0x6a8, 0xff at a reset */
 } PLAYERPACKET;
 
 typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6ac ? 1 : -1];
@@ -531,7 +542,8 @@ typedef struct GameObject_s {
             unsigned int : 2;
             unsigned int doomed_escape_take_damage : 1;
             unsigned int still_take_hit : 1;
-            unsigned int : 2;
+            unsigned int jump_slams : 1; /* 0x400 */
+            unsigned int : 1;
             unsigned int walk_backwards : 1;
             unsigned int head_turn_restricted : 1;
             unsigned int : 4;

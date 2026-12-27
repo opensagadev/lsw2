@@ -109,8 +109,8 @@ extern "C" {
     extern ANIMREDIRECT g_unk00640e70[];
     extern int g_unk0063c9b8;
     extern int nopakfile;
-    extern VARIPTR g_unk0066a3ec;
-    extern VARIPTR g_unk0066a3f0;
+    extern VARIPTR characterbuffer_ptr;
+    extern VARIPTR characterbuffer_end;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
     extern int FreePlay;
@@ -134,7 +134,7 @@ extern "C" {
     extern NUVEC v000;
     extern NUVEC v010;
     extern float animduration_blendouttime;
-    extern float g_unk00640ffc;
+    extern float TOGGLEHOLDTIME;
     extern float g_unk00641010;
     extern float g_unk00641014;
     extern float g_unk00641018;
@@ -195,7 +195,7 @@ extern "C" {
     GAMEOBJECT *FUN_0043f410(void);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     float FUN_00407d60(GAMEOBJECT *obj);
-    void FUN_0048fbe0(GAMEOBJECT *obj);
+    void AutoWeaponOnOff(GAMEOBJECT *obj);
     void AddFootSteps(GAMEOBJECT *obj);
     void APIObjectVelocities(GAMEOBJECT *obj);
     void GameObjectOrigin(GAMEOBJECT *obj);
@@ -251,7 +251,7 @@ int g_unk03713500[MAX_PLAYERS];
 unsigned char g_unk03713520[MAX_PLAYERS];
 i16 g_unk03713530[MAX_PLAYERS];
 unsigned char g_unk03713540[MAX_PLAYERS];
-unsigned char g_unk03713560[MAX_PLAYERS];
+extern "C" unsigned char PlayerActive[MAX_PLAYERS];
 unsigned char g_unk037134e8[MAX_PLAYERS];
 unsigned char g_unk03713108[MAX_PLAYERS];
 unsigned char g_unk037135b0[MAX_PLAYERS];
@@ -298,7 +298,7 @@ extern "C" void LoadIconScenes(ICONLIST *list, int area) {
                     NuStrCpy(path, "stuff\\icons\\");
                     NuStrCat(path, g_unk00643d38[icon].name);
                     NuStrCat(path, ".gsc");
-                    g_unk03713120[id] = NuGScnRead(&g_unk0066a3ec, g_unk0066a3f0, path);
+                    g_unk03713120[id] = NuGScnRead(&characterbuffer_ptr, characterbuffer_end, path);
                 }
             }
         }
@@ -343,7 +343,7 @@ extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area) {
     if (area) {
         APILoadCharacterModels(list, area, &g_unk0066a3dc, g_unk0066a3e0, all);
     } else {
-        APILoadCharacterModels(list, 0, &g_unk0066a3ec, g_unk0066a3f0, all);
+        APILoadCharacterModels(list, 0, &characterbuffer_ptr, characterbuffer_end, all);
     }
 }
 
@@ -907,7 +907,7 @@ extern "C" int MakePlayerList(int nplayers) {
             } else if (g_unk00661b84 != 2) {
                 g_unk03713530[count] = obj->id;
             }
-            g_unk03713560[count] = obj->player_controlled;
+            PlayerActive[count] = obj->player_controlled;
             if (obj->player.character_context != 6 && obj->player.weapon_draw_state != 2 &&
                 ((obj->player.flags_e20 & 0x80000) || obj->player.weapon_draw_state != 0)) {
                 g_unk03713520[count] = 1;
@@ -1406,7 +1406,7 @@ extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
                 obj->player.flags_e20_bit_16 = step;
             }
         }
-        FUN_0048fbe0(obj);
+        AutoWeaponOnOff(obj);
         AddFootSteps(obj);
     }
 }
@@ -1555,7 +1555,7 @@ extern "C" void LoadCharacterScene_Area(int id, CHARSCENE *scene) {
 
     memset(scene, 0, sizeof(CHARSCENE));
     if (apicharsys->playermodelids[id] != -1 && InModelList(g_unk0066a334, id, &index) && g_unk0066a334[index].count) {
-        LoadCharacterScene(id, scene, &g_unk0066a3ec, g_unk0066a3f0);
+        LoadCharacterScene(id, scene, &characterbuffer_ptr, characterbuffer_end);
     }
 }
 
@@ -1935,7 +1935,7 @@ static void LoadSingleCharacter(BGPROCINFO *proc) {
     list[1].count = 0;
     append = 1;
     nopakfile = g_unk0063c9b8 == 0;
-    APILoadCharacterModels(list, 0, &g_unk0066a3ec, g_unk0066a3f0, 1);
+    APILoadCharacterModels(list, 0, &characterbuffer_ptr, characterbuffer_end, 1);
     LoadIconScenes((ICONLIST *)list, 0);
     scene = g_unk03713120[list[0].model_id];
     if (scene) {
@@ -1960,7 +1960,7 @@ extern "C" void UpdateCharacterLoad(void) {
     if (WORLD->level_idx == 0xb0 && !GAMEDEMO && menu != 0xb && menu != 0x9 && menu != 0xd && menu != 0xe && menu != 0xf &&
         !g_unk0066a394 && g_unk0064c8e0 && g_unk00641be8 == -1 && g_unk00641bec == -1 && !bgGetProcActive()) {
         size = (0x3ff - (int)(-1048576.0f * (g_unk0064e2f0 * (1.0f / 7077888.0f)))) & ~0x3ff;
-        if ((unsigned int)(g_unk0066a3f0.intaddr - g_unk0066a3ec.intaddr) >= (unsigned int)size) {
+        if ((unsigned int)(characterbuffer_end.intaddr - characterbuffer_ptr.intaddr) >= (unsigned int)size) {
             count = 0;
             if (!APICharacterLoaded(0x10)) {
                 ids[0] = 0x10;
@@ -2123,7 +2123,7 @@ extern "C" void ResetPlayerMoves(GAMEOBJECT *obj) {
     ResetPlayerPacket(&obj->player, obj->character_data);
     obj->movement_direction = v000;
     obj->player.hud_icon_timer = 0.0f;
-    obj->player.input_toggle_hold_time = g_unk00640ffc;
+    obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
     obj->flags_ef0 |= 0x10;
     ResetCharacterIdle(obj, 2, GetDefaultIdle(obj));
     if (obj->character_model->action_animations[1]) {
@@ -2292,7 +2292,7 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     GetTopBot(obj);
     GameObjectDimensions(obj);
     obj->player.hud_icon_timer = 2.0f;
-    obj->player.input_toggle_hold_time = g_unk00640ffc;
+    obj->player.input_toggle_hold_time = TOGGLEHOLDTIME;
     obj->flags_ef0 |= 0x10;
     InitPlayerShadow(obj);
     moved = SetPlayerOnSurface(obj, id == 0x5 || id == 0xde ? 2 : 1);
@@ -2715,7 +2715,7 @@ extern "C" void InitPlayers(void) {
             obj->max_hitpoints = 4;
             obj->helmet = 0;
             if (UsePlayerList) {
-                obj->player_controlled = g_unk03713560[obj->player_index];
+                obj->player_controlled = PlayerActive[obj->player_index];
                 if (Area != g_unk03707784) {
                     obj->player.weapon_out = 0;
                 } else if (UsePlayerList == 1) {

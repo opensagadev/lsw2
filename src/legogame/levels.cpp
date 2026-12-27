@@ -102,6 +102,8 @@ typedef struct BONUS_MINIKIT_SAVE {
     unsigned char unknown_04[4];
 } BONUS_MINIKIT_SAVE;
 
+void StartTurn(GAMEOBJECT *object);
+
 extern "C" {
     extern int FreePlayCharacterCount;
     extern APICHARACTERMODELLIST FreePlayCharacters[0x31];
@@ -125,7 +127,6 @@ extern "C" {
     int GetMenuID(void);
     int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1);
     int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
-    void StartTurn(GAMEOBJECT *object);
     void NuLgtLaser(int texture, float width, float unknown_1, float unknown_2, NUVEC *position, NUVEC *direction, int colour,
                     float unknown_3, float length);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *object);

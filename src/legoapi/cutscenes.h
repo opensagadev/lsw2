@@ -88,7 +88,7 @@ extern "C" {
     extern i32 CUTCAMONLY;
     extern i32 g_unk03713078;
     extern i32 CutSceneWaiting;
-    extern i32 g_unk03713080;
+    extern i32 CUTSKIPLOCK;
     extern i32 CUTLOCKFOG;
     extern i32 CUTDRAWWORLD;
 

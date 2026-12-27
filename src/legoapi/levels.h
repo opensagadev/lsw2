@@ -25,7 +25,7 @@ typedef struct level_data_s {      // size 0x78
     u8 mipmap_mode;                // 0x02e
     u8 blob_shadow_alpha;          // 0x02f
     i8 area_index;                 // 0x030
-    unsigned char pad_031[0x1];    // 0x031
+    i8 unknown_031;                // 0x031, where the vehicles of the level belong
     u8 blob_shadow_fade_near;      // 0x032
     u8 blob_shadow_fade_far;       // 0x033
     f32 near_clip;                 // 0x034

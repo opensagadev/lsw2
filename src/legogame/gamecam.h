@@ -23,6 +23,8 @@ typedef struct gamecamera_s {
     NUVEC dir;          /* 0x110 */
     NUVEC position;     /* 0x11c */
     NUVEC target;       /* 0x128 */
+    unsigned char unknown_134[0x1fc - 0x134];
+    int heading; /* 0x1fc, the direction of the pads' up */
 } GAMECAMERA;
 
 #ifdef __cplusplus
