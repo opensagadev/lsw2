@@ -105,7 +105,7 @@ void edanimParticlePlace(int particle_index, NUVEC *position);
 void edanimParticleCreate(NUVEC *position);
 void edanimParticleDestroy(int parameter_index, int particle_index);
 int edanimFileSave(char *path);
-void edanimRegisterBaseScene(NUGSCN *scene);
+static void FUN_005320a0(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
 void edanimcbSetSwitchType(EDUIMENU *menu, EDUIITEM *item, unsigned int unused2);
 void edanimcbSetSwitchId(EDUIMENU *unused0, EDUIITEM *item, unsigned int unused2);
 void edanimcbSetSwitchDelay(EDUIMENU *unused0, EDUIITEM *item, unsigned int unused2);
@@ -807,7 +807,7 @@ void edanimDrawCursor(void) {
     NuQFntPopCoordinateSystem();
 }
 
-void edanimRegisterBaseScene(NUGSCN *scene) {
+static void FUN_005320a0(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edanim_active_menu = NULL;
     g_unk00684cfc = 60;
 }
@@ -1538,6 +1538,110 @@ void edanimEnter() {
     edanim_sound_type = -1;
 }
 
+int edanimProc(float delta_time, NUPAD *pad) {
+    if (edanim_active_menu) {
+        eduiMenuProcess(edanim_active_menu, delta_time, pad);
+        return 0;
+    }
+    edanimDoInput(pad);
+    if (edanim_particle_mode) {
+        edanimDetermineNearestParticle(1.0f);
+    } else if (edanim_sound_mode) {
+        edanimDetermineNearestSound(1.0f);
+    } else {
+        edanimDetermineNearestAnim(1.0f);
+    }
+    if (pad->paddata_db & 0x800) {
+        edanim_particle_mode = 0;
+        return 1;
+    }
+    return 0;
+}
+
+void edanimRenderParticleEmitters(int parameter_index) {
+    NUHSPECIAL special;
+    NUVEC *base_position;
+    int particle;
+    int colour;
+    NuGScnGetSpecial(&special, edbits_base_scene, AnimParams[parameter_index].instance_id);
+    base_position = NuSpecialGetPos(&special);
+    for (particle = 0; particle < AnimParams[parameter_index].effect_count; ++particle) {
+        if (AnimParams[parameter_index].effect_ids[particle] == -1) {
+            continue;
+        }
+        if (edanim_particle_mode && edanim_nearest_particle == particle) {
+            debinftype *definition = debtab[AnimParams[parameter_index].effect_ids[particle]];
+            if (definition->gensort == 0) {
+                edbitsDrawCube(base_position->x + AnimParams[parameter_index].effect_positions[particle][0],
+                               base_position->y + AnimParams[parameter_index].effect_positions[particle][1],
+                               base_position->z + AnimParams[parameter_index].effect_positions[particle][2], definition->variable_start.x,
+                               definition->variable_start.y, definition->variable_start.z, edanim_emitrotz, edanim_emitroty, 0, 0, 0,
+                               0xff008000, edanim_mtl);
+            }
+            colour = 0xff00ff00;
+        } else {
+            colour = 0xffffffff;
+        }
+        edbitsDrawDiagonalCross(base_position->x + AnimParams[parameter_index].effect_positions[particle][0],
+                                base_position->y + AnimParams[parameter_index].effect_positions[particle][1],
+                                base_position->z + AnimParams[parameter_index].effect_positions[particle][2], 0.25f, colour, edanim_mtl);
+    }
+}
+
+void edanimRenderSoundEmitters(int parameter_index) {
+    NUHSPECIAL special;
+    NUVEC *base_position;
+    int sound;
+    int colour;
+    NuGScnGetSpecial(&special, edbits_base_scene, AnimParams[parameter_index].instance_id);
+    base_position = NuSpecialGetPos(&special);
+    for (sound = 0; sound < AnimParams[parameter_index].sound_count; ++sound) {
+        if (AnimParams[parameter_index].sound_flags[sound] == -1) {
+            continue;
+        }
+        colour = edanim_sound_mode && edanim_nearest_sound == sound ? 0xffff0000 : 0xffffffff;
+        edbitsDrawDiagonalCross(base_position->x + AnimParams[parameter_index].sound_positions[sound].x,
+                                base_position->y + AnimParams[parameter_index].sound_positions[sound].y,
+                                base_position->z + AnimParams[parameter_index].sound_positions[sound].z, 0.25f, colour, edanim_mtl);
+    }
+}
+
+void edanimRender(void) {
+    if (g_unk00684cfc != 0) {
+        return;
+    }
+    edcamSet();
+    edanimDrawCursor();
+
+    if (edanim_nearest != -1) {
+        NUHSPECIAL special;
+        struct nuvec_s *position;
+        int colour;
+        if (edanim_particle_mode) {
+            colour = 0xff00ff00;
+        } else if (edanim_sound_mode) {
+            colour = 0xffff0000;
+        } else {
+            colour = edanim_nearest_param_id != -1 ? 0xffffffff : 0xff808080;
+        }
+
+        NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+        position = NuSpecialGetPos(&special);
+        edbitsDrawCube(position->x, position->y, position->z, 0.5f, 0.5f, 0.5f, 0, 0, 0, 0, 0, colour, edanim_mtl);
+
+        if (edanim_particle_mode) {
+            edanimRenderParticleEmitters(edanim_nearest_param_id);
+        }
+        if (edanim_sound_mode) {
+            edanimRenderSoundEmitters(edanim_nearest_param_id);
+        }
+    }
+
+    if (edanim_active_menu) {
+        eduiMenuRender(edanim_active_menu);
+    }
+}
+
 void edanimUpdateObjects(float elapsed) {
     NUMTX matrix;
     NUVEC position;
@@ -1695,110 +1799,6 @@ void edanimUpdateObjects(float elapsed) {
         }
     }
     EdAnimLocalFrameCount += (int)elapsed;
-}
-
-int edanimProc(float delta_time, NUPAD *pad) {
-    if (edanim_active_menu) {
-        eduiMenuProcess(edanim_active_menu, delta_time, pad);
-        return 0;
-    }
-    edanimDoInput(pad);
-    if (edanim_particle_mode) {
-        edanimDetermineNearestParticle(1.0f);
-    } else if (edanim_sound_mode) {
-        edanimDetermineNearestSound(1.0f);
-    } else {
-        edanimDetermineNearestAnim(1.0f);
-    }
-    if (pad->paddata_db & 0x800) {
-        edanim_particle_mode = 0;
-        return 1;
-    }
-    return 0;
-}
-
-void edanimRenderParticleEmitters(int parameter_index) {
-    NUHSPECIAL special;
-    NUVEC *base_position;
-    int particle;
-    int colour;
-    NuGScnGetSpecial(&special, edbits_base_scene, AnimParams[parameter_index].instance_id);
-    base_position = NuSpecialGetPos(&special);
-    for (particle = 0; particle < AnimParams[parameter_index].effect_count; ++particle) {
-        if (AnimParams[parameter_index].effect_ids[particle] == -1) {
-            continue;
-        }
-        if (edanim_particle_mode && edanim_nearest_particle == particle) {
-            debinftype *definition = debtab[AnimParams[parameter_index].effect_ids[particle]];
-            if (definition->gensort == 0) {
-                edbitsDrawCube(base_position->x + AnimParams[parameter_index].effect_positions[particle][0],
-                               base_position->y + AnimParams[parameter_index].effect_positions[particle][1],
-                               base_position->z + AnimParams[parameter_index].effect_positions[particle][2], definition->variable_start.x,
-                               definition->variable_start.y, definition->variable_start.z, edanim_emitrotz, edanim_emitroty, 0, 0, 0,
-                               0xff008000, edanim_mtl);
-            }
-            colour = 0xff00ff00;
-        } else {
-            colour = 0xffffffff;
-        }
-        edbitsDrawDiagonalCross(base_position->x + AnimParams[parameter_index].effect_positions[particle][0],
-                                base_position->y + AnimParams[parameter_index].effect_positions[particle][1],
-                                base_position->z + AnimParams[parameter_index].effect_positions[particle][2], 0.25f, colour, edanim_mtl);
-    }
-}
-
-void edanimRenderSoundEmitters(int parameter_index) {
-    NUHSPECIAL special;
-    NUVEC *base_position;
-    int sound;
-    int colour;
-    NuGScnGetSpecial(&special, edbits_base_scene, AnimParams[parameter_index].instance_id);
-    base_position = NuSpecialGetPos(&special);
-    for (sound = 0; sound < AnimParams[parameter_index].sound_count; ++sound) {
-        if (AnimParams[parameter_index].sound_flags[sound] == -1) {
-            continue;
-        }
-        colour = edanim_sound_mode && edanim_nearest_sound == sound ? 0xffff0000 : 0xffffffff;
-        edbitsDrawDiagonalCross(base_position->x + AnimParams[parameter_index].sound_positions[sound].x,
-                                base_position->y + AnimParams[parameter_index].sound_positions[sound].y,
-                                base_position->z + AnimParams[parameter_index].sound_positions[sound].z, 0.25f, colour, edanim_mtl);
-    }
-}
-
-void edanimRender(void) {
-    if (g_unk00684cfc != 0) {
-        return;
-    }
-    edcamSet();
-    edanimDrawCursor();
-
-    if (edanim_nearest != -1) {
-        NUHSPECIAL special;
-        struct nuvec_s *position;
-        int colour;
-        if (edanim_particle_mode) {
-            colour = 0xff00ff00;
-        } else if (edanim_sound_mode) {
-            colour = 0xffff0000;
-        } else {
-            colour = edanim_nearest_param_id != -1 ? 0xffffffff : 0xff808080;
-        }
-
-        NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
-        position = NuSpecialGetPos(&special);
-        edbitsDrawCube(position->x, position->y, position->z, 0.5f, 0.5f, 0.5f, 0, 0, 0, 0, 0, colour, edanim_mtl);
-
-        if (edanim_particle_mode) {
-            edanimRenderParticleEmitters(edanim_nearest_param_id);
-        }
-        if (edanim_sound_mode) {
-            edanimRenderSoundEmitters(edanim_nearest_param_id);
-        }
-    }
-
-    if (edanim_active_menu) {
-        eduiMenuRender(edanim_active_menu);
-    }
 }
 
 int edanimLoadPage(char *path, NUGSCN *scene) {
@@ -1996,7 +1996,7 @@ void edanimcbFileLoad(EDUIMENU *menu, EDUIITEM *unused1, unsigned int unused2) {
 void edanimInit(void) {
     unsigned int colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanimParamReset();
-    edanim_mtl = NuMtlCreate3D(1);
+    edanim_mtl = NuMtlCreate(1);
     edanim_mtl->diffuse.r = 0.5f;
     edanim_mtl->diffuse.g = 0.5f;
     edanim_mtl->diffuse.b = 0.5f;
@@ -2024,5 +2024,6 @@ void edanimInit(void) {
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, edanimcbSwitchMenu, "Switch Properties..."));
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, edanimcbFileSave, "Save Params"));
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, edanimcbFileLoad, "Load Params"));
+    eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, FUN_005320a0, "Dump Cube Map"));
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, edanimcbMCTBMenu, "Memory Card Test Bed..."));
 }

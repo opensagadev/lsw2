@@ -2503,7 +2503,8 @@ address,symbol,size,ctype,unit
 0x00531050,_edanimDoInput,2224,,gameapi/gamelib/edanim.c
 0x005318f0,_edanimFileSave,602,,gameapi/gamelib/edanim.c
 0x00531b50,_edanimDrawCursor,1351,,gameapi/gamelib/edanim.c
-0x005320a0,_edanimRegisterBaseScene,21,,gameapi/gamelib/edanim.c
+0x005320a0,_FUN_005320a0,21,,
+0x005320a0,gameapi/gamelib/edanim.c:_FUN_005320a0,21,,
 0x005320c0,_edanimcbSetSwitchType,56,,gameapi/gamelib/edanim.c
 0x00532100,_edanimcbSetSwitchId,47,,gameapi/gamelib/edanim.c
 0x00532130,_edanimcbSetSwitchDelay,39,,gameapi/gamelib/edanim.c
@@ -2571,6 +2572,7 @@ address,symbol,size,ctype,unit
 0x005345a0,_edanimUpdateObjects,1740,,gameapi/gamelib/edanim.c
 0x00534c70,_edanimLoadPage,1310,,gameapi/gamelib/edanim.c
 0x00535190,_edanimcbFileLoad,339,,gameapi/gamelib/edanim.c
+0x005352f0,_edanimInit,624,,gameapi/gamelib/edanim.c
 0x00535560,_edpartDestroy,46,,gameapi/effects/objects/edpart.c
 0x00535590,_edpartCreateCopy,546,,gameapi/effects/objects/edpart.c
 0x005357c0,_edpartPlace,82,,gameapi/effects/objects/edpart.c
@@ -2858,7 +2860,7 @@ address,symbol,size,ctype,unit
 0x005474e0,_RndrOSphere,211,,gameapi/edtools/stded.c
 0x005475c0,_RndrOSquare,258,,gameapi/edtools/stded.c
 0x005476d0,_PartRayCast,45,,gameapi/edtools/stded.c
-0x00547700,_CastPart,,,
+0x00547700,_CastPart,1252,,gameapi/edtools/stded.c
 0x00547c00,_NuRndrUpdateCameraPlane,81,,gameapi/edtools/stded.c
 0x00547c60,_DebrisWrapPosition,265,,nu2api/gamelib/pc/debris_pc.cpp
 0x00547d70,_DebrisReleaseD3DBuffers,76,,nu2api/gamelib/pc/debris_pc.cpp
@@ -6260,6 +6262,13 @@ address,symbol,size,ctype,unit
 0x005f0ca8,??_C@_0BC@IMNLGAIJ@Card?5Present?5Test?$AA@,,,
 0x005f0cbc,??_C@_0BG@HEGOHMIO@Memory?5Card?5Test?5Menu?$AA@,,,
 0x005f0cd4,??_C@_0BA@JIKLNEGI@File?5Load?5Error?$AA@,,,
+0x005f0ce4,??_C@_0BI@GFJDHOJB@Memory?5Card?5Test?5Bed?4?4?4?$AA@,,,
+0x005f0cfc,??_C@_0O@FPCCBJJG@Dump?5Cube?5Map?$AA@,,,
+0x005f0d0c,??_C@_0M@BAFLBIGI@Load?5Params?$AA@,,,
+0x005f0d18,??_C@_0M@OOKIMPDB@Save?5Params?$AA@,,,
+0x005f0d24,??_C@_0BF@NIBLNBIM@Switch?5Properties?4?4?4?$AA@,,,
+0x005f0d3c,??_C@_0O@IFFJPHCJ@Bounciness?4?4?4?$AA@,,,
+0x005f0d4c,??_C@_0BG@MNBCAJMF@Attached?5Particles?4?4?4?$AA@,,,
 0x005f0d64,??_C@_0M@GPBFCDOG@PART?5Editor?$AA@,,,
 0x005f0d70,??_C@_0BL@MFMCIEJE@Types?3?5?$CFd?1?$CFd?$DL?5Emits?3?5?$CFd?1?$CFd?$AA@,,,
 0x005f0d8c,??_C@_0BE@NIAKCOBK@Instances?3?5?$CFd?5of?5?$CFd?$AA@,,,

@@ -250,7 +250,6 @@ void FUN_0056f810(float a, float b, NUMTL *mtl);
 void FUN_00563750(int tid, int l, int k);
 NUMTL *NuMtlCreateEx(int cnt, int renderplane);
 NUMTL *NuMtlCreate(int cnt);
-NUMTL *NuMtlCreate3D(int count);
 void NuMtlSetShaderDescPS(NUMTL *mtl, NUSHADERMTLDESC *desc);
 void NuMtlUpdate(NUMTL *mtl);
 void NuMtlAddEx(NUMTL *mtl, int renderplane);

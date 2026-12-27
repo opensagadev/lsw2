@@ -3350,7 +3350,7 @@
     {"name": "edanimDoInput", "symbol": "_edanimDoInput", "address": "0x00531050", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 2204, "exact_match": false, "status": "different", "objdiff_percent": 78.2},
     {"name": "edanimFileSave", "symbol": "_edanimFileSave", "address": "0x005318f0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 602, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edanimDrawCursor", "symbol": "_edanimDrawCursor", "address": "0x00531b50", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 1351, "exact_match": false, "status": "different", "objdiff_percent": 80.5},
-    {"name": "edanimRegisterBaseScene", "symbol": "_edanimRegisterBaseScene", "address": "0x005320a0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "FUN_005320a0", "symbol": "_FUN_005320a0", "address": "0x005320a0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edanimcbSetSwitchType", "symbol": "_edanimcbSetSwitchType", "address": "0x005320c0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 56, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edanimcbSetSwitchId", "symbol": "_edanimcbSetSwitchId", "address": "0x00532100", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 47, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edanimcbSetSwitchDelay", "symbol": "_edanimcbSetSwitchDelay", "address": "0x00532130", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 39, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -3418,7 +3418,7 @@
     {"name": "edanimUpdateObjects", "symbol": "_edanimUpdateObjects", "address": "0x005345a0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 1740, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edanimLoadPage", "symbol": "_edanimLoadPage", "address": "0x00534c70", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 1310, "exact_match": false, "status": "different", "objdiff_percent": 86.7},
     {"name": "edanimcbFileLoad", "symbol": "_edanimcbFileLoad", "address": "0x00535190", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 339, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_005352f0", "symbol": "", "address": "0x005352f0", "units": [], "target_size": 624, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "edanimInit", "symbol": "_edanimInit", "address": "0x005352f0", "units": ["src/gameapi/gamelib/edanim.c"], "target_size": 624, "exact_match": false, "status": "different", "objdiff_percent": 90.5},
     {"name": "edpartDestroy", "symbol": "_edpartDestroy", "address": "0x00535560", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 46, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edpartCreateCopy", "symbol": "_edpartCreateCopy", "address": "0x00535590", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 546, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edpartPlace", "symbol": "_edpartPlace", "address": "0x005357c0", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 82, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -3707,7 +3707,7 @@
     {"name": "RndrOSphere", "symbol": "_RndrOSphere", "address": "0x005474e0", "units": ["src/gameapi/edtools/stded.c"], "target_size": 211, "exact_match": false, "status": "different", "objdiff_percent": 96.7},
     {"name": "RndrOSquare", "symbol": "_RndrOSquare", "address": "0x005475c0", "units": ["src/gameapi/edtools/stded.c"], "target_size": 258, "exact_match": false, "status": "different", "objdiff_percent": 91.0},
     {"name": "PartRayCast", "symbol": "_PartRayCast", "address": "0x005476d0", "units": ["src/gameapi/edtools/stded.c"], "target_size": 45, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_00547700", "symbol": "", "address": "0x00547700", "units": [], "target_size": 1252, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "CastPart", "symbol": "_CastPart", "address": "0x00547700", "units": ["src/gameapi/edtools/stded.c"], "target_size": 1252, "exact_match": false, "status": "different", "objdiff_percent": 81.9},
     {"name": "fun_00547bf0", "symbol": "", "address": "0x00547bf0", "units": [], "target_size": 3, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "NuRndrUpdateCameraPlane", "symbol": "_NuRndrUpdateCameraPlane", "address": "0x00547c00", "units": ["src/gameapi/edtools/stded.c"], "target_size": 81, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisWrapPosition", "symbol": "_DebrisWrapPosition", "address": "0x00547c60", "units": ["src/nu2api/gamelib/pc/debris_pc.cpp"], "target_size": 265, "exact_match": false, "status": "different", "objdiff_percent": 77.3},
@@ -6209,10 +6209,10 @@
     "mapped_code_bytes": 1738210,
     "exact_match_bytes": 611392,
     "exact_match_percent": 35.1736556572566,
-    "fuzzy_coverage_percent": 48.158155228654785,
+    "fuzzy_coverage_percent": 48.24963485424662,
     "functions": 6202,
     "exact_functions": 3539,
-    "different_functions": 373,
-    "unwritten_functions": 2290
+    "different_functions": 375,
+    "unwritten_functions": 2288
   }
 }

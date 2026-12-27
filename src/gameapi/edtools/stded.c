@@ -5,9 +5,12 @@
 
 #include "nu2api/nucore/folded.h"
 #include "nu2api/nu3d/nucamera.h"
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
+#include "gameapi/effects/objects/part.h"
+#include "gameapi/gamelib/NewTerrain.h"
 
 /* The colour picker: its menu, the colour picker item, the "R:.. G:.. B:.." item that
  * toggles RGB and HSV, the clipboard buttons and where the colour is written. */
@@ -286,15 +289,114 @@ void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
 /* The camera's view plane (its z axis and distance), kept for the debug drawing. */
 float ed_camera_plane[4];
 
-#include "nu2api/numath/numath.h"
 int NewRayCast(NUVEC *position, NUVEC *movement, float radius, int scan_flags);
 void NewRayCastGetImpactNormal(NUVEC *normal);
+int NewRayCastHitWallSpline(void);
+int TerrainPlatId(void);
 extern NUVEC PartImpactNormalPrivate;
 
 int PartRayCast(NUVEC *position, NUVEC *movement, float radius, int flags) {
     int hit = NewRayCast(position, movement, radius, flags);
     NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
     return hit;
+}
+
+void CastPart(PART *part, float time) {
+    int hit;
+    float radius;
+    NUVEC movement;
+    NUVEC cast_movement;
+    part->impact = 0;
+    part->time = time;
+    movement.x = part->mom.x * part->time;
+    movement.y = part->mom.y * part->time + 0.5f * part->gravity * (part->time * part->time);
+    movement.z = part->mom.z * part->time;
+    if (part->mom.y > 0.0f && movement.y < 0.0f) {
+        time = -NuFdiv(part->mom.y, part->gravity);
+        part->time = time;
+        movement.x = part->mom.x * part->time;
+        movement.y = part->mom.y * part->time + 0.5f * part->gravity * (part->time * part->time);
+        movement.z = part->mom.z * part->time;
+    }
+    if (part->scaledir == 1) {
+        radius = (part->scaletime + time) / PARTSCALEUPTIME * part->target_radius;
+        if (radius > part->target_radius) {
+            radius = part->target_radius;
+        }
+        cast_movement = movement;
+        hit = NewRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0);
+        NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+        if (hit != 0) {
+            part->hit_tertype = NewRayCastGetImpactTerrainType();
+            if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+                ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+                part->impact = 1;
+                part->terrainId = TerrainPlatId();
+                part->impacted_platform = part->terrainId != -1;
+                part->time *= NewRayCastGetTOFI();
+                part->impact_pos.x = part->mtx._30 + cast_movement.x;
+                part->impact_pos.y = part->mtx._31 + cast_movement.y;
+                part->impact_pos.z = part->mtx._32 + cast_movement.z;
+                part->impact_norm = PartImpactNormalPrivate;
+                return;
+            }
+            if (hit > 0x10) {
+                part->mtx._30 -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+                part->mtx._31 -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+                part->mtx._32 -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+            }
+        } else {
+            part->hit_tertype = -1;
+            return;
+        }
+    }
+    cast_movement = movement;
+    part->scaledir = 0;
+    hit = NewRayCast((NUVEC *)&part->mtx._30, &cast_movement, part->radius, 0);
+    NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+    if (hit != 0) {
+        part->hit_tertype = NewRayCastGetImpactTerrainType();
+        if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+            ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+            part->impact = 1;
+            part->terrainId = TerrainPlatId();
+            part->impacted_platform = part->terrainId != -1;
+            part->time *= NewRayCastGetTOFI();
+            part->impact_pos.x = part->mtx._30 + cast_movement.x;
+            part->impact_pos.y = part->mtx._31 + cast_movement.y;
+            part->impact_pos.z = part->mtx._32 + cast_movement.z;
+            part->impact_norm = PartImpactNormalPrivate;
+            return;
+        }
+        if (hit > 0x10) {
+            part->mtx._30 -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+            part->mtx._31 -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+            part->mtx._32 -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+        }
+    } else {
+        part->hit_tertype = -1;
+        return;
+    }
+    radius = (part->scaletime - time) / PARTSCALEUPTIME * part->target_radius;
+    if (radius > 0.0f) {
+        cast_movement = movement;
+        part->scaledir = 2;
+        if (PartRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0) != 0) {
+            part->hit_tertype = NewRayCastGetImpactTerrainType();
+            if ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4) {
+                part->impact = 1;
+                part->terrainId = TerrainPlatId();
+                part->impacted_platform = part->terrainId != -1;
+                part->time *= NewRayCastGetTOFI();
+                part->impact_pos.x = part->mtx._30 + cast_movement.x;
+                part->impact_pos.y = part->mtx._31 + cast_movement.y;
+                part->impact_pos.z = part->mtx._32 + cast_movement.z;
+                part->impact_norm = PartImpactNormalPrivate;
+            }
+        } else {
+            part->hit_tertype = -1;
+        }
+    }
 }
 
 void NuRndrUpdateCameraPlane(void) {
