@@ -5,6 +5,7 @@ extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/gizmo.h"
+#include "legogame/game_obj.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/surfaces.h"
@@ -63,14 +64,11 @@ extern "C" {
     extern float MINIKITMSGTIME;
     extern float cointotal_x[2];
     extern signed char (*adtab)[4];
-    extern int adaptivedifficulty;
 
     int AddGameDebris(APIDEBRISSYS *system, int type, NUVEC *position);
     int ParticlesPerSecond(float rate, float time);
     void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
     int SphereSphereOverlapScaleY(NUVEC *position_a, float radius_a, float y_radius_a, NUVEC *position_b, float radius_b, float y_radius_b);
-    GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *not_this, int flags, float radius, float y_radius, int a6, int a7,
-                                      int a8, int *a9, int a10, void *test);
     int CountOpenEpisodeAreas(int episode, int area);
     void MakePartVector(NUVEC *result, NUVEC *momentum, float scale);
     void PartCollide_3D(PART *part);
@@ -944,7 +942,7 @@ extern "C" int ReleaseHearts(void) {
     }
     chance = (wanted << 16) / total;
     if (ExtrasCheats[25].on) {
-        level = adtab[adaptivedifficulty][1];
+        level = adtab[adaptivedifficulty.level][1];
         if (level == 1) {
             chance /= 2;
         } else if (level == -1) {
@@ -1039,7 +1037,7 @@ extern "C" int LoseCoins(GAMEOBJECT *object, int cause) {
                 break;
         }
         if (ExtrasCheats[25].on) {
-            level = adtab[adaptivedifficulty][0];
+            level = adtab[adaptivedifficulty.level][0];
             if (level == 1) {
                 lost += lost;
             } else if (level == -1) {

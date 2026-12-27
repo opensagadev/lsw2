@@ -122,4 +122,13 @@ NUHGOBJ *NuGHGRead(char *fname, VARIPTR *opbuff, VARIPTR end);
 
 void NuHGobjEvalAnim2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+    /* Whether a drawing object is a display list, as on the PlayStation: 0. */
+    int NuPlatformUsesDisplayListsPS(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -75,6 +75,13 @@ typedef struct GAMESAVE {
 
 typedef char check_GAMESAVE_size[sizeof(GAMESAVE) == 0x3ec ? 1 : -1];
 
+/* How easy the game is, from how the players do. */
+typedef struct ADAPTIVEDIFFICULTY {
+    int level;         /* -4 to 4 */
+    float accumulator; /* 0 to 1 */
+    float unknown_8;
+} ADAPTIVEDIFFICULTY;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -88,6 +95,17 @@ extern "C" {
     extern float drop_back_in_timer;
     extern int FreePlay;
     extern int VehicleArea;
+    extern float TargetDist_Near2;
+    extern float TargetDist_Mid2;
+    extern u16 TargetDeg_Near;
+    extern u16 TargetDeg_Mid;
+    extern u16 TargetDeg_Far;
+    extern float g_unk0064cedc; /* how long a shield flickers after a hit */
+    extern int BonusWinner;
+    void BuildIt_SetToStart(struct GIZBUILDIT *buildit, int effect, int first);
+    extern ADAPTIVEDIFFICULTY adaptivedifficulty;
+    extern int g_unk03735fbc;
+    float AdaptiveDifficultyChange(ADAPTIVEDIFFICULTY *difficulty, float amount);
     extern int g_unk036f60d0;
     extern int g_unk0066b91c;
     extern float g_unk038a7460; /* the least y of the normal of a floor that one stands on */

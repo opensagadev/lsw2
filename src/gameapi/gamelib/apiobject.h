@@ -216,6 +216,9 @@ extern "C" {
 #endif
     extern int pc_hw_feature_10;
     void dummyFunc(void);
+    void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, NUMTX *world_matrix, NUMTX *joint_matrices,
+                       struct deformerweightsarray_s ***dwa_output, NUVEC *locator_positions, NUMTX *locator_matrices,
+                       unsigned int layer_mask);
     struct GameObject_s *APIObjectCreate(struct APIOBJECTSYS *system);
     void APIObjectDestroy(struct APIOBJECTSYS *system, struct GameObject_s *object);
     void APIObjectDestroyAll(struct APIOBJECTSYS *system);

@@ -183,11 +183,6 @@ extern "C" {
     void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
     void ChatterSfx(GAMEOBJECT *object, char *name, int unknown);
     int ParticlesPerSecond(float per_second, float elapsed);
-    extern float TargetDist_Near2;
-    extern float TargetDist_Mid2;
-    extern u16 TargetDeg_Near;
-    extern u16 TargetDeg_Mid;
-    extern u16 TargetDeg_Far;
     float SpeederChaseATATInOutMul(NUVEC *from, NUVEC *to);
     void AICreatureResumeScript(GAMEOBJECT *object);
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);

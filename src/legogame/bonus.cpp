@@ -25,7 +25,6 @@ extern "C" {
 
 extern "C" {
     extern CHARACTERDATA CDataList[];
-    extern MINIKIT *Bonus_MiniKit[240];
     extern void *bonus_savecharacterbufferptr;
     extern VARIPTR characterbuffer_ptr;
     extern VARIPTR characterbuffer_end;

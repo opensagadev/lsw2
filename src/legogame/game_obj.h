@@ -38,6 +38,19 @@ extern "C" {
     void InitBikeParts(void);
     void KillParts_ATAT(ADDPART *params, int unused, int variant, GAMEOBJECT *object);
     void LoseHelmet(GAMEOBJECT *object, int swapping, int silent);
+    void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage);
+    GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, float radius, float range_squared,
+                                 unsigned int model_mask, int directional, int require_drawn, int bolt_id);
+    void ClearLastSafeTakeOver(GAMEOBJECT *object);
+    int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection);
+    void KillParts_SpeederBike(ADDPART *params, int unused1, int unused2, GAMEOBJECT *object);
+    void InstantKillParts(GAMEOBJECT *object, int mode, float vertical_scale);
+    /* The sort of attacker: 2 a computer player, 4 a player, 8 a baddie, 0x10 a goodie, 0x20 neither. */
+    unsigned char ObjHitObj_Flags(GAMEOBJECT *object);
+    /* damage -1 kills. Gives 1 for a hit, 2 when the target died. */
+    int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned char flags);
+    void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind);
+    void SpawnCreatureFromCrate(GAMEOBJECT *object, float height, float delay);
     int CannotKill(GAMEOBJECT *object);
     GAMEOBJECT *GetRealObj(GAMEOBJECT *object);
     int UnderPlayerControl(GAMEOBJECT *object);

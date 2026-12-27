@@ -71,7 +71,6 @@ extern "C" {
     extern float PANEL3DMULY;
     extern NARROWSOCKEXCEPTION g_unk0063c138[];
     extern float g_unk03735fb8;
-    extern int g_unk03735fbc;
     extern float g_unk03735c20;
     extern int g_unk03735c24;
     extern NUGSPLINE g_unk03735f30;

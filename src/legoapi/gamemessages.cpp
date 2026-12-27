@@ -33,7 +33,6 @@ extern "C" {
     extern int BonusArea;
     extern int VehicleArea;
     extern int AreaRedBrick;
-    extern int BonusWinner;
     extern int BonusWinFlag;
     extern unsigned int BonusCoinTotal;
     extern unsigned int BonusCoinTarget;

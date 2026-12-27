@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/gameaiscript.cpp
 #include "legoapi/gameobject.h"
+#include "legogame/game_obj.h"
 #include "legoapi/world.h"
 #include "legoapi/fx.h"
 #include "legoapi/gamepads.h"
@@ -50,7 +51,6 @@ extern "C" {
     void ResetPlayerContexts(PLAYERPACKET *player);
     int TagCharacter(GAMEOBJECT *object, GAMEOBJECT *target);
     void SetPlayer(void);
-    void ObjHitObj(GAMEOBJECT *hitter, GAMEOBJECT *object, int damage, int unknown);
     int IsSRHacked3(void);
     int PlayRepeatSfx(char *name, int unknown, float start_delay, char count, float repeat_delay, NUVEC *position);
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,

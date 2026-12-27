@@ -11,6 +11,7 @@ extern "C" {
     int ZapTarget(GAMEOBJECT *object);
     void EatVictim(GAMEOBJECT *object);
     void ReleaseEat(GAMEOBJECT *);
+    int NewBlockAction(GAMEOBJECT *object);
     void ReleaseTakeOver(GAMEOBJECT *object);
     void StartDropOut(GAMEOBJECT *object);
     void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim);

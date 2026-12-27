@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 #include "gameapi/effects/objects/part.h"
-    void KillParts(GAMEOBJECT *object, int, int, int, int);
+    void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, float vertical_scale);
     int KillGameObject(GAMEOBJECT *object, int reason);
     extern float GameDeflectPartGravity;
     extern float GameDeflectPartSpeed;

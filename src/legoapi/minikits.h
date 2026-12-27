@@ -39,6 +39,7 @@ extern "C" {
     extern i16 BountyHunterIDList[16];
     extern int BOUNTYHUNTERIDCOUNT;
 
+    extern MINIKIT *Bonus_MiniKit[240];
     int AllMiniKitsDone(void);
     void LoadMiniKit(MINIKIT *minikit, int area_index, VARIPTR *buffer, VARIPTR *buffer_end);
     void InitMiniKit(MINIKIT *minikit, VARIPTR *buffer);

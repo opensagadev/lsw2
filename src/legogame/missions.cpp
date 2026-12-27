@@ -25,7 +25,6 @@ int GetMenuID(void);
 
 extern "C" {
     extern TIMER BonusTimer;
-    extern int BonusWinner;
     extern int BonusWinFlag;
     extern float JoinInTime;
     extern float MISSIONICONSIZE1;

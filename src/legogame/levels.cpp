@@ -78,7 +78,6 @@ extern "C" {
 
     void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
     void NuVecSurfaceNormal(NUVEC *normal, NUVEC *a, NUVEC *b, NUVEC *c);
-    void RemoveGameObject(GAMEOBJECT *object);
     void Customise_DumpAccessories(void);
     void DumpIconScenes(void);
     void DumpCharacterScenes_Area(void);
@@ -260,7 +259,6 @@ extern "C" {
     extern float g_unk00646698;
     extern float g_unk00669db0;
     void KillBossPlayCutScene(int character, int lock, float time, char *cutscene);
-    void ObjHitObj(GAMEOBJECT *hitter, GAMEOBJECT *object, int damage, int unknown);
     extern NURAND GAMERAND;
     extern int g_unk00660c44;
     extern u64 g_unk037078e8;

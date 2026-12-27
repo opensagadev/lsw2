@@ -2,6 +2,8 @@
 #include "legoapi/gameobject.h"
 #include "legoapi/world.h"
 #include "legoapi/areas.h"
+#include "legoapi/bolts.h"
+#include "legoapi/minikits.h"
 #include "legoapi/edsplines.h"
 #include "legoapi/fx.h"
 #include "legoapi/gamepads.h"
@@ -15,6 +17,10 @@
 #include "legoapi/cheats.h"
 #include "legoapi/zipups.h"
 #include "legogame/creature.h"
+#include "legogame/customise.h"
+#include "legogame/gizmopickup.h"
+#include "legogame/panel.h"
+#include "legogame/speederchase.h"
 #include "legogame/game.h"
 #include "legogame/game_obj.h"
 #include "legogame/gameai.h"
@@ -46,13 +52,23 @@ NUVEC g_unk0064579c = {0.0f, 0.0f, 0.0f};
 
 /* A speeder bike that flies on after its rider was killed. */
 typedef struct BIKEPART {
-    SPLINEPOS position; /* 0x00 */
-    unsigned int unknown_20;
+    SPLINEPOS position;   /* 0x00 */
+    unsigned char active; /* 0x20 */
     GAMEOBJECT *rider;    /* 0x24 */
     NUVEC rider_position; /* 0x28 */
 } BIKEPART;
 
 BIKEPART KillPartsBikes[4];
+
+/* What the next ObjHitObj is not to do, and the bolt that hits. */
+int objhitobj_nohurtsfx;
+int objhitobj_noimpactsfx;
+BOLT *objhitobj_bolt;
+int g_unk00669acc;
+int KillPartsPreviousVariant;
+
+float CombatNpcKillDifficultyAmount = 0.01f;
+float CombatPlayerDeathDifficultyAmount = -0.025f;
 
 u16 g_unk0370fe44;
 u16 g_unk0370fe4c;
@@ -134,19 +150,22 @@ void RemoveGameObject(GAMEOBJECT *object) {
 }
 
 void GameObjectDimensions(GAMEOBJECT *object) {
+    float radius;
     PLAYERCHARACTERCONFIG *config;
     if (object->use_model_origin > 0 && object->player.shield_scale == 1.0f) {
         config = object->character_data->game_character;
         if (config->shield_locator != -1 && object->character_model->points_of_interest[config->shield_locator] != NULL &&
             object->origin_joint_ready != 0) {
-            object->bounds_radius = object->bounds_half_height = config->unknown_058 * object->collision_scale;
+            object->bounds_radius = object->bounds_half_height =
+                object->character_data->game_character->unknown_058 * object->collision_scale;
             return;
         }
     }
-    object->bounds_radius = object->collision_radius;
+    radius = object->collision_radius;
+    object->bounds_radius = radius;
     object->bounds_half_height = object->collision_half_height;
     if (object->id == 0x2a && object->player.character_context == 0x18 && object->player.context_animation == 0x43) {
-        object->bounds_radius = object->collision_radius * 2.0f;
+        object->bounds_radius = radius * 2.0f;
     }
 }
 
@@ -330,12 +349,12 @@ void DropOut(int player, int resume, int force) {
     GAMEOBJECT *object;
     GAMEOBJECT *other;
     NUVEC direction;
-    int secondary;
     int movement;
     int tertiary;
-    if (g_unk0066b91c == 0 || Player[player]->id != 0x19 || Player[player]->player.takeover_source == NULL ||
-        Player[player]->player_index == -1) {
-        ReleaseTakeOver(Player[player]);
+    int secondary;
+    object = Player[player];
+    if (g_unk0066b91c == 0 || object->id != 0x19 || object->player.takeover_source == NULL || object->player_index == -1) {
+        ReleaseTakeOver(object);
     }
     object = Player[player];
     movement = object->player.movement_lean_angle;
@@ -554,17 +573,19 @@ void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
     int raw_surface;
     int surface;
     if (floor_height != 2000000.0f) {
-        surface = raw_surface = ShadowInfo();
+        surface = ShadowInfo();
+        raw_surface = surface;
         if (surface < 0 || surface >= 32) {
             surface = 0;
         }
         object->reflection_enabled = 2;
         if ((object->character_data->game_character->flags & 0x8000) == 0 && (TerSurface[surface].flags & TERSURFACE_REFLECTIVE) != 0) {
             object->reflection_height = floor_height;
+            object->terrain_platform_id = NewShadowOnPlatform();
         } else {
             object->reflection_height = 2000000.0f;
+            object->terrain_platform_id = NewShadowOnPlatform();
         }
-        object->terrain_platform_id = NewShadowOnPlatform();
     } else {
         surface = 0;
         raw_surface = 0;
@@ -849,9 +870,10 @@ void GameObjectOrigin(GAMEOBJECT *object) {
         object->collision_position.y += FRAMETIME * object->previous_velocity.y;
         object->collision_position.z += FRAMETIME * object->previous_velocity.z;
     } else if (object->use_model_origin > 0 && object->player.shield_scale == 1.0f &&
-               (locator = object->character_data->game_character->shield_locator) != -1 &&
-               object->character_model->points_of_interest[locator] != NULL && object->origin_joint_ready != 0) {
-        object->collision_position = *(NUVEC *)&object->player.locator_matrices[locator]._30;
+               object->character_data->game_character->shield_locator != -1 &&
+               object->character_model->points_of_interest[object->character_data->game_character->shield_locator] != NULL &&
+               object->origin_joint_ready != 0) {
+        object->collision_position = *(NUVEC *)&object->player.locator_matrices[object->character_data->game_character->shield_locator]._30;
     } else {
         object->flags_1f8 ^= 0x100;
         object->collision_position.x = FRAMETIME * object->previous_velocity.x + object->position.x;
@@ -864,7 +886,7 @@ void GameObjectOrigin(GAMEOBJECT *object) {
     object->collision_min.z = object->collision_position.z - object->bounds_radius;
     object->collision_max.z = object->bounds_radius + object->collision_position.z;
     object->collision_min.y = object->collision_position.y - object->bounds_half_height;
-    object->collision_max.y = object->bounds_half_height + object->collision_position.y;
+    object->collision_max.y = object->collision_position.y + object->bounds_half_height;
     object->upper_position.x = FRAMETIME * object->previous_velocity.x + object->position.x;
     object->upper_position.y = object->collision_max.y;
     object->upper_position.z = FRAMETIME * object->previous_velocity.z + object->position.z;
@@ -873,7 +895,7 @@ void GameObjectOrigin(GAMEOBJECT *object) {
     object->lower_position.z = FRAMETIME * object->previous_velocity.z + object->position.z;
     object->collision_origin.x = FRAMETIME * object->previous_velocity.x + object->position.x;
     object->collision_origin.y =
-        object->character_bottom * object->origin_scale + object->position.y + FRAMETIME * object->previous_velocity.y;
+        (object->character_bottom * object->origin_scale + object->position.y) + FRAMETIME * object->previous_velocity.y;
     object->collision_origin.z = FRAMETIME * object->previous_velocity.z + object->position.z;
     object->ai_packet.aipos = object->collision_origin;
     object->ai_packet.aipos.y -= object->player.terrain_origin_floor_offset;
@@ -899,8 +921,8 @@ GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *exclude, unsigned
                                   int animation, int character_id, int player_index, float *distance_squared, int horizontal_only,
                                   int (*filter)(GAMEOBJECT *)) {
     float radius_squared = radius * radius;
-    GAMEOBJECT *nearest = NULL;
     float nearest_distance = 100000000.0f;
+    GAMEOBJECT *nearest = NULL;
     GAMEOBJECT *object = Obj;
     int i;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
@@ -1411,4 +1433,797 @@ int UnderPlayerControl(GAMEOBJECT *object) {
         return 1;
     }
     return 0;
+}
+
+void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage) {
+    GAMEOBJECT *hitter = GetRealObj(attacker);
+    float first_rumble;
+    float second_rumble;
+    int health;
+    g_unk00669acc = 0;
+    if (attacker != NULL && (attacker->flags_1fc_word & 1) == 0) {
+        attacker = NULL;
+    }
+    if (target->player.shield_scale == 1.0f && target->player.shield_timer > 0.0f && attacker != NULL && !attacker->player_controlled &&
+        attacker->player.character_context != 0x3b) {
+        damage = 0;
+    }
+    if (hitter != NULL && hitter->player_controlled) {
+        AlertSurroundingCreatures(hitter, &hitter->collision_position);
+    }
+    if (attacker != NULL && attacker->id == 0x3b) {
+        PlaySfx("Grv_GuardImpact", &target->collision_position);
+    } else if (attacker != NULL && attacker->id == 0xbd) {
+        PlaySfx("wpn_bib_stab", &target->collision_position);
+    } else {
+        PlaySfx("SaberSmack01", &target->collision_position);
+    }
+    if (MiniCutCam != 0 && target->player_controlled) {
+        damage = 0;
+    }
+    if (target->player.shield_hitpoints > 0 && damage > 0) {
+        if (target->player_controlled && ExtrasCheats[11].on != 0) {
+            damage = 0;
+        }
+        health = target->player.shield_hitpoints - damage;
+        if (health <= 0) {
+            PlaySfx("DDekaFlicker", &target->collision_position);
+            target->player.shield_timer = 0.5f;
+            target->player.shield_hitpoints = 0;
+            target->player.shield_scale = 0.0f;
+            first_rumble = 0.8f;
+            second_rumble = 0.3f;
+        } else {
+            PlaySfx("DDekaHit", &target->collision_position);
+            target->player.shield_hitpoints = health;
+            first_rumble = 0.5f;
+            second_rumble = 0.0f;
+            target->player.shield_timer = g_unk0064cedc;
+        }
+        if (hitter != NULL) {
+            if (first_rumble > 0.0f) {
+                NewRumble(hitter->player.pad->bound_pad, first_rumble);
+            }
+            if (second_rumble > 0.0f) {
+                NewRumble(hitter->player.pad->bound_pad, second_rumble);
+            }
+        }
+    } else if (hitter != NULL) {
+        NewBuzz(hitter->player.pad->bound_pad, 0.1f);
+    }
+}
+
+GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, float radius, float range_squared,
+                             unsigned int model_mask, int directional, int require_drawn, int bolt_id) {
+    GAMEOBJECT *previous = NULL;
+    NUVEC aim = *direction;
+    BOLTTYPE *bolt = GetBoltTypeByID(bolt_id, WORLD);
+    u16 near_angle = TargetDeg_Near;
+    u16 mid_angle = TargetDeg_Mid;
+    u16 far_angle = TargetDeg_Far;
+    float near_distance = TargetDist_Near2;
+    float mid_distance = TargetDist_Mid2;
+    NUVEC min;
+    NUVEC max;
+    NUVEC delta;
+    GAMEOBJECT *target;
+    GAMEOBJECT *best;
+    float best_distance;
+    float distance;
+    float dot;
+    int angle;
+    int i;
+    if (object->player_controlled) {
+        if ((WORLD->level_idx == 0x98 || WORLD->level_idx == 0x56) && bolt_id != 9 && bolt_id != 0x14) {
+            near_distance = 6.25f;
+            mid_distance = 100.0f;
+            near_angle = 0x2aaa;
+            mid_angle = 0x2000;
+            far_angle = 0x1555;
+        } else if (object->id == 0x2a || object->id == 0xcd || (WORLD->level_idx == 0x8c && object->id == 0x19)) {
+            near_angle = 0x1555;
+            mid_angle = 0xe38;
+            far_angle = 0x71c;
+        }
+    }
+    best = NULL;
+    best_distance = range_squared;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = radius + position->x;
+    max.z = radius + position->z;
+    if (directional != 0) {
+        aim = *direction;
+        if (bolt != NULL && (bolt->flags & 0x10000) != 0) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
+        }
+    }
+    target = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, target++) {
+        if (target == object || (target->flags_1fc_word & 0x1000) == 0 || target->dead != 0 ||
+            (require_drawn != 0 && target->model_draw_result == 0) || (target->flags_ef0 & 0x20000000) != 0 ||
+            target->player.character_context == 0x3d || target->player.character_context == 0x3b ||
+            target->player.character_context == 0x3e) {
+            continue;
+        }
+        if (model_mask != 0 ? (target->character_data->model_flags & model_mask) == 0
+                            : ((target->flags_1f8 ^ object->flags_1f8) & 0x10001) == 0) {
+            continue;
+        }
+        if (object->player_controlled && !(WORLD->area_index == 9 && target->id == 0xe1 && target->player.character_context == 0x3f)) {
+            if ((((u64)1 << target->object_id) & WORLD->object_sys->line_of_sight[object->object_id]) == 0) {
+                continue;
+            }
+        }
+        if (target->collision_position.x < min.x || target->collision_position.x > max.x || target->collision_position.z < min.z ||
+            target->collision_position.z > max.z) {
+            continue;
+        }
+        distance = NuVecDistSqr(&target->collision_position, position, &delta);
+        if (distance < best_distance) {
+            if (directional == 0) {
+                NuVecRotateY(&aim, &v001, NuAtan2D(target->collision_position.x - position->x, target->collision_position.z - position->z));
+            }
+            if (bolt != NULL && (bolt->flags & 0x10000) != 0) {
+                delta.y = 0.0f;
+            }
+            NuVecNorm(&delta, &delta);
+            dot = NuVecDot(&delta, &aim);
+            if (distance < near_distance && directional != 0) {
+                angle = near_angle;
+            } else if (distance < mid_distance) {
+                angle = mid_angle;
+            } else {
+                angle = far_angle;
+            }
+            if (dot > NU_COS_LUT(angle)) {
+                if (target == object->player.collision_target) {
+                    previous = target;
+                } else {
+                    best = target;
+                    best_distance = distance;
+                }
+            }
+        }
+    }
+    if (best == NULL && previous != NULL) {
+        return previous;
+    }
+    return best;
+}
+
+void ClearLastSafeTakeOver(GAMEOBJECT *object) {
+    int i;
+    GAMEOBJECT *candidate;
+    if (object == NULL || object->respawnable) {
+        return;
+    }
+    for (i = 0; i < HIGHGAMEOBJECT; i++) {
+        candidate = GetRealObj(&Obj[i]);
+        if (candidate != NULL && candidate->player.takeover_owner == object) {
+            candidate->player.takeover_owner = NULL;
+        }
+    }
+}
+
+int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection) {
+    if (object->dead != 0) {
+        return 0;
+    }
+    if (ignore_protection != 0) {
+        object->spawn_protection_timer = 0.0f;
+    } else if (object->spawn_protection_timer > 0.0f) {
+        return 0;
+    }
+    return KillGameObject(object, reason);
+}
+
+void SpeederPart_Kill(PART *part, int unused) {
+    AddGameDebris(WORLD->game_debris_sys, 0x67, (NUVEC *)&part->mtx._30);
+    if (part->general_float != -1.0f) {
+        GAMEOBJECT *rider = KillPartsBikes[(int)part->general_float].rider;
+        if (rider != NULL && (rider->flags_1fc_word & 1) != 0 && (rider->flags_1fc_word & 0x1000) != 0) {
+            KillPartsBikes[(int)part->general_float].rider->flags_ef0 &= ~0x80000;
+            KillParts(KillPartsBikes[(int)part->general_float].rider, -1, -1, 1, 0.0f);
+            KillGameObject(KillPartsBikes[(int)part->general_float].rider, 2);
+        }
+        memset(&KillPartsBikes[(int)part->general_float], 0, sizeof(BIKEPART));
+    }
+}
+
+static int FindFreeBikePart(void) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (KillPartsBikes[i].active == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void KillParts_SpeederBike(ADDPART *params, int unused1, int unused2, GAMEOBJECT *object) {
+    PART *part;
+    NUVEC velocity;
+    params->flags = 0x400;
+    velocity.x = object->velocity.x * 1.5f;
+    velocity.y = 0.0f;
+    velocity.z = object->velocity.z * 1.5f;
+    params->KillFn = SpeederPart_Kill;
+    params->UpdateFn = SpeederPart_Update;
+    params->DrawFn = SpeederPart_Draw;
+    params->mom = &velocity;
+    part = AddPart(params);
+    if (part != NULL) {
+        part->lifeleft = part->maxlifeleft = 1.5f;
+        part->general_float = (float)FindFreeBikePart();
+        if (part->general_float != -1.0f && object->movement_spline_position.spline != NULL) {
+            float distance;
+            NUVEC position;
+            int yaw;
+            int pitch;
+            distance = NuVecMag(&part->mom) * FRAMETIME;
+            KillPartsBikes[(int)part->general_float].active = 1;
+            KillPartsBikes[(int)part->general_float].position = object->movement_spline_position;
+            if (object->player.rider != NULL) {
+                KillPartsBikes[(int)part->general_float].rider = object->player.rider;
+                KillPartsBikes[(int)part->general_float].rider->velocity = velocity;
+                KillPartsBikes[(int)part->general_float].rider->velocity.y += 1.5f;
+                KillPartsBikes[(int)part->general_float].rider_position = object->position;
+            } else {
+                KillPartsBikes[(int)part->general_float].rider = NULL;
+            }
+            PointAlongSpline(KillPartsBikes[(int)part->general_float].position.spline,
+                             KillPartsBikes[(int)part->general_float].position.along, &position, (u16 *)&yaw, (u16 *)&pitch, 1);
+            yaw += 0x8000;
+            if (distance < 0.0f) {
+                yaw += 0x8000;
+                pitch = -pitch;
+            }
+            part->xrot = -pitch;
+            part->yrot = yaw;
+            part->zrot = 0;
+        } else {
+            KillPart(part, 0);
+        }
+    }
+}
+
+void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, float vertical_scale) {
+    int retry = 0;
+    int part_index = 0;
+    int render_count;
+    int rotation_a;
+    int rotation_b;
+    int variant;
+    int i;
+    int joint;
+    float random;
+    unsigned int layers;
+    MINIKIT *kit;
+    NULAYERDATA *render;
+    PART *part;
+    NUVEC velocity;
+    ADDPART params;
+    NUMTX matrix;
+    NUMTX joint_matrices[256];
+    i16 render_indices[32];
+    if ((object->character_data->model_flags & 0x2000000) != 0 || object->id == 0xe || object->id == 0x27 ||
+        (object->character_data->game_character->flags & 0x8000) != 0) {
+        return;
+    }
+    if (object->id == 2 && WORLD->level_idx == 0x86 && FreePlay == 0 && object->player_index == -1) {
+        return;
+    }
+    if ((object->character_data->model_flags & 0x4000000) != 0) {
+        kit = Bonus_MiniKit[object->id];
+        if (kit == NULL) {
+            return;
+        }
+        for (i = 0; i < kit->piece_count; i++) {
+            if (NuSpecialExistsFn(&kit->pieces[i].special)) {
+                matrix = kit->pieces[i].matrix;
+                NuMtxMul(&matrix, &matrix, &object->transform);
+                SetKillPartMom(&velocity);
+                NuVecScale(&velocity, &velocity, 3.0f);
+                velocity.y += 5.0f;
+                params = Default_ADDPART;
+                velocity.x += object->velocity.x * 0.5f;
+                velocity.y += object->velocity.y * 0.5f;
+                velocity.z += object->velocity.z * 0.5f;
+                params.mtx = &matrix;
+                params.mom = &velocity;
+                params.radius = 0.2f;
+                params.collide_radius = 0.2f;
+                params.gravity = -10.0f;
+                params.hspecial = &kit->pieces[i].special;
+                params.rtl = &object->lighting_packet;
+                params.frametime = FRAMETIME;
+                params.flags = mode != 0 ? 0x90 : 0x480;
+                params.StopFn = PartStop_Flickerer;
+                params.DrawFn = PartDraw_Flickerer;
+                params.ImpactFn = PartImpact_Brick;
+                part = AddPart(&params);
+                if (part != NULL) {
+                    random = qrand() / 65535.0f;
+                    part->lifeleft = random * 2.0f + 7.0f;
+                }
+            }
+        }
+        return;
+    }
+    random = qrand() / 65535.0f;
+    rotation_a = (int)(random * 25486.0f - 12743.0f);
+    random = qrand() / 65535.0f;
+    rotation_b = (int)(random * 16384.0f - 8192.0f);
+    do {
+        variant = qrand() / 21846;
+    } while (variant == KillPartsPreviousVariant && retry++ < 8);
+    KillPartsPreviousVariant = variant;
+    if (object->id == 0xa2 || object->id == 0xa3 || object->id == 0xa4 || object->id == 0xc5 || object->id == 0xe8) {
+        layers = object->layer_mask;
+    } else {
+        layers = AdjustLayerBits(object->character_data->game_character->layer_mask_dead, object);
+    }
+    EvalModelAnim(object->character_model, &object->anim_packet, &object->transform, joint_matrices, NULL, NULL, NULL, layers);
+    render_count = PCBuildModelLayerList(object->character_model, render_indices, layers);
+    for (i = 0; i < render_count; i++) {
+        render = &object->character_model->hierarchy->layers[render_indices[i]];
+        if (render->gobjs == NULL) {
+            continue;
+        }
+        for (joint = 0; joint < object->character_model->hierarchy->num_joints; joint++, part_index++) {
+            if (render->gobjs[joint] == NULL || (animation != -1 && part_index != animation) ||
+                (excluded_layer != -1 && part_index == excluded_layer)) {
+                continue;
+            }
+            if (VehicleArea != 0 && (object->character_data->model_flags & 0x2000) != 0 &&
+                object->character_data->game_character->hover_height > 0.0f) {
+                NuMtxMul(&matrix, &joint_matrices[joint], &object->transform);
+                SetKillPartMom(&velocity);
+                NuVecScale(&velocity, &velocity, 4.0f);
+                velocity.y += 6.0f;
+                params = Default_ADDPART;
+                velocity.x += object->velocity.x * 0.5f;
+                velocity.y += object->velocity.y * 0.5f;
+                velocity.z += object->velocity.z * 0.5f;
+                params.mtx = &matrix;
+                params.mom = &velocity;
+                params.radius = 0.4f;
+                params.collide_radius = 0.4f;
+                params.gravity = -10.0f;
+            } else {
+                SetKillPartMom(&velocity);
+                velocity.y += vertical_scale;
+                if (animation != -1) {
+                    velocity.y += 1.0f;
+                }
+                if ((object->character_data->model_flags & 0x2000) != 0) {
+                    velocity.x += object->velocity.x * 0.5f;
+                    velocity.y += object->velocity.y * 0.5f;
+                    velocity.z += object->velocity.z * 0.5f;
+                }
+                NuMtxMul(&matrix, &joint_matrices[joint], &object->transform);
+                params = Default_ADDPART;
+                params.mtx = &matrix;
+                params.mom = &velocity;
+                params.radius = 0.1f;
+                params.collide_radius = 0.1f;
+                params.gravity = -5.0f;
+            }
+            if (NuPlatformUsesDisplayListsPS()) {
+                params.hspecial = (NUHSPECIAL *)render->gobjs[joint];
+            } else {
+                params.gobj = (NUGOBJ *)render->gobjs[joint];
+            }
+            params.rtl = &object->lighting_packet;
+            switch (object->id) {
+                case 0x20:
+                    KillParts_TIEFIGHTER(&params, part_index, mode, object, variant, rotation_a, rotation_b, &velocity);
+                    break;
+                case 0x2a:
+                    KillParts_ATAT(&params, part_index, mode, object);
+                    break;
+                case 0x19:
+                    KillParts_SpeederBike(&params, part_index, mode, object);
+                    break;
+                default:
+                    params.flags = mode != 0 ? 0x90 : 0x480;
+                    params.frametime = FRAMETIME;
+                    params.StopFn = PartStop_Flickerer;
+                    params.DrawFn = PartDraw_Flickerer;
+                    params.ImpactFn = PartImpact_Brick;
+                    part = AddPart(&params);
+                    if (part != NULL) {
+                        random = qrand() / 65535.0f;
+                        part->lifeleft = random * 2.0f + 7.0f;
+                    }
+                    break;
+            }
+        }
+    }
+    if (object->character_data->game_character->variant == 0xb) {
+        Customise_AddPartAccessories(object, animation, mode, vertical_scale);
+    }
+}
+
+void InstantKillParts(GAMEOBJECT *object, int mode, float vertical_scale) {
+    KillParts(object, -1, object->id == 0x3b && object->current_hp <= 1 ? 0x3c : -1, mode, vertical_scale);
+}
+
+unsigned char ObjHitObj_Flags(GAMEOBJECT *object) {
+    unsigned char flags = 0;
+    if (object != NULL && (object->flags_1fc_word & 1) != 0 && (object->flags_1fc_word & 0x1000) != 0) {
+        if (!object->player_controlled) {
+            flags = 2;
+        }
+        if (object->player_controlled) {
+            flags |= 4;
+        }
+        if ((object->flags_1f8 & 0x10001) != 0) {
+            flags |= 0x10;
+        } else if ((object->flags_1f8 & 4) != 0) {
+            flags |= 0x20;
+        } else {
+            flags |= 8;
+        }
+    }
+    return flags;
+}
+
+int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned char flags) {
+    static unsigned char damage_joints[3] = {6, 8, 7};
+    int result = 0;
+    int no_hurt = objhitobj_nohurtsfx;
+    int no_impact = objhitobj_noimpactsfx;
+    float random = qrand() / 65535.0f;
+    BOLT *bolt = objhitobj_bolt;
+    GAMEOBJECT *hitter;
+    GAMEOBJECT *victim;
+    int health;
+    int kill_rider;
+    int coins;
+    int hearts;
+    int index;
+    objhitobj_nohurtsfx = 0;
+    objhitobj_noimpactsfx = 0;
+    objhitobj_bolt = NULL;
+    if ((target->character_data->game_character->flags & 0x8000) != 0) {
+        return 0;
+    }
+    if (attacker != NULL) {
+        if (attacker->id == 0x7f && target->player_controlled) {
+            if ((target->player.character_context == 0 &&
+                 (target->player.action_movement_state == 4 || target->player.action_movement_state == 3)) ||
+                target->player.character_context == 0xe || target->player.character_context == 0xd ||
+                target->player.character_context == 5 || target->player.character_context == 0x10 ||
+                target->player.character_context == 0x18 || target->player.character_context == 0x27) {
+                return 0;
+            }
+            if (target->player.character_context == 0xc || target->player.character_context == 0x19) {
+                if (NewBlockAction(target) != 0) {
+                    PlaySfx((char *)(target->id == 0x61 || target->id == 0xbd ? "wpn_axe_swing" : "SaberMove01"),
+                            &target->collision_position);
+                    target->movement_facing_angle =
+                        NuAtan2D(attacker->position.x - target->position.x, attacker->position.z - target->position.z);
+                }
+                return 0;
+            }
+        }
+        if ((attacker->flags_1fc_word & 1) == 0) {
+            attacker = NULL;
+        }
+    }
+    hitter = GetRealObj(attacker);
+    victim = GetRealObj(target);
+    if (target->player_index != -1) {
+        g_unk03735fbc = 0;
+    }
+    if (hitter != NULL && hitter->player_controlled) {
+        AlertSurroundingCreatures(hitter, victim != NULL ? &victim->collision_position : &hitter->collision_position);
+    }
+    if (damage > 0 || damage == -1) {
+        target->portal_flags |= APIOBJECT_BEEN_HIT;
+    }
+    if (flags == 0) {
+        flags = ObjHitObj_Flags(attacker);
+    }
+    if (target->unknown_dcc_24 && damage > 1) {
+        damage = 1;
+    }
+    if (WORLD->level_idx == 0x8c && disable_narrow_socks == 0 && (flags & 4) != 0 && target->player_controlled) {
+        damage = 0;
+    } else if (WORLD->level_idx == 0x8c && target->id == 0x19 && !target->player_controlled) {
+        if (attacker != NULL && (attacker->character_data->model_flags & 0x2000) == 0) {
+            damage = 0;
+        } else if (target->creature_set != 2) {
+            damage = 0;
+        }
+    } else if (WORLD->area_index == 9 && (target->id == 0x2a || (attacker != NULL && attacker->id == 0x2a)) && !target->player_controlled &&
+               (attacker == NULL || !attacker->player_controlled)) {
+        if (damage == -1 && target->id == 0x2a && target->player.character_context != 0x18) {
+            damage = 0;
+        } else if (damage == -1 && target->id == 0x2a && target->player.character_context == 0x18) {
+            damage = -1;
+        } else if (attacker != NULL && attacker->id == 0x2a && target->id == 0x31) {
+            damage = -1;
+        } else {
+            damage = 0;
+        }
+    } else if ((flags & 1) == 0) {
+        if ((flags & 2) != 0 && !victim->player_controlled && WORLD->level_idx != 0xb0) {
+            damage = 0;
+        } else if ((flags & 4) != 0 && (target->flags_1f8 & 0x400) != 0 && (target->flags_1f8 & 0x10005) == 0 && WORLD->level_idx != 0xb0) {
+            damage = 0;
+        } else if ((flags & 8) != 0 && (flags & 4) == 0 && victim->player_controlled && WORLD->level_idx != 0xb0) {
+            damage = 0;
+        } else if (MiniCutCam != 0 && victim->player_controlled) {
+            damage = 0;
+        } else if (target->player.pad == ViewCamGetGamePad()) {
+            damage = 0;
+        } else if ((target->character_data->model_flags & 0x20000000) != 0 && target->player.takeover_source == NULL) {
+            damage = 0;
+        }
+    }
+    if (hitter != NULL) {
+        target->last_attacker = hitter;
+    }
+    if ((WORLD->level_idx == 0xb0 && attacker != NULL && attacker->player_controlled &&
+         AIScriptSetBaseScriptStateByName(&target->ai_packet.processor, "TakenHitFromPlayer") != 0) ||
+        AIScriptSetBaseScriptStateByName(&target->ai_packet.processor, "TakenHit") != 0) {
+        AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &target->ai_packet.processor, FRAMETIME);
+    }
+    if (no_impact == 0) {
+        if (attacker != NULL && attacker->id == 0x3b) {
+            PlaySfx("Grv_GuardImpact", &target->collision_position);
+        } else if (attacker != NULL && attacker->id == 0xbd) {
+            PlaySfx("wpn_bib_stab", &target->collision_position);
+        } else if (bolt == NULL || (bolt->type_id != 0x18 && bolt->type_id != 0x19 && bolt->type_id != 0x1a)) {
+            PlaySfx("SaberSmack01", &target->collision_position);
+        }
+    }
+    if (!(target->spawn_protection_timer > 0.0f) && (target->flags_ef0 & 0x80000) == 0) {
+        if (target->player.character_context == 0x16) {
+            target->spawn_protection_timer = 2.0f;
+        } else if ((target->character_data->model_flags & 0x10) != 0 && target->current_hp == 0 && (flags & 0x40) != 0 && random > 0.75f) {
+            DeactivatePlayer(target, 5.0f, NULL);
+        } else if (damage == -1 || target->vehicle_hit_timer <= 0.0f || (hitter != NULL && hitter->player_controlled)) {
+            if (target->player.character_context == 0x2e && ExtrasCheats[14].on == 0) {
+                BuildIt_SetToStart(target->player.buildit, 1, 1);
+            }
+            ClearPlayerContext(target, 0);
+            LoseHelmet(target, 0, 0);
+            if (damage != -1 && (target->current_hp == 0 || (victim->player_controlled && ExtrasCheats[11].on != 0))) {
+                PlayerTakeHit(target);
+                if (target->player_controlled) {
+                    TakeHitRumble(target, 0.666f);
+                }
+                goto done;
+            }
+            health = damage == -1 ? 0 : target->current_hp - damage;
+            if (health <= 0 && g_unk0066b91c != 0 && target->id == 0x19 && target->player.takeover_source != NULL &&
+                target->player_index != -1) {
+                kill_rider = 1;
+            } else {
+                kill_rider = 0;
+            }
+            if (health <= 0 && (target->character_data->model_flags & 0x20000000) != 0 && (coins = ObjIsTargetSpeeder(target)) == 0 &&
+                kill_rider == 0) {
+                if (target->player_controlled && target->player.coin_packet != NULL && target->player.coin_packet->coins > 0 &&
+                    BonusWinner == -1 && WORLD->area_index != 0x1b) {
+                    coins = LoseCoins(target, 1);
+                }
+                AddPickups(coins, 0, 0, &target->collision_position, NULL, 2.0f, attacker != NULL ? attacker->player_index : -1, 1.0f,
+                           2000000.0f, attacker, 1, 0);
+                DeactivatePlayer(target, 1e9f, NULL);
+                target->current_hp = target->max_hitpoints;
+                target->vehicle_hit_timer = 0.4f;
+            } else if ((target->character_data->model_flags & 0x40000000) != 0 &&
+                       (health <= 0 || target->player.character_context == 0x18) &&
+                       !(target->id == 0xe1 && target->player.character_context == 0x3f)) {
+                coins = 0;
+                if (target->player_controlled && target->player.coin_packet != NULL && target->player.coin_packet->coins > 0 &&
+                    BonusWinner == -1 && WORLD->area_index != 0x1b) {
+                    coins = LoseCoins(target, 1);
+                }
+                AddPickups(coins, 0, 0, &target->collision_position, NULL, 2.0f, attacker != NULL ? attacker->player_index : -1, 1.0f,
+                           2000000.0f, attacker, 1, 0);
+                if (target->player.character_context != 0x18) {
+                    target->vehicle_hit_timer = 0.4f;
+                }
+                ClearPlayerContext(target, 1);
+                target->current_hp = target->max_hitpoints;
+            } else if (health <= 0 && !target->unknown_dcc_24) {
+                hearts = 0;
+                coins = 0;
+                target->current_hp = 0;
+                if (target->player_index != -1) {
+                    if (target->player_controlled && target->player.coin_packet != NULL && target->player.coin_packet->coins > 0 &&
+                        BonusWinner == -1 && WORLD->area_index != 0x1b) {
+                        coins = LoseCoins(target, 1);
+                    }
+                    if (target->player_controlled) {
+                        if (BuildUpDone == 0) {
+                            BuildUpScale = 1.5f;
+                        }
+                        DrawBuildUpTime = 1.0f;
+                        builduptime = 1.0f;
+                    }
+                } else if (!victim->player_controlled) {
+                    if (BonusArea != 0 && WORLD->area_index != 0x1b) {
+                        coins = (u16)target->character_data->game_character->coin_value;
+                    } else {
+                        coins = 0;
+                    }
+                    hearts = ReleaseHearts();
+                }
+                if (coins > 0 || hearts != 0) {
+                    AddPickups(coins, hearts, 0, &target->collision_position, NULL, 2.0f, -1, 1.0f, 2000000.0f, attacker,
+                               BonusArea == 0 && coins < 2500, BonusArea != 0);
+                }
+                if (target->player.torpedo != NULL && WORLD->area_index != 0x14 && (WORLD->area == NULL || (WORLD->area->flags & 4) == 0)) {
+                    DropTorpedoPickups(target->player.torpedo, target->player.torpedo->count);
+                }
+                if (kill_rider != 0 && target->player.takeover_source != NULL) {
+                    KillParts(target->player.takeover_source, -1, target->player.takeover_source->id == 0x3b ? 0x3c : -1, 1, 0.0f);
+                    KillGameObject(target->player.takeover_source, 2);
+                }
+                KillParts(target, -1, target->id == 0x3b ? 0x3c : -1, 1, 0.0f);
+                KillGameObject(target, 2);
+                if (victim->player_controlled) {
+                    GameCam_Judder(GameCam, 0.2f, 0, NULL);
+                }
+                if (attacker != NULL && attacker->player_controlled && (target->flags_1f8 & 1) != 0 &&
+                    (target->character_data->model_flags & 0x80000) == 0 && (flags & 4) != 0) {
+                    AdaptiveDifficultyChange(&adaptivedifficulty, CombatNpcKillDifficultyAmount);
+                } else if (target->player_controlled && (flags & 2) != 0) {
+                    AdaptiveDifficultyChange(&adaptivedifficulty, CombatPlayerDeathDifficultyAmount);
+                }
+                result = 2;
+            } else {
+                if (victim->player_controlled) {
+                    TakeHitRumble(target, 0.666f);
+                }
+                target->current_hp = health;
+                if (damage != 0) {
+                    if (AIScriptSetBaseScriptStateByName(&target->ai_packet.processor, "LostHitPoints") != 0) {
+                        AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &target->ai_packet.processor, FRAMETIME);
+                    }
+                    target->vehicle_hit_timer = 0.4f;
+                    if (target->id == 0x80) {
+                        SnakeBeenHit(target);
+                    }
+                }
+                result = 1;
+                PlayerTakeHit(target);
+                if (target->player_index != -1 && damage > 0) {
+                    target->player.saved_hitpoints -= damage;
+                    if (target->player.saved_hitpoints < 1) {
+                        target->player.saved_hitpoints = 1;
+                    }
+                    if ((target->character_data->model_flags & 0x20) != 0 && target->origin_joint_ready != 0) {
+                        index = target->player.saved_hitpoints - 1;
+                        if (index > 2) {
+                            index = 2;
+                        }
+                        index = damage_joints[2 - index];
+                        if (target->character_model->points_of_interest[index] != NULL) {
+                            AddGameDebris(WORLD->game_debris_sys, 0x6e, (NUVEC *)&target->player.locator_matrices[index]._30);
+                        }
+                    }
+                }
+                if (target->id == 0x3b && target->current_hp == 1) {
+                    KillParts(target, 0x3c, -1, 1, 0.0f);
+                }
+            }
+        done:
+            if (no_hurt == 0 && result != 2) {
+                if (target->character_data->game_character->sfx_hurt != -1) {
+                    PlaySfxById(target->character_data->game_character->sfx_hurt, &target->collision_position);
+                }
+                if (target->id == 0xb && ExtrasCheats[5].on != 0) {
+                    PlaySfx("C3_Death", &target->collision_position);
+                }
+            }
+            if (!(target->spawn_protection_timer > 0.0f) && (target->flags_ef0 & 0x80000) == 0 &&
+                (target->id == 0x82 || target->id == 0x9f)) {
+                ReleaseTakeOver(target);
+            }
+        }
+    } else if ((target->flags_ef0 & 0x200) != 0) {
+        PlayerTakeHit(target);
+    }
+    return result;
+}
+
+void DamageGameObject(GAMEOBJECT *attacker, GAMEOBJECT *target, int kind) {
+    int damage;
+    int shield_damage;
+    unsigned char flags;
+    if (kind == 0 && ExtrasCheats[9].on != 0) {
+        attacker->player.unknown_690[1] *= 2;
+    }
+    if (kind == 0 && !target->unknown_dcc_24) {
+        damage = attacker->player.unknown_690[1];
+        shield_damage = attacker->player.unknown_690[1];
+    } else {
+        damage = 1;
+        if (kind == 0) {
+            shield_damage = attacker->player.unknown_690[1];
+        } else {
+            shield_damage = 1;
+        }
+    }
+    NewRumble(attacker->player.pad->bound_pad, 0.75f);
+    if ((target->flags_1fc_word & 1) == 0 || (target->flags_1fc_word & 0x1000) == 0 || target->dead != 0) {
+        return;
+    }
+    NewRumble(target->player.pad->bound_pad, 0.75f);
+    if (kind == 0 &&
+        (target->player.character_context == 0xc || target->player.character_context == 0x19 || target->player.character_context == 0xe ||
+         target->player.character_context == 0xd) &&
+        abs(RotDiff(attacker->movement_facing_angle, target->movement_facing_angle)) > 0x4000 &&
+        !(attacker->player.character_context == 5 && attacker->player.unknown_69d == 7)) {
+        if (target->player.character_context == 0x19) {
+            NewBlockAction(target);
+        }
+        return;
+    }
+    if (target->player.shield_scale == 1.0f) {
+        if (kind == 0) {
+            if (attacker->player.character_context == 5 && attacker->player.unknown_69d == 7) {
+                ObjHitShield(attacker, target, target->player.shield_hitpoints);
+            } else {
+                ObjHitShield(attacker, target, shield_damage);
+            }
+        } else {
+            ObjHitShield(attacker, target, 0);
+        }
+        return;
+    }
+    flags = ObjHitObj_Flags(attacker) | 0x40;
+    if (kind == 3) {
+        PlaySfx("wpn_punch", &target->collision_position);
+        objhitobj_noimpactsfx = 1;
+    }
+    if (ObjHitObj(attacker, target, damage, flags) == 2) {
+        KillRumble(attacker);
+    }
+}
+
+void SpawnCreatureFromCrate(GAMEOBJECT *object, float height, float delay) {
+    NUVEC velocity = {0.0f, 0.0f, 0.0f};
+    NUMTX matrix;
+    ADDPART params;
+    PART *part;
+    if (NuSpecialExistsFn(&WORLD->level_objects[0x206].special)) {
+        NuMtxSetTranslation(&matrix, &object->collision_position);
+        matrix._31 += height;
+        params = Default_ADDPART;
+        params.mtx = &matrix;
+        params.mom = &velocity;
+        params.radius = 0.1f;
+        params.collide_radius = 0.1f;
+        params.hspecial = &WORLD->level_objects[0x206].special;
+        params.flags = 0x313;
+        params.owner = object;
+        params.owner_flags = ObjHitObj_Flags(object);
+        params.DrawFn = CreatureCrate_DrawFn;
+        params.MoveFn = CreatureCrate_MoveFn;
+        params.StopFn = CreatureCrate_Stop;
+        params.frametime = FRAMETIME;
+        params.gravity = -2.0f;
+        part = AddPart(&params);
+        if (part != NULL) {
+            if (delay > 0.0f) {
+                part->general_float = delay;
+            } else {
+                part->MoveFn = NULL;
+                part->DrawFn = NULL;
+                part->general_float = 0.0f;
+            }
+            object->ai_packet.state = 3;
+            object->flags_1fc_word &= ~0x1000;
+        }
+    }
 }
