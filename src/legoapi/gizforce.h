@@ -70,6 +70,22 @@ typedef struct gizforce_s {
 
 typedef char check_GIZFORCE_size[sizeof(GIZFORCE) == 0xc8 ? 1 : -1];
 
+/* A piece of a force object that the Force has blown up. */
+typedef struct GIZFORCEBLOWUPPART {
+    NUHSPECIAL special;
+    unsigned char flags; /* 2: it stays hidden after a reset */
+    unsigned char unknown_0d[3];
+} GIZFORCEBLOWUPPART;
+
+/* How a force object blows up. */
+typedef struct GIZFORCEBLOWUP {
+    GIZFORCE *force;
+    unsigned char unknown_04[0x56 - 4];
+    u8 part_count; /* 0x56 */
+    unsigned char unknown_57[5];
+    GIZFORCEBLOWUPPART parts[1]; /* 0x5c, part_count of them */
+} GIZFORCEBLOWUP;
+
 /* Force objects that belong together. */
 typedef struct GIZFORCEGROUP {
     GIZFORCE *forces[(0x340 - 0) / 4];
@@ -82,6 +98,8 @@ extern "C" {
 
     GIZFORCE *FindForceObject(WORLDINFO *world, char *name, int unknown);
     int NumberForceObjects(WORLDINFO *world, APIOBJECT *object, int check_object, int ignore_range);
+    GIZFORCEBLOWUP *FindForceBlowUp(WORLDINFO *world, GIZFORCE *force, int *index, int *flagged_index);
+    void ResetForceObjectSingle(GIZFORCE *force, int unknown);
     void BlowUpForceObject(GIZFORCE *force, int unknown_1, int unknown_2);
     void AddForcePickups(GIZFORCE *force, int unknown, NUVEC *position);
 

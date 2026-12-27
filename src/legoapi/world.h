@@ -82,7 +82,9 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_1a4[4];
     struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
     int teleport_count;                /* 0x01ac */
-    unsigned char unknown_1b0[0x1c0 - 0x1b0];
+    unsigned char unknown_1b0[8];
+    struct TUBE *tubes;   /* 0x01b8 */
+    int tube_count;       /* 0x01bc */
     struct DOOR_s *doors; /* 0x01c0 */
     int door_count;       /* 0x01c4 */
     unsigned char unknown_1c8[8];
@@ -130,7 +132,9 @@ typedef struct WORLDINFO_s {
     struct LEVEL_OBJECT_RUNTIME *level_objects; /* 0x1148 */
     void *player_starts;                        /* 0x114c */
     struct nugspline_s *start_cam_spline;       /* 0x1150 */
-    unsigned char unknown_1154[0x1184 - 0x1154];
+    unsigned char unknown_1154[0x1160 - 0x1154];
+    struct nugspline_s *door_line; /* 0x1160, two points: the side of it tells the next level */
+    unsigned char unknown_1164[0x1184 - 0x1164];
     struct nugspline_s **camera_splines; /* 0x1184 */
     unsigned char unknown_1188[0x11ac - 0x1188];
     LEVELSFXENTRY level_sfx[64]; /* 0x11ac */

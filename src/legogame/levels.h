@@ -7,6 +7,7 @@
 #include "legoapi/gizforce.h"
 #include "legoapi/obstacles.h"
 #include "legoapi/world.h"
+#include "legogame/hub.h"
 
 extern "C" {
 #include "nu2api/nu3d/nuspecial.h"
@@ -40,11 +41,17 @@ extern "C" {
     extern AIMESSAGE *LevAIMessage[8];
     extern GAMEOBJECT *LevGameObject[8];
     extern GIZFORCE *LevForceObj[32];
+    extern struct PART_s *LevGamePart[8];
+    extern struct AIPATHCNX_s *LevPathCnx[16];
+    extern int LevPathCnxDir;
+    extern struct AIPATHNODE_s *LevPathNode[4];
+    extern struct GIZBUILDIT *LevBuildIt[2];
+    extern struct AIAREA_s *LevArea[4];
+    extern int LevSfxId[4];
     extern NUHSPECIAL LevHSpecial[88];
-    extern float LevTime[4];
-    extern unsigned char LevLock[8];
+    extern unsigned char LevFlag[16];
     extern unsigned char LevPickup[128];
-    extern int LevChainCounterCount;
+    extern unsigned char LevChainCounterCount;
     extern LEVCHAINCOUNTER LevChainCounter[4];
     extern unsigned char LevChainCounterDone;
     extern int LevChainCharCount;
@@ -56,8 +63,8 @@ extern "C" {
     int FindStatusLevel(AREA_DATA *area);
     void GoToNewLevel(int level);
     void SetLevPickupFlag(int index);
-    void FinishObstCompleteLevel(int first, int count, int lock, float time);
-    void FinishObstPlayCutScene(int first, int count, int lock, float time, char *cutscene);
+    void FinishObstCompleteLevel(int lock, int first, int count, float time);
+    void FinishObstPlayCutScene(int lock, int first, int count, float time, char *cutscene);
     int KillBoss(int character, int lock, float time);
     void InitLevChainChar(int chain, char *name);
     void ResetUpdateLevChainChars(void);

@@ -14,7 +14,9 @@ typedef struct area_data_s {
     unsigned char unknown_2c[0x37 - 0x2c];
     u8 level_count;   /* 0x37 */
     i8 episode_index; /* 0x38 */
-    unsigned char unknown_39[0x6c - 0x39];
+    unsigned char unknown_39[0x64 - 0x39];
+    i16 *free_play_characters; /* 0x64, ends with -1 */
+    unsigned char unknown_68[4];
 } AREA_DATA;
 
 typedef char check_AREA_DATA_size[sizeof(AREA_DATA) == 0x6c ? 1 : -1];
