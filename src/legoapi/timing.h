@@ -16,6 +16,7 @@ extern "C" {
     extern TIMER GamePlayTimer;
     extern TIMER GameTimer;
     extern TIMER GlobalTimer;
+    extern TIMER LevelTimer;
 
     void ResetTimer(TIMER *timer, float reset_time);
     void UpdateTimer(TIMER *timer);

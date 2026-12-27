@@ -28,6 +28,11 @@ typedef struct AILOCATORGROUPSYS {
 } AILOCATORGROUPSYS;
 
 #ifdef __cplusplus
+void AILocatorGroup_CheckLocatorsStillAssigned(AILOCATORGROUP *group);
+AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, int count, float radius, NUVEC *position, float distance, int unknown);
+#endif
+
+#ifdef __cplusplus
 extern "C" {
 #endif
     AILOCATORGROUP *AILocatorGroupCreate(struct AILOCATORGROUPSYS *system);

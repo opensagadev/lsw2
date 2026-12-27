@@ -4,6 +4,12 @@
 
 #include "gameapi/ai/aisys/socksys.h"
 
+/* One side of what the camera sees. */
+typedef struct PLAYPLANE_s {
+    NUVEC point;
+    NUVEC normal;
+} PLAYPLANE;
+
 /* The camera that follows the players. */
 typedef struct gamecamera_s {
     union { /* 0x000 */
@@ -78,6 +84,7 @@ typedef struct gamecamera_s {
 extern "C" {
 #endif
     extern GAMECAMERA GameCam[1];
+    extern PLAYPLANE g_unk03735c40[6]; /* the sides of what the camera sees */
     void GameCam_Judder(GAMECAMERA *camera, float amount, int axis, NUVEC *position);
     void GameCam_NewShake(GAMECAMERA *camera, float amount, float duration, float speed);
     void GameCam_Blend(GAMECAMERA *camera, float duration, float start, int smooth);

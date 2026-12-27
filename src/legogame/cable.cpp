@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/cable.cpp
 #include "legogame/cable.h"
+#include "legogame/levels.h"
 #include "legoapi/audio.h"
 #include "legogame/gamecam.h"
 #include "legogame/players.h"
@@ -16,8 +17,6 @@ extern "C" {
 extern "C" {
     void PlaySfx(char *name, NUVEC *position);
 }
-
-void IncrementMinikitCounter(GAMEOBJECT *object);
 
 extern "C" void InitCables(void) {
     memset(g_unk03735fe0, 0, sizeof(g_unk03735fe0));

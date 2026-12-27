@@ -25,7 +25,9 @@ typedef struct GIZTURRET_s {
     float unknown_38;       /* 0x38 */
     unsigned char unknown_3c[0x44 - 0x3c];
     float unknown_44; /* 0x44 */
-    unsigned char unknown_48[0xc8 - 0x48];
+    unsigned char unknown_48[0xb4 - 0x48];
+    float unknown_b4; /* 0xb4, 0.5 while its cut scene plays, then 2 */
+    unsigned char unknown_b8[0xc8 - 0xb8];
     i16 platform;     /* 0xc8 */
     i16 gun_platform; /* 0xca */
 

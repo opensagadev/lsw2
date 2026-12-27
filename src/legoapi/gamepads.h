@@ -68,12 +68,22 @@ typedef struct GAMEPAD {
 #define PADBIT_DOWN 0x4000
 #define PADBIT_LEFT 0x8000
 
+struct GameObject_s;
+
 #ifdef __cplusplus
+void ClearGamePadDB(void);
+
 extern "C" {
 #endif
-    extern GAMEPAD GamePad[2];
+    extern GAMEPAD GamePad[64];
     extern unsigned int GAMEPAD_MENUSELECT;
     extern unsigned int GAMEPAD_MENUCANCEL;
+    void InitPads(void);
+    int NoPad(int index, int ready);
+    int ReadPad(int port);
+    void ReadPads(void);
+    void DoInput(void);
+    float PadRotate(struct GameObject_s *object);
     void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
     void NewRumble(void *pad, float amount);
     void NewBuzz(void *pad, float duration);

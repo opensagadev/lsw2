@@ -25,12 +25,6 @@ extern "C" {
 #include <stdlib.h>
 #include <string.h>
 
-/* One side of what the camera sees. */
-typedef struct PLAYPLANE_s {
-    NUVEC point;
-    NUVEC normal;
-} PLAYPLANE;
-
 /* A sock that is not narrow for a part of its length. */
 typedef struct NARROWSOCKEXCEPTION {
     i16 level; /* -1 ends the list */
@@ -90,7 +84,7 @@ static NUVEC g_unk0063c0c8[4] = {{-0.85f, 0.85f, 1.0f}, {0.85f, 0.85f, 1.0f}, {-
 static float g_unk0063c0f8 = 5.0f;
 static VIEWCAM g_unk0063c0fc = {0, {1.0e9f, 0.0f, 0.0f}, 0xe000, 0x8cc4, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
 static float g_unk0063c124 = 0.5f;
-static PLAYPLANE g_unk03735c40[6];
+PLAYPLANE g_unk03735c40[6];
 
 extern "C" void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders,
                                       int follow_target) {

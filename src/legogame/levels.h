@@ -76,6 +76,14 @@ extern "C" {
     void UpdateLevVehicleHSpecials(void);
     int DeathStarShieldDown(void);
     int SarlaccPitDiscoActive(void);
+    void StreamingDoorOverride(int level, float range, float *distance);
+    void ResetMinikitCounter(void);
+    void IncrementMinikitCounter(GAMEOBJECT *object);
+    int isHothBattleWaveCreature(GAMEOBJECT *object);
+    AILOCATOR *getSpawnLocator(float clip_radius, char *name);
+    GAMEOBJECT *NearestATST(struct minitrooperteam_s *team, float *distance);
+    void setCollision_SlowDownMul(GAMEOBJECT *object);
+    float getCollision_SlowDownMul(GAMEOBJECT *object);
 }
 
 void GenericForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off);
