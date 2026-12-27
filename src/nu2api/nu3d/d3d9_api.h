@@ -84,7 +84,25 @@ struct IDirect3DSurface9 {
     virtual DWORD __stdcall GetType(void) = 0;
     virtual HRESULT __stdcall GetContainer(const void *riid, void **ppContainer) = 0;
     virtual HRESULT __stdcall GetDesc(D3DSURFACE_DESC *pDesc) = 0;
+    virtual HRESULT __stdcall LockRect(D3DLOCKED_RECT *pLockedRect, const RECT *pRect, DWORD Flags) = 0;
+    virtual HRESULT __stdcall UnlockRect(void) = 0;
 };
+
+/* d3d9types.h's D3DCOLORVALUE and D3DMATERIAL9. */
+typedef struct _D3DCOLORVALUE {
+    float r;
+    float g;
+    float b;
+    float a;
+} D3DCOLORVALUE;
+
+typedef struct _D3DMATERIAL9 {
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Ambient;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Emissive;
+    float Power;
+} D3DMATERIAL9;
 
 /* d3d9types.h's D3DVIEWPORT9. */
 typedef struct _D3DVIEWPORT9 {
@@ -372,6 +390,7 @@ struct IDirect3DDevice9 {
 #define D3DFMT_A1R5G5B5 25
 #define D3DFMT_A4R4G4B4 26
 #define D3DDEVTYPE_REF 2
+#define D3DLOCK_READONLY 0x10
 #define D3DCREATE_MULTITHREADED 0x4
 #define D3DCREATE_SOFTWARE_VERTEXPROCESSING 0x20
 #define D3DCREATE_HARDWARE_VERTEXPROCESSING 0x40
@@ -403,7 +422,9 @@ struct IDirect3DDevice9 {
 #define D3DRS_CULLMODE 22
 #define D3DRS_ALPHAREF 24
 #define D3DRS_ALPHAFUNC 25
+#define D3DRS_FOGENABLE 28
 #define D3DRS_LIGHTING 137
+#define D3DRS_FOGVERTEXMODE 140
 #define D3DCULL_NONE 1
 #define D3DCMP_GREATER 5
 #define D3DSAMP_ADDRESSU 1

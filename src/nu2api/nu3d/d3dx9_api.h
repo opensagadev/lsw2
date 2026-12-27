@@ -39,6 +39,10 @@ extern "C" {
                                       DWORD charset, DWORD output_precision, DWORD quality, DWORD pitch_and_family, const char *face_name,
                                       void **font);
     HRESULT __stdcall D3DXCreateCubeTextureFromFileInMemory(IDirect3DDevice9 *device, const void *data, UINT size, void **tex);
+    HRESULT __stdcall D3DXCreateRenderToSurface(IDirect3DDevice9 *device, UINT width, UINT height, DWORD format, BOOL depth_stencil,
+                                                DWORD depth_stencil_format, void **render);
+    HRESULT __stdcall D3DXCreateEffectFromFileA(IDirect3DDevice9 *device, const char *src_file, const void *defines, void *include,
+                                                DWORD flags, void *pool, void **effect, void **errors);
     HRESULT __stdcall D3DXCreateEffectPool(void **ppPool);
     HRESULT __stdcall D3DXCreateEffect(IDirect3DDevice9 *device, const void *src_data, UINT src_data_len, const void *defines,
                                        void *include, DWORD flags, void *pool, void **effect, void **errors);
