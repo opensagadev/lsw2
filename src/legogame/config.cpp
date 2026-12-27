@@ -126,11 +126,6 @@ extern "C" {
 
 extern "C" int GetMusicIndex(char *name, struct nusound_filename_info_s *music, int count);
 
-static __inline float CharConfigAbsFloat(float value) {
-    unsigned int bits = *(unsigned int *)&value & 0x7fffffff;
-    return *(float *)&bits;
-}
-
 extern "C" int IntFromString(char *text, int *value) {
     char buffer[32];
     int i = 0;
@@ -237,7 +232,7 @@ static int StringWithin(char *pos, char *text, char *start_name, char *end_name)
 
 extern "C" int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes) {
     int i = 0;
-    for (; i < max; i++) {
+    while (i < max) {
         if (text[i] == '"') {
             break;
         }
@@ -246,6 +241,7 @@ extern "C" int ExtractConfigString(char *text, char *dest, int max, int spaces, 
             break;
         }
         dest[i] = text[i];
+        i++;
     }
     dest[i] = '\0';
     return i;
@@ -1074,7 +1070,7 @@ static void CC_mass(int value, float fvalue) {
 }
 
 static void CC_radius(int value, float fvalue) {
-    fvalue = CharConfigAbsFloat(fvalue);
+    fvalue = NuFabs(fvalue);
     g_unk00660c84->collision_radius = fvalue;
 }
 
@@ -1200,7 +1196,7 @@ static void CC_cloak_joint2(int value, float fvalue) {
 
 static void CC_stop_speed(int value, float fvalue) {
     if (g_unk00660c78) {
-        g_unk00660c9c->stop_speed = CharConfigAbsFloat(fvalue);
+        g_unk00660c9c->stop_speed = NuFabs(fvalue);
     }
 }
 
@@ -1706,11 +1702,11 @@ static void CC_min_viewheight(int value, float fvalue) {
 }
 
 static void CC_mediumres_swapdist(int value, float fvalue) {
-    g_unk00660c9c->layer_distance_medium = CharConfigAbsFloat(fvalue);
+    g_unk00660c9c->layer_distance_medium = NuFabs(fvalue);
 }
 
 static void CC_lowres_swapdist(int value, float fvalue) {
-    g_unk00660c9c->layer_distance_low = CharConfigAbsFloat(fvalue);
+    g_unk00660c9c->layer_distance_low = NuFabs(fvalue);
 }
 
 static void CC_coin_value(int value, float fvalue) {
@@ -1824,7 +1820,7 @@ static void CC_jump_move_speed_scale(int value, float fvalue) {
 
 static void CC_loop_height(int value, float fvalue) {
     if (g_unk00660c78) {
-        g_unk00660c9c->loop_height = CharConfigAbsFloat(fvalue);
+        g_unk00660c9c->loop_height = NuFabs(fvalue);
     }
 }
 
@@ -2088,13 +2084,13 @@ static void FUN_00411c30(char *text, CHARACTERANIM_CONFIG *anim, int character_i
                 effect->random = (int)(fvalue * 255.0f);
             }
             if (GetSettingF(body, "rumble=", &fvalue) && fvalue != 0.0f) {
-                effect->rumble = CharConfigAbsFloat(fvalue);
+                effect->rumble = NuFabs(fvalue);
                 if (effect->rumble > 1.0f) {
                     effect->rumble = 1.0f;
                 }
             }
             if (GetSettingF(body, "buzz=", &fvalue) && fvalue != 0.0f) {
-                effect->shake = CharConfigAbsFloat(fvalue);
+                effect->shake = NuFabs(fvalue);
             }
             if (GetSettingF(body, "judder=", &fvalue) && fvalue != 0.0f) {
                 effect->judder = fvalue;
@@ -2309,7 +2305,7 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     int size;
     int effect_count;
     int anim_count;
-    int matched;
+
     int built;
     int in_anim;
     int length;
@@ -2319,8 +2315,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     char saved;
     char section_saved;
 
-    memset(effects, 0, sizeof(effects));
     cdata = &apicharsys->char_data[id];
+    memset(effects, 0, sizeof(effects));
     reload = (cdata->model_flags & 1) && g_unk00660d10 == 0;
     g_unk00660c98 = 0;
     g_unk00660c84 = NULL;
@@ -2433,29 +2429,31 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             if (g_unk00660c9c->variant == 6 || g_unk00660c9c->variant == 13 || id == 0x4f || id == 0x50) {
                 g_unk00660c9c->flags |= 0x20000;
             }
-            i = 0;
+            j = 0;
             pos = text;
             NuStrCpy(key, "sfx_misc=\"");
             length = NuStrLen(key);
-            while (i < 6) {
+            while (j < 6) {
                 section = NuStrIStr(pos, key);
                 if (section == NULL) {
                     break;
                 }
-                if (i == 0) {
+                if (j == 0) {
                     g_unk00660c9c->sfx_misc[0] = -1;
                 }
-                pos = section + length;
-                count = ExtractConfigString(pos, name, 63, 0, 0, 0);
-                if (count > 0) {
-                    g_unk00660c9c->sfx_misc[i] = GetSfxId(name);
-                    if (g_unk00660c9c->sfx_misc[i] != -1) {
-                        i++;
+                next = section + length;
+                i = ExtractConfigString(next, name, 63, 0, 0, 0);
+                if (i > 0) {
+                    g_unk00660c9c->sfx_misc[j] = GetSfxId(name);
+                    if (g_unk00660c9c->sfx_misc[j] != -1) {
+                        j++;
                     }
-                    pos = section + length + count + 1;
+                    pos = section + length + i + 1;
+                } else {
+                    pos = next;
                 }
             }
-            if (i == 0) {
+            if (j == 0) {
                 g_unk00660c9c->sfx_misc[0] = -1;
             }
             if (ConfigureModelLayers(text, "layers_special=", &g_unk00660c9c->layer_mask_special)) {
@@ -2566,16 +2564,16 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
         if (cdata->animations != NULL) {
             NuStrCpy(start, "anim_start=\"");
             NuStrCpy(end, "anim_end");
-            matched = 0;
-            section = NuStrIStr(text, start);
-            while (section != NULL) {
+            value = 0;
+            pos = text;
+            while ((section = NuStrIStr(pos, start)) != NULL) {
                 body = section + NuStrLen(start);
                 next = NuStrIStr(body, start);
                 section_end = NuStrIStr(body, end);
                 if (section_end != NULL && (next == NULL || next >= section_end)) {
-                    value = ExtractConfigString(body, name, 47, 0, 0, 0);
-                    if (value > 0 && body[value] == '"') {
-                        body += value + 1;
+                    i = ExtractConfigString(body, name, 47, 0, 0, 0);
+                    if (i > 0 && body[i] == '"') {
+                        body += i + 1;
                         section_saved = *section_end;
                         *section_end = '\0';
                         if (built) {
@@ -2584,17 +2582,17 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             NuStrCpy(key, "action=\"");
                             pos = NuStrIStr(body, key);
                             if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), action, 31, 1, 0, 0) > 0) {
-                                i = 0;
-                                while (i < 142 && anim->action_id == -1) {
-                                    if (NuStrICmp(g_unk0064cfd0[i], action) == 0) {
-                                        anim->action_id = i;
+                                j = 0;
+                                while (j < 142 && anim->action_id == -1) {
+                                    if (NuStrICmp(g_unk0064cfd0[j], action) == 0) {
+                                        anim->action_id = j;
                                     } else {
-                                        i++;
+                                        j++;
                                     }
                                 }
                                 if (anim->action_id == -1) {
                                     alias = g_unk0064d208;
-                                    while (alias->name != NULL && anim->action_id == -1) {
+                                    while (anim->action_id == -1 && alias->name != NULL) {
                                         if (NuStrICmp(alias->name, action) == 0) {
                                             anim->action_id = alias->action_id;
                                         } else {
@@ -2626,11 +2624,11 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                 }
                             }
                         } else {
-                            i = 0;
-                            while (cdata->animations[i].name != NULL && NuStrICmp(cdata->animations[i].name, name) != 0) {
-                                i++;
+                            j = 0;
+                            while (cdata->animations[j].name != NULL && NuStrICmp(cdata->animations[j].name, name) != 0) {
+                                j++;
                             }
-                            anim = &cdata->animations[i];
+                            anim = &cdata->animations[j];
                             if (anim->name == NULL) {
                                 anim = NULL;
                             }
@@ -2653,10 +2651,10 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                     anim->playback_rate = fvalue;
                                 }
                                 if (GetSettingF(body, "blend_in=", &fvalue)) {
-                                    anim->blend_in_time = CharConfigAbsFloat(fvalue);
+                                    anim->blend_in_time = NuFabs(fvalue);
                                 }
                                 if (GetSettingF(body, "blend_out=", &fvalue)) {
-                                    anim->blend_out_time = CharConfigAbsFloat(fvalue);
+                                    anim->blend_out_time = NuFabs(fvalue);
                                 }
                                 /* "speed=" must not find the end of this word */
                                 pos = NuStrIStr(body, "speedmul_speed=");
@@ -2690,11 +2688,11 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                 if (NuStrIStr(body, "footsteps")) {
                                     anim->flags |= CHARANIM_FOOTSTEPS;
                                 }
-                                if (GetSettingI(body, "minreps=", &value) && value > 0) {
-                                    anim->minimum_repetitions = value;
+                                if (GetSettingI(body, "minreps=", &i) && i > 0) {
+                                    anim->minimum_repetitions = i;
                                 }
-                                if (GetSettingI(body, "maxreps=", &value) && value > 0) {
-                                    anim->maximum_repetitions = value;
+                                if (GetSettingI(body, "maxreps=", &i) && i > 0) {
+                                    anim->maximum_repetitions = i;
                                 }
                                 if (NuStrIStr(body, "no_headturn") || NuStrIStr(body, "headturn_off")) {
                                     anim->flags |= CHARANIM_NO_HEADTURN;
@@ -2731,13 +2729,13 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
                                     anim->stop_frame = fvalue;
                                 }
-                                if (GetSettingI(body, "priority=", &value)) {
-                                    if (value > 255) {
-                                        value = 255;
-                                    } else if (value < 0) {
-                                        value = 0;
+                                if (GetSettingI(body, "priority=", &i)) {
+                                    if (i > 255) {
+                                        i = 255;
+                                    } else if (i < 0) {
+                                        i = 0;
                                     }
-                                    anim->priority = value;
+                                    anim->priority = i;
                                 }
                                 if (NuStrIStr(body, "gun_off")) {
                                     anim->flags |= CHARANIM_GUN_OFF;
@@ -2749,30 +2747,29 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             if (read_effects && built && effect_count < 0x20) {
                                 FUN_00411c30(body, anim, id, effects, &effect_count);
                             }
-                            matched++;
+                            value++;
                             *section_end = section_saved;
-                            section = section_end + NuStrLen(end);
+                            pos = section_end + NuStrLen(end);
                         } else {
                             *section_end = section_saved;
-                            section += NuStrLen(start);
+                            pos = section + NuStrLen(start);
                         }
                     } else {
-                        section += NuStrLen(start);
+                        pos = section + NuStrLen(start);
                     }
                 } else {
-                    section += NuStrLen(start);
+                    pos = section + NuStrLen(start);
                 }
-                section = NuStrIStr(section, start);
             }
         }
         if (built) {
             cdata->animations[anim_count].name = NULL;
             anim_count++;
             buffer->voidptr = &cdata->animations[anim_count];
-            for (i = 0; i < anim_count - 1; i++) {
-                NuStrCpy(buffer->s8, names[i]);
-                cdata->animations[i].name = buffer->s8;
-                buffer->s8 += NuStrLen(cdata->animations[i].name) + 1;
+            for (j = 0; j < anim_count - 1; j++) {
+                NuStrCpy(buffer->s8, names[j]);
+                cdata->animations[j].name = buffer->s8;
+                buffer->s8 += NuStrLen(cdata->animations[j].name) + 1;
             }
         }
         if (effect_count > 0 && buffer != NULL && buffer_end != NULL) {
@@ -2780,7 +2777,7 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             effect_count++;
             buffer->intaddr = (buffer->intaddr + 3) & ~3;
             g_unk00660c84->effects = (CHARACTER_EFFECT_CONFIG *)buffer->voidptr;
-            NuMemMove(buffer->voidptr, effects, effect_count * sizeof(CHARACTER_EFFECT_CONFIG));
+            NuMemMove(g_unk00660c84->effects, effects, effect_count * sizeof(CHARACTER_EFFECT_CONFIG));
             buffer->intaddr += effect_count * sizeof(CHARACTER_EFFECT_CONFIG);
         }
         text[size] = saved;
@@ -2997,8 +2994,8 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
         if (section_end != NULL && (next == NULL || next >= section_end)) {
             saved = *section_end;
             *section_end = '\0';
-            for (i = 0; i < 3; i++) {
-                blowup->debris[i] = -1;
+            for (value = 0; value < 3; value++) {
+                blowup->debris[value] = -1;
             }
             blowup->part_effect = -1;
             blowup->size = sizeof(GIZFORCEBLOWUP) - sizeof(GIZFORCEBLOWUPPART);
@@ -3028,8 +3025,8 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                     for (value = 0; value < type->part_count; value++) {
                         blowup->parts[blowup->part_count].special = type->parts[value];
                         blowup->parts[blowup->part_count].flags = 0;
-                        blowup->size += sizeof(GIZFORCEBLOWUPPART);
                         blowup->part_count++;
+                        blowup->size += sizeof(GIZFORCEBLOWUPPART);
                     }
                 }
             }
@@ -3038,20 +3035,20 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
             if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
                 blowup->force = FindForceObject(world, name, NULL);
                 if (blowup->force != NULL) {
-                    NuStrCpy(key, "obj=\"");
                     cursor = body;
+                    NuStrCpy(key, "obj=\"");
                     length = NuStrLen(key);
                     while (blowup->part_count < (0x10000 - sizeof(GIZFORCEBLOWUP)) / 4) {
-                        pos = NuStrIStr(cursor, key);
-                        if (pos == NULL) {
+                        cursor = NuStrIStr(cursor, key);
+                        if (cursor == NULL) {
                             break;
                         }
-                        next = pos + length;
+                        next = cursor + length;
                         value = ExtractConfigString(next, name, 31, 0, 0, 0);
                         if (value > 0) {
                             memset(&blowup->parts[blowup->part_count].special, 0, sizeof(NUHSPECIAL));
                             blowup->parts[blowup->part_count].flags = 0;
-                            cursor = next + value + 1;
+                            cursor += length + value + 1;
                             for (;;) {
                                 NuStrCpy(option, ",off");
                                 if (NuStrIStr(cursor, option) == cursor) {
@@ -3110,7 +3107,7 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                             }
                             cursor = next + value + 1;
                         } else {
-                            cursor = pos + value;
+                            cursor += value;
                         }
                     }
                     blowup->sfx_id = GetSfxId("Explode1");
@@ -3124,18 +3121,19 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                     length = NuStrLen(key);
                     i = 0;
                     while (i < 3) {
-                        pos = NuStrIStr(cursor, key);
-                        if (pos == NULL) {
+                        cursor = NuStrIStr(cursor, key);
+                        if (cursor == NULL) {
                             break;
                         }
-                        cursor = pos + length;
-                        value = ExtractConfigString(cursor, name, 31, 1, 0, 0);
+                        value = ExtractConfigString(cursor + length, name, 31, 1, 0, 0);
                         if (value > 0) {
                             blowup->debris[i] = FindGameDebris(world->game_debris_sys, name);
                             if (blowup->debris[i] != -1) {
                                 i++;
                             }
-                            cursor += value + 1;
+                            cursor += length + value + 1;
+                        } else {
+                            cursor += length;
                         }
                     }
                     NuStrCpy(key, "part_effect_name=\"");
@@ -3163,7 +3161,7 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->part_gravity = fvalue;
                     }
                     if (GetSettingF(body, "lifetime=", &fvalue)) {
-                        blowup->part_life = CharConfigAbsFloat(fvalue);
+                        blowup->part_life = NuFabs(fvalue);
                     }
                     if (NuStrIStr(body, "no_terrain")) {
                         blowup->flags |= 1;
@@ -3178,7 +3176,7 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->part_bounce = fvalue;
                     }
                     if (GetSettingF(body, "add_within_bounds=", &fvalue)) {
-                        blowup->spread = CharConfigAbsFloat(fvalue);
+                        blowup->spread = NuFabs(fvalue);
                     }
                     if (NuStrIStr(body, "add_explosion")) {
                         blowup->flags |= 4;
@@ -3187,7 +3185,7 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->flags |= 0x14;
                     }
                     if (GetSettingF(body, "explode_radius=", &fvalue)) {
-                        blowup->explosion_radius = CharConfigAbsFloat(fvalue);
+                        blowup->explosion_radius = NuFabs(fvalue);
                     }
                     if (NuStrIStr(body, "explosion_ignoredroids")) {
                         blowup->flags |= 0x40000;
@@ -3246,7 +3244,7 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->flags |= 0x80000;
                     }
                     if (GetSettingF(body, "respawn_time=", &fvalue)) {
-                        blowup->respawn_seconds = (int)CharConfigAbsFloat(fvalue);
+                        blowup->respawn_seconds = (int)NuFabs(fvalue);
                     }
                     NuStrCpy(key, "respawn_deb=\"");
                     pos = NuStrIStr(body, key);
@@ -3437,9 +3435,9 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                     if (pos != NULL) {
                         value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                         if (value > 0) {
-                            value = FindGameDebris(world->game_debris_sys, name);
-                            if (value >= 0) {
-                                bolt.debris_id = value;
+                            int debris_id = FindGameDebris(world->game_debris_sys, name);
+                            if (debris_id >= 0) {
+                                bolt.debris_id = debris_id;
                             }
                         }
                     }
@@ -3531,7 +3529,7 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                             value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                             if (value > 0 && NuSpecialFind(world->turret_sys->scene, &turret->gun_special, name, 1)) {
                                 matrix = NuSpecialGetMtx(&turret->special);
-                                NuMtxInvVU0(&turret->base_matrix, NuSpecialGetMtx(&turret->gun_special));
+                                NuMtxInv(&turret->base_matrix, NuSpecialGetMtx(&turret->gun_special));
                                 NuMtxMul(&turret->base_matrix, matrix, &turret->base_matrix);
                             }
                         }
@@ -4337,11 +4335,11 @@ extern "C" int ConfigureTubes(WORLDINFO *world, char *text) {
                         length = NuStrLen(key);
                         i = 0;
                         while (i < 2) {
-                            cursor = NuStrIStr(cursor, key);
-                            if (cursor == NULL) {
+                            next = NuStrIStr(cursor, key);
+                            if (next == NULL) {
                                 break;
                             }
-                            cursor += length;
+                            cursor = next + length;
                             if (ExtractMultipleInts(cursor, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
                                 values[1] <= 127) {
                                 tube->chain[i] = values[0] - 1;
@@ -4349,8 +4347,8 @@ extern "C" int ConfigureTubes(WORLDINFO *world, char *text) {
                                 i++;
                             }
                         }
-                        world->tube_count++;
                         tube++;
+                        world->tube_count++;
                     }
                 }
             }
