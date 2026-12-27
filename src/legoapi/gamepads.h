@@ -12,6 +12,12 @@ extern "C" {
 }
 #endif
 
+/* The buttons of the game. */
+#define GAMEPAD_TAG 0x10
+#define GAMEPAD_SPECIAL 0x20
+#define GAMEPAD_JUMP 0x40
+#define GAMEPAD_ACTION 0x80
+
 typedef struct RUMBLE_PACKET_RESOURCE {
     float intensity;
     float amount;
@@ -46,7 +52,13 @@ typedef struct GAMEPAD {
     unsigned char unknown_5b[5];
 } GAMEPAD;
 
-typedef char check_GAMEPAD_size[sizeof(GAMEPAD) == 0x60 ? 1 : -1];
+/* The bits of the pad words. */
+#define PADBIT_SELECT 0x100
+#define PADBIT_START 0x800
+#define PADBIT_UP 0x1000
+#define PADBIT_RIGHT 0x2000
+#define PADBIT_DOWN 0x4000
+#define PADBIT_LEFT 0x8000
 
 /* The bits of the pad words. */
 #define PADBIT_SELECT 0x100

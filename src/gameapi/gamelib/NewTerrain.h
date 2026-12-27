@@ -50,4 +50,12 @@ RayResult *NewTerrainGetRayCastResult(void);
 void NuShadow(KdTerrain *t, NUVEC *ppos, float ytol, float eytol, int extra_mask, SHADINFO &rv);
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+    int FindPlatInst(int);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

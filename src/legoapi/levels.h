@@ -58,6 +58,15 @@ typedef struct level_data_s {      // size 0x78
 
 extern volatile LEVELDATA *levelconfig_ldata;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern int MiniCutCam;
+    extern struct AIMESSAGESYS_s *gizaimessagesys;
+#ifdef __cplusplus
+}
+#endif
+
 /* The members of LEVELDATA from near_clip to bg_blue_bottom, as GameDisplaySettings takes them. */
 typedef struct LEVEL_DISPLAY {
     float near_clip;

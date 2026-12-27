@@ -541,7 +541,9 @@ struct APIOBJECT_s {
     i16 platform;                          // 0x28e
     signed char player_id;                 // 0x290
     signed char ground;                    // 0x291
-    unsigned char pad_292[9];              // 0x292
+    unsigned char pad_292[6];              // 0x292
+    unsigned char drawn;                   // 0x298
+    unsigned char pad_299[2];              // 0x299
     signed char dead;                      // 0x29b
     unsigned char pad_29c;                 // 0x29c
     unsigned char objid;                   // 0x29d

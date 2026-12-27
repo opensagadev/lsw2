@@ -75,7 +75,12 @@ typedef struct WORLDINFO_s {
     struct AITRIGGERSETSYS_s *ai_trigger_set; /* 0x07d8 */
     struct AILOCATORGROUPSYS *locator_groups; /* 0x07dc */
     struct GIZTURRETSYS_s *turret_sys;        /* 0x07e0 */
-    unsigned char unknown_7e4[0x850 - 0x7e4];
+    unsigned char unknown_7e4[4];
+    int unknown_7e8; /* 0x07e8, without it there are no force objects */
+    unsigned char unknown_7ec[0x7f8 - 0x7ec];
+    struct gizforce_s *forces; /* 0x07f8 */
+    int force_count;           /* 0x07fc */
+    unsigned char unknown_800[0x850 - 0x800];
     int push_block_count;            /* 0x0850 */
     struct pushblock_s *push_blocks; /* 0x0854 */
     unsigned char unknown_858[8];

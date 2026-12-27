@@ -78,6 +78,11 @@ extern "C" {
     extern GAMESAVE Game;
     extern OPTIONSSAVE TempOptions;
     extern int GAMEDEMO;
+    extern int SHOPACTIVE;
+    extern float DEFAULT_MOVE_RANGE;
+    extern struct nugspline_s *ObstacleCamSpl;
+    extern int disable_narrow_socks;
+    extern float drop_back_in_timer;
     extern int FreePlay;
     extern int NextArea_FreePlay;
     extern int SuperStory;

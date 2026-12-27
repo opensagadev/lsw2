@@ -18,6 +18,39 @@ extern "C" {
 }
 #endif
 
+#define APIOBJECT_BOSS 0x1000000                /* SetBoss */
+#define APIOBJECT_CAN_DEFEND 0x2                /* CanDefend */
+#define APIOBJECT_DONT_AIM_AT 0x20000000        /* DontAimAt */
+#define APIOBJECT_IMMUNE_TO_KILL_TERRAIN 0x8000 /* ImmuneToKillTerrain */
+#define APIOBJECT_RESPAWNABLE 0x10000           /* Respawnable, Kill respawn */
+#define APIOBJECT_RESPAWN_AT_ORIGIN 0x20000     /* Respawnable origin, Kill respawn_at_origin */
+#define APIOBJECT_SHOOT_OPPONENTS 0x20          /* SetShootOpponents */
+
+#define AIPACKET_NO_CREATURE 0xff
+#define AIPACKET_RESET_ACTIVE 2                     /* spawned */
+#define AIPACKET_ZERO_ACCELERATION 0x40000          /* SetZeroAcceleration: the pad input of the character is zero */
+#define APIOBJECT_BEEN_HIT 0x1                      /* hit this frame (ObjHitObj, a batarang); the BeenHit condition */
+#define APIOBJECT_BOLTS_DONT_GET_DEFLECTED_BACK 0x1 /* SetBoltsDontGetDeflectedBack */
+#define APIOBJECT_CANNOT_BE_FORCED_BACK 0x2000000   /* CannotBeForcedBack */
+#define APIOBJECT_CANNOT_BE_SEEN 0x40000000         /* CannotBeSeen */
+#define APIOBJECT_FLAG_CHARACTER 0x1000
+#define APIOBJECT_FLAG_IN_USE 0x1                /* the object slot is live */
+#define APIOBJECT_FLAG_PLAYER_ACTIVE 0x80        /* set when a player drops in, cleared when it drops out */
+#define APIOBJECT_IGNORE_SHOVE_SYSTEM 0x20000000 /* IgnoreShoveSystem */
+#define APIOBJECT_NO_GRAVITY 0x10000000          /* ApplyGravity FALSE */
+#define APIOBJECT_SIDE_BADDIE 0x1
+#define APIOBJECT_UPDATE_SOCK_POS 0x800 /* UpdateSockPos (also UseCurrentSpeed, RaceOpponent) */
+#define CHARACTER_CONTEXT_BEEN_TAKEN_OVER 61
+#define CHARACTER_CONTEXT_BIG_JUMP 32
+#define CHARACTER_CONTEXT_DEACTIVATED 24
+#define CHARACTER_CONTEXT_FORCED_BACK 35
+#define CHARACTER_CONTEXT_GRAB 58
+#define CHARACTER_CONTEXT_GET_IN 62
+#define CHARACTER_CONTEXT_EAT 65
+#define CHARACTER_CONTEXT_COUNT 69
+#define CHARACTER_CONTEXT_FORCE_PUSH 28
+#define CHARACTER_CONTEXT_PUSH_SPINNER 41
+
 struct DETONATOR_s;
 struct GAMEPAD;
 struct GIZBUILDIT;
@@ -467,7 +500,8 @@ typedef struct GameObject_s {
             unsigned int deflect_players_part : 1;
             unsigned int : 6;
             unsigned int walk_backwards : 1;
-            unsigned int : 7;
+            unsigned int head_turn_restricted : 1;
+            unsigned int : 6;
             unsigned int can_pull_levers : 1;
             unsigned int not_with_party : 1;
             unsigned int : 5;
@@ -486,7 +520,8 @@ typedef struct GameObject_s {
             unsigned int no_time_based_update : 1;
             unsigned int : 1;
             unsigned int awkward_shape_override : 1;
-            unsigned int : 2;
+            unsigned int : 1;
+            unsigned int being_towed : 1;
             unsigned int ignore_slide_terrain : 1;
             unsigned int : 1;
             unsigned int spline_follow_terrain : 1;

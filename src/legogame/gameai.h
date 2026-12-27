@@ -23,6 +23,8 @@ extern "C" {
     AILOCATORGROUP *AILocatorGroupCreate(struct AILOCATORGROUPSYS *system);
     void AILocatorGroupAddLocator(AILOCATORGROUP *group, AILOCATOR *locator);
     AILOCATORGROUP *AILocatorGroupSysFindGroup(struct AILOCATORGROUPSYS *system, char *name);
+    extern int nbaddies_can_see_players;
+    extern int party_under_cover;
 #ifdef __cplusplus
 }
 #endif

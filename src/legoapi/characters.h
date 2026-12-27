@@ -9,6 +9,18 @@ extern "C" {
 }
 #endif
 
+#define CHARCOUNT 240
+
+/* The numbers of the characters that the code names. */
+#define ID_SPEEDERBIKE 25
+#define CHARCATEGORYCOUNT 8
+
+/* A name for a kind of character that scripts can test (IsCategory). */
+typedef struct CHARCATEGORY {
+    char *name;
+    unsigned int model_flags; /* CHARACTERDATA.model_flags that a character needs */
+} CHARCATEGORY;
+
 /* CHARACTERDATA.model_flags: the keywords of a character's config file */
 #define CHARACTER_MODEL_CONFIGURED 0x1                         /* set once the character config has been read */
 #define CHARACTER_MODEL_BADDIE 0x4                             /* baddie */
@@ -187,3 +199,16 @@ typedef struct characterdata_s {                    // size 0x48
     u32 ai_path_capabilities;                       // 0x040
     u32 extra_flags;                                // 0x044
 } CHARACTERDATA;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern CHARACTERDATA CDataList[CHARCOUNT];
+    extern LEVELCHARACTERGLOBALID *LevelCharacterGlobalIDFn;
+    extern LEVELCHARACTERTYPEID *LevelCharacterTypeIDFn;
+
+    extern CHARCATEGORY CharCategory[CHARCATEGORYCOUNT];
+    int IsCategory(struct GameObject_s *object, int category);
+#ifdef __cplusplus
+}
+#endif

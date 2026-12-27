@@ -34,6 +34,7 @@ extern "C" {
     void Obstacle_Unlock(char *name, OBSTACLE *obstacle);
     void Obstacle_PlayForwards(char *name, OBSTACLE *obstacle, int unknown, int stay_open);
     void Obstacle_PlayBackwards(char *name, OBSTACLE *obstacle);
+    int Obstacle_AtStart(OBSTACLE *obstacle);
     int Obstacle_Finished(OBSTACLE *obstacle);
     void Obstacle_SetToEnd(OBSTACLE *obstacle);
     void Obstacle_SetRepeating(OBSTACLE *obstacle, int repeating);

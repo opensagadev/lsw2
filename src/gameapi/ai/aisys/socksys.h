@@ -57,3 +57,14 @@ typedef struct SOCKPOSITION {
 } SOCKPOSITION;
 
 typedef char check_SOCKPOSITION_size[sizeof(SOCKPOSITION) == 0x38 ? 1 : -1];
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    SOCK *FindSock(SOCKSYS *sys, char *name);
+    float MidDistanceFromSockStart(SOCKSYS *, SOCKPOSITION *);
+    void SockOff(SOCKSYS *sys, int index);
+    void SockOn(SOCKSYS *sys, int index);
+#ifdef __cplusplus
+}
+#endif
