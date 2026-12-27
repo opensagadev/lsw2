@@ -74,6 +74,45 @@ void NuLgtSetArcMatEx(int type, NUMTL *material, float u0, float v0, float u1, f
     NuLgtArcMtl[type].V1 = v1;
 }
 
+void NuLgtArcLaserEx(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float sizew, float sizel, float sizewob, float arcsize,
+                     unsigned int col, int mtlidx) {
+    unsigned int channel;
+    unsigned int alpha;
+    unsigned int red;
+    int i;
+
+    channel = (col >> 24) * 2;
+    if (channel > 255) {
+        channel = 255;
+    }
+    alpha = channel << 24;
+    red = (col & 0xff) * 2;
+    if (red > 255) {
+        red = 255;
+    }
+    if (NuLgtArcLaserCnt >= 16) {
+        return;
+    }
+    NuLgtArcLaserData[NuLgtArcLaserCnt].type = type;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].start = *start;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].target = *target;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].lasdir = *lasdir;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].sizew = sizew;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].sizel = sizel;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].sizewob = sizewob;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].arcsize = arcsize;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].col = (red << 16) | alpha | 0xffff;
+    NuLgtArcLaserData[NuLgtArcLaserCnt].mtlidx = mtlidx;
+    if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtArcLaserData[NuLgtArcLaserCnt].seed == 0) {
+        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].seed = NuLgtSeed;
+    }
+    for (i = 0; i < 6; i++) {
+        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+    }
+    NuLgtArcLaserCnt++;
+}
+
 /* Draws the arcing lasers added this frame (NuLgtArcLaser): each beam is cut into
  * segments bent along lasdir by a half sine, with random wobble, and drawn as triangle
  * pairs with NuLgtArcMtl[0]. */
@@ -277,6 +316,35 @@ void NuLgtArcLaserDraw(int paused) {
         }
     }
     NuScratchRelease();
+}
+
+void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *start, NUVEC *dir, unsigned int col, float endw, float enddist) {
+    int i;
+
+    if (NuLgtLaserCnt >= 64) {
+        return;
+    }
+    NuLgtLaserData[NuLgtLaserCnt].fade = 0;
+    NuLgtLaserData[NuLgtLaserCnt].type = type;
+    NuLgtLaserData[NuLgtLaserCnt].sizew = sizew;
+    NuLgtLaserData[NuLgtLaserCnt].sizewab = sizewab;
+    NuLgtLaserData[NuLgtLaserCnt].sizel = sizel;
+    NuLgtLaserData[NuLgtLaserCnt].endw = endw / sizew;
+    NuLgtLaserData[NuLgtLaserCnt].enddist = enddist;
+    NuLgtLaserData[NuLgtLaserCnt].start = *start;
+    NuLgtLaserData[NuLgtLaserCnt].end.x = dir->x + start->x;
+    NuLgtLaserData[NuLgtLaserCnt].end.y = dir->y + start->y;
+    NuLgtLaserData[NuLgtLaserCnt].end.z = dir->z + start->z;
+    NuLgtLaserData[NuLgtLaserCnt].col = col;
+    /* The arcing lasers' count, though this is a straight one. */
+    if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtLaserData[NuLgtArcLaserCnt].seed == 0) {
+        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+        NuLgtLaserData[NuLgtLaserCnt].seed = NuLgtSeed;
+    }
+    for (i = 0; i < 6; i++) {
+        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+    }
+    NuLgtLaserCnt++;
 }
 
 /* Draws the lasers added this frame (NuLgtLaser) as strips of quads with
@@ -534,6 +602,11 @@ void NuLgtLaserDraw(int paused) {
 
 void NuLgtSetArcMat(NUMTL *material, float u0, float v0, float u1, float v1) {
     NuLgtSetArcMatEx(0, material, u0, v0, u1, v1);
+}
+
+void NuLgtArcLaser(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float sizew, float sizel, float sizewob, float arcsize,
+                   unsigned int col) {
+    NuLgtArcLaserEx(type, start, target, lasdir, sizew, sizel, sizewob, arcsize, col, 0);
 }
 
 void Unk_0056f7d0(void) {

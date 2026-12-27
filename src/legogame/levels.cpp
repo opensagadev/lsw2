@@ -238,7 +238,7 @@ extern "C" {
     extern GAMEOBJECT *player2;
     int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1);
     int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
-    void NuLgtLaser(int texture, float width, float unknown_1, float unknown_2, NUVEC *position, NUVEC *direction, int colour,
+    void NuLgtLaser(int texture, float width, float unknown_1, float unknown_2, NUVEC *position, NUVEC *direction, unsigned int colour,
                     float unknown_3, float length);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *object);
     void APIObjectVelocities(GAMEOBJECT *object);

@@ -79,7 +79,7 @@ IDirect3DTexture9 *pc_shadow_atten_texture;
 IDirect3DTexture9 *pc_white_texture;
 IDirect3DTexture9 *pc_debris_glass_texture;
 IDirect3DTexture9 *pc_target_full_texture;
-IDirect3DSurface9 *pc_target_full_surface;
+extern "C" IDirect3DSurface9 *pc_target_full_surface = NULL;
 IDirect3DTexture9 *pc_target_quarter_texture;
 IDirect3DSurface9 *pc_target_quarter_surface;
 IDirect3DTexture9 *pc_target_half_texture;

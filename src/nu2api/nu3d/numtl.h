@@ -291,6 +291,8 @@ void NuShaderMtlDescInit(NUSHADERMTLDESC *desc);
 void NuPCShaderRelease(int shader);
 int NuPCShaderCreate(NUSHADERMTLDESC *desc, NUMTL *mtl);
 void NuTexSetMtl(NUMTL *mtl);
+void NuMtlGet3dBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend);
+void NuMtlGet3dDebBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend);
 void NuPCGeomRelease(void *geom);
 void *NuPCShaderLookup(unsigned int flags);
 

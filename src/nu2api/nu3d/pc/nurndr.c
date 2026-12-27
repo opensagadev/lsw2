@@ -5,18 +5,33 @@
 #include "nu2api/nu3d/nurndr2d.h"
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nutex.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuvport.h"
 #include "nu2api/nu3d/nudlist.h"
 #include "nu2api/nu3d/nulight.h"
 #include "nu2api/nu3d/nuhgobj.h"
 #include "nu2api/nu3d/nurndrstencil.h"
+#include "nu2api/nu3d/nuanim.h"
 
 #include <string.h>
 
 void NuRndrBloom(float threshold, float strength);
-int NuRndrQueueGobj(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag);
-int NuRndrQueueGobjEx(NUGOBJ *gobj, int njoints, NUMTX *wm, void *arg28, void *mtxarg, int flag);
+void FUN_005a6c60(void);
+void FUN_005a6c70(void);
+void NuTexSetTextureDirect(int stage, void *tex);
+void *FUN_0057b600(NUGEOM *geom, int use_copy);
+void FUN_0057b650(NUGEOM *geom, int use_copy);
+int NuPCVertexSize(int vtxtype);
+void PCSetVertexDeclaration(int id);
+void d3dDrawPrimitiveUP(int type, unsigned int prim_count, const void *vertices, unsigned int stride);
+void d3dSetTextureStageState(int stage, int type, int value);
+void d3dSetTexture(int stage, void *tex);
+void d3dSetVertexShader(void *shader);
+void d3dSetPixelShader(void *shader);
+void FUN_00580a40(void);
+int NuRndrGobjSkinX(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag);
+int NuRndrGobjSkinX2(NUGOBJ *gobj, int njoints, NUMTX *wm, void *arg28, void *mtxarg, int flag);
 
 extern int pc_shadow_map_supported;
 extern int pc_render_flags;
@@ -33,11 +48,18 @@ void *PCGetBackBuffer(void);
 void PCFrameLock(void);
 void PCFrameUnlock(void);
 void PCCopyBackBuffer(void *surface);
+void PCRndrDrawItem(NURNDRITEM *item);
+void PCRndrDrawItemInstanced(NURNDRITEM *item);
+void PCRndrDrawItemFaceOn(NURNDRITEM *item);
 void PCRndrDrawItemSimple(NURNDRITEM *item);
 void PCRndrDrawItemMorph(NURNDRITEM *item);
 extern int shader_model;
 extern void *pc_target_half_surface;
 extern unsigned char g_unk0369d4f8;
+extern int g_unk0338240c;
+extern int pc_copy_back_buffer_pending;
+extern int pc_unknown_3518780;
+extern void *pc_target_full_surface;
 
 NUVEC curlight;
 
@@ -79,6 +101,11 @@ typedef struct nurndr_rec_s {
     short first;
     char rest[0x26];
 } NURNDR_REC;
+
+extern NUMTX nurndr_mtx_pool[1];
+extern NUMTL *g_unk0330a114;
+extern int nurndr_unk_337a288;
+extern int nurndr_unk_2cb9f18;
 
 NURNDR_REC g_unk03830760[32];
 
@@ -208,6 +235,53 @@ NURNDR_STREAMREC *NuRndrStreamSlotNew(int slot) {
 
 #define D3DRS_FOGCOLOR 34
 
+/* The blend shape draw the next blend shape geometry joins: the slot and value its stream record is looked up by, and the
+ * four weights in 0 to 255. */
+typedef struct nurndrblend_s {
+    float unknown_00;
+    int unknown_04;
+    int slot;
+    int value;
+    int w[4];
+} NURNDRBLEND;
+
+static NURNDRBLEND nurndr_blend;
+
+int g_unk0330a05c;
+
+int g_unk0330a060;
+
+NUMTX g_unk03862ee0[1];
+
+NUVEC g_unk0388ef40[1];
+
+int NuRndrSetBlendData(NURNDRBLEND *blend) {
+    nurndr_blend = *blend;
+    return 1;
+}
+
+NUMTX *NuRndrGetTempMatrices(int n) {
+    int i = g_unk0330a05c;
+
+    g_unk0330a05c += n;
+    return &g_unk03862ee0[i];
+}
+
+void NuRndrReleaseTempMatrices(int n) {
+    g_unk0330a05c -= n;
+}
+
+NUVEC *NuRndrGetTempVertices(int n) {
+    int i = g_unk0330a060;
+
+    g_unk0330a060 += n;
+    return &g_unk0388ef40[i];
+}
+
+void NuRndrReleaseTempVertices(int n) {
+    g_unk0330a060 -= n;
+}
+
 void NuRndrResetStreams(void) {
     int i;
 
@@ -232,6 +306,24 @@ void Unk_005560c0(NUMTL *value) {
     nurndr_override_mtl = value;
 }
 
+void NuRndrGlobalAlpha(int enable, int a, int b) {
+    nurndr_unk_337a288 = a;
+    nurndr_unk_2cb9f18 = b;
+    if (enable) {
+        g_unk0330a004 |= 2;
+    } else {
+        g_unk0330a004 &= ~2;
+    }
+}
+
+void NuRndrPixelBlend(int enable) {
+    if (enable) {
+        g_unk0330a004 |= 0x100;
+    } else {
+        g_unk0330a004 &= ~0x100;
+    }
+}
+
 void PCFogSetColour(unsigned int colour) {
     nurndr_fogcolour = colour & 0xffffff;
     d3dSetRenderState(D3DRS_FOGCOLOR, colour);
@@ -240,6 +332,12 @@ void PCFogSetColour(unsigned int colour) {
 
 #define D3DRS_FOGSTART 36
 #define D3DRS_FOGEND 37
+
+#define D3DRS_FOGDENSITY 38
+
+void NuRndrFogExponent(float density) {
+    d3dSetRenderState(D3DRS_FOGDENSITY, *(int *)&density);
+}
 
 void PCFogSetRange(float start, float end) {
     d3dSetRenderState(D3DRS_FOGSTART, *(unsigned int *)&start);
@@ -262,6 +360,21 @@ typedef struct RENDERER_CLEAR_RECORD {
 } RENDERER_CLEAR_RECORD;
 extern struct RENDERER_CLEAR_RECORD RendererClearRecords[32];
 
+void NuRndrFogDensity(float density) {
+    d3dSetRenderState(D3DRS_FOGDENSITY, *(int *)&density);
+}
+
+NUMTX *NuRndrGobjtestskin(NUGOBJ *gobj, int njoints, NUMTX *wm, int *rv) {
+    *rv = 1;
+    g_unk00654574 -= njoints;
+    return &nurndr_mtx_pool[g_unk00654574];
+}
+
+void NuRndrSetXYOffset(void) {
+    FUN_005a6c60();
+    FUN_005a6c70();
+}
+
 i32 Unk_005562a0(void) {
     return 1;
 }
@@ -270,8 +383,316 @@ f32 Unk_005562b0(void) {
     return 0.0f;
 }
 
+/* How many items were drawn: all of types 0, 2 and 3, the instanced, faceon, simple and morph ones, and those of types 0,
+ * 2 and 3 without and with a stencil mode. */
+int nurndr_stat_items;
+
+int nurndr_stat_instanced;
+
+int nurndr_stat_faceon;
+
+int nurndr_stat_simple;
+
+int nurndr_stat_morph;
+
+int nurndr_stat_plain;
+
+int nurndr_stat_stencil;
+
+void NuRndrItem(NURNDRITEM *item) {
+    NUMTL *mtl;
+
+    if ((item->flags & 1) != 0) {
+        if (g_unk00654588 != 0) {
+            g_unk00654588 = 0;
+        }
+    } else if (g_unk00654588 == 0) {
+        g_unk00654588 = 1;
+    }
+    PCFrameLock();
+    if (item->effect == 0xc || item->effect == 5 || item->effect == 0x50 || item->effect == 0x51 || item->effect == 0x52 ||
+        item->effect == 0x53 || item->effect == 0x54) {
+        if (g_unk0338240c == 0) {
+            PCCopyBackBuffer(pc_target_half_surface);
+        }
+        g_unk0338240c++;
+    }
+    if (item->effect == 1 || item->effect == 0x10 || item->effect == 0x58) {
+        pc_copy_back_buffer_pending = 1;
+    }
+    if (item->effect == 0x1a || item->effect == 0x1b) {
+        if (pc_unknown_3518780 == 0) {
+            PCCopyBackBuffer(pc_target_full_surface);
+            pc_unknown_3518780 = 1;
+        }
+    }
+    switch (item->type) {
+        case 0:
+        case 2:
+        case 3:
+            if (item->unknown_20 == NULL || (mtl = item->unknown_20->mtl) == NULL || (*(unsigned char *)&mtl->attrib & 0xf) == 0) {
+                nurndr_stat_plain++;
+            } else {
+                if ((g_unk0369d4f8 & 8) != 0) {
+                    PCFrameUnlock();
+                    return;
+                }
+                nurndr_stat_stencil++;
+            }
+            nurndr_stat_items++;
+            PCRndrDrawItem(item);
+            break;
+        case 5:
+            nurndr_stat_instanced++;
+            PCRndrDrawItemInstanced(item);
+            break;
+        case 4:
+            nurndr_stat_faceon++;
+            PCRndrDrawItemFaceOn(item);
+            break;
+        case 7:
+            nurndr_stat_simple++;
+            PCRndrDrawItemSimple(item);
+            break;
+        case 8:
+            nurndr_stat_morph++;
+            PCRndrDrawItemMorph(item);
+            break;
+    }
+    PCFrameUnlock();
+}
+
 i32 Unk_00556480(void) {
     return -1;
+}
+
+/* A foot print: its corners, its fading strength and the picture's first corner in the tables of coordinates. */
+typedef struct nurndrfootprint_s {
+    NUVEC pnt[4];
+    short alpha;
+    signed char life;
+    signed char uv;
+    int unknown_34;
+} NURNDRFOOTPRINT;
+
+NURNDRFOOTPRINT g_unk03834c40[64];
+
+int g_unk0388aee0;
+
+NUVTX_TC1 g_unk008fcbb0[256];
+
+void NuRndrAddFootPrint(NUMTX *mtx, float w, float h, int alpha, int type, int arg5) {
+    NUVEC4 p[4];
+    NURNDRFOOTPRINT *print;
+    int i;
+
+    w *= 0.75f;
+    h *= 0.75f;
+    p[0].x = w;
+    p[0].y = 0.0f;
+    p[0].z = h;
+    p[0].w = 1.0f;
+    p[1].x = -w;
+    p[1].y = 0.0f;
+    p[1].z = h;
+    p[1].w = 1.0f;
+    p[2].x = w;
+    p[2].y = 0.0f;
+    p[2].z = -h;
+    p[2].w = 1.0f;
+    p[3].x = -w;
+    p[3].y = 0.0f;
+    p[3].z = -h;
+    p[3].w = 1.0f;
+    NuVec4MtxTransformH(&p[0], &p[0], mtx);
+    NuVec4MtxTransformH(&p[1], &p[1], mtx);
+    NuVec4MtxTransformH(&p[2], &p[2], mtx);
+    NuVec4MtxTransformH(&p[3], &p[3], mtx);
+    print = &g_unk03834c40[g_unk0388aee0 & 0x3f];
+    print->pnt[0].x = p[0].x;
+    print->pnt[0].y = p[0].y;
+    print->pnt[0].z = p[0].z;
+    print->pnt[1].x = p[1].x;
+    print->pnt[1].y = p[1].y;
+    print->pnt[1].z = p[1].z;
+    print->pnt[2].x = p[2].x;
+    print->pnt[2].y = p[2].y;
+    print->pnt[2].z = p[2].z;
+    print->pnt[3].x = p[3].x;
+    print->pnt[3].y = p[3].y;
+    print->pnt[3].z = p[3].z;
+    print->alpha = alpha;
+    print->uv = type * 4;
+    print->unknown_34 = arg5;
+    print->life = 0x10;
+    g_unk0388aee0++;
+    for (i = g_unk0388aee0; i < g_unk0388aee0 + 8; i++) {
+        print = &g_unk03834c40[i & 0x3f];
+        if (print->life >= 0x10) {
+            print->life = 0xf;
+        }
+    }
+}
+
+void NuRndrFootPrints(NUMTL *mtl, float *u, float *v) {
+    NURNDRFOOTPRINT *print;
+    NUVTX_TC1 *vtx;
+    int i;
+    int n;
+
+    n = 0;
+    vtx = g_unk008fcbb0;
+    print = g_unk03834c40;
+    for (i = 0; i < 64; i++, print++) {
+        if (print->life > 0) {
+            if (print->life < 0x10) {
+                print->life--;
+            }
+            vtx[0].pnt = print->pnt[0];
+            vtx[0].tc[0] = u[print->uv];
+            vtx[0].tc[1] = v[print->uv];
+            vtx[1].pnt = print->pnt[1];
+            vtx[1].tc[0] = u[print->uv + 1];
+            vtx[1].tc[1] = v[print->uv + 1];
+            vtx[2].pnt = print->pnt[2];
+            vtx[2].tc[0] = u[print->uv + 2];
+            vtx[2].tc[1] = v[print->uv + 2];
+            vtx[3].pnt = print->pnt[3];
+            vtx[3].tc[0] = u[print->uv + 3];
+            vtx[3].tc[1] = v[print->uv + 3];
+            vtx[0].diffuse = vtx[1].diffuse = vtx[2].diffuse = vtx[3].diffuse = (((print->alpha * print->life) >> 3) << 23) | 0x80808080;
+            vtx += 4;
+            n += 4;
+        }
+    }
+    if (n != 0) {
+        for (i = 0; i < n; i += 4) {
+            NuRndrStrip3d(&g_unk008fcbb0[i], mtl, NULL, 4);
+        }
+    }
+}
+
+void NuRndrInitWorld(void) {
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        g_unk03834c40[i].life = 0;
+    }
+}
+
+/* A step of a trail: its two edges and a colour. */
+typedef struct nurndrtrail_s {
+    NUVEC a;
+    NUVEC b;
+    unsigned int colour;
+    int unknown_1c;
+} NURNDRTRAIL;
+
+extern NUMTL *NuLightAddMat;
+
+/* Draws the steps of a ring of cnt (a power of two) from head backwards; an unused one has -10000 for x. */
+void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
+    NUVTX_TC1 vtx[2048];
+    NURNDRTRAIL *p0;
+    NURNDRTRAIL *p1;
+    int mask;
+    int last;
+    int first;
+    int col;
+    int oldcol;
+    int end;
+    int ix;
+    int i;
+    int n;
+
+    n = 0;
+    first = 0;
+    col = 0;
+    last = -1;
+    end = head - cnt + 1;
+    mask = cnt - 1;
+    for (i = head; i > end; i--) {
+        ix = i & mask;
+        if (pts[ix].a.x != -10000.0f) {
+            if (last != -1) {
+                oldcol = col;
+                if (pts[(i - 1) & mask].a.x != -10000.0f && i - 1 > end) {
+                    if (pts[(i - 2) & mask].a.x != -10000.0f && first == 0) {
+                        col = (((pts[ix].colour >> 24) * alpha) >> 7) << 24;
+                    } else {
+                        col = (((pts[ix].colour >> 24) * alpha) >> 8) << 24;
+                    }
+                } else {
+                    col = 0;
+                }
+                first = 0;
+                p0 = &pts[last];
+                p1 = &pts[ix];
+                vtx[n].pnt = p0->a;
+                vtx[n + 1].pnt = p1->a;
+                vtx[n + 2].pnt.x = (p0->b.x - p0->a.x) * 0.25f + p0->a.x;
+                vtx[n + 2].pnt.y = (p0->b.y - p0->a.y) * 0.25f + p0->a.y;
+                vtx[n + 2].pnt.z = (p0->b.z - p0->a.z) * 0.25f + p0->a.z;
+                vtx[n + 3].pnt.x = (p1->b.x - p1->a.x) * 0.25f + p1->a.x;
+                vtx[n + 3].pnt.y = (p1->b.y - p1->a.y) * 0.25f + p1->a.y;
+                vtx[n + 3].pnt.z = (p1->b.z - p1->a.z) * 0.25f + p1->a.z;
+                if (oldcol < 0) {
+                    vtx[n].diffuse = -oldcol;
+                    vtx[n + 2].diffuse = 0;
+                } else {
+                    vtx[n].diffuse = oldcol + 0xffffff;
+                    vtx[n + 2].diffuse = 0xffffff;
+                }
+                if (col < 0) {
+                    vtx[n + 1].diffuse = -col;
+                    vtx[n + 3].diffuse = 0;
+                } else {
+                    vtx[n + 1].diffuse = col + 0xffffff;
+                    vtx[n + 3].diffuse = 0xffffff;
+                }
+                n += 4;
+                vtx[n].pnt = p0->b;
+                vtx[n + 1].pnt = p1->b;
+                vtx[n + 2].pnt.x = (p0->a.x - p0->b.x) * 0.25f + p0->b.x;
+                vtx[n + 2].pnt.y = (p0->a.y - p0->b.y) * 0.25f + p0->b.y;
+                vtx[n + 2].pnt.z = (p0->a.z - p0->b.z) * 0.25f + p0->b.z;
+                vtx[n + 3].pnt.x = (p1->a.x - p1->b.x) * 0.25f + p1->b.x;
+                vtx[n + 3].pnt.y = (p1->a.y - p1->b.y) * 0.25f + p1->b.y;
+                vtx[n + 3].pnt.z = (p1->a.z - p1->b.z) * 0.25f + p1->b.z;
+                if (oldcol < 0) {
+                    vtx[n].diffuse = 0xffffff - oldcol;
+                    vtx[n + 2].diffuse = 0xffffff;
+                } else {
+                    vtx[n].diffuse = oldcol;
+                    vtx[n + 2].diffuse = 0;
+                }
+                if (col < 0) {
+                    vtx[n + 1].diffuse = 0xffffff - col;
+                    vtx[n + 3].diffuse = 0xffffff;
+                } else {
+                    vtx[n + 1].diffuse = col;
+                    vtx[n + 3].diffuse = 0;
+                }
+                n += 4;
+                last = ix;
+            } else {
+                last = ix;
+                col = 0;
+                first = 1;
+            }
+        } else {
+            last = -1;
+        }
+    }
+    if (n != 0) {
+        for (i = 0; i < n - 4; i += 4) {
+            NuRndrStrip3d(&vtx[i], NuLightAddMat, NULL, 4);
+        }
+    }
+}
+
+void NuRndrTrail(int head, NURNDRTRAIL *pts, int cnt) {
+    NuRndrTrailEx(head, pts, cnt, 0x80);
 }
 
 void Unk_00556e20(void) {
@@ -388,24 +809,367 @@ extern struct PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128];
 
 extern i32 g_unk0330a03c;
 
-void Unk_00557780(i32 value) {
+void NuRndrGradClear(int flags, unsigned int top, unsigned int bottom, float depth) {
+    NUVTX_TLTC1 vtx[4];
+    int zwrite;
+    int zenable;
+    int cull;
+    NUVIEWPORT *vp;
+    int col0;
+    int col1;
+
+    NuRndrClear(flags & ~0x100, 0, 1.0f);
+    if (flags & 0x100) {
+        zwrite = 0;
+        zenable = 0;
+        cull = 0;
+        vp = NuVpGetCurrentViewport();
+        col0 = ((((((int)top >> 24 << 8) + (top & 0xff)) << 8) + ((top >> 8) & 0xff)) << 8) + ((top >> 16) & 0xff);
+        col1 = ((((((int)bottom >> 24 << 8) + (bottom & 0xff)) << 8) + ((bottom >> 8) & 0xff)) << 8) + ((bottom >> 16) & 0xff);
+        vtx[0].pnt.x = -1.0f;
+        vtx[0].pnt.y = -1.0f;
+        vtx[0].pnt.z = 1.0f;
+        vtx[0].rhw = 1.0f;
+        vtx[0].diffuse = col0;
+        vtx[1].pnt.x = -1.0f;
+        vtx[1].pnt.y = vp->height * 0.0625f + 1.0f;
+        vtx[1].pnt.z = 1.0f;
+        vtx[1].rhw = 1.0f;
+        vtx[1].diffuse = col1;
+        vtx[2].pnt.x = vp->width * 0.0625f + 1.0f;
+        vtx[2].pnt.y = -1.0f;
+        vtx[2].pnt.z = 1.0f;
+        vtx[2].rhw = 1.0f;
+        vtx[2].diffuse = col0;
+        vtx[3].pnt.x = vp->width * 0.0625f + 1.0f;
+        vtx[3].pnt.y = vp->height * 0.0625f + 1.0f;
+        vtx[3].pnt.z = 1.0f;
+        vtx[3].rhw = 1.0f;
+        vtx[3].diffuse = col1;
+        d3dGetRenderState(14, &zwrite);
+        d3dGetRenderState(7, &zenable);
+        d3dGetRenderState(0x16, &cull);
+        d3dSetVertexShader(NULL);
+        d3dSetPixelShader(NULL);
+        d3dSetTexture(0, NULL);
+        d3dSetRenderState(0x1b, 0);
+        d3dSetRenderState(0x89, 0);
+        d3dSetRenderState(0x1d, 0);
+        d3dSetTextureStageState(0, 1, 2);
+        d3dSetTextureStageState(0, 2, 0);
+        d3dSetTextureStageState(0, 4, 2);
+        d3dSetTextureStageState(0, 5, 0);
+        d3dSetTextureStageState(1, 1, 1);
+        d3dSetTextureStageState(1, 4, 1);
+        d3dSetRenderState(0x34, 0);
+        d3dSetRenderState(7, 0);
+        d3dSetRenderState(14, 0);
+        d3dSetRenderState(0x16, 1);
+        PCSetVertexDeclaration(0x13);
+        d3dDrawPrimitiveUP(5, 2, vtx, sizeof(NUVTX_TLTC1));
+        d3dSetRenderState(14, zwrite);
+        d3dSetRenderState(7, zenable);
+        d3dSetRenderState(0x16, cull);
+    }
+}
+
+void NuRndrOverrideShaders(i32 value) {
     g_unk0330a03c = value;
 }
 
 extern i32 g_unk0330a038;
 
-void Unk_00557790(i32 value) {
+void NuRndrClippingStatus(i32 value) {
     g_unk0330a038 = value;
 }
 
+void NuRndrRectToTheMetal(float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, NUCOLOUR32 col) {
+    NUVTX_TLTC1 vtx[6];
+
+    vtx[0].pnt.x = x;
+    vtx[0].pnt.y = y;
+    vtx[0].pnt.z = z;
+    vtx[0].rhw = 1.0f;
+    vtx[0].diffuse = col;
+    vtx[0].tc[0] = u0;
+    vtx[0].tc[1] = v0;
+    vtx[1].pnt.x = x + w;
+    vtx[1].pnt.y = y;
+    vtx[1].pnt.z = z;
+    vtx[1].rhw = 1.0f;
+    vtx[1].diffuse = col;
+    vtx[1].tc[0] = u1;
+    vtx[1].tc[1] = v0;
+    vtx[2].pnt.x = x;
+    vtx[2].pnt.y = y + h;
+    vtx[2].pnt.z = z;
+    vtx[2].rhw = 1.0f;
+    vtx[2].diffuse = col;
+    vtx[2].tc[0] = u0;
+    vtx[2].tc[1] = v1;
+    vtx[3].pnt.x = x + w;
+    vtx[3].pnt.y = y;
+    vtx[3].pnt.z = z;
+    vtx[3].rhw = 1.0f;
+    vtx[3].diffuse = col;
+    vtx[3].tc[0] = u1;
+    vtx[3].tc[1] = v0;
+    vtx[4].pnt.x = x + w;
+    vtx[4].pnt.y = y + h;
+    vtx[4].pnt.z = z;
+    vtx[4].rhw = 1.0f;
+    vtx[4].diffuse = col;
+    vtx[4].tc[0] = u1;
+    vtx[4].tc[1] = v1;
+    vtx[5].pnt.x = x;
+    vtx[5].pnt.y = y + h;
+    vtx[5].pnt.z = z;
+    vtx[5].rhw = 1.0f;
+    vtx[5].diffuse = col;
+    vtx[5].tc[0] = u0;
+    vtx[5].tc[1] = v1;
+    PCSetVertexDeclaration(0x13);
+    d3dDrawPrimitiveUP(4, 2, vtx, sizeof(NUVTX_TLTC1));
+}
+
 void Unk_00557980(void) {
+}
+
+/* 0x4b1 geometries and 0x4b0 primitives. */
+NUGEOM g_unk03836640[1];
+
+NUGEOMPRIM g_unk03819040[1];
+
+int NuRndrTri3d(NUVTX_TC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl) {
+    NUGEOM *geom;
+    NUGEOMPRIM *prim;
+    NURNDRITEM *item;
+    NUMTX *mtx;
+    int i;
+
+    if (cnt < 3) {
+        return 0;
+    }
+    if (nurndr_vtxcount + cnt > 100000) {
+        return 0;
+    }
+    if (nurndr_vtxmax <= 0) {
+        return 0;
+    }
+    geom = &g_unk03836640[nurndr_vtxmax];
+    nurndr_vtxmax--;
+    prim = &g_unk03819040[nurndr_vtxmax];
+    memset(geom, 0, sizeof(*geom));
+    memset(prim, 0, sizeof(*prim));
+    prim->primtype = 4;
+    prim->vtxcount = nurndr_vtxcount;
+    prim->primcount = cnt / 3;
+    for (i = 0; i < cnt; i++) {
+        ((NUVTX_TC1 *)nurndr_vtxbuf)[nurndr_vtxcount] = vtx[i];
+        nurndr_vtxcount++;
+    }
+    geom->vb[0] = (unsigned int)nurndr_vb;
+    geom->mtl = mtl;
+    geom->vtxtype = 0x59;
+    geom->nverts = nurndr_vtxcount;
+    geom->prim = prim;
+    geom->nvb = 1;
+    if (wm != NULL) {
+        g_unk00654574--;
+        mtx = &nurndr_mtx_pool[g_unk00654574];
+        *mtx = *wm;
+    }
+    g_unk00654578--;
+    item = &nurndr_items[g_unk00654578];
+    item->type = 7;
+    if (wm != NULL) {
+        item->unknown_1c = mtx;
+    } else {
+        item->unknown_1c = &g_unk03896740;
+    }
+    item->unknown_24 = NULL;
+    item->unknown_28 = NULL;
+    item->unknown_20 = geom;
+    item->effect = 10;
+    item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+    item->unknown_34->alpha = nurndr_alpha;
+    item->unknown_34->viewproj = *NuCameraGetVPMtx();
+    item->unknown_34->view = *NuCameraGetViewMtx();
+    item->unknown_34->projection = *NuCameraGetProjectionMtx();
+    item->unknown_34->light_dir[0] = render_state.light_direction[0];
+    item->unknown_34->light_dir[1] = render_state.light_direction[1];
+    item->unknown_34->light_dir[2] = render_state.light_direction[2];
+    item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+    item->unknown_34->light_col[0].one = 1.0f;
+    item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+    item->unknown_34->light_col[1].one = 1.0f;
+    item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+    item->unknown_34->light_col[2].one = 1.0f;
+    item->unknown_34->ambient.col = render_state.ambient_intensity;
+    item->unknown_34->ambient.one = 1.0f;
+    NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+    item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+    NuMtlAddRndrItem(mtl, item);
+    return 1;
+}
+
+void NuRndrTriStrip3di(NUVTX_TLTC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl) {
+    int i;
+
+    for (i = 0; i < cnt; i++) {
+        NuVecMtxTransform(&vtx[i].pnt, &vtx[i].pnt, wm);
+    }
+    if (mtl != NULL) {
+        NuTexSetMtl(mtl);
+        NuMtlSetRenderStates(mtl);
+        if ((short)(mtl->tid & 0x8000)) {
+            NuTexSetTextureDirect(0, mtl->anim_textures[mtl->tid & 0x7fff]);
+        } else {
+            NuTexSetStageTexture(0, mtl->tid);
+        }
+    } else {
+        NuTexSetStageTexture(0, 0);
+    }
+    d3dSetRenderState(15, 0);
+    PCSetVertexDeclaration(0x13);
+    d3dDrawPrimitiveUP(5, cnt - 2, vtx, sizeof(NUVTX_TLTC1));
 }
 
 void NuRndrReleaseVertexBuffer(void) {
     d3dRelease(&nurndr_vb);
 }
 
+int NuRndrDebrisTri3d(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm, VARIPTR *buff, VARIPTR *buffend) {
+    NUGEOM *geom;
+    NUGEOMPRIM *prim;
+    char *dst;
+    int size;
+    int i;
+
+    NuMtlGet3dDebBuffer(mtl, 10, &geom, &prim, buff, buffend);
+    if (geom->unknown_14[0] - geom->nverts < 4) {
+        return 0;
+    }
+    size = NuPCVertexSize(geom->vtxtype);
+    dst = (char *)FUN_0057b600(geom, 1) + geom->nverts * size;
+    for (i = 0; i < 4; i++) {
+        if (wm != NULL) {
+            NuVecMtxTransform((NUVEC *)dst, &vtx->pnt, wm);
+        } else {
+            *(NUVEC *)dst = vtx->pnt;
+        }
+        ((NUVTX_TLCTC1 *)dst)->diffuse = vtx->diffuse;
+        ((NUVTX_TLCTC1 *)dst)->tc[0] = vtx->tc[0];
+        ((NUVTX_TLCTC1 *)dst)->tc[1] = vtx->tc[1];
+        dst += size;
+        vtx++;
+    }
+    geom->nverts += 4;
+    prim->unknown_08++;
+    FUN_0057b650(geom, 0);
+    return 1;
+}
+
+int NuRndrQuad3d(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm) {
+    NUGEOM *geom;
+    NUGEOMPRIM *prim;
+    char *dst;
+    int size;
+    int start;
+    int i;
+    unsigned short *idx;
+
+    NuMtlGet3dBuffer(mtl, 5, &geom, &prim, 0, 0);
+    size = NuPCVertexSize(geom->vtxtype);
+    dst = (char *)FUN_0057b600(geom, 1);
+    start = geom->nverts;
+    dst += start * size;
+    for (i = 0; i < 4; i++) {
+        if (wm != NULL) {
+            NuVecMtxTransform((NUVEC *)dst, &vtx->pnt, wm);
+            NuVecMtxRotate(&((NUVTX_TC1 *)dst)->nrm, &vtx->nrm, wm);
+        } else {
+            ((NUVTX_TC1 *)dst)->pnt = vtx->pnt;
+            ((NUVTX_TC1 *)dst)->nrm = vtx->nrm;
+        }
+        ((NUVTX_TC1 *)dst)->diffuse = vtx->diffuse;
+        ((NUVTX_TC1 *)dst)->tc[0] = vtx->tc[0];
+        ((NUVTX_TC1 *)dst)->tc[1] = vtx->tc[1];
+        dst += size;
+        vtx++;
+        geom->nverts++;
+    }
+    FUN_0057b650(geom, 0);
+    idx = (unsigned short *)prim->unknown_0c + (unsigned short)prim->unknown_08;
+    *idx++ = start;
+    *idx++ = start + 1;
+    *idx++ = start + 3;
+    *idx++ = start + 1;
+    *idx++ = start + 2;
+    *idx++ = start + 3;
+    prim->unknown_08 += 6;
+    return 1;
+}
+
 void Unk_00558040(void) {
+}
+
+void *NuCopyRect2di(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
+    return NuTexGetD3DTexture(mtl->tid);
+}
+
+void NuCopyRect2di2(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
+    NUVTX_TLTC1 vtx[4];
+    float u0;
+    float v0;
+    float u1;
+    float v1;
+
+    u0 = sx * (1.0f / 256.0f);
+    u1 = (sx + sw) * (1.0f / 256.0f);
+    v0 = sy * (1.0f / 512.0f);
+    v1 = (sy + sh) * (1.0f / 512.0f);
+    vtx[0].pnt.x = dx;
+    vtx[0].pnt.y = dy;
+    vtx[0].pnt.z = 0.9999f;
+    vtx[0].rhw = 10000.0f;
+    vtx[0].diffuse = -1;
+    vtx[0].tc[0] = u0;
+    vtx[0].tc[1] = v0;
+    vtx[1].pnt.x = dx + dw;
+    vtx[1].pnt.y = dy;
+    vtx[1].pnt.z = 0.9999f;
+    vtx[1].rhw = 10000.0f;
+    vtx[1].diffuse = -1;
+    vtx[1].tc[0] = u1;
+    vtx[1].tc[1] = v0;
+    vtx[2].pnt.x = dx;
+    vtx[2].pnt.y = dy + dh;
+    vtx[2].pnt.z = 0.9999f;
+    vtx[2].rhw = 10000.0f;
+    vtx[2].diffuse = -1;
+    vtx[2].tc[0] = u0;
+    vtx[2].tc[1] = v1;
+    vtx[3].pnt.x = dx + dw;
+    vtx[3].pnt.y = dy + dh;
+    vtx[3].pnt.z = 0.9999f;
+    vtx[3].rhw = 10000.0f;
+    vtx[3].diffuse = -1;
+    vtx[3].tc[0] = u1;
+    vtx[3].tc[1] = v1;
+    if (mtl != NULL) {
+        if ((short)(mtl->tid & 0x8000)) {
+            NuTexSetTextureDirect(0, mtl->anim_textures[mtl->tid & 0x7fff]);
+        } else {
+            NuTexSetStageTexture(0, mtl->tid);
+        }
+    } else {
+        NuTexSetStageTexture(0, 0);
+    }
+    d3dSetRenderState(0x17, 8);
+    d3dSetRenderState(0x1b, 0);
+    d3dSetRenderState(15, 0);
+    d3dDrawPrimitiveUP(5, 2, vtx, 0x53);
 }
 
 void NuRndrShadPolys(NUMTL *material) {
@@ -473,6 +1237,22 @@ void Unk_005583c0(void) {
 void Unk_005583d0(void) {
 }
 
+int g_unk006545b4 = 640;
+
+int g_unk006545b8 = 480;
+
+void DrawStencilShadowQuad(void) {
+    d3dSetRenderState(7, 0);
+    d3dSetRenderState(0x34, 1);
+    d3dSetRenderState(0x1b, 1);
+    d3dSetRenderState(0x13, 5);
+    d3dSetRenderState(0x14, 6);
+    d3dSetRenderState(0x39, 1);
+    d3dSetRenderState(0x38, 4);
+    NuRndrRect2di(0, 0, g_unk006545b4 << 4, g_unk006545b8 << 3, 0x50000000, NULL);
+    d3dSetRenderState(0x34, 0);
+}
+
 void NuRndrAddShadow(NUVEC *position, float radius, int opacity, int xrot, int yrot, int zrot) {
     if (NuCameraClipTestPoints(position, 1, NULL) == 0 && NuRndrShadowCnt < 128) {
         NuRndrShadPolDat[NuRndrShadowCnt].position = *position;
@@ -483,6 +1263,10 @@ void NuRndrAddShadow(NUVEC *position, float radius, int opacity, int xrot, int y
         NuRndrShadPolDat[NuRndrShadowCnt].zrot = zrot;
         NuRndrShadowCnt++;
     }
+}
+
+void NuRndrAddShadedPol(NUVEC *pnts, int cnt, unsigned char *oc) {
+    NuCameraClipTestPoints(pnts, 1, NULL);
 }
 
 void Unk_00558510(void) {
@@ -523,10 +1307,13 @@ i32 Unk_005585b0(void) {
 void Unk_005585c0(void) {
 }
 
-extern NUMTL *g_unk0330a114;
-
 void NuRndrRectUVStream(void *stream, int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, int z) {
     NuRndrRectUV2diZ(x, y, w, h, u0, v0, u1, v1, col, g_unk0330a114, z);
+}
+
+int NuRndrStreamAddMtl(void *stream, NUMTL *mtl) {
+    g_unk0330a114 = mtl;
+    return 0;
 }
 
 void Unk_00558630(void) {
@@ -539,7 +1326,45 @@ i32 Unk_00558650(void) {
     return 1;
 }
 
-int NuRndrQueueGobj(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag) {
+void NuRndrFlush(int endflags) {
+    NuMtlRender();
+}
+
+int NuRndrGobj(NUGOBJ *gobj, NUMTX *wm) {
+    int rv = NuRndrGScnObjClipFlag(gobj, wm, 0);
+
+    if (rv > 1) {
+        rv = 1;
+    }
+    return rv;
+}
+
+/* Draws the geometry at once instead of queueing it. */
+int NuRndrGobjImmediate(NUGOBJ *gobj, NUMTX *wm, int keepmtl) {
+    NURNDRITEM item;
+    NUGEOM *geom;
+
+    item.type = 0;
+    item.flags = g_unk0330a004;
+    item.unknown_0c = nurndr_unk_337a288;
+    item.unknown_10 = nurndr_unk_2cb9f18;
+    item.unknown_14 = 0;
+    item.unknown_1c = wm;
+    for (geom = gobj->geom; geom != NULL; geom = geom->next) {
+        item.unknown_20 = geom;
+        item.unknown_24 = NULL;
+        item.unknown_28 = NULL;
+        if (keepmtl == 0) {
+            item.effect = PCSelectEffect(&item);
+            NuTexSetMtl(geom->mtl);
+            NuMtlSetRenderStates(geom->mtl);
+        }
+        NuRndrItem(&item);
+    }
+    return 0;
+}
+
+int NuRndrGobjSkinX(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag) {
     NUGEOM *geom;
     NURNDRITEM *item;
     NUMTL *mtl;
@@ -611,7 +1436,7 @@ int NuRndrQueueGobj(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag
     return flag;
 }
 
-int NuRndrQueueGobjEx(NUGOBJ *gobj, int njoints, NUMTX *wm, void *arg28, void *mtxarg, int flag) {
+int NuRndrGobjSkinX2(NUGOBJ *gobj, int njoints, NUMTX *wm, void *arg28, void *mtxarg, int flag) {
     NUGEOM *geom;
     NURNDRITEM *item;
     NUMTL *mtl;
@@ -976,7 +1801,6 @@ void PCFogSetMode(int enable, int mode) {
 }
 
 extern int g_unk0369d500;
-extern NUMTX nurndr_mtx_pool[1];
 
 int NuRndrBurstObjAdd(NUMTX *wm) {
     NUGOBJ *gobj;
@@ -1003,6 +1827,235 @@ int NuRndrBurstObjAdd(NUMTX *wm) {
         }
     }
     return 0;
+}
+
+int g_unk0369d504;
+
+int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode) {
+    NUGEOM *geom;
+    NUFACEONGEOM *fgeom;
+    NUMTL *mtl;
+    NURNDRITEM *item;
+    NURNDR_STREAMREC *rec;
+    NUMTX *mtx;
+    int slot;
+    int value;
+    int clip;
+    int rv;
+    int idx;
+    int n;
+    NUVEC centre;
+    float dist2;
+
+    if (!pc_app_active && !pc_render_inactive) {
+        return 0;
+    }
+    rv = clip = NuCameraClipTestExtents(&gobj->min, &gobj->max, wm, 0.0f, 0);
+    if (g_unk0330a038 != 0) {
+        clip = 1;
+    } else if (rv == 0) {
+        goto done;
+    }
+    if (gobj->flags & 2) {
+        if (gobj->exdata.lod.centre_at_origin) {
+            dist2 = NuCameraDistSqr((NUVEC *)&wm->_30);
+        } else {
+            NuVecMtxTransform(&centre, &gobj->cntr, wm);
+            dist2 = NuCameraDistSqr(&centre);
+        }
+        if (nurndr_force_lod == 0) {
+            while ((gobj->flags & 2) && dist2 < gobj->exdata.lod.dist2) {
+                gobj = gobj->next_gobj;
+            }
+        }
+    }
+    if (gobj->geom == NULL && gobj->faceon_geom == NULL) {
+        g_unk0369d504++;
+    } else {
+        g_unk0369d500++;
+    }
+    g_unk00654574--;
+    mtx = &nurndr_mtx_pool[g_unk00654574];
+    *mtx = *wm;
+    for (geom = gobj->geom; geom != NULL; geom = geom->next) {
+        if (geom->vbset != NULL) {
+            if (g_unk00654578 != 0) {
+                rec = NuRndrStreamSlotFind((int)geom, nurndr_blend.slot, nurndr_blend.value);
+                if (rec != NULL) {
+                    n = rec->count;
+                    rec->unknown_04[n] = nurndr_blend.unknown_00;
+                    rec->ent[n + 1].slot = nurndr_blend.slot;
+                    rec->ent[n + 1].value = nurndr_blend.value;
+                    rec->w[n][0] = (float)nurndr_blend.w[0] * (1.0f / 255.0f);
+                    rec->w[n][1] = (float)nurndr_blend.w[1] * (1.0f / 255.0f);
+                    rec->w[n][2] = (float)nurndr_blend.w[2] * (1.0f / 255.0f);
+                    rec->w[n][3] = (float)nurndr_blend.w[3] * (1.0f / 255.0f);
+                    rec->mtx[n] = mtx;
+                    rec->count++;
+                } else {
+                    idx = g_unk00654578 - 1;
+                    g_unk00654578 = idx;
+                    item = &nurndr_items[idx];
+                    item->flags = g_unk0330a004;
+                    item->type = 8;
+                    if (clip == 1) {
+                        item->flags = 1;
+                    }
+                    item->unknown_0c = nurndr_unk_337a288;
+                    item->unknown_10 = nurndr_unk_2cb9f18;
+                    item->unknown_14 = 1;
+                    item->unknown_1c = mtx;
+                    item->unknown_20 = geom;
+                    item->unknown_24 = NULL;
+                    slot = nurndr_blend.slot;
+                    rec = (NURNDR_STREAMREC *)((char *)nurndr_streams + nurndr_nstreams * NURNDR_STREAMREC_SIZE);
+                    nurndr_nstreams++;
+                    if (slot < 8) {
+                        nurndr_slot_recs[slot] = rec;
+                        rec->count = 0;
+                        nurndr_slot_tags[slot] = 0;
+                    }
+                    item->unknown_28 = rec;
+                    if (slot < 8) {
+                        nurndr_slot_tags[slot] = (int)geom;
+                    }
+                    rec->count = 1;
+                    ((NURNDR_STREAMREC *)item->unknown_28)->unknown_04[0] = nurndr_blend.unknown_00;
+                    value = nurndr_blend.value;
+                    ((NURNDR_STREAMREC *)item->unknown_28)->ent[1].slot = slot;
+                    ((NURNDR_STREAMREC *)item->unknown_28)->ent[1].value = value;
+                    ((NURNDR_STREAMREC *)item->unknown_28)->w[0][0] = (float)nurndr_blend.w[0] * (1.0f / 255.0f);
+                    ((NURNDR_STREAMREC *)item->unknown_28)->w[0][1] = (float)nurndr_blend.w[1] * (1.0f / 255.0f);
+                    ((NURNDR_STREAMREC *)item->unknown_28)->w[0][2] = (float)nurndr_blend.w[2] * (1.0f / 255.0f);
+                    ((NURNDR_STREAMREC *)item->unknown_28)->w[0][3] = (float)nurndr_blend.w[3] * (1.0f / 255.0f);
+                    ((NURNDR_STREAMREC *)item->unknown_28)->mtx[0] = mtx;
+                    if (geom->vbset->vb[slot] == -1 || geom->vbset->vb[value] == -1) {
+                        ((NURNDR_STREAMREC *)item->unknown_28)->ent[1].slot = 0;
+                        ((NURNDR_STREAMREC *)item->unknown_28)->ent[1].value = 1;
+                    }
+                    item->effect = 0x56;
+                    item->unknown_34 = &nurndr_itemdata[idx];
+                    item->unknown_34->alpha = nurndr_alpha;
+                    item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                    item->unknown_34->view = *NuCameraGetViewMtx();
+                    item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                    item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                    item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                    item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                    item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                    item->unknown_34->light_col[0].one = 1.0f;
+                    item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                    item->unknown_34->light_col[1].one = 1.0f;
+                    item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                    item->unknown_34->light_col[2].one = 1.0f;
+                    item->unknown_34->ambient.col = render_state.ambient_intensity;
+                    item->unknown_34->ambient.one = 1.0f;
+                    NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+                    item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                    NuMtlAddRndrItem(geom->mtl, item);
+                }
+            }
+        } else {
+            if (g_unk00654578 != 0) {
+                g_unk00654578--;
+                idx = g_unk00654578;
+                item = &nurndr_items[idx];
+                item->flags = g_unk0330a004;
+                item->type = 0;
+                if (clip == 1) {
+                    item->flags = 1;
+                }
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_14 = 1;
+                item->unknown_24 = NULL;
+                item->unknown_1c = mtx;
+                item->unknown_20 = geom;
+                item->unknown_28 = (void *)(int)outcode;
+                item->effect = PCSelectEffect(item);
+                item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+                item->unknown_34->alpha = nurndr_alpha;
+                item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                item->unknown_34->view = *NuCameraGetViewMtx();
+                item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                item->unknown_34->light_col[0].one = 1.0f;
+                item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                item->unknown_34->light_col[1].one = 1.0f;
+                item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                item->unknown_34->light_col[2].one = 1.0f;
+                item->unknown_34->ambient.col = render_state.ambient_intensity;
+                item->unknown_34->ambient.one = 1.0f;
+                NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+                item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                mtl = nurndr_override_mtl;
+                if (mtl != NULL) {
+                    NuMtlAddRndrItem(mtl, item);
+                } else if (!(nurndr_forced_mtl_table == NULL || geom->mtl->special_id == 0)) {
+                    mtl = nurndr_forced_mtl_table[geom->mtl->special_id];
+                    if (mtl == NULL) {
+                        continue;
+                    }
+                    NuMtlAddRndrItem(mtl, item);
+                } else {
+                    mtl = nurndr_forced_mtl;
+                    if (mtl != NULL) {
+                        NuMtlAddRndrItem(mtl, item);
+                    } else {
+                        NuMtlAddRndrItem(geom->mtl, item);
+                    }
+                }
+            }
+        }
+    }
+    fgeom = (NUFACEONGEOM *)gobj->faceon_geom;
+    if (!(fgeom != NULL && g_unk00654578 != 0)) {
+        goto done;
+    }
+    g_unk00654578--;
+    idx = g_unk00654578;
+    item = &nurndr_items[idx];
+    item->unknown_20 = NULL;
+    item->unknown_24 = (NURNDRITEMMTLREF *)fgeom;
+    item->unknown_14 = 1;
+    item->type = 4;
+    item->flags = g_unk0330a004;
+    if (clip == 1) {
+        item->flags = g_unk0330a004 | 1;
+    }
+    item->unknown_0c = nurndr_unk_337a288;
+    item->unknown_10 = nurndr_unk_2cb9f18;
+    item->unknown_1c = mtx;
+    item->unknown_28 = (void *)(int)outcode;
+    item->effect = PCSelectEffect(item);
+    item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+    item->unknown_34->alpha = nurndr_alpha;
+    item->unknown_34->viewproj = *NuCameraGetVPMtx();
+    item->unknown_34->view = *NuCameraGetViewMtx();
+    item->unknown_34->projection = *NuCameraGetProjectionMtx();
+    item->unknown_34->light_dir[0] = render_state.light_direction[0];
+    item->unknown_34->light_dir[1] = render_state.light_direction[1];
+    item->unknown_34->light_dir[2] = render_state.light_direction[2];
+    item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+    item->unknown_34->light_col[0].one = 1.0f;
+    item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+    item->unknown_34->light_col[1].one = 1.0f;
+    item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+    item->unknown_34->light_col[2].one = 1.0f;
+    item->unknown_34->ambient.col = render_state.ambient_intensity;
+    item->unknown_34->ambient.one = 1.0f;
+    NuRndrGetSpecularMtx(&item->unknown_34->specular, fgeom->mtl);
+    item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+    if (nurndr_override_mtl != NULL) {
+        NuMtlAddRndrItemEx(nurndr_override_mtl, item);
+    } else {
+        NuMtlAddRndrItemEx(fgeom->mtl, item);
+    }
+done:
+    return rv;
 }
 
 int NuRndrGScnObj(NUGOBJ *gobj, NUMTX *wm) {
@@ -1147,11 +2200,10 @@ int NuHGobjRndrMtxDwa(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, short *layers, NUM
                 }
             }
             if (skin_render & 1) {
-                rv |= NuRndrQueueGobj((NUGOBJ *)hgobj->layers[layer].skin_gobj, hgobj->num_joints, wm, skin_mtx, outcode);
+                rv |= NuRndrGobjSkinX((NUGOBJ *)hgobj->layers[layer].skin_gobj, hgobj->num_joints, wm, skin_mtx, outcode);
             }
             if (skin_render & 2) {
-                rv |=
-                    NuRndrQueueGobjEx((NUGOBJ *)hgobj->layers[layer].blend_skin_gobj, hgobj->num_joints, wm, layer_dwa, skin_mtx, outcode);
+                rv |= NuRndrGobjSkinX2((NUGOBJ *)hgobj->layers[layer].blend_skin_gobj, hgobj->num_joints, wm, layer_dwa, skin_mtx, outcode);
             }
         }
     }
@@ -1305,4 +2357,581 @@ int NuRndrSetSpecularLight(NUVEC *dir, NUCOLOUR4 *intensity) {
     }
     NuRndrSetSpecularMtx(&md);
     return 1;
+}
+
+/* 0x2000 alphas */
+float nurndr_alpha_pool[1];
+
+void NuRndrBurstObjEnd(void) {
+    NUGEOM *geom;
+    NUFACEONGEOM *fgeom;
+    NURNDRITEM *item;
+    NUMTX *mtxs;
+    float *alphas;
+    int i;
+
+    if (nurndr_burst_count != 0) {
+        g_unk00654574 -= nurndr_burst_count;
+        mtxs = &nurndr_mtx_pool[g_unk00654574];
+        g_unk0065457c -= nurndr_burst_count;
+        alphas = &nurndr_alpha_pool[g_unk0065457c];
+        for (i = 0; i < nurndr_burst_count; i++) {
+            mtxs[i] = nurndr_burst_mtx_base[i];
+            alphas[i] = nurndr_burst_alpha_base[i];
+        }
+        for (geom = nurndr_burst_gobj->geom; geom != NULL; geom = geom->next) {
+            if (g_unk00654578 != 0) {
+                g_unk00654578--;
+                item = &nurndr_items[g_unk00654578];
+                item->type = 5;
+                item->flags = g_unk0330a004 | 1;
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_14 = 1;
+                item->unknown_28 = alphas;
+                item->unknown_1c = mtxs;
+                item->unknown_20 = geom;
+                item->unknown_24 = NULL;
+                item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+                item->unknown_34->alpha = nurndr_alpha;
+                item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                item->unknown_34->view = *NuCameraGetViewMtx();
+                item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                item->unknown_34->light_col[0].one = 1.0f;
+                item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                item->unknown_34->light_col[1].one = 1.0f;
+                item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                item->unknown_34->light_col[2].one = 1.0f;
+                item->unknown_34->ambient.col = render_state.ambient_intensity;
+                item->unknown_34->ambient.one = 1.0f;
+                NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+                item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                item->effect = PCSelectEffect(item);
+                item->unknown_30 = (short)nurndr_burst_count;
+                NuMtlAddRndrItem(geom->mtl, item);
+            }
+        }
+        for (fgeom = (NUFACEONGEOM *)nurndr_burst_gobj->faceon_geom; fgeom != NULL; fgeom = fgeom->next) {
+            if (g_unk00654578 != 0) {
+                g_unk00654578--;
+                item = &nurndr_items[g_unk00654578];
+                item->type = 6;
+                item->flags = g_unk0330a004 | 1;
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_14 = 1;
+                item->unknown_28 = NULL;
+                item->unknown_1c = mtxs;
+                item->unknown_20 = NULL;
+                item->unknown_24 = (NURNDRITEMMTLREF *)fgeom;
+                item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+                item->unknown_34->alpha = nurndr_alpha;
+                item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                item->unknown_34->view = *NuCameraGetViewMtx();
+                item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                item->unknown_34->light_col[0].one = 1.0f;
+                item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                item->unknown_34->light_col[1].one = 1.0f;
+                item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                item->unknown_34->light_col[2].one = 1.0f;
+                item->unknown_34->ambient.col = render_state.ambient_intensity;
+                item->unknown_34->ambient.one = 1.0f;
+                NuRndrGetSpecularMtx(&item->unknown_34->specular, fgeom->mtl);
+                item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                item->effect = 0;
+                item->unknown_30 = (short)nurndr_burst_count;
+                NuMtlAddRndrItem(fgeom->mtl, item);
+            }
+        }
+    }
+    nurndr_burst_count = 0;
+    nurndr_burst_gobj = NULL;
+}
+
+/* NuRndrBurstObjEnd without the face-on geometry, also for an empty burst. */
+void NuRndrBurstObjEndNoClip(void) {
+    NUGEOM *geom;
+    NURNDRITEM *item;
+    NUMTX *mtxs;
+    float *alphas;
+    int i;
+
+    g_unk00654574 -= nurndr_burst_count;
+    mtxs = &nurndr_mtx_pool[g_unk00654574];
+    g_unk0065457c -= nurndr_burst_count;
+    alphas = &nurndr_alpha_pool[g_unk0065457c];
+    for (i = 0; i < nurndr_burst_count; i++) {
+        mtxs[i] = nurndr_burst_mtx_base[i];
+        alphas[i] = nurndr_burst_alpha_base[i];
+    }
+    for (geom = nurndr_burst_gobj->geom; geom != NULL; geom = geom->next) {
+        if (g_unk00654578 != 0) {
+            g_unk00654578--;
+            item = &nurndr_items[g_unk00654578];
+            item->type = 5;
+            item->flags = g_unk0330a004 | 1;
+            item->unknown_0c = nurndr_unk_337a288;
+            item->unknown_10 = nurndr_unk_2cb9f18;
+            item->unknown_14 = 1;
+            item->unknown_28 = alphas;
+            item->unknown_1c = mtxs;
+            item->unknown_20 = geom;
+            item->unknown_24 = NULL;
+            item->effect = PCSelectEffect(item);
+            item->unknown_30 = (short)nurndr_burst_count;
+            item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+            item->unknown_34->alpha = nurndr_alpha;
+            item->unknown_34->viewproj = *NuCameraGetVPMtx();
+            item->unknown_34->view = *NuCameraGetViewMtx();
+            item->unknown_34->projection = *NuCameraGetProjectionMtx();
+            item->unknown_34->light_dir[0] = render_state.light_direction[0];
+            item->unknown_34->light_dir[1] = render_state.light_direction[1];
+            item->unknown_34->light_dir[2] = render_state.light_direction[2];
+            item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+            item->unknown_34->light_col[0].one = 1.0f;
+            item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+            item->unknown_34->light_col[1].one = 1.0f;
+            item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+            item->unknown_34->light_col[2].one = 1.0f;
+            item->unknown_34->ambient.col = render_state.ambient_intensity;
+            item->unknown_34->ambient.one = 1.0f;
+            NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+            item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+            NuMtlAddRndrItem(geom->mtl, item);
+        }
+    }
+    nurndr_burst_count = 0;
+    nurndr_burst_gobj = NULL;
+}
+
+int NuRndrGobjSkin(NUGOBJ *gobj, int njoints, NUMTX *wm) {
+    NUGEOM *geom;
+    NURNDRITEM *item;
+    NUMTL *mtl;
+    NUVEC centre;
+    float dist;
+    NUMTX *mtxs;
+    int i;
+
+    if (gobj->flags & 2) {
+        if (gobj->exdata.lod.centre_at_origin) {
+            dist = NuCameraDistSqr((NUVEC *)&wm->_30);
+        } else {
+            NuVecMtxTransform(&centre, &gobj->cntr, wm);
+            dist = NuCameraDistSqr(&centre);
+        }
+        if (nurndr_force_lod == 0) {
+            while ((gobj->flags & 2) && dist < gobj->exdata.lod.dist2) {
+                gobj = gobj->next_gobj;
+            }
+        }
+    }
+    g_unk00654574 -= njoints;
+    mtxs = &nurndr_mtx_pool[g_unk00654574];
+    for (i = 0; i < njoints; i++) {
+        mtxs[i] = wm[i];
+    }
+    for (geom = gobj->geom; geom != NULL; geom = geom->next) {
+        if (g_unk00654578 != 0) {
+            g_unk00654578--;
+            item = &nurndr_items[g_unk00654578];
+            item->type = 2;
+            item->flags = g_unk0330a004;
+            item->unknown_0c = nurndr_unk_337a288;
+            item->unknown_10 = nurndr_unk_2cb9f18;
+            item->unknown_14 = 1;
+            item->unknown_1c = mtxs;
+            item->unknown_20 = geom;
+            item->unknown_24 = NULL;
+            item->effect = PCSelectEffect(item);
+            item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+            item->unknown_34->alpha = nurndr_alpha;
+            item->unknown_34->viewproj = *NuCameraGetVPMtx();
+            item->unknown_34->view = *NuCameraGetViewMtx();
+            item->unknown_34->projection = *NuCameraGetProjectionMtx();
+            item->unknown_34->light_dir[0] = render_state.light_direction[0];
+            item->unknown_34->light_dir[1] = render_state.light_direction[1];
+            item->unknown_34->light_dir[2] = render_state.light_direction[2];
+            item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+            item->unknown_34->light_col[0].one = 1.0f;
+            item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+            item->unknown_34->light_col[1].one = 1.0f;
+            item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+            item->unknown_34->light_col[2].one = 1.0f;
+            item->unknown_34->ambient.col = render_state.ambient_intensity;
+            item->unknown_34->ambient.one = 1.0f;
+            NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+            item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+            mtl = nurndr_override_mtl;
+            if (mtl != NULL) {
+                NuMtlAddRndrItem(mtl, item);
+            } else if (nurndr_forced_mtl_table != NULL && geom->mtl->special_id != 0) {
+                mtl = nurndr_forced_mtl_table[geom->mtl->special_id];
+                if (mtl != NULL) {
+                    NuMtlAddRndrItem(mtl, item);
+                }
+            } else if ((mtl = nurndr_forced_mtl) != NULL) {
+                NuMtlAddRndrItem(mtl, item);
+            } else {
+                NuMtlAddRndrItem(geom->mtl, item);
+            }
+        }
+    }
+    return 2;
+}
+
+int NuRndrGobjSkin2(NUGOBJ *gobj, int njoints, NUMTX *wm, DEFORMERWEIGHTSARRAY *dwa) {
+    NUGEOM *geom;
+    NURNDRITEM *item;
+    NUMTL *mtl;
+    NUMTX *mtxs;
+    int flag;
+    int i;
+
+    NuCameraClipTestExtents(&gobj->min, &gobj->max, wm, 0.0f, 0);
+    flag = NuCameraClipTestExtents(&gobj->min, &gobj->max, wm, 0.0f, 0);
+    if (flag != 0) {
+        g_unk00654574 -= njoints;
+        mtxs = &nurndr_mtx_pool[g_unk00654574];
+        for (i = 0; i < njoints; i++) {
+            mtxs[i] = wm[i];
+        }
+        for (geom = gobj->geom; geom != NULL; geom = geom->next) {
+            if (g_unk00654578 != 0) {
+                g_unk00654578--;
+                item = &nurndr_items[g_unk00654578];
+                item->type = 3;
+                item->flags = g_unk0330a004;
+                if (flag == 1) {
+                    item->flags = g_unk0330a004 | 1;
+                }
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_14 = 1;
+                item->unknown_28 = dwa;
+                item->unknown_1c = mtxs;
+                item->unknown_20 = geom;
+                item->unknown_24 = NULL;
+                item->effect = PCSelectEffect(item);
+                item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+                item->unknown_34->alpha = nurndr_alpha;
+                item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                item->unknown_34->view = *NuCameraGetViewMtx();
+                item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                item->unknown_34->light_col[0].one = 1.0f;
+                item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                item->unknown_34->light_col[1].one = 1.0f;
+                item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                item->unknown_34->light_col[2].one = 1.0f;
+                item->unknown_34->ambient.col = render_state.ambient_intensity;
+                item->unknown_34->ambient.one = 1.0f;
+                NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+                item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                mtl = nurndr_override_mtl;
+                if (mtl != NULL) {
+                    NuMtlAddRndrItem(mtl, item);
+                } else if (nurndr_forced_mtl_table != NULL && geom->mtl->special_id != 0) {
+                    mtl = nurndr_forced_mtl_table[geom->mtl->special_id];
+                    if (mtl != NULL) {
+                        NuMtlAddRndrItem(mtl, item);
+                    }
+                } else if ((mtl = nurndr_forced_mtl) != NULL) {
+                    NuMtlAddRndrItem(mtl, item);
+                } else {
+                    NuMtlAddRndrItem(geom->mtl, item);
+                }
+            }
+        }
+    }
+    return flag;
+}
+
+/* A node of a tree that NuRndrNode draws. */
+typedef struct nurndrnode_s {
+    char pad_00[8];
+    int type; /* 1: a graphics object, 2, 3: only a matrix, 4: a skinned one */
+    char pad_0c[8];
+    struct nurndrnode_s *child;
+    struct nurndrnode_s *next;
+    char pad_1c[4];
+    NUGOBJ *gobj;
+    char pad_24[4];
+    int njoints;
+    struct nurndrnode_s **joints;
+    NUMTX *joint_mtxs;
+    char pad_34[0x60 - 0x34];
+    NUMTX mtx_60;
+    NUMTX mtx_a0;
+} NURNDRNODE;
+
+NUMTX g_unk00ce9c48[1];
+
+int NuRndrNodeWithMtx(NURNDRNODE *node, NUMTX *wm) {
+    NUMTX *mtx = wm;
+    int i;
+
+    switch (node->type) {
+        case 2:
+            mtx = &node->mtx_60;
+            break;
+        case 3:
+            mtx = &node->mtx_a0;
+            break;
+        case 4:
+            for (i = 0; i < node->njoints; i++) {
+                NuMtxMul(&g_unk00ce9c48[i], &node->joint_mtxs[i], &node->joints[i]->mtx_a0);
+            }
+            NuRndrGobjSkin(node->gobj, node->njoints, g_unk00ce9c48);
+            break;
+        case 1:
+            NuRndrGScnObjClipFlag(node->gobj, wm, 0);
+            break;
+    }
+    for (node = node->child; node != NULL; node = node->next) {
+        NuRndrNodeWithMtx(node, mtx);
+    }
+    return 1;
+}
+
+int NuRndrNode(NURNDRNODE *node) {
+    NUMTX mtx;
+
+    NuMtxSetIdentity(&mtx);
+    return NuRndrNodeWithMtx(node, &mtx);
+}
+
+int NuRndrPanelGobj(NUGOBJ *gobj, NUMTX *wm, DEFORMERWEIGHTSARRAY *dwa) {
+    NUVEC min;
+    NUVEC max;
+    NUGEOM *geom;
+    NURNDRITEM *item;
+    NUMTX *mtx;
+    int flag;
+
+    min = gobj->min;
+    max = gobj->max;
+    NuVecAdd(&min, &gobj->min, &gobj->exdata.origin);
+    NuVecAdd(&max, &gobj->max, &gobj->exdata.origin);
+    flag = NuCameraClipTestExtents(&min, &max, wm, 0.0f, 0);
+    if (flag != 0) {
+        g_unk00654574--;
+        mtx = &nurndr_mtx_pool[g_unk00654574];
+        *mtx = *wm;
+        for (geom = gobj->geom; geom != NULL; geom = geom->next) {
+            if (g_unk00654578 != 0) {
+                g_unk00654578--;
+                item = &nurndr_items[g_unk00654578];
+                item->type = 0;
+                item->flags = g_unk0330a004;
+                if (flag == 1) {
+                    item->flags = g_unk0330a004 | 1;
+                }
+                item->unknown_0c = nurndr_unk_337a288;
+                item->unknown_10 = nurndr_unk_2cb9f18;
+                item->unknown_14 = 1;
+                item->unknown_1c = mtx;
+                item->unknown_20 = geom;
+                item->unknown_24 = NULL;
+                item->unknown_28 = dwa;
+                item->effect = PCSelectEffect(item);
+                item->unknown_34 = &nurndr_itemdata[g_unk00654578];
+                item->unknown_34->alpha = nurndr_alpha;
+                item->unknown_34->viewproj = *NuCameraGetVPMtx();
+                item->unknown_34->view = *NuCameraGetViewMtx();
+                item->unknown_34->projection = *NuCameraGetProjectionMtx();
+                item->unknown_34->light_dir[0] = render_state.light_direction[0];
+                item->unknown_34->light_dir[1] = render_state.light_direction[1];
+                item->unknown_34->light_dir[2] = render_state.light_direction[2];
+                item->unknown_34->light_col[0].col = render_state.light_intensity[0];
+                item->unknown_34->light_col[0].one = 1.0f;
+                item->unknown_34->light_col[1].col = render_state.light_intensity[1];
+                item->unknown_34->light_col[1].one = 1.0f;
+                item->unknown_34->light_col[2].col = render_state.light_intensity[2];
+                item->unknown_34->light_col[2].one = 1.0f;
+                item->unknown_34->ambient.col = render_state.ambient_intensity;
+                item->unknown_34->ambient.one = 1.0f;
+                NuRndrGetSpecularMtx(&item->unknown_34->specular, geom->mtl);
+                item->unknown_34->unknown_1a8 = NuRndIsReflectionGobj();
+                if (nurndr_override_mtl != NULL) {
+                    NuMtlAddRndrItem(nurndr_override_mtl, item);
+                } else {
+                    NuMtlAddRndrItem(geom->mtl, item);
+                }
+            }
+        }
+    }
+    return flag;
+}
+
+int NuRndrGScene(NUGSCN *scn, float dt) {
+    NUANIMDATA **animdatas;
+    NUANIMDATA *animdata;
+    NUINSTANIM *instanim;
+    NUINSTANCE *inst;
+    NUANIMTIME atime;
+    NUMTX mtx;
+    float ltime;
+    int i;
+
+    for (i = 0; i < scn->numinstance; i++) {
+        inst = &scn->instances[i];
+        instanim = inst->anim;
+        if ((inst->flags.visitest & inst->flags.visible) && instanim != NULL) {
+            if (scn->instanimdata != NULL && *(animdatas = &scn->instanimdata[instanim->anim_ix]) != NULL) {
+                animdata = *animdatas;
+                ltime = 1.0f;
+                if (animdata != NULL && instanim->playing) {
+                    instanim->ltime += dt * instanim->tfactor;
+                    if (instanim->waiting && instanim->ltime >= instanim->tfirst) {
+                        instanim->waiting = 0;
+                        instanim->ltime -= instanim->tfirst - 1.0f;
+                    }
+                    if (!instanim->waiting) {
+                        if (instanim->tinterval + animdata->time <= instanim->ltime) {
+                            if (instanim->repeating) {
+                                if (instanim->oscillate) {
+                                    instanim->backwards = !instanim->backwards;
+                                }
+                            } else {
+                                instanim->playing = 0;
+                            }
+                            instanim->ltime = 1.0f;
+                        } else if (instanim->ltime > animdata->time) {
+                            ltime = animdata->time;
+                        } else {
+                            ltime = instanim->ltime;
+                        }
+                        if (instanim->backwards) {
+                            ltime = animdata->time + 1.0f - ltime;
+                        }
+                    }
+                }
+                NuAnimDataCalcTime(animdata, ltime, &atime);
+                NuAnimCurveSetApplyToMatrix(*animdata->chunks[atime.chunk]->animcurvesets, &atime, &mtx);
+                instanim->mtx = mtx;
+                NuMtxTranslate(&instanim->mtx, (NUVEC *)&scn->instances[i].mtx._30);
+            }
+            NuRndrGScnObjClipFlag(scn->gobjs[scn->instances[i].objid], &instanim->mtx, 0);
+        }
+    }
+    return 1;
+}
+
+void NuRndrBurstObjEndCntNoClip(int count) {
+    nurndr_burst_count = count;
+    NuRndrBurstObjEndNoClip();
+}
+
+NUMTX g_unk0388af40[1];
+
+NUMTX g_unk03830c40[1];
+
+int NuHGobjRndr2(NUHGOBJ *hgobj, NUMTX *wm, int layer) {
+    int i;
+
+    for (i = 0; i < hgobj->num_joints; i++) {
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            NuMtxMul(&g_unk0388af40[i], &hgobj->T[i], wm);
+        } else {
+            NuMtxMul(&g_unk0388af40[i], &hgobj->T[i], &g_unk0388af40[hgobj->joints[i].parent_ix]);
+        }
+    }
+    layer--;
+    if (hgobj->layers[layer].gobjs != NULL) {
+        for (i = 0; i < hgobj->num_joints; i++) {
+            if (hgobj->layers[layer].gobjs[i] != NULL) {
+                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[layer].gobjs[i], &g_unk0388af40[i], 0);
+            }
+        }
+    }
+    if (hgobj->layers[layer].blend_gobjs != NULL) {
+        for (i = 0; i < hgobj->num_joints; i++) {
+            if (hgobj->layers[layer].blend_gobjs[i] != NULL) {
+                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[layer].blend_gobjs[i], &g_unk0388af40[i], 0);
+            }
+        }
+    }
+    for (i = 0; i < hgobj->num_joints; i++) {
+        NuMtxMul(&g_unk03830c40[i], &hgobj->INV_WT[i], &g_unk0388af40[i]);
+    }
+    if (hgobj->layers[layer].skin_gobj != NULL) {
+        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[layer].skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
+    }
+    if (hgobj->layers[layer].blend_skin_gobj != NULL) {
+        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[layer].blend_skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
+    }
+    return 1;
+}
+
+int NuHGobjRndrMtx(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, short *layers, NUMTX *mtx_array) {
+    return NuHGobjRndrMtxDwa(hgobj, wm, nlayers, layers, mtx_array, NULL, 0);
+}
+
+static NUMTL *nurndr_bloom_mtl;
+
+float nurndr_bloom_rect[4] = {0.0f, 0.0f, 640.0f, 224.0f};
+
+void NuRndrBloom(float threshold, float strength) {
+    int alpha;
+    unsigned int col;
+    float fa;
+    float s;
+    unsigned int state_zwrite;
+    unsigned int state_zenable;
+    unsigned int state_stencil;
+    NUMTL *mtl;
+
+    s = strength * 0.6f;
+    if (!(threshold > 0.0f)) {
+        threshold = 0.0f;
+    } else if (!(threshold < 1.0f)) {
+        threshold = 1.0f;
+    }
+    fa = (!(s > 0.0f)) ? 0.0f : ((!(s < 1.0f)) ? 1.0f : s);
+    fa = fa * 255.0f;
+    alpha = (int)fa;
+    col = (alpha << 24) | 0xffffff;
+    d3dGetRenderState(14, &state_zwrite);
+    d3dGetRenderState(7, &state_zenable);
+    d3dGetRenderState(0x34, &state_stencil);
+    PCRndrBloom(threshold);
+    if (nurndr_bloom_mtl == NULL) {
+        nurndr_bloom_mtl = NuMtlCreate(1);
+        mtl = nurndr_bloom_mtl;
+        mtl->tid = (short)pc_bloom_rt[3];
+        mtl->attrib.utc = 1;
+        mtl->attrib.vtc = 1;
+        mtl->attrib.alpha = 2;
+        mtl->attrib.zmode = 3;
+        mtl->attrib.atst = 1;
+        NuMtlUpdate(mtl);
+    }
+    nurndr_inscene = 1;
+    g_unk0330a034 = 0;
+    PCBeginScene(1);
+    NuRndrBegin2d(4, 7, nurndr_bloom_mtl);
+    NuRndrVtxCol2d(col);
+    NuRndrVtxUV2d(0.03125f, 0.03125f);
+    NuRndrAddVtx2d(nurndr_bloom_rect[0], nurndr_bloom_rect[1]);
+    NuRndrVtxCol2d(col);
+    NuRndrVtxUV2d(1.0f, 1.0f);
+    NuRndrAddVtx2d(nurndr_bloom_rect[2] + nurndr_bloom_rect[0], nurndr_bloom_rect[3] + nurndr_bloom_rect[1]);
+    NuRndrEnd2d();
+    FUN_00580a40();
+    NuRndrEndScene();
+    d3dSetRenderState(7, state_zenable);
+    d3dSetRenderState(14, state_zwrite);
+    d3dSetRenderState(0x34, state_stencil);
 }

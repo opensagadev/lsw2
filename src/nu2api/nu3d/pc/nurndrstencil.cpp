@@ -717,6 +717,58 @@ extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
 void Unk_0057f250(void) {
 }
 
+extern "C" void PCRndrDrawItem(NURNDRITEM *item) {
+    unsigned int passes;
+    unsigned int i;
+    int stencil;
+    ID3DXEffect *effect;
+    NUGEOMPRIM *prim;
+
+    i = 0;
+    if (item->unknown_20->vb[0] != 0) {
+        d3dSetStreamSource(0, (void *)item->unknown_20->vb[0], item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
+                           NuPCVertexSize(item->unknown_20->vtxtype));
+    }
+    if (item->unknown_20->ib != 0) {
+        d3dSetIndices((void *)item->unknown_20->ib);
+    }
+    if ((item->type == 2 || item->type == 3) && item->unknown_34->unknown_1a8 == 0) {
+        stencil = 1;
+    } else if (item->type == 0 && item->unknown_20 != NULL && item->unknown_20->mtl->attrib.fill) {
+        stencil = 1;
+    } else {
+        stencil = 0;
+    }
+    if (PCEffectBegin(item, NULL, NULL) != 2) {
+        if (stencil) {
+            d3dSetRenderState(0x34, 1);
+            d3dSetRenderState(0x37, 3);
+            d3dSetRenderState(0x38, 8);
+            d3dSetRenderState(0x36, 1);
+            d3dSetRenderState(0x39, 0);
+        }
+        effect = pc_effects[item->effect].effect;
+        prim = item->unknown_20->prim;
+        effect->Begin(&passes, 1);
+        for (i = 0; i < passes; i++) {
+            effect->BeginPass(i);
+            if (prim->type == 3 && prim->unknown_08 == 0) {
+                d3dDrawPrimitive(5, 0, item->unknown_20->nverts - 2);
+            } else if (prim->type == 2 && prim->unknown_08 == 0) {
+                d3dDrawPrimitive(4, 0, item->unknown_20->nverts / 3);
+            } else if (prim->primtype == 4 || prim->primtype == 5) {
+                d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);
+            }
+            effect->EndPass();
+        }
+        effect->End();
+        PCEffectEnd(item, NULL, effect);
+        if (stencil) {
+            d3dSetRenderState(0x34, 0);
+        }
+    }
+}
+
 extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
     unsigned int passes;
     unsigned int i;
@@ -744,6 +796,228 @@ extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
         PCEffectEnd(item, NULL, NULL);
         if (*((unsigned char *)item->unknown_20->mtl + 0x9e) == 0xff) {
             d3dSetRenderState(0x80, 0);
+        }
+    }
+}
+
+/* One vertex of a face-on sprite (0x18 bytes; vertex type 0x51: position, colour, uv). */
+typedef struct pcfaceonvert_s {
+    NUVEC pos;
+    unsigned int colour;
+    float u;
+    float v;
+} PCFACEONVERT;
+
+/* The sprites' vertices: six for each sprite of a geometry, drawn together. */
+PCFACEONVERT pc_faceon_verts[6000];
+
+/* Sets the effect's diffuse texture from a material's texture id (0: the white texture;
+ * bit 15: one of the material's animated textures). */
+#define SET_DIFFUSE_TEXTURE(fx, mtl)                                                                                                       \
+    if ((mtl)->tid != 0) {                                                                                                                 \
+        if ((mtl)->tid & (short)0x8000) {                                                                                                  \
+            (fx)->SetTexture("textureDiffuse", (mtl)->anim_textures[(mtl)->tid & 0x7fff]);                                                 \
+        } else {                                                                                                                           \
+            (fx)->SetTexture("textureDiffuse", NuTexGetD3DTexture((mtl)->tid));                                                            \
+        }                                                                                                                                  \
+    } else {                                                                                                                               \
+        (fx)->SetTexture("textureDiffuse", pc_white_texture);                                                                              \
+    }
+
+/* Appends a vertex of the sprite being built (its position, colour and uv). */
+#define ADD_VERT(pos_, u_, v_)                                                                                                             \
+    pc_faceon_verts[nverts].pos = (pos_);                                                                                                  \
+    pc_faceon_verts[nverts].colour = sprite->colour;                                                                                       \
+    pc_faceon_verts[nverts].u = (u_);                                                                                                      \
+    pc_faceon_verts[nverts].v = (v_);                                                                                                      \
+    nverts++;
+
+/* Draws a list of face-on sprite geometries: each sprite is a quad of two triangles facing
+ * the camera, sized by the geometry's mean scale. */
+extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
+    NUFACEONGEOM *fgeom;
+    ID3DXEffect *effect;
+    NUMTL *mtl;
+    NUMTX face;
+    NUVEC rot;
+    NUVEC pos;
+    unsigned int passes;
+    DWORD state_alpha;
+    DWORD state_z;
+    float magsqr;
+    float magsqr2;
+    float scale;
+    int nverts;
+    int n;
+    NUFACEON *sprite;
+    NUVEC t;
+    float p0x;
+    float p0y;
+    float p0z;
+    float p1x;
+    float p1y;
+    float p1z;
+    float rx;
+    float ry;
+    float rz;
+    float uvx;
+    float uy;
+    float uz;
+    float ux;
+    float vx;
+
+    nverts = 0;
+    fgeom = (NUFACEONGEOM *)item->unknown_24;
+    mtl = fgeom->mtl;
+    magsqr = NuVecMagSqr((NUVEC *)((char *)item->unknown_1c + 0x10));
+    magsqr2 = NuVecMagSqr((NUVEC *)item->unknown_1c);
+    NUMTX mtx = *(NUMTX *)item->unknown_1c;
+    mtx._30 = 0.0f;
+    mtx._31 = 0.0f;
+    mtx._32 = 0.0f;
+    scale = (float)(sqrt((magsqr2 + magsqr) * 0.5f)) * 0.5f;
+    unsigned int pass;
+    if (pc_effects[item->effect].effect != NULL) {
+        PCSetVertexDeclaration(0x14);
+        effect = pc_effects[item->effect].effect;
+        pc_effects[item->effect].Begin(item, NULL);
+        effect->Begin(&passes, 1);
+        if (item->effect != 22 && mtl != NULL) {
+            SET_DIFFUSE_TEXTURE(effect, mtl);
+        }
+        for (pass = 0; pass < passes; pass++) {
+            effect->BeginPass(pass);
+            if (fgeom != NULL) {
+                do {
+                    if (fgeom->mtl != mtl) {
+                        NuTexSetMtl(fgeom->mtl);
+                        NuMtlSetRenderStates(fgeom->mtl);
+                        if (22 != item->effect) {
+                            SET_DIFFUSE_TEXTURE(effect, ((NUFACEONGEOM *)item->unknown_24)->mtl);
+                        }
+                        effect->CommitChanges();
+                        mtl = fgeom->mtl;
+                    }
+                    sprite = fgeom->faceons;
+                    n = fgeom->nfaceons;
+                    while (n > 0) {
+                        ux = scale * sprite->width;
+                        vx = scale * sprite->height;
+                        NuVecMtxRotate(&rot, &sprite->pos, &mtx);
+                        pos.x = rot.x + ((NUMTX *)item->unknown_1c)->_30;
+                        pos.y = rot.y + ((NUMTX *)item->unknown_1c)->_31;
+                        pos.z = rot.z + ((NUMTX *)item->unknown_1c)->_32;
+                        NuMtxCalcCheapFaceOn(&face, &pos);
+                        rx = face._00 * ux;
+                        uvx = face._10 * vx;
+                        ry = face._01 * ux;
+                        uy = face._11 * vx;
+                        rz = face._02 * ux;
+                        uz = face._12 * vx;
+                        t.x = p0x = (face._30 - rx) + uvx;
+                        t.y = p0y = (face._31 - ry) + uy;
+                        t.z = p0z = (face._32 - rz) + uz;
+                        ADD_VERT(t, 1.0f, 0.0f);
+                        t.x = p1x = (rx - uvx) + face._30;
+                        t.y = p1y = (ry - uy) + face._31;
+                        t.z = p1z = (rz - uz) + face._32;
+                        ADD_VERT(t, 0.0f, 1.0f);
+                        t.x = (face._30 + uvx) + rx;
+                        t.y = (face._31 + uy) + ry;
+                        t.z = (face._32 + uz) + rz;
+                        ADD_VERT(t, 0.0f, 0.0f);
+                        t.x = p0x;
+                        t.y = p0y;
+                        t.z = p0z;
+                        ADD_VERT(t, 1.0f, 0.0f);
+                        t.x = face._30 - (uvx + rx);
+                        t.y = face._31 - (uy + ry);
+                        t.z = face._32 - (uz + rz);
+                        ADD_VERT(t, 1.0f, 1.0f);
+                        t.x = p1x;
+                        t.y = p1y;
+                        t.z = p1z;
+                        ADD_VERT(t, 0.0f, 1.0f);
+                        sprite++;
+                        n--;
+                    }
+                    NuMtlSetAlphaTest(mtl);
+                    if (mtl->attrib.alpha == 10) {
+                        if (1 == mtl->attrib.atst) {
+                            d3dSetRenderState(15, 1);
+                            d3dSetRenderState(25, 7);
+                            d3dSetRenderState(24, 0x80);
+                        }
+                        d3dGetRenderState(14, &state_z);
+                        d3dSetRenderState(14, 1);
+                        d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
+                        d3dSetRenderState(14, state_z);
+                    } else {
+                        d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
+                        if (mtl->attrib.alpha != 0 && mtl->attrib.atst != 1) {
+                            d3dGetRenderState(168, &state_alpha);
+                            d3dGetRenderState(14, &state_z);
+                            NuMtlSetAlphaFail(mtl);
+                            d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
+                            d3dSetRenderState(168, state_alpha);
+                            d3dSetRenderState(14, state_z);
+                        }
+                    }
+                    nverts = 0;
+                    fgeom = fgeom->next;
+                } while (NULL != fgeom);
+            }
+            effect->EndPass();
+        }
+        effect->End();
+        PCEffectEnd(item, NULL, NULL);
+    }
+}
+
+extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
+    float v[4];
+    float *alphas;
+    unsigned int passes;
+    int n;
+    unsigned int i;
+    PCEFFECT *fx;
+    ID3DXEffect *effect;
+    NUGEOMPRIM *prim;
+
+    prim = item->unknown_20->prim;
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 1.0f;
+    alphas = (float *)item->unknown_28;
+    if (PCEffectBegin(item, NULL, NULL) != 2) {
+        if (item->unknown_20->vb[0] != 0) {
+            d3dSetStreamSource(0, (void *)item->unknown_20->vb[0],
+                               item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
+                               NuPCVertexSize(item->unknown_20->vtxtype));
+        }
+        if (item->unknown_20->ib != 0) {
+            d3dSetIndices((void *)item->unknown_20->ib);
+        }
+        if (item->unknown_20->nverts != 0) {
+            effect = pc_effects[item->effect].effect;
+            effect->Begin(&passes, 1);
+            for (n = 0; n < item->unknown_30; n++) {
+                fx = &pc_effects[item->effect];
+                fx->effect->SetMatrix(fx->params[PCFX_MTXWORLD].handle, (D3DMATRIX *)&((NUMTX *)item->unknown_1c)[n]);
+                if (alphas != NULL) {
+                    v[3] = alphas[n];
+                }
+                fx = &pc_effects[item->effect];
+                fx->effect->SetVector(fx->params[PCFX_ALPHAANIMUV].handle, v);
+                for (i = 0; i < passes; i++) {
+                    effect->BeginPass(i);
+                    d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);
+                    effect->EndPass();
+                }
+            }
+            effect->End();
+            PCEffectEnd(item, NULL, NULL);
         }
     }
 }

@@ -38,6 +38,17 @@ __inline char *slotname(int index) {
     return slot_file;
 }
 
+char *slotfolder(int index) {
+    static char name[256];
+    char folder[256];
+
+    FUN_0059ba90(name);
+    sprintf(folder, "savegame_%d", index);
+    strcat(name, "\\");
+    strcat(name, folder);
+    return name;
+}
+
 /* The unused buffers here and below give the functions the original's /GS cookie (any
  * local array over 4 bytes does, and an unused one takes no stack); perhaps they were
  * used by debug-only code. */
@@ -55,6 +66,15 @@ char *fullslotname(int index) {
     strcpy(name, slotfolder(index));
     strcat(name, "\\");
     strcat(name, slotname(index));
+    return name;
+}
+
+char *fullcodename(int index) {
+    static char name[256];
+
+    strcpy(name, slotfolder(index));
+    strcat(name, "\\");
+    strcat(name, "code.bin");
     return name;
 }
 

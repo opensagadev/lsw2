@@ -173,6 +173,15 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
                                          NUVEC *trans1, NUVEC *loc_off);
 void NuAnimCurve2SetApplyToJoint(NUANIMCURVE2 *animcurveset, char *curveflags, char curvesetflags, NUANIMTIME *atime,
                                  NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T, NUJOINTANIM *offset);
+void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curveflags1, char curvesetflags1, NUANIMTIME *atime1,
+                                               NUANIMCURVE2 *curves2, char *curveflags2, char curvesetflags2, NUANIMTIME *atime2,
+                                               float blend, NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T,
+                                               NUJOINTANIM *offset, NUVEC *trans1, NUVEC *trans2, NUVEC *loc_off);
+void NuAnimCurve2SetApplyBlendToJoint2(NUANIMCURVE2 *curves1, char *curveflags1, char curvesetflags1, NUANIMTIME *atime1,
+                                       NUANIMCURVE2 *curves2, char *curveflags2, char curvesetflags2, NUANIMTIME *atime2, float blend,
+                                       NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T, NUJOINTANIM *offset);
+void NuAnimCurveSetApplyBlendToJoint2(NUANIMCURVESET *first, NUANIMTIME *first_time, NUANIMCURVESET *second, NUANIMTIME *second_time,
+                                      float blend, NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T, NUJOINTANIM *offset);
 void NuAnimCurveSetApplyToMatrix(NUANIMCURVESET *animcurveset, NUANIMTIME *atime, NUMTX *T);
 void NuAnimCurve2SetApplyToMatrix(NUANIMCURVE2 *animcurveset, char *curveflags, char curvesetflags, NUANIMTIME *atime, NUMTX *T);
 void NuPause(int paused);

@@ -1244,8 +1244,8 @@ extern "C" void PCReleaseRenderResources(void);
 extern "C" void NuRndrQueueReleaseBuffers(void);
 extern "C" int pc_render_flags;
 extern IDirect3DSurface9 *pc_target_quarter_surface;
-int pc_copy_back_buffer_pending;
-int pc_unknown_3518780;
+extern "C" int pc_copy_back_buffer_pending = 0;
+extern "C" int pc_unknown_3518780 = 0;
 int pc_feature_3513dec;
 int pc_feature_3513e0c;
 

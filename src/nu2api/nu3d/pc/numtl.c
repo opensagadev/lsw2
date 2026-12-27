@@ -137,7 +137,7 @@ static int unknown_348c8b0[NUMTL_RENDERPLANES];
 
 static int g_unk00654fd4 = 0x400;
 
-static int g_unk0338240c;
+int g_unk0338240c;
 
 static int g_unk03382394;
 
@@ -385,22 +385,22 @@ void NuMtlRenderListAdd(NUMTLRENDERITEM *item) {
     item->next = NULL;
 }
 
-void Unk_00560510(void) {
+void NuMtlGet2dBuffer(void) {
 }
 
-void Unk_00560520(void) {
+void NuMtlGet3dBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend) {
 }
 
-void Unk_00560530(void) {
+void NuMtlGet3dStripBuffer(void) {
 }
 
-void Unk_00560540(void) {
+void NuMtlGet3dShadowBuffer(void) {
 }
 
-void Unk_00560550(void) {
+void NuMtlGet3dDebBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend) {
 }
 
-void Unk_00560560(void) {
+void NuMtlGet3dDebBuffer2(void) {
 }
 
 void NuRndrChangeRenderOrder(int order) {

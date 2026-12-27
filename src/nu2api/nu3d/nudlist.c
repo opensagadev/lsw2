@@ -187,6 +187,26 @@ static __inline void DisplayListRemoveSortPri(NUSORTPRI *pri) {
     global_dlist_manager.nsort_pris--;
 }
 
+NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *item, NUMTL *mtl, VARIPTR *buff, VARIPTR buffend) {
+    item = buff->item;
+    buff->intaddr += 8 * sizeof(NUDISPLAYLISTITEM);
+    item[0].type = 0x85;
+    item[0].next = &item[items_per_mtl - 1];
+    item[0].id = 1;
+    NuDisplayListAddClut(&item[1], mtl->tid);
+    NuDisplayListAddTexture(&item[2], mtl->tid);
+    NuDisplayListAddMaterialState(&item[3], mtl);
+    NuDisplayListAddMicrocode(&item[4], mtl);
+    NuDisplayListAddLightState(&item[5], mtl);
+    item[6].next = &item[items_per_mtl - 1];
+    item[6].type = 0x8b;
+    item[6].id = 1;
+    item[7].type = 0x84;
+    item[7].next = NULL;
+    item[7].id = 4;
+    return item;
+}
+
 void PCDisplayListCriticalSectionEnter(void) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
 }

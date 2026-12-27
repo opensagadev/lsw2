@@ -257,6 +257,62 @@ void NuHGobjEvalAnim2X(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUAN
     }
 }
 
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa(int nlayers, short *layers, NUANIMDATA *vtxanim, float vtxtime) {
+    DEFORMERWEIGHTSARRAY **array_dwa;
+    DEFORMERWEIGHTSARRAY *dwa;
+    NUANIMTIME atimeblendanim;
+    NUANIMCURVESET *set;
+    int i;
+    int j;
+    int blend_cnt;
+    int layer;
+
+    array_dwa = NULL;
+    if (vtxanim != NULL && nlayers != 0) {
+        NuAnimDataCalcTime(vtxanim, vtxtime, &atimeblendanim);
+        if (layers == NULL) {
+            nlayers = 1;
+        }
+        array_dwa = NuRndrCreateBlendShapeDWAPointers(nlayers);
+        memset(array_dwa, 0, (nlayers * sizeof(DEFORMERWEIGHTSARRAY *) + 15) >> 4);
+        if (array_dwa != NULL) {
+            for (i = 0; i < nlayers; i++) {
+                if (layers != NULL) {
+                    layer = layers[i];
+                    if (layer < 0) {
+                        continue;
+                    }
+                    if (layer >= vtxanim->chunks[atimeblendanim.chunk]->numnodes) {
+                        array_dwa[i] = NuRndrCreateBlendShapeDeformerWeightsArray(0);
+                        continue;
+                    }
+                } else {
+                    layer = 0;
+                }
+                if (vtxanim->chunks[atimeblendanim.chunk]->animcurvesets[layer] != NULL) {
+                    blend_cnt = vtxanim->chunks[atimeblendanim.chunk]->animcurvesets[layer]->ncurves;
+                } else {
+                    array_dwa[i] = NuRndrCreateBlendShapeDeformerWeightsArray(0);
+                    continue;
+                }
+                dwa = NuRndrCreateBlendShapeDeformerWeightsArray(blend_cnt);
+                array_dwa[i] = dwa;
+                if (dwa != NULL) {
+                    for (j = 0; j < blend_cnt; j++) {
+                        set = vtxanim->chunks[atimeblendanim.chunk]->animcurvesets[layer];
+                        if (set->set[j] != NULL) {
+                            dwa->blend_factors[j] = NuAnimCurveCalcVal2(set->set[j], &atimeblendanim);
+                        } else {
+                            dwa->blend_factors[j] = set->constants[j];
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return array_dwa;
+}
+
 /* Blend weights per layer from a version 2 animation's curves at vtxtime: one array per
  * layer, a layer's curve values (or constants) as its blend factors. Returns NULL when
  * there is no animation. */
@@ -309,6 +365,91 @@ DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, short *layers, NUANIMDATA2 *
                             val = NuAnimCurve2CalcValEx(&curves[j], &atimeblendanim, curveflags[j]);
                         }
                         dwa->blend_factors[j] = val;
+                    }
+                }
+            }
+        }
+    }
+    return array_dwa;
+}
+
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend(int nlayers, short *layers, NUANIMDATA *vtxanim1, float vtxtime1, NUANIMDATA *vtxanim2,
+                                           float vtxtime2, float blend) {
+    DEFORMERWEIGHTSARRAY **array_dwa;
+    DEFORMERWEIGHTSARRAY *dwa;
+    NUANIMTIME atimeblendanim1;
+    NUANIMTIME atimeblendanim2;
+    NUANIMCURVESET *set;
+    int i;
+    int j;
+    int blend_cnt;
+    float val1;
+    float val2;
+    int ncurves1;
+    int ncurves2;
+    int layer;
+
+    array_dwa = NULL;
+    if ((vtxanim1 != NULL || vtxanim2 != NULL) && nlayers != 0) {
+        if (vtxanim1 != NULL) {
+            NuAnimDataCalcTime(vtxanim1, vtxtime1, &atimeblendanim1);
+        }
+        if (vtxanim2 != NULL) {
+            NuAnimDataCalcTime(vtxanim2, vtxtime2, &atimeblendanim2);
+        }
+        if (layers == NULL) {
+            nlayers = 1;
+        }
+        array_dwa = NuRndrCreateBlendShapeDWAPointers(nlayers);
+        memset(array_dwa, 0, (nlayers * sizeof(DEFORMERWEIGHTSARRAY *) + 15) >> 4);
+        if (array_dwa != NULL) {
+            for (i = 0; i < nlayers; i++) {
+                if (layers != NULL) {
+                    layer = layers[i];
+                    if (layer < 0) {
+                        continue;
+                    }
+                } else {
+                    layer = 0;
+                }
+                if (vtxanim1 != NULL && layer < vtxanim1->chunks[atimeblendanim1.chunk]->numnodes &&
+                    vtxanim1->chunks[atimeblendanim1.chunk]->animcurvesets[layer] != NULL) {
+                    ncurves1 = vtxanim1->chunks[atimeblendanim1.chunk]->animcurvesets[layer]->ncurves;
+                } else {
+                    ncurves1 = 0;
+                }
+                if (vtxanim2 != NULL && layer < vtxanim2->chunks[atimeblendanim2.chunk]->numnodes &&
+                    vtxanim2->chunks[atimeblendanim2.chunk]->animcurvesets[layer] != NULL) {
+                    ncurves2 = vtxanim2->chunks[atimeblendanim2.chunk]->animcurvesets[layer]->ncurves;
+                } else {
+                    ncurves2 = 0;
+                }
+                blend_cnt = ncurves1 > ncurves2 ? ncurves1 : ncurves2;
+                dwa = NuRndrCreateBlendShapeDeformerWeightsArray(blend_cnt);
+                array_dwa[i] = dwa;
+                if (dwa != NULL) {
+                    for (j = 0; j < blend_cnt; j++) {
+                        if (j < ncurves1) {
+                            set = vtxanim1->chunks[atimeblendanim1.chunk]->animcurvesets[layer];
+                            if (set->set[j] != NULL) {
+                                val1 = NuAnimCurveCalcVal2(set->set[j], &atimeblendanim1);
+                            } else {
+                                val1 = set->constants[j];
+                            }
+                        } else {
+                            val1 = 0.0f;
+                        }
+                        if (j < ncurves2) {
+                            set = vtxanim2->chunks[atimeblendanim2.chunk]->animcurvesets[layer];
+                            if (set->set[j] != NULL) {
+                                val2 = NuAnimCurveCalcVal2(set->set[j], &atimeblendanim2);
+                            } else {
+                                val2 = set->constants[j];
+                            }
+                        } else {
+                            val2 = 0.0f;
+                        }
+                        dwa->blend_factors[j] = val1 * (1.0f - blend) + val2 * blend;
                     }
                 }
             }
@@ -413,7 +554,161 @@ DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, short *layers, NUANIMDA
     return array_dwa;
 }
 
+/* As NuHGobjEvalAnim2, blending two version 1 animations. */
+void NuHGobjEvalAnimBlend(NUHGOBJ *hgobj, NUANIMDATA *animdata1, float time1, NUANIMDATA *animdata2, float time2, float blend, int njanims,
+                          NUJOINTANIM *janim, NUMTX *mtx_array) {
+    unsigned char i;
+    NUMTX *WT;
+    NUMTX *T;
+    NUJOINTANIM *offset;
+    NUANIMDATACHUNK *chunk1;
+    NUANIMDATACHUNK *chunk2;
+    NUANIMTIME atime1;
+    NUANIMTIME atime2;
+    NUMTX LOCAL_T;
+    NUJOINTANIM *janim_array[256];
+    NUVEC scale_array[256];
+
+    if (hgobj->num_joints > ddmaxjoints) {
+        ddmaxjoints = hgobj->num_joints;
+    }
+    scale_array[255].x = 1.0f;
+    scale_array[255].y = 1.0f;
+    scale_array[255].z = 1.0f;
+    NuAnimDataCalcTime(animdata1, time1, &atime1);
+    chunk1 = animdata1->chunks[atime1.chunk];
+    NuAnimDataCalcTime(animdata2, time2, &atime2);
+    chunk2 = animdata2->chunks[atime2.chunk];
+    if (njanims) {
+        memset(janim_array, 0, hgobj->num_joints * sizeof(NUJOINTANIM *));
+        for (i = 0; i < njanims; i++) {
+            if (janim[i].joint_id < hgobj->num_joint_ixs && hgobj->joint_ixs[janim[i].joint_id] != 0xff) {
+                janim_array[hgobj->joint_ixs[janim[i].joint_id]] = &janim[i];
+            }
+        }
+    }
+    for (i = 0; i < hgobj->num_joints; i++) {
+        WT = mtx_array + i;
+        offset = njanims ? janim_array[i] : NULL;
+        if (chunk1->animcurvesets[i] != NULL && chunk2->animcurvesets[i] != NULL) {
+            T = &LOCAL_T;
+            NuAnimCurveSetApplyBlendToJoint2(chunk1->animcurvesets[i], &atime1, chunk2->animcurvesets[i], &atime2, blend, &hgobj->joints[i],
+                                             &scale_array[i], &scale_array[hgobj->joints[i].parent_ix], &LOCAL_T, offset);
+        } else {
+            T = hgobj->T + i;
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            *WT = *T;
+        } else {
+            NuMtxMulVU0(WT, T, mtx_array + hgobj->joints[i].parent_ix);
+        }
+    }
+}
+
+/* As NuHGobjEvalAnimBlend2Root, for version 3 animations, by way of the animation buffer. */
+void NuHGobjEvalAnimBlend2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata1, float time1, ANI3_ANIMHEADER *animdata2, float time2,
+                                 float blend, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,
+                                 void *rootdata) {
+    NUVEC loc_off;
+    NUVEC trans2;
+    NUVEC trans1;
+
+    loc_off.x = loc_off.y = loc_off.z = 0.0f;
+    NuAnimBuffAccumulate_3(NULL, animdata1, time1, 1, 0.0f, 0, hgobj, &trans1);
+    NuAnimBuffAccumulate_3(NULL, animdata2, time2, 0, blend, 0, hgobj, &trans2);
+    if (njanims) {
+        NuAnimBuffProceduralAnimation(NULL, hgobj, njanims, janim);
+    }
+    FUN_0056aad0(NULL, hgobj, mtx_array, animdata1, animdata2, rootfn, &loc_off, rootdata, &trans1, &trans2, blend);
+}
+
+/* Blends two version 2 animations; the root callback is called for the root joint. */
+void NuHGobjEvalAnimBlend2Root(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, NUANIMDATA2 *animdata2, float time2, float blend,
+                               int njanims, NUJOINTANIM *janim, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn, void *rootdata) {
+    NUJOINTANIM *janim_array[256];
+    unsigned char i;
+    NUMTX *WT;
+    NUMTX LOCAL_T;
+    NUVEC loc_off;
+    NUVEC trans1;
+    NUVEC trans2;
+    NUANIMTIME atime1;
+    NUANIMTIME atime2;
+    NUJOINTANIM *offset;
+    NUVEC scale_array[256];
+    NUANIMCURVE2 *curves1;
+    char *curveflags1;
+    int curvesetflags1;
+    NUANIMCURVE2 *curves2;
+    char *curveflags2;
+    int curvesetflags2;
+
+    if (*(int *)&animdata1->_endframe >= 'ANI4' && *(int *)&animdata1->_endframe <= 'ANI5') {
+        NuHGobjEvalAnimBlend2Root_3(hgobj, (ANI3_ANIMHEADER *)animdata1, time1, (ANI3_ANIMHEADER *)animdata2, time2, blend, njanims, janim,
+                                    mtx_array, rootfn, rootdata);
+        return;
+    }
+    if (hgobj->num_joints > ddmaxjoints) {
+        ddmaxjoints = hgobj->num_joints;
+    }
+    scale_array[255].x = 1.0f;
+    scale_array[255].y = 1.0f;
+    scale_array[255].z = 1.0f;
+    NuAnimData2CalcTime(animdata1, time1, &atime1);
+    NuAnimData2CalcTime(animdata2, time2, &atime2);
+    if (njanims) {
+        memset(janim_array, 0, hgobj->num_joints * sizeof(NUJOINTANIM *));
+        for (i = 0; i < njanims; i++) {
+            if (janim[i].joint_id < hgobj->num_joint_ixs && hgobj->joint_ixs[janim[i].joint_id] != 0xff) {
+                janim_array[hgobj->joint_ixs[janim[i].joint_id]] = &janim[i];
+            }
+        }
+    }
+    for (i = 0; i < hgobj->num_joints; i++) {
+        WT = mtx_array + i;
+        if (i >= animdata1->_nnodes || i >= animdata2->_nnodes) {
+            *WT = numtx_identity;
+            continue;
+        }
+        offset = njanims ? janim_array[i] : NULL;
+        curves1 = &animdata1->curves[i * animdata1->ncurves];
+        curveflags1 = &animdata1->curveflags[animdata1->ncurves * i];
+        curvesetflags1 = animdata1->curvesetflags[i];
+        curves2 = &animdata2->curves[i * animdata2->ncurves];
+        curveflags2 = &animdata2->curveflags[animdata2->ncurves * i];
+        curvesetflags2 = animdata2->curvesetflags[i];
+        if (i == 0) {
+            NuAnimCurve2SetApplyBlendToJoint2TransLoc(
+                curves1, curveflags1, curvesetflags1, &atime1, curves2, curveflags2, curvesetflags2, &atime2, blend, hgobj->joints + i,
+                scale_array + i, scale_array + hgobj->joints[i].parent_ix, &LOCAL_T, offset, &trans1, &trans2, &loc_off);
+        } else {
+            NuAnimCurve2SetApplyBlendToJoint2(curves1, curveflags1, curvesetflags1, &atime1, curves2, curveflags2, curvesetflags2, &atime2,
+                                              blend, hgobj->joints + i, scale_array + i, scale_array + hgobj->joints[i].parent_ix, &LOCAL_T,
+                                              offset);
+        }
+        if (i == 0 && rootfn != NULL) {
+            rootfn(&LOCAL_T, rootdata, &trans1, &trans2, &loc_off, blend);
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            if (curvesetflags1 & 0x40) {
+                scale_array[i].x = 1.0f;
+                scale_array[i].y = 1.0f;
+                scale_array[i].z = 1.0f;
+            }
+            *WT = LOCAL_T;
+        } else {
+            NuMtxMulVU0(WT, &LOCAL_T, mtx_array + hgobj->joints[i].parent_ix);
+        }
+    }
+}
+
 /* NuHGobjEvalAnim2Root without a root callback. */
 void NuHGobjEvalAnim2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {
     NuHGobjEvalAnim2Root(hgobj, animdata, time, njanims, janim, mtx_array, NULL, NULL);
+}
+
+/* NuHGobjEvalAnimBlend2Root without a root callback. */
+void NuHGobjEvalAnimBlend2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, NUANIMDATA2 *animdata2, float time2, float blend,
+                           int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {
+    NuHGobjEvalAnimBlend2Root(hgobj, animdata1, time1, animdata2, time2, blend, njanims, janim, mtx_array, NULL, NULL);
 }

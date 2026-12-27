@@ -1074,7 +1074,7 @@ void DrawParts(int paused) {
                     continue;
                 }
             } else if (part->gobj != NULL) {
-                drawn = FUN_00559110(part->gobj, m);
+                drawn = NuRndrGobj(part->gobj, m);
                 if (drawn != 0) {
                     part->on_screen = 1;
                     part->been_on_screen = 1;

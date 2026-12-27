@@ -28,8 +28,7 @@ void NuRndrShadowDirCol(NUVEC *lightdir, unsigned int col, float fadedist, float
 int NuSpecialDrawAtAlpha(NUHSPECIAL *Gfx, NUMTX *Mtx, float AlphaF);
 void NuRndrShadowOnOff(int flag);
 int NuRndrGScnObj(NUGOBJ *gobj, NUMTX *wm);
-/* the same code as NuRndrGScnObj */
-int FUN_00559110(NUGOBJ *gobj, NUMTX *wm);
+int NuRndrGobj(NUGOBJ *gobj, NUMTX *wm);
 int NuRndrGScnObjClipFlag(NUGOBJ *gobj, NUMTX *wm, int outcode);
 int NuHGobjRndr(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, i16 *layers);
 int NuHGobjRndrMtxDwa(NUHGOBJ *hgobj, NUMTX *wm, int nlayers, i16 *layers, NUMTX *mtx_array, DEFORMERWEIGHTSARRAY **array_dwa,

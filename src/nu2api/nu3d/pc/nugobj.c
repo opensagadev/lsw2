@@ -185,6 +185,9 @@ PC_GOBJ_REGISTRY_CHILD *FUN_0057b270(PC_GOBJ_REGISTRY_CHILD *source) {
     return geom;
 }
 
+void Unk_0057b2b0(void) {
+}
+
 void FUN_0057b2c0(PC_GOBJ_REGISTRY_CHILD *geom) {
     if (geom->owned_buffer != NULL) {
         NuMemFreeFn(geom->owned_buffer, ".\\pc\\nugobj.c", 645);
@@ -206,6 +209,12 @@ void *FUN_0057b2f0(PC_GOBJ_REGISTRY_CHILD *geom, int use_copy, unsigned int flag
 
 void *FUN_0057b340(PC_GOBJ_REGISTRY_AUX *prim) {
     return prim->payload;
+}
+
+void Unk_0057b350(void) {
+}
+
+void Unk_0057b360(void) {
 }
 
 void fun_00602ea0(struct PC_GOBJ_REGISTRY_CHILD *child, struct PC_GOBJ_REGISTRY_AUX *aux) {

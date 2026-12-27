@@ -3,6 +3,7 @@
 
 #include "nu2api/nucore/folded.h"
 #include "nu2api/nu3d/nucamera.h"
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nuplane.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/nutrig.h"
@@ -57,6 +58,14 @@ static __inline NUFRUSTRUM *NuFrustrumAllocate(int nplanes) {
     return f;
 }
 
+int NuPortalEnabled(int on) {
+    int old;
+
+    old = portals_enabled;
+    portals_enabled = on;
+    return old;
+}
+
 void NuPortalInit(void) {
     fstack.s8 = fstackmem;
     fstack_top.intaddr = ((unsigned int)fstackmem + 15) & ~15;
@@ -90,6 +99,10 @@ void NuPortalResetActive(NUGSCN *gsc) {
             info->portals[i].flags = 0;
         }
     }
+}
+
+void NuPortalMaxDepth(NUGSCN *gsc, int depth) {
+    gsc->portalinfo.max_depth = depth;
 }
 
 static NUFRUSTRUM *copyFrustrum(NUFRUSTRUM *from) {
@@ -370,12 +383,90 @@ int clipTestSphere(NUVEC4 *sphere, NUFRUSTRUM *frust) {
 }
 
 #define CLIPTEST_CORNER(n)                                                                                                                 \
-    dot = frust[i].x * p[n].x + (frust[i].y * p[n].y + frust[i].z * p[n].z) + frust[i].w;                                                  \
+    dot = frust[i].z * p[n].z + frust[i].y * p[n].y + frust[i].x * p[n].x + frust[i].w;                                                    \
     if (dot < 0.0f) {                                                                                                                      \
         outside++;                                                                                                                         \
     } else {                                                                                                                               \
         inside++;                                                                                                                          \
     }
+
+#define CLIPTEST_CORNER(n)                                                                                                                 \
+    dot = frust[i].z * p[n].z + frust[i].y * p[n].y + frust[i].x * p[n].x + frust[i].w;                                                    \
+    if (dot < 0.0f) {                                                                                                                      \
+        outside++;                                                                                                                         \
+    } else {                                                                                                                               \
+        inside++;                                                                                                                          \
+    }
+
+int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
+    int i;
+    int inside;
+    int outside;
+    float dot;
+    NUVEC p[8];
+
+    p[0].x = min->x;
+    p[0].y = min->y;
+    p[0].z = min->z;
+    p[1].x = max->x;
+    p[1].y = min->y;
+    p[1].z = min->z;
+    p[2].x = min->x;
+    p[2].y = max->y;
+    p[2].z = min->z;
+    p[3].x = max->x;
+    p[3].y = max->y;
+    p[3].z = min->z;
+    p[4].x = min->x;
+    p[4].y = min->y;
+    p[4].z = max->z;
+    p[5].x = max->x;
+    p[5].y = min->y;
+    p[5].z = max->z;
+    p[6].x = min->x;
+    p[6].y = max->y;
+    p[6].z = max->z;
+    p[7].x = max->x;
+    p[7].y = max->y;
+    p[7].z = max->z;
+    inside = 0;
+    for (i = 0; i < nplanes; i++) {
+        outside = 0;
+        CLIPTEST_CORNER(0)
+        CLIPTEST_CORNER(1)
+        CLIPTEST_CORNER(2)
+        CLIPTEST_CORNER(3)
+        CLIPTEST_CORNER(4)
+        CLIPTEST_CORNER(5)
+        CLIPTEST_CORNER(6)
+        CLIPTEST_CORNER(7)
+        if (outside == 8) {
+            return 0;
+        }
+    }
+    return inside == nplanes * 8 ? 1 : 2;
+}
+
+int NuPortalClipTestBox(NUVEC *centre, NUVEC *size, NUFRUSTRUM *frust) {
+    int i;
+    int nplanes;
+    float dot;
+    NUVEC abs;
+    NUVEC4 *plane;
+
+    nplanes = frust->nplanes;
+    for (i = 0; i < nplanes; i++) {
+        plane = &frust->planes[i];
+        dot = plane->x * centre->x + plane->y * centre->y + plane->z * centre->z + plane->w;
+        abs.x = NuFabs(plane->x);
+        abs.y = NuFabs(plane->y);
+        abs.z = NuFabs(plane->z);
+        if (dot < -(abs.z * size->z + abs.y * size->y + abs.x * size->x)) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 /* Writes the planes into the frustum's transposed form, four per matrix, padding the
  * unused slots with the camera plane. */
@@ -679,6 +770,20 @@ static NUFRUSTRUM *createPortalFrustrum(NUPORTAL *portal, int room_id) {
     return frustrum;
 }
 
+int NuPortalRoomVisible(NUGSCN *gsc, i16 roomid) {
+    int i;
+
+    if (gsc == NULL || gsc->portalinfo.nportals == 0) {
+        return 1;
+    }
+    for (i = 0; i < gsc->portalinfo.nfrustra; i++) {
+        if (gsc->portalinfo.frustra[i]->roomid == roomid) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void NuPortalRoomClipTestAll(NUGSCN *gsc, char *RoomList) {
     int i;
     int RoomId;
@@ -794,6 +899,14 @@ static void roomRecursive(NUGSCN *gsc, NUFRUSTRUM *frustrum, short roomid, short
                 break;
         }
     }
+}
+
+void NuPortalEnableDebugDraw(int on) {
+    draw_portals = on;
+}
+
+void NuPortalSetOverride(NUVEC *campos) {
+    override_campos = campos;
 }
 
 int NuPortalVisibility(NUGSCN *gsc) {

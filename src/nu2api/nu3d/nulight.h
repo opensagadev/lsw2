@@ -68,6 +68,11 @@ void NuWaterTimeScale(float scale);
 void NuLightFogG(float fognear, float fogfar, unsigned int colour, int blur, int haze, int unknown, float density);
 void NuLightMatInit(void);
 void NuLightInit(void);
+void NuLgtArcLaserEx(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float sizew, float sizel, float sizewob, float arcsize,
+                     unsigned int col, int mtlidx);
+void NuLgtArcLaser(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float sizew, float sizel, float sizewob, float arcsize,
+                   unsigned int col);
+void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *start, NUVEC *dir, unsigned int col, float endw, float enddist);
 void NuLgtArcLaserDraw(int paused);
 void NuLgtLaserDraw(int paused);
 

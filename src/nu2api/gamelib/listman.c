@@ -44,6 +44,52 @@ NULSTHDR *NuLstCreate(int elcnt, int elsize) {
     return list;
 }
 
+NULSTHDR *NuLstCreateBuff(int elcnt, int elsize, VARIPTR *ptr, VARIPTR end, int align) {
+    NULSTHDR *list;
+    unsigned int eltotsize;
+    unsigned int buffsize;
+    int n;
+    NULNKHDR *curr;
+    NULNKHDR *next;
+
+    list = (NULSTHDR *)((ptr->intaddr + align - 1) & ~(align - 1));
+    eltotsize = (elsize + sizeof(NULNKHDR) - 1 + align) & -align;
+    buffsize = elcnt * eltotsize + sizeof(NULSTHDR);
+    ptr->voidptr = list;
+    if (buffsize < end.intaddr - (unsigned int)list) {
+        ptr->intaddr = (unsigned int)list + buffsize;
+
+        list->free = (NULNKHDR *)(list + 1);
+        list->head = NULL;
+        list->tail = NULL;
+
+        list->elcnt = elcnt;
+        list->elsize = elsize;
+        list->eltotsize = eltotsize;
+        list->usedcnt = 0;
+
+        curr = list->free;
+        next = (NULNKHDR *)((char *)curr + eltotsize);
+        for (n = 1; n < elcnt; n++) {
+            curr->succ = next;
+            curr->id = n - 1;
+            curr->owner = list;
+            curr = next;
+            next = (NULNKHDR *)((char *)next + eltotsize);
+        }
+
+        curr->succ = NULL;
+        list->free_tail = curr;
+        curr->id = n - 1;
+        curr->owner = list;
+        list->safe_thread = nu_current_thread_id;
+
+        return list;
+    }
+
+    return NULL;
+}
+
 NULNKHDR *NuLstAllocTail(NULSTHDR *hdr) {
     NULNKHDR *rv;
     unsigned int threadid;

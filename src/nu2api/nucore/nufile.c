@@ -787,6 +787,24 @@ void NuFileClose(NUFILE fh) {
     memset(info, 0, sizeof(FILEINFO));
 }
 
+int NuMemFileRead(NUFILE fh, void *data, int size) {
+    int left;
+
+    if (fh >= 0x800) {
+        return NuDatFileRead(fh, data, size);
+    }
+    fh -= 0x400;
+    left = (int)(memfiles[fh].end - memfiles[fh].curr + 1);
+    if (left < size) {
+        size = left;
+    }
+    if (size != 0) {
+        memcpy(data, memfiles[fh].curr, size);
+        memfiles[fh].curr += size;
+    }
+    return size;
+}
+
 int NuFileSize(char *fname) {
     NUFILE fh;
     int rv;
@@ -913,6 +931,49 @@ int NuFileBeginBlkRead(NUFILE fh, int blk) {
         nufile_blkinfo[i].hdr.size = -nufile_blkinfo[i].hdr.size;
     }
     return nufile_blkinfo[i].hdr.blk;
+}
+
+int NuDatFileLoadBuffer(NUDATHDR *ndh, char *fname, void *mem, int buffsize) {
+    char *loadaddr;
+    int size;
+    int psize;
+    int rv;
+    NUFILE fh;
+
+    if (nufile_lsn_allowed && ndh->start_lsn) {
+        rv = NuDatFileLoadBufferLSN(ndh, fname, mem, buffsize);
+        if (rv >= 0) {
+            return rv;
+        }
+    }
+    fh = NuDatFileOpen(ndh, fname, NUFILE_READ);
+    if (fh != 0) {
+        psize = datfiles[fh - 0x800].len;
+        if (datfiles[fh - 0x800].ppack) {
+            size = datfiles[fh - 0x800].uplen;
+            loadaddr = (char *)mem + size - psize + 0x100;
+            if (size + 0x100 <= buffsize && size != 0) {
+                while (NuDatFileRead(fh, loadaddr, psize) < 0) {
+                    while ((datfiles[fh - 0x800].ndh->pos = NuFileSeek(datfiles[fh - 0x800].ndh->fh, datfiles[fh - 0x800].start, 0),
+                            datfiles[fh - 0x800].pos = datfiles[fh - 0x800].ndh->pos) < 0) {
+                    }
+                }
+                NuFileClose(fh);
+                NuPPUnpack(loadaddr, (char *)mem);
+                return size;
+            }
+        } else if (psize <= buffsize && psize != 0) {
+            while (NuDatFileRead(fh, mem, psize) < 0) {
+                while ((datfiles[fh - 0x800].ndh->pos = NuFileSeek(datfiles[fh - 0x800].ndh->fh, datfiles[fh - 0x800].start, 0),
+                        datfiles[fh - 0x800].pos = datfiles[fh - 0x800].ndh->pos) < 0) {
+                }
+            }
+            NuFileClose(fh);
+            return psize;
+        }
+        NuFileClose(fh);
+    }
+    return 0;
 }
 
 NUDATHDR *NuDatOpenEx(char *fname, VARIPTR *buff, int *req, short openmode) {
@@ -1079,4 +1140,32 @@ int NuFileLoadBufferVP(char *fname, VARIPTR *ptr, VARIPTR *end) {
     size = NuFileLoadBuffer(fname, ptr->voidptr, (int)(end->intaddr - ptr->intaddr));
     ptr->intaddr += size;
     return size;
+}
+
+int NuFileCopyEx(char *destination, char *source, void *buffer, int capacity) {
+    int remaining;
+    int copied;
+    int count;
+    NUFILE input;
+    NUFILE output;
+
+    copied = 0;
+    input = NuFileOpen(source, NUFILE_READ);
+    output = NuFileOpen(destination, NUFILE_WRITE);
+    if (input != 0 && output != 0) {
+        remaining = NuFileOpenSize(input);
+        while (remaining != 0) {
+            count = NuFileRead(input, buffer, remaining < capacity ? remaining : capacity);
+            NuFileWrite(output, buffer, count);
+            copied += count;
+            remaining -= count;
+        }
+    }
+    if (input != 0) {
+        NuFileClose(input);
+    }
+    if (output != 0) {
+        NuFileClose(output);
+    }
+    return copied;
 }

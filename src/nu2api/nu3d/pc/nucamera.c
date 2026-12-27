@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nucore/folded.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/numath/nutrig.h"
 
 void *__stdcall D3DXMatrixLookAtLH(void *out, NUVEC *eye, NUVEC *at, NUVEC *up);
@@ -113,8 +115,179 @@ NUMTX *NuCameraGetProjMtx(NUMTX *mtx) {
 
 extern i32 g_unk006543d0;
 
+typedef __declspec(align(16)) union pcvu4_s {
+    unsigned int u[4];
+    float f[4];
+} PCVU4;
+
+PCVU4 pcvu_one = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+
+/* Four points at a time, in assembly. */
+void PCVecMtxTransformClipBlocks(float *dst, float *src, float *mtx, int n, unsigned int *oc);
+
+_VUMTX clip_test_mtx;
+
+PCVU4 pc_clip_dst[6];
+
+PCVU4 pc_clip_src[6];
+
+unsigned int pc_clip_oc[8];
+
+extern int PCClipUseSSE; /* nuwin32/cpu_features.cpp */
+
+#define PC_CLIP_OUTCODE(i)                                                                                                                 \
+    if (dest[i].z < global_camera.nearclip) {                                                                                              \
+        oc[i] |= NUCAMERA_OUT_NEAR;                                                                                                        \
+    }                                                                                                                                      \
+    if (dest[i].z > farclip) {                                                                                                             \
+        oc[i] |= NUCAMERA_OUT_FAR;                                                                                                         \
+    }                                                                                                                                      \
+    if (dest[i].x < -(dest[i].z * zx)) {                                                                                                   \
+        oc[i] |= NUCAMERA_OUT_LEFT;                                                                                                        \
+    }                                                                                                                                      \
+    if (dest[i].x > dest[i].z * zx) {                                                                                                      \
+        oc[i] |= NUCAMERA_OUT_RIGHT;                                                                                                       \
+    }                                                                                                                                      \
+    if (dest[i].y < -(dest[i].z * zy)) {                                                                                                   \
+        oc[i] |= NUCAMERA_OUT_TOP;                                                                                                         \
+    }                                                                                                                                      \
+    if (dest[i].y > dest[i].z * zy) {                                                                                                      \
+        oc[i] |= NUCAMERA_OUT_BOTTOM;                                                                                                      \
+    }
+
+int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int clip_to_screen) {
+    NUVEC src[8];
+    NUVEC dest[8];
+    unsigned char oc[8];
+
+    if (!g_unk006543d0) {
+        return 1;
+    }
+    if (clip_to_screen) {
+        for (;;) {
+        }
+    }
+    if (farclip == 0.0f) {
+        if (global_camera.cfarclip != 0.0f) {
+            farclip = global_camera.cfarclip;
+        } else {
+            farclip = global_camera.farclip;
+        }
+    }
+    if (wm == NULL || wm == &numtx_identity) {
+        clip_test_mtx.m = vmtx;
+    } else {
+        NuMtxMul(&clip_test_mtx.m, wm, &vmtx);
+    }
+    pcvu_one.f[0] = pcvu_one.f[1] = pcvu_one.f[2] = pcvu_one.f[3] = farclip;
+
+    if (!PCClipUseSSE) {
+        src[0].x = min->x;
+        src[0].y = min->y;
+        src[0].z = min->z;
+        src[1].x = max->x;
+        src[1].y = max->y;
+        src[1].z = max->z;
+        src[2].x = min->x;
+        src[2].y = min->y;
+        src[2].z = max->z;
+        src[3].x = max->x;
+        src[3].y = max->y;
+        src[3].z = min->z;
+        src[4].x = min->x;
+        src[4].y = max->y;
+        src[4].z = min->z;
+        src[5].x = min->x;
+        src[5].y = max->y;
+        src[5].z = max->z;
+        src[6].x = max->x;
+        src[6].y = min->y;
+        src[6].z = min->z;
+        src[7].x = max->x;
+        src[7].y = min->y;
+        src[7].z = max->z;
+        NuVecMtxTransformBlock(dest, src, &clip_test_mtx.m, 8);
+
+        memset(oc, 0, sizeof(oc));
+        PC_CLIP_OUTCODE(0)
+        PC_CLIP_OUTCODE(1)
+        PC_CLIP_OUTCODE(2)
+        PC_CLIP_OUTCODE(3)
+        PC_CLIP_OUTCODE(4)
+        PC_CLIP_OUTCODE(5)
+        PC_CLIP_OUTCODE(6)
+        PC_CLIP_OUTCODE(7)
+        if (oc[7] & oc[6] & oc[5] & oc[4] & oc[3] & oc[2] & oc[1] & oc[0]) {
+            return 0;
+        }
+        return (oc[7] | oc[6] | oc[5] | oc[4] | oc[3] | oc[2] | oc[1] | oc[0]) ? 2 : 1;
+    } else {
+        pc_clip_src[0].f[0] = min->x;
+        pc_clip_src[1].f[0] = min->y;
+        pc_clip_src[2].f[0] = min->z;
+        pc_clip_src[0].f[1] = max->x;
+        pc_clip_src[1].f[1] = max->y;
+        pc_clip_src[2].f[1] = max->z;
+        pc_clip_src[0].f[2] = min->x;
+        pc_clip_src[1].f[2] = min->y;
+        pc_clip_src[2].f[2] = max->z;
+        pc_clip_src[0].f[3] = max->x;
+        pc_clip_src[1].f[3] = max->y;
+        pc_clip_src[2].f[3] = min->z;
+        pc_clip_src[3].f[0] = min->x;
+        pc_clip_src[4].f[0] = max->y;
+        pc_clip_src[5].f[0] = min->z;
+        pc_clip_src[3].f[1] = min->x;
+        pc_clip_src[4].f[1] = max->y;
+        pc_clip_src[5].f[1] = max->z;
+        pc_clip_src[3].f[2] = max->x;
+        pc_clip_src[4].f[2] = min->y;
+        pc_clip_src[5].f[2] = min->z;
+        pc_clip_src[3].f[3] = max->x;
+        pc_clip_src[4].f[3] = min->y;
+        pc_clip_src[5].f[3] = max->z;
+        PCVecMtxTransformClipBlocks((float *)pc_clip_dst, (float *)pc_clip_src, (float *)&clip_test_mtx, 8, pc_clip_oc);
+        if (pc_clip_oc[0] & pc_clip_oc[1] & pc_clip_oc[2] & pc_clip_oc[3] & pc_clip_oc[4] & pc_clip_oc[5] & pc_clip_oc[6] & pc_clip_oc[7]) {
+            return 0;
+        }
+        return (pc_clip_oc[0] | pc_clip_oc[1] | pc_clip_oc[2] | pc_clip_oc[3] | pc_clip_oc[4] | pc_clip_oc[5] | pc_clip_oc[6] |
+                pc_clip_oc[7])
+                   ? 2
+                   : 1;
+    }
+}
+
 void Unk_00555580(i32 value) {
     g_unk006543d0 = value;
+}
+
+void NuCameraRestoreState(int handle) {
+    int index = handle - 1;
+
+    if (index < cam_state_count) {
+        NUCAMSTATE *state = &cam_states[index];
+        global_camera = state->camera;
+        vmtx = state->vmtx;
+        pmtx = state->pmtx;
+        smtx = state->smtx;
+        vpmtx = state->vpmtx;
+        vpc_sci_mtx = state->vpc_sci_mtx;
+        vpc_vport_mtx = state->vpc_vport_mtx;
+        pc_vport_mtx = state->pc_vport_mtx;
+        vpsmtx = state->vpsmtx;
+        psmtx = state->psmtx;
+        camfx = state->camfx;
+        zx = state->zx;
+        zy = state->zy;
+        zxs = state->zxs;
+        zys = state->zys;
+        FaceYDirStream(NuAtan2D(-global_camera.mtx._20, -global_camera.mtx._22));
+        NuRndrSetViewMtx(&vpsmtx, &vpc_vport_mtx, &vpc_sci_mtx);
+    }
+}
+
+NUMTX *FUN_005556e0(void) {
+    return &smtx;
 }
 
 void NuCameraSetProjectionMtx(NUMTX *mtx, float fFOV, float fAspect, float fNearPlane, float fFarPlane) {
@@ -132,4 +305,20 @@ void NuCameraSetProjectionMtx(NUMTX *mtx, float fFOV, float fAspect, float fNear
     mtx->_11 = rtan;
     mtx->_22 = Q;
     mtx->_32 = -(Q * fNearPlane);
+}
+
+int NuCameraClipTestExtentsDefault(NUVEC *min, NUVEC *max) {
+    return NuCameraClipTestExtents(min, max, NuCameraGetClippingMtx(), 0.0f, 0);
+}
+
+void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *mtx, int count) {
+    int i;
+
+    for (i = 0; i < count; ++i) {
+        out->x = (vectors->x * mtx->_00) + (vectors->y * mtx->_10) + (vectors->z * mtx->_20) + mtx->_30;
+        out->y = (vectors->x * mtx->_01) + (vectors->y * mtx->_11) + (vectors->z * mtx->_21) + mtx->_31;
+        out->z = (vectors->x * mtx->_02) + (vectors->y * mtx->_12) + (vectors->z * mtx->_22) + mtx->_32;
+        out++;
+        vectors++;
+    }
 }

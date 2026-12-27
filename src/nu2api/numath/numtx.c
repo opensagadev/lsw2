@@ -598,6 +598,27 @@ void NuMtxInvH(NUMTX *mi, NUMTX *m0) {
     mi->_33 = a[3][3];
 }
 
+void NuMtxAlignY(NUMTX *m, NUVEC *v) {
+    float s;
+
+    m->_10 = v->x;
+    m->_11 = v->y;
+    m->_12 = v->z;
+    m->_00 = m->_11 * m->_22 - m->_12 * m->_21;
+    m->_01 = m->_20 * m->_12 - m->_10 * m->_22;
+    m->_02 = m->_10 * m->_21 - m->_20 * m->_11;
+
+    s = NuFsqrt(m->_00 * m->_00 + m->_01 * m->_01 + m->_02 * m->_02);
+    s = NuFdiv(1.0f, s);
+
+    m->_00 = m->_00 * s;
+    m->_01 = m->_01 * s;
+    m->_02 = m->_02 * s;
+    m->_20 = m->_01 * m->_12 - m->_02 * m->_11;
+    m->_21 = m->_10 * m->_02 - m->_00 * m->_12;
+    m->_22 = m->_00 * m->_11 - m->_01 * m->_10;
+}
+
 void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
     float dot;
     float absdot;
@@ -683,7 +704,27 @@ void NuMtxGetTranslation(NUMTX *m, NUVEC *t) {
     t->z = m->_32;
 }
 
-void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z);
+static __inline void NuMtxRotateAng(NUANG angle, float x, float z, float *rx, float *rz) {
+    float sine = NU_SIN_LUT(angle);
+    float cosine = NU_COS_LUT(angle);
+
+    *rx = x * cosine - z * sine;
+    *rz = x * sine + z * cosine;
+}
+
+void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z) {
+    NUVEC XVec2;
+    NUVEC ZVec2;
+
+    *z = NuAtan2D(XVec->y, XVec->x);
+    NuMtxRotateAng(-*z, XVec->x, XVec->y, &XVec2.x, &XVec2.y);
+    XVec2.z = XVec->z;
+    NuMtxRotateAng(-*z, ZVec->x, ZVec->y, &ZVec2.x, &ZVec2.y);
+    ZVec2.z = ZVec->z;
+    *y = -NuAtan2D(XVec2.z, XVec2.x);
+    NuMtxRotateAng(*y, ZVec2.x, ZVec2.z, &ZVec2.x, &ZVec2.z);
+    *x = -NuAtan2D(ZVec2.y, ZVec2.z);
+}
 
 void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
     NUVEC x_vector;

@@ -103,8 +103,35 @@ void NuCameraGetClipMtx(NUMTX *vport, NUMTX *sci);
 void NuCameraRayCast(NUVEC *p, float x, float y);
 void NuCameraTransformScreenClip(NUVEC *dest, NUVEC *src, int n, NUMTX *w);
 void NuCameraTransformScreen(NUVEC *dest, NUVEC *src, int n, NUMTX *w);
+
+typedef struct nucamstate_s {
+    NUCAMERA camera;
+    NUMTX vmtx;
+    NUMTX pmtx;
+    NUMTX smtx;
+    NUMTX vpmtx;
+    NUMTX vpc_sci_mtx;
+    NUMTX vpc_vport_mtx;
+    NUMTX pc_vport_mtx;
+    NUMTX vpsmtx;
+    NUMTX psmtx;
+    NUCAMFX camfx;
+    float zx;
+    float zy;
+    float zxs;
+    float zys;
+    NUCLIPPLANES planes;
+} NUCAMSTATE;
+
+extern NUCAMSTATE cam_states[16];
+extern int cam_state_count;
 int NuCameraClipTestExtentsGeneric(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int flags, float *min_z);
 int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int clip_to_screen);
+void NuCameraRestoreState(int handle);
+NUMTX *FUN_005556e0(void);
+NUMTX *NuCameraGetClippingMtx(void);
+int NuCameraClipTestExtentsDefault(NUVEC *min, NUVEC *max);
+void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *mtx, int count);
 int NuCameraClipTestSphere(NUVEC *pnt, float radius, NUMTX *wm);
 float NuCameraDistSqr(NUVEC *p);
 int NuCameraClipTestExtentsAxisAligned(NUVEC4 *Pos, NUVEC4 *Extents, float FarClip);

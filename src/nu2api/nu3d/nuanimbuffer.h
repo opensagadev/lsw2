@@ -38,6 +38,16 @@ void NuHGobjEvalAnimBlend2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, 
                            int njanims, NUJOINTANIM *janim, NUMTX *mtx_array);
 void NuHGobjEvalAnimBlend2Root(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, NUANIMDATA2 *animdata2, float time2, float blend,
                                int njanims, NUJOINTANIM *janim, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn, void *rootdata);
+void NuHGobjEvalAnimBlend2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata1, float time1, ANI3_ANIMHEADER *animdata2, float time2,
+                                 float blend, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,
+                                 void *rootdata);
+void NuHGobjEvalAnimBlend(NUHGOBJ *hgobj, NUANIMDATA *animdata1, float time1, NUANIMDATA *animdata2, float time2, float blend, int njanims,
+                          NUJOINTANIM *janim, NUMTX *mtx_array);
+void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3_ANIMHEADER *animdata1, ANI3_ANIMHEADER *animdata2,
+                  nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata, NUVEC *trans1, NUVEC *trans2, float blend);
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa(int nlayers, i16 *layers, NUANIMDATA *vtxanim, float vtxtime);
+DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend(int nlayers, i16 *layers, NUANIMDATA *vtxanim1, float vtxtime1, NUANIMDATA *vtxanim2,
+                                           float vtxtime2, float blend);
 DEFORMERWEIGHTSARRAY **NuHGobjEvalDwa2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim, float vtxtime);
 DEFORMERWEIGHTSARRAY **NuHGobjEvalDwaBlend2(int nlayers, i16 *layers, NUANIMDATA2 *vtxanim1, float vtxtime1, NUANIMDATA2 *vtxanim2,
                                             float vtxtime2, float blend);

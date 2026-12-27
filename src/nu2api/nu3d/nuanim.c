@@ -724,6 +724,13 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIMCURVESET *first, NUANIMTIME *first_t
     NuMtxFlipZ(T);
 }
 
+void NuAnimCurve2SetApplyBlendToJoint2(NUANIMCURVE2 *curves1, char *curveflags1, char curvesetflags1, NUANIMTIME *atime1,
+                                       NUANIMCURVE2 *curves2, char *curveflags2, char curvesetflags2, NUANIMTIME *atime2, float blend,
+                                       NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T, NUJOINTANIM *offset) {
+    NuAnimCurve2SetApplyBlendToJoint2TransLoc(curves1, curveflags1, curvesetflags1, atime1, curves2, curveflags2, curvesetflags2, atime2,
+                                              blend, jointdata, scale, parentscale, T, offset, NULL, NULL, NULL);
+}
+
 /* Builds a joint's matrix T from packed curves plus the procedural offset: rotation
  * (with the offset's limits), the joint's orientation (flag 0x20), scale (into scale,
  * then by parentscale; flag 0x10 undoes the parent's scale) and translation. trans1

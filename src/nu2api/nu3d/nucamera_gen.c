@@ -58,30 +58,11 @@ float zxs;
 float zys;
 
 /* What NuCameraSaveState keeps. */
-typedef struct nucamstate_s {
-    NUCAMERA camera;
-    NUMTX vmtx;
-    NUMTX pmtx;
-    NUMTX smtx;
-    NUMTX vpmtx;
-    NUMTX vpc_sci_mtx;
-    NUMTX vpc_vport_mtx;
-    NUMTX pc_vport_mtx;
-    NUMTX vpsmtx;
-    NUMTX psmtx;
-    NUCAMFX camfx;
-    float zx;
-    float zy;
-    float zxs;
-    float zys;
-    NUCLIPPLANES planes;
-} NUCAMSTATE;
-
 int g_unk008fcba4;
 
-static NUCAMSTATE cam_states[16];
+NUCAMSTATE cam_states[16];
 
-static int cam_state_count;
+int cam_state_count;
 
 static float FUN_00552140(float f) {
     float rv;

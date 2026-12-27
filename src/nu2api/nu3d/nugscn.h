@@ -161,6 +161,7 @@ typedef struct nugeom_s {
     unsigned int vb[NUGEOM_VB_MAX]; /* nvb of them */
     int vtxtype;                    /* 0x68, a NUVT */
     int tangent_type;               /* 0x6c, what the second stream holds: 0x400, 0x480, 0xc00 or 0xc80 */
+    int unknown_70[(0x98 - 0x70) / 4];
 } NUGEOM;
 
 /* The vertex types (names from the messages about those that have no effect). */

@@ -14,6 +14,11 @@ int clipTestSphere(NUVEC4 *sphere, NUFRUSTRUM *frust);
 void NuPortalRoomClipTestAll(NUGSCN *gsc, char *RoomList);
 int NuPortalClipTest(NUGSCN *gsc, NUVEC *centre, float radius, i16 roomid);
 int NuPortalVisibility(NUGSCN *gsc);
+int NuPortalClipTestBox(NUVEC *centre, NUVEC *size, NUFRUSTRUM *frust);
+int NuPortalRoomVisible(NUGSCN *gsc, i16 roomid);
+void NuPortalEnableDebugDraw(int on);
+void NuPortalSetOverride(NUVEC *campos);
+void NuPortalMaxDepth(NUGSCN *gsc, int depth);
 int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes);
 
 extern unsigned char PortalVisiFlags[625];
