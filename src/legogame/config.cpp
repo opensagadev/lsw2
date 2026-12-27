@@ -237,14 +237,12 @@ static int StringWithin(char *pos, char *text, char *start_name, char *end_name)
 
 extern "C" int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes) {
     int i = 0;
-
     for (; i < max; i++) {
-        char c = text[i];
-        if (c == '"') {
+        if (text[i] == '"') {
             break;
         }
-        if (!any && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9') && c != '_' && !(spaces && c == ' ') &&
-            !(slashes && c == '\\')) {
+        if (!any && !(text[i] >= 'a' && text[i] <= 'z') && !(text[i] >= 'A' && text[i] <= 'Z') && !(text[i] >= '0' && text[i] <= '9') &&
+            text[i] != '_' && !(spaces && text[i] == ' ') && !(slashes && text[i] == '\\')) {
             break;
         }
         dest[i] = text[i];
@@ -383,7 +381,12 @@ extern "C" void LoadLevelConfigFile(WORLDINFO *world) {
 
 extern "C" void ConfigureLevelBeforeLoad(WORLDINFO *world) {
     int value;
-    int loaded = world->current_level->loaded_config;
+    int loaded;
+    if (world->current_level->flags & 1) {
+        loaded = 1;
+    } else {
+        loaded = 0;
+    }
 
     if (world->config_count > 0 && !loaded) {
         if (GetSettingI(g_unk03724420, "mipmapmode=", &value)) {
@@ -637,20 +640,25 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
     char *section_end;
     char *pos;
     float fvalue;
-    int value;
     int number;
     int length;
     int loaded;
     int type;
     int i;
+    int j;
     char saved;
 
     g_unk03724400 = world;
     levelconfig_ldata = world->current_level;
-    loaded = world->current_level->loaded_config;
+    if (world->current_level->flags & 1) {
+        loaded = 1;
+    } else {
+        loaded = 0;
+    }
     if (world->config_count > 0) {
         world->current_level->flags &= ~LEVEL_DOUBLE_SCORE;
-        for (entry = g_unk0063c168; entry->name != NULL; entry++) {
+        entry = g_unk0063c168;
+        while (entry->name != NULL) {
             pos = NuStrIStr(g_unk03724420, entry->name);
             if (pos != NULL && !StringWithin(pos, g_unk03724420, "sock_start", "sock_end") &&
                 !StringWithin(pos, g_unk03724420, "obstacle_start", "obstacle_end") &&
@@ -675,6 +683,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                     entry->func(0, 0.0f);
                 }
             }
+            entry++;
         }
         if (world->current_level->blob_shadow_fade_near > world->current_level->blob_shadow_fade_far) {
             world->current_level->blob_shadow_fade_near = world->current_level->blob_shadow_fade_far;
@@ -687,39 +696,39 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                 body = text + NuStrLen(start);
                 next = NuStrIStr(body, start);
                 section_end = NuStrIStr(body, end);
-                if (section_end != NULL && (next == NULL || next >= section_end) && (value = IntFromString(body, &number)) != 0) {
+                if (section_end != NULL && (next == NULL || next >= section_end) && (i = IntFromString(body, &number)) != 0) {
                     saved = *section_end;
-                    body += value;
+                    body += i;
                     *section_end = '\0';
-                    if (GetSettingI(body, "farclip=", &value)) {
-                        FUN_0040eee0(value);
+                    if (GetSettingI(body, "farclip=", &i)) {
+                        FUN_0040eee0(i);
                     }
                     if (GetSettingF(body, "nearclip=", &fvalue)) {
                         FUN_0040ef10(fvalue);
                     }
-                    if (GetSettingI(body, "farclip_pc=", &value)) {
-                        FUN_0040eee0(value);
+                    if (GetSettingI(body, "farclip_pc=", &i)) {
+                        FUN_0040eee0(i);
                     }
                     if (GetSettingF(body, "nearclip_pc=", &fvalue)) {
                         FUN_0040ef10(fvalue);
                     }
-                    if (GetSettingI(body, "backr_top=", &value)) {
-                        levelconfig_ldata->bg_red_bottom = levelconfig_ldata->bg_red_top = value;
+                    if (GetSettingI(body, "backr_top=", &i)) {
+                        levelconfig_ldata->bg_red_bottom = levelconfig_ldata->bg_red_top = i;
                     }
-                    if (GetSettingI(body, "backg_top=", &value)) {
-                        levelconfig_ldata->bg_green_bottom = levelconfig_ldata->bg_green_top = value;
+                    if (GetSettingI(body, "backg_top=", &i)) {
+                        levelconfig_ldata->bg_green_bottom = levelconfig_ldata->bg_green_top = i;
                     }
-                    if (GetSettingI(body, "backb_top=", &value)) {
-                        levelconfig_ldata->bg_blue_bottom = levelconfig_ldata->bg_blue_top = value;
+                    if (GetSettingI(body, "backb_top=", &i)) {
+                        levelconfig_ldata->bg_blue_bottom = levelconfig_ldata->bg_blue_top = i;
                     }
-                    if (GetSettingI(body, "backr_bottom=", &value)) {
-                        levelconfig_ldata->bg_red_bottom = value;
+                    if (GetSettingI(body, "backr_bottom=", &i)) {
+                        levelconfig_ldata->bg_red_bottom = i;
                     }
-                    if (GetSettingI(body, "backg_bottom=", &value)) {
-                        levelconfig_ldata->bg_green_bottom = value;
+                    if (GetSettingI(body, "backg_bottom=", &i)) {
+                        levelconfig_ldata->bg_green_bottom = i;
                     }
-                    if (GetSettingI(body, "backb_bottom=", &value)) {
-                        levelconfig_ldata->bg_blue_bottom = value;
+                    if (GetSettingI(body, "backb_bottom=", &i)) {
+                        levelconfig_ldata->bg_blue_bottom = i;
                     }
                     *section_end = saved;
                     text = section_end + NuStrLen(end);
@@ -832,12 +841,12 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                             teleport->chain_phase = values[1] - 1;
                         }
                         memset(teleport->flap_special, 0, sizeof(teleport->flap_special));
-                        for (i = 0; i < 2; i++) {
-                            sprintf(key, "flap%i=\"", i + 1);
+                        for (j = 0; j < 2; j++) {
+                            sprintf(key, "flap%i=\"", j + 1);
                             pos = NuStrIStr(body, key);
                             if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0 &&
-                                NuSpecialFind(world->current_gscn, &teleport->flap_special[i], name, 1)) {
-                                teleport->flap_matrix[i] = *NuSpecialGetDrawMtx(&teleport->flap_special[i]);
+                                NuSpecialFind(world->current_gscn, &teleport->flap_special[j], name, 1)) {
+                                teleport->flap_matrix[j] = *NuSpecialGetDrawMtx(&teleport->flap_special[j]);
                             }
                         }
                         teleport++;
@@ -877,17 +886,19 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         NuStrCpy(door->name, name);
                         door->spline = NuSplineFind(world->current_gscn, door->name);
                         if (door->spline != NULL && door->spline->len >= 4) {
-                            for (i = 0; i < world->door_count; i++) {
-                                if (world->doors[i].spline == door->spline) {
+                            j = 0;
+                            while (j < world->door_count) {
+                                if (world->doors[j].spline == door->spline) {
                                     break;
                                 }
+                                j++;
                             }
-                            if (i == world->door_count) {
+                            if (j == world->door_count) {
                                 NuStrCpy(key, "level=\"");
                                 pos = NuStrIStr(body, key);
                                 if (pos != NULL) {
-                                    value = ExtractConfigString(pos + NuStrLen(key), name, 127, 0, 0, 0);
-                                    if (value > 0) {
+                                    i = ExtractConfigString(pos + NuStrLen(key), name, 127, 0, 0, 0);
+                                    if (i > 0) {
                                         door->level_index = -1;
                                         door->area_index = -1;
                                         door->episode_index = -1;
@@ -895,9 +906,12 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                         if (NuStrICmp(name, "map") == 0) {
                                             door->level_index = LEVEL_MAP;
                                         } else {
-                                            for (i = 0; i < LEVELCOUNT && door->level_index == -1; i++) {
-                                                if (NuStrICmp(LDataList[i].name, name) == 0) {
-                                                    door->level_index = i;
+                                            j = 0;
+                                            while (j < LEVELCOUNT && door->level_index == -1) {
+                                                if (NuStrICmp(LDataList[j].name, name) == 0) {
+                                                    door->level_index = j;
+                                                } else {
+                                                    j++;
                                                 }
                                             }
                                         }
@@ -915,8 +929,8 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                             NuStrCpy(key, "cam_spline=\"");
                                             pos = NuStrIStr(body, key);
                                             if (pos != NULL) {
-                                                value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
-                                                if (value > 0) {
+                                                i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                                                if (i > 0) {
                                                     door->camera_spline = NuSplineFind(world->current_gscn, name);
                                                     if (door->camera_spline != NULL) {
                                                         if (door->camera_spline->len != 2) {
@@ -933,8 +947,8 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                             if (GetSettingF(body, "cam_blend_time=", &fvalue) && fvalue > 0.0f) {
                                                 door->camera_blend_time = fvalue;
                                             }
-                                            if (GetSettingI(body, "next_sock=", &value) && value >= 0 && value < 32) {
-                                                door->next_sock = value;
+                                            if (GetSettingI(body, "next_sock=", &i) && i >= 0 && i < 32) {
+                                                door->next_sock = i;
                                             }
                                             if (NuStrIStr(body, "1_way")) {
                                                 door->flags |= 1;
@@ -965,8 +979,8 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                                 length = NuStrLen(key);
                                                 pos = NuStrIStr(body, key);
                                                 while (pos != NULL) {
-                                                    pos += length;
-                                                    i = ExtractConfigString(pos, name, 31, 0, 0, 0);
+                                                    body = pos + length;
+                                                    i = ExtractConfigString(body, name, 31, 0, 0, 0);
                                                     if (i > 0) {
                                                         if (NuStrICmp(name, "ALL") == 0) {
                                                             door->characters = 0xffff;
@@ -977,7 +991,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                                             }
                                                         }
                                                     }
-                                                    pos = NuStrIStr(pos + i + 1, key);
+                                                    pos = NuStrIStr(body + i + 1, key);
                                                 }
                                             }
                                             door++;
@@ -1002,7 +1016,9 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
             }
         }
 
-        world->default_sfx[0] = world->default_sfx[1] = world->default_sfx[2] = world->default_sfx[3] = -1;
+        for (j = 0; j < 4; j++) {
+            world->default_sfx[j] = -1;
+        }
         NuStrCpy(start, "default_sfx_start");
         NuStrCpy(end, "default_sfx_end");
         text = NuStrIStr(g_unk03724420, start);
@@ -1013,15 +1029,15 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
             if (section_end != NULL && (next == NULL || next >= section_end)) {
                 saved = *section_end;
                 *section_end = '\0';
-                for (i = 0; i < 4; i++) {
-                    if (i != 3) {
-                        NuStrCpy(key, sfx_keys[i]);
+                for (j = 0; j < 4; j++) {
+                    if (j != 3) {
+                        NuStrCpy(key, sfx_keys[j]);
                         pos = NuStrIStr(body, key);
                         if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
-                            world->default_sfx[i] = GetSfxId(name);
+                            world->default_sfx[j] = GetSfxId(name);
                         }
-                        if (world->default_sfx[i] != -1) {
-                            AddLevelSfx(world, NULL, NULL, world->default_sfx[i]);
+                        if (world->default_sfx[j] != -1) {
+                            AddLevelSfx(world, NULL, NULL, world->default_sfx[j]);
                         }
                     }
                 }
@@ -1977,7 +1993,12 @@ static void FUN_00411c30(char *text, CHARACTERANIM_CONFIG *anim, int character_i
     char name[32];
     char start[32];
     char end[32];
-    int values[32];
+
+    union {
+        int values[32];
+        char c[128];
+    };
+
     CHARACTER_EFFECT_CONFIG *effect;
     char *section;
     char *next;
@@ -2450,9 +2471,11 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             ConfigureModelLayers(text, "layers_low=", &g_unk00660c9c->layer_mask_low);
             ConfigureModelLayers(text, "layers_dead=", &g_unk00660c9c->layer_mask_dead);
             if (g_unk00660c84->model_flags & 0x2000) {
-                for (i = 0; i < 4; i++) {
+                i = 0;
+                while (i < 4) {
                     g_unk00660c9c->ai_update_distances[i] = g_unk0063c998[i];
                     g_unk00660c9c->ai_update_intervals[i] = g_unk0063c9a8[i];
+                    i++;
                 }
             }
             for (i = 0; i < 4; i++) {

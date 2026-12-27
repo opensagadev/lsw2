@@ -1263,7 +1263,8 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
             chance *= 0.1f;
         }
         piece = buildit->pieces;
-        for (j = 0; j < buildit->piece_count; j++, piece++) {
+        j = 0;
+        while (j < buildit->piece_count) {
             mtx = piece->start_mtx;
             if (piece->wobble_time > 0.0f) {
                 piece->wobble_time -= FRAMETIME;
@@ -1295,6 +1296,7 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
                 mtx._31 += NU_SIN_LUT((int)(ratio * 32768.0f)) * buildit->hop_mul * 0.05f;
             }
             NuSpecialSetDrawMtx(&piece->start_special, &mtx);
+            j++, piece++;
         }
     }
 }
