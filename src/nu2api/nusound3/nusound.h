@@ -43,15 +43,15 @@ extern float nusound_fade_end;
 /* The stereo stream ids (-1: none); the music code checks the last one. */
 extern int NUSOUND_STREAM_3;
 
-void NuSoundPlay3dLoopSfx(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, float BuzzTimer, int RumbleStrength, float RumbleSustain,
-                          float RumbleRelease);
-void NuSoundPlay3dPri(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, float BuzzTimer, int RumbleStrength, float RumbleSustain,
-                      float RumbleRelease, int pri);
-void NuSoundPlay3d(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, float BuzzTimer, int RumbleStrength, float RumbleSustain,
-                   float RumbleRelease);
-void NuSoundPlayPri(int SSample, int VolL, int VolR, int Pitch, float BuzzTimer, int RumbleStrength, float Sustain, float Release, int pri);
+void NuSoundPlay3dLoopSfx(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, int BuzzTimer, int RumbleStrength, int RumbleSustain,
+                          int RumbleRelease);
+void NuSoundPlay3dPri(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, int BuzzTimer, int RumbleStrength, int RumbleSustain,
+                      int RumbleRelease, int pri);
+void NuSoundPlay3d(NUVEC *pos, int SSample, int VolL, int VolR, int Pitch, int BuzzTimer, int RumbleStrength, int RumbleSustain,
+                   int RumbleRelease);
+void NuSoundPlayPri(int SSample, int VolL, int VolR, int Pitch, int BuzzTimer, int RumbleStrength, int Sustain, int Release, int pri);
 
-void NuSoundPlay(int SSample, int VolL, int VolR, int Pitch, float BuzzTimer, int RumbleStrength, float Sustain, float Release);
+void NuSoundPlay(int SSample, int VolL, int VolR, int Pitch, int BuzzTimer, int RumbleStrength, int Sustain, int Release);
 void NuSoundStopStereoStream(int stereostream);
 void NuSoundStopSFX(void);
 void NuSoundResumeStereoStream(int stereostream);

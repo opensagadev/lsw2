@@ -24,12 +24,8 @@ typedef struct nufpar_s {
     char *fbuff;
     NUFILE fh;
     char fname[256];
-    char _lbuff[514];
-    char _wbuff[514];
-    char *lbuff;
-    char *wbuff;
-    int lBuffSize;
-    int wBuffSize;
+    char lbuff[514];
+    char wbuff[514];
     int line_num;
     int line_pos;
     int cpos;

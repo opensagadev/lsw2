@@ -82,12 +82,12 @@ typedef struct {
 
 /* A table of sound names plus the bits saying which are in use. */
 typedef struct {
-    unsigned short bits[64];
+    unsigned short bits[59];
     char **names;
 } SoundTable;
 
 typedef struct {
-    unsigned short bits[64];
+    unsigned short bits[59];
     short *id;
 } SoundTableById;
 
@@ -97,8 +97,8 @@ extern int NOSOUND;
 extern int NOMUSIC;
 extern float MASTERVOLUME;
 extern AUDIOMUSIC Music;
-extern unsigned short SfxBits[64];
-extern unsigned short GlobalSfxBits[64];
+extern unsigned short SfxBits[59];
+extern unsigned short GlobalSfxBits[59];
 extern SoundInfo g_soundInfo[930];
 
 unsigned int CRC_ProcessStringIgnoreCase(char *ptr);
@@ -126,12 +126,27 @@ void MusicPreSeek(int Sfx);
 void SoundStopMusic(void);
 void SoundKillAll(void);
 void ClearLinkedCutSceneMusic(instNUGCUTSCENE *inst);
-int PlayCutMusic(int Sfx, int Mode, instNUGCUTSCENE *inst);
+void PlayCutMusic(int Sfx, int Mode, instNUGCUTSCENE *inst);
 void RestoreGameMusic(void);
 void PlayMusic(int Sfx, int Mode);
 void SwapMusic(int Mode);
 void SoundUpdate(float frametime);
 int MusicState(void);
+void SfxBitsSetAll(unsigned short *bits);
+void SfxBitsStore(unsigned short *bits);
+void SfxBitsRestore(unsigned short *bits);
+void SfxBitMaskTable(unsigned short *bits, unsigned short *mask);
+int GetCurrentMusicId(void);
+int GetOppMusicId(void);
+void SetCutVolume(float CutVol);
+void MusicSeekOffset(int Sfx, float Offset);
+int PlayingCutMusic(void);
+void SetLinkedCutSceneMusic(instNUGCUTSCENE *inst, int Mode);
+void PauseGameMusic(void);
+void PauseGameCut(void);
+void RestoreGameCut(void);
+void SetSoundBitsById(int *id, SetSfxBit_Fn *SetFn);
+void PlaySfxByIdAndSetVolumeAndPitch(int id, NUVEC *pos, float volume, float pitch);
 int MusicSeeking(void);
 void SetSoundBitsBySingleId(int id, SetSfxBit_Fn *SetFn);
 void PlaySfxById(int id, NUVEC *pos);
