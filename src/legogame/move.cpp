@@ -258,6 +258,7 @@ extern "C" {
     extern int CanDrawZipUpSwirls;
     extern int Done_AnyZipUp;
     extern int Done_YodaTakeOver;
+    extern float testlimit;
     void Move_BEAST(GAMEOBJECT *object);
     extern int Done_ATATTakeOver;
     extern int Done_AnyGrabberTakeOver;
@@ -302,7 +303,6 @@ extern "C" {
 }
 
 /* Further on in the file in the original, not ported yet. */
-void HeadMovement(GAMEOBJECT *object);
 void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kinds, int attack, int attack_held, int colour);
 void InterfaceCode(GAMEOBJECT *object, int pressed, unsigned int kinds);
 int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int unknown, int remote);
@@ -5528,6 +5528,338 @@ extern "C" void SetObjAsHeadTarget(GAMEOBJECT *object, GAMEOBJECT *target, int p
         } else {
             SetHeadTarget(object, &target->collision_position, 2, 1.0f, 0.0f, 0.0f);
         }
+    }
+}
+
+static void FUN_00498c60(GAMEOBJECT *object) {
+    float first;
+    float second;
+    float blend;
+    float angle;
+    int allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+
+    if (object->joint_override_count >= 3 || object->character_data->game_character->head_joint == -1) {
+        return;
+    }
+
+    first = 0.0f;
+    second = 0.0f;
+    if (object->anim_packet.blending) {
+        animation = object->anim_packet.blend_target_animation;
+        if (animation >= 0 && animation < apicharsys->model_id_capacity && object->character_model->action_animations[animation] != NULL &&
+            (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+            allowed = 0;
+        } else {
+            animation = object->anim_packet.blend_source_animation;
+            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                object->character_model->action_animations[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                allowed = 0;
+            }
+        }
+    } else {
+        animation = object->anim_packet.animation_index;
+        if (animation >= 0 && animation < apicharsys->model_id_capacity && object->character_model->action_animations[animation] != NULL &&
+            (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+            allowed = 0;
+        }
+    }
+    if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+        object->character_data->game_character->head_locator != -1 && allowed) {
+        NuVecInvMtxTransform(&direction, &object->head_target_position,
+                             &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+        if (direction.z < 0.0f) {
+            float yaw = NuAtan2(-direction.x, -direction.z);
+            first = object->joint_overrides[object->joint_override_count].rx - yaw;
+            if (first >= object->character_data->game_character->head_yaw_limit) {
+                first = object->character_data->game_character->head_yaw_limit;
+            } else if (first <= -object->character_data->game_character->head_yaw_limit) {
+                first = -object->character_data->game_character->head_yaw_limit;
+            }
+            angle = NuAtan2(-direction.y, -direction.z);
+            second = object->joint_overrides[object->joint_override_count].ry - angle;
+            if (second >= object->character_data->game_character->head_pitch_limit) {
+                second = object->character_data->game_character->head_pitch_limit;
+            } else if (second <= -object->character_data->game_character->head_pitch_limit) {
+                second = -object->character_data->game_character->head_pitch_limit;
+            }
+        }
+    }
+    object->joint_overrides[object->joint_override_count].joint_id = object->character_data->game_character->head_joint;
+    object->joint_overrides[object->joint_override_count].flags = 0;
+    blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    }
+    object->joint_overrides[object->joint_override_count].rx =
+        object->joint_overrides[object->joint_override_count].rx * (1.0f - blend) + first * blend;
+    object->joint_overrides[object->joint_override_count].max_rx =
+        (int)(object->character_data->game_character->head_yaw_limit * 10430.378f);
+    object->joint_overrides[object->joint_override_count].min_rx =
+        (int)(object->character_data->game_character->head_yaw_limit * -10430.378f);
+    object->joint_overrides[object->joint_override_count].ry =
+        object->joint_overrides[object->joint_override_count].ry * (1.0f - blend) + second * blend;
+    object->joint_overrides[object->joint_override_count].max_ry =
+        (int)(object->character_data->game_character->head_pitch_limit * 10430.378f);
+    object->joint_overrides[object->joint_override_count].min_ry =
+        (int)(object->character_data->game_character->head_pitch_limit * -10430.378f);
+    object->joint_overrides[object->joint_override_count].rz = 0.0f;
+    if (object->joint_overrides[object->joint_override_count].rx > testlimit ||
+        object->joint_overrides[object->joint_override_count].rx < -testlimit ||
+        object->joint_overrides[object->joint_override_count].ry > testlimit ||
+        object->joint_overrides[object->joint_override_count].ry < -testlimit) {
+        object->joint_overrides[object->joint_override_count].flags = NUJOINTANIM_ROTATE;
+        if (allowed) {
+            if (object->joint_overrides[object->joint_override_count].rx != 0.0f) {
+                object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_X_ROTATE_LIMITS;
+            }
+            if (object->joint_overrides[object->joint_override_count].ry != 0.0f) {
+                object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_Y_ROTATE_LIMITS;
+            }
+        }
+    }
+    if (object->head_target != NULL) {
+        object->head_target_timer -= FRAMETIME;
+        if (object->head_target_timer < 0.0f) {
+            object->head_target = NULL;
+            object->head_target_timer = 0.0f;
+            object->head_target_priority = 0;
+            object->head_target_delay = 0.0f;
+        }
+    }
+    object->joint_override_count = object->joint_override_count + 1;
+}
+
+static void FUN_004990f0(GAMEOBJECT *object) {
+    float first;
+    float second;
+    float blend;
+    float angle;
+    int allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+    if (object->joint_override_count < 3 && object->character_data->game_character->head_joint != -1) {
+        first = 0.0f;
+        second = 0.0f;
+        object->flags_ef0 &= ~0x2000;
+        if (object->anim_packet.blending) {
+            animation = object->anim_packet.blend_target_animation;
+            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                object->character_model->action_animations[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                allowed = 0;
+            } else {
+                animation = object->anim_packet.blend_source_animation;
+                if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                    object->character_model->action_animations[animation] != NULL &&
+                    (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                    allowed = 0;
+                }
+            }
+        } else {
+            animation = object->anim_packet.animation_index;
+            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                object->character_model->action_animations[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                allowed = 0;
+            }
+        }
+
+        if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+            object->character_data->game_character->head_locator != -1 && allowed) {
+            object->flags_ef0 |= 0x2000;
+
+            NuVecInvMtxTransform(&direction, &object->head_target_position,
+                                 &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+            if (direction.z < 0.0f) {
+                float pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x + direction.z * direction.z));
+                first = pitch - object->joint_overrides[object->joint_override_count].ry;
+                if (first >= object->character_data->game_character->head_pitch_limit) {
+                    first = object->character_data->game_character->head_pitch_limit;
+                } else if (first <= -object->character_data->game_character->head_pitch_limit) {
+                    first = -object->character_data->game_character->head_pitch_limit;
+                }
+                angle = -NuAtan2(-direction.x, -direction.z);
+                second = angle - object->joint_overrides[object->joint_override_count].rz;
+                if (second >= object->character_data->game_character->head_yaw_limit) {
+                    second = object->character_data->game_character->head_yaw_limit;
+                } else if (second <= -object->character_data->game_character->head_yaw_limit) {
+                    second = -object->character_data->game_character->head_yaw_limit;
+                } else {
+                    object->flags_ef0 &= ~0x2000;
+                }
+            }
+        }
+        object->joint_overrides[object->joint_override_count].joint_id = object->character_data->game_character->head_joint;
+        object->joint_overrides[object->joint_override_count].flags = 0;
+        blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+        if (blend > 1.0f) {
+            blend = 1.0f;
+        }
+        object->joint_overrides[object->joint_override_count].rx = 0.0f;
+        object->joint_overrides[object->joint_override_count].ry =
+            object->joint_overrides[object->joint_override_count].ry * (1.0f - blend) + first * blend;
+        object->joint_overrides[object->joint_override_count].max_ry =
+            (int)(object->character_data->game_character->head_pitch_limit * 10430.378f);
+        object->joint_overrides[object->joint_override_count].min_ry =
+            (int)(object->character_data->game_character->head_pitch_limit * -10430.378f);
+        object->joint_overrides[object->joint_override_count].rz =
+            object->joint_overrides[object->joint_override_count].rz * (1.0f - blend) + second * blend;
+        object->joint_overrides[object->joint_override_count].max_rz =
+            (int)(object->character_data->game_character->head_yaw_limit * 10430.378f);
+        object->joint_overrides[object->joint_override_count].min_rz =
+            (int)(object->character_data->game_character->head_yaw_limit * -10430.378f);
+        if (object->joint_overrides[object->joint_override_count].ry > testlimit ||
+            object->joint_overrides[object->joint_override_count].ry < -testlimit ||
+            object->joint_overrides[object->joint_override_count].rz > testlimit ||
+            object->joint_overrides[object->joint_override_count].rz < -testlimit) {
+            object->joint_overrides[object->joint_override_count].flags = NUJOINTANIM_ROTATE;
+            if (allowed) {
+                if (object->joint_overrides[object->joint_override_count].ry != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_Y_ROTATE_LIMITS;
+                }
+                if (object->joint_overrides[object->joint_override_count].rz != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_Z_ROTATE_LIMITS;
+                }
+            }
+        }
+        if (object->head_target != NULL) {
+            object->head_target_timer -= FRAMETIME;
+            if (object->head_target_timer < 0.0f) {
+                object->head_target = NULL;
+                object->head_target_timer = 0.0f;
+                object->head_target_priority = 0;
+                object->head_target_delay = 0.0f;
+            }
+        }
+        object->joint_override_count = object->joint_override_count + 1;
+    }
+}
+
+static void FUN_004995d0(GAMEOBJECT *object) {
+    float first;
+    float second;
+    float blend;
+    float angle;
+    int allowed;
+    i16 animation;
+
+    NUVEC direction;
+
+    allowed = 1;
+    if (object->joint_override_count < 3 && object->character_data->game_character->head_joint != -1) {
+        first = 0.0f;
+        second = 0.0f;
+        object->flags_ef0 &= ~0x2000;
+        if (object->anim_packet.blending) {
+            animation = object->anim_packet.blend_target_animation;
+            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                object->character_model->action_animations[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                allowed = 0;
+            } else {
+                animation = object->anim_packet.blend_source_animation;
+                if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                    object->character_model->action_animations[animation] != NULL &&
+                    (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                    allowed = 0;
+                }
+            }
+        } else {
+            animation = object->anim_packet.animation_index;
+            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+                object->character_model->action_animations[animation] != NULL &&
+                (object->character_model->animation_configs[animation]->flags & 0x40) != 0) {
+                allowed = 0;
+            }
+        }
+
+        if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
+            object->character_data->game_character->head_locator != -1 && allowed) {
+            object->flags_ef0 |= 0x2000;
+
+            NuVecInvMtxTransform(&direction, &object->head_target_position,
+                                 &object->player.locator_matrices[object->character_data->game_character->head_locator]);
+            if (direction.z < 0.0f) {
+                float pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x + direction.z * direction.z));
+                first = object->joint_overrides[object->joint_override_count].ry - pitch;
+                if (first >= object->character_data->game_character->head_pitch_limit) {
+                    first = object->character_data->game_character->head_pitch_limit;
+                } else if (first <= -object->character_data->game_character->head_pitch_limit) {
+                    first = -object->character_data->game_character->head_pitch_limit;
+                }
+                angle = -NuAtan2(-direction.x, -direction.z);
+                second = object->joint_overrides[object->joint_override_count].rz - angle;
+                if (second >= object->character_data->game_character->head_yaw_limit) {
+                    second = object->character_data->game_character->head_yaw_limit;
+                } else if (second <= -object->character_data->game_character->head_yaw_limit) {
+                    second = -object->character_data->game_character->head_yaw_limit;
+                } else {
+                    object->flags_ef0 &= ~0x2000;
+                }
+            }
+        }
+        object->joint_overrides[object->joint_override_count].joint_id = object->character_data->game_character->head_joint;
+        object->joint_overrides[object->joint_override_count].flags = 0;
+        blend = object->character_data->game_character->head_turn_rate * FRAMETIME;
+        if (blend > 1.0f) {
+            blend = 1.0f;
+        }
+        object->joint_overrides[object->joint_override_count].rx = 0.0f;
+        object->joint_overrides[object->joint_override_count].ry =
+            object->joint_overrides[object->joint_override_count].ry * (1.0f - blend) + first * blend;
+        object->joint_overrides[object->joint_override_count].max_ry =
+            (int)(object->character_data->game_character->head_pitch_limit * 10430.378f);
+        object->joint_overrides[object->joint_override_count].min_ry =
+            (int)(object->character_data->game_character->head_pitch_limit * -10430.378f);
+        object->joint_overrides[object->joint_override_count].rz =
+            object->joint_overrides[object->joint_override_count].rz * (1.0f - blend) + second * blend;
+        object->joint_overrides[object->joint_override_count].max_rz =
+            (int)(object->character_data->game_character->head_yaw_limit * 10430.378f);
+        object->joint_overrides[object->joint_override_count].min_rz =
+            (int)(object->character_data->game_character->head_yaw_limit * -10430.378f);
+        if (object->joint_overrides[object->joint_override_count].ry > testlimit ||
+            object->joint_overrides[object->joint_override_count].ry < -testlimit ||
+            object->joint_overrides[object->joint_override_count].rz > testlimit ||
+            object->joint_overrides[object->joint_override_count].rz < -testlimit) {
+            object->joint_overrides[object->joint_override_count].flags = NUJOINTANIM_ROTATE;
+            if (allowed) {
+                if (object->joint_overrides[object->joint_override_count].ry != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_Y_ROTATE_LIMITS;
+                }
+                if (object->joint_overrides[object->joint_override_count].rz != 0.0f) {
+                    object->joint_overrides[object->joint_override_count].flags |= NUJOINTANIM_APPLY_Z_ROTATE_LIMITS;
+                }
+            }
+        }
+        if (object->head_target != NULL) {
+            object->head_target_timer -= FRAMETIME;
+            if (object->head_target_timer < 0.0f) {
+                object->head_target = NULL;
+                object->head_target_timer = 0.0f;
+                object->head_target_priority = 0;
+                object->head_target_delay = 0.0f;
+            }
+        }
+        object->joint_override_count = object->joint_override_count + 1;
+    }
+}
+
+void HeadMovement(GAMEOBJECT *object) {
+    if (object->id == 42) {
+        FUN_004990f0(object);
+    } else if (object->character_data->model_flags & 0x20000) {
+        FUN_00498c60(object);
+    } else {
+        FUN_004995d0(object);
     }
 }
 

@@ -1,7 +1,7 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 60.508%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 43.282%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,060 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/starwars2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/starwars2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 60.731%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 43.282%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,060 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/starwars2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/starwars2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
@@ -12,8 +12,8 @@
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, 4,060 of 6,201 game functions. Statically linked libraries are
   not counted.
-- 450 more are written but not exact, 29 are not written but have a name, and
-  1,662 have no name yet.
+- 453 more are written but not exact, 29 are not written but have a name, and
+  1,659 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>
