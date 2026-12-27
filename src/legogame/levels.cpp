@@ -3,6 +3,7 @@
 
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameanim.h"
+#include "legoapi/audio.h"
 #include "legoapi/fx.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/gizmo.h"
@@ -30,6 +31,7 @@ extern "C" {
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
 
     void NuSpecialUpdate(NUHSPECIAL *special);
@@ -94,6 +96,39 @@ typedef struct RADIO {
     int state; /* 0: off, 1: playing, 2: it has played */
     float timer;
 } RADIO;
+
+/* The dance floor of the sail barge. */
+typedef struct SARLACC_DISCO {
+    AIAREA *area;
+    NUHSPECIAL off[16];
+    NUHSPECIAL flash[16];
+    NUHSPECIAL select[16];
+    NUHSPECIAL on[16];
+    NUHSPECIAL finish[16];
+    OBSTACLE *off_obstacle;
+    OBSTACLE *on_obstacle;
+    signed char panel_state[16]; /* 0: off, 1: it flashes, 2: a player stands on it, 3: on, 4: the floor is done */
+    signed char count;
+    signed char phase; /* 0: waits, 1: the game is on, 2: done */
+
+    union {
+        struct {
+            signed char first_panel;
+            signed char second_panel;
+        };
+
+        signed char panels[2];
+    };
+
+    float timer;
+    float initial_height;
+    float height;
+    float radio_timer;
+    AIMESSAGE *help_message;
+    AIMESSAGE *complete_message;
+    AIMESSAGE *state_message;
+    NUVEC *last_selected_position;
+} SARLACC_DISCO;
 
 /* What is kept of a bonus character with a minikit. */
 typedef struct BONUS_MINIKIT_SAVE {
@@ -170,12 +205,26 @@ extern "C" {
     extern unsigned char g_unk0370e4e0[3];
     extern struct GIZSPINNER_s *g_unk00669dc4;
     extern struct GIZSPINNER_s *g_unk00669dc8;
-    extern RADIO g_unk00669df0[3];
-    extern int g_unk0066a280;
     extern float g_unk00646644;
     extern float g_unk00646648;
     extern float g_unk0064664c;
-    extern AIMESSAGE *g_unk0066a23c;
+    GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *not_this, int flags, float radius, float y_radius, int unknown_1,
+                                      int unknown_2, int unknown_3, int *unknown_4, int unknown_5, void *test);
+    void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
+                                int borders);
+    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
+    extern int g_unk0066a284;
+    extern float g_unk00646660;
+    extern float g_unk00646664;
+    extern float g_unk00646668;
+    extern float g_unk0064666c;
+    extern float g_unk00646670;
+    extern float g_unk00646674;
+    extern unsigned char g_unk00669c7c;
+    extern float g_unk0066a288;
+    extern float g_unk00646694;
+    extern float g_unk00646698;
+    extern float g_unk00669db0;
     extern TROOPERCANNON troopercannons[4];
     extern ASTEROID asteroids[4];
     extern int nasteroids;
@@ -3218,6 +3267,9 @@ void DagobahD_Panel(WORLDINFO *world) {
     }
 }
 
+static RADIO g_unk00669df0[3];
+static int g_unk0066a280;
+
 static void InitRadio(WORLDINFO *world, char *obstacle, char *special) {
     if (g_unk0066a280 < 3 && obstacle != NULL && special != NULL) {
         g_unk00669df0[g_unk0066a280].obstacle = Obstacle_Find(world, obstacle);
@@ -3454,9 +3506,779 @@ void JabbasPalaceE_Update(WORLDINFO *world) {
     }
 }
 
+static SARLACC_DISCO sarlaccdisco;
+
 int SarlaccPitDiscoActive(void) {
-    if (WORLD->level_idx == 0x87 && g_unk0066a23c != NULL && g_unk0066a23c->val == 1.0f) {
+    if (WORLD->level_idx == 0x87 && sarlaccdisco.complete_message != NULL && sarlaccdisco.complete_message->val == 1.0f) {
         return 1;
     }
     return 0;
+}
+
+void SarlaccPitB_Init(WORLDINFO *world) {
+    char name[32];
+    NUVEC *position;
+    memset(&sarlaccdisco, 0, sizeof(sarlaccdisco));
+    sarlaccdisco.count = 0;
+    do {
+        if (sarlaccdisco.count < 9) {
+            sprintf(name, "dot_off_0%d", sarlaccdisco.count + 1);
+        } else {
+            sprintf(name, "dot_off_%d", sarlaccdisco.count + 1);
+        }
+        NuSpecialFind(WORLD->current_gscn, &sarlaccdisco.off[sarlaccdisco.count], name, 1);
+        if (sarlaccdisco.count < 9) {
+            sprintf(name, "dot_flash_0%d", sarlaccdisco.count + 1);
+        } else {
+            sprintf(name, "dot_flash_%d", sarlaccdisco.count + 1);
+        }
+        NuSpecialFind(WORLD->current_gscn, &sarlaccdisco.flash[sarlaccdisco.count], name, 1);
+        if (sarlaccdisco.count < 9) {
+            sprintf(name, "dot_select_0%d", sarlaccdisco.count + 1);
+        } else {
+            sprintf(name, "dot_select_%d", sarlaccdisco.count + 1);
+        }
+        NuSpecialFind(WORLD->current_gscn, &sarlaccdisco.select[sarlaccdisco.count], name, 1);
+        if (sarlaccdisco.count < 9) {
+            sprintf(name, "dot_on_0%d", sarlaccdisco.count + 1);
+        } else {
+            sprintf(name, "dot_on_%d", sarlaccdisco.count + 1);
+        }
+        NuSpecialFind(WORLD->current_gscn, &sarlaccdisco.on[sarlaccdisco.count], name, 1);
+        if (sarlaccdisco.count < 9) {
+            sprintf(name, "dot_finish_0%d", sarlaccdisco.count + 1);
+        } else {
+            sprintf(name, "dot_finish_%d", sarlaccdisco.count + 1);
+        }
+        NuSpecialFind(WORLD->current_gscn, &sarlaccdisco.finish[sarlaccdisco.count], name, 1);
+        if (NuSpecialExistsFn(&sarlaccdisco.off[sarlaccdisco.count]) == 0 ||
+            NuSpecialExistsFn(&sarlaccdisco.flash[sarlaccdisco.count]) == 0 ||
+            NuSpecialExistsFn(&sarlaccdisco.select[sarlaccdisco.count]) == 0 ||
+            NuSpecialExistsFn(&sarlaccdisco.on[sarlaccdisco.count]) == 0 ||
+            NuSpecialExistsFn(&sarlaccdisco.finish[sarlaccdisco.count]) == 0) {
+            break;
+        }
+        if (sarlaccdisco.count == 0) {
+            position = NuSpecialGetPos(&sarlaccdisco.off[0]);
+            if (position != NULL) {
+                sarlaccdisco.initial_height = position->y;
+                sarlaccdisco.height = position->y;
+            }
+        }
+        sarlaccdisco.count++;
+    } while (sarlaccdisco.count < 16);
+    sarlaccdisco.area = AISysFindArea(WORLD->ai_sys, "DISCO");
+    InitRadio(world, "Speaker1", "Speaker1");
+    InitRadio(world, "Speaker2", "Speaker2");
+    InitRadio(world, "decks", "decks");
+    NuSpecialFind(WORLD->current_gscn, &LevHSpecial[0], "force_engine_lump", 1);
+    NuSpecialFind(WORLD->current_gscn, &LevHSpecial[1], "disco_base", 1);
+}
+
+void SarlaccPitB_Reset(WORLDINFO *world) {
+    int index;
+    memset(sarlaccdisco.panel_state, 0, sizeof(sarlaccdisco.panel_state));
+    sarlaccdisco.phase = 0;
+    sarlaccdisco.timer = 0.0f;
+    sarlaccdisco.first_panel = -1;
+    sarlaccdisco.second_panel = -1;
+    for (index = 0; index < sarlaccdisco.count; index++) {
+        NuSpecialSetVisibility(&sarlaccdisco.off[index], 1);
+        NuSpecialSetVisibility(&sarlaccdisco.flash[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.on[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.finish[index], 0);
+    }
+    sarlaccdisco.help_message = SetAIMessage(gizaimessagesys, "HelpWithDisco", 0.0f, NULL);
+    sarlaccdisco.complete_message = SetAIMessage(gizaimessagesys, "DiscoComplete", 0.0f, NULL);
+    sarlaccdisco.state_message = SetAIMessage(gizaimessagesys, "DiscoState", 0.0f, NULL);
+    sarlaccdisco.off_obstacle = Obstacle_Find(WORLD, "disco_off");
+    sarlaccdisco.on_obstacle = Obstacle_Find(WORLD, "disco_on");
+    if (sarlaccdisco.off_obstacle != NULL) {
+        ObstacleChain_SetPhase(WORLD, sarlaccdisco.off_obstacle->chain, sarlaccdisco.off_obstacle->chain_phase, 0);
+        Obstacle_PlayForwards(NULL, sarlaccdisco.off_obstacle, 0, 0);
+    }
+    LevGizObst[0] = Obstacle_Find(world, "disco_floor");
+    LevGizObst[1] = Obstacle_Find(world, "exit");
+    LevGizObst[2] = Obstacle_Find(world, "static_balls");
+    LevGizObst[3] = Obstacle_Find(world, "spinning_balls");
+    g_unk0370e06c[0] = AIPathFindLocator(world->ai_sys, "DiscoHelp");
+    if (LevGizObst[2] != NULL && LevGizObst[3] != NULL) {
+        if (ObstacleChain_GetPhase(WORLD, LevGizObst[2]->chain) == LevGizObst[2]->chain_phase) {
+            Obstacle_Stop(NULL, LevGizObst[3]);
+        } else {
+            Obstacle_SetVisibility(LevGizObst[3], 0);
+        }
+    }
+    ResetRadios();
+}
+
+/* A random panel of the floor in a state, but not the excluded one. */
+static int PickNextDiscoTile(int state, int exclude) {
+    int candidates[16];
+    int count = 0;
+    int index;
+    int panel_count = sarlaccdisco.count;
+    for (index = 0; index < panel_count; index++) {
+        if (index != exclude && sarlaccdisco.panel_state[index] == state) {
+            candidates[count++] = index;
+        }
+    }
+    return count != 0 ? candidates[NuRand(NULL) % count] : -1;
+}
+
+static NUVEC sarlacc_lump_position;
+static float sarlacc_engine_timer;
+
+/* The dance floor: two players or one with help step on the panels that flash, until all of them are on. */
+void SarlaccPitB_Update(WORLDINFO *world) {
+    int index;
+    int ready = 1;
+    int controlled_panel;
+    int occupied[2];
+    int pass;
+    int previous;
+    int selected;
+    int angle;
+    float amount;
+    float distance_x;
+    float distance_z;
+    NUVEC *position;
+    NUVEC lump_position;
+    NUVEC scale;
+    NUMTX *matrix;
+    NUMTX *draw_matrix;
+    GAMEOBJECT *object;
+    SetAIMessage(gizaimessagesys, "HelpWithDisco", 0.0f, sarlaccdisco.help_message);
+    SetAIMessage(gizaimessagesys, "DiscoComplete", 0.0f, sarlaccdisco.complete_message);
+    SetAIMessage(gizaimessagesys, "DiscoState", sarlaccdisco.phase, sarlaccdisco.state_message);
+    for (index = 0; index < g_unk0066a280; index++) {
+        if (g_unk00669df0[index].obstacle == NULL || g_unk00669df0[index].obstacle->chain == -1 ||
+            ObstacleChain_GetPhase(world, g_unk00669df0[index].obstacle->chain) != g_unk00669df0[index].obstacle->chain_phase) {
+            ready = 0;
+        }
+    }
+    if (g_unk0066a284 != 0) {
+        ready = 1;
+    }
+    switch (sarlaccdisco.phase) {
+        case 2:
+            SetAIMessage(gizaimessagesys, "DiscoComplete", 1.0f, sarlaccdisco.complete_message);
+            if (LevGizObst[1] != NULL && Obstacle_AtStart(LevGizObst[1]) != 0) {
+                Obstacle_PlayForwards(NULL, LevGizObst[1], 0, 0);
+            }
+            if (ready != 0 && ((player != NULL && (((u64)1 << player->object_id) & sarlaccdisco.area->checks) != 0) ||
+                               (player2 != NULL && (((u64)1 << player2->object_id) & sarlaccdisco.area->checks) != 0))) {
+                sarlaccdisco.timer += FRAMETIME;
+                if (!(sarlaccdisco.timer > g_unk00646668)) {
+                    break;
+                }
+            }
+            SarlaccPitB_Reset(world);
+            return;
+        case 1:
+            if (ready == 0) {
+                SarlaccPitB_Reset(world);
+                break;
+            }
+            controlled_panel = -1;
+            for (pass = 0; pass < 2; pass++) {
+                previous = sarlaccdisco.panel_state[sarlaccdisco.panels[pass]];
+                sarlaccdisco.panel_state[sarlaccdisco.panels[pass]] = 1;
+                occupied[pass] = 0;
+                position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.panels[pass]]);
+                for (index = 0; index < 8; index++) {
+                    object = Player[index];
+                    if (object != NULL && object->flags_1fc_bit_0 && object->character && object->ground_flags != 0) {
+                        distance_x = position->x - object->position.x;
+                        distance_z = position->z - object->position.z;
+                        if (distance_x * distance_x + distance_z * distance_z < g_unk00646670 * g_unk00646670) {
+                            occupied[pass] = 1;
+                            sarlaccdisco.panel_state[sarlaccdisco.panels[pass]] = 2;
+                            if (object == player) {
+                                controlled_panel = sarlaccdisco.panels[pass];
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (previous != sarlaccdisco.panel_state[sarlaccdisco.panels[pass]] &&
+                    sarlaccdisco.panel_state[sarlaccdisco.panels[pass]] == 2) {
+                    sarlaccdisco.last_selected_position = (NUVEC *)&NuSpecialGetDrawMtx(&sarlaccdisco.on[sarlaccdisco.panels[pass]])->_30;
+                    PlaySfx("env_padlight_on", sarlaccdisco.last_selected_position);
+                }
+            }
+            if (occupied[0] != 0 && occupied[1] != 0) {
+                sarlaccdisco.timer = 0.0f;
+                sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
+                sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
+                sarlaccdisco.first_panel = PickNextDiscoTile(0, -1);
+                sarlaccdisco.second_panel = PickNextDiscoTile(0, sarlaccdisco.first_panel);
+                if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
+                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                } else {
+                    sarlaccdisco.phase = 2;
+                    for (index = 0; index < sarlaccdisco.count; index++) {
+                        sarlaccdisco.panel_state[index] = 4;
+                    }
+                    if (sarlaccdisco.on_obstacle != NULL) {
+                        ObstacleChain_SetPhase(WORLD, sarlaccdisco.on_obstacle->chain, sarlaccdisco.on_obstacle->chain_phase, 0);
+                        Obstacle_PlayForwards(NULL, sarlaccdisco.on_obstacle, 0, 0);
+                    }
+                    if (LevGizObst[3] != NULL) {
+                        Obstacle_PlayForwards(NULL, LevGizObst[3], 1, 0);
+                    }
+                }
+            } else {
+                sarlaccdisco.timer += FRAMETIME;
+                if (sarlaccdisco.timer > g_unk00646674) {
+                    sarlaccdisco.timer = 0.0f;
+                    for (index = 0; index < 2; index++) {
+                        selected = PickNextDiscoTile(3, -1);
+                        if (selected != -1) {
+                            sarlaccdisco.panel_state[selected] = 0;
+                        }
+                    }
+                }
+                if (player2 == NULL && g_unk0370e06c[0] != NULL) {
+                    object = Player[0];
+                    if (player == object) {
+                        object = Player[1];
+                    }
+                    if (object != NULL) {
+                        if (controlled_panel == sarlaccdisco.first_panel) {
+                            position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.second_panel]);
+                        } else if (controlled_panel == sarlaccdisco.second_panel) {
+                            position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.first_panel]);
+                        } else {
+                            break;
+                        }
+                        if (position != NULL) {
+                            SetAIMessage(gizaimessagesys, "HelpWithDisco", 1.0f, sarlaccdisco.help_message);
+                            g_unk0370e06c[0]->pos.x = position->x;
+                            g_unk0370e06c[0]->pos.z = position->z;
+                        }
+                    }
+                }
+            }
+            break;
+        case 0:
+            if (LevGizObst[0] != NULL && Obstacle_Finished(LevGizObst[0]) != 0 && ready != 0 &&
+                ((player != NULL && (((u64)1 << player->object_id) & sarlaccdisco.area->checks) != 0) ||
+                 (player2 != NULL && (((u64)1 << player2->object_id) & sarlaccdisco.area->checks) != 0))) {
+                sarlaccdisco.phase = 1;
+                sarlaccdisco.timer = 0.0f;
+                sarlaccdisco.first_panel = PickNextDiscoTile(0, -1);
+                sarlaccdisco.second_panel = PickNextDiscoTile(0, sarlaccdisco.first_panel);
+                if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
+                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                }
+                if (LevGizObst[2] != NULL) {
+                    Obstacle_SetVisibility(LevGizObst[2], 0);
+                }
+                if (LevGizObst[3] != NULL) {
+                    Obstacle_SetVisibility(LevGizObst[3], 1);
+                }
+            }
+            break;
+    }
+    if (sarlaccdisco.phase != 0) {
+        amount = (g_unk00646660 - sarlaccdisco.height) / (g_unk00646660 - sarlaccdisco.initial_height);
+        amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
+        amount = (1.0f - (NU_COS_LUT_F(amount * 32768.0f) + 1.0f) * 0.5f) * g_unk00646664;
+        sarlaccdisco.height = SeekValF(sarlaccdisco.height, g_unk00646660, amount);
+    }
+    position = NuSpecialGetDrawPos(&LevHSpecial[1]);
+    if (position != NULL) {
+        position->y = g_unk0064666c + sarlaccdisco.height;
+        NuSpecialSetDrawPos(&LevHSpecial[1], position);
+    }
+    for (index = 0; index < sarlaccdisco.count; index++) {
+        NuSpecialSetVisibility(&sarlaccdisco.off[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.flash[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.select[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.on[index], 0);
+        NuSpecialSetVisibility(&sarlaccdisco.finish[index], 0);
+        switch (sarlaccdisco.panel_state[index]) {
+            case 0:
+                NuSpecialSetVisibility(&sarlaccdisco.off[index], 1);
+                position = NuSpecialGetDrawPos(&sarlaccdisco.off[index]);
+                if (position != NULL) {
+                    position->y = sarlaccdisco.height;
+                    NuSpecialSetDrawPos(&sarlaccdisco.off[index], position);
+                }
+                break;
+            case 1:
+                NuSpecialSetVisibility(&sarlaccdisco.flash[index], 1);
+                position = NuSpecialGetDrawPos(&sarlaccdisco.flash[index]);
+                if (position != NULL) {
+                    position->y = sarlaccdisco.height;
+                    NuSpecialSetDrawPos(&sarlaccdisco.flash[index], position);
+                }
+                break;
+            case 2:
+                NuSpecialSetVisibility(&sarlaccdisco.select[index], 1);
+                position = NuSpecialGetDrawPos(&sarlaccdisco.select[index]);
+                if (position != NULL) {
+                    position->y = sarlaccdisco.height;
+                    NuSpecialSetDrawPos(&sarlaccdisco.select[index], position);
+                }
+                break;
+            case 3:
+                NuSpecialSetVisibility(&sarlaccdisco.on[index], 1);
+                position = NuSpecialGetDrawPos(&sarlaccdisco.on[index]);
+                if (position != NULL) {
+                    position->y = sarlaccdisco.height;
+                    NuSpecialSetDrawPos(&sarlaccdisco.on[index], position);
+                }
+                break;
+            case 4:
+                NuSpecialSetVisibility(&sarlaccdisco.finish[index], 1);
+                position = NuSpecialGetDrawPos(&sarlaccdisco.finish[index]);
+                if (position != NULL) {
+                    position->y = sarlaccdisco.height;
+                    NuSpecialSetDrawPos(&sarlaccdisco.finish[index], position);
+                }
+                break;
+        }
+    }
+    sarlaccdisco.radio_timer -= FRAMETIME;
+    if (sarlaccdisco.radio_timer < 0.0f) {
+        if (sarlaccdisco.phase == 2) {
+            sarlaccdisco.radio_timer += g_unk00646648;
+        } else {
+            sarlaccdisco.radio_timer = 0.0f;
+        }
+    }
+    angle = (int)(sarlaccdisco.radio_timer * 65536.0f);
+    for (index = 0; index < g_unk0066a280; index++) {
+        if (g_unk00669df0[index].obstacle != NULL && g_unk00669df0[index].obstacle->chain != -1 &&
+            NuSpecialExistsFn(&g_unk00669df0[index].special) != 0) {
+            matrix = NuSpecialGetMtx(&g_unk00669df0[index].special);
+            draw_matrix = NuSpecialGetDrawMtx(&g_unk00669df0[index].special);
+            *draw_matrix = *matrix;
+            if (angle != 0) {
+                scale.y = scale.z = scale.x = g_unk0064664c * NU_SIN_LUT(angle) + 1.0f;
+                NuMtxPreScale(draw_matrix, &scale);
+                NuSpecialUpdate(&g_unk00669df0[index].special);
+            }
+        }
+    }
+    if (LevPickup[5] == 0 && world->chain_phase[0x1d] == world->chain_phase_count[0x1d] - 1) {
+        SetLevPickupFlag(5);
+    }
+    if (LevPickup[2] == 0 && world->chain_phase[2] == world->chain_phase_count[2] - 1) {
+        SetLevPickupFlag(2);
+    }
+    if (LevFlag[0] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+        sarlacc_lump_position = *NuSpecialGetDrawPos(&LevHSpecial[0]);
+        sarlacc_engine_timer = 0.05f;
+        LevFlag[0] = 1;
+    }
+    if (LevFlag[0] != 0) {
+        sarlacc_engine_timer -= FRAMETIME;
+        lump_position = sarlacc_lump_position;
+        if (sarlacc_engine_timer <= 0.0f) {
+            sarlacc_engine_timer = 0.1f;
+        }
+        amount = sarlacc_engine_timer * 10.0f;
+        lump_position.z += (1.0f - (NU_COS_LUT_F(amount * 32768.0f) + 1.0f) * 0.5f) * 0.01f - 0.005f;
+        NuSpecialGetDrawPos(&LevHSpecial[0])->z = lump_position.z;
+        PlaySfx("env_curtain_lp", NuSpecialGetDrawPos(&LevHSpecial[0]));
+    }
+}
+
+void SarlaccPitA_Init(WORLDINFO *world) {
+    InitLevChainChar(9, "cannon_1");
+    InitLevChainChar(0xb, "cannon_3");
+    InitLevChainChar(0x2b, "cannon_4");
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
+    if (NuSpecialFind(world->current_gscn, &LevHSpecial[0], "float_skiff_2", 1) != 0 && world->terrain != NULL) {
+        LevSafePlatID[0] = FindPlatInst(NuSpecialGetInstanceix(&LevHSpecial[0]));
+    }
+    LevGizObst[0] = Obstacle_Find(world, "lever_minikit");
+    LevFlag[10] = 0;
+    g_unk00669c7c = 0;
+}
+
+void SarlaccPitA_Reset(WORLDINFO *world) {
+    LevGameObject[0] = GetNamedGameObject(WORLD->ai_sys, "cannon_1");
+    LevGameObject[1] = GetNamedGameObject(WORLD->ai_sys, "cannon_2");
+    LevGameObject[2] = GetNamedGameObject(WORLD->ai_sys, "cannon_3");
+    LevGameObject[3] = GetNamedGameObject(WORLD->ai_sys, "cannon_4");
+}
+
+void SarlaccPitA_Update(WORLDINFO *world) {
+    GAMEOBJECT *object;
+    OBSTACLE *obstacle;
+    NUVEC camera_position;
+    NUVEC target;
+    int index;
+    object = FindNearestGameObject(&GameCam[0].position, NULL, 0, 10000.0f, 0.0f, -1, 0xe7, -1, NULL, 0, NULL);
+    if (object != NULL) {
+        ChatterSfx(object, "Sarlacc_Vox", 0.0f);
+    }
+    if (LevPickup[10] == 0 && world->chain_phase[3] == world->chain_phase_count[3] - 1) {
+        SetLevPickupFlag(10);
+    }
+    if (LevPickup[1] == 0 && LevObstFinished(0, 1, 0) != 0) {
+        SetLevPickupFlag(1);
+    }
+    if ((world->level_progress->minikits_taken & 0x20) == 0) {
+        for (index = 0; index < 4; index++) {
+            if (LevGameObject[index] != NULL && LevGameObject[index]->character && (LevFlag[10] & (1 << index)) == 0) {
+                g_unk00669c7c++;
+                AddGameMsgCount(&LevGameObject[index]->position, g_unk00669c7c, 4, 0x32, 0x32, 0xc8);
+                LevFlag[10] |= 1 << index;
+            }
+        }
+        if (g_unk00669c7c == 4 && (LevFlag[10] & 0x20) == 0) {
+            obstacle = Obstacle_Find(world, "minikit_cannons");
+            LevPickup[5] = 1;
+            target.x = 4.12f;
+            target.y = 3.83f;
+            target.z = 0.79f;
+            camera_position.x = 0.0f;
+            camera_position.y = 0.0f;
+            camera_position.z = 2.0f;
+            NuVecRotateX(&camera_position, &camera_position, -0xe38);
+            NuVecRotateY(&camera_position, &camera_position, 0xc000);
+            NuVecAdd(&camera_position, &camera_position, &target);
+            GameCameraMakeMiniCut2(&camera_position, &target, 0.0f, 4.0f, 0.5f, 0.5f, 0, 0);
+            Obstacle_PlayForwards(NULL, obstacle, 0, 0);
+            LevFlag[10] |= 0x20;
+        }
+    }
+}
+
+void CloudCityEscapeA_Panel(WORLDINFO *world) {
+    GAMEOBJECT *boba = FindGameObject(2, 1, 1, 1, 0);
+    if (boba != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
+        FUN_004b49a0(boba);
+    }
+}
+
+void SarlaccPitC_Init(WORLDINFO *world) {
+    int index;
+    LevForceObj[0] = FindForceObject(world, "final_blow_01", 0);
+    LevForceObj[1] = FindForceObject(world, "final_blow_02", 0);
+    LevForceObj[2] = FindForceObject(world, "final_blow_03", 0);
+    LevForceObj[3] = FindForceObject(world, "final_blow_04", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "shot_01", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "shot_02", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "shot_03", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "shot_04", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[4], "shot_05", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[5], "shot_06", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[6], "shot_07", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[7], "shot_08", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "shot_01a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[9], "shot_02a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "shot_03a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[11], "shot_04a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[12], "shot_05a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[13], "shot_06a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[14], "shot_07a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[15], "shot_08a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[16], "r2d2_null", 1);
+    LevGizObst[0] = Obstacle_Find(world, "gun");
+    for (index = 0; index < 8; index++) {
+        NuSpecialSetVisibility(&LevHSpecial[index], 1);
+        NuSpecialSetVisibility(&LevHSpecial[8 + index], 0);
+    }
+    LevFlag[0] = 0;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[17], "laser", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[18], "laser2", 1);
+    LevFlag[1] = 0;
+    LevFlag[2] = 0;
+    LevFlag[3] = 0;
+    LevFlag[4] = 0;
+}
+
+void SarlaccPitC_Update(WORLDINFO *world) {
+    NUINSTANIM *animation;
+    int index;
+    animation = NuSpecialGetInstAnim(&LevHSpecial[16]);
+    if (animation != NULL) {
+        if (LevFlag[1] == 0 && LevFlag[2] == 0) {
+            if (animation->playing) {
+                LevFlag[1] = 1;
+            }
+        } else if (!animation->playing && LevFlag[1] != 0) {
+            LevFlag[1] = 0;
+            LevFlag[2] = 1;
+            g_unk0066a288 = 0.25f;
+        }
+    }
+    if (LevFlag[2] != 0) {
+        if (LevFlag[0] < 8 && g_unk0066a288 > 0.0f) {
+            g_unk0066a288 -= FRAMETIME;
+            if (g_unk0066a288 <= 0.0f) {
+                PlaySfx("imp_c3po_magnet_drop", NuSpecialGetDrawPos(&LevHSpecial[8 + LevFlag[0]]));
+                LevFlag[0]++;
+                if (LevFlag[0] == 8) {
+                    LevFlag[2] = 0;
+                    PlaySfx("env_magnet_on", NuSpecialGetDrawPos(&LevHSpecial[16]));
+                } else {
+                    g_unk0066a288 = 0.25f;
+                }
+            }
+        } else {
+            LevFlag[2] = 0;
+        }
+    }
+    for (index = 0; index < LevFlag[0]; index++) {
+        NuSpecialSetVisibility(&LevHSpecial[index], 0);
+        NuSpecialSetVisibility(&LevHSpecial[8 + index], 1);
+    }
+    for (index = LevFlag[0]; index < 8; index++) {
+        NuSpecialSetVisibility(&LevHSpecial[index], 1);
+        NuSpecialSetVisibility(&LevHSpecial[8 + index], 0);
+    }
+    if (LevFlag[3] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[17]) == 0) {
+            PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[17]));
+            LevFlag[3] = 1;
+        } else {
+            PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[17]));
+        }
+    }
+    if (LevFlag[4] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[18]) == 0) {
+            PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[18]));
+            LevFlag[4] = 1;
+        } else {
+            PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[18]));
+        }
+    }
+    if (FreePlay != 0) {
+        if (FinishForce(10, 0, 4, 3.0f) != 0) {
+            CompleteLevel(WORLD);
+        }
+    } else if (FinishForce(10, 0, 4, 3.0f) != 0) {
+        GoToNewLevel(0x89);
+    }
+}
+
+void EndorBattleA_Init(WORLDINFO *world) {
+    char name[32];
+    int index;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "bbq_popnull", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "popcorn", 1);
+    for (index = 1; index <= 9; index++) {
+        sprintf(name, "torch_top_0%d", index);
+        LevForceObj[index - 1] = FindForceObject(world, name, 0);
+        LevFlag[index] = 0;
+    }
+    sprintf(name, "torch_top_10");
+    LevForceObj[9] = FindForceObject(world, name, 0);
+    LevFlag[9] = 0;
+    LevFlag[10] = 0;
+    LevSfxId[0] = GetSfxId("env_lantern_lp");
+    LevForceObj[10] = FindForceObject(world, "bbq_01b1", 0);
+}
+
+void EndorBattleA_Update(WORLDINFO *world) {
+    NUINSTANIM *animation;
+    int count;
+    int index;
+    animation = NuSpecialGetInstAnim(&LevHSpecial[0]);
+    if (animation != NULL && animation->playing && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+        if (g_unk00646694 >= g_unk00646698) {
+            AddPartDebris(WORLD->part_debris_sys, 7, NuSpecialGetDrawPos(&LevHSpecial[0]));
+        }
+        g_unk00646694 -= FRAMETIME;
+        if (g_unk00646694 <= 0.0f) {
+            g_unk00646694 = g_unk00646698;
+        }
+    }
+    if (LevFlag[10] == 0) {
+        count = 0;
+        for (index = 0; index < 10; index++) {
+            if (LevFlag[index] == 0) {
+                if (LevForceObj[index] != NULL && (LevForceObj[index]->flags & 1) != 0) {
+                    LevFlag[index] = 1;
+                    count++;
+                } else {
+                    LevFlag[index] = 0;
+                }
+            }
+        }
+        LevFlag[10] = count == 10;
+    }
+    for (index = 0; index < 10; index++) {
+        if (LevFlag[index] != 0) {
+            PlaySfxByIdAndSetVolume(LevSfxId[0], NuSpecialGetDrawPos(&LevForceObj[index]->special), 0.25f);
+        }
+    }
+    if (LevForceObj[10] != NULL && (LevForceObj[10]->flags & 1) != 0) {
+        PlaySfxByIdAndSetVolume(LevSfxId[0], NuSpecialGetDrawPos(&LevHSpecial[10]), 0.5f);
+    }
+}
+
+void EndorBattleB_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "gate1a_pad1");
+    LevGizObst[1] = Obstacle_Find(world, "gate1a_pad2");
+    LevGizObst[2] = Obstacle_Find(world, "gate1a_pad3");
+    LevGizObst[3] = Obstacle_Find(world, "gate1b_pad1");
+    LevGizObst[4] = Obstacle_Find(world, "gate1b_pad2");
+    LevGizObst[5] = Obstacle_Find(world, "gate1b_pad3");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "gate1a_red", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "gate1a_green", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "gate1b_red", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "gate1b_green", 1);
+    LevGizObst[6] = Obstacle_Find(world, "gate2a_pad1");
+    LevGizObst[7] = Obstacle_Find(world, "gate2a_pad2");
+    LevGizObst[8] = Obstacle_Find(world, "gate2b_pad1");
+    LevGizObst[9] = Obstacle_Find(world, "gate2b_pad2");
+    LevGizObst[10] = Obstacle_Find(world, "gate2b_pad3");
+    LevGizObst[11] = Obstacle_Find(world, "gate2b_pad4");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[4], "gate2a_red", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[5], "gate2a_green", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[6], "gate2b_red", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[7], "gate2b_green", 1);
+    LevFlag[0] = 0;
+    LevFlag[1] = 0;
+    LevFlag[2] = 0;
+    LevFlag[3] = 0;
+    LevFlag[4] = 0;
+    LevFlag[5] = 0;
+}
+
+/* A gate with two halves: each has a red and a green light and opens with its pads; in free play one pad will do. */
+void ProcessPadObst(unsigned char *state, int special, int first_count, int second_count, int first_pad, int second_pad, int first_start,
+                    int first_end, int second_start, int second_end) {
+    int visible;
+    int first_done;
+    int second_done;
+    int index;
+    if (state[0] == 0) {
+        visible = 1;
+        for (index = special; index < special + 4; index++, visible = !visible) {
+            NuSpecialSetVisibility(&LevHSpecial[index], visible);
+        }
+        state[1] = 0;
+        state[2] = 0;
+        if (FreePlay != 0) {
+            if (LevObstFinished(first_pad, 1, 0) != 0) {
+                state[1] = 1;
+            }
+            if (LevObstFinished(second_pad, 1, 0) != 0) {
+                state[2] = 1;
+            }
+        } else {
+            for (index = first_start, first_done = 0; index <= first_end; index++) {
+                first_done += LevObstFinished(index, 1, 0);
+            }
+            for (index = second_start, second_done = 0; index <= second_end; index++) {
+                second_done += LevObstFinished(index, 1, 0);
+            }
+            if (first_done == first_count) {
+                state[1] = 1;
+            }
+            if (second_done == second_count) {
+                state[2] = 1;
+            }
+        }
+        if (state[1] != 0 && state[2] != 0) {
+            state[0] = 1;
+        }
+        if (state[1] != 0) {
+            NuSpecialSetVisibility(&LevHSpecial[special], 0);
+            NuSpecialSetVisibility(&LevHSpecial[special + 1], 1);
+        }
+        if (state[2] != 0) {
+            NuSpecialSetVisibility(&LevHSpecial[special + 2], 0);
+            NuSpecialSetVisibility(&LevHSpecial[special + 3], 1);
+        }
+    }
+}
+
+void EndorBattleB_Update(WORLDINFO *world) {
+    NUVEC position = {0.54f, 2.82f, 13.83f};
+    ProcessPadObst(&LevFlag[0], 0, 3, 3, 3, 4, 0, 2, 3, 5);
+    ProcessPadObst(&LevFlag[3], 4, 2, 4, 10, 9, 6, 7, 8, 11);
+    PlaySfx("waterfall", &position);
+}
+
+void EndorBattleC_Init(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "zipbase_2", 1);
+    LevForceObj[0] = FindForceObject(world, "flowerbush_02", 0);
+}
+
+/* All creatures but the ones of a kind. */
+static u64 g_unk0066a290;
+
+void EndorBattleC_Update(WORLDINFO *world) {
+    AIANTINODE *antinode;
+    int index;
+    if (g_unk0066a290 == 0) {
+        for (index = 0; index < HIGHGAMEOBJECT; index++) {
+            if (Obj[index].id != 0xa0) {
+                g_unk0066a290 |= (u64)1 << index;
+            }
+        }
+    }
+    if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+        antinode = AIAntinodeCreateSingleFrame(NuSpecialGetPos(&LevHSpecial[0]), 1.0f);
+        antinode->ignore_mask = g_unk0066a290;
+        antinode->maxy = 2.0f;
+        antinode->miny = -2.0f;
+    }
+}
+
+void EndorBattleD_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "endlevel");
+    LevGizObst[1] = Obstacle_Find(world, "c3po_door1");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "det1_1b", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "plevel_ffield_02", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "glevel_ffield_02", 1);
+    LevFlag[1] = 0;
+    LevFlag[2] = 0;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "endffield_01a", 1);
+    LevFlag[3] = 0;
+}
+
+void EndorBattleD_Reset(WORLDINFO *world) {
+    LevPickup[10] = world->chain_phase[0x1a] == world->chain_phase_count[0x1a] - 1;
+}
+
+void EndorBattleD_Update(WORLDINFO *world) {
+    NUINSTANIM *animation;
+    int index;
+    int off;
+    if (LevPickup[10] == 0 && world->chain_phase[0x1a] == world->chain_phase_count[0x1a] - 1) {
+        SetLevPickupFlag(10);
+    }
+    if (FreePlay != 0) {
+        FinishObstCompleteLevel(0, 0, 1, 2.0f);
+    } else {
+        FinishObstNewLevel(0, 0, 1, 2.0f, 0x94);
+    }
+    for (index = 1; index <= 3; index++) {
+        if (LevFlag[index] == 0) {
+            animation = NuSpecialGetInstAnim(&LevHSpecial[index]);
+            if (animation != NULL) {
+                off = NuAnimEndFrameOld(world->current_gscn->instanimdata[animation->anim_ix]) <= animation->ltime;
+                PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[index]));
+                if (off != 0) {
+                    PlaySfx("FFieldOff", NuSpecialGetDrawPos(&LevHSpecial[index]));
+                    LevFlag[index] = 1;
+                }
+            }
+        }
+    }
+}
+
+void DeathStar2BattleA_Init(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "dome_1_a", 0);
+    LevForceObj[1] = FindForceObject(world, "dome_1_b", 0);
+    LevForceObj[2] = FindForceObject(world, "dome_2_a", 0);
+    LevForceObj[3] = FindForceObject(world, "dome_2_b", 0);
+    LevForceObj[4] = FindForceObject(world, "dome_3_a", 0);
+    LevForceObj[5] = FindForceObject(world, "dome_3_b", 0);
+    LevForceObj[6] = FindForceObject(world, "dome_4_a", 0);
+    LevForceObj[7] = FindForceObject(world, "dome_4_b", 0);
+    g_unk00669db0 = 0.0f;
 }

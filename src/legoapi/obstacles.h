@@ -56,7 +56,7 @@ extern "C" {
     int Obstacle_AtStart(OBSTACLE *obstacle);
     int Obstacle_Finished(OBSTACLE *obstacle);
     int Obstacle_LockState(OBSTACLE *obstacle);
-    void Obstacle_Stop(OBSTACLE *obstacle);
+    void Obstacle_Stop(char *name, OBSTACLE *obstacle);
     void Obstacle_SetToStart(OBSTACLE *obstacle);
     int ObstacleChain_GetPhase(WORLDINFO *world, int chain);
     void Obstacle_SetToEnd(OBSTACLE *obstacle);
