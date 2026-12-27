@@ -306,12 +306,12 @@
     {"name": "ConfigureCharacter", "symbol": "_ConfigureCharacter", "address": "0x00412960", "units": ["src/legogame/config.cpp"], "target_size": 6749, "exact_match": false, "status": "different", "objdiff_percent": 52.7},
     {"name": "FUN_004143c0", "symbol": "?FUN_004143c0@@YAXXZ", "address": "0x004143c0", "units": ["src/legogame/config.cpp"], "target_size": 177, "exact_match": false, "status": "different", "objdiff_percent": 75.0},
     {"name": "ConfigureAllCharacters", "symbol": "_ConfigureAllCharacters", "address": "0x00414480", "units": ["src/legogame/config.cpp"], "target_size": 1062, "exact_match": false, "status": "different", "objdiff_percent": 82.5},
-    {"name": "fun_004148b0", "symbol": "", "address": "0x004148b0", "units": [], "target_size": 53, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004148f0", "symbol": "", "address": "0x004148f0", "units": [], "target_size": 126, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00414970", "symbol": "", "address": "0x00414970", "units": [], "target_size": 5652, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00415f90", "symbol": "", "address": "0x00415f90", "units": [], "target_size": 53, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00415fd0", "symbol": "", "address": "0x00415fd0", "units": [], "target_size": 76, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00416020", "symbol": "", "address": "0x00416020", "units": [], "target_size": 7756, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "FUN_004148b0", "symbol": "?FUN_004148b0@@YAPAUBLOWUPTYPE@@PAU1@HPAD@Z", "address": "0x004148b0", "units": ["src/legogame/config.cpp"], "target_size": 53, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "FUN_004148f0", "symbol": "?FUN_004148f0@@YAXPAUBLOWUPTYPE@@PADPAUGIZFORCEBLOWUP@@@Z", "address": "0x004148f0", "units": ["src/legogame/config.cpp"], "target_size": 126, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "ConfigureBlowUps", "symbol": "_ConfigureBlowUps", "address": "0x00414970", "units": ["src/legogame/config.cpp"], "target_size": 5652, "exact_match": false, "status": "different", "objdiff_percent": 73.3},
+    {"name": "FUN_00415f90", "symbol": "?FUN_00415f90@@YAPAUTURRETTYPE@@PAU1@HPAD@Z", "address": "0x00415f90", "units": ["src/legogame/config.cpp"], "target_size": 53, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "FUN_00415fd0", "symbol": "?FUN_00415fd0@@YAXPAUTURRETTYPE@@PADPAUGIZTURRET_s@@@Z", "address": "0x00415fd0", "units": ["src/legogame/config.cpp"], "target_size": 76, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "ConfigureTurrets", "symbol": "_ConfigureTurrets", "address": "0x00416020", "units": ["src/legogame/config.cpp"], "target_size": 7756, "exact_match": false, "status": "different", "objdiff_percent": 93.0},
     {"name": "ConfigureBombGenerators", "symbol": "_ConfigureBombGenerators", "address": "0x00417e70", "units": ["src/legogame/config.cpp"], "target_size": 673, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ConfigureZipUps", "symbol": "_ConfigureZipUps", "address": "0x00418120", "units": ["src/legogame/config.cpp"], "target_size": 1322, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ConfigureRippleEffects", "symbol": "_ConfigureRippleEffects", "address": "0x00418650", "units": ["src/legogame/config.cpp"], "target_size": 2040, "exact_match": false, "status": "different", "objdiff_percent": 80.1},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 824355,
-    "exact_match_percent": 47.42758613547632,
-    "fuzzy_coverage_percent": 67.60787194773242,
+    "exact_match_bytes": 824663,
+    "exact_match_percent": 47.445306288237845,
+    "fuzzy_coverage_percent": 68.27893620399806,
     "functions": 6201,
-    "exact_functions": 4488,
-    "different_functions": 515,
-    "unwritten_functions": 1198
+    "exact_functions": 4492,
+    "different_functions": 517,
+    "unwritten_functions": 1192
   }
 }

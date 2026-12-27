@@ -32,10 +32,10 @@ typedef struct BOLTTYPE_s {
     i16 debris_id;                             /* 0x2c */
     unsigned char damage;                      /* 0x2e */
     unsigned char unknown_2f;                  /* 0x2f */
-    void (*init_callback)(struct bolt_s *);    /* 0x30 */
+    int random_angle;                          /* 0x30 */
     void (*update_callback)(struct bolt_s *);  /* 0x34 */
     void (*end_callback)(struct bolt_s *bolt); /* 0x38 */
-    unsigned char unknown_3c[0x4c - 0x3c];     /* 0x3c */
+    char sfx_name[0x10];                       /* 0x3c */
     unsigned int flags;                        /* 0x4c */
     NUHSPECIAL object_special;                 /* 0x50 */
     NUHSPECIAL glow_special;                   /* 0x5c */

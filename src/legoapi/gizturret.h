@@ -23,13 +23,23 @@ typedef struct GIZTURRET_s {
     NUHSPECIAL special;     /* 0x20 */
     NUHSPECIAL gun_special; /* 0x2c, the part that turns, if it is its own */
     float unknown_38;       /* 0x38 */
-    unsigned char unknown_3c[0x44 - 0x3c];
-    float unknown_44; /* 0x44 */
-    unsigned char unknown_48[0xb4 - 0x48];
-    float unknown_b4; /* 0xb4, 0.5 while its cut scene plays, then 2 */
-    unsigned char unknown_b8[0xc8 - 0xb8];
-    i16 platform;     /* 0xc8 */
-    i16 gun_platform; /* 0xca */
+    int max_x_rot;          /* 0x3c */
+    int min_x_rot;          /* 0x40 */
+    float unknown_44;       /* 0x44 */
+    int max_y_rot;          /* 0x48 */
+    int min_y_rot;          /* 0x4c */
+    int disabled_rot_x;     /* 0x50 */
+    int disabled_rot_y;     /* 0x54 */
+    NUVEC fire_offset[2];   /* 0x58 */
+    NUMTX base_matrix;      /* 0x70 */
+    unsigned char unknown_b0[4];
+    float fire_interval; /* 0xb4, 0.5 while its cut scene plays, then 2 */
+    float view_range;    /* 0xb8 */
+    float fire_range;    /* 0xbc */
+    float x_turn_factor; /* 0xc0 */
+    float y_turn_factor; /* 0xc4 */
+    i16 platform;        /* 0xc8 */
+    i16 gun_platform;    /* 0xca */
 
     union {
         u16 flags; /* 0xcc */
@@ -47,8 +57,10 @@ typedef struct GIZTURRET_s {
     unsigned char unknown_d0;
     unsigned char hitpoints;       /* 0xd1 */
     unsigned char start_hitpoints; /* 0xd2 */
-    unsigned char unknown_d3[0xd8 - 0xd3];
-    unsigned char unknown_d8; /* 0xd8 */
+    unsigned char bolt_type;       /* 0xd3 */
+    i16 sfx_fire;                  /* 0xd4 */
+    i16 sfx_move;                  /* 0xd6 */
+    unsigned char unknown_d8;      /* 0xd8 */
     unsigned char unknown_d9[0xdc - 0xd9];
 } GIZTURRET;
 
@@ -56,7 +68,7 @@ typedef struct GIZTURRETSYS_s {
     int count;
     int unknown_04;
     GIZTURRET turrets[MAX_TURRETS]; /* 0x0008 */
-    void *unknown_3708;             /* 0x3708 */
+    NUGSCN *scene;                  /* 0x3708 */
 } GIZTURRETSYS;
 
 #ifdef __cplusplus
@@ -65,6 +77,7 @@ extern "C" {
     extern int g_unk0064f75c;
 
     GIZTURRETSYS *CreateTurretSys(VARIPTR *buffer, VARIPTR *buffer_end, void *data);
+    GIZTURRET *CreateTurret(GIZTURRETSYS *system, char *name, int unknown);
     NUVEC *GetTurretPos(GIZTURRET *turret);
     void StoreProgressTurrets(struct WORLDINFO_s *world);
     void ResetTurrets(struct WORLDINFO_s *world);

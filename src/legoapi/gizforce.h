@@ -140,7 +140,18 @@ typedef struct GIZFORCESTACK {
 
 /* A piece of a force object that the Force has blown up. */
 typedef struct GIZFORCEBLOWUPPART {
-    NUHSPECIAL special;
+    union {
+        NUHSPECIAL special;
+
+        struct {
+            unsigned char unknown_00[8];
+
+            union {                          /* 0x08, instead of a special */
+                struct obstacle_s *obstacle; /* with flag 4 */
+                GIZFORCE *force;             /* with flag 8 */
+            };
+        };
+    };
 
     union {
         unsigned char flags; /* 1: it is there before the blow up; 2: it stays hidden after a reset */
@@ -169,7 +180,7 @@ typedef struct GIZFORCEBLOWUP {
         };
     };
 
-    unsigned char unknown_10[2];
+    u16 size;                 /* 0x10, with its parts */
     i16 sfx_id;               /* 0x12 */
     char effect_after[0x10];  /* 0x14, seen once it is blown up */
     char effect_before[0x10]; /* 0x24, seen until then */
@@ -183,10 +194,10 @@ typedef struct GIZFORCEBLOWUP {
     float respawn_time;       /* 0x50 */
     u8 unknown_54;            /* the hits that are left */
     u8 unknown_55;
-    u8 part_count;      /* 0x56 */
-    u8 respawn_seconds; /* 0x57 */
-    i16 respawn_debris; /* 0x58 */
-    unsigned char unknown_5a[2];
+    u8 part_count;               /* 0x56 */
+    u8 respawn_seconds;          /* 0x57 */
+    i16 respawn_debris;          /* 0x58 */
+    i16 obstacle_index;          /* 0x5a */
     GIZFORCEBLOWUPPART parts[1]; /* 0x5c, part_count of them */
 } GIZFORCEBLOWUP;
 

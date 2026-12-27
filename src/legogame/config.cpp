@@ -1,10 +1,13 @@
 // from saga-pc src/legoapi/charconfig.cpp
 #include "legoapi/areas.h"
+#include "legoapi/bolts.h"
 #include "legoapi/characters.h"
 #include "legoapi/doors.h"
 #include "legoapi/fx.h"
 #include "legoapi/gizforce.h"
+#include "legoapi/gizturret.h"
 #include "legoapi/minikits.h"
+#include "legoapi/obstacles.h"
 #include "legoapi/ripples.h"
 #include "legoapi/teleport.h"
 #include "legoapi/tubes.h"
@@ -27,6 +30,8 @@ extern "C" {
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nuvu0.h"
 }
 
 #include <stdio.h>
@@ -45,6 +50,12 @@ typedef struct configentry_s {
 #define CONFIG_INT 1
 #define CONFIG_FLOAT 2
 #define CONFIG_TEXT 4
+
+extern "C" {
+    extern NUGSCN *vehicle_scene;
+    extern NUGSCN *g_unk0066a3c4;
+    extern int BlowUpMiniKitArea;
+}
 
 extern float g_unk0063c0a4;
 extern float g_unk0063c0a8;
@@ -2888,6 +2899,773 @@ extern "C" void ConfigureAllCharacters(int all) {
             }
         }
     }
+}
+
+/* A blow up that others in the file can use. */
+typedef struct BLOWUPTYPE {
+    char name[16];         /* 0x000 */
+    GIZFORCEBLOWUP blowup; /* 0x010 */
+    int part_count;        /* 0x07c */
+    NUHSPECIAL parts[32];  /* 0x080 */
+} BLOWUPTYPE;
+
+static BLOWUPTYPE *FUN_004148b0(BLOWUPTYPE *types, int count, char *name) {
+    int i;
+
+    for (i = 0; i < count; i++, types++) {
+        if (NuStrICmp(name, types->name) == 0) {
+            return types;
+        }
+    }
+    return NULL;
+}
+
+static void FUN_004148f0(BLOWUPTYPE *type, char *name, GIZFORCEBLOWUP *blowup) {
+    int i;
+
+    NuStrCpy(type->name, name);
+    type->blowup = *blowup;
+    type->blowup.size = sizeof(GIZFORCEBLOWUP) - sizeof(GIZFORCEBLOWUPPART);
+    type->blowup.effect_after[0] = '\0';
+    type->blowup.effect_before[0] = '\0';
+    type->blowup.part_count = 0;
+    type->part_count = 0;
+    for (i = 0; i < blowup->part_count; i++) {
+        if (type->part_count < 32 && blowup->parts[i].flags == 0) {
+            type->parts[type->part_count] = blowup->parts[i].special;
+            type->part_count++;
+        }
+    }
+}
+
+extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
+    char start[64];
+    char end[64];
+    char key[64];
+    char option[64];
+    char name[64];
+    BLOWUPTYPE types[24];
+    BLOWUPTYPE *type;
+    GIZFORCEBLOWUP *blowup;
+    char *body;
+    char *cursor;
+    char *next;
+    char *section_end;
+    char *pos;
+    float fvalue;
+    int type_count = 0;
+    int obstacle;
+    int length;
+    int value;
+    int i;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
+    blowup = (GIZFORCEBLOWUP *)world->giz_buffer.voidptr;
+    world->blowup_buffer = blowup;
+    NuStrCpy(start, "blowup_start");
+    NuStrCpy(end, "blowup_end");
+    text = NuStrIStr(text, start);
+    while (text != NULL) {
+        body = text + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            for (i = 0; i < 3; i++) {
+                blowup->debris[i] = -1;
+            }
+            blowup->part_effect = -1;
+            blowup->size = sizeof(GIZFORCEBLOWUP) - sizeof(GIZFORCEBLOWUPPART);
+            blowup->part_count = 0;
+            blowup->effect_after[0] = '\0';
+            blowup->effect_before[0] = '\0';
+            blowup->spread = 0.0f;
+            blowup->part_bounce = 0.75f;
+            blowup->explosion_radius = 0.75f;
+            blowup->sfx_id = -1;
+            blowup->respawn_seconds = 0;
+            blowup->respawn_debris = -1;
+            blowup->flags = 0;
+            blowup->part_speed = 1.0f;
+            blowup->user_momentum = 0.0f;
+            blowup->part_gravity = -5.0f;
+            blowup->part_life = 0.0f;
+            blowup->unknown_55 = 1;
+            blowup->unknown_54 = 1;
+            blowup->obstacle_index = -1;
+            NuStrCpy(key, "use_type=\"");
+            pos = NuStrIStr(body, key);
+            if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0) {
+                type = FUN_004148b0(types, type_count, name);
+                if (type != NULL) {
+                    *blowup = type->blowup;
+                    for (value = 0; value < type->part_count; value++) {
+                        blowup->parts[blowup->part_count].special = type->parts[value];
+                        blowup->parts[blowup->part_count].flags = 0;
+                        blowup->size += sizeof(GIZFORCEBLOWUPPART);
+                        blowup->part_count++;
+                    }
+                }
+            }
+            NuStrCpy(key, "force_name=\"");
+            pos = NuStrIStr(body, key);
+            if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
+                blowup->force = FindForceObject(world, name, NULL);
+                if (blowup->force != NULL) {
+                    NuStrCpy(key, "obj=\"");
+                    cursor = body;
+                    length = NuStrLen(key);
+                    while (blowup->part_count < (0x10000 - sizeof(GIZFORCEBLOWUP)) / 4) {
+                        pos = NuStrIStr(cursor, key);
+                        if (pos == NULL) {
+                            break;
+                        }
+                        next = pos + length;
+                        value = ExtractConfigString(next, name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            memset(&blowup->parts[blowup->part_count].special, 0, sizeof(NUHSPECIAL));
+                            blowup->parts[blowup->part_count].flags = 0;
+                            cursor = next + value + 1;
+                            for (;;) {
+                                NuStrCpy(option, ",off");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 1;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",on");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 2;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",obstacle_trigger");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 4;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",force_trigger");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 8;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",always_back_on");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 0x12;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",collide");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 0x20;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",damage");
+                                if (NuStrIStr(cursor, option) == cursor) {
+                                    blowup->parts[blowup->part_count].flags |= 0x60;
+                                    cursor += NuStrLen(option);
+                                    continue;
+                                }
+                                break;
+                            }
+                            if (blowup->parts[blowup->part_count].flags & 4) {
+                                blowup->parts[blowup->part_count].obstacle = Obstacle_Find(world, name);
+                            } else if (blowup->parts[blowup->part_count].flags & 8) {
+                                blowup->parts[blowup->part_count].force = FindForceObject(world, name, NULL);
+                            } else {
+                                NuSpecialFind(world->current_gscn, &blowup->parts[blowup->part_count].special, name, 1);
+                            }
+                            if (NuSpecialExistsFn(&blowup->parts[blowup->part_count].special)) {
+                                blowup->size += sizeof(GIZFORCEBLOWUPPART);
+                                blowup->part_count++;
+                            }
+                            cursor = next + value + 1;
+                        } else {
+                            cursor = pos + value;
+                        }
+                    }
+                    blowup->sfx_id = GetSfxId("Explode1");
+                    NuStrCpy(key, "sfx=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 1, 0, 0) > 0) {
+                        blowup->sfx_id = GetSfxId(name);
+                    }
+                    cursor = body;
+                    NuStrCpy(key, "deb_name=\"");
+                    length = NuStrLen(key);
+                    i = 0;
+                    while (i < 3) {
+                        pos = NuStrIStr(cursor, key);
+                        if (pos == NULL) {
+                            break;
+                        }
+                        cursor = pos + length;
+                        value = ExtractConfigString(cursor, name, 31, 1, 0, 0);
+                        if (value > 0) {
+                            blowup->debris[i] = FindGameDebris(world->game_debris_sys, name);
+                            if (blowup->debris[i] != -1) {
+                                i++;
+                            }
+                            cursor += value + 1;
+                        }
+                    }
+                    NuStrCpy(key, "part_effect_name=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 1, 0, 0) > 0) {
+                        blowup->part_effect = FindPartDebris(world->part_debris_sys, name);
+                    }
+                    NuStrCpy(key, "effect_on=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0) {
+                        NuStrCpy(blowup->effect_after, name);
+                    }
+                    NuStrCpy(key, "effect_off=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0) {
+                        NuStrCpy(blowup->effect_before, name);
+                    }
+                    if (GetSettingF(body, "player_speed=", &fvalue)) {
+                        blowup->user_momentum = fvalue;
+                    }
+                    if (GetSettingF(body, "magnitude=", &fvalue) && fvalue > 0.0f) {
+                        blowup->part_speed = fvalue;
+                    }
+                    if (GetSettingF(body, "gravity=", &fvalue)) {
+                        blowup->part_gravity = fvalue;
+                    }
+                    if (GetSettingF(body, "lifetime=", &fvalue)) {
+                        blowup->part_life = CharConfigAbsFloat(fvalue);
+                    }
+                    if (NuStrIStr(body, "no_terrain")) {
+                        blowup->flags |= 1;
+                    }
+                    if (NuStrIStr(body, "sphere")) {
+                        blowup->flags |= 2;
+                    }
+                    if (GetSettingF(body, "obj_bounce_mul=", &fvalue)) {
+                        if (fvalue < 0.0f) {
+                            fvalue = 0.0f;
+                        }
+                        blowup->part_bounce = fvalue;
+                    }
+                    if (GetSettingF(body, "add_within_bounds=", &fvalue)) {
+                        blowup->spread = CharConfigAbsFloat(fvalue);
+                    }
+                    if (NuStrIStr(body, "add_explosion")) {
+                        blowup->flags |= 4;
+                    }
+                    if (NuStrIStr(body, "add_push_explosion")) {
+                        blowup->flags |= 0x14;
+                    }
+                    if (GetSettingF(body, "explode_radius=", &fvalue)) {
+                        blowup->explosion_radius = CharConfigAbsFloat(fvalue);
+                    }
+                    if (NuStrIStr(body, "explosion_ignoredroids")) {
+                        blowup->flags |= 0x40000;
+                    }
+                    if (NuStrIStr(body, "minikit") && BlowUpMiniKitArea) {
+                        blowup->flags |= 8;
+                    }
+                    if (GetSettingI(body, "hit_points=", &value)) {
+                        if (value < 0) {
+                            value = 0;
+                        } else if (value > 255) {
+                            value = 255;
+                        }
+                        blowup->unknown_54 = blowup->unknown_55 = value;
+                    }
+                    if (NuStrIStr(body, "cam_shake") || NuStrIStr(body, "camshake_normal")) {
+                        blowup->flags |= 0x40;
+                    } else if (NuStrIStr(body, "camshake_half")) {
+                        blowup->flags |= 0x20;
+                    } else if (NuStrIStr(body, "camshake_double")) {
+                        blowup->flags |= 0x80;
+                    }
+                    if (NuStrIStr(body, "rumble_full")) {
+                        blowup->flags |= 0x100000;
+                    } else if (NuStrIStr(body, "rumble_half")) {
+                        blowup->flags |= 0x200000;
+                    }
+                    if (NuStrIStr(body, "vehicle_only")) {
+                        blowup->flags |= 0x300;
+                    }
+                    if (NuStrIStr(body, "vehicle_shoot_only")) {
+                        blowup->flags |= 0x100;
+                    }
+                    if (NuStrIStr(body, "vehicle_proximity_only")) {
+                        blowup->flags |= 0x200;
+                    }
+                    if (NuStrIStr(body, "takeover_proximity_only")) {
+                        blowup->flags |= 0x400;
+                    }
+                    if (NuStrIStr(body, "drag_bomb_only")) {
+                        blowup->flags |= 0x800;
+                    }
+                    if (NuStrIStr(body, "thermal_detonator_only")) {
+                        blowup->flags |= 0x1000;
+                    }
+                    if (NuStrIStr(body, "immune_to_slam")) {
+                        blowup->flags |= 0x2000;
+                    }
+                    if (NuStrIStr(body, "active_player_shoot_only")) {
+                        blowup->flags |= 0x10000;
+                    }
+                    if (NuStrIStr(body, "takeover_shoot_only")) {
+                        blowup->flags |= 0x20000;
+                    }
+                    if (NuStrIStr(body, "no_judder")) {
+                        blowup->flags |= 0x80000;
+                    }
+                    if (GetSettingF(body, "respawn_time=", &fvalue)) {
+                        blowup->respawn_seconds = (int)CharConfigAbsFloat(fvalue);
+                    }
+                    NuStrCpy(key, "respawn_deb=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 1, 0, 0) > 0) {
+                        blowup->respawn_debris = FindGameDebris(world->game_debris_sys, name);
+                    }
+                    if (blowup->sfx_id != -1) {
+                        AddLevelSfx(world, blowup->force->origin, NULL, blowup->sfx_id);
+                    }
+                    if (blowup->flags & 8) {
+                        world->blownup_minikit_count++;
+                    }
+                    NuStrCpy(key, "set_type=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL && type_count < 24) {
+                        if (ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0 &&
+                            FUN_004148b0(types, type_count, name) == NULL) {
+                            FUN_004148f0(&types[type_count], name, blowup);
+                            type_count++;
+                        }
+                    }
+                    Obstacle_FindFromHSpecial(world, &blowup->force->special, &obstacle);
+                    blowup->obstacle_index = obstacle;
+                    blowup = (GIZFORCEBLOWUP *)((char *)blowup + blowup->size);
+                    world->blownup_count++;
+                }
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->blownup_count > 0) {
+        world->giz_buffer.intaddr = ((int)blowup + 3) & ~3;
+        world->blownups = (struct BLOWNUP **)world->giz_buffer.voidptr;
+        blowup = world->blowup_buffer;
+        for (i = 0; i < world->blownup_count; i++) {
+            world->blownups[i] = (struct BLOWNUP *)blowup;
+            blowup = (GIZFORCEBLOWUP *)((char *)blowup + blowup->size);
+        }
+        world->giz_buffer.voidptr = &world->blownups[i];
+    } else {
+        world->blowup_buffer = NULL;
+    }
+    CheckOverflow(world);
+    return 1;
+}
+
+/* A turret that others in the file can use. */
+typedef struct TURRETTYPE {
+    char name[16];
+    GIZTURRET turret;
+} TURRETTYPE;
+
+static TURRETTYPE *FUN_00415f90(TURRETTYPE *types, int count, char *name) {
+    int i;
+
+    for (i = 0; i < count; i++, types++) {
+        if (NuStrICmp(name, types->name) == 0) {
+            return types;
+        }
+    }
+    return NULL;
+}
+
+static void FUN_00415fd0(TURRETTYPE *type, char *name, GIZTURRET *turret) {
+    NuStrCpy(type->name, name);
+    type->turret = *turret;
+    type->turret.name[0] = '\0';
+    memset(&type->turret.special, 0, sizeof(type->turret.special));
+    memset(&type->turret.gun_special, 0, sizeof(type->turret.gun_special));
+    type->turret.platform = -1;
+    type->turret.gun_platform = -1;
+}
+
+extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
+    char start[64];
+    char end[64];
+    char key[64];
+    char name[128];
+    TURRETTYPE types[8];
+    BOLTTYPE bolt;
+    TURRETTYPE *type;
+    GIZTURRET *turret;
+    NUGSCN *scene;
+    NUHSPECIAL special;
+    NUMTX *matrix;
+    char *section;
+    char *body;
+    char *next;
+    char *section_end;
+    char *pos;
+    float fvalue;
+    float half;
+    int value;
+    int type_count = 0;
+    char saved;
+
+    if (text == NULL) {
+        return 0;
+    }
+    ResetBoltTypes(world);
+    NuStrCpy(start, "bolttype_start");
+    NuStrCpy(end, "bolttype_end");
+    section = NuStrIStr(text, start);
+    while (section != NULL) {
+        body = section + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "name=\"");
+            pos = NuStrIStr(body, key);
+            if (pos != NULL) {
+                memset(&bolt, 0, sizeof(bolt));
+                value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
+                if (value > 0 && value < 16) {
+                    bolt = g_unk0063b060[0];
+                    NuStrCpy(bolt.name, name);
+                    if (GetSettingF(body, "speed=", &fvalue)) {
+                        bolt.speed = fvalue;
+                    }
+                    if (GetSettingF(body, "duration=", &fvalue)) {
+                        bolt.lifetime = fvalue;
+                    }
+                    if (GetSettingF(body, "radius=", &fvalue)) {
+                        bolt.radius = fvalue;
+                    }
+                    if (GetSettingF(body, "scale=", &fvalue)) {
+                        bolt.scale = fvalue;
+                    }
+                    if (GetSettingF(body, "rand_angle=", &fvalue)) {
+                        bolt.random_angle = (int)(fvalue * 182.04445f);
+                    }
+                    scene = g_unk0066a3c4;
+                    if (NuStrIStr(body, "scene=level") && world->current_gscn != NULL) {
+                        scene = world->current_gscn;
+                    } else if (NuStrIStr(body, "scene=vehicle") && vehicle_scene != NULL) {
+                        scene = vehicle_scene;
+                    }
+                    NuStrCpy(key, "obj=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            NuSpecialFind(scene, &bolt.object_special, name, 1);
+                            bolt.reflected_object_special = bolt.object_special;
+                        }
+                    }
+                    NuStrCpy(key, "ref_obj=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            NuSpecialFind(scene, &bolt.reflected_object_special, name, 1);
+                        }
+                    }
+                    NuStrCpy(key, "glow_obj=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            NuSpecialFind(scene, &bolt.glow_special, name, 1);
+                            bolt.reflected_glow_special = bolt.glow_special;
+                        }
+                    }
+                    NuStrCpy(key, "ref_glow_obj=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            NuSpecialFind(scene, &bolt.reflected_glow_special, name, 1);
+                        }
+                    }
+                    NuStrCpy(key, "shadow_obj=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                        if (value > 0) {
+                            NuSpecialFind(scene, &bolt.shadow_special, name, 1);
+                        }
+                    }
+                    NuStrCpy(key, "debris=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
+                        if (value > 0) {
+                            value = FindGameDebris(world->game_debris_sys, name);
+                            if (value >= 0) {
+                                bolt.debris_id = value;
+                            }
+                        }
+                    }
+                    NuStrCpy(key, "sfx=\"");
+                    pos = NuStrIStr(body, key);
+                    if (pos != NULL) {
+                        value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
+                        if (value > 0 && value < 32) {
+                            NuStrCpy(bolt.sfx_name, name);
+                        }
+                    }
+                    if (GetSettingI(body, "damage=", &value)) {
+                        bolt.damage = value;
+                    }
+                    bolt.flags = 0;
+                    if (NuStrIStr(body, "NODEFLECT")) {
+                        bolt.flags |= 0x80;
+                    }
+                    if (NuStrIStr(body, "CONVERGE")) {
+                        bolt.flags |= 0x200;
+                    }
+                    if (NuStrIStr(body, "CANONLYHITPLAYERS")) {
+                        bolt.flags |= 0x40;
+                    }
+                    if (NuStrIStr(body, "no_terrain")) {
+                        bolt.flags |= 2;
+                    }
+                    if (NuStrIStr(body, "no_collide")) {
+                        bolt.flags |= 0x8000;
+                    }
+                    if (NuStrIStr(body, "trooper_bolt")) {
+                        bolt.flags |= 0x80000;
+                    }
+                    AddBoltType(&bolt, world);
+                }
+            }
+            *section_end = saved;
+            section = section_end + NuStrLen(end);
+        } else {
+            section += NuStrLen(start);
+        }
+        section = NuStrIStr(section, start);
+    }
+    NuStrCpy(start, "turret_start");
+    NuStrCpy(end, "turret_end");
+    section = NuStrIStr(text, start);
+    while (section != NULL) {
+        if (world->turret_sys == NULL) {
+            world->turret_sys = CreateTurretSys(&world->giz_buffer, &world->buffer_end, world->current_gscn);
+        }
+        body = section + NuStrLen(start);
+        next = NuStrIStr(body, start);
+        section_end = NuStrIStr(body, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = '\0';
+            NuStrCpy(key, "obj=\"");
+            pos = NuStrIStr(body, key);
+            if (pos != NULL) {
+                value = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0);
+                if (value > 0) {
+                    turret = CreateTurret(world->turret_sys, name, 0);
+                    if (turret != NULL) {
+                        turret->name[0] = '\0';
+                        turret->flags = 0;
+                        turret->sfx_fire = -1;
+                        turret->sfx_move = -1;
+                        NuStrCpy(key, "use_type=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0) {
+                            type = FUN_00415f90(types, type_count, name);
+                            if (type != NULL) {
+                                special = turret->special;
+                                *turret = type->turret;
+                                turret->special = special;
+                            }
+                        }
+                        NuStrCpy(key, "name=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL) {
+                            value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
+                            if (value > 0) {
+                                NuStrCpy(turret->name, name);
+                            }
+                        }
+                        NuStrCpy(key, "base=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL) {
+                            value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
+                            if (value > 0 && NuSpecialFind(world->turret_sys->scene, &turret->gun_special, name, 1)) {
+                                matrix = NuSpecialGetMtx(&turret->special);
+                                NuMtxInvVU0(&turret->base_matrix, NuSpecialGetMtx(&turret->gun_special));
+                                NuMtxMul(&turret->base_matrix, matrix, &turret->base_matrix);
+                            }
+                        }
+                        if (GetSettingF(body, "view_range=", &fvalue)) {
+                            turret->view_range = fvalue;
+                        }
+                        if (GetSettingF(body, "fire_range=", &fvalue)) {
+                            turret->fire_range = fvalue;
+                        }
+                        if (GetSettingF(body, "fire_interval=", &fvalue)) {
+                            turret->fire_interval = fvalue;
+                        }
+                        if (GetSettingI(body, "hitpoints=", &value)) {
+                            turret->hitpoints = value;
+                        }
+                        if (GetSettingF(body, "fire_offset_x=", &fvalue)) {
+                            turret->fire_offset[0].x = fvalue;
+                        }
+                        if (GetSettingF(body, "fire_offset_y=", &fvalue)) {
+                            turret->fire_offset[0].y = fvalue;
+                        }
+                        if (GetSettingF(body, "fire_offset_z=", &fvalue)) {
+                            turret->fire_offset[0].z = fvalue;
+                        }
+                        if (NuStrIStr(body, "can_hit_platforms")) {
+                            turret->flags |= 0x10;
+                        }
+                        if (GetSettingF(body, "fire_offset2_x=", &fvalue)) {
+                            turret->fire_offset[1].x = fvalue;
+                            turret->flags |= 8;
+                        }
+                        if (GetSettingF(body, "fire_offset2_y=", &fvalue)) {
+                            turret->fire_offset[1].y = fvalue;
+                            turret->flags |= 8;
+                        }
+                        if (GetSettingF(body, "fire_offset2_z=", &fvalue)) {
+                            turret->fire_offset[1].z = fvalue;
+                            turret->flags |= 8;
+                        }
+                        if (NuStrIStr(body, "inactive")) {
+                            turret->flags |= 1;
+                        }
+                        if (NuStrIStr(body, "predictive")) {
+                            turret->flags |= 0x100;
+                        }
+                        if (NuStrIStr(body, "on_screen_check")) {
+                            turret->flags |= 0x400;
+                        }
+                        if (NuStrIStr(body, "no_x_rot")) {
+                            turret->flags |= 2;
+                        }
+                        if (NuStrIStr(body, "no_y_rot")) {
+                            turret->flags |= 0x1000;
+                        }
+                        if (NuStrIStr(body, "snap_rot")) {
+                            turret->flags |= 4;
+                        }
+                        if (NuStrIStr(body, "goodie")) {
+                            turret->flags |= 0x2000;
+                        }
+                        if (GetSettingF(body, "range_x_rot=", &fvalue)) {
+                            half = fvalue * 0.5f;
+                            turret->max_x_rot = (int)(half * 182.04445f);
+                            turret->min_x_rot = (int)(half * -182.04445f);
+                        }
+                        if (GetSettingF(body, "min_x_rot=", &fvalue)) {
+                            turret->min_x_rot = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "max_x_rot=", &fvalue)) {
+                            turret->max_x_rot = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "range_y_rot=", &fvalue)) {
+                            half = fvalue * 0.5f;
+                            turret->max_y_rot = (int)(half * 182.04445f);
+                            turret->min_y_rot = (int)(half * -182.04445f);
+                        }
+                        if (GetSettingF(body, "min_y_rot=", &fvalue)) {
+                            turret->min_y_rot = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "max_y_rot=", &fvalue)) {
+                            turret->max_y_rot = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "disabled_rot_x=", &fvalue)) {
+                            turret->disabled_rot_x = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "disabled_rot_y=", &fvalue)) {
+                            turret->disabled_rot_y = (int)(fvalue * 182.04445f);
+                        }
+                        if (GetSettingF(body, "x_turn_factor=", &fvalue)) {
+                            turret->x_turn_factor = fvalue;
+                        }
+                        if (GetSettingF(body, "y_turn_factor=", &fvalue)) {
+                            turret->y_turn_factor = fvalue;
+                        }
+                        if (NuStrIStr(body, "disables")) {
+                            turret->flags |= 0x20;
+                        }
+                        if (NuStrIStr(body, "follow_player")) {
+                            turret->flags |= 0x200;
+                        } else if (NuStrIStr(body, "prefers_droids")) {
+                            turret->flags |= 0x800;
+                        }
+                        if (NuStrIStr(body, "tgt_takeovers_only")) {
+                            turret->flags |= 0x4000;
+                        }
+                        NuStrCpy(key, "bolttype=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL) {
+                            if (ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0) > 0) {
+                                turret->bolt_type = GetBoltTypeIDByName(name, world);
+                            }
+                        } else if (NuStrIStr(body, "SPACESHIP")) {
+                            turret->bolt_type = 5;
+                        } else if (NuStrIStr(body, "BADGUY")) {
+                            turret->bolt_type = 0;
+                        }
+                        NuStrCpy(key, "sfx_fire=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 1, 0, 0) > 0) {
+                            turret->sfx_fire = GetSfxId(name);
+                            if (turret->sfx_fire != -1) {
+                                AddLevelSfx(world, NuSpecialGetDrawPos(&turret->special), NULL, turret->sfx_fire);
+                            }
+                        }
+                        NuStrCpy(key, "sfx_move=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 1, 0, 0) > 0) {
+                            turret->sfx_move = GetSfxId(name);
+                            if (turret->sfx_move != -1) {
+                                AddLevelSfx(world, NuSpecialGetDrawPos(&turret->special), NULL, turret->sfx_move);
+                            }
+                        }
+                        NuStrCpy(key, "set_type=\"");
+                        pos = NuStrIStr(body, key);
+                        if (pos != NULL && type_count < 8) {
+                            if (ExtractConfigString(pos + NuStrLen(key), name, 15, 1, 0, 0) > 0 &&
+                                FUN_00415f90(types, type_count, name) == NULL) {
+                                FUN_00415fd0(&types[type_count], name, turret);
+                                type_count++;
+                            }
+                        }
+                        turret->start_hitpoints = turret->hitpoints;
+                        turret->start_flags = turret->flags;
+                    }
+                }
+            }
+            *section_end = saved;
+            section = section_end + NuStrLen(end);
+        } else {
+            section += NuStrLen(start);
+        }
+        section = NuStrIStr(section, start);
+    }
+    CheckOverflow(world);
+    return 1;
 }
 
 extern "C" int ConfigureBombGenerators(WORLDINFO *world, char *text) {

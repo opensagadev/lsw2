@@ -25,7 +25,7 @@ extern "C" GIZTURRETSYS *CreateTurretSys(VARIPTR *buffer, VARIPTR *buffer_end, v
     buffer->intaddr = end;
     if (system != NULL) {
         memset(system, 0, sizeof(GIZTURRETSYS));
-        system->unknown_3708 = data;
+        system->scene = (NUGSCN *)data;
     }
     return system;
 }

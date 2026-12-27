@@ -201,30 +201,30 @@ typedef struct WORLDINFO_s {
     struct SPECIAL_RESOURCE_ENTRY *special_sfx;        /* 0x0864 */
     int special_sfx_event_count;                       /* 0x0868 */
     struct SPECIAL_RESOURCE_EVENT *special_sfx_events; /* 0x086c */
-    unsigned char unknown_870[4];
-    int blownup_count; /* 0x0874 */
-    unsigned char unknown_878[4];
-    struct BLOWNUP **blownups;              /* 0x087c, the same as GIZFORCEBLOWUP */
-    struct GIZSPINNER_s *spinners;          /* 0x0880 */
-    int spinner_count;                      /* 0x0884 */
-    struct GIZBUILDIT *buildit_buffer;      /* 0x0888, one after another */
-    int buildit_count;                      /* 0x088c */
-    struct GIZBUILDIT **buildits;           /* 0x0890 */
-    int page_pp;                            /* 0x0894 */
-    int page_part;                          /* 0x0898 */
-    int page_anim;                          /* 0x089c */
-    struct burnset_s *burnset;              /* 0x08a0 */
-    struct GRABBER *grabber;                /* 0x08a4 */
-    CUTINFO cutscenes[MAX_LEVEL_CUTSCENES]; /* 0x08a8 */
-    int cutscene_count;                     /* 0x10a8 */
-    unsigned int cutscene_characters[8];    /* 0x10ac, a bit for each character id the cut scenes use */
-    int unknown_10cc;                       /* 0x10cc, with it there are no pickups */
-    struct pickup_s *pickups;               /* 0x10d0 */
-    struct pickup_s *temp_pickups;          /* 0x10d4, coins that came to rest */
-    struct pickup_s *pickups_of_type[10];   /* 0x10d8, into pickups */
-    int pickup_type_count[10];              /* 0x1100 */
-    int pickup_count;                       /* 0x1128 */
-    int temp_pickup_index;                  /* 0x112c, the next one to use */
+    struct GIZFORCEBLOWUP *blowup_buffer;              /* 0x0870, one after another */
+    int blownup_count;                                 /* 0x0874 */
+    int blownup_minikit_count;                         /* 0x0878 */
+    struct BLOWNUP **blownups;                         /* 0x087c, the same as GIZFORCEBLOWUP */
+    struct GIZSPINNER_s *spinners;                     /* 0x0880 */
+    int spinner_count;                                 /* 0x0884 */
+    struct GIZBUILDIT *buildit_buffer;                 /* 0x0888, one after another */
+    int buildit_count;                                 /* 0x088c */
+    struct GIZBUILDIT **buildits;                      /* 0x0890 */
+    int page_pp;                                       /* 0x0894 */
+    int page_part;                                     /* 0x0898 */
+    int page_anim;                                     /* 0x089c */
+    struct burnset_s *burnset;                         /* 0x08a0 */
+    struct GRABBER *grabber;                           /* 0x08a4 */
+    CUTINFO cutscenes[MAX_LEVEL_CUTSCENES];            /* 0x08a8 */
+    int cutscene_count;                                /* 0x10a8 */
+    unsigned int cutscene_characters[8];               /* 0x10ac, a bit for each character id the cut scenes use */
+    int unknown_10cc;                                  /* 0x10cc, with it there are no pickups */
+    struct pickup_s *pickups;                          /* 0x10d0 */
+    struct pickup_s *temp_pickups;                     /* 0x10d4, coins that came to rest */
+    struct pickup_s *pickups_of_type[10];              /* 0x10d8, into pickups */
+    int pickup_type_count[10];                         /* 0x1100 */
+    int pickup_count;                                  /* 0x1128 */
+    int temp_pickup_index;                             /* 0x112c, the next one to use */
     unsigned char unknown_1130[4];
     struct ripple_effect_s *ripple_effects; /* 0x1134 */
     int ripple_effect_count;                /* 0x1138 */

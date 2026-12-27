@@ -294,6 +294,12 @@ address,symbol,size,ctype,unit
 0x00412960,_ConfigureCharacter,6967,,legogame/config.cpp
 0x004143c0,legogame/config.cpp:?FUN_004143c0@@YAXXZ,144,,
 0x00414480,_ConfigureAllCharacters,1062,,legogame/config.cpp
+0x004148b0,legogame/config.cpp:?FUN_004148b0@@YAPAUBLOWUPTYPE@@PAU1@HPAD@Z,53,,
+0x004148f0,legogame/config.cpp:?FUN_004148f0@@YAXPAUBLOWUPTYPE@@PADPAUGIZFORCEBLOWUP@@@Z,126,,
+0x00414970,_ConfigureBlowUps,5625,,legogame/config.cpp
+0x00415f90,legogame/config.cpp:?FUN_00415f90@@YAPAUTURRETTYPE@@PAU1@HPAD@Z,53,,
+0x00415fd0,legogame/config.cpp:?FUN_00415fd0@@YAXPAUTURRETTYPE@@PADPAUGIZTURRET_s@@@Z,76,,
+0x00416020,_ConfigureTurrets,7772,,legogame/config.cpp
 0x00417e70,_ConfigureBombGenerators,673,,legogame/config.cpp
 0x00418120,_ConfigureZipUps,1322,,legogame/config.cpp
 0x00418650,_ConfigureRippleEffects,2020,,legogame/config.cpp
@@ -2064,6 +2070,7 @@ address,symbol,size,ctype,unit
 0x004d9b80,_CreateTurretSys,69,,legoapi/gizturret.cpp
 0x004d9bd0,?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z,353,,legoapi/gizturret.cpp
 0x004d9d40,_GetTurretPos,91,,legoapi/gizturret.cpp
+0x004dad20,_CreateTurret,,,
 0x004dade0,_FUN_004dade0,,,
 0x004dade0,_StoreProgressTurrets,100,,legoapi/gizturret.cpp
 0x004dae50,_ResetTurrets,178,,legoapi/gizturret.cpp

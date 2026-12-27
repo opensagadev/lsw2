@@ -689,7 +689,7 @@ void AsteroidChase_D_Init(WORLDINFO *world) {
                 melee.waves[0].remaining_count++;
                 turret = FindTurretByHSpecial(WORLD->turret_sys, &force->special, NULL);
                 if (turret != NULL) {
-                    turret->unknown_b4 = 0.5f;
+                    turret->fire_interval = 0.5f;
                 }
             }
         }
@@ -712,7 +712,7 @@ void AsteroidChase_D_Update(WORLDINFO *world) {
         for (i = 0; i < 16; i++) {
             turret = FindTurretByHSpecial(WORLD->turret_sys, &g_unk00669b10[i]->force->special, NULL);
             if (turret != NULL) {
-                turret->unknown_b4 = 2.0f;
+                turret->fire_interval = 2.0f;
             }
         }
         g_unk006463b9 = 2;
