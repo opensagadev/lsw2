@@ -64,7 +64,7 @@ extern "C" {
     void PCShutdownRender(void);
 }
 
-void FUN_00563f60(int count, VARIPTR *buff, VARIPTR buffend);
+extern "C" void NuAnimInit(int max_joints, VARIPTR *buff, VARIPTR buffend);
 void FUN_00571bf0(VARIPTR *buff, VARIPTR buffend);
 void FUN_005808f0(VARIPTR *buff, VARIPTR buffend);
 void FUN_00596490(void *sfxfileinfo, int sfxfilemax);
@@ -453,7 +453,7 @@ extern "C" int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...) {
     Unk_00571a10(ptr, *end);
     FUN_005808f0(ptr, *end);
     FUN_00571bf0(ptr, *end);
-    FUN_00563f60(0x80, ptr, *end);
+    NuAnimInit(0x80, ptr, *end);
     if (sound_enabled) {
         FUN_00596490(sfxfileinfo, sfxfilemax);
     }
@@ -520,8 +520,8 @@ extern "C" {
     float NuQFntPrintLenV(VUFNT *font, const char *format, va_list arguments);
     void NuQFntPrintV(VUFNT *font, const char *format, va_list arguments);
     void NuQFntSetPointSize(VUFNT *font, float width, float height);
-    float FUN_0056ff10(void);
-    float FUN_0056ff20(void);
+    float NuQFntLenScale(void);
+    float NuQFntHeightScale(void);
     extern float g_unk03898ce8;
     extern int g_unk0369d4fc;
     extern int g_unk0369d500;
@@ -540,8 +540,8 @@ extern "C" void FUN_005a5a60(unsigned int colour, float x, float y, int align, c
 
     va_start(argptr, format);
     len = NuQFntPrintLenV((VUFNT *)system_qfont, format, argptr);
-    x += FUN_0056ff10() * 1.0f;
-    y -= FUN_0056ff20() * 0.5f;
+    x += NuQFntLenScale() * 1.0f;
+    y -= NuQFntHeightScale() * 0.5f;
     switch (align) {
         case 0:
             NuQFntMove((VUFNT *)system_qfont, x, y, 0.0f);
@@ -578,8 +578,8 @@ extern "C" void FUN_005a5b60(unsigned int colour, float x, float y, int align, c
     }
     NuQFntSetColour(system_qfont, 0x80000000);
     NuQFntPrintV((VUFNT *)system_qfont, format, argptr);
-    x += FUN_0056ff10() * 1.0f;
-    y -= FUN_0056ff20() * 0.5f;
+    x += NuQFntLenScale() * 1.0f;
+    y -= NuQFntHeightScale() * 0.5f;
     switch (align) {
         case 0:
             NuQFntMove((VUFNT *)system_qfont, x, y, 0.0f);

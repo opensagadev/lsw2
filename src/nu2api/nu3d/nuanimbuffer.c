@@ -16,6 +16,9 @@ static void **AnimBuffEvalData;
 
 static int *AnimBuffEvalJoint;
 
+void Unk_00569410(void) {
+}
+
 /* Adds each joint animation's offsets to its joint in the buffer (the global one if
  * anim_buff2 is NULL). Rotations are rounded through NUANG, within the offset's limits
  * where its flags ask. */

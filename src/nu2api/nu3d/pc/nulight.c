@@ -77,6 +77,10 @@ void PCFogSetRange(float start, float end);
 void NuRndrFogDensity(float density);
 void Unk_00580200(int unused);
 
+static float NuLightsx;
+
+static float NuLightsy;
+
 /* The fog last asked for. */
 static float fog_near;
 
@@ -138,9 +142,21 @@ void Unk_0056dd20(void) {
 void Unk_0056dd30(void) {
 }
 
+void NuLightSpeedBlurScale(float x, float y) {
+    NuLightsx = x;
+    NuLightsy = y;
+}
+
 void Unk_0056dd60(void) {
     g_unk03387e48 = 0;
     g_unk03387e44 = 0;
+}
+
+static int NuLgtRand(void) {
+    int next = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+
+    NuLgtSeed = next;
+    return next;
 }
 
 void NuLgtSetArcMatEx(int type, NUMTL *material, float u0, float v0, float u1, float v1) {
@@ -184,11 +200,10 @@ void NuLgtArcLaserEx(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float
     NuLgtArcLaserData[NuLgtArcLaserCnt].col = (red << 16) | alpha | 0xffff;
     NuLgtArcLaserData[NuLgtArcLaserCnt].mtlidx = mtlidx;
     if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtArcLaserData[NuLgtArcLaserCnt].seed == 0) {
-        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
-        NuLgtArcLaserData[NuLgtArcLaserCnt].seed = NuLgtSeed;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].seed = NuLgtRand();
     }
     for (i = 0; i < 6; i++) {
-        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+        NuLgtRand();
     }
     NuLgtArcLaserCnt++;
 }
@@ -340,7 +355,7 @@ void NuLgtArcLaserDraw(int paused) {
                 rhw = 1.0f / pnts[5].w;
                 NuVec4ScaleXYZVU0(&pnts[5], &pnts[5], rhw);
                 if (lp < lpmax && NuLgtSeed != 0) {
-                    NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+                    NuLgtRand();
                     wob = (float)((NuLgtSeed & 0xff) - 0x80) * NuLgtArcLaserData[n].sizewob * rhw;
                     wx = wob * norm.x;
                     wy = wob * norm.y;
@@ -418,11 +433,11 @@ void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *start,
     NuLgtLaserData[NuLgtLaserCnt].col = col;
     /* The arcing lasers' count, though this is a straight one. */
     if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtLaserData[NuLgtArcLaserCnt].seed == 0) {
-        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+        NuLgtRand();
         NuLgtLaserData[NuLgtLaserCnt].seed = NuLgtSeed;
     }
     for (i = 0; i < 6; i++) {
-        NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+        NuLgtRand();
     }
     NuLgtLaserCnt++;
 }
@@ -637,7 +652,7 @@ void NuLgtLaserDraw(int paused) {
                 }
             }
             if (lp < lpmax && NuLgtLaserData[n].seed != 0) {
-                NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+                NuLgtRand();
                 wob = (float)((NuLgtSeed & 0xff) - 0x80) * NuLgtLaserData[n].sizewab * rhw;
                 wx = wob * norm.x;
                 wy = wob * norm.y;
@@ -866,4 +881,19 @@ void NuLightInit(void) {
     g_unk03387e44 = 1;
     NuLgtArcLaserCnt = 0;
     NuLgtArcLaserOldCnt = 0;
+}
+
+void Unk_0056fc00(void) {
+}
+
+void Unk_0056fc10(void) {
+}
+
+void Unk_0056fc20(void) {
+}
+
+void Unk_0056fc30(void) {
+}
+
+void Unk_0056fc40(void) {
 }

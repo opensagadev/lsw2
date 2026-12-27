@@ -171,6 +171,15 @@ static int unknown_348c894;
 
 static int unknown_348c898;
 
+void Unk_00560000(void) {
+}
+
+void Unk_00560010(void) {
+}
+
+void Unk_00560020(void) {
+}
+
 int NuColour3To32x(NUCOLOUR3 *col) {
     int c;
     unsigned char r;
@@ -1420,4 +1429,19 @@ void NuMtlRender(void) {
 
 void FUN_005621b0(void) {
     NuMtlInit();
+}
+
+void Unk_005621c0(void) {
+}
+
+void Unk_005621d0(void) {
+}
+
+void Unk_005621e0(void) {
+}
+
+void FUN_005621f0(void) {
+}
+
+void FUN_00562200(void) {
 }

@@ -30,6 +30,9 @@ unsigned char BitCountTable[256];
 /* A pointer saved relative to a file, moved by offset (NULL stays NULL). */
 #define NUANIM_RELOC(p, offset) ((p) != NULL ? (void *)((int)(p) + (offset)) : NULL)
 
+void Unk_00563ec0(void) {
+}
+
 void buildBitCountTable(void) {
     int i;
     int j;
@@ -43,6 +46,11 @@ void buildBitCountTable(void) {
         }
     }
     isBitCountTable = 1;
+}
+
+void NuAnimInit(int max_joints, VARIPTR *buff, VARIPTR buffend) {
+    buildBitCountTable();
+    NuAnimBuffInit(max_joints, buff, buffend);
 }
 
 /* Writes an animation, each chunk with its keys, curves and curve sets. */
@@ -603,13 +611,15 @@ float NuAnimCurve2CalcValEx(NUANIMCURVE2 *animcurve, NUANIMTIME *atime, NUANIMKE
     return 0.0f;
 }
 
-void FUN_00564f80(NUANIMCURVE *curve, float scale, float offset) {
+void NuAnimCurveScale(NUANIMCURVE *curve, float scale, float offset) {
     unsigned int i;
+    NUANIMKEY *key;
 
     for (i = 0; i < curve->numkeys; i++) {
-        curve->animkeys[i].time = curve->animkeys[i].time * scale + offset;
-        curve->animkeys[i].dtime *= 1.0f / scale;
-        curve->animkeys[i].c *= 1.0f / scale;
+        key = &curve->animkeys[i];
+        key->time = key->time * scale + offset;
+        key->dtime *= 1.0f / scale;
+        key->c *= 1.0f / scale;
     }
 }
 
@@ -1592,10 +1602,14 @@ int NuIsPaused(void) {
  * 'ANI3'/'ANI4' fix themselves up, and version 2 is relocated by the address it was
  * saved at (the header then records the file size and its new address). */
 
-extern i32 g_unk00655770;
+static float nu2api_frametime = 1.0f / 60.0f;
 
-void Unk_005671a0(i32 value) {
-    g_unk00655770 = value;
+void NuFrameTimeSet(float time) {
+    nu2api_frametime = time;
+}
+
+float NuFrameTime(void) {
+    return nu2api_frametime;
 }
 
 NUANIMDATA *NuAnimDataRead(NUFILE fh) {
@@ -1695,6 +1709,11 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
         NuMemFreeFn(chunk->animcurvesets, ".\\nuanim.c", 901);
     }
     NuMemFreeFn(chunk, ".\\nuanim.c", 903);
+}
+
+void NuAnimDataLoad(void) {
+    while (1) {
+    }
 }
 
 NUANIMDATA *NuAnimDataLoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {

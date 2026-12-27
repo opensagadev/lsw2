@@ -12,6 +12,9 @@
 
 int ddmaxjoints;
 
+void Unk_005678b0(void) {
+}
+
 /* Builds each joint's world matrix from its rest pose T, with the procedural offsets in
  * janim applied. */
 void NuHGobjEval(NUHGOBJ *hgobj, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {

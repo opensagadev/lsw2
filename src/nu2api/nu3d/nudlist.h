@@ -114,6 +114,11 @@ static NUDISPLAYLIST *FUN_005764b0(void) {
     return &global_dlist_manager.dlist_2d;
 }
 
+static void FUN_0056d470(void) {
+    display_list_buffer = &render_buffer;
+    display_list_buffer_end = render_buffer_end;
+}
+
 static VARIPTR *FUN_0056d490(void) {
     display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
     return display_list_buffer;

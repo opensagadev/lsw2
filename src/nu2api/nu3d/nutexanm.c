@@ -1012,3 +1012,6 @@ void NuTexAnimProcessEx(float frametime, u16 mask) {
         }
     }
 }
+
+void Unk_0056d460(void) {
+}

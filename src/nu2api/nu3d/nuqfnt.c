@@ -12,6 +12,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+void NuQFntSetPrintMode(NUQFNT_PRINTMODE mode) {
+    NuQFntMode = mode;
+}
+
 void NuQFntPushPrintMode(NUQFNT_PRINTMODE mode) {
     if (NuQFntModeStackIndex < 16) {
         NuQFntModeStack[NuQFntModeStackIndex++] = NuQFntMode;
@@ -42,6 +49,18 @@ void NuQFntSetICGap(NUQFNT *font, float ic_gap) {
     if (font != NULL) {
         ((VUFNT *)font)->icgap = ic_gap;
     }
+}
+
+void NuQFntSetSpaceWidth(NUQFNT *font, float width) {
+    nuqfnt_space_width = width;
+}
+
+float NuQFntLenScale(void) {
+    return qfnt_len_scale;
+}
+
+float NuQFntHeightScale(void) {
+    return qfnt_height_scale;
 }
 
 #define NUQFNT_CS_HALF_HEIGHT 2
@@ -94,6 +113,12 @@ void NuQFntPushCoordinateSystem(int mode) {
         NuQFntCSModeStack[NuQFntCSModeStackIndex++] = nuqfnt_cs_mode;
     }
     NuQFntSetCoordinateSystem(mode);
+}
+
+void NuQFntPopCoordinateSystem(void) {
+    if (NuQFntCSModeStackIndex > 0) {
+        NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
+    }
 }
 
 unsigned short UnicodeToIndexFast(VUCHARIDX *map, int count, unsigned short unicode) {
@@ -692,6 +717,127 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, int flags, int plane, VARI
     return NULL;
 }
 
+void NuQFntPrintCharW(NUQFNT *fv, NUWCHAR *txt, NUQFNT_PRINTMODE mode) {
+    VUFNT_PC *pc;
+    VUCHAR *glyph;
+    unsigned int colour;
+    NUWCHAR c;
+    float x;
+    float y;
+    float z;
+    float iw;
+    float ih;
+    float height;
+    float space;
+    float w;
+    float left;
+    float right;
+    float top;
+    float bottom;
+    int is3d;
+
+    pc = (VUFNT_PC *)((VUFNT *)fv)->psdata;
+    x = pc->x;
+    y = pc->y;
+    z = pc->z;
+    if (txt == NULL) {
+        return;
+    }
+    if (((VUFNT *)fv)->mtl->tid > 0) {
+        iw = 1.0f / NuTexWidth(((VUFNT *)fv)->mtl->tid);
+        ih = 1.0f / NuTexHeight(((VUFNT *)fv)->mtl->tid);
+    } else {
+        iw = 1.0f;
+        ih = 1.0f;
+    }
+    height = *((VUFNT *)fv)->scale_y * ((VUFNT *)fv)->height;
+    if (nuqfnt_space_width != 0.0f) {
+        space = nuqfnt_space_width * *((VUFNT *)fv)->scale_x;
+    } else {
+        space = ((VUFNT *)fv)->spacewidth * *((VUFNT *)fv)->scale_x;
+    }
+    NuRndrPushCoordMode(0);
+    is3d = mode & 4;
+    if (is3d) {
+        NuRndrBegin3d(0, 7, ((VUFNT *)fv)->mtl, &((VUFNT_PC *)((VUFNT *)fv)->psdata)->mtx);
+    } else {
+        FUN_0054f470(4, 7, ((VUFNT *)fv)->mtl);
+    }
+    colour = pc->abgr;
+    c = *txt;
+    while (c != 0) {
+        txt++;
+        glyph = &((VUFNT *)fv)->chars[c];
+        if (c == ' ') {
+            w = space;
+        } else {
+            w = glyph->w * *((VUFNT *)fv)->scale_x;
+        }
+        if (is3d) {
+            top = y - height;
+            bottom = y;
+        } else {
+            top = y;
+            bottom = height + y;
+        }
+        if ((mode & 1) && c >= '0' && c <= '9') {
+            float zw;
+
+            zw = ((VUFNT *)fv)->chars[((VUFNT *)fv)->index_table.a['0']].w * *((VUFNT *)fv)->scale_x;
+            left = x + (zw - w);
+            right = (zw - w) + w + x;
+            w = zw;
+        } else {
+            left = x;
+            right = w + x;
+        }
+        if (c != ' ') {
+            if (is3d) {
+                float u0;
+                float v0;
+                float u1;
+                float v1;
+
+                u0 = iw * glyph->u;
+                v0 = ih * glyph->v;
+                u1 = (glyph->w + glyph->u) * iw;
+                v1 = (glyph->v + ((VUFNT *)fv)->height) * ih;
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u0, v1);
+                NuRndrAddVtx3d(left, top, z);
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u1, v1);
+                NuRndrAddVtx3d(right, top, z);
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u1, v0);
+                NuRndrAddVtx3d(right, bottom, z);
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u1, v0);
+                NuRndrAddVtx3d(right, bottom, z);
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u0, v0);
+                NuRndrAddVtx3d(left, bottom, z);
+                NuRndrVtxCol3d(colour);
+                NuRndrVtxUV3d(u0, v1);
+                NuRndrAddVtx3d(left, top, z);
+            } else {
+                NuRndrVtxCol2d(colour);
+                NuRndrVtxUV2d(iw * glyph->u, ih * glyph->v);
+                NuRndrAddVtx2d(left, top);
+                NuRndrVtxCol2d(colour);
+                NuRndrVtxUV2d((glyph->w + glyph->u) * iw, (glyph->v + ((VUFNT *)fv)->height) * ih);
+                NuRndrAddVtx2d(right, bottom);
+            }
+        }
+        x = *((VUFNT *)fv)->scale_x * ((VUFNT *)fv)->icgap + w + x;
+        c = *txt;
+    }
+    if (!is3d) {
+        NuRndrEnd2d();
+    }
+    NuRndrPopCoordMode();
+}
+
 void NuQFntSet2d(VUFNT *font) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     NuQFntSet(font);
@@ -958,7 +1104,128 @@ typedef struct font_stream_anchor_s {
 } FONT_STREAM_ANCHOR;
 
 float NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, unsigned short *text, float x, float y, float z, float sx, float sy, float width,
-                              float line_spacing, unsigned int colour, NUMTX *matrix);
+                              float line_spacing, unsigned int colour, NUMTX *matrix) {
+    unsigned short line[256];
+    unsigned short *word_start;
+    unsigned short *line_start;
+    int length;
+    int words;
+    int line_number;
+    int punctuation_spaces;
+    int extra_spaces;
+    float word_width;
+    float printed_space_width;
+    float words_width;
+    float line_height;
+    float space_width;
+    float saved_space_width;
+    float saved_icgap;
+    float scale;
+    unsigned short encoded_space[2] = {0x20, 0};
+    unsigned short hyphen;
+    saved_space_width = nuqfnt_space_width;
+    saved_icgap = font->icgap;
+    space_width = nuqfnt_space_width != 0.0f ? nuqfnt_space_width : font->spacewidth;
+    NuQFntSetColourRS(stream, font, colour);
+    NuQFntSetScaleRS(stream, font, sx, sy);
+    NuQFntSetSpaceWidth(font, space_width);
+    printed_space_width = NuQFntPrintLenW(font, encoded_space);
+    line_number = 0;
+    if (matrix != NULL) {
+        NuQFntSetMtxRS(stream, font, matrix);
+    }
+    line_height = font->height * *font->scale_y * qfnt_height_scale;
+    hyphen = UnicodeToIndexFast(font->index_table.w, font->unicodetablesize, '-');
+    do {
+        words = 0;
+        words_width = 0.0f;
+        punctuation_spaces = 0;
+        line_start = text;
+        NuQFntSetICGap(font, saved_icgap);
+        NuQFntSetScaleRS(stream, font, sx, sy);
+        for (;;) {
+            word_start = text;
+            length = 0;
+            extra_spaces = 0;
+            while (*text != 0 && *text != hyphen &&
+                   (*text != 0x20 || text[1] == '!' || text[1] == '?' || text[1] == '.' || text[1] == ',')) {
+                if (*text == 0x20) {
+                    ++extra_spaces;
+                } else {
+                    line[length] = *text;
+                    line[length + 1] = 0;
+                    if (NuQFntPrintLenW(font, line) > width) {
+                        line[length] = 0;
+                        break;
+                    }
+                    ++length;
+                }
+                ++text;
+            }
+            if (*text == hyphen) {
+                line[length++] = hyphen;
+                ++text;
+            }
+            while (*text == 0x20) {
+                ++text;
+            }
+            line[length] = 0;
+            word_width = NuQFntPrintLenW(font, line);
+            if (words == 0 || (float)(words + punctuation_spaces + extra_spaces) * printed_space_width + word_width + words_width <=
+                                  width * qfnt_justify_squash) {
+                words_width += word_width;
+                ++words;
+                punctuation_spaces += extra_spaces;
+            } else {
+                text = word_start;
+                break;
+            }
+            if (*text == 0) {
+                word_start = text;
+                break;
+            }
+        }
+        length = 0;
+        while (line_start < word_start) {
+            if (*line_start == 0x20) {
+                line[length++] = *line_start++;
+                while (*line_start == 0x20) {
+                    ++line_start;
+                }
+            } else {
+                line[length++] = *line_start++;
+            }
+        }
+        line[length] = 0;
+        if (*text == 0) {
+            scale = MIN(1.0f, width / ((float)(words - 1 + punctuation_spaces) * printed_space_width + words_width));
+        } else if (words == 1) {
+            scale = width / words_width;
+        } else {
+            scale = MIN(qfnt_justify_stretch, width / ((float)(words - 1 + punctuation_spaces) * printed_space_width + words_width));
+        }
+        NuQFntSetScaleRS(stream, font, sx * scale, sy);
+        words_width *= scale;
+        if (*text == 0) {
+            NuQFntSetSpaceWidth(font, space_width * scale);
+        } else if (words == 1) {
+            NuQFntSetSpaceWidth(font, space_width);
+        } else {
+            NuQFntSetSpaceWidth(font, (width - words_width) * space_width /
+                                          (MAX(0, words - 1 + punctuation_spaces) * (printed_space_width * scale)));
+        }
+        NuQFntMoveRS(stream, font, x, (float)line_number * line_height * line_spacing + y, z);
+        if (matrix != NULL) {
+            NuQFntPrintCharWHook(stream, font, line, 4);
+        } else {
+            NuQFntPrintCharWHook(stream, font, line, 0);
+        }
+        ++line_number;
+    } while (*text != 0);
+    NuQFntSetSpaceWidth(font, saved_space_width);
+    NuQFntSetICGap(font, saved_icgap);
+    return (float)(line_number * line_height * line_spacing);
+}
 
 float NuQFntPrintJustifiedW(VUFNT *font, unsigned short *text, float x, float y, float z, float sx, float sy, float width,
                             float line_spacing, unsigned int colour, NUMTX *matrix) {

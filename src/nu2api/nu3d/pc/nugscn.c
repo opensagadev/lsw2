@@ -663,6 +663,10 @@ typedef struct nugeomcall_pc_s {
 
 #define DLSET(geom) ((NUGEOMDLSET *)(geom)->vbset)
 
+int FUN_0054b690(void) {
+    return FUN_00596f20();
+}
+
 void Unk_0054b6a0(void) {
 }
 
@@ -1052,11 +1056,11 @@ void FixDisplayScene(NUDISPLAYSCENE *ds, NUMTL **mtls, NUBOUNDS *bounds, NUGSCN 
         ds->bounds = *bounds;
     }
     for (tag = ds->items; tag->type != 0x8e; tag++) {
-        next = tag->next;
+        next = FUN_005764f0(tag);
         if (next != NULL) {
             next = (char *)next + (int)tag;
         }
-        tag->next = next;
+        FUN_0056d4b0(tag, next);
         switch (tag->type) {
             case 0x80:
                 NuMtlUpdate(tag->next);

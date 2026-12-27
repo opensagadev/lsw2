@@ -14,18 +14,48 @@ VARIPTR render_buffer;
 
 VARIPTR render_buffer_end;
 
-void FUN_0056d960(void *data);
-void FUN_0056d970(void *data);
-void FUN_0056d980(void *data);
-void FUN_0056d990(void *data);
-void FUN_0056d9a0(void *data);
-void FUN_0056d9b0(void *data);
-void FUN_0056d9c0(void *data);
+void Nu360DLMtlCallback(void *data);
+void Nu360DLGeom2DCallback(void *data);
+void Nu360DLGeomCallback(void *data);
+void Nu360DLTransformCallback(void *data);
+void Nu360DLCameraCallback(void *data);
+void Nu360DLLightsCallback(void *data);
+void Nu360DLSkinMtxCallback(void *data);
 
 NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
-    FUN_0056d960, NULL,         FUN_0056d980, FUN_0056d990, NULL,         NULL, NULL, NULL, NULL,         NULL,         NULL,
-    FUN_0056d980, FUN_0056d990, NULL,         NULL,         NULL,         NULL, NULL, NULL, FUN_0056d970, FUN_0056d9b0, NULL,
-    NULL,         NULL,         FUN_0056d980, FUN_0056d9c0, FUN_0056d9a0, NULL, NULL, NULL, NULL,         NULL,         NULL,
+    Nu360DLMtlCallback,
+    NULL,
+    Nu360DLGeomCallback,
+    Nu360DLTransformCallback,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Nu360DLGeomCallback,
+    Nu360DLTransformCallback,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Nu360DLGeom2DCallback,
+    Nu360DLLightsCallback,
+    NULL,
+    NULL,
+    NULL,
+    Nu360DLGeomCallback,
+    Nu360DLSkinMtxCallback,
+    Nu360DLCameraCallback,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
 };
 
 void Unk_0056d5e0(void) {
@@ -98,39 +128,28 @@ void DisplayListExecutePS(NUDISPLAYLISTITEM *item) {
 void NuDisplayListInit(VARIPTR *buff, VARIPTR buffend) {
     global_dlist_manager.dlist_2d.first = &global_dlist_manager.dlist_2d_first;
     DisplayListCreateDynMtlList(buff, buffend);
-    display_list_buffer = &render_buffer;
-    display_list_buffer_end = render_buffer_end;
+    FUN_0056d470();
     global_dlist_manager.loading_critical_section = NuThreadCreateCriticalSection();
 }
 
 void NuDisplayListAddClut(NUDISPLAYLISTITEM *item, int tid) {
-    item->type = 0x87;
-    item->next = NULL;
-    item->id = 0;
+    NuDisplayListSetItem(item, 0x87, 0, NULL);
 }
 
 void NuDisplayListAddTexture(NUDISPLAYLISTITEM *item, int tid) {
-    item->type = 0x87;
-    item->next = NULL;
-    item->id = 0;
+    NuDisplayListSetItem(item, 0x87, 0, NULL);
 }
 
 void NuDisplayListAddMaterialState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
-    item->type = 0x80;
-    item->next = mtl;
-    item->id = 3;
+    NuDisplayListSetItem(item, 0x80, 3, mtl);
 }
 
 void NuDisplayListAddMicrocode(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
-    item->type = 0x87;
-    item->next = NULL;
-    item->id = 0;
+    NuDisplayListSetItem(item, 0x87, 0, NULL);
 }
 
 void NuDisplayListAddLightState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
-    item->type = 0x87;
-    item->next = NULL;
-    item->id = 0;
+    NuDisplayListSetItem(item, 0x87, 0, NULL);
 }
 
 /* Appends a call item and a jump back to the dynamic geometry to a material's list.
@@ -138,8 +157,7 @@ void NuDisplayListAddLightState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
 VARIPTR *NuDisplayListLinkItem(NUDISPLAYLIST *dl, unsigned char type, void *call_addr) {
     VARIPTR *buff;
 
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    buff = display_list_buffer;
+    buff = FUN_0056d490();
     dl->mtl_last->next = buff->item;
     buff->item->type = type;
     buff->item->id = 3;
@@ -161,8 +179,7 @@ VARIPTR *NuDisplayListLinkItem(NUDISPLAYLIST *dl, unsigned char type, void *call
 VARIPTR *NuDisplayListLinkItems(NUDISPLAYLIST *dlist, int n) {
     VARIPTR *buff;
 
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    buff = display_list_buffer;
+    buff = FUN_0056d490();
     dlist->mtl_last->next = buff->item;
     dlist->add_item = buff->item;
     buff->item += n;
@@ -205,4 +222,53 @@ void *DisplayListCreateSkinTransformPS(VARIPTR *buff, NUMTX *mtx, DEFORMERWEIGHT
         (*skhdr.s32)++;
     }
     return start.voidptr;
+}
+
+void NuDisplaySceneDestroyPS(NUDISPLAYSCENE *ds) {
+}
+
+int NuPlatformUsesDisplayListsPS(void) {
+    return 0;
+}
+
+void NuDisplaySceneClonePS(NUDISPLAYSCENE *ds, NUDISPLAYSCENE *clone, VARIPTR *buff) {
+    int *word;
+
+    clone->ps = NULL;
+    if (ds->ps != NULL) {
+        word = (int *)((buff->intaddr + 3) & ~3);
+        buff->intaddr = ((buff->intaddr + 3) & ~3) + sizeof(*word);
+        *word = *(int *)ds->ps;
+        clone->ps = word;
+    }
+}
+
+void DisplayListUpdateSpecialTransformPS(NUHSPECIAL *special, NUMTX *mtx) {
+}
+
+void Nu360DLMtlCallback(void *data) {
+}
+
+void Nu360DLGeom2DCallback(void *data) {
+}
+
+void Nu360DLGeomCallback(void *data) {
+}
+
+void Nu360DLTransformCallback(void *data) {
+}
+
+void Nu360DLCameraCallback(void *data) {
+}
+
+void Nu360DLLightsCallback(void *data) {
+}
+
+void Nu360DLSkinMtxCallback(void *data) {
+}
+
+void Nu360DLKonstCallback(void *data) {
+}
+
+void Nu360DLDebrisCallback(void *data) {
 }
