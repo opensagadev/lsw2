@@ -8,6 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    int ZapTarget(GAMEOBJECT *object);
     void EatVictim(GAMEOBJECT *object);
     void ReleaseEat(GAMEOBJECT *);
 #ifdef __cplusplus

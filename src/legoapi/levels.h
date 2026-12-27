@@ -69,6 +69,7 @@ extern "C" {
     extern int LastLData;
     extern int MiniCutCam;
     extern struct AIMESSAGESYS_s *gizaimessagesys;
+    extern struct APICHARACTERMODELLIST_s *CurrentStoryCList;
 #ifdef __cplusplus
 }
 #endif

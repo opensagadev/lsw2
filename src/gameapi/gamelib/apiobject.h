@@ -132,6 +132,7 @@ typedef struct APICHARSYS {
 extern "C" {
 #endif
     extern APICHARSYS *apicharsys;
+    int PCBuildModelLayerList(CHARACTER_MODEL_LAYERS *model, i16 *indices, unsigned int mask);
     i16 FindAnimIX(struct characterdata_s *character, char *name);
 #ifdef __cplusplus
 }

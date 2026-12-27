@@ -168,8 +168,6 @@ extern "C" {
     void APIObjectVelocities(GAMEOBJECT *object);
     void GameObjectOrigin(GAMEOBJECT *object);
 
-    extern float fakeanimendframe;
-    extern float fakeanimframe;
     extern int g_unk0064bb68;
     extern int g_unk0066a264;
     extern float g_unk00646520;
@@ -243,8 +241,6 @@ extern "C" {
     int IsSRHacked1(void);
     void InitLevVehicle(int character, char *name);
     void KillGameObject(GAMEOBJECT *object, int how);
-    GAMEOBJECT *AddDynamicCreature(int model, NUVEC *position, int unknown_1, char *script, void *unknown_2, void *unknown_3, int unknown_4,
-                                   void *unknown_5, void *unknown_6, int unknown_7, int unknown_8);
     void PartCollide_3D(PART *part);
 
     void FUN_004b49a0(GAMEOBJECT *object);
@@ -2058,13 +2054,13 @@ void DeathStarEscapeB_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[0], "lift_up", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[1], "lift_down", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[2], "sponge", 1);
-    fakeanimendframe = 0.0f;
+    fakeanimendframe[0] = 0.0f;
     for (index = 0; index < 2; index++) {
         instance[index] = NuSpecialGetInstAnim(&LevHSpecial[index]);
         if (instance[index] != NULL) {
             anim[index] = LevHSpecial[index].scene->instanimdata[instance[index]->anim_ix];
             if (anim[index] != NULL) {
-                fakeanimendframe += NuAnimEndFrameOld(anim[index]);
+                fakeanimendframe[0] += NuAnimEndFrameOld(anim[index]);
             }
         }
     }
@@ -2089,11 +2085,11 @@ void DeathStarEscapeB_Update(WORLDINFO *world) {
     }
     if (anim[0] != NULL && anim[1] != NULL) {
         if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
-            fakeanimframe = instance[0]->ltime;
+            fakeanimframe[0] = instance[0]->ltime;
         } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1]) != 0) {
-            fakeanimframe = NuAnimEndFrameOld(anim[0]) + instance[1]->ltime;
+            fakeanimframe[0] = NuAnimEndFrameOld(anim[0]) + instance[1]->ltime;
         } else {
-            fakeanimframe = 0.0f;
+            fakeanimframe[0] = 0.0f;
         }
     }
 }

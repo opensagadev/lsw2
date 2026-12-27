@@ -64,12 +64,9 @@ extern "C" {
     int TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void ReleaseTakeOver(GAMEOBJECT *object);
     void RegisterTakeOverObject(GAMEOBJECT *object);
-    void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
     void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
     void AddMiscPickups(NUVEC *position, int unknown, int value, int torpedoes);
-    GAMEOBJECT *AddDynamicCreature(int model, NUVEC *position, int unknown_1, char *script, void *unknown_2, void *unknown_3, int unknown_4,
-                                   void *unknown_5, void *unknown_6, int unknown_7, int unknown_8);
     void ForceLightning_Origin(GAMEOBJECT *object, NUVEC *left, NUVEC *right);
     void NuLgtLaser(int type, float sizew, float sizel, float sizewab, NUVEC *origin, NUVEC *direction, unsigned int colour, float endw,
                     float distance);

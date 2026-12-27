@@ -613,27 +613,27 @@ typedef struct AIPATHCNXCONTROLSYS_s {
 typedef void CHECKANTINODEFN(APIOBJECT *apiobj, AIANTINODE *antinode, NUVEC *dp, float min_dist_apart);
 
 typedef unsigned char LEVELCHARACTERTYPEID(char *name);
-typedef char *LEVELCHARACTERNAME();
-typedef unsigned char LEVELCHARACTERGLOBALID(int type);
-typedef int GLOBALCHARACTERTYPEID();
-typedef char *GLOBALCHARACTERNAME();
-typedef void GLOBALCHARACTERRENDER();
-typedef void *GLOBALCHARACTERHGOBJ();
-typedef void CLEARAICREATURES();
-typedef float GETCHARACTERGOALSPEED();
-typedef float GETVIEWRANGEFN();
-typedef float GETHEARDISTANCEFN();
-typedef float GETMAXVIEWHEIGHTFN();
-typedef float GETMINVIEWHEIGHTFN();
-typedef int FINDALTERNATIVESPECIALOBJECT();
+typedef char *LEVELCHARACTERNAME(unsigned char index);
+typedef unsigned char LEVELCHARACTERGLOBALID(unsigned char index);
+typedef int GLOBALCHARACTERTYPEID(char *name);
+typedef char *GLOBALCHARACTERNAME(int id);
+typedef void GLOBALCHARACTERRENDER(NUVEC *position, i16 angle, int character, int unused, struct EDCREATURE_s *creature);
+typedef void *GLOBALCHARACTERHGOBJ(int id);
+typedef void CLEARAICREATURES(void);
+typedef float GETCHARACTERGOALSPEED(APIOBJECT *apiobj);
+typedef float GETVIEWRANGEFN(int id);
+typedef float GETHEARDISTANCEFN(int id);
+typedef float GETMAXVIEWHEIGHTFN(int id);
+typedef float GETMINVIEWHEIGHTFN(int id);
+typedef int FINDALTERNATIVESPECIALOBJECT(struct AISYS_s *aisys, NUHSPECIAL *special);
 typedef int AIACTIONPARSESPEED(char *param, unsigned char *speed);
 typedef void SCRIPTPROCESSFIRSTTIMEACTION(struct AISYS_s *aisys, AIPACKET *ai, AISCRIPTPROCESS *processor);
-typedef int AIRESPAWNONPATH();
+typedef int AIRESPAWNONPATH(APIOBJECT *apiobj);
 typedef int AIBIGJUMPTODESTINATION(APIOBJECT *apiobj, NUVEC *dest);
-typedef void GAMEAILOAD();
+typedef void GAMEAILOAD(struct AISYS_s *aisys, int version, NUGSCN *scene, VARIPTR *buff, VARIPTR *endbuff);
 typedef int GAMEPARAMTOFLOAT();
-typedef int PREPARINGFORSPECIALMOVE();
-typedef int MIDSPECIALMOVE();
+typedef int PREPARINGFORSPECIALMOVE(AIPACKET *ai, APIOBJECT *apiobj, int ground);
+typedef int MIDSPECIALMOVE(struct AISYS_s *aisys, AIPACKET *ai, APIOBJECT *apiobj);
 typedef APIOBJECT *GETNAMEDAPIOBJECT(struct AISYS_s *aisys, char *name);
 
 void AiSysUsePackFile(int b);
@@ -662,6 +662,7 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *pProcessor, char *pcStateName);
 void *AISysBufferAlloc(VARIPTR *buff, VARIPTR *endbuff, int size);
 int AISysSetLevelPath(AISYS *aisys, char *pathname);
 AIGROUP *CreateAIGroup(AISYS *aisys, int nacross, float xspacing, float zspacing, float maxspeed);
+void AddToAIGroup(AIGROUP *group, APIOBJECT *obj);
 void DestroyAIGroup(AIGROUP *group);
 void AISysProcess(AISYS *aisys, APIOBJECT *player, APIOBJECT *player2);
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *p, float r);
@@ -746,6 +747,7 @@ extern GETVIEWRANGEFN *GetViewRangeFn;
 extern GETHEARDISTANCEFN *GetHearDistanceFn;
 extern GETMAXVIEWHEIGHTFN *GetMaxViewHeightFn;
 extern GETMINVIEWHEIGHTFN *GetMinViewHeightFn;
+void SetScriptErrorLevel(int level);
 void RegisterAIScriptActions(AIACTIONDEF *def);
 void RegisterAIScriptConditions(AICONDITIONDEF *def);
 void *Condition_TriggerAreaInit(AISYS *aisys, char *arg); /* also the game's NumInArea initializer */
@@ -763,5 +765,13 @@ void AIScriptLoadAllPakFile(void *pakfile, char *path, VARIPTR *buff, VARIPTR *e
 int AIScriptSetStateByName(AISCRIPTPROCESS *processor, char *name);
 void AIScriptSetState(AISCRIPTPROCESS *processor, AISTATE *aistate);
 void AIScriptProcess(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AISCRIPTPROCESS *processor, float dt);
+
+extern float antinode_time;
+extern float default_path_heighttol;
+extern unsigned char default_activate_difficulty;
+extern char default_min_n_respawns;
+extern char default_max_n_respawns;
+extern float default_min_t_respawn;
+extern float default_max_t_respawn;
 
 #endif

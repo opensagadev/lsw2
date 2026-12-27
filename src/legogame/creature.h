@@ -10,6 +10,24 @@ extern "C" {
     void DeactivateGameObject(GAMEOBJECT *);
     void GrabVictim(GAMEOBJECT *object, GAMEOBJECT *victim);
     void ResetAICreature(GAMEOBJECT *, AISYS *);
+    void InitPlayerShadow(GAMEOBJECT *obj);
+    int SetPlayerOnSurface(GAMEOBJECT *obj, int mode);
+    void ClearAICreatures(void);
+    void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPATHINFO *pathinfo, int on_surface);
+    void ResetPlayerMoves(GAMEOBJECT *obj);
+    void ClearPlayerContext(GAMEOBJECT *object, int unknown);
+    void ResetPlayerContexts(PLAYERPACKET *player);
+    void InitAICreatures(AISYS *aisys);
+    void ResetAICreatures(AISYS *aisys);
+    GAMEOBJECT *AddCreature(int id, int takeover);
+    void InitPlayerAI(GAMEOBJECT *obj);
+    void GetTopBot(GAMEOBJECT *obj);
+    void GameObjectDimensions(GAMEOBJECT *obj);
+    void ResetRumble(RUMBLE_PACKET_RESOURCE *rumble);
+    void PortalCreature(GAMEOBJECT *obj, int on, int flag, i16 room);
+    void ResetCode(GAMEOBJECT *obj);
+    void GameObjectOrigin(GAMEOBJECT *obj);
+    extern int g_unk0066a380; /* no creatures are added while it is set */
 #ifdef __cplusplus
 }
 #endif

@@ -21,19 +21,69 @@ typedef struct AILOCATORGROUP_s {
     int count;                /* 0xb0 */
 } AILOCATORGROUP;
 
+typedef struct AILOCATORGROUPSYS {
+    AILOCATORGROUP groups[10]; /* 0x000 */
+    int count;                 /* 0x708 */
+} AILOCATORGROUPSYS;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
     AILOCATORGROUP *AILocatorGroupCreate(struct AILOCATORGROUPSYS *system);
-    void AILocatorGroupAddLocator(AILOCATORGROUP *group, AILOCATOR *locator);
+    int AILocatorGroupAddLocator(AILOCATORGROUP *group, AILOCATOR *locator);
     AILOCATORGROUP *AILocatorGroupSysFindGroup(struct AILOCATORGROUPSYS *system, char *name);
     extern int nbaddies_can_see_players;
     extern int party_under_cover;
     extern unsigned char aicreature_sets_alive[16];
-    int CanFightLikeAJedi(struct GameObject_s *object);
     AIPATHCNXCONTROLLER *AIPathCnxControllerCreate(AIPATHCNXCONTROLSYS *sys, AISYS *aisys, AIPATH *path, char *from, char *to, char *object,
                                                    char *cutscene, char *buildit, int fakeanimid);
     void AIPathCnxControllerSetOnRange(AIPATHCNXCONTROLLER *controller, int start, int end);
+    extern char *g_unk0064c82c; /* a flag for each room of the level: it is visible */
+    extern float g_unk006457b4; /* the advantage of the present opponent over a nearer one */
+    extern struct GameObject_s *alert_obj;
+    extern NUVEC alert_pos;
+    extern float alert_timer;
+    extern float alert_time;
+    void AlertSurroundingCreatures(struct GameObject_s *object, NUVEC *position);
+    int CanFightLikeAJedi(struct GameObject_s *object);
+    void MakeBaddiesForgetAboutParty(int check_hostility);
+    void GameCreatureInteraction2D(AISYS *system, int object_count, APIOBJECT **objects, int *immovable, float delta_time);
+    unsigned char LevelCharacterTypeID(char *name);
+    char *LevelCharacterName(unsigned char index);
+    unsigned char LevelCharacterGlobalID(unsigned char index);
+    int GlobalCharacterTypeID(char *name);
+    char *GlobalCharacterName(int id);
+    void GlobalCharacterRender(NUVEC *position, i16 angle, int character, int unused, struct EDCREATURE_s *creature);
+    void *GlobalCharacterHGobj(int id);
+    int GameAIActionParseSpeed(char *name, unsigned char *speed);
+    float GetCharacterGoalSpeed(APIOBJECT *object);
+    float GetViewRange(int id);
+    float GetHearDistance(int id);
+    float GetMaxViewHeight(int id);
+    float GetMinViewHeight(int id);
+    APIOBJECT *GetNamedAPIObject(AISYS *system, char *name);
+    void GameAILoad(AISYS *system, int version, NUGSCN *scene, VARIPTR *buffer, VARIPTR *buffer_end);
+    int AIRespawnOnPath(APIOBJECT *apiobject);
+    int AIBigJumpToDestination(APIOBJECT *apiobject, NUVEC *destination);
+    int GameFindAlternativeSpecialObject(AISYS *system, NUHSPECIAL *special);
+    int MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *object);
+    int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground);
+    void CheckAIArea(AIAREA *area);
+    int CheckPosAIArea(AIAREA *area, NUVEC *position, float tolerance);
+    void AIPathCnxControlSysReset(AIPATHCNXCONTROLSYS *system);
+    void AIPathCnxControlSysUpdate(AIPATHCNXCONTROLSYS *system);
+    AIPATHCNXCONTROLSYS *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *buffer_end, int count);
+    AILOCATORGROUPSYS *AILocatorGroupSysCreate(VARIPTR *buffer, VARIPTR *buffer_end);
+    void GameAISysInit(void);
+    void GameAISysReset(AISYS *system);
+    void GameAISysStartFrame(AISYS *system);
+    extern AIACTIONDEF lego_aiactiondefs[];
+    extern AICONDITIONDEF lego_aiconditiondefs[];
+    extern float fakeanimframe[1];
+    extern float fakeanimendframe[1];
+    struct GameObject_s *AddDynamicCreature(int model, NUVEC *position, int angle, char *script_name, AIPATHINFO *path_info, AIGROUP *group,
+                                            int set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset, int spline_mode,
+                                            int creature_set);
 #ifdef __cplusplus
 }
 #endif

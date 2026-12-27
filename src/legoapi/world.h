@@ -84,6 +84,13 @@ typedef struct PICKUPLOCK {
 
 /* A loaded level with everything that lives in its buffer. Members without a proven place are padding: name them here
  * when the code shows them (saga-pc has about the same members in the same order). */
+/* Specials that stand for each other, only one of them visible at a time; the next group follows after size bytes. */
+typedef struct EQUIVALENT_GROUP {
+    i16 count;
+    i16 size;
+    NUHSPECIAL specials[1];
+} EQUIVALENT_GROUP;
+
 typedef struct WORLDINFO_s {
     char name[0x80];                         /* 0x0000 */
     char config_file[0x80];                  /* 0x0080 */
@@ -129,12 +136,12 @@ typedef struct WORLDINFO_s {
     struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
     int equivalent_group_count;                 /* 0x0258 */
     unsigned char unknown_25c[4];
-    struct socksys_s *sock_sys;      /* 0x0260 */
-    struct APIOBJECTSYS *object_sys; /* 0x0264 */
-    int ai_loaded;                   /* 0x0268 */
-    AISYS *ai_sys;                   /* 0x026c */
-    int script_processor_count;      /* 0x0270 */
-    unsigned char unknown_274[0x7d4 - 0x274];
+    struct socksys_s *sock_sys;                   /* 0x0260 */
+    struct APIOBJECTSYS *object_sys;              /* 0x0264 */
+    int ai_loaded;                                /* 0x0268 */
+    AISYS *ai_sys;                                /* 0x026c */
+    int script_processor_count;                   /* 0x0270 */
+    AISCRIPTPROCESS script_processors[8];         /* 0x0274, the scripts Level, Level1 ... of the level */
     AIPATHCNXCONTROLSYS *ai_path_cnx_control_sys; /* 0x07d4 */
     struct AITRIGGERSETSYS_s *ai_trigger_set;     /* 0x07d8 */
     struct AILOCATORGROUPSYS *locator_groups;     /* 0x07dc */

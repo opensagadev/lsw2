@@ -145,6 +145,9 @@ typedef char check_SOCKPOSITION_size[sizeof(SOCKPOSITION) == 0x38 ? 1 : -1];
 #ifdef __cplusplus
 extern "C" {
 #endif
+    extern int complexsockposition_forcesock;
+    void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, int prior_sock, int prior_segment, SOCKPOSITION *result);
+    void ComplexSockAngles(SOCKROT *angles);
     SOCK *FindSock(SOCKSYS *sys, char *name);
     void MoveSockPosition(SOCKSYS *sys, SOCKPOSITION *from, float distance, SOCKPOSITION *to);
     void SetSockPostion(SOCKSYS *sys, SOCKPOSITION *position, int index, int section, float ratio);
