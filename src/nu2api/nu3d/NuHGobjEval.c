@@ -12,6 +12,50 @@
 
 int ddmaxjoints;
 
+/* Builds each joint's world matrix from its rest pose T, with the procedural offsets in
+ * janim applied. */
+void NuHGobjEval(NUHGOBJ *hgobj, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {
+    unsigned char i;
+    NUMTX *WT;
+    NUMTX *T;
+    NUJOINTANIM *offset;
+    NUJOINTANIM *janim_array[256];
+    NUANGVEC rf;
+    NUMTX LOCAL_T;
+    NUMTX offset_mtx;
+
+    if (njanims) {
+        memset(janim_array, 0, hgobj->num_joints * sizeof(NUJOINTANIM *));
+        for (i = 0; i < njanims; i++) {
+            if (janim[i].joint_id < hgobj->num_joint_ixs && hgobj->joint_ixs[janim[i].joint_id] != 0xff) {
+                janim_array[hgobj->joint_ixs[janim[i].joint_id]] = &janim[i];
+            }
+        }
+    }
+    for (i = 0; i < hgobj->num_joints; i++) {
+        WT = mtx_array + i;
+        if (njanims && NULL != janim_array[i]) {
+            offset = janim_array[i];
+            T = hgobj->T + i;
+            LOCAL_T = *T;
+            T = &LOCAL_T;
+            rf.x = (NUANG)(offset->rx * 10430.378f);
+            rf.y = (NUANG)(offset->ry * 10430.378f);
+            rf.z = (NUANG)(offset->rz * 10430.378f);
+            NuMtxSetRotateXYZVU0(&offset_mtx, &rf);
+            NuMtxTranslate(&offset_mtx, (NUVEC *)&offset->tx);
+            NuMtxMulVU0(T, &offset_mtx, T);
+        } else {
+            T = hgobj->T + i;
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            *WT = *T;
+        } else {
+            NuMtxMulVU0(WT, T, mtx_array + hgobj->joints[i].parent_ix);
+        }
+    }
+}
+
 /* As NuHGobjEval, with the matrices in xmtx applied to the joints listed in xid, and
  * the root callback called for the root joint. */
 void NuHGobjEvalX(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,

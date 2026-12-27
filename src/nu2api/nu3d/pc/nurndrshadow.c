@@ -84,6 +84,29 @@ __inline void FUN_0055f1f0(void *matrix) {
     m->_00 = m->_11 = m->_22 = m->_33 = 1.0f;
 }
 
+/* Makes the destination view for a size: the texture-space matrix is the usual
+ * x * 0.5 + 0.5, y * -0.5 + 0.5. */
+void PCShadowViewInit(PCSHADOWVIEW *view, int width, int height) {
+    if (pc_shadow_enabled != 0) {
+        view->width = width;
+        view->width2 = width;
+        view->x = 0;
+        view->y = 0;
+        view->z0 = 0;
+        view->z1 = 1.0f;
+        view->height = height;
+        view->height2 = height;
+        FUN_0055f1f0(&view->uvmtx);
+        view->uvmtx._00 = 0.5f;
+        view->uvmtx._30 = 0.5f;
+        view->uvmtx._31 = 0.5f;
+        view->uvmtx._11 = -0.5f;
+        view->uvmtx._22 = 1.0f;
+        view->texture = NULL;
+        view->surface = NULL;
+    }
+}
+
 void PCShadowCamInit(PCSHADOWCAM *cam, PCSHADOWVIEW *view) {
     if (pc_shadow_enabled != 0) {
         cam->light = NULL;
