@@ -387,6 +387,7 @@ address,symbol,size,ctype,unit
 0x00426e50,legogame/customise.cpp:?VuMtxInitRotZ@@YAXPAUnumtx_s@@H@Z,138,,
 0x00426ee0,legogame/customise.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,184,,
 0x00426ee0,legogame/gizmopickup.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,184,,
+0x00426ee0,legogame/move.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426fd0,_FinishWeirdoNames,162,,legogame/customise.cpp
 0x00427080,legogame/customise.cpp:?UpdateCustomPieceAnim@@YAXPAUCUSTOMPIECEANIM@@GG@Z,324,,
 0x004271d0,_Customise_InitNames,77,,legogame/customise.cpp
@@ -1304,6 +1305,8 @@ address,symbol,size,ctype,unit
 0x00488ec0,_MosEisleyC_PastBarrier,43,,legogame/episodeIV.cpp
 0x00488ef0,legogame/move.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488fb0,_GetInputAngle,130,,legogame/move.cpp
+0x00489040,legogame/move.cpp:?FUN_00489040@@YAHPAUGameObject_s@@@Z,388,,
+0x004891d0,legogame/move.cpp:?FUN_004891d0@@YAHH@Z,37,,
 0x00489200,_VehicleTurnOrLoopOffset,183,,legogame/move.cpp
 0x004892c0,_GetHoverPosY,166,,legogame/move.cpp
 0x00489370,_GetVehicleHoverHeight,682,,legogame/move.cpp
@@ -1316,6 +1319,7 @@ address,symbol,size,ctype,unit
 0x00489ea0,_CancelSpecialAttack,82,,legogame/move.cpp
 0x0048a3b0,_GetVehicleAreaRememberSpeed,130,,legogame/move.cpp
 0x0048a440,_GetVehicleSpeedMul,289,,legogame/move.cpp
+0x0048b6d0,_MovePlayer_ROLLING,638,,legogame/move.cpp
 0x0048b950,?StartTurn@@YAXPAUGameObject_s@@@Z,72,,legogame/move.cpp
 0x0048bd20,legogame/move.cpp:?TurnCodeCamSafe@@YAXPAUGameObject_s@@PAUnumtx_s@@@Z,570,,
 0x0048c5f0,_ApplyExtraRotation,265,,legogame/move.cpp
@@ -1418,8 +1422,19 @@ address,symbol,size,ctype,unit
 0x0049bca0,?Animate_CANNON@@YAXPAUGameObject_s@@@Z,86,,legogame/move.cpp
 0x0049bd00,?Animate_WEIRDO@@YAXPAUGameObject_s@@@Z,808,,legogame/move.cpp
 0x0049c030,_Animate_DEFAULT,117,,legogame/move.cpp
-0x0049cdb0,_AddShoveObject,,,
+0x0049c0b0,?Disorientate@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,674,,legogame/move.cpp
+0x0049c350,_FUN_0049c350,176,,legogame/move.cpp
+0x0049c400,_FUN_0049c400,507,,legogame/move.cpp
+0x0049c600,legogame/move.cpp:?FUN_0049c600@@YAHPAUGameObject_s@@@Z,298,,
+0x0049c730,legogame/move.cpp:?FUN_0049c730@@YAPAUGameObject_s@@PAU1@@Z,295,,
+0x0049c860,_TagCheck,1339,,legogame/move.cpp
+0x0049cda0,_ShoveObjectSysReset,11,,legogame/move.cpp
+0x0049cdb0,_AddShoveObject,123,,legogame/move.cpp
+0x0049ce30,_ShoveSystemCheckGameObject,700,,legogame/move.cpp
+0x0049d0f0,_MovingBackwards,88,,legogame/move.cpp
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
+0x0049d150,_PushAway,726,,legogame/move.cpp
+0x0049d430,_ApplyGravity,1821,,legogame/move.cpp
 0x004a27b0,_TakeOverGameObject,,,
 0x004a46c0,?FindForcePushTarget@@YAHPAUGameObject_s@@HH@Z,,,
 0x004a8680,_FUN_004a8680,,,
@@ -1677,6 +1692,7 @@ address,symbol,size,ctype,unit
 0x004d85b0,_ResetTimer,46,,legoapi/timing.c
 0x004d85e0,_UpdateTimer,80,,legoapi/timing.c
 0x004d88d0,legogame/gizmopickup.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,182,,
+0x004d88d0,legogame/move.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,,,
 0x004d88d0,legogame/torpedo.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,182,,
 0x004d8990,_InitTorpedoPackets,17,,legogame/torpedo.cpp
 0x004d89b0,_GetTorpedoPacket,45,,legogame/torpedo.cpp
@@ -5207,6 +5223,7 @@ address,symbol,size,ctype,unit
 0x005e445c,__real@c7000000,,,
 0x005e4478,__real@3f8ccccd,,,
 0x005e44b4,__real@3eb33333,,,
+0x005e44b8,__real@3efae147,,,
 0x005e44bc,??_C@_0M@FCJDMEGC@PickupHeart?$AA@,,,
 0x005e44e0,??_C@_0P@NOILOOGD@SpeedersKilled?$AA@,,,
 0x005e44f0,??_C@_0P@GEMADFMM@exp_thermalDet?$AA@,,,
@@ -5928,6 +5945,8 @@ address,symbol,size,ctype,unit
 0x005eb824,??_C@_08BIMHHCLM@MK?9Panel?$AA@,,,
 0x005eb830,__real@40bb3333,,,
 0x005ebd84,??_C@_04PMOCAHAA@open?$AA@,,,
+0x005ebeb4,__real@3d0f5c29,,,
+0x005ebeb8,__real@40986186,,,
 0x005ebebc,__real@c0000000,,,
 0x005ebecc,__real@c1f00000,,,
 0x005ebed4,??_C@_0BB@EIGJHPFP@XWing_LoopDeLoop?$AA@,,,
@@ -5954,6 +5973,7 @@ address,symbol,size,ctype,unit
 0x005ec10c,??_C@_0BE@ICGIBACL@drd_r2_mvt_water_lp?$AA@,,,
 0x005ec120,??_C@_08HDJABPMI@R2Thrust?$AA@,,,
 0x005ec12c,??_C@_0M@EDNFGCOM@Probot_Chat?$AA@,,,
+0x005ec140,__real@3fb851ec,,,
 0x005ec154,__real@3c888889,,,
 0x005ec1d4,__real@49742400,,,
 0x005ec300,__real@38c90fdb,,,
@@ -8011,6 +8031,10 @@ address,symbol,size,ctype,unit
 0x0064d538,_rocket_speed,,,
 0x0064d53c,legogame/move.cpp:?freefall_range@?1??BobaRocket_Move@@YAXPAUPART_s@@M@Z@4MA,4,,
 0x0064d55c,_JUMPENDTIME,,,
+0x0064d594,_testlaser_sizew,,,
+0x0064d598,_testlaser_sizel,,,
+0x0064d59c,_testlaser_sizewab,,,
+0x0064d5a0,_testlaser_endw,,,
 0x0064d5d8,?DIVPANEL3DX@@3MA,4,,legogame/panel.cpp
 0x0064d5dc,?DIVPANEL3DY@@3MA,4,,legogame/panel.cpp
 0x0064d5e0,?TAGNAMESCALE@@3MA,4,,legogame/panel.cpp
@@ -8799,6 +8823,7 @@ address,symbol,size,ctype,unit
 0x0066aa00,_MissionIconTargetX,,,
 0x0066aa28,_MissionsAlpha,,,
 0x0066aa2c,_map_mission,,,
+0x0066aa30,_shovesys,,,
 0x0066abbc,_ForceOpponent_Range2,,,
 0x0066abc0,_FindTeleport_Direction,,,
 0x0066abc4,_ForceBackRadius2,,,
@@ -8814,6 +8839,7 @@ address,symbol,size,ctype,unit
 0x0066abf8,_player_tag_from,,,
 0x0066abfc,_player_tag_timer,,,
 0x0066ac00,_do_player_tag,,,
+0x0066ac10,_testlaser_type,,,
 0x0066ac1c,legogame/panel.cpp:_meleeTarg_maxCount,4,,
 0x0066ac20,legogame/panel.cpp:_meleeTarg_alpha,16,,
 0x0066ac30,legogame/panel.cpp:_meleeTarg_flashTime,16,,

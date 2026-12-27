@@ -13,6 +13,7 @@ extern "C" {
 #endif
     extern float FRAMETIME;
     extern TIMER AreaTimer;
+    extern TIMER GamePlayTimer;
     extern TIMER GameTimer;
     extern TIMER GlobalTimer;
 
