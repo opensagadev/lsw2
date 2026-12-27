@@ -42,6 +42,7 @@ extern "C" {
     void ResetLevelSfx(WORLDINFO *world);
     void AddLevelSfx(WORLDINFO *world, NUVEC *position, char *name, int sfx_id);
     void SetSpecialSfxBits(int *ids, int *count, WORLDINFO *world);
+    void SetLevelSfxBits(WORLDINFO *world);
     void UpdateLevelSfx(void);
     int ActionFromQuiet(int quiet_index);
     int AmbientFromQuiet(int quiet_index);

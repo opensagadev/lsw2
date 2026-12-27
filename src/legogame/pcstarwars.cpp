@@ -183,7 +183,7 @@ extern "C" void GetMasterConfigData(void) {
 }
 
 extern "C" void InitAPISTrings(void) {
-    char *name;
+    char *name = g_unk0066ae90;
     int i;
     g_unk03739d3c = TTab[1217];
     g_unk03739d40 = TTab[1216];
@@ -236,7 +236,6 @@ extern "C" void InitAPISTrings(void) {
     for (i = 16; i < 32; ++i) {
         PcMouseKeyNames[i] = TTab[1149 + i];
     }
-    name = g_unk0066ae90;
     for (i = 0; i < 32; ++i) {
         PcMouseKeyNames[32 + i] = name;
         NuStrCpy(name, PcMouseKeyNames[i]);

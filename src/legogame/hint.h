@@ -36,6 +36,7 @@ extern "C" {
     void SetHintComplete(int id);
     void SetHint(int id, int force);
     void CancelHint(void);
+    void UpdateHints(void);
     void ExpandHintMessage(char *input, char *output);
     void SpeederChase_DrawMeleeTargets(i16 *targets, unsigned char *defeated, int count);
     void DrawHint(int max_lines);

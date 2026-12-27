@@ -22,7 +22,7 @@ extern "C" {
 
 extern "C" {
     extern float FRAMETIME;
-    extern int g_unk03706090;
+    extern int Done_AnyPush;
     void NuSpecialUpdate(NUHSPECIAL *special);
     void AddShoveObject(NUHSPECIAL *special, u16 platform);
 }
@@ -46,13 +46,14 @@ void LoadPushBlocks(WORLDINFO *world) {
     PUSH_BLOCK *block;
     NUHSPECIAL special;
     char name[256];
-    int count = 0;
+    int count;
     int i;
     world->push_position_count = 0;
     world->push_block_count = 0;
     memset(world->push_blocks, 0, MAX_PUSH_BLOCKS * sizeof(PUSH_BLOCK));
     force = world->forces;
     block = world->push_blocks;
+    count = 0;
     for (i = 0; i < world->force_count; ++i, ++force) {
         if (force->config->type == 0x4000) {
             block->force = force;
@@ -63,8 +64,8 @@ void LoadPushBlocks(WORLDINFO *world) {
             block->state_flags &= 0xffe000f2;
             block->force->user = NULL;
             NuSpecialGetBounds(&block->force->special, &block->bounds_min, &block->bounds_max);
-            ++count;
             ++block;
+            ++count;
         }
         if (count >= MAX_PUSH_BLOCKS) {
             break;
@@ -525,6 +526,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
     }
     for (i = 0; i < world->push_block_count; ++i) {
         PUSH_BLOCK *block = &world->push_blocks[i];
+        NUVEC *position;
         block->visible = NuSpecialGetVisibilityFn(&block->force->special);
         if (!block->visible) {
             continue;
@@ -584,7 +586,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                     float z;
                     float radius;
                     target = &block->snap_positions[j];
-                    if (j > 1 && previous.x == target->x && previous.y == target->y && previous.z == target->z) {
+                    if (j > 1 && target->x == previous.x && target->y == previous.y && target->z == previous.z) {
                         continue;
                     }
                     if (block->snap_obstacles[j] != NULL &&
@@ -614,8 +616,9 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 }
             }
         }
-        if (!block->flag_006 && ((block->was_pushed && !block->pushed) || block->position->x != block->snap_origin.x ||
-                                 block->position->z != block->snap_origin.z)) {
+        position = block->position;
+        if (!block->flag_006 &&
+            ((block->was_pushed && !block->pushed) || block->snap_origin.x != position->x || block->snap_origin.z != position->z)) {
             block->velocity.x = block->velocity.z = block->target_velocity.x = block->target_velocity.z = 0.0f;
         }
         if (!block->pushed && !block->falling && !block->flag_006) {
@@ -631,9 +634,9 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 }
                 if (PushblocksFabs(block->force->user->target_velocity.x) > PushblocksFabs(block->force->user->target_velocity.z)) {
                     block->target_velocity.x = block->force->user->target_velocity.x * FRAMETIME;
-                    block->velocity.z = block->target_velocity.z = 0.0f;
+                    block->target_velocity.z = block->velocity.z = 0.0f;
                 } else {
-                    block->velocity.x = block->target_velocity.x = 0.0f;
+                    block->target_velocity.x = block->velocity.x = 0.0f;
                     block->target_velocity.z = block->force->user->target_velocity.z * FRAMETIME;
                 }
             } else if (block->terrain_info[0] == block->terrain_info[1] && block->terrain_info[0] == block->terrain_info[2] &&
@@ -649,17 +652,18 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
             block->velocity.z = SeekValF(block->velocity.z, block->target_velocity.z, PushVelocitySeekRate);
             if (block->velocity.x == 0.0f) {
                 if (PushblocksFabs(block->velocity.z) <= 0.0001f) {
-                    block->velocity.z = block->target_velocity.z = 0.0f;
+                    block->target_velocity.z = block->velocity.z = 0.0f;
                     block->state_flags &= ~0xc0;
                 }
             } else if (PushblocksFabs(block->velocity.x) <= 0.0001f) {
-                block->velocity.x = block->target_velocity.x = 0.0f;
+                block->target_velocity.x = block->velocity.x = 0.0f;
                 block->state_flags &= ~0xc0;
             }
         }
         if (block->falling) {
-            block->target_velocity.x = block->target_velocity.z = 0.0f;
+            block->target_velocity.x = 0.0f;
             block->target_velocity.y = PushFallingSpeed * FRAMETIME;
+            block->target_velocity.z = 0.0f;
             block->velocity.x = 0.0f;
             block->velocity.y = SeekValF(block->velocity.y, block->target_velocity.y, PushVelocitySeekRate);
             block->velocity.z = 0.0f;
@@ -688,6 +692,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
         float right;
         float back;
         float front;
+        float ground;
         NUVEC *position;
         PUSH_BLOCK *below;
         int safe;
@@ -704,14 +709,15 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
         right = PushblocksFabs(block->bounds_max.x) + PushCornerInset;
         back = PushblocksFabs(block->bounds_min.z) + PushCornerInset;
         front = PushblocksFabs(block->bounds_max.z) + PushCornerInset;
-        corners[0] = *block->position;
-        corners[1] = *block->position;
-        corners[2] = *block->position;
-        corners[3] = *block->position;
-        corners[0].y -= PushblocksFabs(block->bounds_min.y) + PushGroundOffset;
-        corners[1].y -= PushblocksFabs(block->bounds_min.y) + PushGroundOffset;
-        corners[2].y -= PushblocksFabs(block->bounds_min.y) + PushGroundOffset;
-        corners[3].y -= PushblocksFabs(block->bounds_min.y) + PushGroundOffset;
+        position = block->position;
+        corners[0] = *position;
+        corners[1] = *position;
+        corners[2] = *position;
+        corners[3] = *position;
+        corners[0].y = corners[0].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
+        corners[1].y = corners[1].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
+        corners[2].y = corners[2].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
+        corners[3].y = corners[3].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
         corners[0].y += 0.025f;
         corners[1].y += 0.025f;
         corners[2].y += 0.025f;
@@ -771,10 +777,11 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
             block->previous_supporting_block = NULL;
         }
         position = block->position;
-        if ((heights[0] < block->ground_height - PushBlockGapEpsilon && heights[1] < block->ground_height - PushBlockGapEpsilon &&
-             heights[2] < block->ground_height - PushBlockGapEpsilon && heights[3] < block->ground_height - PushBlockGapEpsilon) ||
-            (heights[0] > block->ground_height + PushBlockGapEpsilon && heights[1] > block->ground_height + PushBlockGapEpsilon &&
-             heights[2] > block->ground_height + PushBlockGapEpsilon && heights[3] > block->ground_height + PushBlockGapEpsilon)) {
+        ground = block->ground_height;
+        if ((heights[0] < ground - PushBlockGapEpsilon && heights[1] < ground - PushBlockGapEpsilon &&
+             heights[2] < ground - PushBlockGapEpsilon && heights[3] < ground - PushBlockGapEpsilon) ||
+            (heights[0] > ground + PushBlockGapEpsilon && heights[1] > ground + PushBlockGapEpsilon &&
+             heights[2] > ground + PushBlockGapEpsilon && heights[3] > ground + PushBlockGapEpsilon)) {
             block->ground_height = (heights[0] + heights[1] + heights[2] + heights[3]) * 0.25f + PushBlockGapEpsilon;
             block->ground_offset = position->y + block->bounds_min.y - block->ground_height;
             block->falling = 1;
@@ -819,7 +826,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 position->x = block->snap_origin.x;
                 position->z = block->snap_origin.z;
                 *(int *)block->extra_terrain_info = block->previous_extra_terrain_info;
-                block->velocity.x = block->velocity.z = block->target_velocity.x = block->target_velocity.z = 0.0f;
+                block->velocity.z = block->velocity.x = block->target_velocity.z = block->target_velocity.x = 0.0f;
                 block->state_flags &= ~0xc0;
                 NuSpecialUpdate(&block->force->special);
                 if (NuSpecialExistsFn(&block->force->shadow_special)) {
@@ -850,9 +857,13 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 block->ground_offset = position->y + block->bounds_min.y - block->ground_height;
                 NuSpecialUpdate(&block->force->special);
             }
-        } else if (block->pushed && !block->was_pushed && block->force->user != NULL && (block->force->user->flags_1fc_word & 1) &&
-                   (block->force->user->flags_1fc_word & 0x80)) {
-            g_unk03706090 = 1;
+        } else if (block->pushed) {
+            if (!block->was_pushed && block->force->user != NULL) {
+                PlaySfx("Block_Shove", &block->force->user->collision_position);
+            }
+            if (block->force->user != NULL && (block->force->user->flags_1fc_word & 1) && (block->force->user->flags_1fc_word & 0x80)) {
+                Done_AnyPush = 1;
+            }
         }
     }
     for (i = 0; i < world->push_block_count; ++i) {
@@ -904,8 +915,7 @@ extern "C" void StoreProgressPushblocks(WORLDINFO *world) {
         if (!NuSpecialGetVisibilityFn(&block->force->special)) {
             progress->push_blocks_hidden |= 1 << i;
         }
-        *position = *(NUVEC *)&NuSpecialGetInstanceMtx(&block->force->special)->_30;
-        ++position;
+        position[i] = *(NUVEC *)&NuSpecialGetInstanceMtx(&block->force->special)->_30;
         progress->push_blocks_stored |= 1 << i;
     }
 }
@@ -1057,8 +1067,7 @@ extern "C" int ResetPushBlocks(WORLDINFO *world, int load) {
             int count;
             float end = NuAnimEndFrameOld(block->force->special.scene->instanimdata[anim->anim_ix]);
             block->snap_positions = &world->push_positions[world->push_position_count];
-            count = (int)end;
-            block->position_count = (count < 0 ? 0 : count) < 6 ? (count < 0 ? 0 : count) : 6;
+            block->position_count = ((int)end < 0 ? 0 : (int)end) < 6 ? ((int)end < 0 ? 0 : (int)end) : 6;
             frame = 1.0f;
             for (j = 0; j < block->position_count; ++j) {
                 EvalAnim(&block->force->special, anim, frame, &matrix);

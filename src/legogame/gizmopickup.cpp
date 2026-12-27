@@ -176,7 +176,6 @@ extern "C" void PartStop_Flickerer(PART *part) {
 
 extern "C" int PartDraw_Flickerer(PART *part) {
     NUMTX matrix;
-    LEVEL_OBJECT_RUNTIME *objects;
     int draw = 1;
     if (part->lifeleft > 0.0f && GameTimer.update_count % 6 >= 3) {
         float limit = 2.0f;
@@ -187,13 +186,12 @@ extern "C" int PartDraw_Flickerer(PART *part) {
             draw = 0;
         }
     }
-    objects = WORLD->level_objects;
-    if (part->id == 0 && objects[0x20c].active && objects[0x20d].active) {
+    if (part->id == 0 && WORLD->level_objects[0x20c].active && WORLD->level_objects[0x20d].active) {
         matrix = part->mtx;
         if (draw) {
-            NuSpecialDrawAt(&objects[0x20c].special, &matrix);
+            NuSpecialDrawAt(&WORLD->level_objects[0x20c].special, &matrix);
         } else {
-            NuSpecialDrawAt(&objects[0x20d].special, &matrix);
+            NuSpecialDrawAt(&WORLD->level_objects[0x20d].special, &matrix);
         }
         return 1;
     }
@@ -364,23 +362,26 @@ static void FUN_004b8fc0(WORLDINFO *world) {
 }
 
 static void FUN_004b9180(int skip, NUVEC *position, int *above, int *below, float radius, PICKUP *pickups, int count) {
+    int above_index = -1;
+    int below_index = -1;
     float above_distance = 9999.9f;
     float below_distance = 9999.9f;
     float radius_squared = radius * radius;
-    int above_index = -1;
-    int below_index = -1;
+    float distance_below;
+    float distance_above;
+    NUVEC delta;
     int i;
     for (i = 0; i < count; i++) {
         if (skip != i) {
-            float dx = pickups[i].position.x - position->x;
-            float dy = pickups[i].position.y - position->y;
-            float dz = pickups[i].position.z - position->z;
-            if (dx * dx + dz * dz < radius_squared) {
-                if (pickups[i].position.y < position->y && PickupFabs(dy) < below_distance) {
-                    below_distance = PickupFabs(dy);
+            delta.x = pickups[i].position.x - position->x;
+            delta.y = pickups[i].position.y - position->y;
+            delta.z = pickups[i].position.z - position->z;
+            if (delta.x * delta.x + delta.z * delta.z < radius_squared) {
+                if (pickups[i].position.y < position->y && (distance_below = NuFabs(delta.y)) < below_distance) {
+                    below_distance = distance_below;
                     below_index = i;
-                } else if (pickups[i].position.y > position->y && PickupFabs(dy) < above_distance) {
-                    above_distance = PickupFabs(dy);
+                } else if (pickups[i].position.y > position->y && (distance_above = NuFabs(delta.y)) < above_distance) {
+                    above_distance = distance_above;
                     above_index = i;
                 }
             }
@@ -912,6 +913,7 @@ extern "C" void NewPickupDebris(int id) {
 }
 
 extern "C" int ReleaseHearts(void) {
+    GAMEOBJECT *object;
     int wanted = 0;
     int total = 0;
     int i;
@@ -920,10 +922,11 @@ extern "C" int ReleaseHearts(void) {
     int chance;
     PART *part;
     for (i = 0; i < 2; i++) {
-        if (Player[i] && !Player[i]->dead) {
-            limit = Player[i]->max_hitpoints;
+        object = Player[i];
+        if (object && !object->dead) {
+            limit = object->max_hitpoints;
             if (limit > 0) {
-                wanted += limit - Player[i]->current_hp;
+                wanted += limit - object->current_hp;
                 total += limit;
             }
         }
@@ -932,18 +935,17 @@ extern "C" int ReleaseHearts(void) {
         return 0;
     }
     if (wanted > 0) {
-        part = Part;
-        for (i = 0; i < MAXPARTS; i++, part++) {
-            if (part->active && part->i_obj == 0x1ed) {
+        for (i = 0; i < MAXPARTS; i++) {
+            if (Part[i].active && Part[i].i_obj == 0x1ed) {
                 wanted--;
             }
         }
     }
-    limit = 8;
-    if (Game.difficulty > 5) {
-        limit = 9;
+    if (Game.difficulty <= 5) {
+        wanted += 8 - Game.difficulty;
+    } else {
+        wanted += 9 - Game.difficulty;
     }
-    wanted += limit - Game.difficulty;
     if (wanted > total) {
         wanted = total;
     } else if (wanted < 0) {
@@ -1158,8 +1160,8 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
     int i;
     int j;
     int type;
-    int score;
     int i_obj;
+    int first_obj;
     if (WORLD->level_idx == 0x24 && owner && owner->player_index == -1) {
         return;
     }
@@ -1186,9 +1188,8 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
     if (random) {
         while (left > 0) {
             type = GetRandomCoinType();
-            score = pickuptable[type].score;
-            if (left - score >= 0) {
-                left -= score;
+            if (left - pickuptable[type].score >= 0) {
+                left -= pickuptable[type].score;
                 types.count[type]++;
             }
         }
@@ -1196,23 +1197,20 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
         i = BonusArea ? 3 : 2;
         while (left > 0) {
             type = CoinTab[i];
-            score = pickuptable[type].score;
-            while (left - score >= 0) {
-                left -= score;
+            while (left - pickuptable[type].score >= 0) {
+                left -= pickuptable[type].score;
                 types.count[type]++;
             }
             i--;
         }
     }
-    switch (player) {
-        default:
-            player = -1;
-        case 0:
-            to.x = -PANEL_COINX;
-            break;
-        case 1:
-            to.x = PANEL_COINX;
-            break;
+    if (player != 0 && player != 1) {
+        player = -1;
+    }
+    if (player == 1) {
+        to.x = PANEL_COINX;
+    } else {
+        to.x = -PANEL_COINX;
     }
     if (WORLD->area_index != 0x1c && !SuperStory && WORLD->area_index != 0x1b) {
         to.y = STATSPOSY + PANEL_COINY;
@@ -1227,11 +1225,12 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
     }
     for (i = 0; i < 4; i++) {
         type = CoinTab[i];
-        if (pickuptable[type].i_obj != -1) {
+        first_obj = pickuptable[type].i_obj;
+        if (first_obj != -1) {
             for (j = 0; j < types.count[type]; j++) {
                 if (to_panel) {
                     if (player != -1) {
-                        i_obj = pickuptable[type].i_obj + qrand() / 0x4000;
+                        i_obj = first_obj + qrand() / 0x4000;
                         if (WORLD->level_objects[i_obj].active) {
                             gamemsg_i_obj = i_obj;
                             gamemsg_i_player = player;
@@ -1246,7 +1245,7 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
                 } else {
                     MakePartVector(&velocity, momentum, scale);
                     add = Default_ADDPART;
-                    add.i_obj = pickuptable[type].i_obj + qrand() / 0x4000;
+                    add.i_obj = first_obj + qrand() / 0x4000;
                     if (WORLD->level_objects[add.i_obj].active) {
                         add.pos = position;
                         add.mom = &velocity;
@@ -1323,8 +1322,8 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
         add = Default_ADDPART;
         add.pos = position;
         add.mom = &velocity;
-        add.radius = pickuptable[PICKUP_TYPE_TORPEDO].radius * (AREATORPEDOSCALE * 4.0f);
-        add.collide_radius = AREATORPEDOSCALE * 4.0f * pickuptable[PICKUP_TYPE_TORPEDO].collide_radius;
+        add.radius = (AREATORPEDOSCALE * 4.0f) * pickuptable[PICKUP_TYPE_TORPEDO].radius;
+        add.collide_radius = (AREATORPEDOSCALE * 4.0f) * pickuptable[PICKUP_TYPE_TORPEDO].collide_radius;
         add.i_obj = 0x35;
         add.hspecial = &WORLD->level_objects[0x35].special;
         add.gravity = AreaPickupGravity;

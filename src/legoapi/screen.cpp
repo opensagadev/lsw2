@@ -604,6 +604,7 @@ extern "C" void FadeLoop(char *text, int direction, float duration) {
     float target;
     float step;
     float x;
+    float length;
     if (direction == 0) {
         alpha = 0.0f;
         target = 1.0f;
@@ -614,8 +615,8 @@ extern "C" void FadeLoop(char *text, int direction, float duration) {
     if (duration == 0.0f) {
         duration = 0.1f;
     }
-    duration = NuFabs(duration);
-    step = g_unk036f60b4 / duration;
+    length = NuFabs(duration);
+    step = g_unk036f60b4 / length;
     while (alpha != target) {
         alpha = SeekLinearF(alpha, target, step);
         if (NuRndrBeginScene(1)) {
@@ -643,7 +644,7 @@ extern "C" void FadeLoop(char *text, int direction, float duration) {
                 } else if (text == TTab[52]) {
                     StarWarsIntroText((int)(alpha * 128.0f));
                 } else {
-                    Text3D(text, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0, (int)(alpha * 255.0f), (int)(alpha * 191.0f), (int)(alpha * 0.0f));
+                    Text3D(text, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0, (int)(alpha * 0.0f), (int)(alpha * 191.0f), (int)(alpha * 255.0f));
                 }
             }
             NuRndrEndScene();

@@ -4,6 +4,7 @@ extern "C" {
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/audio.h"
 #include "legoapi/bolts.h"
+#include "legoapi/characters.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/levels.h"
@@ -15,6 +16,7 @@ extern "C" {
 #include "legogame/levels.h"
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
+#include "legogame/missions.h"
 #include "nu2api/nucore/nufpar.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
@@ -54,26 +56,40 @@ extern "C" {
     extern i16 g_unk00641c98[];
     extern struct GameObject_s *Player[];
     void NuSoundSetReverb(int reverb);
+    void Move_BEAST(struct GameObject_s *object);
     int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
 }
 
+extern PLAYERCHARACTERCONFIG g_unk037135c0[];
+
+/* Adds the sound of this name to a list of numbers of sounds. */
+#define ADD_SFX(name)                                                                                                                      \
+    id = GetSfxId(name);                                                                                                                   \
+    if (id != -1) {                                                                                                                        \
+        sfx_ids[sfx_count++] = id;                                                                                                         \
+    }
+
 static ACTIONPAIR *ActionPairTab = NULL;
 static AMBIENTPAIR *AmbientPairTab = NULL;
+static int CurrentMusicPair_Quiet = -1;
+static int g_unk0064f388 = -1;
+static int g_unk0064f390 = -1;
+static int g_unk0064f394 = -1;
+static int g_unk0064f398 = -1;
+static int g_unk0064f39c = -1;
+static int g_unk0064f3a0 = -1;
+static int MusicOnFlag = 1;
+static int g_unk0066b444 = 0;
+static CUTMUSIC *g_unk0066b6d4 = NULL;
+static int g_unk0066b6e8 = 0;
+static int g_unk0066b6ec = 0;
+static int g_unk0066b6f0 = 0;
+static float g_unk0066b6f4 = 0.0f;
+/* What follows the music of a cut scene: this game has none. */
+static CUTMUSIC g_unk0064f3a8[] = {{-1, -1, -1, -1, -1, NULL}};
 
 /* The music, by address: their names are not known. */
 extern "C" {
-    extern CUTMUSIC g_unk0064f3a8[];
-    extern CUTMUSIC *g_unk0066b6d4;
-    extern int g_unk0066b444;
-    extern int g_unk0064f388;
-    extern int g_unk0064f390;
-    extern int g_unk0064f394;
-    extern int g_unk0064f398;
-    extern int g_unk0064f39c;
-    extern int g_unk0064f3a0;
-    extern int g_unk0066b6e8;
-    extern int g_unk0066b6ec;
-    extern int g_unk0066b6f0;
     extern int g_unk03700434;
     extern int g_unk03700438;
     extern float g_unk0370043c;
@@ -88,9 +104,6 @@ extern "C" {
     extern int g_unk03700464;
     extern int g_unk03700468;
     extern int g_unk0370046c;
-    extern int MusicOnFlag;
-    extern int CurrentMusicPair_Quiet;
-    extern float g_unk0066b6f4;
     extern AIAREA *LevArea[];
     extern TIMER LevelTimer;
     extern int CUTSTOPGAME;
@@ -301,20 +314,19 @@ extern "C" void PlayFootStepSfx(GAMEOBJECT *object) {
 }
 
 extern "C" void PlayDieSfx(GAMEOBJECT *object) {
-    NUVEC *position = &object->collision_position;
     if (object->character_data->game_character->sfx_die != -1) {
-        PlaySfxById(object->character_data->game_character->sfx_die, position);
+        PlaySfxById(object->character_data->game_character->sfx_die, &object->collision_position);
     } else if (object->character_data->model_flags & 0x2000) {
-        PlaySfx("Explode1", position);
+        PlaySfx("Explode1", &object->collision_position);
     } else if (object->character_data->model_flags & 0x4000000) {
-        PlaySfx("exp_thermalDet", position);
+        PlaySfx("exp_thermalDet", &object->collision_position);
     } else if (object->character_data->model_flags & 0x10) {
-        PlaySfx("DroidDie01", position);
+        PlaySfx("DroidDie01", &object->collision_position);
     } else {
-        PlaySfx("FallApart01", position);
+        PlaySfx("FallApart01", &object->collision_position);
     }
     if (object->id == 0xb && g_unk00643a36) {
-        PlaySfx("C3_Death", position);
+        PlaySfx("C3_Death", &object->collision_position);
     }
 }
 
@@ -394,6 +406,338 @@ extern "C" void SetSpecialSfxBits(int *ids, int *count, WORLDINFO *world) {
     }
 }
 
+extern "C" void SetLevelSfxBits(WORLDINFO *world) {
+    int i;
+    int id;
+    int found;
+    i16 model;
+    CHARACTERDATA *character;
+    PLAYERCHARACTERCONFIG *game_character;
+    CHARACTER_EFFECT_CONFIG *effect;
+    int sfx_ids[1024];
+    int sfx_count = 0;
+
+    for (i = 0; i < world->level_sfx_count; ++i) {
+        sfx_ids[sfx_count++] = world->level_sfx[i].id;
+    }
+    if (world->spinner_count > 0) {
+        ADD_SFX("fly_paddle_rotate_lp");
+        ADD_SFX("fly_paddle_stuck");
+    }
+    if (world->teleport_count > 0) {
+        ADD_SFX("env_door_flap");
+    }
+    if (world->grabber != NULL) {
+        if (world->level_idx == 0x70) {
+            ADD_SFX("CarbonFreezeCraneLp");
+            ADD_SFX("CarbonFreezeCrane");
+        } else if (world->level_idx == 0x7e) {
+            ADD_SFX("env_hover_box_lp");
+        } else {
+            ADD_SFX("env_crane_mvt_lp");
+        }
+        ADD_SFX("env_crane_in");
+        ADD_SFX("env_grabber_down");
+        ADD_SFX("env_grabber_pickup");
+        ADD_SFX("env_grabber_up");
+        ADD_SFX("Explode2");
+        if (world->level_idx == 0x6b) {
+            ADD_SFX("imp_C3PO_magnet");
+            ADD_SFX("imp_C3PO_magnet_drop");
+        }
+    }
+    if (world->obstacle_buffer != NULL) {
+        for (i = 0; i < world->obstacle_count; ++i) {
+            if (world->obstacles[i]->flags & 0x800) {
+                ADD_SFX("HatOn");
+                break;
+            }
+        }
+    }
+    if (world->area != NULL && (world->area->flags & 1)) {
+        ADD_SFX("XWing_Torpedo");
+        ADD_SFX("imp_proton_torp");
+        ADD_SFX("XWing_LoopDeLoop");
+    } else {
+        ADD_SFX("Char_Slide_Lp");
+        if (world->push_block_count > 0) {
+            ADD_SFX("Block_Shove");
+            ADD_SFX("Block_Push_Lp");
+        }
+        ADD_SFX("exp_thermalDet");
+        ADD_SFX("imp_thermalDet_attach");
+        if (world->area_index == 20) {
+            ADD_SFX("XWing_LoopDeLoop");
+        }
+    }
+    if (world->level_idx == 0xb3 || (world->current_level->flags & 0x40)) {
+        ADD_SFX("StatusAward");
+        ADD_SFX("Status_GoldBarDec");
+        ADD_SFX("TrueJedi_100pc");
+        ADD_SFX("TrueJedi_NOT");
+        ADD_SFX("MK-Panel");
+        ADD_SFX("Char_Icon_App");
+        ADD_SFX("Char_Icon_Slide");
+        ADD_SFX("LegoClicks");
+        ADD_SFX("Shop_BuyCheat");
+        ADD_SFX("Explode1");
+        ADD_SFX("Jp_Ana_Jump");
+        ADD_SFX("PickupCoin");
+    } else if (world->area != NULL && (world->area->flags & 4)) {
+        ADD_SFX("Victory");
+        ADD_SFX("exp_debris");
+    } else {
+        switch (world->level_idx) {
+            case 0x0b:
+                ADD_SFX("env_shower_lp");
+                break;
+            case 0x0c:
+                ADD_SFX("greenlighton");
+                ADD_SFX("env_suckerspit_3PO");
+                ADD_SFX("env_suckerspit_gonk");
+                ADD_SFX("conveyorlp");
+                break;
+            case 0x14:
+                ADD_SFX("env_jacuzzi_lp");
+                break;
+            case 0x16:
+                ADD_SFX("Droid_BeamLp");
+                ADD_SFX("FField");
+                ADD_SFX("FFieldOff");
+                ADD_SFX("SwPPad");
+                break;
+            case 0x21:
+                ADD_SFX("env_tractorbeam_off");
+                ADD_SFX("env_tractorbeam_lp");
+                break;
+            case 0x22:
+                ADD_SFX("ffield");
+                break;
+            case 0x24:
+                ADD_SFX("Turret_PitchLp");
+                ADD_SFX("Turret_YawLp");
+                ADD_SFX("Turbo_Fire");
+                break;
+            case 0x28:
+            case 0x2b:
+                ADD_SFX("Dianoga_Groan");
+                ADD_SFX("Dianoga_Roar");
+                break;
+            case 0x29:
+                ADD_SFX("SqueakWash");
+                break;
+            case 0x4d:
+                ADD_SFX("ThermalDet_Beep");
+                /* fall through */
+            case 0x4f:
+                ADD_SFX("env_padLight_on");
+                break;
+            case 0x56:
+                ADD_SFX("exp_asteroid");
+                break;
+            case 0x70:
+                ADD_SFX("Env_Steam_Lp");
+                break;
+            case 0x69:
+                ADD_SFX("env_steam_lp");
+                ADD_SFX("Env_ctrl_desk_on");
+                break;
+            case 0x6b:
+                ADD_SFX("env_steam_lp");
+                break;
+            case 0x9b:
+                ADD_SFX("ForceLightningLp");
+                break;
+            case 0x7d:
+            case 0x7e:
+            case 0x7f:
+                ADD_SFX("SwDisco");
+                break;
+            case 0x80:
+                ADD_SFX("exp_minecart");
+                break;
+            case 0x87:
+                ADD_SFX("env_curtain_lp");
+                break;
+            case 0x88:
+                ADD_SFX("FField");
+                ADD_SFX("FFieldOff");
+                ADD_SFX("imp_c3po_magnet_drop");
+                ADD_SFX("env_magnet_on");
+                break;
+            case 0x91:
+                ADD_SFX("waterfall");
+                ADD_SFX("drd_r2_mvt_water_lp");
+                /* fall through */
+            case 0x90:
+                ADD_SFX("env_lantern_lp");
+                break;
+            case 0x2a:
+            case 0x33:
+            case 0x34:
+            case 0x35:
+            case 0x36:
+            case 0x8c:
+            case 0x93:
+            case 0x99:
+                ADD_SFX("FField");
+                ADD_SFX("FFieldOff");
+                break;
+            case 0xa4:
+                ADD_SFX("env_block_light_on");
+                ADD_SFX("env_padlight_on");
+                break;
+            case 0xb0:
+                ADD_SFX("Shop_BuyCheat");
+                ADD_SFX("Shop_NotEnufMuny");
+                ADD_SFX("ui_ZoomIn");
+                ADD_SFX("ui_ZoomOut");
+                ADD_SFX("ui_hover_lp");
+                break;
+            case 0xb2:
+                ADD_SFX("StatusAward");
+                break;
+        }
+    }
+    if (MissionMode != 0) {
+        ADD_SFX("Victory");
+    }
+    if (world->area_index == 10 || world->area_index == 18) {
+        ADD_SFX("fs_ice");
+    } else if (world->area_index == 12) {
+        ADD_SFX("fs_swamp");
+    }
+    if (apicharsys->loaded_model_count > 0 && (world->current_level->flags & 2) && VehicleArea == 0) {
+        ADD_SFX("Leia_Grunt");
+        ADD_SFX("Rebel_Grunt");
+    }
+    for (i = 0; i < apicharsys->character_count; ++i) {
+        model = apicharsys->playermodelids[i];
+        if (model != -1 && apicharsys->models[model].area) {
+            int j;
+
+            character = &CDataList[i];
+            game_character = character->game_character;
+            if (game_character->sfx_die != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_die;
+            }
+            if (game_character->sfx_hurt != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_hurt;
+            }
+            if (game_character->sfx_engine != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_engine;
+            }
+            if (game_character->sfx_shoot != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_shoot;
+            }
+            if (game_character->sfx_footstep != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_footstep;
+            }
+            for (j = 0; j < 6; ++j) {
+                if (game_character->sfx_misc[j] == -1) {
+                    break;
+                }
+                sfx_ids[sfx_count++] = game_character->sfx_misc[j];
+            }
+            if (character->model_flags & CHARACTER_MODEL_ASTROMECH) {
+                ADD_SFX("drd_r2_scope_up");
+                ADD_SFX("drd_r2_scope_down");
+                ADD_SFX("drd_r2_mvt_water_lp");
+            }
+            if (game_character->flags & CHARACTER_GAME_CAN_DRAG_BOMBS) {
+                ADD_SFX("TowCable_Fire");
+                ADD_SFX("TowCable_Latch");
+                ADD_SFX("TowCable_Detach");
+                ADD_SFX("TowCable_Snap");
+            }
+            if (character->model_flags & CHARACTER_MODEL_VEHICLE) {
+                if (game_character->collect_index != -1) {
+                    ADD_SFX("XWing_Torpedo");
+                    ADD_SFX("env_tractorbeam_lp");
+                }
+                if (!(character->model_flags & CHARACTER_MODEL_MINIKIT) && i != 10) {
+                    ADD_SFX("Explode1");
+                }
+            }
+            if (i == 11) {
+                ADD_SFX("C3_Hurt");
+                ADD_SFX("C3_Death");
+            }
+            if (character->move_fn == Move_BEAST) {
+                ADD_SFX("Lego_Poo");
+                ADD_SFX("Lego_PLOP");
+                ADD_SFX("FliesLp");
+            }
+            if (game_character->variant == CHARVARIANT_STORMTROOPER || i == 11 || i == 67) {
+                ADD_SFX("STroop_Grunt");
+            } else if (i == 194 || i == 218 || i == 17) {
+                ADD_SFX("ctr_ewok_grunt");
+            }
+            if (game_character->variant == CHARVARIANT_TIE) {
+                ADD_SFX("veh_tie_by");
+                ADD_SFX("Tie_Spins");
+            }
+            if (i == 218 || i == 17) {
+                ADD_SFX("wpn_bomb_drop");
+                ADD_SFX("exp_bomb");
+            }
+            if (game_character->flags & CHARACTER_GAME_LIGHTNING) {
+                ADD_SFX("ForceLightningLp");
+            } else if (game_character->flags & CHARACTER_GAME_CHOKE) {
+                ADD_SFX("ForceChokeCrunch");
+            } else if (character->model_flags & CHARACTER_MODEL_JEDI) {
+                ADD_SFX("ForceMindTrick");
+            }
+            if (game_character->variant == CHARVARIANT_LUKE && (character->model_flags & CHARACTER_MODEL_JEDI) &&
+                apicharsys->playermodelids[97] != -1) {
+                ADD_SFX("ForceChokeCrunch");
+            }
+            effect = character->effects;
+            if (effect != NULL) {
+                while (effect->character_id != -1) {
+                    if (effect->sound_id != -1 &&
+                        (effect->action_id != 101 || g_unk037135c0[effect->character_id].variant != CHARVARIANT_STORMTROOPER ||
+                         WORLD->level_idx == 0x29)) {
+                        sfx_ids[sfx_count++] = effect->sound_id;
+                    }
+                    ++effect;
+                }
+            }
+            if ((character->model_flags & CHARACTER_MODEL_PROTOCOL) || i == 192 || i == 220) {
+                ADD_SFX("TC14_VLA");
+                ADD_SFX("TC14_VLN");
+            }
+            if ((character->model_flags & CHARACTER_MODEL_ASTROMECH) || i == 192 || i == 220) {
+                ADD_SFX("R2D2_VLA");
+            }
+        }
+    }
+    found = 0;
+    if (world->current_level->flags & 0x800) {
+        found = 1;
+    } else {
+        i = 16;
+        while (!found && i <= 20) {
+            if (world->double_score_splines[i - 16] != NULL) {
+                found = 1;
+            } else {
+                ++i;
+            }
+        }
+    }
+    if (found) {
+        ADD_SFX("ui_DoubleScoreEntry");
+        ADD_SFX("ui_DoubleScoreText");
+    }
+    SetSpecialSfxBits(sfx_ids, &sfx_count, world);
+    sfx_ids[sfx_count] = -1;
+    if (sfx_count > 0) {
+        SetSoundBitsById(sfx_ids, SetSfxBit_On);
+    }
+    SfxBitsStore(g_unk0066b450);
+    SfxBitMaskTable(g_unk0066b450, world->sfx_remove.bits);
+}
+
 extern "C" void UpdateLevelSfx(void) {
     SfxBitsRestore(g_unk0066b450);
     NuSoundSetReverb(0);
@@ -439,8 +783,8 @@ extern "C" int AmbientFromQuiet(int quiet_index) {
 extern "C" int GetMusicIndex(char *name, NUSOUND_FILENAME_INFO *files, int count) {
     int i;
     if (files != NULL && count != 0) {
-        for (i = 0; (count > 0 && i < count) || (count < 0 && files[i].Filename != NULL); ++i) {
-            if (NuStrIStr(files[i].Filename, name) != NULL) {
+        for (i = 0; (count > 0 && i < count) || (count < 0 && files->Filename != NULL); ++files, ++i) {
+            if (NuStrIStr(files->Filename, name) != NULL) {
                 return i;
             }
         }
@@ -472,9 +816,10 @@ extern "C" NUSOUND_FILENAME_INFO *ConfigureMusic(char *file, VARIPTR *buffer, VA
     ACTIONPAIR *action;
     AMBIENTPAIR *ambient;
     char *names = (char *)buffer->voidptr;
-    int file_count = 0;
-    int action_count = 0;
-    int ambient_count = 0;
+    int file_count;
+    int action_count;
+    int ambient_count;
+    int i;
     int quiet;
     int other;
     NUFPAR *parser;
@@ -486,8 +831,11 @@ extern "C" NUSOUND_FILENAME_INFO *ConfigureMusic(char *file, VARIPTR *buffer, VA
     parser = NuFParCreate(file);
     if (parser != NULL) {
         info = files;
-        ambient = ambient_pairs;
+        file_count = 0;
         action = action_pairs;
+        action_count = 0;
+        ambient = ambient_pairs;
+        ambient_count = 0;
         while (NuFParGetLine(parser)) {
             NuFParGetWord(parser);
             if (parser->wbuff[0] == 0) {
@@ -515,11 +863,9 @@ extern "C" NUSOUND_FILENAME_INFO *ConfigureMusic(char *file, VARIPTR *buffer, VA
                     action->quiet_id = (i16)quiet;
                     action->action_id = (i16)other;
                     action->offset_count = 0;
-                    while (NuFParGetWord(parser)) {
+                    while (action->offset_count < 5 && NuFParGetWord(parser)) {
                         action->offsets[action->offset_count] = NuAToF(parser->wbuff);
-                        if (++action->offset_count >= 5) {
-                            break;
-                        }
+                        ++action->offset_count;
                     }
                     if (action->offset_count == 0) {
                         action->offset_count = 1;
@@ -541,23 +887,23 @@ extern "C" NUSOUND_FILENAME_INFO *ConfigureMusic(char *file, VARIPTR *buffer, VA
         NuFParDestroy(parser);
         buffer->intaddr = ((int)names + 3) & ~3;
         result = (NUSOUND_FILENAME_INFO *)buffer->voidptr;
-        if (file_count > 0) {
-            memcpy(result, files, file_count * sizeof(NUSOUND_FILENAME_INFO));
+        for (i = 0; i < file_count; ++i) {
+            result[i] = files[i];
         }
-        result[file_count].Filename = NULL;
-        buffer->voidptr = &result[file_count + 1];
+        result[i].Filename = NULL;
+        buffer->voidptr = &result[i + 1];
         ActionPairTab = (ACTIONPAIR *)buffer->voidptr;
-        if (action_count > 0) {
-            memcpy(ActionPairTab, action_pairs, action_count * sizeof(ACTIONPAIR));
+        for (i = 0; i < action_count; ++i) {
+            ActionPairTab[i] = action_pairs[i];
         }
-        ActionPairTab[action_count].quiet_id = -1;
-        buffer->voidptr = &ActionPairTab[action_count + 1];
+        ActionPairTab[i].quiet_id = -1;
+        buffer->voidptr = &ActionPairTab[i + 1];
         AmbientPairTab = (AMBIENTPAIR *)buffer->voidptr;
-        if (ambient_count > 0) {
-            memcpy(AmbientPairTab, ambient_pairs, ambient_count * sizeof(AMBIENTPAIR));
+        for (i = 0; i < ambient_count; ++i) {
+            AmbientPairTab[i] = ambient_pairs[i];
         }
-        AmbientPairTab[ambient_count].quiet_id = -1;
-        buffer->voidptr = &AmbientPairTab[ambient_count + 1];
+        AmbientPairTab[i].quiet_id = -1;
+        buffer->voidptr = &AmbientPairTab[i + 1];
         return result;
     }
     buffer->intaddr = (buffer->intaddr + 3) & ~3;

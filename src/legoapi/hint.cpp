@@ -3,12 +3,20 @@
 
 #include "legoapi/gamemessages.h"
 #include "legoapi/levels.h"
+#include "legoapi/minikits.h"
+#include "legoapi/obstacles.h"
+#include "legoapi/pushblocks.h"
 #include "legoapi/text.h"
 #include "legoapi/timing.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "legogame/levels.h"
+#include "legogame/missions.h"
 #include "legogame/panel.h"
 #include "legogame/pcstarwars.h"
+#include "legogame/players.h"
+#include "legogame/speederchase.h"
+#include "legogame/torpedo.h"
 
 extern "C" {
 #include "gameapi/gui/gamemenu/apitext.h"
@@ -43,7 +51,30 @@ extern "C" {
     extern int Done_AnyLever;
     extern int Done_AnyTorpedo;
     extern int Done_AnyBHHatThrow;
+    extern int CUTSTOPGAME;
+    extern int CanDrawZipUpSwirls;
+    extern int dagobah_training;
+    extern int g_unk0066a890;
+    extern int g_unk037007e4;
+    extern int g_unk037060b0; /* a player is at a storm trooper panel */
+    extern int g_unk037060b4; /* a player is at a droid panel */
+    extern int g_unk037060b8; /* a player is at a lever */
+    extern int g_unk037060bc; /* a player is at a bounty hunter panel */
+    extern int g_unk037063d4;
+    extern int g_unk037063e8;
+    extern int g_unk037063f0;
+    extern int g_unk03706408;
+    extern int g_unk03707768;
+    int AvailableToPlayer(unsigned int flags, int variant, int unknown, int all);
+    struct GIZBUILDIT *BuildIt_AnyReacting(WORLDINFO *world);
+    struct TELEPORT_CONFIG *FindTeleport(GAMEOBJECT *object, float range);
+    void Move_BEAST(GAMEOBJECT *object);
 }
+
+int GetMenuID(void);
+
+#define HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] & 1 << (((hint) - HintData) & 31))
+#define SET_HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] |= 1 << (((hint) - HintData) & 31))
 
 HINT HintData[64] = {
     {600, 0, 0, 0, 7.5f, 15.0f, 0.0f},    {601, 0, 0, 0, 6.0f, 4.0f, 0.0f},
@@ -84,7 +115,34 @@ float HINTMESSAGESCALE = 0.5f;
 float HINTICONSCALE = 0.5f;
 unsigned char HintRGB[5][3] = {{255, 0, 0}, {0, 255, 0}, {0, 127, 255}, {127, 0, 255}, {255, 255, 0}};
 int i_hintrgb = 2;
+int g_unk0064dc2c = 2;
 HINT *Hint;
+static HINT *g_unk0066ac8c;
+static HINT *g_unk0066ac90;
+static HINT *g_unk0066ac94;
+static HINT *g_unk0066ac98;
+static HINT *g_unk0066ac9c;
+static HINT *g_unk0066aca0;
+static HINT *g_unk0066aca4;
+static HINT *g_unk0066aca8;
+static HINT *g_unk0066acac;
+static HINT *g_unk0066acb0;
+static HINT *g_unk0066acb4;
+static HINT *g_unk0066acb8;
+static HINT *g_unk0066acbc;
+static HINT *g_unk0066acc0;
+static HINT *g_unk0066acc4;
+static HINT *g_unk0066acc8;
+static HINT *g_unk0066accc;
+static HINT *g_unk0066acd0;
+static HINT *g_unk0066acd4;
+static HINT *g_unk0066acd8;
+static HINT *g_unk0066acdc;
+static HINT *g_unk0066ace0;
+static HINT *g_unk0066acf0;
+static HINT *g_unk0066acf4;
+static HINT *g_unk0066acf8;
+static HINT *g_unk0066acfc;
 float HintAlpha;
 
 extern "C" HINT *FindHint(int id) {
@@ -255,6 +313,361 @@ extern "C" void CancelHint(void) {
             }
         }
         Hint->wait = 0.0f;
+    }
+}
+
+extern "C" void UpdateHints(void) {
+    HINT *hint;
+    GAMEOBJECT *object;
+    int mission;
+    int vehicle;
+    int beast;
+    int grabber;
+    int found;
+    int kind;
+    int count;
+    int characters;
+    int i;
+
+    if (g_unk0066acc8 == NULL || g_unk0066accc == NULL) {
+        Done_AnyTag = 0;
+    }
+    if (g_unk0066acc8 == NULL) {
+        Done_FirstTag = 0;
+    }
+    if (g_unk0066accc == NULL) {
+        Done_AnyTag = 0;
+    }
+    if (CUTSTOPGAME == 0 && MiniCutCam != 1 && MiniCutCam != 2 && MiniCutCam != 3 && SuperStory == 0 && BonusArea == 0 && WORLD != NULL &&
+        WORLD->area_index != 27 && WORLD->area != NULL && !(WORLD->area->flags & 4) &&
+        (WORLD->level_idx != 0xb0 || (g_unk037063d4 == -1 && g_unk03706408 == -1 && g_unk037063f0 == -1 && g_unk037063e8 == -1)) &&
+        GetMenuID() == -1 && Fade == -0.1f) {
+        mission = 0;
+        if (Hint == NULL && MissionMode != 0 && (g_unk0066acb0 != NULL || (g_unk0066acb0 = FindHint(697)) != NULL) &&
+            !HINT_DONE(g_unk0066acb0)) {
+            if (Done_AnyBHDroidPanel != 0) {
+                SET_HINT_DONE(g_unk0066acb0);
+            } else if (g_unk037060b4 != 0) {
+                SetHint(g_unk0066acb0->id, 0);
+            }
+        }
+        if (MissionMode != 0) {
+            mission = 1;
+        }
+        if (Hint == NULL && mission == 0 && WORLD->level_idx == 0xb0) {
+            g_unk0064dc2c = 2;
+            if ((NewGoldBrickHint[2] != NULL || (NewGoldBrickHint[2] = FindHint(659)) != NULL) && g_unk0066a890 != 0) {
+                SetHint(NewGoldBrickHint[2]->id, 0);
+                g_unk0066a890 = 0;
+            }
+        }
+        if (Hint == NULL && WORLD->level_idx == 0x8c && (g_unk0066acfc != NULL || (g_unk0066acfc = FindHint(647)) != NULL) &&
+            !HINT_DONE(g_unk0066acfc)) {
+            if (g_unk037007e4 != 0) {
+                SET_HINT_DONE(g_unk0066acfc);
+            } else if (SpeedersDroppedBack()) {
+                SetHint(g_unk0066acfc->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066ac94 != NULL || (g_unk0066ac94 = FindHint(601)) != NULL) &&
+            !HINT_DONE(g_unk0066ac94)) {
+            if (Done_AnyForce != 0) {
+                SET_HINT_DONE(g_unk0066ac94);
+            } else {
+                found = 0;
+                i = 0;
+                while (!found && i < 2) {
+                    if (Player[i] != NULL && Player[i]->player_controlled && Player[i]->player.glow_alpha > 0.0f &&
+                        Player[i]->player.glow_object != NULL && Player[i]->player.glow_kind == 0) {
+                        found = 1;
+                    } else {
+                        i++;
+                    }
+                }
+                if (found) {
+                    SetHint(g_unk0066ac94->id, 0);
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066ac90 != NULL || (g_unk0066ac90 = FindHint(604)) != NULL) &&
+            !HINT_DONE(g_unk0066ac90)) {
+            if (Done_AnyBuildIt != 0) {
+                SET_HINT_DONE(g_unk0066ac90);
+            } else if (BuildIt_AnyReacting(WORLD) != NULL) {
+                SetHint(g_unk0066ac90->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && dagobah_training != 0 && (g_unk0066acd4 != NULL || (g_unk0066acd4 = FindHint(652)) != NULL) &&
+            !HINT_DONE(g_unk0066acd4)) {
+            if (Done_YodaTakeOver != 0) {
+                SET_HINT_DONE(g_unk0066acd4);
+            } else {
+                SetHint(g_unk0066acd4->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0) {
+            if (g_unk0066ac98 == NULL) {
+                g_unk0066ac98 = FindHint(605);
+            }
+            if (g_unk0066ac9c == NULL) {
+                g_unk0066ac9c = FindHint(611);
+            }
+            if (g_unk0066aca0 == NULL) {
+                g_unk0066aca0 = FindHint(650);
+            }
+            vehicle = g_unk0066ac98 != NULL && !HINT_DONE(g_unk0066ac98);
+            beast = g_unk0066ac9c != NULL && !HINT_DONE(g_unk0066ac9c);
+            grabber = g_unk0066aca0 != NULL && !HINT_DONE(g_unk0066aca0);
+            if (vehicle || beast || grabber) {
+                if (vehicle && Done_AnyVehicleTakeOver != 0) {
+                    SET_HINT_DONE(g_unk0066ac98);
+                } else if (beast && Done_AnyBeastTakeOver != 0) {
+                    SET_HINT_DONE(g_unk0066ac9c);
+                } else if (grabber && Done_AnyGrabberTakeOver != 0) {
+                    SET_HINT_DONE(g_unk0066aca0);
+                } else {
+                    kind = 0;
+                    for (i = 0, object = Obj; kind == 0 && i < HIGHGAMEOBJECT; i++, object++) {
+                        if (object->flags_1fc_bit_0 && object->character && !object->dead &&
+                            (object->id != 42 || WORLD->level_idx != 0x8c) && (object->player.flags_e24 & 0x40)) {
+                            if (object->id == 130 || object->id == 159) {
+                                if (grabber) {
+                                    kind = 3;
+                                }
+                            } else if (object->character_data->move_fn == Move_BEAST) {
+                                if (beast) {
+                                    kind = 2;
+                                }
+                            } else if (vehicle) {
+                                kind = 1;
+                            }
+                        }
+                    }
+                    if (kind == 1) {
+                        SetHint(g_unk0066ac98->id, 0);
+                    } else if (kind == 2) {
+                        SetHint(g_unk0066ac9c->id, 0);
+                    } else if (kind == 3) {
+                        SetHint(g_unk0066aca0->id, 0);
+                    }
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (WORLD->level_idx != 0x8c || players_cannot_exit_speeder == 0) &&
+            (g_unk0066aca4 != NULL || (g_unk0066aca4 = FindHint(606)) != NULL) && !HINT_DONE(g_unk0066aca4)) {
+            if (Done_AnyGetOut != 0) {
+                SET_HINT_DONE(g_unk0066aca4);
+            } else if ((Player[0] != NULL && Player[0]->player_controlled && Player[0]->player.takeover_source != NULL &&
+                        Player[0]->id != 153) ||
+                       (Player[1] != NULL && Player[1]->player_controlled && Player[1]->player.takeover_source != NULL &&
+                        Player[1]->id != 153)) {
+                SetHint(g_unk0066aca4->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && WORLD->level_idx != 0x24 && WORLD->level_idx != 0x29 &&
+            (g_unk0066aca8 != NULL || (g_unk0066aca8 = FindHint(651)) != NULL) && !HINT_DONE(g_unk0066aca8)) {
+            if (Done_AnyGrab != 0) {
+                SET_HINT_DONE(g_unk0066aca8);
+            } else if ((Player[0] != NULL && Player[0]->player_controlled && (Player[0]->id == 130 || Player[0]->id == 159)) ||
+                       (Player[1] != NULL && Player[1]->player_controlled && (Player[1]->id == 130 || Player[1]->id == 159))) {
+                SetHint(g_unk0066aca8->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && Done_FirstTag != 0 &&
+            (g_unk0066acac != NULL || (g_unk0066acac = FindHint(607)) != NULL) && !HINT_DONE(g_unk0066acac)) {
+            if (Done_AnyDroidPanel != 0) {
+                SET_HINT_DONE(g_unk0066acac);
+            } else if (g_unk037060b4 != 0) {
+                SetHint(g_unk0066acac->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0) {
+            if (g_unk0066acb4 == NULL) {
+                g_unk0066acb4 = FindHint(608);
+            }
+            if (g_unk0066acb8 == NULL) {
+                g_unk0066acb8 = FindHint(617);
+            }
+            if (AvailableToPlayer(0, 0, 5, 0)) {
+                if (g_unk0066acb4 != NULL && !HINT_DONE(g_unk0066acb4)) {
+                    if (Done_AnyStormTrooperPanel != 0) {
+                        SET_HINT_DONE(g_unk0066acb4);
+                        if (g_unk0066acb8 != NULL) {
+                            SET_HINT_DONE(g_unk0066acb8);
+                        }
+                    } else if (g_unk037060b0 != 0) {
+                        SetHint(g_unk0066acb4->id, 0);
+                    }
+                }
+            } else if (g_unk0066acb8 != NULL && !HINT_DONE(g_unk0066acb8) && g_unk037060b0 != 0) {
+                SetHint(g_unk0066acb8->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0) {
+            if (g_unk0066acbc == NULL) {
+                g_unk0066acbc = FindHint(609);
+            }
+            if (g_unk0066acc0 == NULL) {
+                g_unk0066acc0 = FindHint(618);
+            }
+            if (AvailableToPlayer(0x1000000, -1, 6, 0)) {
+                if (g_unk0066acbc != NULL && !HINT_DONE(g_unk0066acbc)) {
+                    if (Done_AnyBountyHunterPanel != 0) {
+                        SET_HINT_DONE(g_unk0066acbc);
+                        if (g_unk0066acc0 != NULL) {
+                            SET_HINT_DONE(g_unk0066acc0);
+                        }
+                    } else if (g_unk037060bc != 0) {
+                        SetHint(g_unk0066acbc->id, 0);
+                    }
+                }
+            } else if (g_unk0066acc0 != NULL && !HINT_DONE(g_unk0066acc0) && g_unk037060bc != 0) {
+                SetHint(g_unk0066acc0->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && WORLD->level_idx == 0x7e && Game.area_save[18].complete == 0 && LevGizObst[5] != NULL &&
+            LevForceObj[5] != NULL && Obstacle_Finished(LevGizObst[5]) && !(LevForceObj[5]->flags & 0x101) &&
+            ((player != NULL && NuVecDistSqr(&player->collision_position, &LevForceObj[5]->position, NULL) < 25.0f) ||
+             (player2 != NULL && NuVecDistSqr(&player2->collision_position, &LevForceObj[5]->position, NULL) < 25.0f)) &&
+            (g_unk0066acf4 != NULL || (g_unk0066acf4 = FindHint(643)) != NULL)) {
+            SetHint(g_unk0066acf4->id, 0);
+        }
+        if (Hint == NULL && mission == 0 && WORLD->area_index == 18 && FreePlay == 0 &&
+            ((player != NULL && player->helmet == 6) || (player2 != NULL && player2->helmet == 6)) &&
+            (g_unk0066acf8 != NULL || (g_unk0066acf8 = FindHint(696)) != NULL) && !HINT_DONE(g_unk0066acf8)) {
+            if (Done_AnyBHHatThrow != 0) {
+                SET_HINT_DONE(g_unk0066acf8);
+            } else {
+                SetHint(g_unk0066acf8->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066acc4 != NULL || (g_unk0066acc4 = FindHint(610)) != NULL) &&
+            !HINT_DONE(g_unk0066acc4)) {
+            if (Done_AnyZipUp != 0) {
+                SET_HINT_DONE(g_unk0066acc4);
+            } else if (CanDrawZipUpSwirls == 2) {
+                SetHint(g_unk0066acc4->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066acd0 != NULL || (g_unk0066acd0 = FindHint(615)) != NULL) &&
+            !HINT_DONE(g_unk0066acd0)) {
+            if (Done_AnyPush != 0) {
+                SET_HINT_DONE(g_unk0066acd0);
+            } else {
+                found = 0;
+                for (i = 0; !found && i < 2; i++) {
+                    if (Player[i] != NULL && Player[i]->player_controlled && Player[i]->character_model->action_animations[84] != NULL &&
+                        NearestPushBlock(WORLD, &Player[i]->collision_position, 2.0f) != NULL) {
+                        found = 1;
+                    }
+                }
+                if (found) {
+                    SetHint(g_unk0066acd0->id, 0);
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea != 0 && (g_unk0066acf0 != NULL || (g_unk0066acf0 = FindHint(649)) != NULL) &&
+            !HINT_DONE(g_unk0066acf0)) {
+            if (Done_AnyTorpedo != 0) {
+                SET_HINT_DONE(g_unk0066acf0);
+            } else if ((Player[0] != NULL && Player[0]->player.torpedo != NULL && Player[0]->player.torpedo->count > 0) ||
+                       (Player[1] != NULL && Player[1]->player.torpedo != NULL && Player[1]->player.torpedo->count > 0)) {
+                SetHint(g_unk0066acf0->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea != 0 && (g_unk0066acd8 != NULL || (g_unk0066acd8 = FindHint(654)) != NULL) &&
+            !HINT_DONE(g_unk0066acd8)) {
+            if (Done_AnyTowCable != 0) {
+                SET_HINT_DONE(g_unk0066acd8);
+            } else {
+                found = 0;
+                for (i = 0; !found && i < 2; i++) {
+                    if (Player[i] != NULL && Player[i]->player_controlled && !Player[i]->dead && (Player[i]->player.flags_e24 & 0x4000)) {
+                        found = 1;
+                    }
+                }
+                if (found) {
+                    SetHint(g_unk0066acd8->id, 0);
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066acdc != NULL || (g_unk0066acdc = FindHint(616)) != NULL) &&
+            !HINT_DONE(g_unk0066acdc)) {
+            if (Done_AnyTeleport != 0) {
+                SET_HINT_DONE(g_unk0066acdc);
+            } else if (WORLD->teleport_count > 0) {
+                if (AvailableToPlayer(0x40000, -1, -1, 0) &&
+                    ((Player[0] != NULL && ((Player[0]->player.flags_e24 & 0x8000) || FindTeleport(Player[0], 1.5625f) != NULL)) ||
+                     (Player[1] != NULL && ((Player[1]->player.flags_e24 & 0x8000) || FindTeleport(Player[1], 1.5625f) != NULL)))) {
+                    SetHint(g_unk0066acdc->id, 0);
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && (g_unk0066ace0 != NULL || (g_unk0066ace0 = FindHint(656)) != NULL) &&
+            !HINT_DONE(g_unk0066ace0)) {
+            if (Done_AnyLever != 0) {
+                SET_HINT_DONE(g_unk0066ace0);
+            } else if (g_unk037060b8 != 0) {
+                SetHint(g_unk0066ace0->id, 0);
+            }
+        }
+        if (Hint == NULL && mission == 0 && VehicleArea == 0 && WORLD->area_index != 28 && (WORLD->area_index != 0 || g_unk03707768 != 0) &&
+            !(player != NULL && player->player_controlled && player->player.takeover_source != NULL) &&
+            !(player2 != NULL && player2->player_controlled && player2->player.takeover_source != NULL)) {
+            characters = 0;
+            count = 0;
+            for (i = 0; i < 8; i++) {
+                if (Player[i] != NULL) {
+                    count++;
+                    if (Player[i]->character && Player[i]->player_controlled) {
+                        characters++;
+                    }
+                }
+            }
+            if (count != 2 || characters != count) {
+                if ((g_unk0066acc8 != NULL || (g_unk0066acc8 = FindHint(602)) != NULL) && !HINT_DONE(g_unk0066acc8)) {
+                    if (Done_AnyTag != 0) {
+                        SET_HINT_DONE(g_unk0066acc8);
+                        Done_AnyTag = 0;
+                    } else if ((player != NULL && player->player.takeover_source == NULL) ||
+                               (player2 != NULL && player2->player.takeover_source == NULL)) {
+                        SetHint(g_unk0066acc8->id, 0);
+                    }
+                }
+                if (Hint == NULL && (g_unk0066accc != NULL || (g_unk0066accc = FindHint(603)) != NULL) && !HINT_DONE(g_unk0066accc) &&
+                    (g_unk0066acc8 == NULL || HINT_DONE(g_unk0066acc8))) {
+                    if (Done_AnyTag != 0) {
+                        SET_HINT_DONE(g_unk0066accc);
+                    } else if ((player != NULL && player->player.takeover_source == NULL) ||
+                               (player2 != NULL && player2->player.takeover_source == NULL)) {
+                        SetHint(g_unk0066accc->id, 0);
+                    }
+                }
+            }
+        }
+        if (Hint == NULL && mission == 0 && FreePlay != 0 &&
+            !(player != NULL && player->player_controlled && player->player.takeover_source != NULL) &&
+            !(player2 != NULL && player2->player_controlled && player2->player.takeover_source != NULL) &&
+            (g_unk0066ac8c != NULL || (g_unk0066ac8c = FindHint(600)) != NULL) && !HINT_DONE(g_unk0066ac8c)) {
+            if (Done_AnyToggle != 0) {
+                SET_HINT_DONE(g_unk0066ac8c);
+            } else {
+                SetHint(g_unk0066ac8c->id, 0);
+            }
+        }
+    }
+    UpdateMiniHint();
+    for (hint = HintData; hint->id != -1; hint++) {
+        if (Hint != hint && hint->wait > 0.0f) {
+            hint->wait -= FRAMETIME;
+        }
+    }
+    HintAlpha = SeekLinearF(HintAlpha, minikittime > 0.0f ? 0.0f : 1.0f, FRAMETIME * 3.0f);
+    if (Hint != NULL) {
+        HintTime += FRAMETIME;
+        if (Hint->duration > 0.0f && HintTime >= Hint->duration) {
+            Hint = NULL;
+        }
     }
 }
 

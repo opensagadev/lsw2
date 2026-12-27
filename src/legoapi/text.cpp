@@ -23,7 +23,7 @@ extern "C" {
 
     unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, u16 character);
     void NuStrUprUTF8(char *dst, char *src);
-    void FUN_004b85a0(void);
+    void InitAPISTrings(void);
 }
 #include "legoapi/text.h"
 
@@ -270,7 +270,7 @@ extern "C" {
             }
         }
         Customise_InitNames();
-        FUN_004b85a0();
+        InitAPISTrings();
     }
 
     void CountLanguages(void) {

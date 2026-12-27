@@ -123,7 +123,7 @@ extern "C" {
     void UpdateZipUps(WORLDINFO *world);
     void UpdateExplosions(void);
     void ObstacleChains_Update(WORLDINFO *world);
-    void FUN_004b54a0(void);
+    void UpdateHints(void);
     void DrawForceImHere(void);
     void MoveGameCamera(GAMECAMERA *camera);
     void GameObjectToCameraDistances(void);
@@ -333,7 +333,7 @@ void NuMainUpdateFrame(int *moved) {
             UpdateTransfers();
             BuildIts_UpdateAfterCharacters(WORLD);
             ObstacleChains_Update(WORLD);
-            FUN_004b54a0();
+            UpdateHints();
             UpdateRepeatSfx();
             DrawForceImHere();
         }

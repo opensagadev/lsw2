@@ -701,7 +701,6 @@ extern "C" void DrawPlayerHud(int paused) {
     float coin_y;
     float multiplier_x;
     float size;
-    float coin_size;
     int raised;
     int draw_alpha;
     int align;
@@ -832,7 +831,7 @@ extern "C" void DrawPlayerHud(int paused) {
                     score_x = PANEL_SCOREX;
                     x = PANEL_COINX;
                 }
-                size = score_scale = PANEL_SCORESCALE * object->player.coin_packet->scale;
+                score_scale = size = PANEL_SCORESCALE * object->player.coin_packet->scale;
                 coin_y = PANEL_COINY + y;
                 r = 0xff;
                 g = 0xbf;
@@ -857,9 +856,9 @@ extern "C" void DrawPlayerHud(int paused) {
                     i_obj += 4;
                 }
                 if (WORLD->level_objects[i_obj].active) {
-                    coin_size = PANEL_COINSCALE * packet->scale;
-                    DrawPanel3DObject(x, coin_y, 1.0f, coin_size, coin_size, coin_size, 0, 0, 0, &WORLD->level_objects[i_obj].special, 0,
-                                      alpha);
+                    score_scale = PANEL_COINSCALE * packet->scale;
+                    DrawPanel3DObject(x, coin_y, 1.0f, score_scale, score_scale, score_scale, 0, 0, 0, &WORLD->level_objects[i_obj].special,
+                                      0, alpha);
                 }
             }
         }
@@ -883,11 +882,11 @@ extern "C" void DrawPlayerHud(int paused) {
         if (WORLD->area && WORLD->area->cheat_index != -1 && !MenuInMemoryCard() && !SuperStory && WORLD->level_objects[0x1f2].active &&
             !MissionMode && (AreaRedBrick == 2 || Game.area_save[WORLD->area_index].red_brick_collected) && redbrickslidetime > 0.0f) {
             float sine = NU_SIN_LUT_F(redbrickslidetime * 16384.0f);
-            x = (REDBRICKPOSX - REDBRICKPOS2X) * sine + REDBRICKPOS2X;
+            float brick_x = (REDBRICKPOSX - REDBRICKPOS2X) * sine + REDBRICKPOS2X;
             y = ((WORLD->area->flags & 0x10 ? REDBRICKPOSY : (KITPOSY + REDBRICKPOSY) * 0.5f) - REDBRICKPOS2Y) * sine + REDBRICKPOS2Y;
-            angle = (int)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f + 5461.0f);
-            size = RedBrickScale * PANEL_REDBRICKSCALE;
-            DrawPanel3DObjectNoAlpha(x, y, 1.0f, size, size, size, (int)(NU_SIN_LUT(angle * 2) * 1820.0f), angle, 0,
+            angle = (int)((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f + 5461.0f);
+            float brick_size = PANEL_REDBRICKSCALE * RedBrickScale;
+            DrawPanel3DObjectNoAlpha(brick_x, y, 1.0f, brick_size, brick_size, brick_size, (int)(NU_SIN_LUT(angle * 2) * 1820.0f), angle, 0,
                                      &WORLD->level_objects[0x1f2].special, 2);
         }
         if (BonusArea && WORLD->area_index != 0x1b) {
@@ -1125,7 +1124,7 @@ extern "C" void DrawPanel(void) {
                NU_SIN_LUT_F(65536.0f * (NuFmod(g_unk037078e0.time_elapsed, 0.43f) / 0.43f)) * 0.035f - (STATSPOSY + g_unk0064d660), 1.0f,
                0.3f, 0.3f, 0.3f, 0, r, g, 0);
     }
-    if (!gone_through_door_to_new_level) {
+    if (waiting_for_level == -1 || !gone_through_door_to_new_level) {
         pad = -1;
         pulse = NU_SIN_LUT_F(g_unk036f60c8 * 65536.0f) * 0.25f;
         if (Player[0] && Player[0]->player_controlled && NoPad(0, 1) && (!WORLD->current_level || !(WORLD->current_level->flags & 0x20)) &&
