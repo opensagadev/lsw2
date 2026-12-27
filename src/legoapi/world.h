@@ -38,8 +38,18 @@ typedef struct level_progress_s {
 /* A sound that an animation of the level plays at a frame. */
 typedef struct SPECIAL_RESOURCE_EVENT {
     float previous_frame; /* 0x0 */
-    unsigned char flags;  /* 0x4 */
-    unsigned char unknown_05;
+
+    union {
+        unsigned char flags; /* 0x4 */
+
+        struct {
+            unsigned char unknown_flag : 1;
+            unsigned char looping : 1;
+            unsigned char forward : 1;
+            unsigned char backward : 1;
+        };
+    };
+
     i16 sfx_id;                          /* 0x6 */
     float trigger_frame;                 /* 0x8 */
     struct SPECIAL_RESOURCE_EVENT *next; /* 0xc */
@@ -125,7 +135,11 @@ typedef struct WORLDINFO_s {
     struct SPECIAL_RESOURCE_ENTRY *special_sfx;        /* 0x0864 */
     int special_sfx_event_count;                       /* 0x0868 */
     struct SPECIAL_RESOURCE_EVENT *special_sfx_events; /* 0x086c */
-    unsigned char unknown_870[0x894 - 0x870];
+    unsigned char unknown_870[4];
+    int blownup_count; /* 0x0874 */
+    unsigned char unknown_878[4];
+    struct BLOWNUP **blownups; /* 0x087c */
+    unsigned char unknown_880[0x894 - 0x880];
     int page_pp;                            /* 0x0894 */
     int page_part;                          /* 0x0898 */
     int page_anim;                          /* 0x089c */

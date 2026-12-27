@@ -11,6 +11,10 @@ extern "C" {
 #include "gameapi/effects/objects/part.h"
     void KillParts(GAMEOBJECT *object, int, int, int, int);
     int KillGameObject(GAMEOBJECT *object, int reason);
+    void SetKillPartMom(NUVEC *momentum);
+    void PartStop_Flickerer(PART *part);
+    int PartDraw_Flickerer(PART *part);
+    void PartImpact_Brick(PART *part);
 #ifdef __cplusplus
 }
 #endif

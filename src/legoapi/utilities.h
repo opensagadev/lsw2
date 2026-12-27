@@ -23,6 +23,7 @@ extern "C" {
     int GetObjShadowName(char *shadow_name, char *name, char *suffix);
     void SetAnimFrame(NUHSPECIAL *special, float frame);
     float GameShadow(struct GameObject_s *object, NUVEC *position, float probe, int mask);
+    void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
     float SeekValF(float current, float target, float rate);
 
 #ifdef __cplusplus

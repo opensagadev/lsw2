@@ -195,7 +195,6 @@ extern "C" {
     int qrand(void);
     int ShadowInfo(void);
     int EShadowInfo(void);
-    void FindAnglesZX(NUVEC *normal, i16 *, i16 *);
     void NuRndrAddShadow(NUVEC *position, float radius, int alpha, int xrot, int yrot, int zrot);
     void ReleaseSpecialAttack(GAMEOBJECT *obj);
     void ReleaseForce(GAMEOBJECT *obj, int);

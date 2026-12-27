@@ -23,6 +23,7 @@ typedef __declspec(align(16)) union {
 } _VUMTX;
 
 float NuFsqrt(float f);
+void NuMtxSetRotationXYVU0(NUMTX *m, NUANGVEC *a);
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a);
 void NuMtxScaleVU0(NUMTX *m, NUVEC *s);
 void NuMtxMulRVU0(NUMTX *m, NUMTX *m0, NUMTX *m1);

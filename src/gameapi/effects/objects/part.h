@@ -116,6 +116,9 @@ typedef struct PART_s {
     char pad_to_16b[8];
 } PART;
 
+#define PART_FLAG_KEEP_OFF_SCREEN 0x10 /* does not die when off the screen */
+#define PART_FLAG_ROTATE_RANDOMLY 0x80
+
 /* What AddPart takes (0xc8 bytes). */
 typedef struct ADDPART_s {
     NUMTX *mtx;
