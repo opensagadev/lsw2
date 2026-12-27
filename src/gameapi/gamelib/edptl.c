@@ -1448,10 +1448,11 @@ void cbPtlChangeCameraCutOff(EDUIMENU *menu, EDUIITEM *item, unsigned int button
 /* Works out how many particles a type holds in all, from its rate and its on/off cycle,
  * and resizes the running effects of that type. */
 static void UpdateTotalPtls(debinftype *dt) {
-    float on_time;
+    float ratio;
     float elapsed_time;
     float remaining_time;
-    float ratio;
+    float on_time;
+    float total;
     int i;
 
     ratio = 0.0f;
@@ -1473,8 +1474,8 @@ static void UpdateTotalPtls(debinftype *dt) {
             elapsed_time += dt->ival_off;
         }
     }
-    ratio = ratio / elapsed_time;
-    dt->debnum = (short)((float)dt->partspersec * ratio * dt->etime);
+    total = ratio / elapsed_time;
+    dt->debnum = (short)((float)dt->partspersec * total * dt->etime);
     if (dt->debnum < 1) {
         dt->debnum = 1;
     }

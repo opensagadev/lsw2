@@ -1,6 +1,8 @@
 // from matohero src/nu2api/nu3d/nuanimv3.c
 #include "nu2api/nu3d/nuanimbuffer.h"
 #include "nu2api/nu3d/nuanimv3.h"
+#include "nu2api/nucore/nufile.h"
+#include "nu2api/nucore/numem.h"
 
 /* Holds every animation on its last frame (a debug switch). */
 char ForcePlayEndFrame;
@@ -17,11 +19,121 @@ int NuAnimNumNodes(NUANIMDATA2 *Anim) {
     return Anim->_nnodes;
 }
 
+void NuAnimSetNumNodes(NUANIMDATA2 *Anim, int NumNodes) {
+    if (*(int *)&Anim->_endframe >= 'ANI4' && *(int *)&Anim->_endframe <= 'ANI5') {
+        ((ANI3_ANIMHEADER *)Anim)->NumNodes = NumNodes;
+    } else {
+        Anim->_nnodes = NumNodes;
+    }
+}
+
+float NuAnimEndFrame(NUANIMDATA2 *Anim) {
+    if (*(int *)&Anim->_endframe >= 'ANI4' && *(int *)&Anim->_endframe <= 'ANI5') {
+        return (float)((ANI3_ANIMHEADER *)Anim)->OriginalNumFrames + (float)((ANI3_ANIMHEADER *)Anim)->FirstFrame;
+    }
+    return Anim->_endframe;
+}
+
 float NuAnimEndFrameOld(NUANIMDATA *Anim) {
     if (*(int *)&Anim->time >= 'ANI4' && *(int *)&Anim->time <= 'ANI5') {
         return (float)((ANI3_ANIMHEADER *)Anim)->OriginalNumFrames + (float)((ANI3_ANIMHEADER *)Anim)->FirstFrame;
     }
     return Anim->time;
+}
+
+unsigned int ANI_GetKey16(unsigned char *Keys) {
+    /* Reads only the first byte. */
+    return Keys[0];
+}
+
+/* Splits a packed key block of 3 or 4 bytes into its value and the blends above it. */
+void ANI_GetKeyParts2(int KeyType, unsigned char *Keys, unsigned int *Value, unsigned int *Blend) {
+    unsigned int Bits;
+
+    switch (KeyType) {
+        case 0:
+            Bits = Keys[0] + (Keys[1] << 8) + (Keys[2] << 16);
+            *Value = Bits & 0x7f;
+            *Blend = Bits >> 7;
+            break;
+        case 1:
+            Bits = Keys[0] + (Keys[1] << 8) + (Keys[2] << 16) + (Keys[3] << 24);
+            *Value = Bits & 0x3ff;
+            *Blend = Bits >> 10;
+            break;
+    }
+}
+
+/* Digit ISubKey of four blends of 0-18 packed in base 19. */
+float ANI_GetBlend2(int KeyType, unsigned int IBlend, int ISubKey) {
+    switch (ISubKey) {
+        case 0:
+            IBlend = IBlend / 6859;
+            return IBlend * 0.05555556f;
+        case 1:
+            IBlend = (IBlend / 361) % 19;
+            return IBlend * 0.05555556f;
+        case 2:
+            IBlend = (IBlend / 19) % 19;
+            return IBlend * 0.05555556f;
+        default:
+            IBlend = IBlend % 19;
+            return IBlend * 0.05555556f;
+    }
+}
+
+/* The same for key type 0, and in base 45 for key type 1. */
+float ANI_GetBlend3(int KeyType, unsigned int IBlend, int ISubKey) {
+    switch (KeyType) {
+        case 0:
+            switch (ISubKey) {
+                case 0:
+                    IBlend = IBlend / 6859;
+                    break;
+                case 1:
+                    IBlend = (IBlend / 361) % 19;
+                    break;
+                case 2:
+                    IBlend = (IBlend / 19) % 19;
+                    break;
+                case 3:
+                    IBlend = IBlend % 19;
+                    break;
+            }
+            return IBlend * (1.0f / 18.0f);
+        case 1:
+            switch (ISubKey) {
+                case 0:
+                    IBlend = IBlend / 91125;
+                    break;
+                case 1:
+                    IBlend = (IBlend / 2025) % 45;
+                    break;
+                case 2:
+                    IBlend = (IBlend / 45) % 45;
+                    break;
+                case 3:
+                    IBlend = IBlend % 45;
+                    break;
+            }
+            return IBlend * (1.0f / 44.0f);
+    }
+    return 0.0f;
+}
+
+/* Splits a 32-bit key block: returns the 8-bit value, stores the four 6-bit blends. */
+static unsigned int FUN_0055ddc0(unsigned int *Keys, unsigned int *Blend) {
+    unsigned int Bits;
+
+    Bits = *Keys;
+    *Blend = Bits >> 8;
+    return Bits & 0xff;
+}
+
+static float FUN_0055ddd0(unsigned int IBlend, int ISubKey) {
+    float Blend;
+    Blend = ((IBlend >> (ISubKey * 6)) & 0x3f) * 0.0158730205f;
+    return Blend;
 }
 
 /* A value from a block of 16-bit keys with 12-bit blends packed in their top bits:
@@ -79,28 +191,22 @@ static unsigned char CurveSetMask[3] = {2, 1, 8};
 /* Decodes one curve of a joint at the current key block into *dst: a 6-bit blended pair of
  * 8-bit keys, or a constant. */
 #define V4_JOINT_KEY6(dst)                                                                                                                 \
-    IBlend0 = *(unsigned int *)Keys >> 8;                                                                                                  \
-    IValue0 = *(unsigned int *)Keys & 0xff;                                                                                                \
-    IValue1 = *(unsigned int *)(Keys + CurveSize) & 0xff;                                                                                  \
-    Blend = ((IBlend0 >> (ISubKey * 6)) & 0x3f) * 0.0158730205f;                                                                           \
+    IValue0 = FUN_0055ddc0((unsigned int *)Keys, &IBlend0);                                                                                \
+    IValue1 = FUN_0055ddc0((unsigned int *)(Keys + CurveSize), &IBlend1);                                                                  \
+    Blend = FUN_0055ddd0(IBlend0, ISubKey);                                                                                                \
     if (ISubKey < 3) {                                                                                                                     \
         Value0 = (float)IValue0;                                                                                                           \
-        *(dst) = (((float)IValue1 - Value0) * ((((IBlend0 >> ((ISubKey + 1) * 6)) & 0x3f) * 0.0158730205f - Blend) * FrameFrac + Blend) +  \
-                  Value0) *                                                                                                                \
+        *(dst) = (((float)IValue1 - Value0) * ((FUN_0055ddd0(IBlend0, ISubKey + 1) - Blend) * FrameFrac + Blend) + Value0) *               \
                      CurveScalesMins->Scale +                                                                                              \
                  CurveScalesMins->Min;                                                                                                     \
     } else {                                                                                                                               \
         Value1 = (float)IValue1;                                                                                                           \
         Value0 = (float)IValue0;                                                                                                           \
         Value0 = (Value1 - Value0) * Blend + Value0;                                                                                       \
-        *(dst) = (((((float)(*(unsigned int *)(Keys + CurveSize * 2) & 0xff) - Value1) *                                                   \
-                        ((float)((*(unsigned int *)(Keys + CurveSize) >> 8) & 0x3f) * 0.0158730205f) +                                     \
-                    Value1) -                                                                                                              \
-                   Value0) *                                                                                                               \
-                      FrameFrac +                                                                                                          \
-                  Value0) *                                                                                                                \
-                     CurveScalesMins->Scale +                                                                                              \
-                 CurveScalesMins->Min;                                                                                                     \
+        IValue2 = FUN_0055ddc0((unsigned int *)(Keys + CurveSize * 2), &IBlend2);                                                          \
+        *(dst) =                                                                                                                           \
+            (((((float)IValue2 - Value1) * FUN_0055ddd0(IBlend1, 0) + Value1) - Value0) * FrameFrac + Value0) * CurveScalesMins->Scale +   \
+            CurveScalesMins->Min;                                                                                                          \
     }                                                                                                                                      \
     Keys += 4;                                                                                                                             \
     CurveScalesMins++;
@@ -141,7 +247,6 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
     int NumCurves;
     int a;
     int b;
-    float numframes;
 
     NumCurves = AHdr->NumCurves;
     if (ForcePlayEndFrame && AHdr->EndFrames) {
@@ -149,12 +254,7 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
     } else if (AHdr->NumFrames == 1) {
         Frame = 0.0f;
     } else {
-        numframes = AHdr->OriginalNumFrames - 1;
-        if (numframes <= 1.1920929e-07f) {
-            numframes = 1.0f;
-        }
-        Frame = (Frame - AHdr->FirstFrame) * (AHdr->NumFrames - 1);
-        Frame /= numframes;
+        Frame = (Frame - AHdr->FirstFrame) * (AHdr->NumFrames - 1) / (AHdr->OriginalNumFrames - 1);
         if (Frame < 0.0f) {
             Frame = 0.0f;
         }
@@ -169,14 +269,15 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
     CurveFlags = (unsigned char *)(ANI3_PTR(AHdr, KeyTypes, unsigned short *) + AHdr->NumNodes * NumCurves);
     KeyTypes = ANI3_PTR(AHdr, KeyTypes, unsigned short *);
     CurveScalesMins = ANI3_PTR(AHdr, CurveScalesMins, ANI3_SCALEMIN *);
-    ShortArray = (short *)ANI3_PTR(AHdr, Constants, unsigned short *);
-    Constants = ANI3_PTR(AHdr, Constants, unsigned short *) + AHdr->NumShortIntegers - 16;
+    Constants = ANI3_PTR(AHdr, Constants, unsigned short *);
+    ShortArray = (short *)Constants;
+    Constants = Constants + AHdr->NumShortIntegers - 16;
     IKeyBlock = IFrame / 4;
     Keys = (unsigned char *)ANI3_PTR(AHdr, Keys, void *) + IKeyBlock * CurveSize;
     for (a = 0; a < NodeNum; a++) {
+        CurveFlags += NumCurves;
         for (b = 0; b < NumCurves; b++) {
             KeyType = *KeyTypes++;
-            CurveFlags++;
             if (KeyType < 16) {
                 Keys += KeyStructSizes[KeyType];
                 CurveScalesMins++;
@@ -187,6 +288,9 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
         unsigned int IValue0;
         unsigned int IValue1;
         unsigned int IBlend0;
+        unsigned int IBlend1;
+        unsigned int IBlend2;
+        unsigned int IValue2;
         float Value0;
         float Value1;
         float Blend;
@@ -219,27 +323,20 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_ANIMHEADER *AHdr, float Frame, float *Res
         }
         switch (KeyType) {
             case 6:
-                IBlend0 = *(unsigned int *)Keys >> 8;
-                IValue0 = *(unsigned int *)Keys & 0xff;
-                IValue1 = *(unsigned int *)(Keys + CurveSize) & 0xff;
-                Blend = ((IBlend0 >> (ISubKey * 6)) & 0x3f) * 0.0158730205f;
+                IValue0 = FUN_0055ddc0((unsigned int *)Keys, &IBlend0);
+                IValue1 = FUN_0055ddc0((unsigned int *)(Keys + CurveSize), &IBlend1);
+                Blend = FUN_0055ddd0(IBlend0, ISubKey);
                 if (ISubKey < 3) {
                     Value0 = (float)IValue0;
-                    *Results =
-                        (((float)IValue1 - Value0) * ((((IBlend0 >> ((ISubKey + 1) * 6)) & 0x3f) * 0.0158730205f - Blend) * FF + Blend) +
-                         Value0) *
-                            CurveScalesMins->Scale +
-                        CurveScalesMins->Min;
+                    *Results = (((float)IValue1 - Value0) * ((FUN_0055ddd0(IBlend0, ISubKey + 1) - Blend) * FF + Blend) + Value0) *
+                                   CurveScalesMins->Scale +
+                               CurveScalesMins->Min;
                 } else {
                     Value1 = (float)IValue1;
                     Value0 = (float)IValue0;
                     Value0 = (Value1 - Value0) * Blend + Value0;
-                    *Results = (((((float)(*(unsigned int *)(Keys + CurveSize * 2) & 0xff) - Value1) *
-                                      ((float)((*(unsigned int *)(Keys + CurveSize) >> 8) & 0x3f) * 0.0158730205f) +
-                                  Value1) -
-                                 Value0) *
-                                    FF +
-                                Value0) *
+                    IValue2 = FUN_0055ddc0((unsigned int *)(Keys + CurveSize * 2), &IBlend2);
+                    *Results = (((((float)IValue2 - Value1) * FUN_0055ddd0(IBlend1, 0) + Value1) - Value0) * FF + Value0) *
                                    CurveScalesMins->Scale +
                                CurveScalesMins->Min;
                 }
@@ -286,6 +383,9 @@ int ANI_SimpleAni3PlayerV4Joint(ANI3_ANIMHEADER *AHdr, float Frame, NUANIMBUFF *
     unsigned int IValue0;
     unsigned int IValue1;
     unsigned int IBlend0;
+    unsigned int IBlend1;
+    unsigned int IBlend2;
+    unsigned int IValue2;
     float Value0;
     float Blend;
     float Value1;
@@ -382,6 +482,32 @@ int ANI_SimpleAni3PlayerV4Joint(ANI3_ANIMHEADER *AHdr, float Frame, NUANIMBUFF *
     return 0;
 }
 
+/* Turns the three angles by half a turn, y the other way round. */
+void ANI_RadToAltRad(NUVEC *In, NUVEC *Out) {
+    Out->x = In->x + 3.1415927f;
+    if (Out->x > 3.1415927f) {
+        Out->x -= 6.2831855f;
+    }
+    Out->y = -(In->y + 3.1415927f);
+    if (Out->y < -3.1415927f) {
+        Out->y += 6.2831855f;
+    }
+    Out->z = In->z + 3.1415927f;
+    if (Out->z > 3.1415927f) {
+        Out->z -= 6.2831855f;
+    }
+}
+
+float TruncateRad(float r) {
+    if (r < -3.1415927f) {
+        return (unsigned short)(int)(r * -20860.756f) * (-3.1415927f / 65536.0f);
+    }
+    if (r > 3.1415927f) {
+        return (unsigned short)(int)(r * 20860.756f) * (3.1415927f / 65536.0f);
+    }
+    return r;
+}
+
 /* Blends an animation's joints into AnimBuf: each curve moves the value already there by
  * ABlend of the way to the new one (rotations the short way round), scales and missing
  * curves too. Trans1, if given and StartJoint is 0, gets the first joint's translation
@@ -408,6 +534,9 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
     unsigned int IValue1;
     unsigned int IValue0;
     unsigned int IBlend0;
+    unsigned int IBlend1;
+    unsigned int IBlend2;
+    unsigned int IValue2;
     float Value0;
     float Value1;
     float Blend;
@@ -561,4 +690,46 @@ void ANI_FixUpAddrs(ANI3_ANIMHEADER *AHdr, int Offset) {
         animdata->curves = animdata->curves + Offset;
         animdata->curvesetflags = animdata->curvesetflags + Offset;
     }
+}
+
+void ANI_ScaleUpRotations(ANI3_ANIMHEADER *AHdr, float Scale) {
+    ANI3_SCALEMIN *CurveScalesMins;
+    unsigned short *KeyTypes;
+    int a;
+
+    CurveScalesMins = AHdr->CurveScalesMins;
+    if (CurveScalesMins != NULL) {
+        KeyTypes = AHdr->KeyTypes;
+        for (a = 0; a < AHdr->NumNodes * 9; a++) {
+            if (KeyTypes[a] < 16) {
+                CurveScalesMins->Min *= Scale;
+                CurveScalesMins->Scale *= Scale;
+                CurveScalesMins++;
+            }
+        }
+    }
+}
+
+/* Reads an animation file into new memory and relocates it. */
+void *ANI_LoadAni3File(char *Name) {
+    NUFILE fh;
+    int size;
+    void *Data;
+
+    Data = NULL;
+    fh = NuFileOpen(Name, NUFILE_READ);
+    if (fh != 0) {
+        NuFileSeek(fh, 0, 2);
+        size = NuFilePos(fh);
+        if (size != 0) {
+            Data = NuMemAllocFn(size, ".\\nuanimv3.c", 0x5f2);
+            if (Data != NULL) {
+                NuFileSeek(fh, 0, 0);
+                NuFileRead(fh, Data, size);
+                ANI_FixUpAddrs((ANI3_ANIMHEADER *)Data, (int)Data);
+            }
+        }
+        NuFileClose(fh);
+    }
+    return Data;
 }

@@ -4,8 +4,10 @@
 #include "nu2api/numath/numath.h"
 #include "nu2api/nu3d/nurndr.h"
 
-/* D3DX (d3dx9_30.dll): rotation about X. */
+/* D3DX (d3dx9_30.dll). */
 NUMTX *__stdcall D3DXMatrixRotationX(NUMTX *out, float angle);
+NUMTX *__stdcall D3DXMatrixMultiply(NUMTX *out, const NUMTX *m1, const NUMTX *m2);
+NUMTX *__stdcall D3DXMatrixPerspectiveFovLH(NUMTX *out, float fovy, float aspect, float zn, float zf);
 
 /* A render target for a shadow view: its size, the matrix that maps clip space to the
  * texture (the 0.5 bias), and the texture and its surface. */
@@ -25,10 +27,25 @@ typedef struct pcshadowview_s {
 
 void PCShadowViewInit(PCSHADOWVIEW *view, int width, int height);
 
-/* A shadow camera: the light it follows (NuRndr_shadowLight's type), three matrices and
+/* The settings of the shadow projection (0x90 bytes; the fields are the values set, their
+ * meaning isn't known): a mode, a range of 50, a quarter turn about X with a translation,
+ * and two floats. */
+typedef struct pcshadowparams_s {
+    int mode;
+    float pad0[10];
+    float range;
+    float pad1[4];
+    NUMTX mtx;
+    float pad2;
+    float f84;
+    float fov;
+    float pad3;
+} PCSHADOWPARAMS;
+
+/* A shadow camera: the light it follows, three matrices and
  * the view. */
 typedef struct pcshadowcam_s {
-    NUDYNAMICLIGHT *light;
+    PCSHADOWPARAMS *light;
     NUMTX mtx[3];
     float one;
     PCSHADOWVIEW *view;
@@ -44,6 +61,21 @@ extern int pc_depth_texture_supported;
 void d3dCreateTexture(unsigned int width, unsigned int height, unsigned int levels, unsigned long usage, unsigned long format,
                       unsigned long pool, void **tex);
 
+void d3dGetRenderTarget(unsigned long index, void **surface);
+void d3dGetDepthStencilSurface(void **surface);
+void d3dSetRenderTarget(unsigned long index, void *surface);
+void d3dSetDepthStencilSurface(void *surface);
+void d3dSetVertexShaderConstantF(unsigned int reg, const float *data, unsigned int count);
+void d3dSetVertexShader(void *shader);
+void d3dSetPixelShader(void *shader);
+void d3dSetFVF(unsigned long fvf);
+void d3dSetMaterial(const void *material);
+void d3dSetTexture(unsigned long stage, void *texture);
+void d3dSetTextureStageState(unsigned long stage, unsigned long type, unsigned long value);
+void d3dBeginScene(void);
+void d3dDrawPrimitiveUP(unsigned long type, unsigned int prim_count, const void *vertices, unsigned int stride);
+void NuTexSetTextureDirect(int stage, void *tex);
+
 void FUN_0055f1f0(void *matrix);
 void PCShadowCamInit(PCSHADOWCAM *cam, PCSHADOWVIEW *view);
 void FUN_0055fe40(void);
@@ -52,6 +84,17 @@ void PCReleaseStencilBuffers(void);
 
 /* Whether the shadow buffers are in use (cleared when the device can't render depth). */
 int pc_shadow_enabled;
+
+/* The camera, targets and render states to go back to after the shadow map is drawn. */
+NUCAMERA g_unk0330ccd8;
+
+void *g_unk0330cd50;
+
+void *g_unk0330cd54;
+
+int g_unk0330cd58;
+
+int g_unk0330cd5c;
 
 int pc_shadow_unknown_ac;
 
@@ -90,6 +133,196 @@ __inline void FUN_0055f1f0(void *matrix) {
 void Unk_0055f230(void) {
 }
 
+PCSHADOWPARAMS pc_shadow_params;
+
+static void PCShadowParamsInit(void) {
+    memset(&pc_shadow_params, 0, sizeof(pc_shadow_params));
+    pc_shadow_params.mode = 2;
+    pc_shadow_params.f84 = 0.1f;
+    pc_shadow_params.fov = 2.5830874f;
+    pc_shadow_params.range = 50.0f;
+    D3DXMatrixRotationX(&pc_shadow_params.mtx, 1.5707963f);
+    pc_shadow_params.mtx._30 = -7.21f;
+    pc_shadow_params.mtx._31 = 2.1f;
+    pc_shadow_params.mtx._32 = -0.054f;
+}
+
+extern int g_unk0369d588;
+extern int g_unk0369d5a8;
+extern int pc_depth_texture_enabled;
+extern int g_unk0330cd4c;
+
+int NuRndrShadowsEnabled(void) {
+    if ((!g_unk0369d588 || g_unk0369d5a8) && pc_shadow_enabled && pc_depth_texture_supported && pc_depth_texture_enabled && g_unk0330cd4c) {
+        return 1;
+    }
+    return 0;
+}
+
+void FUN_0055f2f0(int enabled) {
+    pc_depth_texture_enabled = enabled;
+}
+
+int FUN_0055f300(void) {
+    return pc_depth_texture_enabled;
+}
+
+/* The number of shadow lights of this frame, 0 if there are no shadows. */
+int FUN_0055f310(void) {
+    if ((!g_unk0369d588 || g_unk0369d5a8) && pc_shadow_enabled && pc_depth_texture_supported && pc_depth_texture_enabled && g_unk0330cd4c) {
+        return pc_shadow_cam_ready;
+    }
+    return 0;
+}
+
+int NuRndrFxItemsDisabled(void) {
+    if ((!g_unk0369d588 || g_unk0369d5a8) && pc_shadow_enabled && pc_depth_texture_supported && pc_depth_texture_enabled && g_unk0330cd4c) {
+        return pc_shadow_unknown_ac == 1;
+    }
+    return 0;
+}
+
+void FUN_0055f3a0(int enabled) {
+    g_unk0330cd4c = enabled;
+}
+
+void PCReleaseStencilBuffers(void) {
+    if (pc_shadow_enabled != 0) {
+        if (pc_shadow_view.surface != NULL) {
+            PC_SHADOW_RELEASE(pc_shadow_view.surface);
+            pc_shadow_view.surface = NULL;
+        }
+        if (pc_shadow_view.texture != NULL) {
+            PC_SHADOW_RELEASE(pc_shadow_view.texture);
+            pc_shadow_view.texture = NULL;
+        }
+        if (pc_shadow_colour_surface != NULL) {
+            PC_SHADOW_RELEASE(pc_shadow_colour_surface);
+            pc_shadow_colour_surface = NULL;
+        }
+        if (pc_shadow_colour_texture != NULL) {
+            PC_SHADOW_RELEASE(pc_shadow_colour_texture);
+            pc_shadow_colour_texture = NULL;
+        }
+    }
+}
+
+/* Forgets the shadow lights of the last frame. */
+void FUN_0055f420(void) {
+    if (pc_shadow_enabled != 0) {
+        pc_shadow_cams[0].light = NULL;
+        pc_shadow_cams[0].unused = 0;
+        pc_shadow_cam_ready = 0;
+        pc_shadow_unknown_d4 = 0;
+        pc_shadow_unknown_ac = 0;
+        pc_shadow_current_cam = NULL;
+    }
+}
+
+/* Gives a light a shadow camera; returns its index, or -1. */
+int FUN_0055f450(PCSHADOWPARAMS *light) {
+    if (pc_shadow_enabled == 0) {
+        return -1;
+    }
+    if (pc_shadow_cam_ready >= 1) {
+        return -1;
+    }
+    pc_shadow_cams[pc_shadow_cam_ready].light = light;
+    return pc_shadow_cam_ready++;
+}
+
+int NuRndrGetShadowCamera(int index, NUCAMERA *camera) {
+    PCSHADOWCAM *cam;
+    int near;
+
+    if (pc_shadow_enabled != 0 && pc_shadow_cam_ready != 0 && index >= 0 && index < 1) {
+        cam = &pc_shadow_cams[index];
+        pc_shadow_current_cam = cam;
+        if (cam->light != NULL) {
+            camera->mtx = cam->light->mtx;
+            near = *(int *)&pc_shadow_nearclip;
+            camera->fov = cam->light->fov * 0.5f;
+            camera->aspect = 1.0f;
+            *(int *)&camera->nearclip = near;
+            camera->farclip = cam->light->range;
+            camera->cnearclip = 1.0f;
+            camera->cfarclip = cam->light->range;
+            camera->portalnearclip = 0.0f;
+            camera->scale.x = 1.0f;
+            camera->scale.y = 1.0f;
+            camera->scale.z = 1.0f;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+/* Ends the drawing into a shadow map: puts back the camera, the targets and the render states. */
+int FUN_0055f530(int index) {
+    if (pc_shadow_enabled == 0) {
+        return -1;
+    }
+    if (index >= 0 && index < 1 && pc_shadow_unknown_ac == 1) {
+        NuCameraSet(&g_unk0330ccd8);
+        if (g_unk0330cd50 != NULL) {
+            PC_SHADOW_RELEASE(g_unk0330cd50);
+        }
+        if (g_unk0330cd54 != NULL) {
+            PC_SHADOW_RELEASE(g_unk0330cd54);
+        }
+        d3dSetRenderTarget(0, g_unk0330cd50);
+        d3dSetDepthStencilSurface(g_unk0330cd54);
+        d3dSetRenderState(0xa8, g_unk0330cd58);
+        d3dSetRenderState(0xe, g_unk0330cd5c);
+        pc_shadow_unknown_ac = 0;
+        pc_shadow_current_cam = NULL;
+        return index;
+    }
+    return -1;
+}
+
+/* Sets the matrix and the texture that draw a shadow map onto what receives the shadow. */
+void FUN_0055f5f0(int index, int unused, int stage) {
+    PCSHADOWCAM *cam;
+
+    if (pc_shadow_enabled != 0 && index >= 0 && index < 1) {
+        cam = &pc_shadow_cams[index];
+        d3dSetVertexShaderConstantF(0, (float *)&cam->mtx[2], 4);
+        NuTexSetTextureDirect(stage, cam->view->texture);
+    }
+}
+
+NUMTX *FUN_0055f640(int index) {
+    if (pc_shadow_enabled != 0 && index >= 0 && index < 1) {
+        return &pc_shadow_cams[index].mtx[2];
+    }
+    return NULL;
+}
+
+NUMTX *FUN_0055f670(int index) {
+    if (pc_shadow_enabled != 0 && index >= 0 && index < 1 && pc_shadow_cams[index].light != NULL) {
+        return &pc_shadow_cams[index].light->mtx;
+    }
+    return NULL;
+}
+
+void *FUN_0055f6a0(int index) {
+    if (pc_shadow_enabled != 0 && index >= 0 && index < 1) {
+        return pc_shadow_cams[index].view->texture;
+    }
+    return NULL;
+}
+
+/* Makes a view's depth texture and its surface, if they are not there yet. */
+void FUN_0055f6d0(PCSHADOWVIEW *view) {
+    if (view->texture == NULL) {
+        d3dCreateTexture(view->width, view->height, 1, 2, 0x4b, 0, &view->texture);
+    }
+    if (view->surface == NULL) {
+        PC_SHADOW_GET_SURFACE(view->texture, &view->surface);
+    }
+}
+
 void PCShadowViewInit(PCSHADOWVIEW *view, int width, int height) {
     if (pc_shadow_enabled != 0) {
         view->width = width;
@@ -123,92 +356,174 @@ void PCShadowCamInit(PCSHADOWCAM *cam, PCSHADOWVIEW *view) {
     }
 }
 
-int NuRndrGetShadowCamera(int index, NUCAMERA *camera) {
-    PCSHADOWCAM *cam;
-    int near;
+/* The inverse of a matrix that only turns and moves. */
+void FUN_0055f8a0(NUMTX *out, NUMTX *in) {
+    NUMTX tmp;
+    int i;
+    int j;
 
-    if (pc_shadow_enabled != 0 && pc_shadow_cam_ready != 0 && index >= 0 && index < 1) {
-        cam = &pc_shadow_cams[index];
-        pc_shadow_current_cam = cam;
-        if (cam->light != NULL) {
-            camera->mtx = cam->light->projection;
-            near = *(int *)&pc_shadow_nearclip;
-            camera->fov = cam->light->warpTransform._02 * 0.5f;
-            camera->aspect = 1.0f;
-            *(int *)&camera->nearclip = near;
-            camera->farclip = cam->light->view._23;
-            camera->cnearclip = 1.0f;
-            camera->cfarclip = cam->light->view._23;
-            camera->portalnearclip = 0.0f;
-            camera->scale.x = 1.0f;
-            camera->scale.y = 1.0f;
-            camera->scale.z = 1.0f;
-            return 0;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            (&tmp._00)[i * 4 + j] = (&in->_00)[j * 4 + i];
+        }
+        (&tmp._00)[i * 4 + 3] = (&in->_00)[i * 4 + 3];
+    }
+    for (i = 0; i < 3; i++) {
+        (&tmp._30)[i] = -(in->_30 * (&tmp._00)[i] + in->_31 * (&tmp._10)[i] + in->_32 * (&tmp._20)[i]);
+    }
+    tmp._33 = in->_33;
+    *out = tmp;
+}
+
+/* Works out the matrices of a shadow camera from its light. */
+void FUN_0055f960(PCSHADOWCAM *cam) {
+    NUMTX viewproj;
+
+    if (pc_shadow_enabled != 0 && cam->light != NULL) {
+        switch (cam->light->mode) {
+            case 2:
+                FUN_0055f8a0(&cam->mtx[0], &cam->light->mtx);
+                D3DXMatrixPerspectiveFovLH(&cam->mtx[1], cam->light->fov * 0.5f, 1.0f, pc_shadow_nearclip, cam->light->range);
+                D3DXMatrixMultiply(&viewproj, &cam->mtx[0], &cam->mtx[1]);
+                D3DXMatrixMultiply(&cam->mtx[2], &viewproj, &cam->view->uvmtx);
+                break;
         }
     }
-    return -1;
 }
 
-/* The settings of the shadow projection (0x90 bytes; the fields are the values set, their
- * meaning isn't known): a mode, a range of 50, a quarter turn about X with a translation,
- * and two floats. */
-typedef struct pcshadowparams_s {
-    int mode;
-    float pad0[10];
-    float range;
-    float pad1[4];
-    NUMTX mtx;
-    float pad2;
-    float f84;
-    float f88;
-    float pad3;
-} PCSHADOWPARAMS;
+/* A corner of the quad that shows a shadow map on the screen. */
+typedef struct pcshadowquadvtx_s {
+    float x;
+    float y;
+    float z;
+    float rhw;
+    unsigned int diffuse;
+    float u;
+    float v;
+} PCSHADOWQUADVTX;
 
-PCSHADOWPARAMS pc_shadow_params;
+PCSHADOWQUADVTX g_unk00654ed0[4] = {
+    {0.0f, 0.0f, 1.01f, 0.1f, 0xffffffff, 0.0f, 0.0f},
+    {150.0f, 0.0f, 1.01f, 0.1f, 0xffffffff, 1.0f, 0.0f},
+    {0.0f, 150.0f, 1.01f, 0.1f, 0xffffffff, 0.0f, 1.0f},
+    {150.0f, 150.0f, 1.01f, 0.1f, 0xffffffff, 1.0f, 1.0f},
+};
 
-static void PCShadowParamsInit(void) {
-    memset(&pc_shadow_params, 0, sizeof(pc_shadow_params));
-    pc_shadow_params.mode = 2;
-    pc_shadow_params.f84 = 0.1f;
-    pc_shadow_params.f88 = 2.5830874f;
-    pc_shadow_params.range = 50.0f;
-    D3DXMatrixRotationX(&pc_shadow_params.mtx, 1.5707963f);
-    pc_shadow_params.mtx._30 = -7.21f;
-    pc_shadow_params.mtx._31 = 2.1f;
-    pc_shadow_params.mtx._32 = -0.054f;
-}
+/* d3d9types.h's D3DCOLORVALUE and D3DMATERIAL9. */
+typedef struct pccolourvalue_s {
+    float r;
+    float g;
+    float b;
+    float a;
+} PCCOLOURVALUE;
 
-extern int g_unk0369d588;
-extern int g_unk0369d5a8;
-extern int pc_depth_texture_enabled;
-extern int g_unk0330cd4c;
+typedef struct pcmaterial_s {
+    PCCOLOURVALUE diffuse;
+    PCCOLOURVALUE ambient;
+    PCCOLOURVALUE specular;
+    PCCOLOURVALUE emissive;
+    float power;
+} PCMATERIAL;
 
-int NuRndrShadowsEnabled(void) {
-    if ((!g_unk0369d588 || g_unk0369d5a8) && pc_shadow_enabled && pc_depth_texture_supported && pc_depth_texture_enabled && g_unk0330cd4c) {
-        return 1;
+/* Shows the shadow colour target in a corner of the screen. */
+void FUN_0055f9f0(int index) {
+    void *texture;
+    PCMATERIAL material;
+
+    if (NuRndrShadowsEnabled() && index >= 0 && index < 1) {
+        texture = pc_shadow_colour_texture;
+        d3dSetVertexShader(NULL);
+        d3dSetFVF(0x144);
+        d3dSetPixelShader(NULL);
+        d3dSetRenderState(0x16, 1);
+        d3dSetRenderState(0x1b, 0);
+        d3dSetRenderState(0x1c, 0);
+        d3dSetRenderState(0xf, 0);
+        d3dSetRenderState(0x8c, 0);
+        d3dSetRenderState(7, 0);
+        d3dSetRenderState(0x13, 2);
+        d3dSetRenderState(0x14, 1);
+        material.diffuse.r = 1.0f;
+        material.diffuse.g = 1.0f;
+        material.diffuse.b = 1.0f;
+        material.diffuse.a = 1.0f;
+        material.ambient.r = 1.0f;
+        material.ambient.g = 1.0f;
+        material.ambient.b = 1.0f;
+        material.ambient.a = 1.0f;
+        material.specular.r = 1.0f;
+        material.specular.g = 1.0f;
+        material.specular.b = 1.0f;
+        material.specular.a = 1.0f;
+        material.emissive.r = 1.0f;
+        material.emissive.g = 1.0f;
+        material.emissive.b = 1.0f;
+        material.emissive.a = 1.0f;
+        material.power = 1.0f;
+        d3dSetMaterial(&material);
+        d3dSetTextureStageState(0, 1, 4);
+        d3dSetTextureStageState(0, 4, 1);
+        d3dSetTexture(0, texture);
+        d3dBeginScene();
+        d3dDrawPrimitiveUP(5, 2, g_unk00654ed0, sizeof(PCSHADOWQUADVTX));
+        d3dEndScene();
     }
-    return 0;
 }
 
-int NuRndrFxItemsDisabled(void) {
-    if ((!g_unk0369d588 || g_unk0369d5a8) && pc_shadow_enabled && pc_depth_texture_supported && pc_depth_texture_enabled && g_unk0330cd4c) {
-        return pc_shadow_unknown_ac == 1;
+/* Draws a square round a shadow light, or round the position given if the light is not there. */
+void FUN_0055fba0(int index, float x, float y, float z) {
+    PCSHADOWCAM *cam;
+    float x0;
+    float x1;
+    float z0;
+    float z1;
+    float y0;
+    NUVTX_TC1 vtx[5];
+    NUVEC centre;
+
+    if (NuRndrShadowsEnabled() && index >= 0 && index < 1) {
+        cam = &pc_shadow_cams[index];
+        if (cam->light != NULL) {
+            centre.x = cam->light->mtx._30;
+            centre.y = cam->light->mtx._31;
+            centre.z = cam->light->mtx._32;
+        } else {
+            centre.x = x;
+            centre.y = y;
+            centre.z = z;
+        }
+        d3dSetVertexShader(NULL);
+        d3dSetPixelShader(NULL);
+        vtx[0].diffuse = 0xffffffff;
+        vtx[1].diffuse = 0xffffffff;
+        vtx[2].diffuse = 0xffffffff;
+        vtx[3].diffuse = 0xffffffff;
+        vtx[0].pnt.x = centre.x - 0.5f;
+        vtx[0].pnt.y = centre.y;
+        vtx[0].pnt.z = centre.z + 0.5f;
+        vtx[1].pnt.x = centre.x + 0.5f;
+        vtx[1].pnt.y = centre.y;
+        vtx[1].pnt.z = centre.z + 0.5f;
+        vtx[2].pnt.x = centre.x + 0.5f;
+        vtx[2].pnt.y = centre.y;
+        vtx[2].pnt.z = centre.z - 0.5f;
+        vtx[3].pnt.x = centre.x - 0.5f;
+        vtx[3].pnt.y = centre.y;
+        vtx[3].pnt.z = centre.z - 0.5f;
+        vtx[4] = vtx[0];
+        NuRndrLine3d(&vtx[0], NULL, NULL);
+        NuRndrLine3d(&vtx[1], NULL, NULL);
+        NuRndrLine3d(&vtx[2], NULL, NULL);
+        NuRndrLine3d(&vtx[3], NULL, NULL);
     }
-    return 0;
 }
 
-void FUN_0055fe40(void) {
-    if (pc_depth_texture_supported == 0) {
-        pc_shadow_enabled = 0;
-    } else if (pc_shadow_enabled != 0) {
-        PCShadowViewInit(&pc_shadow_view, 0x200, 0x200);
-        PCShadowCamInit(&pc_shadow_cams[0], &pc_shadow_view);
-        pc_shadow_cam_ready = 0;
-        pc_shadow_unknown_d4 = 0;
-        pc_shadow_unknown_ac = 0;
-        pc_shadow_current_cam = NULL;
-        PCShadowParamsInit();
-    }
+/* Puts the shadow light above a position and gives it a camera. */
+void FUN_0055fd50(int unknown, float x, float y, float z) {
+    pc_shadow_params.mtx._30 = x;
+    pc_shadow_params.mtx._31 = y;
+    pc_shadow_params.mtx._32 = z;
+    FUN_0055f450(&pc_shadow_params);
 }
 
 void PCStencilBuffers(int flag) {
@@ -231,23 +546,54 @@ void PCStencilBuffers(int flag) {
     }
 }
 
-void PCReleaseStencilBuffers(void) {
-    if (pc_shadow_enabled != 0) {
-        if (pc_shadow_view.surface != NULL) {
-            PC_SHADOW_RELEASE(pc_shadow_view.surface);
-            pc_shadow_view.surface = NULL;
-        }
-        if (pc_shadow_view.texture != NULL) {
-            PC_SHADOW_RELEASE(pc_shadow_view.texture);
-            pc_shadow_view.texture = NULL;
-        }
-        if (pc_shadow_colour_surface != NULL) {
-            PC_SHADOW_RELEASE(pc_shadow_colour_surface);
-            pc_shadow_colour_surface = NULL;
-        }
-        if (pc_shadow_colour_texture != NULL) {
-            PC_SHADOW_RELEASE(pc_shadow_colour_texture);
-            pc_shadow_colour_texture = NULL;
-        }
+void FUN_0055fe40(void) {
+    if (pc_depth_texture_supported == 0) {
+        pc_shadow_enabled = 0;
+    } else if (pc_shadow_enabled != 0) {
+        PCShadowViewInit(&pc_shadow_view, 0x200, 0x200);
+        PCShadowCamInit(&pc_shadow_cams[0], &pc_shadow_view);
+        pc_shadow_cam_ready = 0;
+        pc_shadow_unknown_d4 = 0;
+        pc_shadow_unknown_ac = 0;
+        pc_shadow_current_cam = NULL;
+        PCShadowParamsInit();
     }
+}
+
+/* Starts the drawing into a shadow map: keeps the camera, the targets and the render states, and sets those of the light. */
+int FUN_0055fea0(int index) {
+    PCSHADOWCAM *cam;
+    NUCAMERA camera;
+
+    if (pc_shadow_enabled == 0) {
+        return -1;
+    }
+    if (pc_shadow_cam_ready == 0) {
+        return -1;
+    }
+    if (index >= 0 && index < 1) {
+        cam = &pc_shadow_cams[index];
+        pc_shadow_current_cam = cam;
+        if (cam->light == NULL) {
+            return -1;
+        }
+        NuRndrGetShadowCamera(index, &camera);
+        g_unk0330ccd8 = *NuCameraGetCam();
+        NuCameraSet(&camera);
+        FUN_0055f960(cam);
+        g_unk0330cd50 = NULL;
+        d3dGetRenderTarget(0, &g_unk0330cd50);
+        g_unk0330cd54 = NULL;
+        d3dGetDepthStencilSurface(&g_unk0330cd54);
+        d3dSetRenderTarget(0, pc_shadow_colour_surface);
+        d3dSetDepthStencilSurface(cam->view->surface);
+        pc_shadow_unknown_ac = 1;
+        NuRndrClear(0x200, 0, 1.0f);
+        d3dGetRenderState(0xa8, &g_unk0330cd58);
+        d3dGetRenderState(0xe, &g_unk0330cd5c);
+        d3dSetRenderState(0xa8, 0);
+        d3dSetRenderState(0xe, 1);
+        return index;
+    }
+    return -1;
 }

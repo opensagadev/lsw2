@@ -71,6 +71,13 @@ static float FUN_00552140(float f) {
     return rv;
 }
 
+static float FUN_00552160(float a, float b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
 static void VuVecFAbs(NUVEC4 *dest, NUVEC4 *src) {
     dest->x = FUN_00552140(src->x);
     dest->y = FUN_00552140(src->y);
@@ -87,6 +94,10 @@ static void FUN_005521f0(NUVEC4 *v, float x, float y, float z, float w) {
 
 static float FUN_00552210(NUVEC4 *a, NUVEC4 *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static void FUN_00552290(NUVEC4 *dest, NUVEC4 *src, NUMTX *mtx) {
+    NuVecMtxTransform((NUVEC *)dest, (NUVEC *)src, mtx);
 }
 
 NUCAMERA *NuCameraCreate(void) {
@@ -733,14 +744,14 @@ int NuCameraClipTestExtentsAxisAligned(NUVEC4 *center, NUVEC4 *extent, float far
         ClipPlanes.NearFarPlanes.f[3][0] -= global_camera.farclip;
         ClipPlanes.NearFarPlanes.f[3][0] += far_clip;
     }
-    NuVecMtxTransform((NUVEC *)&distance[0], (NUVEC *)center, &ClipPlanes.FrustrumPlanes.m);
+    FUN_00552290(&distance[0], center, &ClipPlanes.FrustrumPlanes.m);
     distance[0].w = (center->x * ClipPlanes.FrustrumPlanes.f[0][3]) + (center->y * ClipPlanes.FrustrumPlanes.f[1][3]) +
                     (center->z * ClipPlanes.FrustrumPlanes.f[2][3]) + ClipPlanes.FrustrumPlanes.f[3][3];
     distance[1].x = (center->x * ClipPlanes.NearFarPlanes.f[0][0]) + (center->y * ClipPlanes.NearFarPlanes.f[1][0]) +
                     (center->z * ClipPlanes.NearFarPlanes.f[2][0]) + ClipPlanes.NearFarPlanes.f[3][0];
     distance[1].y = (center->x * ClipPlanes.NearFarPlanes.f[0][1]) + (center->y * ClipPlanes.NearFarPlanes.f[1][1]) +
                     (center->z * ClipPlanes.NearFarPlanes.f[2][1]) + ClipPlanes.NearFarPlanes.f[3][1];
-    NuVecMtxTransform((NUVEC *)&radius[0], (NUVEC *)extent, &ClipPlanes.AbsFrustrumPlanes.m);
+    FUN_00552290(&radius[0], extent, &ClipPlanes.AbsFrustrumPlanes.m);
     radius[0].w = (extent->x * ClipPlanes.AbsFrustrumPlanes.f[0][3]) + (extent->y * ClipPlanes.AbsFrustrumPlanes.f[1][3]) +
                   (extent->z * ClipPlanes.AbsFrustrumPlanes.f[2][3]);
     radius[1].x = (extent->x * ClipPlanes.NearFarPlanes.f[0][2]) + (extent->y * ClipPlanes.NearFarPlanes.f[1][2]) +
@@ -754,12 +765,12 @@ int NuCameraClipTestExtentsAxisAligned(NUVEC4 *center, NUVEC4 *extent, float far
         return 0;
     }
     if (distance[0].x < radius[0].x || distance[0].y < radius[0].y || distance[0].z < radius[0].z || distance[0].w < radius[0].w) {
-        NuVecMtxTransform((NUVEC *)&distance[0], (NUVEC *)center, &ClipPlanes.ScissorPlanes.m);
+        FUN_00552290(&distance[0], center, &ClipPlanes.ScissorPlanes.m);
         distance[0].w = (center->x * ClipPlanes.ScissorPlanes.f[0][3]) + (center->y * ClipPlanes.ScissorPlanes.f[1][3]) +
                         (center->z * ClipPlanes.ScissorPlanes.f[2][3]) + ClipPlanes.ScissorPlanes.f[3][3];
-        NuVecMtxTransform((NUVEC *)&radius[0], (NUVEC *)extent, &ClipPlanes.AbsScissorPlanes.m);
+        FUN_00552290(&radius[0], extent, &ClipPlanes.AbsScissorPlanes.m);
         radius[0].w = (extent->x * ClipPlanes.AbsScissorPlanes.f[0][3]) + (extent->y * ClipPlanes.AbsScissorPlanes.f[1][3]) +
-                      (extent->z * ClipPlanes.AbsScissorPlanes.f[2][3]);
+                      (extent->z * ClipPlanes.AbsScissorPlanes.f[2][3]) + ClipPlanes.AbsScissorPlanes.f[3][3];
         if (distance[0].x < radius[0].x || distance[0].y < radius[0].y || distance[0].z < radius[0].z || distance[0].w < radius[0].w) {
             return 2;
         }
@@ -780,29 +791,15 @@ float FUN_00554120(float fov) {
 }
 
 float NuCameraCalcAperture(float focal_length, float root_fstop) {
-    float aperture;
-
     root_fstop = root_fstop * root_fstop;
-    if (focal_length == 0.0f || root_fstop == 0.0f) {
-        aperture = 0.0f;
-    } else {
-        aperture = focal_length / root_fstop;
-    }
-    return aperture;
+    return FUN_00552160(focal_length, root_fstop);
 }
 
 float NuCameraCalcRootFStop(float focal_length, float aperture) {
-    float ratio;
-
-    if (focal_length == 0.0f || aperture == 0.0f) {
-        ratio = 0.0f;
-    } else {
-        ratio = focal_length / aperture;
-    }
-    return NuFsqrt(ratio);
+    return NuFsqrt(FUN_00552160(focal_length, aperture));
 }
 
-void FUN_00554230(NUMTX *mtx) {
+static void FUN_00554230(NUMTX *mtx) {
     NuMtxCopy(mtx, &numtx_identity);
 }
 
@@ -823,7 +820,7 @@ void NuCameraSetEx(NUCAMERA *camera, int fast) {
         NuMtxInvVU0(&vmtx, &global_camera.mtx);
         NuMtxScaleVU0(&vmtx, &global_camera.scale);
     } else {
-        NuMtxCopy(&minv, &numtx_identity);
+        FUN_00554230(&minv);
         minv._11 = -1.0f;
         NuMtxInv(&mci, &global_camera.mtx);
         NuMtxInv(&mri, &global_reflect.mtx);
@@ -992,4 +989,7 @@ void NuMtxCalcDebrisFaceOn(NUMTX *mtx) {
     mtx->_13 = 0.0f;
     mtx->_03 = 0.0f;
     mtx->_33 = 1.0f;
+}
+
+void Unk_00554910(void) {
 }

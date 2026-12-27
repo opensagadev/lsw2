@@ -133,6 +133,20 @@ void NuGScnShadowReceivers(NUGSCN *scn) {
     NuCameraSet(&cam);
 }
 
+int Unk_0054a900(int unknown0, int unknown1, int value) {
+    return value;
+}
+
+/* Starts a cross fade of the scene at the given rate. */
+void FUN_0054a910(NUGSCN *sc, i16 crossfade, i16 rate) {
+    if (crossfade != sc->crossfade) {
+        sc->crossfade = crossfade;
+        sc->crossfaderate = rate;
+        sc->crossfadefirst = sc->crossfadegobj;
+        sc->do_crossfade = 1;
+    }
+}
+
 void NuGSceneProcessCrossFade(NUGSCN *sc) {
     int count;
 
@@ -1296,8 +1310,8 @@ static void ReadAnimationLibrary(NUFILE fh) {
 
     gscene->ninstanimdata = NuFileReadInt(fh);
     NuFileReadInt(fh);
+    gscene->instanimdata = NuMemFileAddr(fh);
     animlib = &gscene->instanimdata;
-    *animlib = NuMemFileAddr(fh);
     for (i = 0; i < gscene->ninstanimdata; i++) {
         (*animlib)[i] = FIXUP((*animlib)[i]);
         animdata = (*animlib)[i];

@@ -370,12 +370,10 @@ void edrtlInitBurnset(BURNSET *set) {
 /* Returns the index of the light in a set that has the given user id, or -1. */
 int rtlFindByUserId(void *set, int uid) {
     int n;
-    RTL *rtl;
 
     if (set != NULL) {
-        rtl = ((RTLSET *)set)->rtls;
-        for (n = 0; n < 128; n++, rtl++) {
-            if (rtl->type != 0 && rtl->user_id == uid) {
+        for (n = 0; n < 128; n++) {
+            if (((RTLSET *)set)->rtls[n].type != 0 && ((RTLSET *)set)->rtls[n].user_id == uid) {
                 return n;
             }
         }
@@ -395,14 +393,12 @@ int rtlGetDirection(RTLSET *set, int index, NUVEC **out) {
  * light with a unique id; returns its handle, or -1. */
 int rtlDynamicAlloc(void) {
     RTL *rtl;
-    NUVEC *v;
 
     if (rtl_dynamic_pool == NULL) {
         return -1;
     }
     rtl = (RTL *)NuLstAllocTail(rtl_dynamic_pool);
     if (rtl != NULL) {
-        v = &rtl->dir;
         rtl->r = 1.0f;
         rtl->hicol.r = 1.0f;
         rtl->hicol.g = 1.0f;
@@ -425,15 +421,15 @@ int rtlDynamicAlloc(void) {
         rtl->timer = 0.0f;
         rtl->ax = 0;
         rtl->ay = 0;
-        v->x = 0.0f;
+        rtl->dir.x = 0.0f;
         rtl->dir.y = 0.0f;
         rtl->targtime = 0.0f;
         rtl->prev_id = -1;
         rtl->next_id = -1;
         rtl->modifier_id = 0;
         rtl->owner_array = NULL;
-        NuVecRotateX(v, v, 0);
-        NuVecRotateY(v, v, rtl->ay);
+        NuVecRotateX(&rtl->dir, &rtl->dir, 0);
+        NuVecRotateY(&rtl->dir, &rtl->dir, rtl->ay);
         rtl->uid = rtl_uid++;
         if (rtl_uid == 0) {
             rtl_uid = 1;
@@ -590,36 +586,56 @@ int rtlInitDynamic(VARIPTR *ptr, VARIPTR end, int maxcnt) {
 void rtlSwapSetEndianess(RTLSET *set) {
     int i;
     int nrtls;
-    unsigned char *bits;
-    unsigned char old;
-    unsigned char b;
+    int nburns;
+    RTL *p;
     RTL *rtl;
+    unsigned char *flags;
+    unsigned int old;
+    unsigned int bits[8];
+    unsigned char b;
 
     rtl = set->rtls;
     nrtls = 0;
+    nburns = 0;
     switch (set->version) {
         case 1:
             break;
         case 2:
+            nburns = 1;
+            nrtls = 64;
+            break;
         case 3:
+            nburns = 32;
             nrtls = 64;
             break;
         default:
+            nburns = 32;
             nrtls = 128;
             break;
     }
-    for (i = 0; i < nrtls; i++, rtl++) {
-        bits = &rtl->type + 1;
-        old = *bits;
-        b = old & 1;
-        b = (b << 1) | ((old >> 1) & 1);
-        b = (b << 1) | ((old >> 2) & 1);
-        b = (b << 1) | ((old >> 3) & 1);
-        b = (b << 1) | ((old >> 4) & 1);
-        b = (b << 1) | ((old >> 5) & 1);
-        b = (b << 1) | ((old >> 6) & 1);
-        b = (b << 1) | ((old >> 7) & 1);
-        *bits = b;
+    for (i = 0; i < nrtls; i++) {
+        p = rtl++;
+        flags = &p->type + 1;
+        old = *flags;
+        bits[7] = old >> 7;
+        bits[6] = (old >> 6) & 1;
+        bits[5] = (old >> 5) & 1;
+        bits[4] = (old >> 4) & 1;
+        bits[3] = (old >> 3) & 1;
+        bits[2] = (old >> 2) & 1;
+        bits[1] = (old >> 1) & 1;
+        bits[0] = old & 1;
+        b = bits[0];
+        b = (b << 1) | bits[1];
+        b = (b << 1) | bits[2];
+        b = (b << 1) | bits[3];
+        b = (b << 1) | bits[4];
+        b = (b << 1) | bits[5];
+        b = (b << 1) | bits[6];
+        b = (b << 1) | bits[7];
+        *flags = b;
+    }
+    for (i = 0; i < nburns; i++) {
     }
 }
 
@@ -668,13 +684,13 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
     }
     if (rng_x > rng_z) {
         index->cnt_x = 16;
-        cnt = (int)(rng_z * 16.0f / rng_x) + 1;
-        index->cnt_z = cnt > 16 ? 16 : cnt;
+        cnt = (int)(rng_z * 16.0f / rng_x);
+        index->cnt_z = MIN(16, cnt + 1);
         index->scale = 16.0f / rng_x;
     } else {
         index->cnt_z = 16;
-        cnt = (int)(rng_x * 16.0f / rng_z) + 1;
-        index->cnt_x = cnt > 16 ? 16 : cnt;
+        cnt = (int)(rng_x * 16.0f / rng_z);
+        index->cnt_x = MIN(16, cnt + 1);
         index->scale = 16.0f / rng_z;
     }
     index->buckets = (unsigned char **)((ptr->intaddr + 3) & ~3);
@@ -1100,11 +1116,11 @@ static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identit
                                 l->specular_intensity += i;
                                 if (rtl->multiplier > 16.0f) {
                                     l->specular_dir.x += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_SIN_LUT(rtltimer1 * ((int)rtl->multiplier >> 4)) * rtlwob * i;
+                                                         NU_SIN_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
                                     l->specular_dir.y += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_COS_LUT(rtltimer1 * ((int)rtl->multiplier >> 4)) * rtlwob * i;
+                                                         NU_COS_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
                                     l->specular_dir.z += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_COS_LUT(rtltimer1 * ((int)rtl->multiplier >> 4)) * rtlwob * i;
+                                                         NU_COS_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
                                 }
                             }
                             if (rtl->cast_shadow) {
@@ -3432,8 +3448,8 @@ void edrtlDrawRTLInfo(void) {
             alt_cnt = 0;
             t = curr_rtl;
             do {
-                t = &t->owner_array[t->next_id];
                 alt_cnt++;
+                t = &t->owner_array[t->next_id];
             } while (t->next_id != -1);
             NuQFntPrintEx(system_qfont, 0x280, y, 0, "[HAS %d ALTERNATE SETTINGS]", alt_cnt);
             y += h;

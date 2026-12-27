@@ -800,3 +800,12 @@ int NuSpecialSetClipping(int enabled, int outcode) {
     }
     return last;
 }
+
+void Unk_0054a6e0(void) {
+}
+
+void Unk_0054a6f0(void) {
+}
+
+void Unk_0054a700(void) {
+}

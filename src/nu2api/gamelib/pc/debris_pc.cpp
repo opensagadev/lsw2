@@ -42,15 +42,12 @@ extern "C" void DebrisWrapPosition(NUVEC *pos) {
     pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
     pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
     pos->z = (pos->z - debris_box_origin.z) / debris_box_size.z;
-    fx = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
-    pos->x = fx;
-    fy = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
-    pos->y = fy;
-    fz = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
-    pos->z = fz;
-    pos->x = debris_box_size.x * fx + debris_box_origin.x;
-    pos->y = debris_box_size.y * fy + debris_box_origin.y;
-    pos->z = debris_box_size.z * fz + debris_box_origin.z;
+    pos->x -= (float)((int)(pos->x + 65536.0f) - 0x10000);
+    pos->y -= (float)((int)(pos->y + 65536.0f) - 0x10000);
+    pos->z -= (float)((int)(pos->z + 65536.0f) - 0x10000);
+    pos->x = pos->x * debris_box_size.x + debris_box_origin.x;
+    pos->y = pos->y * debris_box_size.y + debris_box_origin.y;
+    pos->z = pos->z * debris_box_size.z + debris_box_origin.z;
 }
 
 extern "C" void DebrisReleaseD3DBuffers(void) {
@@ -114,14 +111,10 @@ extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
     }
     Header = (PartHeader *)debinfo->DmaDebTypePointer;
     Header->ZClip = debinfo->grav;
-    time = (float)((unsigned int)(int)debinfo->u1 & 0x1ff);
-    Header->u0 = time * 0.003921569f;
-    time = (float)((unsigned int)(int)debinfo->v1 & 0x1ff);
-    Header->v0 = time * 0.003921569f;
-    time = (float)((unsigned int)(int)debinfo->u2 & 0x1ff);
-    Header->u1 = time * 0.003921569f;
-    time = (float)((unsigned int)(int)debinfo->v2 & 0x1ff);
-    Header->v1 = time * 0.003921569f;
+    Header->u0 = (float)((unsigned int)(int)debinfo->u1 & 0x1ff) * 0.003921569f;
+    Header->v0 = (float)((unsigned int)(int)debinfo->v1 & 0x1ff) * 0.003921569f;
+    Header->u1 = (float)((unsigned int)(int)debinfo->u2 & 0x1ff) * 0.003921569f;
+    Header->v1 = (float)((unsigned int)(int)debinfo->v2 & 0x1ff) * 0.003921569f;
     for (i = 0; i < 64; i++) {
         vh = 0.0f;
         vw = 0.0f;
@@ -181,7 +174,7 @@ extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
         x0 = vjx - (sb + ca);
         cc = wq * *sinv;
         cd = hq * *cosv;
-        y0 = (cc - cd) + vjy;
+        y0 = cc - cd + vjy;
         x1 = (ca - sb) + vjx;
         y1 = vjy - (cd + cc);
         hh = vh / 2.0f;
@@ -321,6 +314,130 @@ extern "C" void DebrisCreateD3DBuffers(void) {
     d3dCreateVertexBuffer(0x258000, 0x208, 0, 0, (void **)&debris_vb);
     d3dCreateTexture(pc_display.pp.BackBufferWidth >> 1, pc_display.pp.BackBufferHeight >> 1, 1, 1, 0x15, 0, (void **)&debris_rt_texture);
     debris_rt_texture->GetSurfaceLevel(0, &debris_rt_surface);
+}
+
+extern "C" {
+    extern int pc_app_active;
+    extern int pc_render_inactive;
+    void PCSetVertexDeclaration(int type);
+    void PCCopyBackBuffer(IDirect3DSurface9 *surface);
+}
+extern IDirect3DTexture9 *pc_debris_glass_texture;
+extern D3DMATRIX g_unk036ae478;
+
+/* Draws the queued particles (debris_batches, whose vertices are in debris_verts): the
+ * ordinary batches with the particle effect's texture technique, then, with shader model 1,
+ * the glass ones against the render target the back buffer was copied to; and empties the
+ * queue. */
+extern "C" void NuRndrFlushPrims(void) {
+    ID3DXEffect *fx;
+    int i;
+    UINT pass;
+    void *data;
+
+    if (!pc_app_active && !pc_render_inactive) {
+        debris_nverts = 0;
+        debris_nbatches = 0;
+        return;
+    }
+    if (NULL == debris_vb) {
+        DebrisCreateD3DBuffers();
+    }
+    if (debris_nverts == 0) {
+        return;
+    }
+    fx = pc_effects[4].effect;
+    if (fx == NULL) {
+        debris_nverts = 0;
+        debris_nbatches = 0;
+        return;
+    }
+    debris_vb->Lock(0, debris_nverts * sizeof(DEBRISVTX), &data, 0x2000);
+    memcpy(data, debris_verts, debris_nverts * sizeof(DEBRISVTX));
+    debris_vb->Unlock();
+    d3dSetStreamSource(0, debris_vb, 0, sizeof(DEBRISVTX));
+    PCSetVertexDeclaration(0x14);
+    if (debris_glass_used) {
+        PCCopyBackBuffer(debris_rt_surface);
+    }
+    if (shader_model == 0) {
+        fx->SetMatrixTranspose("mtxView", (D3DMATRIX *)NuCameraGetViewMtx());
+        fx->SetMatrixTranspose("mtxProjection", (D3DMATRIX *)NuCameraGetProjectionMtx());
+        fx->SetMatrixTranspose("mtxWorld", &g_unk036ae478);
+    } else {
+        fx->SetMatrix("mtxViewProjection", (D3DMATRIX *)NuCameraGetVPMtx());
+        fx->SetMatrix("mtxWorld", &g_unk036ae478);
+    }
+    d3dSetRenderState(0xa8, 0xf);
+    d3dSetTransform(0x100, (D3DMATRIX *)&numtx_identity);
+    if (shader_model == 0) {
+        fx->SetTechnique("TECHNIQUE_TEXTURE");
+    } else {
+        fx->SetTechnique("Textured");
+    }
+    UINT npasses;
+    fx->Begin(&npasses, 1);
+    for (pass = 0; pass < npasses; pass++) {
+        fx->BeginPass(pass);
+        for (i = 0; i < debris_nbatches; i++) {
+            if (!debris_batches[i].glass && debris_batches[i].nverts > 0) {
+                NuTexSetMtl(&debris_batches[i].mtl);
+                NuMtlSetRenderStates(&debris_batches[i].mtl);
+                d3dSetRenderState(0xe, 0);
+                if (shader_model == 0) {
+                    if (debris_batches[i].mtl.tid & (i16)0x8000) {
+                        d3dSetTexture(0, (IDirect3DBaseTexture9 *)debris_batches[i].mtl.anim_textures[debris_batches[i].mtl.tid & 0x7fff]);
+                    } else {
+                        d3dSetTexture(0, (IDirect3DBaseTexture9 *)NuTexGetD3DTexture(debris_batches[i].mtl.tid));
+                    }
+                } else {
+                    if (debris_batches[i].mtl.tid & (i16)0x8000) {
+                        fx->SetTexture("textureDiffuse", debris_batches[i].mtl.anim_textures[debris_batches[i].mtl.tid & 0x7fff]);
+                    } else {
+                        fx->SetTexture("textureDiffuse", NuTexGetD3DTexture(debris_batches[i].mtl.tid));
+                    }
+                }
+                fx->CommitChanges();
+                d3dDrawPrimitive(4, debris_batches[i].start, debris_batches[i].nverts / 3);
+            }
+        }
+        fx->EndPass();
+    }
+    fx->End();
+    if (shader_model != 0) {
+        d3dSetSamplerState(0, 1, 3);
+        d3dSetSamplerState(0, 2, 3);
+        d3dSetSamplerState(1, 1, 3);
+        d3dSetSamplerState(1, 2, 3);
+        d3dSetSamplerState(2, 1, 3);
+        d3dSetSamplerState(2, 2, 3);
+        d3dSetSamplerState(3, 1, 3);
+        d3dSetSamplerState(3, 2, 3);
+        fx->SetTexture("textureGlassFallOff", pc_debris_glass_texture);
+        fx->SetTexture("textureDiffuse", debris_rt_texture);
+        fx->SetTechnique("Glass_Textured");
+        fx->Begin(&npasses, 1);
+        for (pass = 0; pass < npasses; pass++) {
+            fx->BeginPass(pass);
+            for (i = 0; i < debris_nbatches; i++) {
+                if (debris_batches[i].glass && debris_batches[i].nverts > 0) {
+                    NuMtlSetRenderStates(&debris_batches[i].mtl);
+                    NuMtlSetAlphaTest(&debris_batches[i].mtl);
+                    d3dSetRenderState(0xe, 0);
+                    fx->CommitChanges();
+                    d3dDrawPrimitive(4, debris_batches[i].start, debris_batches[i].nverts / 3);
+                }
+            }
+            fx->EndPass();
+        }
+        fx->End();
+    }
+    d3dSetVertexShader(0);
+    d3dSetPixelShader(0);
+    debris_nverts = 0;
+    debris_nbatches = 0;
+    d3dSetRenderState(0xe, 1);
+    debris_glass_used = 0;
 }
 
 extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float ltime, NUMTX *mtx, float distortx,
@@ -540,15 +657,6 @@ extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL 
     return deb;
 }
 
-extern "C" {
-    extern float pc_unknown_351a510[16];
-    extern int pc_app_active;
-    extern int pc_render_inactive;
-    void PCSetVertexDeclaration(int type);
-    void PCCopyBackBuffer(IDirect3DSurface9 *surface);
-}
-extern IDirect3DTexture9 *pc_debris_glass_texture; /* d3dCalls.cpp */
-
 /* Draws a chunk of particles by walking its DMA chain: each tag's batch goes to
  * NuPartDrawBatch, the chain's end tag draws a full batch of 32 and stops. */
 extern "C" void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float ltime, NUMTX *mtx, int mode, float distortx, float distorty,
@@ -589,4 +697,10 @@ extern "C" void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float 
         }
         n++;
     } while (n <= 0x100 && !done);
+}
+
+extern "C" void Unk_00549400(void) {
+}
+
+extern "C" void Unk_00549410(void) {
 }

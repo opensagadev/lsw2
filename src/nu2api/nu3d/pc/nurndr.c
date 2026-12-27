@@ -181,6 +181,12 @@ extern NURNDRITEMGEOM nurndr_itemdata[1];
 
 extern NUMTL *nurndr_override_mtl;
 
+/* Display lists are built in the render buffer from now on. */
+static void FUN_00555c90(void) {
+    display_list_buffer = &render_buffer;
+    display_list_buffer_end = render_buffer_end;
+}
+
 /* Resets the renderer's per-frame pools. */
 void NuRndrInitDefaults(void) {
     g_unk00654574 = 0x1800;
@@ -1114,8 +1120,8 @@ int NuRndrQuad3d(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm) {
 void Unk_00558040(void) {
 }
 
-void *NuCopyRect2di(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
-    return NuTexGetD3DTexture(mtl->tid);
+void NuCopyRect2di(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
+    NuTexGetD3DTexture(mtl->tid);
 }
 
 void NuCopyRect2di2(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
@@ -1538,6 +1544,12 @@ NURNDR_STREAMREC *NuRndrStreamSlotFind(int tag, int slot, int value) {
     return NULL;
 }
 
+void Unk_0055b810(void) {
+}
+
+void Unk_0055b820(void) {
+}
+
 __inline void NuRndrShadowDirCol(NUVEC *lightdir, unsigned int col, float fadedist, float fadefar) {
     curlight = *lightdir;
     curlightcol = ((col >> 1) & 0x7f7f7f) + ((col >> 24) << 25);
@@ -1608,8 +1620,7 @@ int NuRndrSwapScreen(int hRT) {
     RenderBufferSwap();
     NuDisplayListDrawAll();
     NuDisplayListSwapBuffersBeginFrame();
-    display_list_buffer = &render_buffer;
-    display_list_buffer_end = render_buffer_end;
+    FUN_00555c90();
     NuRndrQueueReset();
     d3dEndScene();
     PCPresentFrame(hRT, 1);
@@ -2921,7 +2932,7 @@ void NuRndrBloom(float threshold, float strength) {
     nurndr_inscene = 1;
     g_unk0330a034 = 0;
     PCBeginScene(1);
-    NuRndrBegin2d(4, 7, nurndr_bloom_mtl);
+    FUN_0054f470(4, 7, nurndr_bloom_mtl);
     NuRndrVtxCol2d(col);
     NuRndrVtxUV2d(0.03125f, 0.03125f);
     NuRndrAddVtx2d(nurndr_bloom_rect[0], nurndr_bloom_rect[1]);

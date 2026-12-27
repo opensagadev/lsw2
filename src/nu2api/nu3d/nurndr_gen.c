@@ -495,3 +495,12 @@ void WindShear(NUMTX *windmtx, NUMTX *instmtx, int wind_scale, int wind_speed) {
     windmtx->_12 = instmtx->_12 + sx * instmtx->_02 + sz * instmtx->_22;
     windmtx->_13 = instmtx->_13 + sx * instmtx->_03 + sz * instmtx->_23;
 }
+
+void Unk_0054f440(void) {
+}
+
+void Unk_0054f450(void) {
+}
+
+void Unk_0054f460(void) {
+}

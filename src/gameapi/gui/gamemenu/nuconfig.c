@@ -203,8 +203,8 @@ int ConfigReadGameTable(int *table) {
             table[18] = 0;
         }
         NuConfigSettings = *(NUCONFIGOPTIONS *)table;
-        GetMasterConfigData();
     }
+    GetMasterConfigData();
     return 0;
 }
 
@@ -230,8 +230,8 @@ int ConfigReadUserTable(char *file, int *table) {
             table[18] = 0;
         }
         NuConfigSettings = *(NUCONFIGOPTIONS *)table;
-        GetMasterConfigData();
     }
+    GetMasterConfigData();
     return 0;
 }
 

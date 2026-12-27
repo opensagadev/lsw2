@@ -72,3 +72,9 @@ void NuSplineGetRandomPoint(NUGSPLINE *spline, NUVEC *point) {
 
     NuVecLerp(point, start, end, t);
 }
+
+void Unk_0055b9b0(void) {
+}
+
+void Unk_0055b9c0(void) {
+}

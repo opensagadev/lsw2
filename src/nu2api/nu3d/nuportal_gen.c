@@ -651,7 +651,7 @@ static int checkPortalVisibility(NUPORTAL *portal, NUFRUSTRUM *frust, NUGSCN *gs
     return inside == frust->nplanes * portal->npoints ? 1 : 2;
 }
 
-static void computePortalExtents(NUPORTAL *portal, NUVEC *min, NUVEC *max) {
+static void computePortalExtents(NUPORTAL *portal, NUVEC *max, NUVEC *min) {
     static NUMTX inv_clip_mtx;
 
     static NUMTX clip;
@@ -722,7 +722,7 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
         if (inside != portal->npoints) {
             return 4;
         }
-        computePortalExtents(portal, &min, &max);
+        computePortalExtents(portal, &max, &min);
         if (!clipExtents(&min, &max, &min, &max, &frust->min, &frust->max)) {
             return 0;
         }
@@ -765,7 +765,7 @@ static NUFRUSTRUM *createPortalFrustrum(NUPORTAL *portal, int room_id) {
             frustrum->planes[i].w = ex.x * p.x + ex.y * p.y + ex.z * p.z;
         }
     }
-    computePortalExtents(portal, &frustrum->min, &frustrum->max);
+    computePortalExtents(portal, &frustrum->max, &frustrum->min);
     transposeClipPlanes(frustrum);
     return frustrum;
 }

@@ -216,7 +216,7 @@ void CreateColourPicker(void) {
 }
 
 /* Draws the segment p[0]..p[1], moved by mtx (if any); the PC build's line is an empty function. */
-static void RndrDebugLine(NUMTX *mtx, NUVTX_TC1 *p) {
+static void RndrDebugLine(NUVTX_TC1 *p, NUMTX *mtx) {
     _VUVEC p1;
     _VUVEC p2;
     _VUMTX *pm0;
@@ -253,7 +253,7 @@ void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl) {
     p[0].pnt.z = 0.0f;
     NuVecRotateZ(&p[1].pnt, &p[0].pnt, 0x10000 / segs);
     for (n = segs; n > 0; n--) {
-        RndrDebugLine(&mtx, p);
+        RndrDebugLine(p, &mtx);
         p[0].pnt = p[1].pnt;
         NuVecRotateZ(&p[1].pnt, &p[1].pnt, 0x10000 / segs);
     }
@@ -261,13 +261,10 @@ void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl) {
 
 /* A square of half-width r around pos in the camera's plane. */
 void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
-    float scale[8];
+    float scale[8] = {-1.0f, -1.0f, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f};
     NUMTX mtx;
     NUVTX_TC1 p[2];
     int n;
-
-    scale[6] = scale[3] = scale[1] = scale[0] = -1.0f;
-    scale[7] = scale[5] = scale[4] = scale[2] = 1.0f;
 
     mtx = global_camera.mtx;
     mtx._30 = pos->x;
@@ -282,7 +279,7 @@ void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
         p[0].pnt.y = r * scale[(n * 2 + 1) & 7];
         p[1].pnt.x = r * scale[(n * 2 + 2) & 7];
         p[1].pnt.y = r * scale[(n * 2 + 3) & 7];
-        RndrDebugLine(&mtx, p);
+        RndrDebugLine(p, &mtx);
     }
 }
 
@@ -324,8 +321,7 @@ void CastPart(PART *part, float time) {
             radius = part->target_radius;
         }
         cast_movement = movement;
-        hit = NewRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0);
-        NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+        hit = PartRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0);
         if (hit != 0) {
             part->hit_tertype = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
@@ -350,10 +346,9 @@ void CastPart(PART *part, float time) {
             return;
         }
     }
-    cast_movement = movement;
     part->scaledir = 0;
-    hit = NewRayCast((NUVEC *)&part->mtx._30, &cast_movement, part->radius, 0);
-    NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+    cast_movement = movement;
+    hit = PartRayCast((NUVEC *)&part->mtx._30, &cast_movement, part->radius, 0);
     if (hit != 0) {
         part->hit_tertype = NewRayCastGetImpactTerrainType();
         if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
@@ -379,9 +374,10 @@ void CastPart(PART *part, float time) {
     }
     radius = (part->scaletime - time) / PARTSCALEUPTIME * part->target_radius;
     if (radius > 0.0f) {
-        cast_movement = movement;
         part->scaledir = 2;
-        if (PartRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0) != 0) {
+        cast_movement = movement;
+        hit = PartRayCast((NUVEC *)&part->mtx._30, &cast_movement, radius, 0);
+        if (hit != 0) {
             part->hit_tertype = NewRayCastGetImpactTerrainType();
             if ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4) {
                 part->impact = 1;

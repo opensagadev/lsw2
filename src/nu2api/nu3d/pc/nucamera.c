@@ -322,3 +322,12 @@ void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *mtx, int count) {
         vectors++;
     }
 }
+
+void Unk_00555b50(void) {
+}
+
+void Unk_00555b60(void) {
+}
+
+void Unk_00555b70(void) {
+}
