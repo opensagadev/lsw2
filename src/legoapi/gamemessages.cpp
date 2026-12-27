@@ -676,7 +676,7 @@ extern "C" void DrawGameMessages(void) {
                 dx = DRAGBOMBTARGETMSGDX;
                 dy = DRAGBOMBTARGETMSGDY;
             }
-            phase = NuFmod(GameTimer.time_elapsed, 0.25f) * 4.0f;
+            phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.25f) * 4.0f;
             alpha = (int)((NU_SIN_LUT_F(phase * 65536.0f) * 0.2f + 0.8f) * message->alpha);
             Text3DEx((unsigned char *)"\xc2\xa3", position.x, position.y + dy * scale, position.z, scale, scale, scale, 0, message->red,
                      message->green, message->blue, alpha);

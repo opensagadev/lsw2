@@ -22,8 +22,7 @@ typedef struct OPTIONSSAVE {
 typedef struct AREA_SAVE {
     unsigned char unlocked;
     unsigned char complete;
-    unsigned char unknown_2;
-    unsigned char unknown_3;
+    unsigned char buildup_done[2]; /* in the story and in free play */
     unsigned char minikit_complete;
     unsigned char minikit_count;
     unsigned char red_brick_collected;

@@ -19,6 +19,7 @@
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
 #include "legogame/gizmopickup.h"
+#include "legogame/panel.h"
 #include "legogame/torpedo.h"
 
 #include <stdio.h>
@@ -300,7 +301,6 @@ extern "C" {
     void KillGameObject(GAMEOBJECT *object, int how);
     void PartCollide_3D(PART *part);
 
-    void FUN_004b49a0(GAMEOBJECT *object);
     void BuildIt_SetToEnd(GIZBUILDIT *buildit);
     void Spinners_Reset(WORLDINFO *world);
     void LevChatterSfx(char *name, NUVEC *position);
@@ -1707,7 +1707,7 @@ void MosEisleyD_Update(WORLDINFO *world) {
 void MosEisleyD_Panel(WORLDINFO *world) {
     if (LevGameObject[0] != NULL && LevGameObject[0]->dead == 0 && LevGameObject[0]->current_hp != 0 && LevAIMessage[0] != NULL &&
         LevAIMessage[0]->val == 1.0f) {
-        FUN_004b49a0(LevGameObject[0]);
+        DrawBossHitPoints(LevGameObject[0]);
     }
 }
 
@@ -3317,7 +3317,7 @@ void CloudCityTrapC_Update(WORLDINFO *world) {
 
 void DagobahD_Panel(WORLDINFO *world) {
     if (LevGameObject[0] != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
-        FUN_004b49a0(LevGameObject[0]);
+        DrawBossHitPoints(LevGameObject[0]);
     }
 }
 
@@ -4010,7 +4010,7 @@ void SarlaccPitA_Update(WORLDINFO *world) {
 void CloudCityEscapeA_Panel(WORLDINFO *world) {
     GAMEOBJECT *boba = FindGameObject(2, 1, 1, 1, 0);
     if (boba != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
-        FUN_004b49a0(boba);
+        DrawBossHitPoints(boba);
     }
 }
 
@@ -4824,7 +4824,7 @@ void EmperorA_Update(WORLDINFO *world) {
 void EmperorA_Panel(WORLDINFO *world) {
     if (LevGameObject[0] != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
         g_unk0066ac84 = 1;
-        FUN_004b49a0(LevGameObject[0]);
+        DrawBossHitPoints(LevGameObject[0]);
     }
 }
 
