@@ -14,11 +14,22 @@ typedef struct zipup_s {
     unsigned char active;    /* 0x14 */
     signed char chain;       /* 0x15, of obstacles, -1 without one */
     signed char chain_phase; /* 0x16 */
-    unsigned char unknown_17[0x30 - 0x17];
+    unsigned char unknown_17;
+    NUVEC from_landing;            /* 0x18, the rope at the start of the swing */
+    NUVEC rope;                    /* 0x24, as it hangs now */
     NUVEC *position;               /* 0x30 */
     struct GameObject_s *occupant; /* 0x34 */
-    u16 unknown_38;
-    unsigned char flags; /* 0x3a */
+    u16 swing_angle;               /* 0x38 */
+
+    union { /* 0x3a */
+        unsigned char flags;
+
+        struct {
+            unsigned char flags_0 : 1;
+            unsigned char in_use : 1;
+        };
+    };
+
     unsigned char unknown_3b;
 } ZIPUP;
 

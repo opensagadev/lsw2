@@ -235,7 +235,7 @@ extern "C" {
     extern BLADE BladeTab[];
     extern TAKEOVEROBJECT takeoverobjects[8];
     extern int num_takeoverobjects;
-    void FUN_004a2530(GAMEOBJECT *object, GAMEOBJECT *target, int unknown);
+    void TakeOverGameObject2(GAMEOBJECT *object, GAMEOBJECT *vehicle, int blend_camera);
     extern float buck_xzrange;
     extern float buck_maxy;
     extern float buck_miny;
@@ -257,6 +257,21 @@ extern "C" {
     extern int FindTeleport_Direction;
     extern int CanDrawZipUpSwirls;
     extern int Done_AnyZipUp;
+    extern int Done_YodaTakeOver;
+    void Move_BEAST(GAMEOBJECT *object);
+    extern int Done_ATATTakeOver;
+    extern int Done_AnyGrabberTakeOver;
+    extern int Done_AnyBeastTakeOver;
+    extern int Done_AnyVehicleTakeOver;
+    extern int Done_AnyGetOut;
+    extern int g_unk0066b91c;
+    extern int MiniCutCam;
+    extern float g_unk0064d504;
+    extern float g_unk0064d4c8;
+    extern float g_unk0064d4cc;
+    extern float g_unk0064d4d0;
+    extern float g_unk0389f460;
+    void PlayDieSfx(GAMEOBJECT *object);
     extern int CUTSKIPLOCK;
     extern float TOGGLEHOLDTIME;
     extern GAMEOBJECT *player_tag_to;
@@ -288,7 +303,6 @@ extern "C" {
 
 /* Further on in the file in the original, not ported yet. */
 void HeadMovement(GAMEOBJECT *object);
-void ZipUpCode(GAMEOBJECT *object, int pressed);
 void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kinds, int attack, int attack_held, int colour);
 void InterfaceCode(GAMEOBJECT *object, int pressed, unsigned int kinds);
 int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int unknown, int remote);
@@ -299,10 +313,7 @@ void ForcePushCode(GAMEOBJECT *object, int held, int colour);
 void ForceThrowCode(GAMEOBJECT *object, int pressed, int model);
 int FindForcePushTarget(GAMEOBJECT *object, int pressed, int kind);
 void FUN_0048cf30(GAMEOBJECT *object, int pressed);
-void FUN_0048e280(GAMEOBJECT *object);
-void FUN_0048e5b0(GAMEOBJECT *object);
 void FUN_00499fb0(GAMEOBJECT *object, int pressed);
-extern "C" void TakeOverCode(GAMEOBJECT *object, int pressed);
 
 static void VuMtxRotateZ(NUMTX *m, int angle) {
     float c = NU_COS_LUT(angle);
@@ -1475,6 +1486,65 @@ extern "C" void ResetZipUps(WORLDINFO *world) {
     }
 }
 
+static ZIPUP *FUN_0048d7b0(GAMEOBJECT *object) {
+    ZIPUP *zipup = WORLD->zipups;
+    ZIPUP *nearest;
+    float nearest_distance;
+    float range;
+    float distance;
+    int i;
+    if (zipup == NULL) {
+        return NULL;
+    }
+    range = object->collision_radius + 0.25f;
+    range *= range;
+    nearest = NULL;
+    nearest_distance = 1000000.0f;
+    for (i = 0; i < WORLD->zipup_count; i++, zipup++) {
+        if (zipup->path != NULL && zipup->active) {
+            distance = NuVecDistSqr(&object->position, zipup->position, NULL);
+            if (distance < range && (nearest == NULL || distance < nearest_distance)) {
+                nearest_distance = distance;
+                nearest = zipup;
+            }
+        }
+    }
+    return nearest;
+}
+
+static int FUN_0048d860(ZIPUP *zipup) {
+    ZIPUP *other;
+    NUVEC start;
+    NUVEC landing;
+    float x;
+    float y;
+    float z;
+    int i;
+    if (zipup == NULL) {
+        return 0;
+    }
+    if (!(zipup->flags & 1)) {
+        return 1;
+    }
+    if (zipup->flags & 2) {
+        return 0;
+    }
+    other = WORLD->zipups;
+    start = ((NUVEC *)zipup->path->pts)[0];
+    for (i = 0; i < WORLD->zipup_count; i++, other++) {
+        if (other != zipup && other->active && (other->flags & 1)) {
+            landing = ((NUVEC *)other->path->pts)[2];
+            x = start.x - landing.x;
+            y = start.y - landing.y;
+            z = start.z - landing.z;
+            if (x * x + y * y + z * z < 1.35f * 1.35f) {
+                return !other->in_use;
+            }
+        }
+    }
+    return 1;
+}
+
 static __inline void GetZipUpStartPoint(GAMEOBJECT *object, NUVEC *position) {
     PLAYERCHARACTERCONFIG *character = object->character_data->game_character;
     int joint;
@@ -1684,6 +1754,114 @@ extern "C" void GrabVictim(GAMEOBJECT *object, GAMEOBJECT *victim) {
         object->player.force_opponent = NULL;
         object->player.unknown_55c = 0;
         object->player.flags_e20 &= ~0x2000000;
+    }
+}
+
+static void GrabCode(GAMEOBJECT *object) {
+    GAMEOBJECT *target;
+    NUVEC direction;
+    float *time;
+    float frame;
+    float before;
+    float after;
+    float speed;
+    u16 angle;
+    int joint;
+    if (object->player.character_context == CHARACTER_CONTEXT_GRAB) {
+        before = object->player.context_timer;
+        after = object->player.context_timer + FRAMETIME;
+        object->player.context_timer = after;
+        if (after >= object->player.context_duration || (object->player.context_animation != 31 && object->player.force_target == NULL)) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        } else {
+            target = object->player.force_target;
+            if (target != NULL && !object->player.unknown_e20_25) {
+                if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+                    time = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+                    if (time == NULL) {
+                        return;
+                    }
+                    frame = AnimListFrame(object->character_model, object->player.context_animation, 1);
+                    if (!(frame >= 1.0f && *time >= frame)) {
+                        return;
+                    }
+                    frame = AnimListFrame(object->character_model, object->player.context_animation, 2);
+                    if (!(frame >= 1.0f && *time <= frame)) {
+                        return;
+                    }
+                } else {
+                    frame = object->player.context_duration * 0.5f;
+                    if (!(before < frame && after >= frame)) {
+                        return;
+                    }
+                }
+                joint = object->character_data->game_character->weapon_joints[0];
+                if (object->origin_joint_ready && joint != -1 && object->character_model->points_of_interest[joint] != NULL &&
+                    NuVecDistSqr((NUVEC *)&object->player.locator_matrices[joint]._30, &target->collision_position, NULL) > 0.7f * 0.7f) {
+                    return;
+                }
+                if (target->id == 97 && object->player.context_animation == 31) {
+                    object->player.flags_e20 |= 0x2000000;
+                    if (target->player.character_context == 29 && target->player.force_target != NULL) {
+                        target->player.force_target->player.force_target = NULL;
+                    }
+                    ClearPlayerContext(target, 1);
+                    ResetPlayerContexts(&target->player);
+                    target->player.character_context = CONTEXT_EATEN;
+                    target->player.context_animation = 5;
+                    target->player.external_force = object->position;
+                    target->player.force_target = target;
+                    target->player.force_opponent = NULL;
+                    target->player.unknown_55c = 0;
+                    PlayDieSfx(target);
+                    object->player.flags_e24 |= 0x200;
+                } else if (!(target->character_data->game_character->flags & 0x8000)) {
+                    object->player.flags_e20 |= 0x2000000;
+                    PlaySfx("wpn_punch", &target->collision_position);
+                    objhitobj_noimpactsfx = 1;
+                    ObjHitObj(object, target, 2, 0);
+                    angle = NuAtan2D(target->collision_position.x - object->collision_position.x,
+                                     target->collision_position.z - object->collision_position.z);
+                    if (object->id == 122) {
+                        speed = target->character_data->game_character->run_speed;
+                    } else {
+                        speed = target->character_data->game_character->walk_speed;
+                    }
+                    direction.x = NU_SIN_LUT(angle);
+                    direction.z = NU_COS_LUT(angle);
+                    target->velocity.x += direction.x * speed;
+                    target->velocity.z += direction.z * speed;
+                }
+            }
+        }
+    }
+}
+
+static void BeastCrushCode(GAMEOBJECT *object) {
+    float *time;
+    float frame;
+    if (object->player.character_context == CHARACTER_CONTEXT_EAT) {
+        object->player.context_timer -= FRAMETIME;
+        if (object->player.context_timer <= 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            if (object->player.flags_e20 & 0x2000000) {
+                return;
+            }
+        } else {
+            time = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+            if (time == NULL) {
+                return;
+            }
+            frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
+            if (!(frame >= 1.0f && *time >= frame)) {
+                return;
+            }
+        }
+        if (object->player.force_target != NULL) {
+            KillGameObject(object->player.force_target, 2);
+        }
+        object->player.flags_e24 &= ~0x200;
+        object->player.flags_e20 |= 0x2000000;
     }
 }
 
@@ -6874,6 +7052,156 @@ static void DeactivatedCode(GAMEOBJECT *object) {
     }
 }
 
+static void ZipUpCode(GAMEOBJECT *object, int pressed) {
+    ZIPUP *zipup;
+    NUVEC *points;
+    NUVEC *hook;
+    NUVEC landing;
+    NUVEC rope;
+    float x;
+    float z;
+    float swing;
+    float before;
+    float half;
+
+    int angle;
+    int elevation;
+    int turn;
+    int pitch;
+    if (object->player.character_context == CONTEXT_ZIP_UP) {
+        if (!(object->player.attached_zipup->flags & 1) &&
+            NuVecDistSqr(&object->position, &((NUVEC *)object->player.attached_zipup->path->pts)[1], NULL) < 0.1f * 0.1f) {
+            StartJump(object, 6);
+            PlaySfx("GrapDetach", &object->collision_position);
+            if (object->flags_1fc & 0x80) {
+                Done_AnyZipUp = 1;
+            }
+            object->player.unknown_5b0 = NuVecXZDist(&object->position, &((NUVEC *)object->player.attached_zipup->path->pts)[2], NULL) /
+                                         object->character_data->game_character->jump_duration;
+            object->player.flags_e24 &= ~0x100;
+            object->player.attached_zipup->flags &= ~2;
+            object->player.attached_zipup = NULL;
+            return;
+        }
+        zipup = object->player.attached_zipup;
+        if (zipup->active && (zipup->flags & 2) && (object->player.flags_e24 & 0x100)) {
+            if (zipup->flags & 1) {
+                if (object->player.context_timer >= g_unk0064d4c8) {
+                    object->player.character_context = CHARACTER_CONTEXT_NONE;
+                    object->player.context_timer = 0.0f;
+                    zipup->occupant = NULL;
+                    object->player.flags_e24 &= ~0x100;
+                    object->player.attached_zipup->flags &= ~2;
+                    object->player.fall_animation_timer = MINFALLTIME;
+                    object->player.attached_zipup = NULL;
+                    object->player.unknown_662 = 0;
+                    object->target_velocity = v000;
+                    object->target_velocity.y = -1.0f;
+                    object->velocity = v000;
+                    object->velocity.y = -1.0f;
+                    PlaySfx("GrapDetach", &object->collision_position);
+                    if (object->flags_1fc & 0x80) {
+                        Done_AnyZipUp = 1;
+                    }
+                } else {
+                    zipup->flags |= 4;
+                    if (zipup->flags & 4) {
+                        angle = NuAtan2D(zipup->from_landing.x, zipup->from_landing.z);
+                        points = (NUVEC *)object->player.attached_zipup->path->pts;
+                        NuVecSub(&landing, &points[2], &points[1]);
+                        landing.y += g_unk0064d4d0;
+                        turn = 32768 - (u16)RotDiff(angle, NuAtan2D(landing.x, landing.z));
+                        turn = (int)(abs(turn) * 0.5f);
+                        if ((u16)angle > 32768) {
+                            angle += turn;
+                        } else {
+                            angle -= turn;
+                        }
+                        rope = zipup->from_landing;
+                        NuVecRotateY(&rope, &rope, (u16)-angle);
+                        swing = object->player.context_timer / g_unk0064d4c8 * 32768.0f;
+                        pitch = (int)((1.0f - (NU_SIN_LUT_F(swing + 16384.0f) + 1.0f) * 0.5f) * zipup->swing_angle);
+                        NuVecRotateX(&zipup->rope, &rope, pitch);
+                        NuVecRotateY(&zipup->rope, &zipup->rope, (u16)angle);
+
+                        zipup->rope.y *= 1.0f - (1.0f - g_unk0389f460) * NU_SIN_LUT_F(swing);
+                        NuVecAdd(&zipup->rope, &((NUVEC *)object->player.attached_zipup->path->pts)[1], &zipup->rope);
+                    }
+                    before = object->player.context_timer;
+                    object->player.context_timer += FRAMETIME;
+                    half = g_unk0064d4c8 * 0.5f - 0.2f;
+                    if (before < half && object->player.context_timer >= half) {
+                        PlaySfx("GrapSwing", &object->collision_position);
+                    }
+                }
+            } else {
+                object->player.context_timer += FRAMETIME;
+                PlaySfx("GrapWindLp", &object->collision_position);
+            }
+        } else {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            object->player.flags_e24 &= ~0x100;
+            zipup->flags &= ~2;
+            object->player.attached_zipup = NULL;
+        }
+    } else if (object->player.character_context == CHARACTER_CONTEXT_NONE || (CInfo[object->player.character_context].flags & 4) ||
+               object->player.character_context == CONTEXT_WEAPON_IN || object->player.character_context == CONTEXT_WEAPON_OUT) {
+        zipup = FUN_0048d7b0(object);
+        object->player.attached_zipup = zipup;
+        if (zipup != NULL) {
+            if (pressed && FUN_0048d860(zipup)) {
+                zipup->occupant = object;
+                object->player.flags_e24 |= 0x100;
+                object->player.character_context = CONTEXT_ZIP_UP;
+                object->player.attached_zipup->flags |= 2;
+                object->player.context_animation = 42;
+                points = (NUVEC *)object->player.attached_zipup->path->pts;
+                object->movement_facing_angle = NuAtan2D(points[2].x - points[0].x, points[2].z - points[0].z);
+                object->velocity.y = 0.0f;
+                if (object->character_data->game_character->variant == 1) {
+                    FastWeaponOut(object, 1);
+                }
+                object->player.context_timer = 0.0f;
+                PlaySfx("GrapAttach", &object->upper_position);
+                FastWeaponOut(object, 0);
+                object->player.jump_variant_state = 0;
+                hook = &((NUVEC *)object->player.attached_zipup->path->pts)[1];
+                x = hook->x - points[0].x;
+                z = hook->z - points[0].z;
+                elevation = NuAtan2D(hook->y - points[0].y, NuFsqrt(x * x + z * z));
+                turn = 16384 - abs(elevation);
+                if (elevation < 0) {
+                    turn = -turn;
+                }
+                object->player.unknown_662 = turn;
+                if (object->player.attached_zipup->flags & 1) {
+                    points = (NUVEC *)object->player.attached_zipup->path->pts;
+                    NuVecSub(&object->player.attached_zipup->from_landing, &points[0], &points[1]);
+                    points = (NUVEC *)object->player.attached_zipup->path->pts;
+                    NuVecSub(&landing, &points[2], &points[1]);
+                    landing.y += g_unk0064d4d0;
+                    object->player.attached_zipup->from_landing.x *= g_unk0064d4cc;
+                    object->player.attached_zipup->from_landing.y *= g_unk0064d4cc;
+                    object->player.attached_zipup->from_landing.y += object->scaled_height * g_unk0064d4d0;
+                    object->player.attached_zipup->from_landing.z *= g_unk0064d4cc;
+                    angle = NuAtan2D(object->player.attached_zipup->from_landing.x, object->player.attached_zipup->from_landing.z);
+                    rope = object->player.attached_zipup->from_landing;
+                    NuVecRotateY(&rope, &rope, -(u16)angle);
+                    NuVecRotateY(&landing, &landing, -(u16)angle);
+                    NuVecNorm(&rope, &rope);
+                    NuVecNorm(&landing, &landing);
+                    object->player.attached_zipup->swing_angle = NuACos(rope.y * landing.y + rope.z * landing.z);
+                    object->player.attached_zipup->rope = object->player.attached_zipup->from_landing;
+                    NuVecAdd(&object->player.attached_zipup->rope, &((NUVEC *)object->player.attached_zipup->path->pts)[1],
+                             &object->player.attached_zipup->rope);
+                }
+            } else {
+                SetHeadTarget(object, &((NUVEC *)zipup->path->pts)[1], 4, 2.0f, 1.0f, 2.0f);
+            }
+        }
+    }
+}
+
 static void TractorBeamCode(GAMEOBJECT *object) {
     GAMEOBJECT *other;
     NUVEC direction;
@@ -7438,6 +7766,156 @@ static void AwkwardShapeCode(GAMEOBJECT *object) {
     }
 }
 
+extern "C" void TakeOverCode(GAMEOBJECT *object, int pressed) {
+    GAMEOBJECT *target;
+    GAMEOBJECT *nearest;
+    NUVEC position;
+    float fraction;
+    float height;
+    float nearest_distance;
+    float distance;
+    float range;
+    float phase;
+    unsigned int buttons;
+    int animation;
+    int i;
+    if (object->player.character_context == CHARACTER_CONTEXT_GET_IN) {
+        target = object->player.force_target;
+        if (target == NULL) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            return;
+        }
+        object->player.context_timer += FRAMETIME;
+        if (object->player.context_timer >= object->player.context_duration) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            if (object->flags_1fc & 0x80) {
+                if (target->id == 42 && WORLD->level_idx == 140) {
+                    Done_ATATTakeOver = 1;
+                    GameCam_Blend(GameCam, 2.0f, 0.0f, 1);
+                } else if (target->id == 130 || target->id == 159) {
+                    Done_AnyGrabberTakeOver = 1;
+                } else if (target->character_data->move_fn == Move_BEAST) {
+                    Done_AnyBeastTakeOver = 1;
+                } else {
+                    Done_AnyVehicleTakeOver = 1;
+                }
+            }
+            if (WORLD->grabber != NULL && (object->player.force_target->id == 130 || object->player.force_target->id == 159)) {
+                PlaySfx("env_crane_in", &object->collision_position);
+            } else {
+                PlayLandSfx(object, 0);
+            }
+            NewBuzz(object->player.pad->bound_pad, 0.1f);
+            TakeOverGameObject2(object, object->player.force_target, 1);
+            return;
+        }
+        fraction = object->player.context_timer / object->player.context_duration;
+        GetTakeOverPos(target, &position);
+        object->position.x = (position.x - object->player.external_force.x) * fraction + object->player.external_force.x;
+        object->position.y = (position.y - object->player.external_force.y) * fraction + object->player.external_force.y;
+        object->position.z = (position.z - object->player.external_force.z) * fraction + object->player.external_force.z;
+        height = target->bounds_half_height;
+        if (object->player.context_animation == 6 && object->character_data->game_character->jump_height > height) {
+            height = object->character_data->game_character->jump_height;
+        }
+        if (target->id == 42 && WORLD->level_idx == 140) {
+            height = SpeederChaseATATInOutMul(&position, &object->player.external_force) * g_unk0064d504 * height;
+        }
+        phase = fraction * 32768.0f;
+        object->position.y += NU_SIN_LUT_F(phase) * height;
+        object->facing_angle = object->movement_facing_angle = object->movement_angle =
+            (int)(object->player.unknown_662 + RotDiff(object->player.unknown_662, object->player.force_target->movement_angle) *
+                                                   (1.0f - (NU_SIN_LUT_F(phase + 16384.0f) + 1.0f) * 0.5f));
+        return;
+    }
+    object->player.flags_e24 &= ~0x80;
+    target = object->player.takeover_source;
+    if (target != NULL) {
+        if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
+            if (!g_unk0066b91c || target->id != 25) {
+                buttons = target->player.pad->buttons_pressed;
+                if (object->flags_ef0 & 0x40000000) {
+                    buttons &= ~0x40;
+                }
+                if (target->player.character_context != CHARACTER_CONTEXT_TURN && (buttons & 0x50)) {
+                    ReleaseTakeOver(object);
+                    if (object->flags_1fc & 0x80) {
+                        Done_AnyGetOut = 1;
+                    }
+                    return;
+                }
+            }
+            SetTakeOverPosition(object, NULL);
+            object->player.takeover_timer = 1.0f;
+        } else if (object->character_data->game_character->variant == 12) {
+            if (CurrentAnim(&object->anim_packet) == 3 || CurrentAnim(&object->anim_packet) == 23) {
+                animation = 139;
+            } else {
+                animation = 138;
+            }
+            if (object->player.takeover_source->character_model->action_animations[animation] != NULL) {
+                object->player.takeover_source->player.context_animation = animation;
+            }
+        }
+        return;
+    }
+    if (object->player.takeover_timer >= 0.0f) {
+        object->player.takeover_timer -= FRAMETIME;
+        return;
+    }
+    if (!MiniCutCam && (object->flags_1fc & 0x80) && !object->dead && object->player.takeover_timer <= 0.0f &&
+        object->player.character_context != 44 &&
+        (object->player.character_context == CHARACTER_CONTEXT_NONE ||
+         (object->player.character_context == CONTEXT_JUMP && object->player.action_movement_state != 3 &&
+          object->player.action_movement_state != 4))) {
+        nearest = NULL;
+        nearest_distance = 9.0f;
+        if (object->ground_flags) {
+            for (i = 0, target = Obj; i < HIGHGAMEOBJECT; i++, target++) {
+                if (target->flags_1fc_bit_0 && target->character && !target->dead && target->player_index == -1 &&
+                    target->player.takeover_source == NULL && (target->character_data->game_character->flags & 0x40) &&
+                    (!(target->character_data->model_flags & 0x40000000) ||
+                     (target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED &&
+                      target->player.character_context != CONTEXT_BUCK)) &&
+                    !(target->portal_flags & 0x200000)) {
+                    if (object->character_data->model_flags & 0x40) {
+                        if (target->id != 159) {
+                            continue;
+                        }
+                    } else if (target->id == 159) {
+                        continue;
+                    }
+                    if (target->id == 42 && WORLD->level_idx == 140) {
+                        if (object->floor_surface == 19) {
+                            nearest = target;
+                        }
+                    } else if (!(object->collision_min.y > target->collision_max.y) &&
+                               !(object->collision_max.y < target->collision_min.y)) {
+                        range = target->bounds_radius + target->bounds_radius + object->bounds_radius;
+                        position.x = target->collision_position.x - object->collision_position.x;
+                        position.z = target->collision_position.z - object->collision_position.z;
+                        if (position.x * object->facing_direction.x + position.z * object->facing_direction.z > 0.0f) {
+                            distance = position.x * position.x + position.z * position.z;
+                            if (distance < range * range && distance < nearest_distance) {
+                                nearest = target;
+                                nearest_distance = distance;
+                            }
+                        }
+                    }
+                }
+            }
+            if (nearest != NULL) {
+                if (pressed || (nearest->id == 42 && WORLD->level_idx == 140)) {
+                    TakeOver2GetIn(object, nearest);
+                } else {
+                    object->player.flags_e24 |= 0x80;
+                    nearest->player.flags_e24 |= 0x40;
+                }
+            }
+        }
+    }
+}
+
 void Move_PROTOCOL(GAMEOBJECT *object) {
     ResetCode(object);
     FUN_00498a30(object);
@@ -7753,8 +8231,8 @@ extern "C" void Move_BEAST(GAMEOBJECT *object) {
     }
     DeactivatedCode(object);
     if (object->id == 122) {
-        FUN_0048e5b0(object);
-        FUN_0048e280(object);
+        BeastCrushCode(object);
+        GrabCode(object);
     }
     if (object->id == 132) {
         PunchCode(object, pad->buttons_pressed & 0x80, 0, 0, 1, object->player_controlled ? 1.0f : 2.0f);
@@ -8522,6 +9000,93 @@ void Move_WEIRDO(GAMEOBJECT *object) {
     HairMovement(object);
 }
 
+extern "C" void TakeOverYoda(GAMEOBJECT *object, GAMEOBJECT *vehicle, int blend_camera) {
+    ReleaseForce(object, 0);
+    ReleaseBuildIt(object, 0);
+    ReleasePush(object);
+    ResetPlayerContexts(&object->player);
+    if (!(object->combat_flags & 4)) {
+        FUN_0048f7d0(object);
+    }
+    object->player.takeover_source = vehicle;
+    vehicle->player.takeover_source = object;
+    object->reciprocal_target = NULL;
+    vehicle->reciprocal_target = NULL;
+    object->player.takeover_owner = vehicle;
+    object->player.character_context = CHARACTER_CONTEXT_BEEN_TAKEN_OVER;
+    SetRideAction(object, object->player.takeover_source);
+    object->player.takeover_timer = 1.0f;
+    object->player.external_force = object->position;
+    if (blend_camera) {
+        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+    }
+    NewBuzz(vehicle->player.pad->bound_pad, 0.1f);
+    GameCam_Judder(GameCam, 0.1f, 0, NULL);
+    Done_YodaTakeOver = 1;
+}
+
+extern "C" void TakeOverGameObject2(GAMEOBJECT *object, GAMEOBJECT *vehicle, int blend_camera) {
+    AISCRIPTPROCESS object_processor;
+    AISCRIPTPROCESS vehicle_processor;
+    unsigned int object_controlled;
+    unsigned int vehicle_controlled;
+    if (object != NULL && object->flags_1fc_bit_0 && vehicle != NULL && vehicle->flags_1fc_bit_0 &&
+        object->player.takeover_source == NULL && vehicle->player.takeover_source == NULL) {
+        if (object->flags_ef0 & 0x40000000) {
+            TakeOverYoda(object, vehicle, blend_camera);
+            return;
+        }
+        if (WORLD->level_idx == 140 && disable_narrow_socks == 0 && object->player_controlled) {
+            blend_camera = 1;
+        }
+        object_processor = object->ai_packet.processor;
+        vehicle_processor = vehicle->ai_packet.processor;
+        object_controlled = object->ai_controlled;
+        vehicle_controlled = vehicle->ai_controlled;
+        RegisterTakeOverObject(vehicle);
+        if (TagCode(object, vehicle, 1)) {
+            if (AIScriptSetBaseScriptStateByName(&vehicle->ai_packet.processor, "JustBeenTakenOver")) {
+                AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)vehicle, &vehicle->ai_packet, &vehicle->ai_packet.processor, FRAMETIME);
+            }
+            object->ai_packet.processor = vehicle_processor;
+            AICreatureResumeScript(object);
+            vehicle->ai_packet.processor = object_processor;
+            object->ai_controlled = vehicle_controlled;
+            vehicle->ai_controlled = object_controlled;
+            ReleaseForce(object, 0);
+            ReleaseBuildIt(object, 0);
+            ReleasePush(object);
+            ResetPlayerContexts(&object->player);
+            if (!(object->combat_flags & 4)) {
+                FUN_0048f7d0(object);
+            }
+            object->player.takeover_source = vehicle;
+            vehicle->player.takeover_source = object;
+            object->reciprocal_target = NULL;
+            vehicle->reciprocal_target = NULL;
+            object->player.takeover_owner = vehicle;
+            object->player.character_context = CHARACTER_CONTEXT_BEEN_TAKEN_OVER;
+            SetRideAction(object, object->player.takeover_source);
+            object->player.takeover_timer = 1.0f;
+            object->player.external_force = object->position;
+            if (blend_camera) {
+                GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+            }
+            if (vehicle->character_data->game_character->hover_height > 0.0f) {
+                vehicle->velocity.y -= object->character_data->game_character->jump_speed * 0.5f;
+            }
+        }
+    }
+}
+
+extern "C" void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *vehicle, int blend_camera, int immediate) {
+    if (immediate) {
+        TakeOverGameObject2(object, vehicle, blend_camera);
+    } else {
+        TakeOver2GetIn(object, vehicle);
+    }
+}
+
 extern "C" void ReStoreStatusTakeOverObjectSys(int restore_progress) {
     GAMEOBJECT *object;
     GAMEOBJECT *controller;
@@ -8571,7 +9136,7 @@ extern "C" void ReStoreStatusTakeOverObjectSys(int restore_progress) {
                 SnapCreaturePos(takeoverobjects[i].object, &controller->position, controller->movement_angle,
                                 &controller->ai_packet.pathinfo, 1);
                 InitPlayerAI(controller);
-                FUN_004a2530(controller, takeoverobjects[i].object, 0);
+                TakeOverGameObject2(controller, takeoverobjects[i].object, 0);
             } else {
                 SnapCreaturePos(takeoverobjects[i].object, &takeoverobjects[i].position, takeoverobjects[i].angle, NULL, 1);
             }
