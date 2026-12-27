@@ -11,7 +11,9 @@
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
 #include "legoapi/gamepads.h"
+#include "legogame/hub.h"
 #include "legogame/missions.h"
+#include "legogame/panel.h"
 #include "legogame/players.h"
 
 extern "C" {
@@ -48,6 +50,8 @@ extern "C" {
     extern char *g_unk036f7700[];
     extern int language;
     extern int customise_quit;
+    extern int g_unk037063c8;
+    extern unsigned char g_unk03710b2e;
     extern int g_unk0064f714;
     /* The time and the count of the repeats of each direction, by player. */
     extern float g_unk03706268[2];
@@ -69,6 +73,7 @@ extern "C" {
 }
 
 int GetMenuID(void);
+extern NUMTL *ScreenFadeMtl;
 
 extern CUSTOMISECATEGORY g_unk00643600[CUSTOM_CATEGORIES];
 extern float g_unk0064366c;
@@ -76,6 +81,8 @@ extern float g_unk00643670;
 extern float g_unk00643674;
 extern float g_unk00643678;
 extern float g_unk0064367c;
+extern float g_unk00643680;
+extern float g_unk00643684;
 extern int g_unk00641ca0[2];
 extern float g_unk00641cac;
 extern NUVEC g_unk00641cb4;
@@ -1212,4 +1219,106 @@ extern "C" void Customise_Draw3D(void) {
         }
     }
     SetLevelLights(1.0f);
+}
+
+/* The icons of the players, what their buttons do and the arrows round the name. */
+extern "C" void Customise_MenuDrawPanel(void) {
+    int index;
+    int count;
+    int other[2];
+    int alternate[2];
+    int select[2];
+    int back[2];
+    int side;
+    int colour;
+    int i;
+    float alpha;
+    float size;
+    float x;
+    float y;
+
+    Customiser_GetActiveWeirdoIndex(&index, &count);
+    alpha = MapPacket.active_player[0] ? 1.0f : DROPINALPHA;
+    DrawPlayerIcon(MapPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 0x1c7, alpha, alpha, 1);
+    alpha = MapPacket.active_player[1] ? 1.0f : DROPINALPHA;
+    DrawPlayerIcon(MapPacket.player_model[1], ICONX, STATSPOSY, 0.0f, ICONSIZE, 0x1c5, alpha, alpha, 1);
+    select[0] = select[1] = count == 1 ? 0x51 : -1;
+    other[0] = other[1] = 0x53;
+    alternate[0] = alternate[1] = -1;
+    if (GAMEDEMO) {
+        if (MapPacket.active_player[0] && MapPacket.active_player[1]) {
+            if (MapPacket.selected[0]) {
+                select[0] = -1;
+                other[0] = -1;
+                back[0] = 0x2d8;
+            } else {
+                back[0] = 0x56;
+            }
+            if (MapPacket.selected[1]) {
+                select[1] = -1;
+                other[1] = -1;
+                back[1] = 0x2d8;
+            } else {
+                back[1] = 0x56;
+            }
+        } else {
+            back[0] = back[1] = 0x2ca;
+        }
+    } else {
+        for (i = 0; i < 2; i++) {
+            if (count == 1 && MapPacket.customise_other_player[i]) {
+                side = i == 0;
+            } else {
+                side = i;
+            }
+            if (g_unk00661f90[side] == CUSTOMISE_NAME_EDIT) {
+                select[i] = -1;
+                back[i] = -1;
+                other[i] = -1;
+                alternate[i] = 0x14e;
+            } else if (g_unk00661f90[side] == 0) {
+                alternate[i] = 0x14d;
+            } else {
+                alternate[i] = 0x14f;
+            }
+            if (g_unk00661fdc[side] > 0.0f && MapPacket.active_player[i]) {
+                x = (g_unk037130a0[side].x + 1.0f) * 0.5f;
+                if (count == 2) {
+                    x += side == 0 ? -(g_unk00643674 * 0.5f) : g_unk00643674 * 0.5f;
+                }
+                size = g_unk00643680;
+                if (g_unk03710b2e) {
+                    size = g_unk00643680 * 0.8f;
+                }
+                NuRndrRect2di((int)((x - size * 0.5f) * 10240.0f), (int)((0.825f - g_unk00643684 * 0.5f) * 3584.0f), (int)(size * 10240.0f),
+                              (int)(g_unk00643684 * 3584.0f), (int)(g_unk00661fdc[side] * 96.0f) << 24, ScreenFadeMtl);
+            }
+            back[i] = -1;
+            if (g_unk00661f90[0] != CUSTOMISE_NAME_EDIT && g_unk00661f90[1] != CUSTOMISE_NAME_EDIT) {
+                back[i] = g_unk037063c8 ? 0x52 : 0x2c5;
+            }
+        }
+    }
+    DrawPlayerIconPrompts(MapPacket.active_player[0], select[0], 1.0f, other[0], back[0], alternate[0], MapPacket.active_player[1],
+                          select[1], 1.0f, other[1], back[1], alternate[1]);
+    colour = menu_flash ? 0xbf : 0xff;
+    x = -ICONX;
+    for (i = 0; i < 2; i++, x += ICONX * 2.0f) {
+        if (count == 1 && MapPacket.customise_other_player[i]) {
+            side = i == 0;
+        } else {
+            side = i;
+        }
+        if (MapPacket.active_player[i] && g_unk00661f90[side] != CUSTOMISE_NAME_EDIT) {
+            y = STATSPOSY - 0.225f;
+            Text3D("<", x - 0.05f - (g_unk00661fa4[i] ? 0.05f * 0.3f : 0.0f), y, 1.0f, 0.5f, 0.5f, 0.5f, 0, colour, colour, colour);
+            Text3D(">", x + (g_unk00661fa0[i] ? 0.05f * 0.3f : 0.0f) + 0.05f, y, 1.0f, 0.5f, 0.5f, 0.5f, 0, colour, colour, colour);
+            Text3DEx((unsigned char *)"\xc2\xac", x, y - -0.07f - (g_unk00661fb0[i] ? -0.07f * 0.3f : 0.0f), 1.0f, 0.5f, 0.5f, 0.5f, 0,
+                     colour, colour, colour, g_unk00661ff4[side] > 0 ? 0x80 : 0x20);
+            Text3DEx((unsigned char *)"\xc2\xa3", x, y + (g_unk00661be8[i] ? -0.07f * 0.3f : 0.0f) - 0.07f, 1.0f, 0.5f, 0.5f, 0.5f, 0,
+                     colour, colour, colour, g_unk00661ff4[side] < 8 ? 0x80 : 0x20);
+            SmartTextEx((unsigned char *)TTab[0x2d6], x, STATSPOSY - 0.375f, 1.0f, 0.3f, 0.3f, 0.3f, 0, colour, colour, colour, 0.15f, 1,
+                        NULL, 0, 0x80);
+        }
+    }
 }

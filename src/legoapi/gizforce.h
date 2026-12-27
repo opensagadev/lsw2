@@ -40,15 +40,21 @@ typedef struct gizforce_config_s {
 
         struct {
             u16 light_side : 1; /* 0, a jedi can use it */
-            u16 unknown_1 : 2;
+            u16 unknown_1 : 1;
+            u16 unknown_2 : 1;
             u16 dark_side : 1; /* 3, only the dark side can use it */
             u16 reflected : 1; /* 4, DrawForceReflections */
-            u16 unknown_5 : 2;
+            u16 unknown_5 : 1;
+            u16 unknown_6 : 1;
             u16 fixed_pickups : 1; /* 7, AddPickups' last argument but one */
             u16 one_time : 1;      /* 8, does nothing any more once complete */
-            u16 unknown_9 : 4;
+            u16 unknown_9 : 1;
+            u16 unknown_10 : 1;
+            u16 unknown_11 : 1;
+            u16 unknown_12 : 1;
             u16 unknown_13 : 1; /* 13, a push block that does not move */
-            u16 unknown_14 : 2;
+            u16 unknown_14 : 1;
+            u16 unknown_15 : 1;
         };
     };
 
@@ -218,6 +224,10 @@ typedef struct GIZFORCEGROUP {
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+    /* edfor.c */
+    int edforLoadPage(char *file, WORLDINFO *world);
+    void edforForceObjectsReset(WORLDINFO *world);
 
     GIZFORCE *FindForceObject(WORLDINFO *world, char *name, NUHSPECIAL *special);
     int NumberForceObjects(WORLDINFO *world, struct GameObject_s *object, int check_object, int ignore_range);

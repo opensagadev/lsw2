@@ -141,7 +141,7 @@ extern "C" {
     void SetGameFog(void);
     void DrawExplosions(void);
     void ViewCamDraw(void);
-    void FUN_00424dc0(int unknown);
+    void DrawGameObjectsProcess(int unknown);
     void FUN_004a5200(void);
     void DrawForceReflections(WORLDINFO *world);
     void Spinners_DrawReflections(WORLDINFO *world);
@@ -393,7 +393,7 @@ void NuMainRenderWorld(void) {
     SetSpotLightMode();
     g_unk0063c07c = GameCam;
     if (CUTSTOPGAME == 0) {
-        FUN_00424dc0(1);
+        DrawGameObjectsProcess(1);
     }
     NuRndrBeginScene(1);
     process_shadowmap_casting();

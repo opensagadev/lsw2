@@ -57,8 +57,6 @@ extern "C" {
     extern u64 g_unk037076c0[6]; /* a bit for each force object that has given its pickups */
     extern u16 g_unk03710b32[];  /* by level, a bit for each minikit piece */
 
-    void FUN_0042dde0(WORLDINFO *world);
-    void FUN_0042d890(char *file, WORLDINFO *world);
     void CheckOverflow(WORLDINFO *world);
     void MakePartVector(NUVEC *result, NUVEC *momentum, float scale);
     int Draw3DObject(int object, NUVEC *position, u16 x_rotation, u16 y_rotation, u16 z_rotation, float x_scale, float y_scale,
@@ -152,12 +150,12 @@ extern "C" void LoadForceFile(WORLDINFO *world) {
     world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
     world->force_configs = (GIZFORCE_CONFIG *)world->giz_buffer.voidptr;
     world->giz_buffer.intaddr += MAX_FORCES * sizeof(GIZFORCE_CONFIG);
-    FUN_0042dde0(world);
+    edforForceObjectsReset(world);
     world->force_reflection_count = 0;
     world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
     sprintf(file, "%s.for", world->config_file);
     if (NuFileExists(file)) {
-        FUN_0042d890(file, world);
+        edforLoadPage(file, world);
     }
     for (i = 0; i < world->force_count; i++) {
         if (world->forces[i].config->reflected) {

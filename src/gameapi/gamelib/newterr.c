@@ -94,7 +94,7 @@ typedef struct TERRAIN_SPHERE {
 } TERRAIN_SPHERE;
 
 static TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8];
-static i16 TerrImpact;
+i16 TerrImpact;
 static TERRAIN_LAST_IMPACT TerrLastImpact;
 static NUVEC TerrImpactPos;
 static NUVEC TerrImpactNormal;

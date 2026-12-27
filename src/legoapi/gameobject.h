@@ -258,7 +258,9 @@ typedef struct PLAYERPACKET {
         u16 flags_e24;
 
         struct {
-            u16 : 5;
+            u16 : 1;
+            u16 origin_joint_was_ready : 1;
+            u16 : 3;
             u16 weapon_was_out : 1; /* before the punch */
             u16 : 4;
             u16 boundary_turn : 1;
@@ -618,7 +620,7 @@ typedef struct GameObject_s {
             unsigned int no_time_based_update : 1;
             unsigned int : 1;
             unsigned int awkward_shape_override : 1;
-            unsigned int : 1;
+            unsigned int previous_model_draw_result : 1;
             unsigned int being_towed : 1;
             unsigned int ignore_slide_terrain : 1;
             unsigned int flags_ef4_bit_8 : 1;

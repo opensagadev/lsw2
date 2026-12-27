@@ -28,8 +28,17 @@ extern "C" {
     void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim);
     float GetVehicleHoverHeight(GAMEOBJECT *object, float *offset);
     void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object);
+    int UnderWater(GAMEOBJECT *object);
+    int IntersectWater(GAMEOBJECT *object);
+    void BigJumpCode(GAMEOBJECT *object);
+    void FUN_0049c400(GAMEOBJECT *object);
+    void TagCheck(GAMEOBJECT *object);
+    void ApplyGravity(GAMEOBJECT *object, float *gravity, float hover_height, float seek_rate, float *ground_height);
+    void TakeOverCode(GAMEOBJECT *object, int pressed);
 #ifdef __cplusplus
 }
+void Move_SPEEDERBIKE(GAMEOBJECT *object);
+void Move_FIGHTER(GAMEOBJECT *object);
 void BobaRocket_Deflect(struct PART_s *part);
 #endif
 

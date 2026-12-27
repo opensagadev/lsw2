@@ -140,6 +140,9 @@ extern "C" {
     extern float EShadY;
     extern float TerrainShadowHeight;
 
+    /* What the last slide over the terrain ran into: 1 terrain with a surface, 2 without, 0 nothing. */
+    extern i16 TerrImpact;
+
     extern struct TERRAIN_SET *CurrentTerrain;
 
     void TerrainSetCur(void *CurrentScene);

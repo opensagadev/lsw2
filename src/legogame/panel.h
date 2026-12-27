@@ -50,6 +50,8 @@ extern "C" {
     void DrawPlayerHud(int paused);
     void ResetPanelPositions(void);
     void DrawPlayerIcon(int model, float x, float y, float z, float scale, int frame, float alpha, float frame_alpha, int draw_model);
+    void DrawPlayerIconPrompts(int active0, int select0, float alpha0, int other0, int back0, int alternate0, int active1, int select1,
+                               float alpha1, int other1, int back1, int alternate1);
     void DrawBossHitPoints(GAMEOBJECT *object);
     void DrawMeleeTargetsRows(i16 *models, int unused, float *alphas, int count);
     void DrawMeleeTargetsNumber(i16 *models, char *counts, int number, char reset);
