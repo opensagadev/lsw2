@@ -1607,7 +1607,7 @@ void ClearLastSafeTakeOver(GAMEOBJECT *object) {
     }
 }
 
-int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection) {
+int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection, int unused) {
     if (object->dead != 0) {
         return 0;
     }

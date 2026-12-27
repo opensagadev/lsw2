@@ -42,7 +42,7 @@ extern "C" {
     GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, float radius, float range_squared,
                                  unsigned int model_mask, int directional, int require_drawn, int bolt_id);
     void ClearLastSafeTakeOver(GAMEOBJECT *object);
-    int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection);
+    int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection, int unused);
     void KillParts_SpeederBike(ADDPART *params, int unused1, int unused2, GAMEOBJECT *object);
     void InstantKillParts(GAMEOBJECT *object, int mode, float vertical_scale);
     /* The sort of attacker: 2 a computer player, 4 a player, 8 a baddie, 0x10 a goodie, 0x20 neither. */
