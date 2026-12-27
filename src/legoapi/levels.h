@@ -39,7 +39,7 @@ typedef struct level_data_s { // size 0x78
     void (*init)(void *world);                                 // 0x014
     void (*reset)(void *world);                                // 0x018
     void (*update)(void *world);                               // 0x01c
-    unsigned char pad_020[4];                                  // 0x020
+    void (*always_update)(void *world);                        // 0x020
     void (*draw)(void *world);                                 // 0x024
     void (*draw_panel)(void *world);                           // 0x028
     i16 music_index;                                           // 0x02c

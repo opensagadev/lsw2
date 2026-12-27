@@ -417,6 +417,7 @@ address,symbol,size,ctype,unit
 0x00423dd0,_ResetAICreatures,409,,legogame/creature.cpp
 0x00423f70,_AddCreature,930,,legogame/creature.cpp
 0x00424860,?DrawCharacterModel@@YAEPAUCHARACTER_MODEL_LAYERS@@PAUANIMPACKET@@PAUnumtx_s@@222PAUGameObject_s@@I@Z,,,
+0x00424dc0,_FUN_00424dc0,,,
 0x00425e40,?DrawGameObjectsDraw@@YAXXZ,452,,legogame/creature.cpp
 0x00426010,?DrawGameObjects@@YAXXZ,96,,legogame/creature.cpp
 0x00426070,_ActivateCharacter,490,,legogame/creature.cpp
@@ -526,6 +527,7 @@ address,symbol,size,ctype,unit
 0x0042e5e0,_UpdateExplosions,99,,legoapi/explosions.cpp
 0x0042e650,_Faders_Configure,714,,legoapi/faders.cpp
 0x0042e930,_Faders_Reset,69,,legoapi/faders.cpp
+0x0042e980,_FUN_0042e980,,,
 0x0042ebe0,_PlayFMV,,,
 0x0042ed10,?PlayAnim@@YAXPAUnuinstanim_s@@PAMMH@Z,170,,legogame/gizforce.cpp
 0x0042edc0,_InitForceOnScreenTab,112,,legogame/gizforce.cpp
@@ -584,6 +586,8 @@ address,symbol,size,ctype,unit
 0x00434c10,_HitForce,,,
 0x004350e0,_ResetForce,,,
 0x00435f30,_ResetBlowUps,,,
+0x00436060,_FUN_00436060,,,
+0x004372d0,_FUN_004372d0,,,
 0x004373e0,_AdaptiveDifficultyChange,120,,legogame/game.cpp
 0x00437460,_AdaptiveDifficultyUpdate,196,,legogame/game.cpp
 0x00437530,_GameBufferAlloc,81,,legogame/game.cpp
@@ -706,6 +710,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1069,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2417,,legogame/game_obj.cpp
+0x00443f80,_FUN_00443f80,,,
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -1451,6 +1456,10 @@ address,symbol,size,ctype,unit
 0x00479af0,_ResetWorldInfo,,,
 0x00479cc0,_LoadWorldInfo,,,
 0x0047a670,_InitWorldInfo,1594,,legogame/levels.cpp
+0x0047acb0,?EndPerm@@YAXXZ,120,,legogame/main.cpp
+0x0047ad30,?UpdateFrameCounters@@YAXXZ,116,,legogame/main.cpp
+0x0047adb0,?NuMainUpdateFrame@@YAXPAH@Z,1676,,legogame/main.cpp
+0x0047b440,?NuMainRenderWorld@@YAXXZ,942,,legogame/main.cpp
 0x0047c7e0,legoapi/bolts.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047c7e0,legoapi/spinners.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047ca60,_Map_InitSelectMode,,,
@@ -1756,6 +1765,7 @@ address,symbol,size,ctype,unit
 0x004a27f0,_ReStoreStatusTakeOverObjectSys,477,,legogame/move.cpp
 0x004a2a20,?ForceCode@@YAXPAUGameObject_s@@HHHH@Z,,,
 0x004a46c0,?FindForcePushTarget@@YAHPAUGameObject_s@@HH@Z,,,
+0x004a5200,_FUN_004a5200,,,
 0x004a5d10,legogame/move.cpp:?ZapCode@@YAXPAUGameObject_s@@HH@Z,1958,,
 0x004a64c0,legogame/move.cpp:?FireCode@@YAXPAUGameObject_s@@HHMH@Z,1904,,
 0x004a72c0,legogame/move.cpp:?AwkwardShapeCode@@YAXPAUGameObject_s@@@Z,747,,
@@ -1814,6 +1824,8 @@ address,symbol,size,ctype,unit
 0x004ae1d0,_ObstacleChains_FindPhase,107,,legoapi/obstacles.cpp
 0x004ae240,legoapi/obstacles.cpp:?Obstacle_ChainBackwards@@YAHPAUWORLDINFO_s@@PAUobstacle_s@@@Z,336,,
 0x004ae390,_ObstacleChains_Update,1463,,legoapi/obstacles.cpp
+0x004ae950,_FUN_004ae950,,,
+0x004afd00,_FUN_004afd00,,,
 0x004afd00,_Obstacles_Draw,3387,,legoapi/obstacles.cpp
 0x004b0a40,_ObstacleChains_Reset,51,,legoapi/obstacles.cpp
 0x004b0a80,_Obstacles_OpenAllDoors,11,,legoapi/obstacles.cpp
@@ -1855,6 +1867,7 @@ address,symbol,size,ctype,unit
 0x004b52b0,_SetHintComplete,106,,legoapi/hint.cpp
 0x004b5320,_SetHint,303,,legoapi/hint.cpp
 0x004b5450,_CancelHint,76,,legoapi/hint.cpp
+0x004b54a0,_FUN_004b54a0,,,
 0x004b6e30,_ExpandHintMessage,268,,legoapi/hint.cpp
 0x004b6f40,_SpeederChase_DrawMeleeTargets,483,,legoapi/hint.cpp
 0x004b7130,_DrawHint,1002,,legoapi/hint.cpp
@@ -1986,6 +1999,8 @@ address,symbol,size,ctype,unit
 0x004c2240,_PauseGame,,,
 0x004c2400,_ResumeGame,,,
 0x004c2480,_IsSRHacked1,,,
+0x004c24b0,_FUN_004c24b0,,,
+0x004c2620,_UpdateStarField,,,
 0x004c2670,_InitLevVehicle,,,
 0x004c27a0,_CompleteLevel,,,
 0x004c2820,_IsSRHacked3,,,
@@ -2102,6 +2117,7 @@ address,symbol,size,ctype,unit
 0x004d8450,_Text_MakeTime,348,,legoapi/text.c
 0x004d85b0,_ResetTimer,46,,legoapi/timing.c
 0x004d85e0,_UpdateTimer,80,,legoapi/timing.c
+0x004d8630,_GameTiming,,,
 0x004d88d0,legoapi/obstacles.cpp:_VuMtxRotateY,,,
 0x004d88d0,legogame/gizmopickup.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,182,,
 0x004d88d0,legogame/move.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,,,
@@ -2123,6 +2139,7 @@ address,symbol,size,ctype,unit
 0x004d9b80,_CreateTurretSys,69,,legoapi/gizturret.cpp
 0x004d9bd0,?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z,353,,legoapi/gizturret.cpp
 0x004d9d40,_GetTurretPos,91,,legoapi/gizturret.cpp
+0x004d9fb0,_FUN_004d9fb0,,,
 0x004dad20,_CreateTurret,,,
 0x004dade0,_FUN_004dade0,,,
 0x004dade0,_StoreProgressTurrets,100,,legoapi/gizturret.cpp
@@ -2325,17 +2342,22 @@ address,symbol,size,ctype,unit
 0x004ecbb0,_InitParts,303,,gameapi/effects/objects/part.c
 0x004ecce0,?PartUpdate_Torp@@YAXPAUPART_s@@@Z,,,
 0x004ecce0,_CheckOverflow,,,
+0x004ecce0,_DrawExplosions,,,
 0x004ecce0,_EdFileSetReadWrongEndianess,,,
 0x004ecce0,_LightEverythingInEditor,,,
 0x004ecce0,_NuEmptyFolded,,,
 0x004ecce0,_NuPSFileInitDevices,,,
 0x004ecce0,_NuSound3AddRumble,,,
+0x004ecce0,_NuSound3SetDPL,,,
+0x004ecce0,_NuSound3SetRumblePads,,,
 0x004ecce0,_NuSound3SetSFXPitch,,,
+0x004ecce0,_NuSound3UpdateRumble,,,
 0x004ecce0,_NuSoundCancelCheckStereo,,,
 0x004ecce0,_NuSoundClearLoopHold,,,
 0x004ecce0,_NuSoundFlushLoops,,,
 0x004ecce0,_SetGameFog,,,
 0x004ecce0,_StartCutAudio,,,
+0x004ecce0,_ViewCamDraw,,,
 0x004ecce0,_edanimRegisterBaseScene,,,
 0x004ecce0,_edbitsSoundPlay,,,
 0x004ecce0,_pc_storescreendata,,,
@@ -4333,6 +4355,7 @@ address,symbol,size,ctype,unit
 0x0056f7f0,_NuWaterReset,,,
 0x0056f810,_FUN_0056f810,,,
 0x0056f9f0,_NuWaterReleaseForReset,26,,nu2api/nu3d/pc/nulight.c
+0x0056fbc0,_NuWaterSpeed,,,
 0x0056fbf0,_NuWaterInit,,,
 0x0056fe50,_NuQFntPushPrintMode,50,,nu2api/nu3d/nuqfnt.c
 0x0056fe90,_NuQFntPopPrintMode,28,,nu2api/nu3d/nuqfnt.c
@@ -5183,6 +5206,7 @@ address,symbol,size,ctype,unit
 0x0059f2a0,_PCEffectsOnResetDevice,,,
 0x005a15b0,_PCEffectEnd,,,
 0x005a15f0,_PCEffectBegin,,,
+0x005a1630,_FUN_005a1630,,,
 0x005a1650,_PCSelectEffect,,,
 0x005a20b0,_d3dCreateDevice,67,,nu2api/nuwin32/d3dCalls.cpp
 0x005a2100,_PCDeviceIsAbsent,23,,nu2api/nuwin32/d3dCalls.cpp
@@ -7521,6 +7545,7 @@ address,symbol,size,ctype,unit
 0x005eb380,??_C@_0N@ODPKNPFD@snake_catch2?$AA@,,,
 0x005eb390,??_C@_0N@MINHIMJA@snake_catch1?$AA@,,,
 0x005eb3a0,??_C@_0N@KJDLGEBA@snake_reward?$AA@,,,
+0x005eb4a0,__real@426fffff,,,
 0x005eb4b0,__real@3ff0000000000000,,,
 0x005eb570,??_C@_02GFKOMOKH@?5?$CI?$AA@,,,
 0x005eb57c,??_C@_08EDHHFGEO@MenuBack?$AA@,,,
@@ -9826,8 +9851,11 @@ address,symbol,size,ctype,unit
 0x0064c82c,_RoomVisible,,,
 0x0064c82c,_g_unk0064c82c,,,
 0x0064c830,_g_unk0064c830,,,
+0x0064c8d8,_g_unk0064c8d8,,,
+0x0064c8dc,_NuMainRendererControl,,,
 0x0064c8e0,_g_unk0064c8e0,,,
 0x0064c8e4,_pause_i_pad,,,
+0x0064c8ec,_drawgameobjects,,,
 0x0064c980,_PANEL_REDBRICKSCALE,,,
 0x0064c9cc,_g_unk0064c9cc,,,
 0x0064c9d4,_g_unk0064c9d4,,,
@@ -10810,14 +10838,21 @@ address,symbol,size,ctype,unit
 0x0066a3c8,_vehicle_scene,,,
 0x0066a3cc,_backdrop_scene,,,
 0x0066a3d0,_g_unk0066a3d0,,,
+0x0066a3d8,_permbuffer_base,,,
 0x0066a3dc,_g_unk0066a3dc,,,
 0x0066a3e0,_g_unk0066a3e0,,,
 0x0066a3e4,_perm_debrissys,,,
+0x0066a3e8,_characterbuffer_base,,,
 0x0066a3ec,_characterbuffer_ptr,,,
 0x0066a3ec,_g_unk0066a3ec,,,
 0x0066a3f0,_characterbuffer_end,,,
 0x0066a3f0,_g_unk0066a3f0,,,
+0x0066a3f4,_superbuffer_ptr,,,
+0x0066a3f8,_superbuffer_base,,,
 0x0066a3fc,_g_unk0066a3fc,,,
+0x0066a400,_g_unk0066a400,,,
+0x0066a40c,_do_multiframe_update,,,
+0x0066a410,_g_unk0066a410,,,
 0x0066a890,_g_unk0066a890,,,
 0x0066a89c,_map_forceshopsave,,,
 0x0066a8d0,_gfxsettings,,,
@@ -10852,6 +10887,7 @@ address,symbol,size,ctype,unit
 0x0066abc8,_ForceBackRadius,,,
 0x0066abcc,_ComboOpponent_Range2,,,
 0x0066abd0,_IDLESPEEDINNARROWSOCKSONLY,,,
+0x0066abd4,_g_unk0066abd4,,,
 0x0066abd8,_g_unk0066abd8,,,
 0x0066abdc,_ForceBackObj,,,
 0x0066abe0,_ForceBackPos,,,
@@ -11015,6 +11051,7 @@ address,symbol,size,ctype,unit
 0x0066bc48,_StatusPacket,,,
 0x0066bc7c,_g_unk0066bc7c,,,
 0x0066bce2,_g_unk0066bce2,,,
+0x0066bce9,_g_unk0066bce9,,,
 0x0066bcfc,_g_unk0066bcfc,,,
 0x0066bed4,_g_unk0066bed4,,,
 0x0066bedc,_g_unk0066bedc,,,
@@ -12305,6 +12342,8 @@ address,symbol,size,ctype,unit
 0x0370640c,_g_unk0370640c,,,
 0x03706420,_MapPacket,,,
 0x03706500,_MainRenderTime,,,
+0x03706508,_MainFrameCounters,,,
+0x03706514,_permbuffer_size,,,
 0x03706518,_g_unk03706518,,,
 0x03706520,_g_unk03706520,,,
 0x03706580,_g_unk03706580,,,

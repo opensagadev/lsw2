@@ -1487,10 +1487,10 @@
     {"name": "fun_00479af0", "symbol": "", "address": "0x00479af0", "units": [], "target_size": 463, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_00479cc0", "symbol": "", "address": "0x00479cc0", "units": [], "target_size": 2480, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "InitWorldInfo", "symbol": "_InitWorldInfo", "address": "0x0047a670", "units": ["src/legogame/levels.cpp"], "target_size": 1594, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_0047acb0", "symbol": "", "address": "0x0047acb0", "units": [], "target_size": 120, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_0047ad30", "symbol": "", "address": "0x0047ad30", "units": [], "target_size": 116, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_0047adb0", "symbol": "", "address": "0x0047adb0", "units": [], "target_size": 1676, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_0047b440", "symbol": "", "address": "0x0047b440", "units": [], "target_size": 942, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "EndPerm", "symbol": "?EndPerm@@YAXXZ", "address": "0x0047acb0", "units": ["src/legogame/main.cpp"], "target_size": 120, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "UpdateFrameCounters", "symbol": "?UpdateFrameCounters@@YAXXZ", "address": "0x0047ad30", "units": ["src/legogame/main.cpp"], "target_size": 116, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "NuMainUpdateFrame", "symbol": "?NuMainUpdateFrame@@YAXPAH@Z", "address": "0x0047adb0", "units": ["src/legogame/main.cpp"], "target_size": 1676, "exact_match": false, "status": "different", "objdiff_percent": 91.9},
+    {"name": "NuMainRenderWorld", "symbol": "?NuMainRenderWorld@@YAXXZ", "address": "0x0047b440", "units": ["src/legogame/main.cpp"], "target_size": 942, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "fun_0047b7f0", "symbol": "", "address": "0x0047b7f0", "units": [], "target_size": 1647, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_0047be60", "symbol": "", "address": "0x0047be60", "units": [], "target_size": 2288, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_0047c750", "symbol": "", "address": "0x0047c750", "units": [], "target_size": 138, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 846260,
-    "exact_match_percent": 48.6878457011945,
-    "fuzzy_coverage_percent": 71.18129896774352,
+    "exact_match_bytes": 847438,
+    "exact_match_percent": 48.75561953221098,
+    "fuzzy_coverage_percent": 71.3376876006107,
     "functions": 6201,
-    "exact_functions": 4570,
-    "different_functions": 539,
-    "unwritten_functions": 1092
+    "exact_functions": 4573,
+    "different_functions": 540,
+    "unwritten_functions": 1088
   }
 }

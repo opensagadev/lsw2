@@ -116,7 +116,7 @@ extern "C" void ResetBombGenerators(BOMBGENERATORSYS *system) {
     }
 }
 
-extern "C" void UpdateBombGeneratorSys(BOMBGENERATORSYS *system) {
+extern "C" void UpdateBombGeneratorSys(BOMBGENERATORSYS *system, float elapsed) {
     int i;
 
     for (i = 0; i < system->count; i++) {

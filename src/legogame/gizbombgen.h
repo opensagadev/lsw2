@@ -28,7 +28,7 @@ extern "C" {
     BOMBGENERATORSYS *CreateBombGeneratorSys(VARIPTR *buffer, VARIPTR *buffer_end, NUGSCN *scene);
     BOMBGENERATOR *CreateBombGenerator(WORLDINFO *world, char *special_name, char *obstacle_name);
     void ResetBombGenerators(BOMBGENERATORSYS *system);
-    void UpdateBombGeneratorSys(BOMBGENERATORSYS *system);
+    void UpdateBombGeneratorSys(BOMBGENERATORSYS *system, float elapsed);
     BOMBGENERATOR *FindBombGenerator(BOMBGENERATORSYS *system, char *name, int chain);
 #ifdef __cplusplus
 }
