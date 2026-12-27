@@ -132,7 +132,7 @@ extern "C" {
     extern u16 temp_xrot;
     extern u16 temp_zrot;
     extern NUVEC v000;
-    extern NUVEC g_unk00643954;
+    extern NUVEC v010;
     extern float animduration_blendouttime;
     extern float g_unk00640ffc;
     extern float g_unk00641010;
@@ -140,7 +140,7 @@ extern "C" {
     extern float g_unk00641018;
     extern float g_unk0064101c;
     extern float g_unk00641030;
-    extern int g_unk0370b0c0;
+    extern int VehicleArea;
     extern int g_unk036f60ec;
     extern float g_unk036f60c8;
     extern APICHARACTERMODELLIST *g_unk0066a334;
@@ -725,7 +725,7 @@ extern "C" void InitPlayerShadow(GAMEOBJECT *obj) {
         obj->player.surface_flag8_scale = 0.0f;
         obj->floor_surface = 0;
         obj->player.unknown_6a5[0] = 0;
-        obj->surface_normal = g_unk00643954;
+        obj->surface_normal = v010;
     }
     obj->in_water = UnderWater(obj);
     obj->water_intersects = IntersectWater(obj);
@@ -1332,7 +1332,7 @@ extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
 static void FUN_0041e6c0(GAMEOBJECT *obj) {
     obj->floor_surface = 0;
     obj->player.unknown_6a5[0] = 0;
-    obj->surface_normal = g_unk00643954;
+    obj->surface_normal = v010;
     obj->water_height = NO_TERRAIN;
     obj->ground_layer = -1;
     obj->roof_height = NO_TERRAIN;
@@ -1528,7 +1528,7 @@ extern "C" void ConfigureComplexShadow(GAMEOBJECT *obj) {
     }
     alpha = WORLD->area_index == 5 ? 0x3f : 0x17;
     distance = 150.0f;
-    if (!g_unk0370b0c0) {
+    if (!VehicleArea) {
         distance = 30.0f;
     }
     NuRndrShadowDirCol(&direction, alpha << 24, distance, distance);
@@ -1891,7 +1891,7 @@ extern "C" void RememberPlayerIDs(int force, int id1, int id2) {
     int collected;
     int i;
 
-    if (g_unk0370b0c0 || GAMEDEMO) {
+    if (VehicleArea || GAMEDEMO) {
         return;
     }
     if (!force && (!(WORLD->current_level->flags & 2) || (WORLD->current_level->flags & 0x60))) {
@@ -2250,7 +2250,7 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     if (id == old_id || id < 0 || id >= MAX_CHARACTERS || apicharsys->playermodelids[id] == -1) {
         return 0;
     }
-    if (!g_unk0370b0c0) {
+    if (!VehicleArea) {
         AddGameDebris(WORLD->game_debris_sys, 0x59, &obj->collision_position);
     }
     context = obj->player.character_context;
@@ -2629,7 +2629,7 @@ void DrawGameObjects() {
     float farclip;
 
     farclip = global_camera.cfarclip;
-    global_camera.cfarclip = g_unk0370b0c0 ? g_unk0063c9c4 : g_unk0063c9c0;
+    global_camera.cfarclip = VehicleArea ? g_unk0063c9c4 : g_unk0063c9c0;
     if (global_camera.cfarclip > farclip) {
         global_camera.cfarclip = farclip;
     }

@@ -67,7 +67,7 @@ extern "C" {
     extern float DEBUGMENUSCALE;
     extern float NEWGAMEMENUY;
     extern unsigned char Old_Game;
-    extern int g_unk03707540;
+    extern int BonusArea;
     extern char *characterbuffer_ptr;
     extern int characterbuffer_end;
     extern int new_level_from_menu;
@@ -161,7 +161,7 @@ void MenuUpdateExtras(MENU *menu) {
     if (menu->SELECT) {
         int index = (menu->i + 25) % 26;
         if ((Game.extra_purchased_bits & (1 << index)) && (index != 0 || !Old_Game) &&
-            ((!g_unk03707540 && WORLD->area_index != BONUS_AREA) ||
+            ((!BonusArea && WORLD->area_index != BONUS_AREA) ||
              (index != 12 && index != 15 && index != 18 && index != 21 && index != 24))) {
             if (index == 3) {
                 if (ExtrasCheats[3].on == 0) {
@@ -222,7 +222,7 @@ void MenuDrawExtras(MENU *menu) {
                 } else {
                     NuStrCpy(number, ExtrasCheats[index].on ? TTab[722] : TTab[723]);
                 }
-                if ((g_unk03707540 || WORLD->area_index == BONUS_AREA) &&
+                if ((BonusArea || WORLD->area_index == BONUS_AREA) &&
                     (index == 12 || index == 15 || index == 18 || index == 21 || index == 24)) {
                     alpha = 0.5f;
                 }

@@ -13,7 +13,7 @@ extern "C" {
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
-    extern int g_unk0370b0c0;
+    extern int VehicleArea;
 }
 
 NUMTL *ropemtl;
@@ -178,7 +178,7 @@ extern "C" {
         VuMtxRotateX(&matrix, x_rotation);
         NuMtxTranslate(&matrix, start);
         NuRndrTriStrip3dClip(vertices, 10, &matrix, material);
-        if (ExtrasCheats[4].on == 0 || g_unk0370b0c0 != 0) {
+        if (ExtrasCheats[4].on == 0 || VehicleArea != 0) {
             return;
         }
         step = ROPELEN * spacing;

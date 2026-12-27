@@ -21,7 +21,7 @@ extern "C" {
 
 extern "C" {
     extern float FRAMETIME;
-    extern int g_unk0064bb58;
+    extern int Level;
     extern int g_unk03706090;
     void NuSpecialUpdate(NUHSPECIAL *special);
     void AddShoveObject(NUHSPECIAL *special, u16 platform);
@@ -504,7 +504,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
     if (world == NULL || world->push_block_count == 0 || world->push_blocks == NULL) {
         return;
     }
-    switch (g_unk0064bb58) {
+    switch (Level) {
         case 125:
             SnapTime = 0.75f;
             break;
@@ -560,7 +560,7 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                 j = block->snap_index;
                 if (j >= 0 && block->snap_obstacles[j] != NULL) {
                     if (world->chain_phase[block->snap_obstacles[j]->chain] == block->snap_obstacles[j]->chain_phase) {
-                        if (g_unk0064bb58 == 0x17 && !NuStrCmp(block->force->name, "push")) {
+                        if (Level == 0x17 && !NuStrCmp(block->force->name, "push")) {
                             continue;
                         }
                         PushSeekComplete(block, j);

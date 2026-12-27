@@ -45,7 +45,7 @@ extern "C" {
     extern int RepeatSfxQueueHead;
     extern u16 g_unk0066b450[];
     extern unsigned char g_unk00643a36;
-    extern int g_unk0370b0c0;
+    extern int VehicleArea;
     extern float nusound_fade_start;
     extern float nusound_fade_end;
     extern signed char AutoLoadGame;
@@ -836,7 +836,7 @@ extern "C" void SetSoundFadeDist(void) {
     } else if (WORLD->area_index == 0x17) {
         nusound_fade_start = 50.0f;
         nusound_fade_end = 200.0f;
-    } else if (g_unk0370b0c0) {
+    } else if (VehicleArea) {
         nusound_fade_start = 10.0f;
         nusound_fade_end = 80.0f;
     } else if (WORLD->area_index == 0x14) {

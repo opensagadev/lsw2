@@ -9,7 +9,10 @@ struct GameObject_s;
 typedef struct gizforce_config_s {
     unsigned char unknown_00[4];
     unsigned int type; /* 0x04, 0x4000: a block to push */
-    unsigned char unknown_08[4];
+    unsigned char unknown_08;
+    unsigned char coin_count : 4; /* 0x09 */
+    unsigned char unknown_09_4 : 4;
+    unsigned char unknown_0a[2];
 
     union { /* 0x0c */
         u16 flags;
@@ -25,7 +28,9 @@ typedef struct gizforce_config_s {
         };
     };
 
-    unsigned char unknown_0e[0x24 - 0xe];
+    unsigned char unknown_0e[0x1c - 0xe];
+    int coin_score; /* 0x1c, of each coin */
+    unsigned char unknown_20[4];
     float radius; /* 0x24 */
 } GIZFORCE_CONFIG;
 

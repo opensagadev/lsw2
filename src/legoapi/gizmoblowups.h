@@ -21,7 +21,9 @@ typedef struct GIZMOBLOWUP {
     u16 flags; /* 0x20, 0x100: it is blown up */
     unsigned char unknown_22[0x40 - 0x22];
     GIZMOBLOWUPTYPE *type; /* 0x40 */
-    unsigned char unknown_44[0x6c - 0x44];
+    unsigned char unknown_44[0x5c - 0x44];
+    u16 score; /* 0x5c */
+    unsigned char unknown_5e[0x6c - 0x5e];
     NUVEC position; /* 0x6c */
 } GIZMOBLOWUP;
 

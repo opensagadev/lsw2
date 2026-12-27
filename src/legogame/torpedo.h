@@ -9,7 +9,9 @@ typedef struct TORPEDOPACKET {
     unsigned char flags; /* 0x01 */
     unsigned char unknown_02[2];
     float pickup_timer; /* 0x04 */
-    unsigned char unknown_08[0x34 - 8];
+    int unknown_08;
+    int x_rotations[5];        /* 0x0c */
+    int y_rotations[5];        /* 0x20 */
     NUVEC pickup_positions[4]; /* 0x34 */
 } TORPEDOPACKET;
 

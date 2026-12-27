@@ -60,7 +60,7 @@ extern "C" {
     extern NUGSCN *g_unk0066a3c0;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
-    extern int g_unk0370b0c0;
+    extern int VehicleArea;
     extern float newgamealpha;
     extern float CreditsAlpha;
     extern signed char LevFlag;
@@ -600,7 +600,7 @@ extern "C" void UpdateGameFog(void) {
             GameFogNew.haze_a = (float)(fog->haze & 0xff);
         } else {
             GameFogNew.r = GameFogNew.g = GameFogNew.b = GameFogNew.a = 0.0f;
-            if (g_unk0370b0c0 != 0) {
+            if (VehicleArea != 0) {
                 GameFogNew.start = 25.0f;
                 GameFogNew.end = 100.0f;
             } else {

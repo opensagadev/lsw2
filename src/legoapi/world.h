@@ -28,7 +28,10 @@ typedef struct level_progress_s {
     unsigned int unknown_04;
     u64 disabled_ai_objects; /* 0x8, a bit for each game object that is switched off */
     u64 activated_creatures; /* 0x10, by AIPACKET.creatdataix */
-    unsigned char unknown_18[0x248 - 0x18];
+    u64 pickups_taken[4];    /* 0x18, a bit for each pickup */
+    u16 minikits_taken;      /* 0x38 */
+    u16 characters_taken;    /* 0x3a, the pickups of the last type */
+    unsigned char unknown_3c[0x248 - 0x3c];
     unsigned int push_blocks_stored; /* 0x248, a bit for each push block that has a position here */
     unsigned int push_blocks_hidden; /* 0x24c */
     NUVEC push_block_positions[32];  /* 0x250 */
@@ -69,6 +72,14 @@ typedef struct CHARSCENE {
     NUGSCN *scene;      /* 0x0 */
     NUHSPECIAL special; /* 0x4 */
 } CHARSCENE;
+
+/* The pickups of an id can only be taken when all these force objects are complete. */
+typedef struct PICKUPLOCK {
+    i16 id;                     /* 0x0 */
+    struct PICKUPLOCK *next;    /* 0x4 */
+    struct gizforce_s **forces; /* 0x8 */
+    unsigned char force_count;  /* 0xc */
+} PICKUPLOCK;
 
 /* A loaded level with everything that lives in its buffer. Members without a proven place are padding: name them here
  * when the code shows them (saga-pc has about the same members in the same order). */
@@ -131,7 +142,8 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_7ec[0x7f8 - 0x7ec];
     struct gizforce_s *forces; /* 0x07f8 */
     int force_count;           /* 0x07fc */
-    unsigned char unknown_800[0x850 - 0x800];
+    unsigned char unknown_800[0x84c - 0x800];
+    struct PICKUPLOCK *pickup_locks;                   /* 0x084c */
     int push_block_count;                              /* 0x0850 */
     struct pushblock_s *push_blocks;                   /* 0x0854 */
     int push_position_count;                           /* 0x0858 */
@@ -144,7 +156,10 @@ typedef struct WORLDINFO_s {
     int blownup_count; /* 0x0874 */
     unsigned char unknown_878[4];
     struct BLOWNUP **blownups; /* 0x087c */
-    unsigned char unknown_880[0x894 - 0x880];
+    unsigned char unknown_880[8];
+    int unknown_888;                        /* 0x0888, without it there are no blowups */
+    int blowup_count;                       /* 0x088c */
+    struct GIZMOBLOWUP **blowups;           /* 0x0890 */
     int page_pp;                            /* 0x0894 */
     int page_part;                          /* 0x0898 */
     int page_anim;                          /* 0x089c */
@@ -153,7 +168,14 @@ typedef struct WORLDINFO_s {
     CUTINFO cutscenes[MAX_LEVEL_CUTSCENES]; /* 0x08a8 */
     int cutscene_count;                     /* 0x10a8 */
     unsigned int cutscene_characters[8];    /* 0x10ac, a bit for each character id the cut scenes use */
-    unsigned char unknown_10cc[0x1134 - 0x10cc];
+    int unknown_10cc;                       /* 0x10cc, with it there are no pickups */
+    struct pickup_s *pickups;               /* 0x10d0 */
+    struct pickup_s *temp_pickups;          /* 0x10d4, coins that came to rest */
+    struct pickup_s *pickups_of_type[10];   /* 0x10d8, into pickups */
+    int pickup_type_count[10];              /* 0x1100 */
+    int pickup_count;                       /* 0x1128 */
+    int temp_pickup_index;                  /* 0x112c, the next one to use */
+    unsigned char unknown_1130[4];
     struct ripple_effect_s *ripple_effects; /* 0x1134 */
     int ripple_effect_count;                /* 0x1138 */
     struct rtlset *rtl_set;                 /* 0x113c */

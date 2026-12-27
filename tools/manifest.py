@@ -56,7 +56,10 @@ ASM = {}
 # what they are. Any other entry is debt: split the file, delete the entry (one
 # that no longer interleaves with a file outside this table is an error, so the
 # table only shrinks).
-LAYOUT_EXEMPT = {}
+LAYOUT_EXEMPT = {
+    "src/legogame/gizmopickup.cpp": "its copies of the static VuMtxRotateX and VuMtxRotateY are folded into those of the "
+    "files at 0x00426ee0 and 0x004d88d0: the same 182 bytes, called with the matrix in eax",
+}
 
 from annotated.verifying import *  # noqa: E402,F403
 

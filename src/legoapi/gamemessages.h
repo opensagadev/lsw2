@@ -8,7 +8,9 @@ typedef struct GAMEMESSAGE_s {
     unsigned char unknown_00[0x90];
     u16 x_rotation; /* 0x90 */
     u16 y_rotation; /* 0x92 */
-    unsigned char unknown_94[0x1c];
+    unsigned char unknown_94[0x10];
+    unsigned char type; /* 0xa4, how it is drawn */
+    unsigned char unknown_a5[0xb];
 } GAMEMESSAGE;
 
 typedef char check_GAMEMESSAGE_size[sizeof(GAMEMESSAGE) == 0xb0 ? 1 : -1];
@@ -20,8 +22,13 @@ extern "C" {
     extern int gamemsg_i_obj;
     extern void (*gamemsg_Update)(GAMEMESSAGE *message);
 
-    void AddGameMessage(int points, struct nuvec_s *from, float from_scale, struct nuvec_s *to, float to_scale, int a6, int a7, int a8,
-                        int flags, float duration);
+    extern int gamemsg_i_player;
+    extern int gamemsg_score;
+    extern int gamemsg_align;
+    extern float gamemsg_delay;
+
+    GAMEMESSAGE *AddGameMessage(char *text, struct nuvec_s *from, float from_scale, struct nuvec_s *to, float to_scale, int r, int g, int b,
+                                int flags, float duration);
     void ResetGameMessages(void);
 #ifdef __cplusplus
 }
