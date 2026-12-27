@@ -7106,7 +7106,7 @@ extern "C" {
 }
 
 extern char *debris_name[];
-extern int g_unk0066b3e0;
+extern "C" int g_unk0066b3e0;
 extern int g_unk0066b3c0;
 extern struct nusound_filename_info_s *g_unk03700444;
 extern ICONLIST g_unk03713550[3];
@@ -8020,6 +8020,7 @@ void HothEscapeC_AlwaysUpdate(WORLDINFO *world) {
 #include "legogame/cable.h"
 
 void GameAIScriptAddLevelSfx(WORLDINFO *world, NULISTHDR *scripts);
+extern int shop_from_cutsceneplayer;
 
 /* The first eight bytes of a SOCKPOSITION: the sock and how far along it. */
 typedef struct SOCKSTART {
@@ -8032,7 +8033,6 @@ extern "C" {
     extern int hub_from_superstory;
     extern int hub_from_mission;
     extern int hub_startoutsidebonusdoor_area;
-    extern int shop_from_cutsceneplayer;
     extern NUGSPLINE *DoorCutSpline;
     extern SOCKSTART g_unk03707700[8]; /* where in the socks each player starts */
     extern AREA_SAVE g_unk03710c9c[];
@@ -8430,13 +8430,13 @@ void LoadWorldInfo(WORLDINFO *world) {
                     case 2:
                         NuStrCat(path, "titles_french");
                         break;
-                    case 3:
+                    case 4:
                         NuStrCat(path, "titles_german");
                         break;
-                    case 4:
+                    case 5:
                         NuStrCat(path, "titles_italian");
                         break;
-                    case 5:
+                    case 3:
                         NuStrCat(path, "titles_spanish");
                         break;
                     default:
@@ -8453,13 +8453,13 @@ void LoadWorldInfo(WORLDINFO *world) {
                 case 2:
                     NuStrCat(path, "status_french");
                     break;
-                case 3:
+                case 4:
                     NuStrCat(path, "status_german");
                     break;
-                case 4:
+                case 5:
                     NuStrCat(path, "status_italian");
                     break;
-                case 5:
+                case 3:
                     NuStrCat(path, "status_spanish");
                     break;
                 default:

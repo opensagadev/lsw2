@@ -1663,7 +1663,7 @@ void SetupForceGlobalArray(WORLDINFO *world) {
     }
 }
 
-extern "C" void FUN_00432560(WORLDINFO *world) {
+extern "C" void InitForce(WORLDINFO *world) {
     int i;
 
     if (world->unknown_7e8 != 0) {

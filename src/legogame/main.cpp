@@ -1,8 +1,8 @@
 // from saga-pc src/batman.cpp, legoapi/buffers.cpp and legoapi/timing.cpp
+#include "legoapi/cutscenes.h"
 #include "legoapi/audio.h"
 #include "legoapi/bolts.h"
 #include "legoapi/cheats.h"
-#include "legoapi/cutscenes.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/gizforce.h"
 #include "legoapi/levels.h"
