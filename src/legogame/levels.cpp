@@ -3,12 +3,17 @@
 
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameanim.h"
+#include "legoapi/fx.h"
+#include "legoapi/gamepads.h"
 #include "legoapi/gizmo.h"
 #include "legoapi/gizmoblowups.h"
 #include "legoapi/timing.h"
 #include "legoapi/tubes.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/gameai.h"
+#include "legogame/gamecam.h"
+#include "legogame/torpedo.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -19,6 +24,7 @@ extern "C" {
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/utilities.h"
 #include "nu2api/nu3d/nuanimv3.h"
+#include "nu2api/nu3d/nulight.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
@@ -47,6 +53,37 @@ extern "C" {
     void NewPickupDebris(int pickup);
     void CompleteLevel(WORLDINFO *world);
 }
+
+/* Where a narrow part of a level ends. */
+typedef struct NARROWSOCK {
+    i16 level;
+    i16 sock_index;
+    float distance;
+} NARROWSOCK;
+
+/* The TIE fighters that chase the player through the trench of the Death Star. */
+typedef struct TRENCHRUN {
+    GAMEOBJECT *objects[3];
+    NUVEC position;
+    int midtro_played;
+    float spawn_timer;
+} TRENCHRUN;
+
+/* A cannon with a trooper in it, and the obstacle that it guards. */
+typedef struct TROOPERCANNON {
+    OBSTACLE *obstacle;
+    GIZBUILDIT *buildit;
+    GAMEOBJECT *object;
+} TROOPERCANNON;
+
+/* A rock that turns in space. */
+typedef struct ASTEROID {
+    NUHSPECIAL special;
+    BLOWNUP *blown_up;
+    i16 rotation_speed_x;
+    i16 rotation_speed_y;
+    unsigned char activated;
+} ASTEROID;
 
 /* What is kept of a bonus character with a minikit. */
 typedef struct BONUS_MINIKIT_SAVE {
@@ -77,7 +114,54 @@ extern "C" {
     extern GAMEOBJECT *player2;
     int GetMenuID(void);
     int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1);
-    int AveragePlayerPos(NUVEC *position, int unknown);
+    int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
+    void StartTurn(GAMEOBJECT *object);
+    void NuLgtLaser(int texture, float width, float unknown_1, float unknown_2, NUVEC *position, NUVEC *direction, int colour,
+                    float unknown_3, float length);
+    float VehicleTurnOrLoopOffset(GAMEOBJECT *object);
+    void APIObjectVelocities(GAMEOBJECT *object);
+    void GameObjectOrigin(GAMEOBJECT *object);
+
+    extern float fakeanimendframe;
+    extern float fakeanimframe;
+    extern int g_unk0064bb68;
+    extern int g_unk0066a264;
+    extern float g_unk00646520;
+    extern float g_unk00646524;
+    extern float g_unk00646528;
+    extern float g_unk0064652c;
+    extern float TrenchLaneOffset;
+    extern float TrenchBaseHeight;
+    extern float TrenchVerticalOffset;
+    extern float TrenchLateralOffset;
+    extern float TrenchSeekX;
+    extern float TrenchSeekY;
+    extern float TrenchSeekZ;
+    extern float TrenchRollScale;
+    extern float TrenchSpawnDistance;
+    extern float TrenchSpawnHeight;
+    extern float TrenchMaxHeightMove;
+    extern float TURNTIME;
+    extern float VehicleLoopTime;
+    extern NARROWSOCK g_unk0063c138;
+    void FUN_00408060(GIZBUILDIT *buildit);
+    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
+    void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
+    void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
+    extern TROOPERCANNON troopercannons[4];
+    extern ASTEROID asteroids[4];
+    extern int nasteroids;
+    extern ASTEROID finalAsteroids[8];
+    extern int maxrotspd[3];
+    extern BLOWNUP *classicBlowups[4];
+    extern unsigned char drawLights;
+    extern float spotLightA_yrot[2];
+    extern float spotLightA_zrot[2];
+    extern float spotLightB_yrot[2];
+    extern float spotLightB_zrot[2];
+    extern int g_unk037075cc;
+    extern int g_unk0370799c;
+    extern TRENCHRUN trenchrun;
     void TurnCheatsOff(int unknown);
     int IsSRHacked1(void);
     void InitLevVehicle(int character, char *name);
@@ -112,7 +196,7 @@ extern "C" {
     extern float g_unk00646448;
     extern ADDPART Default_ADDPART;
     extern GIZBUILDIT *LevBuildIt[2];
-    extern AILOCATOR *g_unk0370e06c;
+    extern AILOCATOR *g_unk0370e06c[2];
     extern NUINSTANIM *g_unk00669d84;
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
 }
@@ -1213,14 +1297,14 @@ void TatooineE_Init(WORLDINFO *world) {
         g_unk00669d84 = NuSpecialGetInstAnim(&LevForceObj[0]->special);
     }
     LevGizObst[0] = Obstacle_Find(world, "end_loader");
-    g_unk0370e06c = AIPathFindLocator(world->ai_sys, "SpeederReset");
+    g_unk0370e06c[0] = AIPathFindLocator(world->ai_sys, "SpeederReset");
 }
 
 void TatooineE_Reset(WORLDINFO *world) {
     GAMEOBJECT *object = FindGameObject(0xa, 0, 1, 1, 0);
     NUVEC *position;
-    if (object != NULL && g_unk0370e06c != NULL) {
-        position = &g_unk0370e06c->pos;
+    if (object != NULL && g_unk0370e06c[0] != NULL) {
+        position = &g_unk0370e06c[0]->pos;
         object->position = *position;
         object->ai_update_position = *position;
     }
@@ -1868,6 +1952,907 @@ void DeathStarEscapeA_Reset(WORLDINFO *world) {
     for (index = 0; index < HIGHGAMEOBJECT; index++) {
         if (Obj[index].id == 0x9c) {
             creatures |= 1 << index;
+        }
+    }
+}
+
+/* The Dianoga groans somewhere in the water of the trash compactor. */
+void DeathStarEscapeA_Update(WORLDINFO *world) {
+    NUVEC position;
+    float random;
+    if (GameCam[0].sock == 2) {
+        random = qrand() * (1.0f / 65535.0f);
+        position.x = random * 2.0f + 36.5f;
+        position.y = -5.5f;
+        random = qrand() * (1.0f / 65535.0f);
+        position.z = random * 2.0f + 8.5f;
+        LevChatterSfx("Dianoga_Groan", &position);
+    }
+}
+
+void DeathStarEscapeB_Init(WORLDINFO *world) {
+    NUINSTANIM *instance[2];
+    NUANIMDATA *anim[2];
+    int index;
+    LevForceObj[0] = FindForceObject(world, "blowup_clean_1", 0);
+    LevForceObj[1] = FindForceObject(world, "blowup_clean_2", 0);
+    LevForceObj[2] = FindForceObject(world, "blowup_clean_3", 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "WindowClean", NULL);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "lift_up", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "lift_down", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "sponge", 1);
+    fakeanimendframe = 0.0f;
+    for (index = 0; index < 2; index++) {
+        instance[index] = NuSpecialGetInstAnim(&LevHSpecial[index]);
+        if (instance[index] != NULL) {
+            anim[index] = LevHSpecial[index].scene->instanimdata[instance[index]->anim_ix];
+            if (anim[index] != NULL) {
+                fakeanimendframe += NuAnimEndFrameOld(anim[index]);
+            }
+        }
+    }
+}
+
+void DeathStarEscapeB_Update(WORLDINFO *world) {
+    NUINSTANIM *instance[2] = {NULL, NULL};
+    NUANIMDATA *anim[2] = {NULL, NULL};
+    int index;
+    if (LevPickup[1] == 0 && FUN_00469520(0, 3) != 0) {
+        SetLevPickupFlag(1);
+    }
+    if (LevGameObject[0] == NULL && LevAIMessage[0]->val == 0.0f) {
+        LevGameObject[0] = GetNamedGameObject(world->ai_sys, "WASHER_1");
+        LevGameObject[1] = GetNamedGameObject(world->ai_sys, "WASHER_2");
+    }
+    for (index = 0; index < 2; index++) {
+        instance[index] = NuSpecialGetInstAnim(&LevHSpecial[index]);
+        if (instance[index] != NULL) {
+            anim[index] = LevHSpecial[index].scene->instanimdata[instance[index]->anim_ix];
+        }
+    }
+    if (anim[0] != NULL && anim[1] != NULL) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+            fakeanimframe = instance[0]->ltime;
+        } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1]) != 0) {
+            fakeanimframe = NuAnimEndFrameOld(anim[0]) + instance[1]->ltime;
+        } else {
+            fakeanimframe = 0.0f;
+        }
+    }
+}
+
+void DeathStarEscapeB_Draw(WORLDINFO *world) {
+    NUMTX matrix;
+    if (LevGameObject[0] != NULL && LevAIMessage[0]->val == 0.0f) {
+        matrix = LevGameObject[0]->player.locator_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix = LevGameObject[1]->player.locator_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+    }
+}
+
+void DeathStarEscapeB_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    SOCKPOSITION sock;
+    if (AveragePlayerPos(&position, &sock) != 0 && sock.sock_index != -1) {
+        if (sock.sock_index < 6) {
+            g_unk0064bb68 = 0x28;
+        } else if (sock.sock_index > 6) {
+            g_unk0064bb68 = 0x2a;
+        }
+    }
+}
+
+void DeathStarBattleAInit(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "barrier01", 0);
+    LevForceObj[1] = FindForceObject(world, "barrier02", 0);
+    LevForceObj[2] = FindForceObject(world, "barrier03", 0);
+    LevForceObj[3] = FindForceObject(world, "barrier04", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "laser_gate_1_dummy", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "laser_gate_2_a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "laser_gate_1_dummy", 1);
+    LevFlag[0] = 0;
+    LevFlag[1] = 0;
+}
+
+static void ForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off) {
+    if (*off == 0) {
+        if (NuSpecialGetVisibilityFn(special) != 0) {
+            PlaySfx("ffield", NuSpecialGetDrawPos(special));
+        } else {
+            PlaySfx("ffieldoff", NuSpecialGetDrawPos(special));
+            *off = 1;
+        }
+    }
+}
+
+void DeathStarBattleAUpdate(WORLDINFO *world) {
+    int index;
+    for (index = 0; index < 2; index++) {
+        ForceFieldSfxUpdate(&LevHSpecial[index], &LevFlag[index]);
+    }
+}
+
+void DeathStarBattleBInit(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "gen5", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "gen1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "gen6", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "gen2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[4], "gen7", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[5], "gen3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[6], "gen8", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[7], "gen4", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "laser_gate_2_a", 1);
+    LevForceObj[0] = FindForceObject(world, "barrier01", 0);
+    LevForceObj[1] = FindForceObject(world, "barrier02", 0);
+    LevForceObj[2] = FindForceObject(world, "barrier03", 0);
+    LevForceObj[3] = FindForceObject(world, "barrier04", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "laser_gate_2_dummy", 1);
+    LevFlag[0] = 0;
+}
+
+/* Draws a beam between each two generators that are still there. */
+void DeathStarBattleBUpdate(WORLDINFO *world) {
+    NUVEC start;
+    NUVEC end;
+    NUVEC delta;
+    float length;
+    int index;
+    ForceFieldSfxUpdate(&LevHSpecial[8], &LevFlag[0]);
+    for (index = 0; index < 8; index += 2) {
+        if (NuSpecialExistsFn(&LevHSpecial[index]) != 0 && NuSpecialExistsFn(&LevHSpecial[index + 1]) != 0 &&
+            NuSpecialGetVisibilityFn(&LevHSpecial[index]) != 0 && NuSpecialGetVisibilityFn(&LevHSpecial[index + 1]) != 0) {
+            start = *NuSpecialGetDrawPos(&LevHSpecial[index]);
+            end = *NuSpecialGetDrawPos(&LevHSpecial[index + 1]);
+            length = NuVecDist(&end, &start, &delta);
+            NuLgtLaser(g_unk0066a264, g_unk00646520, g_unk00646524, g_unk00646528, &start, &delta, 0xff808040, g_unk0064652c, length);
+        }
+    }
+}
+
+void DeathStarBattleCInit(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "barrier01", 0);
+    LevForceObj[1] = FindForceObject(world, "barrier02", 0);
+    LevForceObj[2] = FindForceObject(world, "barrier03", 0);
+    LevForceObj[3] = FindForceObject(world, "barrier04", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "laser_gate_3_dummy", 1);
+    LevFlag[0] = 0;
+}
+
+void DeathStarBattleCUpdate(WORLDINFO *world) {
+    ForceFieldSfxUpdate(&LevHSpecial[8], &LevFlag[0]);
+}
+
+/* How a TIE fighter of the trench run flies: beside the player, in its lane. */
+static void TrenchMove(GAMEOBJECT *object) {
+    NUVEC target;
+    GAMEPAD *pad;
+    float input_magnitude;
+    float phase;
+    float edge;
+    int roll;
+    u16 input_angle;
+    pad = object->player.pad;
+    object->start_position = object->position;
+    object->initial_position = object->collision_position;
+    object->previous_ground_flags = object->ground_flags;
+    object->previous_floor_height = object->floor_height;
+    input_magnitude = pad->input_magnitude;
+    input_angle = pad->input_angle;
+    pad->previous_input_magnitude = input_magnitude;
+    pad->previous_input_angle = input_angle;
+    object->previous_movement_angle = object->movement_angle;
+    object->movement_mode = 0;
+    object->flags_ef0 &= ~0x800;
+    if (object->model_draw_result != 0) {
+        object->offscreen_time = 0.0f;
+    } else {
+        object->offscreen_time = FRAMETIME + object->offscreen_time;
+    }
+    if (object->player.character_context == 0x2c) {
+        object->player.turn_braking = FRAMETIME + object->player.turn_braking;
+    }
+    if (object->player.character_context != 0x2b) {
+        if ((object->movement_facing_angle > 0x8000) != (player->movement_facing_angle > 0x8000)) {
+            StartTurn(object);
+        } else if (player->player.character_context == 0x2b && player->player.context_timer < TURNTIME * 0.5f) {
+            StartTurn(object);
+        } else if (object->player.character_context != 0x37 && player->player.character_context == 0x37 &&
+                   player->player.context_timer < VehicleLoopTime * 0.75f) {
+            object->player.character_context = player->player.character_context;
+            object->player.context_animation = 1;
+            object->player.context_duration = VehicleLoopTime;
+            object->player.context_timer = VehicleLoopTime;
+        }
+    }
+    if (object->player.character_context == 0x2b) {
+        phase = object->player.context_timer / TURNTIME;
+        if (object->movement_facing_angle > 0x8000) {
+            edge = -TrenchLaneOffset;
+            target.x = (1.0f - phase) * edge + phase * TrenchLaneOffset;
+        } else {
+            edge = -TrenchLaneOffset;
+            target.x = (1.0f - phase) * TrenchLaneOffset + phase * edge;
+        }
+        target.x = trenchrun.position.x + target.x;
+    } else if (object->movement_facing_angle > 0x8000) {
+        target.x = trenchrun.position.x + TrenchLaneOffset;
+    } else {
+        target.x = trenchrun.position.x - TrenchLaneOffset;
+    }
+    object->position.x = SeekValF(object->position.x, target.x, TrenchSeekX);
+    target.y = VehicleTurnOrLoopOffset(object) + object->movement_spline_offset.y + trenchrun.position.y;
+    if (target.y - object->position.y > TrenchMaxHeightMove) {
+        target.y = TrenchMaxHeightMove + object->position.y;
+    }
+    object->position.y = SeekValF(object->position.y, target.y, TrenchSeekY);
+    target.z = trenchrun.position.z + object->movement_spline_offset.z;
+    object->position.z = SeekValF(object->position.z, target.z, TrenchSeekZ);
+    NuVecSub(&object->velocity, &object->position, &object->start_position);
+    NuVecScale(&object->velocity, &object->velocity, 1.0f / FRAMETIME);
+    if ((object->character_data->game_character->flags & CHARACTER_GAME_BANKING) != 0) {
+        if (object->player.character_context != 0x2b && object->player.character_context != 0x37 &&
+            object->player.character_context != 0x3c) {
+            roll = (int)(TrenchRollScale * object->velocity.z);
+        } else {
+            roll = 0;
+        }
+        if (player->movement_facing_angle < 0x8000) {
+            roll = -roll;
+        }
+        if (roll < -0x10000) {
+            roll = -0x10000;
+        } else if (roll > 0x10000) {
+            roll = 0x10000;
+        }
+        roll /= 4;
+        if (roll < -0x2000) {
+            roll = -0x2000;
+        } else if (roll > 0x2000) {
+            roll = 0x2000;
+        }
+        object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, roll, 8.0f);
+    }
+    APIObjectVelocities(object);
+    GameObjectOrigin(object);
+}
+
+void DeathStarBattleDInit(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "exhaust", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "port_laser_1", 1);
+    LevFlag[4] = 0;
+}
+
+void DeathStarBattleDReset(WORLDINFO *world) {
+    memset(&trenchrun, 0, sizeof(trenchrun));
+}
+
+static void TrenchKilledCallback(GAMEOBJECT *object) {
+    int index;
+    for (index = 0; index < 3; index++) {
+        if (trenchrun.objects[index] == object) {
+            trenchrun.objects[index] = NULL;
+            return;
+        }
+    }
+}
+
+void DeathStarBattleDUpdate(WORLDINFO *world) {
+    GAMEOBJECT *ship;
+    NUVEC spawn;
+    NUVEC offset;
+    float lower;
+    float upper;
+    int index;
+    int model;
+    if (FreePlay != 0) {
+        if (FinishForce(0, 0, 1, 3.0f) != 0) {
+            CompleteLevel(WORLD);
+        }
+    } else if (FinishForce(0, 0, 1, 3.0f) != 0) {
+        GoToNewLevel(0x38);
+    }
+    trenchrun.position.x = player->collision_position.x;
+    trenchrun.position.y = TrenchBaseHeight;
+    if (player->collision_position.x < -500.0f) {
+        trenchrun.position.y = TrenchSpawnHeight + TrenchBaseHeight;
+        if (trenchrun.midtro_played == 0) {
+            for (index = 0; index < 3; index++) {
+                if (trenchrun.objects[index] != NULL) {
+                    KillGameObject(trenchrun.objects[index], 4);
+                    trenchrun.objects[index] = NULL;
+                }
+            }
+            NewCutScene(NULL, world, "deathstarbattle_midtro_ingame");
+            trenchrun.midtro_played = 1;
+        }
+    }
+    trenchrun.position.z = player->collision_position.z;
+    lower = trenchrun.objects[0] != NULL ? 62.0f : 60.0f;
+    upper = trenchrun.objects[2] != NULL ? 70.0f : 72.0f;
+    if (trenchrun.position.z < lower) {
+        trenchrun.position.z = lower;
+    } else if (trenchrun.position.z > upper) {
+        trenchrun.position.z = upper;
+    }
+    if (aicreature_sets_alive[0] == 0) {
+        trenchrun.spawn_timer -= FRAMETIME;
+        if (trenchrun.spawn_timer <= 0.0f) {
+            trenchrun.spawn_timer = 5.0f;
+            for (index = 0; index < 3; index++) {
+                spawn.x = TrenchSpawnDistance + player->collision_position.x;
+                spawn.y = TrenchSpawnHeight + player->collision_position.y;
+                spawn.z = player->collision_position.z;
+                offset.x = 0.0f;
+                offset.y = 0.0f;
+                offset.z = 0.0f;
+                switch (index) {
+                    case 0:
+                        offset.z = TrenchLateralOffset;
+                        break;
+                    case 1:
+                        offset.y = TrenchVerticalOffset;
+                        break;
+                    case 2:
+                        offset.z = -TrenchLateralOffset;
+                        break;
+                }
+                NuVecAdd(&spawn, &spawn, &offset);
+                if (trenchrun.midtro_played == 0 && index == 1) {
+                    model = 0xb1;
+                } else {
+                    model = 0x20;
+                }
+                ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai_packet.pathinfo, NULL, 0, NULL, NULL, 0, 1);
+                if (ship != NULL) {
+                    ship->tag_object_callback = TrenchKilledCallback;
+                    ship->ai_packet.dont_avoid_mask = -1;
+                    ship->move_override = TrenchMove;
+                    trenchrun.objects[index] = ship;
+                    ship->movement_spline_offset = offset;
+                }
+            }
+        }
+    }
+    ForceFieldSfxUpdate(&LevHSpecial[0], &LevFlag[4]);
+}
+
+/* Whether a torpedo can hit the exhaust port: the barrier is gone and a player at the end of the trench has one. */
+int DeathStarShieldDown(void) {
+    if (FUN_00469520(0, 1) != 0) {
+        return 1;
+    }
+    if (WORLD->chain_phase[0x13] == WORLD->chain_phase_count[0x13] - 1) {
+        if (Player[0] != NULL &&
+            !(Player[0]->player.in_narrow_socket && WORLD->level_idx == 0x36 && Player[0]->sock_index == g_unk0063c138.sock_index &&
+              Player[0]->sock_position.distance < g_unk0063c138.distance)) {
+            if (Player[0]->player.torpedo != NULL &&
+                (Player[0]->player.torpedo->count > 0 || (Player[0]->player.torpedo->flags & 2) != 0)) {
+                return 1;
+            }
+        }
+        if (Player[1] != NULL &&
+            !(Player[1]->player.in_narrow_socket && WORLD->level_idx == 0x36 && Player[1]->sock_index == g_unk0063c138.sock_index &&
+              Player[1]->sock_position.distance < g_unk0063c138.distance)) {
+            if (Player[1]->player.torpedo != NULL &&
+                (Player[1]->player.torpedo->count > 0 || (Player[1]->player.torpedo->flags & 2) != 0)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Lets the obstacle under a trooper's cannon go on when the trooper is killed. */
+static void KilledTrooperCannon(GAMEOBJECT *object) {
+    int phase;
+    int index;
+    for (index = 0; index < 4; index++) {
+        if (troopercannons[index].object == object) {
+            phase = ObstacleChain_GetPhase(WORLD, troopercannons[index].obstacle->chain);
+            ObstacleChain_SetPhase(WORLD, troopercannons[index].obstacle->chain, phase + 1, 0);
+            WORLD->level_progress->destroyed_trooper_cannon_mask |= 1 << index;
+            return;
+        }
+    }
+}
+
+static void InitTrooperCannons(void) {
+    memset(troopercannons, 0, sizeof(troopercannons));
+}
+
+void ResetTrooperCannons(WORLDINFO *world, int trooper_id) {
+    char name[32];
+    GAMEOBJECT *trooper;
+    int index = 0;
+    int cannon;
+    for (cannon = 0; cannon < 4; cannon++) {
+        sprintf(name, "T_cannon_pop%d", cannon + 1);
+        troopercannons[index].obstacle = Obstacle_Find(world, name);
+        sprintf(name, "trooper_cannon%d", cannon + 1);
+        troopercannons[index].buildit = BuildIt_Find(world, name);
+        if (troopercannons[index].buildit != NULL) {
+            troopercannons[index].object = GetNamedGameObject(world->ai_sys, troopercannons[index].buildit->name);
+        }
+        if (troopercannons[index].obstacle != NULL && troopercannons[index].buildit != NULL && troopercannons[index].object != NULL) {
+            if ((world->level_progress->destroyed_trooper_cannon_mask & (1 << cannon)) == 0) {
+                FUN_00408060(troopercannons[index].buildit);
+                ActivateCharacter(troopercannons[index].buildit->name, 0, 0);
+                AddGameDebris(world->game_debris_sys, 0x59, &troopercannons[index].object->collision_position);
+                trooper = AddDynamicCreature(trooper_id, &troopercannons[index].object->collision_position,
+                                             troopercannons[index].object->movement_angle, "CannonTrooper",
+                                             &troopercannons[index].object->ai_packet.pathinfo, NULL, 0, NULL, NULL, 0, 0);
+                if (trooper != NULL) {
+                    TakeOverGameObject(trooper, troopercannons[index].object, 0, 1);
+                }
+            }
+            index++;
+        } else {
+            memset(&troopercannons[index], 0, sizeof(troopercannons[index]));
+        }
+    }
+}
+
+void UpdateTrooperCannons(WORLDINFO *world) {
+    int index;
+    for (index = 0; index < 4; index++) {
+        if (troopercannons[index].obstacle == NULL) {
+            break;
+        }
+        if (troopercannons[index].object->player.rider != NULL) {
+            if (troopercannons[index].object->player.rider->tag_object_callback == NULL) {
+                troopercannons[index].object->player.rider->tag_object_callback = KilledTrooperCannon;
+            }
+        } else if (troopercannons[index].object->tag_object_callback == NULL) {
+            troopercannons[index].object->tag_object_callback = KilledTrooperCannon;
+        }
+    }
+}
+
+void HothEscapeA_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "miniscreen1");
+    LevGizObst[1] = Obstacle_Find(world, "miniscreen2");
+    LevGizObst[2] = Obstacle_Find(world, "miniscreen3");
+    LevGizObst[3] = Obstacle_Find(world, "miniscreen4");
+    InitTrooperCannons();
+    LevGizObst[4] = Obstacle_Find(world, "pads");
+    LevGizObst[5] = Obstacle_Find(world, "pad_1");
+    LevGizObst[6] = Obstacle_Find(world, "pad_2");
+    LevGizObst[7] = Obstacle_Find(world, "pad_3");
+    LevGizObst[8] = Obstacle_Find(world, "pad_4");
+    LevForceObj[0] = FindForceObject(world, "door_fall_pop", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "heater_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "heater_3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "heater_4", 1);
+    LevFlag[0] = 0;
+    LevFlag[1] = 0;
+    LevFlag[2] = 0;
+    LevFlag[3] = 0;
+}
+
+void HothEscapeA_Reset(WORLDINFO *world) {
+    LevPickup[1] = LevObstFinished(0, 4, 0);
+    ResetTrooperCannons(world, 0x28);
+    g_unk0370e06c[0] = AIPathFindLocator(world->ai_sys, "skeleton_1");
+    g_unk0370e06c[1] = AIPathFindLocator(world->ai_sys, "skeleton_2");
+}
+
+void HothEscapeA_Update(WORLDINFO *world) {
+    OBSTACLE *obstacle;
+    int taken;
+    int locator;
+    int index;
+    if (LevPickup[1] == 0 && LevObstFinished(0, 4, 0) != 0) {
+        SetLevPickupFlag(1);
+    }
+    UpdateTrooperCannons(world);
+    if (LevPickup[2] == 0 && LevObstFinished(4, 1, 0) != 0) {
+        SetLevPickupFlag(2);
+    }
+    if (g_unk0370e06c[0] != NULL && g_unk0370e06c[1] != NULL) {
+        taken = 0;
+        if (LevGizObst[5] != NULL && LevGizObst[5]->opened_by != NULL && !LevGizObst[5]->opened_by->creature) {
+            taken |= 1 << 5;
+        }
+        if (LevGizObst[6] != NULL && LevGizObst[6]->opened_by != NULL && !LevGizObst[6]->opened_by->creature) {
+            taken |= 1 << 6;
+        }
+        if (LevGizObst[7] != NULL && LevGizObst[7]->opened_by != NULL && !LevGizObst[7]->opened_by->creature) {
+            taken |= 1 << 7;
+        }
+        if (LevGizObst[8] != NULL && LevGizObst[8]->opened_by != NULL && !LevGizObst[8]->opened_by->creature) {
+            taken |= 1 << 8;
+        }
+        if (taken != 0) {
+            locator = 0;
+            for (index = 5; index < 9; index++) {
+                obstacle = LevGizObst[index];
+                if (obstacle != NULL && (taken & (1 << index)) == 0) {
+                    if (g_unk0370e06c[locator] == NULL) {
+                        break;
+                    }
+                    g_unk0370e06c[locator]->pos = obstacle->position;
+                    locator++;
+                    if (locator >= 2) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (NuSpecialGetVisibilityFn(&LevForceObj[0]->special) != 0 && LevFlag[0] == 0) {
+        PlaySfx("ThermalDet_Beep", NuSpecialGetDrawPos(&LevForceObj[0]->special));
+        LevFlag[0] = 1;
+    }
+    for (index = 1; index < 3; index++) {
+        if (LevFlag[index] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[index]) != 0) {
+            PlaySfx("env_padLight_on", NuSpecialGetDrawPos(&LevHSpecial[index]));
+            LevFlag[index] = 1;
+        }
+    }
+}
+
+void HothEscapeB_Init(WORLDINFO *world) {
+    InitTrooperCannons();
+    InitLevVehicle(0xc6, "snow_mob_terrain");
+    LevBuildIt[0] = BuildIt_Find(world, "minikit_build");
+}
+
+void HothEscapeB_Reset(WORLDINFO *world) {
+    g_unk0370e06c[0] = AIPathFindLocator(world->ai_sys, "snow_mob");
+    LevGameObject[0] = GetNamedGameObject(world->ai_sys, "snowmob_1");
+    LevGameObject[1] = FindGameObject(7, 0, 1, 0, 0);
+    LevGizObst[0] = Obstacle_Find(world, "fan_1");
+    LevGizObst[1] = Obstacle_Find(world, "fan_2");
+    ResetTrooperCannons(world, 0x28);
+}
+
+void HothEscapeB_Update(WORLDINFO *world) {
+    UpdateTrooperCannons(world);
+    if (g_unk0370e06c[0] != NULL && LevGameObject[0] != NULL) {
+        g_unk0370e06c[0]->pos = *(NUVEC *)&LevGameObject[0]->player.locator_matrices[1]._30;
+    }
+    if (LevPickup[1] == 0 && LevBuildIt[0] != NULL && LevBuildIt[0]->complete == 2) {
+        SetLevPickupFlag(1);
+    }
+}
+
+void HothEscapeC_Init(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "dep_lever1_1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "dep_lever1_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "dep_lever1_3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "dep_lever2_1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[11], "dep_lever2_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[12], "dep_lever2_3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "pad_green_1_1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[4], "pad_green_1_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[5], "pad_green_1_3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[6], "pad_green_1_4", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[13], "pad_red_1_1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[14], "pad_red_1_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[15], "pad_red_1_3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[16], "pad_red_1_4", 1);
+    LevFlag[0] = 0;
+    LevFlag[1] = 0;
+    LevFlag[2] = 0;
+    LevFlag[3] = 0;
+    InitTrooperCannons();
+}
+
+void HothEscapeC_Update(WORLDINFO *world) {
+    NUINSTANIM *instance;
+    int phase;
+    int index;
+    phase = world->chain_phase[9];
+    if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[0], phase == 0 || phase == 1 ? 1 : 0);
+    }
+    if (NuSpecialExistsFn(&LevHSpecial[1]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[1], phase == 2 || phase == 3 ? 1 : 0);
+    }
+    if (NuSpecialExistsFn(&LevHSpecial[2]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[2], phase == 4 || phase == 5 ? 1 : 0);
+    }
+    phase = world->chain_phase[10];
+    if (NuSpecialExistsFn(&LevHSpecial[10]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[10], phase == 0 || phase == 1 ? 1 : 0);
+    }
+    if (NuSpecialExistsFn(&LevHSpecial[10]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[11], phase == 2 || phase == 3 ? 1 : 0);
+    }
+    if (NuSpecialExistsFn(&LevHSpecial[12]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[12], phase == 4 || phase == 5 ? 1 : 0);
+    }
+    UpdateTrooperCannons(world);
+    for (index = 0; index < 4; index++) {
+        instance = NuSpecialGetInstAnim(&LevHSpecial[3 + index]);
+        if (LevFlag[index] == 0) {
+            if (instance->ltime > 1.0f) {
+                PlaySfx("env_padLight_on", NuSpecialGetDrawPos(&LevHSpecial[3 + index]));
+                LevFlag[index] = 1;
+            }
+        } else if (instance->ltime == 1.0f) {
+            LevFlag[index] = 0;
+        }
+    }
+}
+
+void HothEscapeC_Reset(WORLDINFO *world) {
+    ResetTrooperCannons(world, 0x28);
+}
+
+void HothEscapeD_Update(WORLDINFO *world) {
+    UpdateTrooperCannons(world);
+}
+
+static void AsteroidChase_FindAsteroidShards(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "small_pop_bit1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "small_pop_bit2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "small_pop_bit3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "small_pop_bit4", 1);
+}
+
+void FUN_0046edc0(WORLDINFO *world) {
+    NUHSPECIAL specials[128];
+    ASTEROID *asteroid;
+    char *name;
+    int count;
+    int index;
+    int blowup;
+    BLOWNUP *blown_up;
+    int type;
+    int speed;
+    int step;
+    nasteroids = 0;
+    count = NuSpecialFindMulti(world->current_gscn, specials, "asteroid", 128, 0);
+    for (index = 0; index < count; index++) {
+        asteroid = &asteroids[nasteroids];
+        asteroid->special = specials[index];
+        name = NuSpecialGetName(&asteroid->special);
+        type = 0;
+        if (name != NULL && NuStrIStr(name, "asteroid_a") == NULL) {
+            if (NuStrIStr(name, "asteroid_pop") != NULL) {
+                type = 0;
+            } else if (NuStrIStr(name, "asteroid_b") != NULL) {
+                type = 1;
+            } else if (NuStrIStr(name, "asteroid_c") != NULL) {
+                type = 2;
+            }
+        }
+        for (blowup = 0; blowup < WORLD->blownup_count; blowup++) {
+            blown_up = world->blownups[blowup];
+            if (NuSpecialCompare(&blown_up->blowup->special, &asteroid->special) != 0) {
+                asteroid->blown_up = blown_up;
+            }
+        }
+        speed = maxrotspd[type];
+        step = 0xffff / (speed * 2) + 1;
+        asteroid->rotation_speed_x = speed - qrand() / step;
+        asteroid->rotation_speed_y = speed - qrand() / step;
+        nasteroids++;
+    }
+}
+
+void UpdateAsteroids(void) {
+    ASTEROID *asteroid;
+    NUMTX *matrix;
+    int index;
+    for (index = 0; index < nasteroids; index++) {
+        asteroid = &asteroids[index];
+        if (NuSpecialGetVisibilityFn(&asteroid->special) != 0) {
+            asteroid->activated = 0;
+            matrix = NuSpecialGetDrawMtx(&asteroid->special);
+            if (matrix != NULL) {
+                NuMtxPreRotateX(matrix, (int)(asteroid->rotation_speed_x * FRAMETIME));
+                NuMtxPreRotateY(matrix, (int)(asteroid->rotation_speed_x * FRAMETIME));
+                NuSpecialUpdate(&asteroid->special);
+            }
+        } else if (asteroid->activated == 0) {
+            asteroid->activated = 1;
+            asteroid->blown_up->blowup->type->score = 0;
+        }
+    }
+}
+
+static void DrawFalconSpotLights(GAMEOBJECT *object) {
+    NUMTX matrix;
+    if ((object->player_slot != 0 && object->player_slot != 1) || object->id != 0x21 || WORLD->level_objects[0x21f].active == 0) {
+        return;
+    }
+    if (object->character_model->points_of_interest[4] != NULL) {
+        matrix = object->player.locator_matrices[4];
+        NuSpecialDrawAt(&WORLD->level_objects[0x21f].special, &matrix);
+    }
+    spotLightA_yrot[object->player_index] += FRAMETIME * 0.2f;
+    if (spotLightA_yrot[object->player_index] > 1.0f) {
+        spotLightA_yrot[object->player_index] -= 1.0f;
+    }
+    spotLightA_zrot[object->player_index] += FRAMETIME * 0.2f;
+    if (spotLightA_zrot[object->player_index] > 1.0f) {
+        spotLightA_zrot[object->player_index] -= 1.0f;
+    }
+    if (object->character_model->points_of_interest[5] != NULL) {
+        matrix = object->player.locator_matrices[5];
+        NuSpecialDrawAt(&WORLD->level_objects[0x21f].special, &matrix);
+    }
+    spotLightB_yrot[object->player_index] += FRAMETIME * 0.2f;
+    if (spotLightB_yrot[object->player_index] > 1.0f) {
+        spotLightB_yrot[object->player_index] -= 1.0f;
+    }
+    spotLightB_zrot[object->player_index] += FRAMETIME * 0.2f;
+    if (spotLightB_zrot[object->player_index] > 1.0f) {
+        spotLightB_zrot[object->player_index] -= 1.0f;
+    }
+}
+
+void AsteroidChaseA_Init(WORLDINFO *world) {
+    AsteroidChase_FindAsteroidShards(world);
+    g_unk037075cc = 2;
+    g_unk0370799c = 0;
+    LevGizObst[0] = Obstacle_Find(world, "laser1_off");
+    LevGizObst[1] = Obstacle_Find(world, "laser2_off");
+    LevFlag[g_unk0370799c] = 0;
+}
+
+void AsteroidChaseA_Reset(WORLDINFO *world) {
+    FUN_0046edc0(world);
+}
+
+void AsteroidChaseA_Update(WORLDINFO *world) {
+    UpdateAsteroids();
+}
+
+void AsteroidChaseB_Init(WORLDINFO *world) {
+    NUHSPECIAL specials[4];
+    int count;
+    int index;
+    int blowup;
+    BLOWNUP *blown_up;
+    AsteroidChase_FindAsteroidShards(world);
+    count = NuSpecialFindMulti(world->current_gscn, specials, "classic", 4, 0);
+    for (index = 0; index < count; index++) {
+        for (blowup = 0; blowup < WORLD->blownup_count; blowup++) {
+            blown_up = world->blownups[blowup];
+            if (NuSpecialCompare(&blown_up->blowup->special, &specials[index]) != 0) {
+                classicBlowups[index] = blown_up;
+            }
+        }
+    }
+    LevFlag[0] = 0;
+    LevGizObst[0] = Obstacle_Find(world, "closing");
+    LevGizObst[1] = Obstacle_Find(world, "abit1");
+    LevGizObst[2] = Obstacle_Find(world, "abit2");
+    LevGizObst[3] = Obstacle_Find(world, "abit3");
+    LevGizObst[4] = Obstacle_Find(world, "abit4");
+    LevGizObst[5] = Obstacle_Find(world, "abitmore1");
+    LevGizObst[6] = Obstacle_Find(world, "abitmore2");
+    LevGizObst[7] = Obstacle_Find(world, "abitmore3");
+    LevGizObst[8] = Obstacle_Find(world, "abitmore4");
+    LevGizObst[9] = Obstacle_Find(world, "abitmore5");
+    LevGizObst[10] = Obstacle_Find(world, "abitmore6");
+    LevGizObst[11] = Obstacle_Find(world, "nearly1");
+    LevGizObst[12] = Obstacle_Find(world, "nearly2");
+    LevGizObst[13] = Obstacle_Find(world, "nearly3");
+    LevGizObst[14] = Obstacle_Find(world, "nearly4");
+    LevGizObst[15] = Obstacle_Find(world, "opening");
+    LevArea[0] = AISysFindArea(WORLD->ai_sys, "In_Cave");
+    LevTime[0] = 0.0f;
+    LevTime[1] = 0.0f;
+    spotLightA_yrot[1] = 0.0f;
+    spotLightA_yrot[0] = 0.0f;
+    spotLightA_zrot[1] = 0.0f;
+    spotLightA_zrot[0] = 0.0f;
+    spotLightB_yrot[1] = 0.5f;
+    spotLightB_yrot[0] = 0.5f;
+    spotLightB_zrot[1] = 0.5f;
+    spotLightB_zrot[0] = 0.5f;
+    drawLights = 0;
+}
+
+void AsteroidChaseB_Update(WORLDINFO *world) {
+    float position;
+    int moving;
+    int index;
+    UpdateAsteroids();
+    for (index = 0; index < 4; index++) {
+        if (classicBlowups[index] != NULL && (classicBlowups[index]->blowup->flags & 0x100) != 0 && (LevFlag[0] & (1 << index)) == 0) {
+            LevFlag[0] |= 1 << index;
+            AddMiscPickups(&classicBlowups[index]->blowup->position, -1, -1, 1);
+        } else if (classicBlowups[index] != NULL && (classicBlowups[index]->blowup->flags & 0x100) == 0 &&
+                   (LevFlag[0] & (1 << index)) != 0) {
+            LevFlag[0] &= ~(1 << index);
+        }
+    }
+    moving = 0;
+    for (index = 0; moving == 0 && index < 16; index++) {
+        if (LevGizObst[index] != NULL) {
+            position = GameAnimSet_GetAnimPos(LevGizObst[index]->anim_set, 0);
+            if (position > 0.0f && position < 1.0f) {
+                moving = 1;
+            }
+        }
+    }
+    if (moving != 0) {
+        NewRumbleAllPlayers(0.7f * (qrand() * (1.0f / 65535.0f)), 0, 0);
+    }
+    for (index = 0; index < 2; index++) {
+        if (Player[index] != NULL && Player[index]->id == 0x21 && LevArea[0] != NULL &&
+            (((u64)1 << Player[index]->object_id) & LevArea[0]->checks) != 0) {
+            if (LevTime[index] >= 2.0f) {
+                LevTime[index] = 2.0f;
+                Player[index]->layer_mask |= 8;
+                drawLights = 1;
+            } else {
+                LevTime[index] += FRAMETIME;
+            }
+        } else if (Player[index] != NULL && Player[index]->id == 0x21) {
+            if (LevTime[index] > 0.0f) {
+                LevTime[index] -= FRAMETIME;
+            } else {
+                Player[index]->layer_mask &= ~8;
+                drawLights = 0;
+                LevTime[index] = 0.0f;
+            }
+        } else {
+            LevTime[index] = 0.0f;
+        }
+    }
+}
+
+void AsteroidChaseB_Draw(WORLDINFO *world) {
+    int index;
+    for (index = 0; index < 2; index++) {
+        if (drawLights != 0 && Player[index] != NULL) {
+            DrawFalconSpotLights(Player[index]);
+        }
+    }
+}
+
+void AsteroidChaseC_Init(WORLDINFO *world) {
+    NUHSPECIAL specials[7];
+    int count;
+    int index;
+    int blowup;
+    BLOWNUP *blown_up;
+    AsteroidChase_FindAsteroidShards(world);
+    NuSpecialFind(world->current_gscn, &finalAsteroids[0].special, "blockrock", 1);
+    finalAsteroids[0].rotation_speed_x = 4551.0f - qrand() * (4551.0f * 2.0f / (65535.0f + 4551.0f * 2.0f));
+    finalAsteroids[0].rotation_speed_y = 4551.0f - qrand() * (4551.0f * 2.0f / (65535.0f + 4551.0f * 2.0f));
+    if (finalAsteroids[0].rotation_speed_x < 910 && finalAsteroids[0].rotation_speed_x > -910) {
+        finalAsteroids[0].rotation_speed_x = 0x555;
+    }
+    if (finalAsteroids[0].rotation_speed_y < 910 && finalAsteroids[0].rotation_speed_y > -910) {
+        finalAsteroids[0].rotation_speed_y = 0x555;
+    }
+    count = NuSpecialFindMulti(world->current_gscn, specials, "targ", 7, 0) + 1;
+    for (index = 1; index < count; index++) {
+        finalAsteroids[index].special = specials[index - 1];
+        for (blowup = 0; blowup < WORLD->blownup_count; blowup++) {
+            blown_up = world->blownups[blowup];
+            if (NuSpecialCompare(&blown_up->blowup->special, &finalAsteroids[index].special) != 0) {
+                finalAsteroids[index].blown_up = blown_up;
+            }
+            finalAsteroids[index].rotation_speed_x = finalAsteroids[0].rotation_speed_x;
+            finalAsteroids[index].rotation_speed_y = finalAsteroids[0].rotation_speed_y;
+        }
+    }
+}
+
+void AsteroidChaseC_Update(WORLDINFO *world) {
+    NUMTX *matrix;
+    int index;
+    UpdateAsteroids();
+    for (index = 0; index < 8; index++) {
+        if (NuSpecialGetVisibilityFn(&finalAsteroids[index].special) != 0) {
+            matrix = NuSpecialGetDrawMtx(&finalAsteroids[index].special);
+            if (matrix != NULL) {
+                NuMtxPreRotateX(matrix, (int)(finalAsteroids[index].rotation_speed_x * FRAMETIME));
+                NuMtxPreRotateY(matrix, (int)(finalAsteroids[index].rotation_speed_x * FRAMETIME));
+                NuSpecialUpdate(&finalAsteroids[index].special);
+                if (finalAsteroids[index].blown_up != NULL) {
+                    finalAsteroids[index].blown_up->blowup->flags |= 2;
+                }
+            }
         }
     }
 }

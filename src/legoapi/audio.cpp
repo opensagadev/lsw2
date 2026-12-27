@@ -10,6 +10,7 @@ extern "C" {
 #include "legoapi/surfaces.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
+#include "legogame/levels.h"
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
 #include "nu2api/nucore/nufpar.h"
@@ -53,8 +54,6 @@ extern "C" {
     extern struct GameObject_s *Player[];
     void NuSoundSetReverb(int reverb);
     int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock);
-    int DeathStarShieldDown(void);
-    int SarlaccPitDiscoActive(void);
 }
 
 static ACTIONPAIR *ActionPairTab = NULL;

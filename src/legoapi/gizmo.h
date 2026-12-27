@@ -8,7 +8,9 @@
 /* A thing of the level that scripts and characters can use: the pointer fits its type. */
 /* A thing that is built from bricks. */
 typedef struct GIZBUILDIT {
-    unsigned char unknown_00[0x65];
+    unsigned char unknown_00[0x10];
+    char name[0x10]; /* 0x10 */
+    unsigned char unknown_20[0x65 - 0x20];
     unsigned char complete; /* 0x65 */
 } GIZBUILDIT;
 

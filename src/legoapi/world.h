@@ -32,7 +32,8 @@ typedef struct level_progress_s {
     unsigned int push_blocks_stored; /* 0x248, a bit for each push block that has a position here */
     unsigned int push_blocks_hidden; /* 0x24c */
     NUVEC push_block_positions[32];  /* 0x250 */
-    unsigned char unknown_3d0[0x10];
+    unsigned char unknown_3d0[0xc];
+    unsigned int destroyed_trooper_cannon_mask; /* 0x3dc */
 } LEVELPROGRESS;
 
 /* A sound that an animation of the level plays at a frame. */
@@ -109,7 +110,8 @@ typedef struct WORLDINFO_s {
     int door_count;       /* 0x01c4 */
     unsigned char unknown_1c8[4];
     int obstacle_count;                         /* 0x01cc */
-    unsigned char chain_phase[0x80];            /* 0x01d0, how far each chain of obstacles is */
+    unsigned char chain_phase[0x40];            /* 0x01d0, how far each chain of obstacles is */
+    unsigned char chain_phase_count[0x40];      /* 0x0210 */
     struct obstacle_s **obstacles;              /* 0x0250 */
     struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
     int equivalent_group_count;                 /* 0x0258 */

@@ -72,6 +72,8 @@ extern "C" {
     GAMEOBJECT *PlatIDBelongsToLevVehicle(int platform);
     void ResetLevVehicleHSpecials(void);
     void UpdateLevVehicleHSpecials(void);
+    int DeathStarShieldDown(void);
+    int SarlaccPitDiscoActive(void);
 }
 
 void GenericForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off);
