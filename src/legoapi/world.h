@@ -132,21 +132,21 @@ typedef struct WORLDINFO_s {
     NUGSCN *current_gscn;                    /* 0x0144 */
     NUGSCN *secondary_gscn;                  /* 0x0148 */
     void *terrain;                           /* 0x014c */
-    struct gameanimsys_s *game_anim_sys;     /* 0x0150 */
+    struct GAMEANIMSYS_s *game_anim_sys;     /* 0x0150 */
     NUGSCN *icons_scene;                     /* 0x0154 */
     MINIKIT minikit;                         /* 0x0158, the area's */
     CHARSCENE character_scenes[3];           /* 0x0170 */
     MINIKIT **minikits;                      /* 0x01a0 */
     unsigned char unknown_1a4[4];
-    struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
-    int teleport_count;                /* 0x01ac */
-    struct zipup_s *zipups;            /* 0x01b0 */
-    int zipup_count;                   /* 0x01b4 */
-    struct TUBE *tubes;                /* 0x01b8 */
-    int tube_count;                    /* 0x01bc */
-    struct DOOR_s *doors;              /* 0x01c0 */
-    int door_count;                    /* 0x01c4 */
-    unsigned char unknown_1c8[4];
+    struct TELEPORT_CONFIG *teleports;          /* 0x01a8 */
+    int teleport_count;                         /* 0x01ac */
+    struct zipup_s *zipups;                     /* 0x01b0 */
+    int zipup_count;                            /* 0x01b4 */
+    struct TUBE *tubes;                         /* 0x01b8 */
+    int tube_count;                             /* 0x01bc */
+    struct DOOR_s *doors;                       /* 0x01c0 */
+    int door_count;                             /* 0x01c4 */
+    struct obstacle_s *obstacle_buffer;         /* 0x01c8, the obstacles one after another */
     int obstacle_count;                         /* 0x01cc */
     unsigned char chain_phase[0x40];            /* 0x01d0, how far each chain of obstacles is */
     unsigned char chain_phase_count[0x40];      /* 0x0210 */

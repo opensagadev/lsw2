@@ -19,12 +19,23 @@
 extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
 #include "nu2api/nu3d/nuanimv3.h"
+#include "gameapi/ai/aisys/socksys.h"
 #include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/nu3d/nuspline.h"
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
 
     extern int FreePlay;
     extern int g_unk0066ac58;
+    extern NUVEC v000;
+    void CheckOverflow(WORLDINFO *world);
+    int GetSettingI(char *text, char *name, int *value);
+    int GetSettingF(char *text, char *name, float *value);
+    int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes);
+    int ExtractMultipleInts(char *text, int *values, int max);
+    int ExtractMultipleFloats(char *text, float *values, int max);
+    struct GIZBUILDIT *BuildIt_Find(WORLDINFO *world, char *name);
     extern OBSTACLE *LevGizObst[];
     int BuildIt_AtStart(struct GIZBUILDIT *buildit);
     int BuildIt_AtEnd(struct GIZBUILDIT *buildit);
@@ -183,7 +194,7 @@ extern "C" OBSTACLE *Obstacle_Reset(WORLDINFO *world, OBSTACLE *obstacle, char *
             obstacle->disabled = 1;
             Obstacle_SetVisibility(obstacle, 0);
         }
-        obstacle->unknown_54 = 0.0f;
+        obstacle->door_close_timer = 0.0f;
         obstacle->opened_by = NULL;
         if (obstacle->flags & OBSTACLE_START_LOCKED) {
             obstacle->locked = 1;
@@ -312,7 +323,7 @@ extern "C" void Obstacle_PlayForwards(char *name, OBSTACLE *obstacle, int show, 
         if (show) {
             Obstacle_ShowOpening(obstacle);
         }
-        if (obstacle->unknown_2c) {
+        if (obstacle->magnet_spline) {
             obstacle->bits[0] = 0;
             obstacle->bits[1] = 0;
         }
@@ -363,6 +374,641 @@ extern "C" void Obstacle_SetRepeating(OBSTACLE *obstacle, int repeating) {
     }
 }
 
+static PUSH_BLOCK *PushBlock_Find(WORLDINFO *world, char *name) {
+    int i;
+
+    if (world->push_blocks != NULL) {
+        for (i = 0; i < world->push_block_count; i++) {
+            if (NuStrCmp(world->push_blocks[i].force->name, name) == 0) {
+                return &world->push_blocks[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
+    char start[64];
+    char end[64];
+    char key[64];
+    char option[64];
+    char value[128];
+    char push_name[16];
+    int values[16];
+    float settings[16];
+    NUHSPECIAL special;
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC low;
+    NUVEC high;
+    NUVEC corner;
+    OBSTACLE *obstacle;
+    OBSTACLE *first;
+    GAMEANIMOBJ *object;
+    OBSTACLEOBJECT *data;
+    PUSH_BLOCK *block;
+    char *next;
+    char *section_end;
+    char *cursor;
+    char *string;
+    char *found;
+    float setting;
+    float ratio;
+    float first_ratio;
+    char saved;
+    int length;
+    int number;
+    int object_count;
+    int trigger_count;
+    int kind;
+    int x_only;
+    int z_only;
+    int platform_contact;
+    int solid_count;
+
+    if (text == NULL) {
+        return;
+    }
+    world->giz_buffer.intaddr = (world->giz_buffer.intaddr + 3) & ~3;
+    world->obstacle_buffer = obstacle = (OBSTACLE *)world->giz_buffer.voidptr;
+    NuStrCpy(start, "obstacle_start");
+    NuStrCpy(end, "obstacle_end");
+    while (world->obstacle_count < 256) {
+        text = NuStrIStr(text, start);
+        if (text == NULL) {
+            break;
+        }
+        string = text + NuStrLen(start);
+        next = NuStrIStr(string, start);
+        section_end = NuStrIStr(string, end);
+        if (section_end != NULL && (next == NULL || next >= section_end)) {
+            saved = *section_end;
+            *section_end = 0;
+            NuStrCpy(key, "obj=\"");
+            length = NuStrLen(key);
+            object_count = 0;
+            trigger_count = 0;
+            while (object_count < 255) {
+                found = NuStrIStr(string, key);
+                if (found == NULL) {
+                    break;
+                }
+                number = ExtractConfigString(found + length, value, 31, 0, 0, 0);
+                string = found + number + length + 1;
+                if (number > 0 && NuSpecialFind(world->current_gscn, &special, value, 1)) {
+                    kind = 0;
+                    NuStrCpy(option, ",story_only_trigger");
+                    if (NuStrIStr(string, option) == string) {
+                        kind = FreePlay ? 2 : 1;
+                    } else {
+                        NuStrCpy(option, ",trigger");
+                        if (NuStrIStr(string, option) == string) {
+                            kind = 1;
+                        }
+                    }
+                    switch (kind) {
+                        case 0:
+                            object_count++;
+                            break;
+                        case 1:
+                            trigger_count++;
+                            break;
+                    }
+                }
+            }
+            world->giz_buffer.voidptr = obstacle + 1;
+            if (object_count > 0) {
+                obstacle->anim_set =
+                    GameAnimSet_Create(world->game_anim_sys, &world->giz_buffer, &world->buffer_end, sizeof(OBSTACLEOBJECT), object_count);
+            }
+            if (trigger_count > 0) {
+                obstacle->trigger_set =
+                    GameAnimSet_Create(world->game_anim_sys, &world->giz_buffer, &world->buffer_end, sizeof(OBSTACLEOBJECT), trigger_count);
+            }
+            cursor = text + NuStrLen(start);
+            string = cursor;
+            while ((obstacle->anim_set != NULL && obstacle->anim_set->num_objects < obstacle->anim_set->max_objects) ||
+                   (obstacle->trigger_set != NULL && obstacle->trigger_set->num_objects < obstacle->trigger_set->max_objects)) {
+                found = NuStrIStr(string, key);
+                if (found == NULL) {
+                    break;
+                }
+                string = found + length;
+                number = ExtractConfigString(string, value, 31, 0, 0, 0);
+                if (number <= 0) {
+                    continue;
+                }
+                string = found + number + length + 1;
+                kind = 0;
+                NuStrCpy(option, ",story_only_trigger");
+                if (NuStrIStr(string, option) == string) {
+                    if (FreePlay) {
+                        continue;
+                    }
+                    kind = 1;
+                } else {
+                    NuStrCpy(option, ",trigger");
+                    if (NuStrIStr(string, option) == string) {
+                        kind = 1;
+                    }
+                }
+                if (kind) {
+                    if (obstacle->trigger_set != NULL) {
+                        GameAnimSet_AddSpecialByName(obstacle->trigger_set, world->current_gscn, value);
+                    }
+                } else if (obstacle->anim_set != NULL && GameAnimSet_AddSpecialByName(obstacle->anim_set, world->current_gscn, value)) {
+                    object = &obstacle->anim_set->objects[obstacle->anim_set->num_objects - 1];
+                    if (object != NULL) {
+                        for (;;) {
+                            NuStrCpy(option, ",no_collision");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NO_COLLISION;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",stop");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 2;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",cam_follow");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_CAMERA_TARGET;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",shove");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 8;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",lever");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x10;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",noleversparks");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x100;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",reset_force_flags");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_RESET_FORCE;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",draw_minikit_rot");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 0xc0;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",draw_minikit");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x40;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",off_at_end");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x200;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            NuStrCpy(option, ",story_visible");
+                            if (NuStrIStr(string, option) == string) {
+                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NOT_FREE_PLAY;
+                                string += NuStrLen(option);
+                                continue;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            obstacle->camera_blend_in = 1.0f;
+            obstacle->camera_blend_out = 1.0f;
+            obstacle->buildit = NULL;
+            obstacle->flags = 0;
+            obstacle->name[0] = 0;
+            obstacle->terrain_type = -1;
+            obstacle->lever = NULL;
+            obstacle->camera_spline = NULL;
+            obstacle->camera_start = 0.0f;
+            obstacle->camera_end = 0.0f;
+            obstacle->range_squared = 0.0f;
+            obstacle->door_close_delay = 0.0f;
+            obstacle->finish_type = 2;
+            obstacle->magnet_spline = NULL;
+            obstacle->trigger_sock = -1;
+            obstacle->chain = -1;
+            obstacle->chain_phase = 1;
+            obstacle->next_phase = -1;
+            obstacle->next_chain = -1;
+            obstacle->next_chain_phase = 1;
+            obstacle->level_pickup = 0;
+            trigger_count = 0;
+            for (number = 0; number < 6; number++) {
+                obstacle->trigger_chains[number].phase = -1;
+                obstacle->trigger_chains[number].chain = -1;
+            }
+            obstacle->disabled = 0;
+            obstacle->bits[0] = 0;
+            obstacle->bits[1] = 0;
+            platform_contact = 0;
+            if (NuStrIStr(cursor, "locked") != NULL) {
+                obstacle->flags |= OBSTACLE_START_LOCKED;
+                obstacle->locked = 1;
+            }
+            if (NuStrIStr(cursor, "check_ground") != NULL) {
+                obstacle->flags |= 2;
+            }
+            if (NuStrIStr(cursor, "astromech_droid") != NULL) {
+                obstacle->flags |= OBSTACLE_NEEDS_PULLER;
+            }
+            if (NuStrIStr(cursor, "protocol_droid") != NULL) {
+                obstacle->flags |= 4;
+            }
+            if (NuStrIStr(cursor, "hat_machine") != NULL) {
+                obstacle->machine = 0;
+                obstacle->flags |= OBSTACLE_HELMET | OBSTACLE_LEVER;
+            } else if (NuStrIStr(cursor, "helmet_machine") != NULL) {
+                obstacle->machine = 5;
+                obstacle->flags |= OBSTACLE_HELMET | OBSTACLE_LEVER;
+            } else if (NuStrIStr(cursor, "bounty_machine") != NULL) {
+                obstacle->machine = 6;
+                obstacle->flags |= OBSTACLE_HELMET | OBSTACLE_LEVER;
+            }
+            if (NuStrIStr(cursor, "pull_lever") != NULL) {
+                obstacle->flags |= OBSTACLE_LEVER;
+            }
+            if (NuStrIStr(cursor, "stormtrooper") != NULL) {
+                obstacle->flags |= 0x1000;
+            }
+            if (NuStrIStr(cursor, "bountyhunter") != NULL) {
+                obstacle->flags |= 0x10000;
+            }
+            if (NuStrIStr(cursor, "auto_start") != NULL) {
+                obstacle->flags |= 0x20;
+            }
+            if (NuStrIStr(cursor, "players_only") != NULL) {
+                obstacle->flags |= 0x40;
+            }
+            if (NuStrIStr(cursor, "active_players_only") != NULL) {
+                obstacle->flags |= 0x80;
+            }
+            if (NuStrIStr(cursor, "vehicles_only") != NULL) {
+                obstacle->flags |= 0x80000;
+            }
+            if (NuStrIStr(cursor, "grabber_only") != NULL) {
+                obstacle->flags |= 0x100000;
+            }
+            if (NuStrIStr(cursor, "players_1_and_2_only") != NULL) {
+                obstacle->flags |= 0x100;
+            }
+            if (NuStrIStr(cursor, "reset_pushblocks") != NULL) {
+                obstacle->flags |= 0x8000;
+            }
+            if (NuStrIStr(cursor, "chain_check_all") != NULL) {
+                obstacle->flags |= 0x200000;
+            }
+            x_only = 0;
+            z_only = 0;
+            if (NuStrIStr(cursor, "push_x_only") != NULL) {
+                x_only = 1;
+            }
+            if (NuStrIStr(cursor, "push_z_only") != NULL) {
+                z_only = 1;
+            }
+            if (NuStrIStr(cursor, "tie_only") != NULL) {
+                obstacle->flags |= 0x40000;
+            }
+            if (NuStrIStr(cursor, "torpedo_machine") != NULL) {
+                obstacle->flags |= OBSTACLE_TORPEDO_MACHINE | 0x80;
+            }
+            if (NuStrIStr(cursor, "story_mode_only") != NULL) {
+                obstacle->flags |= OBSTACLE_NOT_FREE_PLAY;
+            }
+            if (NuStrIStr(cursor, "beast_only") != NULL) {
+                obstacle->flags |= 0x800000;
+            }
+            if (NuStrIStr(cursor, "non_takeover_only") != NULL) {
+                obstacle->flags |= 0x10000000;
+            } else if (NuStrIStr(cursor, "takeover_only") != NULL) {
+                obstacle->flags |= 0x8000000;
+            }
+            if (NuStrIStr(cursor, "dynamic_shadow") != NULL) {
+                obstacle->flags |= 0x40000000;
+            }
+            if (NuStrIStr(cursor, "pressure_pad") != NULL) {
+                obstacle->flags |= 0x80000000;
+            }
+            if (NuStrIStr(cursor, "play_once") != NULL) {
+                obstacle->finish_type = 0;
+            } else if (NuStrIStr(cursor, "play_startstop") != NULL) {
+                obstacle->finish_type = 1;
+            } else if (NuStrIStr(cursor, "play_openclose") != NULL) {
+                obstacle->finish_type = 2;
+            }
+            if (GetSettingI(cursor, "ter_type=", &number) && number >= 0 && number < 32) {
+                obstacle->terrain_type = number;
+            }
+            if (GetSettingI(cursor, "hack=", &number)) {
+                obstacle->level_pickup = number;
+            }
+            obstacle->name[0] = 0;
+            NuStrCpy(key, "name=\"");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                found += NuStrLen(key);
+                number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                if (number > 0) {
+                    NuStrCpy(obstacle->name, value);
+                }
+            }
+            NuStrCpy(key, "camera_spline=\"");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                found += NuStrLen(key);
+                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                if (number > 0) {
+                    obstacle->camera_spline = NuSplineFind(world->current_gscn, value);
+                    if (obstacle->camera_spline != NULL && obstacle->camera_spline->len != 2) {
+                        obstacle->camera_spline = NULL;
+                    }
+                }
+            }
+            if (GetSettingF(cursor, "cam_start_time=", &setting) && setting >= 0.0f) {
+                obstacle->camera_start = obstacle->camera_end = setting;
+            }
+            if (GetSettingF(cursor, "cam_end_time=", &setting) && setting >= obstacle->camera_start) {
+                obstacle->camera_end = setting;
+            }
+            if (GetSettingF(cursor, "cam_blend_in_time=", &setting) && setting >= 0.0f) {
+                obstacle->camera_blend_in = setting;
+            }
+            if (GetSettingF(cursor, "cam_blend_out_time=", &setting) && setting >= 0.0f) {
+                obstacle->camera_blend_out = setting;
+            }
+            if (GetSettingF(string, "anim_speed=", &setting)) {
+                GameAnimSet_ScaleFParam1(obstacle->anim_set, setting);
+            }
+            if (GetSettingF(cursor, "range_out=", &setting)) {
+                obstacle->range_squared = setting * setting;
+                obstacle->flags |= 0x20000;
+            } else if (GetSettingF(cursor, "range=", &setting)) {
+                obstacle->range_squared = setting * setting;
+            }
+            if (GetSettingF(cursor, "door_close_delay=", &setting)) {
+                obstacle->door_close_delay = NuFabs(setting);
+            }
+            NuStrCpy(key, "lock_spline=\"");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                found += NuStrLen(key);
+                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                if (number > 0) {
+                    obstacle->lever = NuSplineFind(world->current_gscn, value);
+                    if (obstacle->lever != NULL && obstacle->lever->len < 2) {
+                        obstacle->lever = NULL;
+                    }
+                }
+            }
+            NuStrCpy(key, "magnet_spline=\"");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                found += NuStrLen(key);
+                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                if (number > 0) {
+                    obstacle->magnet_spline = NuSplineFind(world->current_gscn, value);
+                    if (obstacle->magnet_spline != NULL && obstacle->magnet_spline->len < 2) {
+                        obstacle->magnet_spline = NULL;
+                    }
+                }
+            }
+            if (NuStrIStr(cursor, "reset_anims") != NULL) {
+                obstacle->flags |= 0x10;
+            }
+            NuStrCpy(key, "trigger_sock=");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL && ExtractMultipleFloats(found + NuStrLen(key), settings, 2) == 2) {
+                number = (int)settings[0];
+                if (number >= 0 && number < 32 && world->sock_sys->socks[number].valid && settings[1] >= 0.0f) {
+                    obstacle->trigger_sock = number;
+                    obstacle->sock_position = settings[1];
+                }
+            }
+            NuStrCpy(key, "buildit=\"");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                found += NuStrLen(key);
+                number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                if (number > 0) {
+                    obstacle->buildit = BuildIt_Find(world, value);
+                }
+            }
+            NuStrCpy(key, "chain=");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL) {
+                kind = ExtractMultipleInts(found + NuStrLen(key), values, 3);
+                if (kind >= 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 && values[1] <= 127) {
+                    obstacle->chain = values[0] - 1;
+                    obstacle->chain_phase = values[1] - 1;
+                    if (kind >= 3 && values[2] >= 1 && values[2] <= 127) {
+                        obstacle->next_phase = values[2] - 1;
+                    }
+                }
+            }
+            if (NuStrLen(obstacle->name) > 0) {
+                string = cursor;
+                NuStrCpy(key, "name=\"");
+                found = NuStrIStr(string, key);
+                while (found != NULL) {
+                    found += NuStrLen(key);
+                    number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                    if (number <= 0 || NuStrCmp(value, obstacle->name) == 0) {
+                        NuStrCpy(key, "push=\"");
+                        found = NuStrIStr(cursor, key);
+                        while (found != NULL) {
+                            length = NuStrLen(key);
+                            next = found + length;
+                            number = ExtractConfigString(next, push_name, 15, 0, 0, 0);
+                            block = PushBlock_Find(world, push_name);
+                            if (block != NULL) {
+                                if (x_only) {
+                                    block->x_axis_only = 1;
+                                }
+                                if (z_only) {
+                                    block->z_axis_only = 1;
+                                }
+                                if (ExtractMultipleInts(found + NuStrLen(push_name) + length + 2, values, 1) >= 1 && values[0] < 6 &&
+                                    values[0] <= 5) {
+                                    block->snap_obstacles[values[0]] = obstacle;
+                                }
+                            }
+                            NuStrCpy(key, "push=\"");
+                            found = NuStrIStr(next, key);
+                        }
+                        break;
+                    }
+                    string += NuStrLen(key);
+                    NuStrCpy(key, "name=\"");
+                    found = NuStrIStr(string, key);
+                }
+            }
+            NuStrCpy(key, "chain_interface=");
+            found = NuStrIStr(cursor, key);
+            if (found != NULL && ExtractMultipleInts(found + NuStrLen(key), values, 2) == 2 && values[0] >= 1 && values[0] <= 64 &&
+                values[1] >= 1 && values[1] <= 127) {
+                obstacle->next_chain = values[0] - 1;
+                obstacle->next_chain_phase = values[1] - 1;
+            }
+            if (GetSettingF(cursor, "chain_reverse_time=", &setting) && setting >= 0.0f) {
+                obstacle->chain_reverse_time = setting;
+            }
+            string = cursor;
+            NuStrCpy(key, "chain_trigger=");
+            length = NuStrLen(key);
+            while (trigger_count < 6) {
+                found = NuStrIStr(string, key);
+                if (found == NULL) {
+                    break;
+                }
+                string = found + length;
+                if (ExtractMultipleInts(string, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
+                    values[1] <= 127) {
+                    obstacle->trigger_chains[trigger_count].chain = values[0] - 1;
+                    obstacle->trigger_chains[trigger_count].phase = values[1] - 1;
+                    trigger_count++;
+                }
+            }
+            if (NuStrIStr(cursor, "platform_contact") != NULL) {
+                platform_contact = 1;
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+            solid_count = 0;
+            first_ratio = 0.0f;
+            if (obstacle->anim_set != NULL) {
+                object = obstacle->anim_set->objects;
+                for (number = 0; number < obstacle->anim_set->num_objects; number++, object++) {
+                    object->instanim = NuSpecialGetInstAnim(&object->special);
+                    NuSpecialGetBounds(&object->special, &minimum, &maximum);
+                    ((OBSTACLEOBJECT *)object->data)->center.x = (maximum.x + minimum.x) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->center.y = (maximum.y + minimum.y) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->center.z = (maximum.z + minimum.z) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->radius = maximum.x - ((OBSTACLEOBJECT *)object->data)->center.x;
+                    data = (OBSTACLEOBJECT *)object->data;
+                    ratio = data->radius != 0.0f ? (maximum.y - data->center.y) / data->radius : 0.0f;
+                    if (first_ratio == 0.0f) {
+                        first_ratio = ratio;
+                    }
+                    data->half_height = ratio * data->radius;
+                    NuVecAdd(&((OBSTACLEOBJECT *)object->data)->center, &((OBSTACLEOBJECT *)object->data)->center,
+                             NuSpecialGetDrawPos(&object->special));
+                    data = (OBSTACLEOBJECT *)object->data;
+                    if (!(data->flags & OBSTACLEOBJECT_NO_COLLISION)) {
+                        corner.x = data->center.x - data->radius;
+                        corner.y = data->center.y - data->half_height;
+                        corner.z = data->center.z - data->radius;
+                        if (solid_count > 0) {
+                            if (corner.x < low.x) {
+                                low.x = corner.x;
+                            }
+                            if (corner.y < low.y) {
+                                low.y = corner.y;
+                            }
+                            if (corner.z < low.z) {
+                                low.z = corner.z;
+                            }
+                        } else {
+                            low = corner;
+                        }
+                        corner.x = data->center.x + data->radius;
+                        corner.y = data->center.y + data->half_height;
+                        corner.z = data->center.z + data->radius;
+                        if (solid_count > 0) {
+                            if (corner.x > high.x) {
+                                high.x = corner.x;
+                            }
+                            if (corner.y > high.y) {
+                                high.y = corner.y;
+                            }
+                            if (corner.z > high.z) {
+                                high.z = corner.z;
+                            }
+                        } else {
+                            high = corner;
+                        }
+                        solid_count++;
+                    }
+                }
+            }
+            if (solid_count == 0) {
+                if (obstacle->anim_set != NULL && obstacle->anim_set->num_objects > 0) {
+                    data = (OBSTACLEOBJECT *)obstacle->anim_set->objects->data;
+                    low.x = data->center.x - data->radius;
+                    low.y = data->center.y - data->half_height;
+                    low.z = data->center.z - data->radius;
+                    high.x = data->center.x + data->radius;
+                    high.y = data->center.y + data->half_height;
+                    high.z = data->center.z + data->radius;
+                } else {
+                    low = high = v000;
+                }
+            }
+            obstacle->position.x = (high.x + low.x) * 0.5f;
+            obstacle->position.y = (high.y + low.y) * 0.5f;
+            obstacle->position.z = (high.z + low.z) * 0.5f;
+            if (platform_contact) {
+                obstacle->trigger_type = 8;
+            } else if (obstacle->flags & OBSTACLE_TORPEDO_MACHINE) {
+                obstacle->trigger_type = 0;
+            } else if (obstacle->flags & 0x20) {
+                obstacle->trigger_type = 1;
+            } else if (obstacle->trigger_sock != -1) {
+                obstacle->trigger_type = 2;
+            } else if (obstacle->trigger_set != NULL && obstacle->trigger_set->num_objects > 0) {
+                obstacle->trigger_type = 5;
+            } else if (trigger_count > 0) {
+                obstacle->trigger_type = 7;
+            } else if (obstacle->terrain_type != -1) {
+                obstacle->trigger_type = 4;
+            } else if (obstacle->lever != NULL) {
+                obstacle->trigger_type = 6;
+            } else if (obstacle->range_squared > 0.0f) {
+                obstacle->trigger_type = 3;
+            } else {
+                obstacle->trigger_type = 0;
+            }
+            obstacle->size = world->giz_buffer.intaddr - (int)obstacle;
+            world->obstacle_count++;
+            obstacle = (OBSTACLE *)world->giz_buffer.voidptr;
+        } else {
+            text += NuStrLen(start);
+        }
+    }
+    if (world->obstacle_count > 0) {
+        first = world->obstacle_buffer;
+        world->giz_buffer.intaddr = ((int)obstacle + 3) & ~3;
+        world->obstacles = (OBSTACLE **)world->giz_buffer.voidptr;
+        for (number = 0; number < world->obstacle_count; number++) {
+            world->obstacles[number] = first;
+            first = (OBSTACLE *)((char *)first + first->size);
+        }
+        world->giz_buffer.voidptr = &world->obstacles[number];
+    } else {
+        world->obstacle_buffer = NULL;
+    }
+    CheckOverflow(world);
+}
+
 extern "C" void Obstacles_Init(WORLDINFO *world) {
     OBSTACLE *obstacle;
     OBSTACLE *other;
@@ -393,7 +1039,7 @@ extern "C" void Obstacles_Init(WORLDINFO *world) {
             for (j = 0; j < world->obstacle_count; j++) {
                 other = world->obstacles[j];
                 if (j != i && other->anim_set != NULL && other->anim_set->num_objects == 2 && other->trigger_set == NULL &&
-                    other->unknown_77 == 3 && other->finish_type == 2 && other->position.x >= min.x && other->position.x <= max.x &&
+                    other->trigger_type == 3 && other->finish_type == 2 && other->position.x >= min.x && other->position.x <= max.x &&
                     other->position.y >= min.y && other->position.y <= max.y && other->position.z >= min.z && other->position.z <= max.z) {
                     distance = NuVecDistSqr(&other->position, &position, NULL);
                     if (distance < nearest_distance) {
@@ -405,22 +1051,22 @@ extern "C" void Obstacles_Init(WORLDINFO *world) {
             if (nearest != NULL) {
                 if (obstacle->flags & 4) {
                     nearest->flags |= 0x200;
-                    if (nearest->unknown_87 == -1) {
+                    if (nearest->trigger_sock == -1) {
                         nearest->needed_for = obstacle;
                     }
                 } else if (obstacle->flags & OBSTACLE_NEEDS_PULLER) {
                     nearest->flags |= 0x400;
-                    if (nearest->unknown_87 == -1) {
+                    if (nearest->trigger_sock == -1) {
                         nearest->needed_for = obstacle;
                     }
                 } else if (obstacle->flags & 0x1000) {
                     nearest->flags |= 0x1000000;
-                    if (nearest->unknown_87 == -1) {
+                    if (nearest->trigger_sock == -1) {
                         nearest->needed_for = obstacle;
                     }
                 } else if (obstacle->flags & 0x10000) {
                     nearest->flags |= 0x2000000;
-                    if (nearest->unknown_87 == -1) {
+                    if (nearest->trigger_sock == -1) {
                         nearest->needed_for = obstacle;
                     }
                 }
@@ -619,7 +1265,7 @@ extern "C" void ObstacleChain_SetPhase(WORLDINFO *world, int chain, int phase, i
     }
     if (found != NULL) {
         Obstacle_SetVisibility(found, 1);
-        found->unknown_5c = found->unknown_60;
+        found->chain_reverse_timer = found->chain_reverse_time;
         found->flags &= ~0x4000;
         if (found->chain_phase + 1 == world->chain_phase_count[found->chain] && found->flags & 0x20) {
             Obstacle_SetToEnd(found);
@@ -670,7 +1316,7 @@ static int Obstacle_ChainBackwards(WORLDINFO *world, OBSTACLE *obstacle) {
         if (previous->buildit != NULL) {
             BuildIt_SetToStart(previous->buildit, 0, 0);
         }
-        previous->unknown_5c = previous->unknown_60;
+        previous->chain_reverse_timer = previous->chain_reverse_time;
         GameAnimSet_JumpToAnimPos(previous->anim_set, 1.0f);
         GameAnimSet_EvalAnim(previous->anim_set);
         GameAnimSet_SetTFactor(previous->anim_set, -1.0f);
@@ -809,14 +1455,14 @@ extern "C" void ObstacleChains_Update(WORLDINFO *world) {
                 if (found->buildit != NULL) {
                     BuildIt_SetToStart(found->buildit, 0, 0);
                 }
-                found->unknown_5c = found->unknown_60;
+                found->chain_reverse_timer = found->chain_reverse_time;
                 world->chain_phase[obstacle->chain] = next;
                 if (next == 0 && world->level_idx == 0x93 && obstacle->chain == 9) {
                     Obstacle_Reset(world, LevGizObst[1], NULL, 0);
                 }
-            } else if (GameAnimSet_GetVisibility(obstacle->anim_set) && obstacle->unknown_5c > 0.0f) {
-                obstacle->unknown_5c -= FRAMETIME;
-                if (obstacle->unknown_5c <= 0.0f) {
+            } else if (GameAnimSet_GetVisibility(obstacle->anim_set) && obstacle->chain_reverse_timer > 0.0f) {
+                obstacle->chain_reverse_timer -= FRAMETIME;
+                if (obstacle->chain_reverse_timer <= 0.0f) {
                     Obstacle_ChainBackwards(world, obstacle);
                 }
             } else if (UpdateLevChainChar(obstacle->chain)) {
@@ -831,9 +1477,9 @@ extern "C" void ObstacleChains_Update(WORLDINFO *world) {
                        !BuildIt_AtStart(obstacle->buildit)) {
                 continue;
             }
-            if (obstacle->unknown_5c > 0.0f) {
-                obstacle->unknown_5c -= FRAMETIME;
-                if (obstacle->unknown_5c <= 0.0f) {
+            if (obstacle->chain_reverse_timer > 0.0f) {
+                obstacle->chain_reverse_timer -= FRAMETIME;
+                if (obstacle->chain_reverse_timer <= 0.0f) {
                     Obstacle_ChainBackwards(world, obstacle);
                 }
             }

@@ -1900,7 +1900,7 @@
     {"name": "Obstacle_SetToEnd", "symbol": "_Obstacle_SetToEnd", "address": "0x004abf60", "units": ["src/legoapi/obstacles.cpp"], "target_size": 28, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_SetToStart", "symbol": "_Obstacle_SetToStart", "address": "0x004abf80", "units": ["src/legoapi/obstacles.cpp"], "target_size": 34, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_SetRepeating", "symbol": "_Obstacle_SetRepeating", "address": "0x004abfb0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004abfd0", "symbol": "", "address": "0x004abfd0", "units": [], "target_size": 6299, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "Obstacles_Configure", "symbol": "_Obstacles_Configure", "address": "0x004abfd0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 6299, "exact_match": false, "status": "different", "objdiff_percent": 74.8},
     {"name": "Obstacles_Init", "symbol": "_Obstacles_Init", "address": "0x004ad870", "units": ["src/legoapi/obstacles.cpp"], "target_size": 773, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacles_FixUp", "symbol": "_Obstacles_FixUp", "address": "0x004adb80", "units": ["src/legoapi/obstacles.cpp"], "target_size": 131, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_TriggersFinished", "symbol": "_Obstacle_TriggersFinished", "address": "0x004adc10", "units": ["src/legoapi/obstacles.cpp"], "target_size": 144, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6208,10 +6208,10 @@
     "mapped_code_bytes": 1738134,
     "exact_match_bytes": 719892,
     "exact_match_percent": 41.41752016818036,
-    "fuzzy_coverage_percent": 56.673997919608055,
+    "fuzzy_coverage_percent": 56.94507322220268,
     "functions": 6201,
     "exact_functions": 3962,
-    "different_functions": 411,
-    "unwritten_functions": 1828
+    "different_functions": 412,
+    "unwritten_functions": 1827
   }
 }

@@ -5376,7 +5376,7 @@ int Action_OpenDoor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet,
             obstacle = Obstacle_Find(WORLD, name);
             if (obstacle != NULL) {
                 Obstacle_PlayForwards(NULL, obstacle, 1, stay_open);
-                obstacle->unknown_54 = obstacle->unknown_58;
+                obstacle->door_close_timer = obstacle->door_close_delay;
             }
         }
     }

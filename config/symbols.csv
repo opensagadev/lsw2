@@ -1513,6 +1513,7 @@ address,symbol,size,ctype,unit
 0x004abf60,_Obstacle_SetToEnd,28,,legoapi/obstacles.cpp
 0x004abf80,_Obstacle_SetToStart,34,,legoapi/obstacles.cpp
 0x004abfb0,_Obstacle_SetRepeating,21,,legoapi/obstacles.cpp
+0x004abfd0,_Obstacles_Configure,6183,,legoapi/obstacles.cpp
 0x004ad870,_Obstacles_Init,773,,legoapi/obstacles.cpp
 0x004adb80,_Obstacles_FixUp,131,,legoapi/obstacles.cpp
 0x004adc10,_Obstacle_TriggersFinished,144,,legoapi/obstacles.cpp
