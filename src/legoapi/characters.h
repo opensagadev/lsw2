@@ -155,7 +155,7 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     u8 hitpoints;                      // 0x0f4
     u8 shield_hitpoints;               // 0x0f5
     u8 blob_shadow_alpha;              // 0x0f6
-    unsigned char pad_0f7[0x1];        // 0x0f7
+    u8 flags_0f7;                      // 0x0f7, 1: the item of kind 4
     i8 weapon_joints[4];               // 0x0f8
     i8 weapon_shoot_joints[4];         // 0x0fc
     i8 streak_joints[4][2];            // 0x100

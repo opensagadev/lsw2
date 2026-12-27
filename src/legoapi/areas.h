@@ -14,9 +14,10 @@ typedef struct area_data_s {
     i16 name_id; /* 0x18, in TTab */
     i16 text_id; /* 0x1a, of the text before it */
     unsigned char unknown_1c[0x24 - 0x1c];
-    void (*new_area)(void);   /* 0x24, when the players come in */
-    i16 minikit_id;           /* 0x28, a character of the list */
-    u16 flags;                /* 0x2a */
+    void (*new_area)(void); /* 0x24, when the players come in */
+    i16 minikit_id;         /* 0x28, a character of the list */
+    unsigned char flags;    /* 0x2a */
+    unsigned char unknown_2b;
     int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */
     u16 challenge_trial_time; /* 0x34, seconds */
     i8 cheat_index;           /* 0x36, in Cheat, what the red brick gives; -1 for none */
@@ -35,8 +36,9 @@ typedef struct area_data_s {
 typedef struct episode_data_s {
     i16 name_id;              /* 0x00 */
     i16 text_id;              /* 0x02 */
-    i8 areas[14];             /* 0x04, ends with -1 */
-    unsigned char area_count; /* 0x12 */
+    i8 areas[13];             /* 0x04, ends with -1 */
+    unsigned char all_count;  /* 0x11, of its areas */
+    unsigned char area_count; /* 0x12, without the ones of flags 6 */
     signed char unknown_13;   /* an area, -1 for none */
     signed char unknown_14;   /* and another */
     unsigned char unknown_15[3];

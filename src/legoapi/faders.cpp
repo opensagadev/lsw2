@@ -3,7 +3,9 @@
 
 #include <string.h>
 
+#include "legoapi/gameanim.h"
 #include "legoapi/obstacles.h"
+#include "legogame/gamecam.h"
 
 extern "C" {
 #include "nu2api/nu3d/nuspecial.h"
@@ -98,6 +100,49 @@ extern "C" void Faders_Reset(WORLDINFO *world) {
     if (world->faders != NULL) {
         for (i = 0; i < world->fader_count; i++) {
             NuSpecialSetVisibility(&world->faders[i].special, 0);
+        }
+    }
+}
+
+extern "C" void Faders_Draw(WORLDINFO *world) {
+    FADER *fader;
+    NUMTX *matrix;
+    float distance;
+    float alpha;
+    int i;
+
+    fader = world->faders;
+    if (fader != NULL) {
+        for (i = 0; i < world->fader_count; i++, fader++) {
+            matrix = NuSpecialGetDrawMtx(&world->faders[i].special);
+            if (fader->obstacle != NULL) {
+                alpha = -1.0f;
+                if (fader->obstacle->chain != -1) {
+                    if (world->chain_phase[fader->obstacle->chain] < fader->obstacle->chain_phase) {
+                        alpha = 1.0f;
+                    } else if (world->chain_phase[fader->obstacle->chain] > fader->obstacle->chain_phase) {
+                        alpha = 0.0f;
+                    }
+                }
+                if (alpha == -1.0f) {
+                    alpha = 1.0f - GameAnimSet_GetAnimPos(fader->obstacle->anim_set, fader->anim_index);
+                    if (alpha < 0.0f) {
+                        alpha = 1.0f;
+                    }
+                }
+            } else {
+                distance = NuVecDist((NUVEC *)&matrix->_30, &GameCam->position, NULL);
+                if (distance < 0.5f) {
+                    alpha = 0.0f;
+                } else if (distance < 2.0f) {
+                    alpha = (distance - 0.5f) * (1.0f / 1.5f);
+                } else {
+                    alpha = 1.0f;
+                }
+            }
+            if (alpha > 0.0f) {
+                NuSpecialDrawAtAlpha(&fader->special, matrix, alpha);
+            }
         }
     }
 }

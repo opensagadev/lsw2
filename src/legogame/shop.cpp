@@ -122,7 +122,7 @@ static float g_unk0066b8ec; /* until the text of the code goes on or off */
 static char g_unk0066b8f0;  /* whether it is on */
 static float ShopCharTopOffset;
 
-static i16 ShopHintIds[24] = {-1};
+i16 ShopHintIds[24] = {-1};
 static int SHOPGOLDBRICKS = 8;
 static int SHOPCUTCOUNT = 64;
 static float ShopPurchasePulseDuration = 0.35f;

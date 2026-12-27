@@ -288,7 +288,7 @@ void MenuUpdateClues(MENU *menu) {
 extern "C" {
     /* The characters that a demo's score unlocks, and the scores. */
     extern i16 DemoCoinTriggerID[3];
-    extern int DemoCoinTriggerTotal[3];
+    extern unsigned int DemoCoinTriggerTotal[3];
     extern int DemoCoinTrigger;
     extern char g_unk005e0f74[];
 }

@@ -17,6 +17,7 @@ extern "C" {
 #endif
     int Faders_Configure(WORLDINFO *world, char *config);
     void Faders_Reset(WORLDINFO *world);
+    void Faders_Draw(WORLDINFO *world);
 #ifdef __cplusplus
 }
 #endif

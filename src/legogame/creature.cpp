@@ -173,7 +173,7 @@ extern "C" {
     extern int g_unk00661b8c;
     extern float g_unk00641000; /* the time between two changes while the button is held */
     extern i16 g_unk006439a8[3];
-    extern int g_unk03710710;
+    extern int DemoCoinTrigger;
     extern int Done_AnyToggle;
 
     void ResetKillMode(GAMEOBJECT *obj, int, int);
@@ -4365,7 +4365,7 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
                     break;
                 }
             }
-            if (i < 3 && g_unk03710710 <= i) {
+            if (i < 3 && DemoCoinTrigger <= i) {
                 continue;
             }
         }

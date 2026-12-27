@@ -1140,11 +1140,12 @@ extern "C" void SwitchOffPushBlock(GIZFORCE *force) {
 }
 
 static int HitForceReject(GIZFORCE *force) {
-    if ((force->flags & 2) != 0 || FORCE_IS_STACK(force) || force->hits_left <= 0.0f) {
+    if ((force->flags & 2) != 0 || FORCE_IS_STACK(force) || force->hits_left > 0.0f) {
         return 1;
     }
-    if (force->config->type != FORCE_TYPE_BLEND && NuSpecialGetInstAnim(&force->special) != NULL) {
-        return NuSpecialGetInstAnim(&force->special)->playing;
+    if (force->config->type != FORCE_TYPE_BLEND && NuSpecialGetInstAnim(&force->special) != NULL &&
+        NuSpecialGetInstAnim(&force->special)->playing) {
+        return 1;
     }
     return 0;
 }
@@ -1172,6 +1173,8 @@ extern "C" void SetForceOriginPos(GIZFORCE *force) {
 }
 
 extern "C" void ReleaseForce(GAMEOBJECT *object, int unknown) {
+    GIZFORCE *force;
+    GAMEOBJECT *target;
     int i;
 
     switch (object->player.character_context) {
@@ -1182,8 +1185,9 @@ extern "C" void ReleaseForce(GAMEOBJECT *object, int unknown) {
             if (object->player.gizforce_target != NULL) {
                 if (object->player.gizforce_target->config->type == FORCE_TYPE_GROUP) {
                     for (i = 0; i < object->player.gizforce_target->group->count; i++) {
-                        if ((object->player.gizforce_target->group->forces[i]->flags & 2) != 0) {
-                            object->player.gizforce_target->group->forces[i]->flags ^= 2;
+                        force = object->player.gizforce_target->group->forces[i];
+                        if ((force->flags & 2) != 0) {
+                            force->flags ^= 2;
                         }
                     }
                 } else if ((object->player.gizforce_target->flags & 2) != 0) {
@@ -1193,10 +1197,11 @@ extern "C" void ReleaseForce(GAMEOBJECT *object, int unknown) {
             EndForce(object, unknown);
             break;
         case 28:
-            if (object->player.force_target != NULL) {
-                if (object->player.force_target->player.character_context == 29) {
-                    object->player.force_target->player.character_context = -1;
-                    object->player.force_target->player.force_target = NULL;
+            target = object->player.force_target;
+            if (target != NULL) {
+                if (target->player.character_context == 29) {
+                    target->player.character_context = -1;
+                    target->player.force_target = NULL;
                 }
                 object->player.force_target = NULL;
             }
@@ -1255,7 +1260,9 @@ extern "C" GIZFORCE *FindForcePlatID(int platform) {
     }
     force = WORLD->forces;
     for (i = 0; i < WORLD->force_count; i++, force++) {
-        if (!HitForceReject(force) && force->platform == platform) {
+        if ((force->flags & 2) == 0 && !FORCE_IS_STACK(force) && !(force->hits_left > 0.0f) &&
+            (NuSpecialGetInstAnim(&force->special) == NULL || !NuSpecialGetInstAnim(&force->special)->playing) &&
+            force->platform == platform) {
             return force;
         }
     }
@@ -2008,17 +2015,21 @@ void UpdateProximityObject(WORLDINFO *world, GIZFORCE *force) {
     }
     if (NuSpecialExistsFn(&force->special) && NuSpecialGetInstAnim(&force->special) != NULL) {
         animation = NuSpecialGetInstAnim(&force->special);
-        if (NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]) > animation->ltime) {
+        if (NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]) <= animation->ltime) {
+            BlowUpForceObject(force, 1, force->user != NULL ? FindPlayerID(force->user) : -1);
+        } else {
             PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 1);
             return;
         }
-    } else if (force->config->random_time + force->config->time > 0.0f) {
-        force->time_left -= FRAMETIME;
-        if (force->time_left > 0.0f) {
-            return;
+    } else {
+        if (force->config->random_time + force->config->time > 0.0f) {
+            force->time_left -= FRAMETIME;
+            if (!(force->time_left <= 0.0f)) {
+                return;
+            }
         }
+        BlowUpForceObject(force, 1, force->user != NULL ? FindPlayerID(force->user) : -1);
     }
-    BlowUpForceObject(force, 1, force->user != NULL ? FindPlayerID(force->user) : -1);
     if (force->blow_up_index != -1 && (((GIZFORCEBLOWUP *)world->blownups[force->blow_up_index])->flags & 0x80000) != 0) {
         return;
     }

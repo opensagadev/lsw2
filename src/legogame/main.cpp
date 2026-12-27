@@ -133,7 +133,7 @@ extern "C" {
     void ProcessMusicChanges(void);
     void FUN_004c24b0(void);
     void GameTiming(void);
-    void FUN_004372d0(void);
+    void DemoCoinCode(void);
     void NuSound3SetDPL(int dolby, int unknown);
     void NuSound3SetRumblePads(NUPAD *first, NUPAD *second);
     void NuSound3UpdateRumble(float elapsed);
@@ -149,7 +149,7 @@ extern "C" {
     void DrawLocatorShadows(void);
     void DrawParallax(void);
     void UpdateForceScreenCoordinates(void);
-    void FUN_0042e980(WORLDINFO *world);
+    void Faders_Draw(WORLDINFO *world);
     void DrawTwinForceObjects(void);
     void DrawBolts(void);
     void DrawZipUps(WORLDINFO *world);
@@ -377,7 +377,7 @@ void NuMainUpdateFrame(int *moved) {
     UpdateFade();
     GameDisplaySettings(back_rgba);
     if (GAMEDEMO != 0) {
-        FUN_004372d0();
+        DemoCoinCode();
     }
     if ((g_unk006439cc != -1 || new_level != -1) && Fade == -0.1f) {
         FadeOut();
@@ -423,7 +423,7 @@ void NuMainRenderWorld(void) {
         DrawWorldScenes();
         UpdateForceScreenCoordinates();
         DrawLevel(WORLD);
-        FUN_0042e980(WORLD);
+        Faders_Draw(WORLD);
         DrawTwinForceObjects();
         DrawStreaks();
         DrawBolts();

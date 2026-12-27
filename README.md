@@ -1,19 +1,19 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 81.971%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 53.987%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,856 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 82.688%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 54.475%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4,874 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 938,725 of 1,738,811 bytes of game code sit in functions that compile to the
+- **Exact match**: 947,385 of 1,739,110 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 4,856 of 6,201 game functions. Statically linked libraries are
+- **Functions matched**: by count, 4,874 of 6,201 game functions. Statically linked libraries are
   not counted.
-- 577 more are written but not exact, 11 are not written but have a name, and
-  757 have no name yet.
+- 576 more are written but not exact, 11 are not written but have a name, and
+  740 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

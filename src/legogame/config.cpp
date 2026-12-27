@@ -4104,7 +4104,7 @@ extern "C" int ConfigurePortalDoors(WORLDINFO *world, char *text) {
                     door->portal = value;
                 }
                 if (NuStrIStr(body, "trigger_at_end")) {
-                    door->open_at_end = 1;
+                    door->flags |= PORTALDOOR_OPEN_AT_END;
                 }
                 world->portal_door_count++;
                 door++;

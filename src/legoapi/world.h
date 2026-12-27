@@ -90,12 +90,14 @@ typedef struct LEVEL_OBJECT_RUNTIME {
 } LEVEL_OBJECT_RUNTIME;
 
 /* A portal of the level that a door opens and shuts. */
+#define PORTALDOOR_OPEN_AT_END 1 /* only the end of the animation opens it */
+#define PORTALDOOR_OPEN 2
+#define PORTALDOOR_SHUT 4
+
 typedef struct PORTALDOOR {
     unsigned int portal : 8;
-    unsigned int open_at_end : 1; /* the animation ends with the door shut */
-    unsigned int open : 1;
-    unsigned int closed : 1;
-    NUHSPECIAL special; /* 0x4 */
+    unsigned int flags : 16; /* PORTALDOOR_ */
+    NUHSPECIAL special;      /* 0x4 */
 } PORTALDOOR;
 
 /* The scene of a character that is drawn without its model. */
