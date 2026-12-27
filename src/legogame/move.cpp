@@ -51,6 +51,7 @@ extern "C" {
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
 #include "legogame/gameai.h"
+#include "legogame/cable.h"
 #include "legogame/creature.h"
 #include "legogame/game_obj.h"
 #include "legogame/gameai.h"
@@ -258,6 +259,9 @@ extern "C" {
     extern int CanDrawZipUpSwirls;
     extern int Done_AnyZipUp;
     extern int Done_YodaTakeOver;
+    extern float DRAGBOMBTARGETMSGSCALE;
+    extern float AreaPickupScale;
+    extern int Level;
     extern float testlimit;
     void Move_BEAST(GAMEOBJECT *object);
     extern int Done_ATATTakeOver;
@@ -306,7 +310,6 @@ extern "C" {
 void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kinds, int attack, int attack_held, int colour);
 void InterfaceCode(GAMEOBJECT *object, int pressed, unsigned int kinds);
 int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int unknown, int remote);
-void CableCode(GAMEOBJECT *object, int pressed, float unused);
 void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi, int colour);
 void ForceDeflectCode(GAMEOBJECT *object, int pressed, int held, int colour);
 void ForcePushCode(GAMEOBJECT *object, int held, int colour);
@@ -780,6 +783,89 @@ static void FUN_00489f00(GAMEOBJECT *object, NUVEC *velocity) {
                         velocity->z -= offset.z;
                     }
                     return;
+                }
+            }
+        }
+    }
+}
+
+extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
+    static float hitmag = 0.6f;
+    static int WALLHITTOL = 45;
+    static int DEADONTOL = 10;
+    static float magdif;
+    NUVEC normal;
+    NUVEC velocity;
+    NUVEC position;
+    NUVEC contact;
+    NUVEC *contact_position;
+    NUVEC *contact_normal;
+    float height;
+    int speeder_level;
+    int sound;
+    int debris;
+    int damage;
+    int angle;
+    if ((object->player.character_context == CHARACTER_CONTEXT_NONE || object->player.character_context == CONTEXT_ROLL) &&
+        !(GamePlayTimer.time_elapsed < 1.0f)) {
+        speeder_level = Level == 140;
+        if (object->player_index != -1 && (object->flags_1fc & 0x80) && object->contact_count) {
+            contact_position = &object->contact_position;
+            contact_normal = &object->contact_normal;
+            contact = *contact_position;
+            height = qrand() * (object->bounds_half_height * (1.0f / 65535.0f));
+            contact.y = object->contact_position.y - object->bounds_half_height * 0.5f + height;
+            switch (object->id) {
+                case 25:
+                    debris = 105;
+                    sound = 98;
+                    break;
+                case 31:
+                case 32:
+                    debris = 97;
+                    sound = 98;
+                    break;
+                default:
+                    debris = -1;
+                    sound = -1;
+                    break;
+            }
+            if (debris != -1) {
+                position = contact;
+                if (object->id == 25) {
+                    position.x += 0.3f * (qrand() * (1.0f / 65535.0f)) - 0.15f;
+                    position.z += 0.3f * (qrand() * (1.0f / 65535.0f)) - 0.15f;
+                }
+                AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[debris].effect, &position, 52, FRAMETIME, 0, 0, 0);
+            }
+            if (contact_normal->y <= 0.574f && contact_normal->y >= -0.574f &&
+                object->horizontal_velocity_magnitude > object->character_data->game_character->idle_speed) {
+                NuVecNorm(&normal, contact_normal);
+                velocity = object->player.reset_velocity;
+                NuVecNorm(&velocity, &velocity);
+                velocity.x = -velocity.x;
+                velocity.z = -velocity.z;
+                height = normal.x * velocity.x + normal.z * velocity.z;
+                angle = NuACos(height);
+                if (speeder_level && angle < DEADONTOL * 65536 / 360 &&
+                    object->horizontal_velocity_magnitude >
+                        (object->character_data->game_character->walk_speed + object->character_data->game_character->tiptoe_speed) *
+                            0.5f) {
+                    damage = object->max_hitpoints;
+                } else {
+                    if (angle >= WALLHITTOL * 65536 / 360) {
+                        return;
+                    }
+                    magdif = (object->player.pre_terrain_speed - object->player.post_terrain_speed) *
+                             (1.0f / object->character_data->game_character->run_speed);
+                    if (!(magdif > hitmag)) {
+                        return;
+                    }
+                    damage = 1;
+                }
+                ObjHitObj(NULL, object, damage, 0);
+                if (sound != -1) {
+                    AddGameDebris(WORLD->game_debris_sys, sound, contact_position);
                 }
             }
         }
@@ -5313,6 +5399,85 @@ static void JumpAnimCode(GAMEOBJECT *object) {
             }
         }
     }
+}
+
+void CableCode(GAMEOBJECT *object, int pressed, float unused) {
+    GAMEOBJECT *target;
+    GAMEMESSAGE *message;
+    if ((object->flags_1fc & 0x80) && object->player.character_context == CHARACTER_CONTEXT_NONE && object->cable == NULL) {
+        target = CableTargetGameObject(object, &object->collision_position, max_cable_length * 1.5f);
+        if (target != NULL) {
+            object->player.flags_e24 |= 0x4000;
+            if (pressed) {
+                object->cable = CreateCable(object, target, 1);
+            } else {
+                object->player.glow_pending = target;
+                object->player.glow_pending_kind = 1;
+            }
+        }
+    }
+    ForceGlowCode(object, 0x203);
+    if ((object->flags_1fc & 0x80) && object->player.glow_pending_kind && object->player.glow_pending != NULL &&
+        object->player.glow_alpha > 0.0f) {
+        message = AddGameMessage("X", &((GAMEOBJECT *)object->player.glow_pending)->collision_position,
+                                 DRAGBOMBTARGETMSGSCALE * AreaPickupScale, NULL, 0.0f, 255, 0, 0, 0x10c7, 0.0f);
+        if (message != NULL) {
+            message->id = 9;
+            message->alpha = (int)(object->player.glow_alpha / FORCEGLOWTIME * 128.0f);
+        }
+    }
+}
+
+OBSTACLE *FUN_004980e0(GAMEOBJECT *object, unsigned int kinds) {
+    NUVEC forward;
+    NUVEC along;
+    NUVEC *points;
+    OBSTACLE *obstacle;
+    OBSTACLE *nearest;
+    float nearest_distance;
+    float distance;
+    float top;
+    float bottom;
+    float x;
+    float z;
+    int i;
+    if (WORLD->obstacle_buffer == NULL) {
+        return NULL;
+    }
+    top = object->collision_max.y;
+    bottom = object->collision_min.y;
+    NuVecRotateY(&forward, &v001, object->movement_facing_angle);
+    nearest = NULL;
+    nearest_distance = 100000000.0f;
+    for (i = 0; i < WORLD->obstacle_count; i++) {
+        obstacle = WORLD->obstacles[i];
+        if (obstacle->trigger_type == 6 &&
+            (obstacle->next_chain == -1 || ObstacleChain_GetPhase(WORLD, obstacle->next_chain) == obstacle->next_chain_phase) &&
+            !obstacle->disabled && obstacle->locked && obstacle->anim_state == 0 && (!(obstacle->flags & 0x2000) || (kinds & 0x2000)) &&
+            (!(obstacle->flags & 0x1180c) || (obstacle->flags & kinds & 0x1180c))) {
+            points = (NUVEC *)obstacle->lever->pts;
+            if (points[1].y >= bottom && points[1].y <= top) {
+                x = points[0].x - object->position.x;
+                z = points[0].z - object->position.z;
+                distance = x * x + z * z;
+                if (distance < 0.25f) {
+                    x = points[1].x - object->position.x;
+                    z = points[1].z - object->position.z;
+                    if (forward.x * x + forward.z * z > 0.0f) {
+                        along.x = points[1].x - points[0].x;
+                        along.y = 0.0f;
+                        along.z = points[1].z - points[0].z;
+                        NuVecNorm(&along, &along);
+                        if (along.x * x + along.z * z > -object->bounds_radius && distance < nearest_distance) {
+                            nearest = obstacle;
+                            nearest_distance = distance;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return nearest;
 }
 
 static void CommunicateCode(GAMEOBJECT *object, int pressed, int weapon) {

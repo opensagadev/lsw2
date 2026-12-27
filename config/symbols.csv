@@ -1399,6 +1399,7 @@ address,symbol,size,ctype,unit
 0x00489dd0,legogame/move.cpp:?FUN_00489dd0@@YAHPAUGameObject_s@@0@Z,134,,
 0x00489e60,_ReleaseSpecialAttack,58,,legogame/move.cpp
 0x00489ea0,_CancelSpecialAttack,82,,legogame/move.cpp
+0x0048a080,_VehicleCollisionCode,808,,legogame/move.cpp
 0x0048a3b0,_GetVehicleAreaRememberSpeed,130,,legogame/move.cpp
 0x0048a440,_GetVehicleSpeedMul,289,,legogame/move.cpp
 0x0048b6d0,_MovePlayer_ROLLING,638,,legogame/move.cpp
@@ -1516,6 +1517,8 @@ address,symbol,size,ctype,unit
 0x00497cd0,_ZapTarget,153,,legogame/move.cpp
 0x00497d70,legogame/move.cpp:?FUN_00497d70@@YAXPAUGameObject_s@@H@Z,419,,
 0x00497f20,_GetFireOrigin,129,,legogame/move.cpp
+0x00497fb0,?CableCode@@YAXPAUGameObject_s@@HM@Z,292,,legogame/move.cpp
+0x004980e0,?FUN_004980e0@@YAPAUobstacle_s@@PAUGameObject_s@@I@Z,520,,legogame/move.cpp
 0x004982f0,legogame/move.cpp:?CommunicateCode@@YAXPAUGameObject_s@@HH@Z,415,,
 0x00498490,legogame/move.cpp:?UnRoll@@YAXPAUGameObject_s@@@Z,68,,
 0x004984e0,legogame/move.cpp:?FUN_004984e0@@YAXPAUGameObject_s@@@Z,318,,
@@ -6862,6 +6865,7 @@ address,symbol,size,ctype,unit
 0x005eb57c,??_C@_08EDHHFGEO@MenuBack?$AA@,,,
 0x005eb590,__real@38000000,,,
 0x005eb5a0,??_C@_05PPJGDEGI@?$CFi?1?$CFi?$AA@,,,
+0x005eb5a8,??_C@_01MMEEDKFM@X?$AA@,,,
 0x005eb5b0,??_C@_04ENHBHKMJ@?$CI?$CFs?$CJ?$AA@,,,
 0x005eb628,__real@bf000000,,,
 0x005eb634,??_C@_03PDOMKJON@bin?$AA@,,,
@@ -6888,6 +6892,8 @@ address,symbol,size,ctype,unit
 0x005ebeb4,__real@3d0f5c29,,,
 0x005ebeb8,__real@40986186,,,
 0x005ebebc,__real@c0000000,,,
+0x005ebec0,__real@bf12f1aa,,,
+0x005ebec4,__real@3f12f1aa,,,
 0x005ebecc,__real@c1f00000,,,
 0x005ebed4,??_C@_0BB@EIGJHPFP@XWing_LoopDeLoop?$AA@,,,
 0x005ebeec,__real@43340000,,,
@@ -9000,6 +9006,9 @@ address,symbol,size,ctype,unit
 0x0064d2dc,_g_unk0064d2dc,,,
 0x0064d2e0,_g_unk0064d2e0,,,
 0x0064d2e4,_g_unk0064d2e4,,,
+0x0064d4a0,legogame/move.cpp:?hitmag@?1??VehicleCollisionCode@@9@4MA,4,,
+0x0064d4a4,legogame/move.cpp:?WALLHITTOL@?1??VehicleCollisionCode@@9@4HA,4,,
+0x0064d4a8,legogame/move.cpp:?DEADONTOL@?1??VehicleCollisionCode@@9@4HA,4,,
 0x0064d4ac,_TURNTIME,,,
 0x0064d4b0,_VehicleLoopTime,,,
 0x0064d4b4,_g_unk0064d4b4,,,
@@ -9017,6 +9026,7 @@ address,symbol,size,ctype,unit
 0x0064d508,_ATATJUMPOUTHEIGHTMUL,,,
 0x0064d50c,_ATATJUMPOUTTIMEMUL,,,
 0x0064d510,_FORCEBLENDTIME,,,
+0x0064d534,_FORCEGLOWTIME,,,
 0x0064d538,_rocket_speed,,,
 0x0064d53c,legogame/move.cpp:?freefall_range@?1??BobaRocket_Move@@YAXPAUPART_s@@M@Z@4MA,4,,
 0x0064d55c,_JUMPENDTIME,,,
@@ -9837,6 +9847,7 @@ address,symbol,size,ctype,unit
 0x0066aa2c,_map_mission,,,
 0x0066aa30,_shovesys,,,
 0x0066abb4,_PlayerOpponent_Range2,,,
+0x0066abb8,legogame/move.cpp:?magdif@?1??VehicleCollisionCode@@9@4MA,4,,
 0x0066abbc,_ForceOpponent_Range2,,,
 0x0066abc0,_FindTeleport_Direction,,,
 0x0066abc4,_ForceBackRadius2,,,
@@ -11027,7 +11038,7 @@ address,symbol,size,ctype,unit
 0x036f5fdc,_g_unk036f5fdc,12,,nu2api/numath/nugamma.c
 0x036f6048,?ropemtl@@3PAUnumtl_s@@A,4,,legogame/zipup.cpp
 0x036f6050,?g_unk036f6050@@3PAEA,8,,legogame/creature.cpp
-0x036f6060,_g_unk036f6060,,,
+0x036f6060,_GamePlayTimer,,,
 0x036f6070,_g_unk036f6070,,,
 0x036f608c,_JoinInTime,,,
 0x036f6090,_g_unk036f6090,,,

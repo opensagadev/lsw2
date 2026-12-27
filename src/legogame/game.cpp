@@ -78,7 +78,6 @@ extern "C" {
     extern int g_unk0370fed8[2];
     extern int g_unk03710710;
     extern int PlayerID[2];
-    extern TIMER g_unk036f6060;
     extern TIMER g_unk036f6070;
     extern TIMER g_unk036f6090;
     extern float JoinInTime;
@@ -1694,7 +1693,7 @@ extern "C" void CheckResetBits(void) {
     ResetTeleports(WORLD);
     StopPadMotors();
     ResetTimer(&GameTimer, 0.0f);
-    ResetTimer(&g_unk036f6060, 0.0f);
+    ResetTimer(&GamePlayTimer, 0.0f);
     ResetTimer(&g_unk036f6070, 0.0f);
     ResetTimer(&g_unk036f6090, 0.0f);
     JoinInTime = 0.0f;
