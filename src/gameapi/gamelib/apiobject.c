@@ -529,7 +529,7 @@ void APIObjectCollisions(int count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
 }
 
 int ParticlesPerFrame(float rate, float frame_time) {
-    int scaled = (int)(frame_time * 60.0f * (rate * 65536.0f));
+    int scaled = (int)((rate * 65536.0f) * (frame_time * 60.0f));
     int count = 0;
     if (scaled >= 65536) {
         int whole = (unsigned int)scaled >> 16;
@@ -543,7 +543,7 @@ int ParticlesPerFrame(float rate, float frame_time) {
 }
 
 int ParticlesPerSecond(float rate, float frame_time) {
-    int scaled_count = (int)(frame_time * 60.0f * (rate / 60.0f * 65536.0f));
+    int scaled_count = (int)((rate / 60.0f * 65536.0f) * (frame_time * 60.0f));
     int count = 0;
     if (scaled_count >= 0x10000) {
         int whole = (unsigned int)scaled_count >> 16;
@@ -738,14 +738,14 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *character_data
         if ((effects->flags & CHAREFFECT_TIMING_CONSTANT) == 0) {
             if ((effects->flags & CHAREFFECT_TIMING_BETWEEN) != 0) {
                 if (effects->frame[1] > 1.0f && effects->frame[1] < effects->frame[0]) {
-                    if (animation_time < effects->frame[0] && !(animation_time <= effects->frame[1])) {
+                    if (!(animation_time >= effects->frame[0]) && !(animation_time <= effects->frame[1])) {
                         continue;
                     }
                 } else {
                     if (!(animation_time >= effects->frame[0])) {
                         continue;
                     }
-                    if (effects->frame[1] > 1.0f && (!(effects->frame[1] > effects->frame[0]) || !(animation_time <= effects->frame[1]))) {
+                    if (!(effects->frame[1] <= 1.0f || (effects->frame[1] > effects->frame[0] && animation_time <= effects->frame[1]))) {
                         continue;
                     }
                 }
@@ -770,7 +770,6 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *character_data
                 }
             }
         }
-
         position.z = position.y = position.x = 0.0f;
         locator_count = 0;
         for (locator = 0; locator < 16; ++locator) {
@@ -832,12 +831,12 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *character_data
         }
 
         if ((object == NULL ||
-             (((effects->flags & CHAREFFECT_MIN_XYZ_SPEED) != 0  ? !(object->velocity_magnitude < effects->minimum)
-               : (effects->flags & CHAREFFECT_MIN_XZ_SPEED) != 0 ? !(object->horizontal_velocity_magnitude < effects->minimum)
-                                                                 : 1) &&
-              ((effects->flags & CHAREFFECT_MAX_XYZ_SPEED) != 0  ? !(object->velocity_magnitude > effects->maximum)
-               : (effects->flags & CHAREFFECT_MAX_XZ_SPEED) != 0 ? !(object->horizontal_velocity_magnitude > effects->maximum)
-                                                                 : 1))) &&
+             (!((effects->flags & CHAREFFECT_MIN_XYZ_SPEED) != 0  ? object->velocity_magnitude < effects->minimum
+                : (effects->flags & CHAREFFECT_MIN_XZ_SPEED) != 0 ? object->horizontal_velocity_magnitude < effects->minimum
+                                                                  : 0) &&
+              !((effects->flags & CHAREFFECT_MAX_XYZ_SPEED) != 0  ? object->velocity_magnitude > effects->maximum
+                : (effects->flags & CHAREFFECT_MAX_XZ_SPEED) != 0 ? object->horizontal_velocity_magnitude > effects->maximum
+                                                                  : 0))) &&
             position_count != 0 && effects->debris_id != -1 && effects->debris_id < debris_sys->capacity) {
             if ((effects->flags & CHAREFFECT_PARTICLE_COUNT) != 0) {
                 count = effects->particle_rate > 0.0f ? ((effects->flags & CHAREFFECT_PARTICLES_PER_SECOND) != 0
@@ -2095,26 +2094,26 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
                    animation->blend_target_animation >= 0 && animation->blend_target_animation < apicharsys->model_id_capacity &&
                    model->model_data_b[animation->blend_target_animation] != NULL) {
-            if ((model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
+            if ((model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) == 0) {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
+                                 joint_override_count, joint_overrides, output_matrices);
+            } else {
                 NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
                                      joint_override_count, joint_overrides, output_matrices,
                                      (model->animation_configs[animation->blend_target_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
                                      object);
-            } else {
-                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
-                                 joint_override_count, joint_overrides, output_matrices);
             }
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
                    animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
                    model->model_data_b[animation->blend_source_animation] != NULL) {
-            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) != 0) {
+            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) == 0) {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
+                                 joint_override_count, joint_overrides, output_matrices);
+            } else {
                 NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
                                      joint_override_count, joint_overrides, output_matrices,
                                      (model->animation_configs[animation->blend_source_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
                                      object);
-            } else {
-                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
-                                 joint_override_count, joint_overrides, output_matrices);
             }
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending == 0 &&
                    animation->animation_index >= 0 && animation->animation_index < apicharsys->model_id_capacity &&

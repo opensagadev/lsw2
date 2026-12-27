@@ -220,7 +220,8 @@ static int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1
 }
 
 static float DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
-    return normal->y * (point->y - plane_point->y) + normal->z * (point->z - plane_point->z) + normal->x * (point->x - plane_point->x);
+    return ((point->y - plane_point->y) * normal->y) + ((point->z - plane_point->z) * normal->z) +
+           ((point->x - plane_point->x) * normal->x);
 }
 
 float RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *point_b, NUVEC *normal_b) {
@@ -481,9 +482,9 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, int segment, int 
 
     from = &((NUVEC *)spline->pts)[segment];
     to = &((NUVEC *)spline->pts)[next_segment];
-    result->x = from->x + (to->x - from->x) * ratio;
-    result->y = from->y + (to->y - from->y) * ratio;
-    result->z = from->z + (to->z - from->z) * ratio;
+    result->x = from->x + ((to->x - from->x) * ratio);
+    result->y = from->y + ((to->y - from->y) * ratio);
+    result->z = from->z + ((to->z - from->z) * ratio);
 }
 
 int SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position, NUVEC *point, float *distance) {
@@ -782,6 +783,13 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, float distance, SOC
 void ComplexSockAngles(SOCKROT *angles) {
     SOCKPOSITION *positions;
     int count;
+    NUVEC from;
+    NUVEC to;
+    NUVEC direction;
+    NUVEC offset;
+    float distance;
+    float ratio;
+    float projection;
 
     positions = TempSPosList;
     count = TempSPosCount;
@@ -796,14 +804,6 @@ void ComplexSockAngles(SOCKROT *angles) {
                 int i;
 
                 for (i = 1; i < count; ++i) {
-                    NUVEC from;
-                    NUVEC to;
-                    NUVEC direction;
-                    NUVEC offset;
-                    float distance;
-                    float ratio;
-                    float projection;
-
                     from = midpoint;
                     to = positions[i].midpoint;
 
@@ -829,7 +829,7 @@ void ComplexSockAngles(SOCKROT *angles) {
                                 } else if (difference < -0x8000) {
                                     difference += 0x10000;
                                 }
-                                angles->x += (u16)((float)difference * ratio);
+                                angles->x += difference * ratio;
                             }
                             {
                                 int difference = positions[i].midpoint_rotation.y - angles->y;
@@ -838,7 +838,7 @@ void ComplexSockAngles(SOCKROT *angles) {
                                 } else if (difference < -0x8000) {
                                     difference += 0x10000;
                                 }
-                                angles->y += (u16)((float)difference * ratio);
+                                angles->y += difference * ratio;
                             }
                             midpoint.x += (to.x - midpoint.x) * ratio;
                             midpoint.y += (to.y - midpoint.y) * ratio;
@@ -1019,8 +1019,8 @@ static int GetSettingI(char *config, char *name, int *value) {
         found += NuStrLen(name);
         if (IntFromString(found, &number) != 0) {
             *value = number;
-            return 1;
         }
+        return 1;
     }
     return 0;
 }
@@ -1034,8 +1034,8 @@ static int GetSettingF(char *config, char *name, float *value) {
         found += NuStrLen(name);
         if (FloatFromString(found, &number) != 0) {
             *value = number;
-            return 1;
         }
+        return 1;
     }
     return 0;
 }
@@ -2061,7 +2061,7 @@ int SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, int socket
                 NuVecRotateY(&local_right, &local_right, candidate->midpoint_rotation.y);
                 displacement.x = scratch.x - candidate->midpoint.x;
                 displacement.z = scratch.z - candidate->midpoint.z;
-                magnitude = local_right.x * displacement.x + local_right.z * displacement.z;
+                magnitude = (local_right.x * displacement.x) + (local_right.z * displacement.z);
 
                 SockSysPointAlongSpline(&scratch, sock->a, candidate->segment, candidate->next_segment, candidate->ratio);
                 displacement.x = scratch.x - candidate->midpoint.x;
@@ -2183,6 +2183,7 @@ int SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, int socket
                     SockSysPointAlongSpline(&look_position, sock->look, candidate->segment, candidate->next_segment, candidate->ratio);
                 } else {
                     int difference;
+                    int difference2;
                     int look_from;
                     int look_to;
 
@@ -2197,13 +2198,13 @@ int SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, int socket
                         }
                         pitch = (u16)(int)(sock->cam_rotations[look_from].x + difference * candidate->ratio);
                         {
-                            difference = sock->cam_rotations[look_to].y - sock->cam_rotations[look_from].y;
-                            if (difference > 0x8000) {
-                                difference -= 0x10000;
-                            } else if (difference < -0x8000) {
-                                difference += 0x10000;
+                            difference2 = sock->cam_rotations[look_to].y - sock->cam_rotations[look_from].y;
+                            if (difference2 > 0x8000) {
+                                difference2 -= 0x10000;
+                            } else if (difference2 < -0x8000) {
+                                difference2 += 0x10000;
                             }
-                            yaw = (u16)(int)(sock->cam_rotations[look_from].y + difference * candidate->ratio);
+                            yaw = (u16)(int)(sock->cam_rotations[look_from].y + difference2 * candidate->ratio);
                         }
                         NuVecRotateX(&look_position, &look_position, pitch);
                         NuVecRotateY(&look_position, &look_position, yaw - 0x1555);

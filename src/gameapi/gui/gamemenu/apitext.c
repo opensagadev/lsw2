@@ -528,9 +528,8 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     ulen = TextStrLen(txt);
     len = NuStrLen((char *)txt);
     longestwidth = 0.0f;
-    if (0 < newlines) {
-        rbreak = 0;
-        for (i = 0; i <= newlines; i++) {
+    if (newlines > 0) {
+        for (i = 0, rbreak = 0; i <= newlines; i++) {
             if (i == 0) {
                 lbreak = 0;
             } else {
@@ -567,8 +566,9 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     } else {
                         lbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * i));
                     }
-                    rbreak = len;
-                    if (i != splits) {
+                    if (i == splits) {
+                        rbreak = len;
+                    } else {
                         rbreak = FindNearestBreak(txt, TextFindStrPos(txt, (ulen / (splits + 1)) * (i + 1)));
                     }
                     if (txt[rbreak] != '-' && txt[rbreak] != '.' && txt[rbreak] != ',') {
@@ -593,8 +593,7 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                     }
                 }
             } else {
-                rbreak = 0;
-                for (i = 0; i <= splits; i++) {
+                for (i = 0, rbreak = 0; i <= splits; i++) {
                     lbreak = i == 0 ? 0 : rbreak + 1;
                     while (txt[lbreak] == ' ') {
                         lbreak++;
@@ -661,10 +660,11 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
     }
     if (messagebox != NULL) {
         NuQFntSetScale(CURFONT(), newscalex, scaley);
-        width = longestwidth;
         if (longestline > -1) {
             Text3DStringEncode(array[longestline], wtxt);
             width = NuQFntPrintLenW(CURFONT(), wtxt);
+        } else {
+            width = longestwidth;
         }
         messagebox->pos.x = x;
         messagebox->pos.y = y;

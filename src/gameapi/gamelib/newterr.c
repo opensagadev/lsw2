@@ -26,6 +26,8 @@
 #include <stddef.h>
 #include <string.h>
 
+void dummyFunc(void);
+
 static void *TerImpactData;
 static int *TerImpactDataCount;
 static int TerImpactDataMax;
@@ -101,8 +103,8 @@ typedef struct TERRAIN_SPHERE {
 static TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8];
 i16 TerrImpact;
 TERRAIN_LAST_IMPACT TerrLastImpact;
-static NUVEC TerrImpactPos;
-static NUVEC TerrImpactNormal;
+NUVEC TerrImpactPos;
+NUVEC TerrImpactNormal;
 static int PlatCodeCallback;
 int cntrots;
 static TERRAIN_POLYGON_INFO *ScaleTerrain;
@@ -721,7 +723,7 @@ void *TerrainInitEx(int level_num, void *buf, void *buf_end, int options, char *
             x_cell = TERRAIN_GRID_WIDTH - 1;
         }
 
-        z_distance = (int)((group_max_z[i] + group_min_z[i]) * 0.5f - min_z);
+        z_distance = (int)(((group_max_z[i] + group_min_z[i]) * 0.5f) - min_z);
         z_cell = (int)((float)(z_distance * TERRAIN_GRID_WIDTH) / (max_z - min_z));
         if (z_cell < 0) {
             z_cell = 0;
@@ -1325,6 +1327,14 @@ void DeRotateTerrain(TERRAIN_POLYGON_INFO *surface) {
     float rotated_z;
     float relative_z;
     float relative_x;
+    float relative_x0;
+    float relative_x1;
+    float relative_x2;
+    float relative_x3;
+    float relative_z0;
+    float relative_z1;
+    float relative_z2;
+    float relative_z3;
     float pitch;
     float sin_pitch;
     float cos_pitch;
@@ -1338,29 +1348,29 @@ void DeRotateTerrain(TERRAIN_POLYGON_INFO *surface) {
     sin_yaw = NU_SIN_LUT_F(yaw);
     cos_yaw = NU_COS_LUT_F(yaw);
 
-    relative_z = surface->vertices[0].z - TerI->local_start.z;
-    relative_x = surface->vertices[0].x - TerI->local_start.x;
-    rotated_z = relative_z * cos_yaw - relative_x * sin_yaw;
-    TerI->transformed_vertices[0].x = relative_z * sin_yaw + relative_x * cos_yaw;
+    relative_z0 = surface->vertices[0].z - TerI->local_start.z;
+    relative_x0 = surface->vertices[0].x - TerI->local_start.x;
+    rotated_z = relative_z0 * cos_yaw - relative_x0 * sin_yaw;
+    TerI->transformed_vertices[0].x = relative_z0 * sin_yaw + relative_x0 * cos_yaw;
     TerI->transformed_vertices[0].y = (surface->vertices[0].y - TerI->local_start.y) * cos_pitch - rotated_z * sin_pitch;
     TerI->transformed_vertices[0].z = (surface->vertices[0].y - TerI->local_start.y) * sin_pitch + rotated_z * cos_pitch;
-    relative_z = surface->vertices[1].z - TerI->local_start.z;
-    relative_x = surface->vertices[1].x - TerI->local_start.x;
-    rotated_z = relative_z * cos_yaw - relative_x * sin_yaw;
-    TerI->transformed_vertices[1].x = relative_z * sin_yaw + relative_x * cos_yaw;
+    relative_z1 = surface->vertices[1].z - TerI->local_start.z;
+    relative_x1 = surface->vertices[1].x - TerI->local_start.x;
+    rotated_z = relative_z1 * cos_yaw - relative_x1 * sin_yaw;
+    TerI->transformed_vertices[1].x = relative_z1 * sin_yaw + relative_x1 * cos_yaw;
     TerI->transformed_vertices[1].y = (surface->vertices[1].y - TerI->local_start.y) * cos_pitch - rotated_z * sin_pitch;
     TerI->transformed_vertices[1].z = (surface->vertices[1].y - TerI->local_start.y) * sin_pitch + rotated_z * cos_pitch;
-    relative_z = surface->vertices[2].z - TerI->local_start.z;
-    relative_x = surface->vertices[2].x - TerI->local_start.x;
-    rotated_z = relative_z * cos_yaw - relative_x * sin_yaw;
-    TerI->transformed_vertices[2].x = relative_z * sin_yaw + relative_x * cos_yaw;
+    relative_z2 = surface->vertices[2].z - TerI->local_start.z;
+    relative_x2 = surface->vertices[2].x - TerI->local_start.x;
+    rotated_z = relative_z2 * cos_yaw - relative_x2 * sin_yaw;
+    TerI->transformed_vertices[2].x = relative_z2 * sin_yaw + relative_x2 * cos_yaw;
     TerI->transformed_vertices[2].y = (surface->vertices[2].y - TerI->local_start.y) * cos_pitch - rotated_z * sin_pitch;
     TerI->transformed_vertices[2].z = (surface->vertices[2].y - TerI->local_start.y) * sin_pitch + rotated_z * cos_pitch;
     if (surface->normals[1].y < 65536.0f) {
-        relative_z = surface->vertices[3].z - TerI->local_start.z;
-        relative_x = surface->vertices[3].x - TerI->local_start.x;
-        rotated_z = relative_z * cos_yaw - relative_x * sin_yaw;
-        TerI->transformed_vertices[3].x = relative_z * sin_yaw + relative_x * cos_yaw;
+        relative_z3 = surface->vertices[3].z - TerI->local_start.z;
+        relative_x3 = surface->vertices[3].x - TerI->local_start.x;
+        rotated_z = relative_z3 * cos_yaw - relative_x3 * sin_yaw;
+        TerI->transformed_vertices[3].x = relative_z3 * sin_yaw + relative_x3 * cos_yaw;
         TerI->transformed_vertices[3].y = (surface->vertices[3].y - TerI->local_start.y) * cos_pitch - rotated_z * sin_pitch;
         TerI->transformed_vertices[3].z = (surface->vertices[3].y - TerI->local_start.y) * sin_pitch + rotated_z * cos_pitch;
     }
@@ -1723,13 +1733,13 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
                     local_min_x = (TERRAIN_GROUP_MATRIX(group)->_30 - TERRAIN_GROUP_PLATFORM(group).previous_matrix._30) * 1.5f + min_x -
                                   group->origin.x;
                 }
-                if (TERRAIN_GROUP_MATRIX(group)->_32 > TERRAIN_GROUP_PLATFORM(group).previous_matrix._32) {
-                    local_min_z = min_z - group->origin.z;
-                    local_max_z = (TERRAIN_GROUP_MATRIX(group)->_32 - TERRAIN_GROUP_PLATFORM(group).previous_matrix._32) * 1.5f + max_z -
-                                  group->origin.z;
-                } else {
+                if (!(TERRAIN_GROUP_MATRIX(group)->_32 > TERRAIN_GROUP_PLATFORM(group).previous_matrix._32)) {
                     local_max_z = max_z - group->origin.z;
                     local_min_z = (TERRAIN_GROUP_MATRIX(group)->_32 - TERRAIN_GROUP_PLATFORM(group).previous_matrix._32) * 1.5f + min_z -
+                                  group->origin.z;
+                } else {
+                    local_min_z = min_z - group->origin.z;
+                    local_max_z = (TERRAIN_GROUP_MATRIX(group)->_32 - TERRAIN_GROUP_PLATFORM(group).previous_matrix._32) * 1.5f + max_z -
                                   group->origin.z;
                 }
             } else {
@@ -2074,36 +2084,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                     continue;
                 }
                 /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
-                if (side == 0 && surface->normals[1].y != 0.0f) {
-                    y = ((x - surface->vertices[3].x) * surface->normals[1].x + (z - surface->vertices[3].z) * surface->normals[1].z) /
-                        -surface->normals[1].y;
-                    y += surface->vertices[3].y + CurrentTerrain->groups[group_index].origin.y;
-                    if (surface->material[1] != 0) {
-                        if (y <= position->y && y > efloor_y && facing == 1) {
-                            efloor_poly = surface;
-                            efloor_y = y;
-                            efloor_normal = surface->normals[1];
-                            TerrainShadowFloorIndex = group_index;
-                        } else if (y > position->y && y <= eroof_y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
-                            eroof_poly = surface;
-                            eroof_normal = surface->normals[1];
-                            eroof_y = y;
-                            eroof_group = group_index;
-                        }
-                    } else {
-                        if (y <= position->y && y > floor_y && facing == 1) {
-                            floor_poly = surface;
-                            floor_y = y;
-                            floor_normal = surface->normals[1];
-                            castnum = group_index;
-                        } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
-                            roof_poly = surface;
-                            roof_normal = surface->normals[1];
-                            roof_y = y;
-                            roof_group = group_index;
-                        }
-                    }
-                } else {
+                if (!(side == 0 && surface->normals[1].y != 0.0f)) {
                     y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
                         -surface->normals[0].y;
                     y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
@@ -2128,6 +2109,35 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                         } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
                             roof_poly = surface;
                             roof_normal = surface->normals[0];
+                            roof_y = y;
+                            roof_group = group_index;
+                        }
+                    }
+                } else {
+                    y = ((x - surface->vertices[3].x) * surface->normals[1].x + (z - surface->vertices[3].z) * surface->normals[1].z) /
+                        -surface->normals[1].y;
+                    y += surface->vertices[3].y + CurrentTerrain->groups[group_index].origin.y;
+                    if (surface->material[1] != 0) {
+                        if (y <= position->y && y > efloor_y && facing == 1) {
+                            efloor_poly = surface;
+                            efloor_y = y;
+                            efloor_normal = surface->normals[1];
+                            TerrainShadowFloorIndex = group_index;
+                        } else if (y > position->y && y <= eroof_y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
+                            eroof_poly = surface;
+                            eroof_normal = surface->normals[1];
+                            eroof_y = y;
+                            eroof_group = group_index;
+                        }
+                    } else {
+                        if (y <= position->y && y > floor_y && facing == 1) {
+                            floor_poly = surface;
+                            floor_y = y;
+                            floor_normal = surface->normals[1];
+                            castnum = group_index;
+                        } else if (y > position->y && y <= roof_y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
+                            roof_poly = surface;
+                            roof_normal = surface->normals[1];
                             roof_y = y;
                             roof_group = group_index;
                         }
@@ -5058,7 +5068,7 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, int o
     TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
     hit_flags[0] = 0;
     hit_flags[1] = 0;
-
+    dummyFunc();
     scan_count = PlatformChecks(6, movement);
     do {
         DerotateMovementVector();

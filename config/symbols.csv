@@ -79,6 +79,7 @@ address,symbol,size,ctype,unit
 0x00408550,_BuildIts_Reset,584,,legogame/gizbuildit.cpp
 0x004087a0,_BuildIts_UpdateAfterCharacters,2544,,legogame/gizbuildit.cpp
 0x00409190,_APIObjectSafeDivide,,,
+0x00409190,_SlowButSafeDiv,,,
 0x00409190,gameapi/ai/aisys/aisys.c:_NuFdiv,,,
 0x00409190,gameapi/gamelib/newterr.c:_NuFdiv,,,
 0x00409190,legoapi/obstacles.cpp:_NuFdiv,,,
@@ -2345,7 +2346,7 @@ address,symbol,size,ctype,unit
 0x004dd920,gameapi/ai/aisys/aisys.c:_AISysCheckAntinode_Ellipse,1023,,
 0x004ddd20,gameapi/ai/aisys/aisys.c:_AISysCheckAntinode_Rectangle,1144,,
 0x004de1a0,_AISysCreatureAntinodeInteraction,603,,gameapi/ai/aisys/aisys.c
-0x004de400,_LEGO_AISysCreatureInteraction2D,1498,,gameapi/ai/aisys/aisys.c
+0x004de400,_LEGO_AISysCreatureInteraction2D,1511,,gameapi/ai/aisys/aisys.c
 0x004de9f0,gameapi/ai/aisys/aisys.c:_AIPathResetSearch,84,,
 0x004dea50,_AISysCharacterSetPath,182,,gameapi/ai/aisys/aisys.c
 0x004deb10,_AIPathNodeDistanceToPathNode,817,,gameapi/ai/aisys/aisys.c
@@ -2364,7 +2365,7 @@ address,symbol,size,ctype,unit
 0x004e0310,gameapi/ai/aisys/aisys.c:_RowMoveWander,1346,,
 0x004e0860,gameapi/ai/aisys/aisys.c:_RowMoveTowards,1451,,
 0x004e0e10,gameapi/ai/aisys/aisys.c:_FormationMove,183,,
-0x004e0ed0,_AIMoveToDestination,3708,,gameapi/ai/aisys/aisys.c
+0x004e0ed0,_AIMoveToDestination,3697,,gameapi/ai/aisys/aisys.c
 0x004e1d60,_AIMoveToDestinationAvoidingCamera,61,,gameapi/ai/aisys/aisys.c
 0x004e1da0,gameapi/ai/aisys/aisys.c:_AIFollowPathAwayFromDestination,1924,,
 0x004e2530,_AICircle,251,,gameapi/ai/aisys/aisys.c
@@ -2397,8 +2398,8 @@ address,symbol,size,ctype,unit
 0x004e5680,gameapi/gamelib/apiobject.c:_GameObjectForceApart2D,336,,
 0x004e57d0,_APIObjectCollision2D,1938,,gameapi/gamelib/apiobject.c
 0x004e5f70,_APIObjectCollisions,753,,gameapi/gamelib/apiobject.c
-0x004e6270,_ParticlesPerFrame,71,,gameapi/gamelib/apiobject.c
-0x004e62c0,_ParticlesPerSecond,77,,gameapi/gamelib/apiobject.c
+0x004e6270,_ParticlesPerFrame,73,,gameapi/gamelib/apiobject.c
+0x004e62c0,_ParticlesPerSecond,79,,gameapi/gamelib/apiobject.c
 0x004e6310,_FindGameDebris,79,,gameapi/gamelib/apiobject.c
 0x004e6360,_InitGameDebris,338,,gameapi/gamelib/apiobject.c
 0x004e64c0,_AddGameDebris,71,,gameapi/gamelib/apiobject.c
@@ -2408,7 +2409,7 @@ address,symbol,size,ctype,unit
 0x004e6630,_AddGameDebrisMtx,136,,gameapi/gamelib/apiobject.c
 0x004e66c0,_AddGameDebrisMom,113,,gameapi/gamelib/apiobject.c
 0x004e6740,_SetAPIObjPlaySfxByIdFn,10,,gameapi/gamelib/apiobject.c
-0x004e6750,_AddAnimEffects,2317,,gameapi/gamelib/apiobject.c
+0x004e6750,_AddAnimEffects,2305,,gameapi/gamelib/apiobject.c
 0x004e7040,_APICharacterModelReset,120,,gameapi/gamelib/apiobject.c
 0x004e70c0,gameapi/gamelib/apiobject.c:_LoadAnimFromPAK,136,,
 0x004e7150,gameapi/gamelib/apiobject.c:_LoadAnim,137,,
@@ -2534,7 +2535,7 @@ address,symbol,size,ctype,unit
 0x004ed5e0,_AddPARTEffect,283,,gameapi/effects/objects/part.c
 0x004ed700,_AddFiniteShotPART,152,,gameapi/effects/objects/part.c
 0x004ed7a0,_AddPart,1695,,gameapi/effects/objects/part.c
-0x004ede40,_UpdatePartEmits,2468,,gameapi/effects/objects/part.c
+0x004ede40,_UpdatePartEmits,2632,,gameapi/effects/objects/part.c
 0x004ee890,_UpdateParts,2783,,gameapi/effects/objects/part.c
 0x004ef370,_DrawParts,388,,gameapi/effects/objects/part.c
 0x004ef500,_TerrainSetImpactData,35,,gameapi/gamelib/newterr.c
@@ -2559,7 +2560,7 @@ address,symbol,size,ctype,unit
 0x004f24d0,_ScanTerrIDRemovePlat,57,,gameapi/gamelib/newterr.c
 0x004f2510,_AllocTerrId,43,,gameapi/gamelib/newterr.c
 0x004f2540,_NewScanRot,4700,,gameapi/gamelib/newterr.c
-0x004f37a0,_NewCast,3567,,gameapi/gamelib/newterr.c
+0x004f37a0,_NewCast,3563,,gameapi/gamelib/newterr.c
 0x004f45a0,_NewShadowEx,230,,gameapi/gamelib/newterr.c
 0x004f4690,_NewShadow,30,,gameapi/gamelib/newterr.c
 0x004f46b0,_CheckCylinder,2094,,gameapi/gamelib/newterr.c
@@ -2606,7 +2607,7 @@ address,symbol,size,ctype,unit
 0x004fb7a0,_TerrainPlatGetMtx,49,,gameapi/gamelib/newterr.c
 0x004fb7e0,_TerrainPlatformOldUpdate,172,,gameapi/gamelib/newterr.c
 0x004fb890,_PlatformChecks,1959,,gameapi/gamelib/newterr.c
-0x004fc040,_NewTerrainScaleYMask,1936,,gameapi/gamelib/newterr.c
+0x004fc040,_NewTerrainScaleYMask,1941,,gameapi/gamelib/newterr.c
 0x004fc7e0,gameapi/gamelib/debris.c:_DebrisMtxRotateX,230,,
 0x004fc8d0,gameapi/gamelib/debris.c:_DebrisMtxRotateY,228,,
 0x004fc9c0,gameapi/gamelib/debris.c:_DebrisMtxRotateZ,228,,
@@ -2651,12 +2652,12 @@ address,symbol,size,ctype,unit
 0x004feec0,_DebrisSetDetailLevels,28,,gameapi/gamelib/debris.c
 0x004feee0,_RemoveDebrisEffectFromStack,100,,gameapi/gamelib/debris.c
 0x004fef50,_DebrisProcessSpheres,289,,gameapi/gamelib/debris.c
-0x004ff080,_AddVariableShotDebrisEffectTimed5,2852,,gameapi/gamelib/debris.c
+0x004ff080,_AddVariableShotDebrisEffectTimed5,2820,,gameapi/gamelib/debris.c
 0x004ffb90,_AddVariableShotDebrisEffectTimed3,108,,gameapi/gamelib/debris.c
 0x004ffc00,_AddVariableShotDebrisEffectMtx3,113,,gameapi/gamelib/debris.c
 0x004ffc80,_DebrisSetRenderGroup,10,,gameapi/gamelib/debris.c
 0x004ffc90,_DebrisDrawCalculateClipBoxes,713,,gameapi/gamelib/debris.c
-0x004fff60,_DebrisProcessControlChunks,2018,,gameapi/gamelib/debris.c
+0x004fff60,_DebrisProcessControlChunks,2066,,gameapi/gamelib/debris.c
 0x00500780,_DebrisSetTimeIncrement,10,,gameapi/gamelib/debris.c
 0x00500790,_DebrisTimeSlip,992,,gameapi/gamelib/debris.c
 0x00500b70,_DebrisProcessTimeSlip,93,,gameapi/gamelib/debris.c
@@ -2697,7 +2698,7 @@ address,symbol,size,ctype,unit
 0x00504590,_DebrisDraw,1121,,gameapi/gamelib/debris.c
 0x00504a10,_DebrisProcessTriggers,612,,gameapi/gamelib/debris.c
 0x00504c80,_DebrisReAllocPending,55,,gameapi/gamelib/debris.c
-0x00504cc0,_DebrisProcessGeneration,1897,,gameapi/gamelib/debris.c
+0x00504cc0,_DebrisProcessGeneration,2073,,gameapi/gamelib/debris.c
 0x005054e0,_Debris,163,,gameapi/gamelib/debris.c
 0x00505590,_DebrisPreCheckCollisions,297,,gameapi/gamelib/debris.c
 0x005056c0,_DebrisRenderToTarget,111,,gameapi/gamelib/debris.c
@@ -2712,7 +2713,7 @@ address,symbol,size,ctype,unit
 0x00506260,_FindNextBreak,356,,gameapi/gui/gamemenu/apitext.c
 0x005063d0,_FindNearestBreak,687,,gameapi/gui/gamemenu/apitext.c
 0x00506690,_MessageBoxInitMtl,160,,gameapi/gui/gamemenu/apitext.c
-0x00506730,_SmartTextEx,2284,,gameapi/gui/gamemenu/apitext.c
+0x00506730,_SmartTextEx,2300,,gameapi/gui/gamemenu/apitext.c
 0x00507030,_SmartTextEx2,117,,gameapi/gui/gamemenu/apitext.c
 0x005070b0,_LoadGameFont,200,,gameapi/gui/gamemenu/apitext.c
 0x00507180,_SetQFont2D,39,,gameapi/gui/gamemenu/apitext.c
@@ -2877,7 +2878,7 @@ address,symbol,size,ctype,unit
 0x0050f820,gameapi/ai/aisys/socksys.c:_SockSysPointAlongMID,109,,
 0x0050f890,gameapi/ai/aisys/socksys.c:_BestSockPosition,1136,,
 0x0050fd00,_MoveSockPosition,679,,gameapi/ai/aisys/socksys.c
-0x0050ffb0,_ComplexSockAngles,659,,gameapi/ai/aisys/socksys.c
+0x0050ffb0,_ComplexSockAngles,680,,gameapi/ai/aisys/socksys.c
 0x00510260,_SetSockPostion,251,,gameapi/ai/aisys/socksys.c
 0x00510360,_SetSockBit,39,,gameapi/ai/aisys/socksys.c
 0x00510390,_MidDistanceFromSockStart,64,,gameapi/ai/aisys/socksys.c
@@ -2927,13 +2928,13 @@ address,symbol,size,ctype,unit
 0x00510c70,gameapi/ai/aisys/socksys.c:_SockParMisc2,12,,
 0x00510c80,gameapi/ai/aisys/socksys.c:_SockParIgnore,107,,
 0x00510cf0,gameapi/ai/aisys/socksys.c:_SockParTurnOff,12,,
-0x00510d00,_SockSysConfigure,3480,,gameapi/ai/aisys/socksys.c
+0x00510d00,_SockSysConfigure,3560,,gameapi/ai/aisys/socksys.c
 0x005119c0,_PerspectMidPoint,118,,gameapi/ai/aisys/socksys.c
 0x00511a40,_SockOn,45,,gameapi/ai/aisys/socksys.c
 0x00511a70,_SockOff,45,,gameapi/ai/aisys/socksys.c
 0x00511aa0,_SockSysGenerateData,1699,,gameapi/ai/aisys/socksys.c
 0x00512150,_ComplexSockPosition,690,,gameapi/ai/aisys/socksys.c
-0x00512410,_SockSysCamera,4712,,gameapi/ai/aisys/socksys.c
+0x00512410,_SockSysCamera,4706,,gameapi/ai/aisys/socksys.c
 0x00513680,_MenuSmartTextEx,216,,gameapi/gui/gamemenu/apimenu.c
 0x00513760,_MenuText3DEx,176,,gameapi/gui/gamemenu/apimenu.c
 0x00513810,_MenuInitialiseEx,206,,gameapi/gui/gamemenu/apimenu.c
@@ -9047,6 +9048,7 @@ address,symbol,size,ctype,unit
 0x005ed7e0,??_C@_07GJGNEJFD@comment?$AA@,,,
 0x005ed7e8,??_C@_07DBNODEFN@disable?$AA@,,,
 0x005ed7f0,__real@44480000,,,
+0x005ed7f4,__real@47c34ff3,,,
 0x005ed7f8,__real@44610000,,,
 0x005ed85c,??_C@_04PAGELMPD@?4ter?$AA@,,,
 0x005ed878,__real@c1000000,,,
@@ -9068,6 +9070,7 @@ address,symbol,size,ctype,unit
 0x005ed8c0,__real@bf4ccccd,,,
 0x005ed8cc,__real@40accccd,,,
 0x005ed8d0,__real@4eb33333,,,
+0x005ed8d4,__real@43fa0000,,,
 0x005ed8d8,__real@3d888889,,,
 0x005ed8dc,__real@49000000,,,
 0x005ed8e8,??_C@_03OMEPOALK@?b?$JG?$KB?$AA@,,,
@@ -11877,6 +11880,8 @@ address,symbol,size,ctype,unit
 0x0064fe18,gameapi/gamelib/debris.c:_debris_update_delay,4,,
 0x0064fe1c,gameapi/gamelib/debris.c:?count2@?1??DebrisCleanUpDmaDebTypeTables@@9@9,4,,
 0x0064fe20,gameapi/gui/gamemenu/apitext.c:_QFONTSCALEX,4,,
+0x0064fe24,gameapi/gui/gamemenu/apitext.c:_QFONTSCALEY,4,,
+0x0064fe28,gameapi/gui/gamemenu/apitext.c:_DEFAULTMAXSMARTFONTWIDTH,4,,
 0x0064fe58,gameapi/ai/aisys/aiscript.c:_cfgtab_State,40,,
 0x0064fe80,gameapi/ai/aisys/aiscript.c:_cfgtab_Script,48,,
 0x0064feb0,_api_aiconditiondefs,588,,gameapi/ai/aisys/aiscript.c
@@ -13137,6 +13142,7 @@ address,symbol,size,ctype,unit
 0x00683d08,_create_qfont3dz,4,,gameapi/gui/gamemenu/apitext.c
 0x00683d0c,?TextCrawlTime@@3MA,4,,legoapi/text.cpp
 0x00683d10,gameapi/gui/gamemenu/apitext.c:_font_loaded,4,,
+0x00683d14,gameapi/gui/gamemenu/apitext.c:_followon_line,4,,
 0x00683d1c,gameapi/gui/gamemenu/apitext.c:_MessageMtlInit,4,,
 0x00683d20,gameapi/ai/aisys/aiscript.c:_load_buff,4,,
 0x00683d24,gameapi/ai/aisys/aiscript.c:_load_endbuff,4,,
@@ -14893,6 +14899,7 @@ address,symbol,size,ctype,unit
 0x037519a8,_freedebchkptr,4,,gameapi/gamelib/debris.c
 0x037519ac,_toruscolldata,4,,gameapi/gamelib/debris.c
 0x037519b0,_ParticleChunkToRender,4,,gameapi/gamelib/debris.c
+0x037519c0,_TerrImpactPos,12,,gameapi/gamelib/newterr.c
 0x037519cc,_EShadY,4,,gameapi/gamelib/newterr.c
 0x037519d0,_cntrots,4,,gameapi/gamelib/newterr.c
 0x037519ec,_terrhitflags,4,,gameapi/gamelib/newterr.c
@@ -14904,6 +14911,7 @@ address,symbol,size,ctype,unit
 0x03751a20,_CurrentTerrain,4,,gameapi/gamelib/newterr.c
 0x03751a30,_ShadNorm,12,,gameapi/gamelib/newterr.c
 0x03751a40,_TerrLastImpact,16,,gameapi/gamelib/newterr.c
+0x03751a50,_TerrImpactNormal,12,,gameapi/gamelib/newterr.c
 0x03751a60,_GetSurfaceInfoWaterNormal,12,,gameapi/gamelib/newterr.c
 0x03751a80,_part_page_on,32,,gameapi/effects/objects/part.c
 0x03751aa0,_part_types,14080,,gameapi/effects/objects/part.c
