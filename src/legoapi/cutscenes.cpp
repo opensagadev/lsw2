@@ -81,7 +81,6 @@ extern "C" {
     extern int g_unk006439cc;
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
-    void GoThroughDoor(void *door, int);
 
     int ShadowInfo(void);
     void NuRndrStartReflectionRender(int);
@@ -1076,7 +1075,7 @@ void UpdateCutScenes(i32 paused) {
     int active[MAX_LEVEL_CUTSCENES];
     CUTINFO *cut;
     CUTINFO *next;
-    void *door;
+    DOOR *door;
     int stop;
     int level;
     int found = 0;

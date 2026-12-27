@@ -45,14 +45,14 @@ void ResetTrooperCannons(WORLDINFO *world, int trooper_id);
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern OBSTACLE *LevGizObst[16];
+    extern OBSTACLE *LevGizObst[24];
     extern AIMESSAGE *LevAIMessage[8];
     extern GAMEOBJECT *LevGameObject[8];
     extern GIZFORCE *LevForceObj[32];
     extern struct PART_s *LevGamePart[8];
     extern struct AIPATHCNX_s *LevPathCnx[16];
     extern int LevPathCnxDir;
-    extern struct AIPATHNODE_s *LevPathNode[4];
+    extern struct AIPATHNODE_s *LevPathNode[8];
     extern struct GIZBUILDIT *LevBuildIt[8];
     extern struct AIAREA_s *LevArea[4];
     extern int LevSfxId[4];

@@ -12,7 +12,8 @@ typedef struct area_data_s {
     char *file;  /* 0x08 */
     unsigned char unknown_0c[0x18 - 0xc];
     i16 name_id; /* 0x18, in TTab */
-    unsigned char unknown_1a[0xe];
+    unsigned char unknown_1a[0x24 - 0x1a];
+    void (*new_area)(void);   /* 0x24, when the players come in */
     i16 minikit_id;           /* 0x28, a character of the list */
     u16 flags;                /* 0x2a */
     int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */
@@ -20,7 +21,8 @@ typedef struct area_data_s {
     i8 cheat_index;           /* 0x36, in Cheat, what the red brick gives; -1 for none */
     u8 level_count;           /* 0x37 */
     i8 episode_index;         /* 0x38 */
-    unsigned char unknown_39[3];
+    signed char unknown_39;
+    i16 unknown_3a;         /* 0x3a, a level: the one after the last in free play */
     struct AREA_SAVE *save; /* 0x3c */
     unsigned char unknown_40[0x64 - 0x40];
     i16 *free_play_characters; /* 0x64, ends with -1 */
@@ -33,7 +35,9 @@ typedef struct episode_data_s {
     i16 unknown_02;
     i8 areas[14];             /* 0x04, ends with -1 */
     unsigned char area_count; /* 0x12 */
-    unsigned char unknown_13[5];
+    signed char unknown_13;   /* an area, -1 for none */
+    signed char unknown_14;   /* and another */
+    unsigned char unknown_15[3];
 } EPISODE_DATA;
 
 typedef char check_AREA_DATA_size[sizeof(AREA_DATA) == 0x6c ? 1 : -1];
@@ -47,6 +51,7 @@ extern "C" {
 
     int AreaFromMiniKitID(int id);
     int Old_AreaFromMiniKitID(int id);
+    int CountOpenEpisodeAreas(int episode, int area);
     int EpisodeComplete(int episode, int *complete_count);
     void ClearUpAreaData(void);
     void DumpAreaData(int mode);

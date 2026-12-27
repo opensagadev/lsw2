@@ -121,51 +121,67 @@ typedef struct EQUIVALENT_GROUP {
     NUHSPECIAL specials[1];
 } EQUIVALENT_GROUP;
 
+struct WORLDINFO_s;
+
+/* What a level's objects start with, for each special of the scene. */
+typedef struct SCENESTATEOBJ {
+    unsigned int visible : 1;
+    unsigned int playing : 1;
+    unsigned int backwards : 1;
+    unsigned int waiting : 1;
+    unsigned int repeating : 1;
+    unsigned int oscillate : 1;
+} SCENESTATEOBJ;
+
+typedef struct SCENESTATE {
+    SCENESTATEOBJ *objects;
+} SCENESTATE;
+
 typedef struct WORLDINFO_s {
-    char name[0x80];                            /* 0x0000 */
-    char config_file[0x80];                     /* 0x0080 */
-    void *buffer_start;                         /* 0x0100 */
-    VARIPTR giz_buffer;                         /* 0x0104 */
-    VARIPTR buffer_end;                         /* 0x0108 */
-    int config_count;                           /* 0x010c */
-    int loaded;                                 /* 0x0110 */
-    unsigned int initialized;                   /* 0x0114 */
-    int reset_flags;                            /* 0x0118 */
-    int level_idx;                              /* 0x011c */
-    int area_index;                             /* 0x0120 */
-    int episode_index;                          /* 0x0124 */
-    int unknown_128;                            /* 0x0128, from the area like episode_index */
-    LEVELDATA *current_level;                   /* 0x012c */
-    struct area_data_s *area;                   /* 0x0130 */
-    struct episode_data_s *episode;             /* 0x0134 */
-    struct level_progress_s *level_progress;    /* 0x0138 */
-    struct APIDEBRISSYS *game_debris_sys;       /* 0x013c */
-    struct partdebrissys_s *part_debris_sys;    /* 0x0140 */
-    NUGSCN *current_gscn;                       /* 0x0144 */
-    NUGSCN *secondary_gscn;                     /* 0x0148 */
-    void *terrain;                              /* 0x014c */
-    struct GAMEANIMSYS_s *game_anim_sys;        /* 0x0150 */
-    NUGSCN *icons_scene;                        /* 0x0154 */
-    MINIKIT minikit;                            /* 0x0158, the area's */
-    CHARSCENE character_scenes[3];              /* 0x0170 */
-    MINIKIT **minikits;                         /* 0x01a0 */
-    MINIKITSTAND *minikit_stands;               /* 0x01a4 */
-    struct TELEPORT_CONFIG *teleports;          /* 0x01a8 */
-    int teleport_count;                         /* 0x01ac */
-    struct zipup_s *zipups;                     /* 0x01b0 */
-    int zipup_count;                            /* 0x01b4 */
-    struct TUBE *tubes;                         /* 0x01b8 */
-    int tube_count;                             /* 0x01bc */
-    struct DOOR_s *doors;                       /* 0x01c0 */
-    int door_count;                             /* 0x01c4 */
-    struct obstacle_s *obstacle_buffer;         /* 0x01c8, the obstacles one after another */
-    int obstacle_count;                         /* 0x01cc */
-    unsigned char chain_phase[0x40];            /* 0x01d0, how far each chain of obstacles is */
-    unsigned char chain_phase_count[0x40];      /* 0x0210 */
-    struct obstacle_s **obstacles;              /* 0x0250 */
-    struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
-    int equivalent_group_count;                 /* 0x0258 */
-    unsigned char unknown_25c[4];
+    char name[0x80];                              /* 0x0000 */
+    char config_file[0x80];                       /* 0x0080 */
+    void *buffer_start;                           /* 0x0100 */
+    VARIPTR giz_buffer;                           /* 0x0104 */
+    VARIPTR buffer_end;                           /* 0x0108 */
+    int config_count;                             /* 0x010c */
+    int loaded;                                   /* 0x0110 */
+    unsigned int initialized;                     /* 0x0114 */
+    int reset_flags;                              /* 0x0118 */
+    int level_idx;                                /* 0x011c */
+    int area_index;                               /* 0x0120 */
+    int episode_index;                            /* 0x0124 */
+    int unknown_128;                              /* 0x0128, from the area like episode_index */
+    LEVELDATA *current_level;                     /* 0x012c */
+    struct area_data_s *area;                     /* 0x0130 */
+    struct episode_data_s *episode;               /* 0x0134 */
+    struct level_progress_s *level_progress;      /* 0x0138 */
+    struct APIDEBRISSYS *game_debris_sys;         /* 0x013c */
+    struct partdebrissys_s *part_debris_sys;      /* 0x0140 */
+    NUGSCN *current_gscn;                         /* 0x0144 */
+    SCENESTATE *scene_state;                      /* 0x0148, current_gscn as it was loaded */
+    void *terrain;                                /* 0x014c */
+    struct GAMEANIMSYS_s *game_anim_sys;          /* 0x0150 */
+    NUGSCN *icons_scene;                          /* 0x0154 */
+    MINIKIT minikit;                              /* 0x0158, the area's */
+    CHARSCENE character_scenes[3];                /* 0x0170 */
+    MINIKIT **minikits;                           /* 0x01a0 */
+    MINIKITSTAND *minikit_stands;                 /* 0x01a4 */
+    struct TELEPORT_CONFIG *teleports;            /* 0x01a8 */
+    int teleport_count;                           /* 0x01ac */
+    struct zipup_s *zipups;                       /* 0x01b0 */
+    int zipup_count;                              /* 0x01b4 */
+    struct TUBE *tubes;                           /* 0x01b8 */
+    int tube_count;                               /* 0x01bc */
+    struct DOOR_s *doors;                         /* 0x01c0 */
+    int door_count;                               /* 0x01c4 */
+    struct obstacle_s *obstacle_buffer;           /* 0x01c8, the obstacles one after another */
+    int obstacle_count;                           /* 0x01cc */
+    unsigned char chain_phase[0x40];              /* 0x01d0, how far each chain of obstacles is */
+    unsigned char chain_phase_count[0x40];        /* 0x0210 */
+    struct obstacle_s **obstacles;                /* 0x0250 */
+    struct EQUIVALENT_GROUP *equivalent_groups;   /* 0x0254 */
+    int equivalent_group_count;                   /* 0x0258 */
+    int no_socks;                                 /* 0x025c, set for films and the page after an area */
     struct socksys_s *sock_sys;                   /* 0x0260 */
     struct APIOBJECTSYS *object_sys;              /* 0x0264 */
     int ai_loaded;                                /* 0x0268 */
@@ -226,10 +242,11 @@ typedef struct WORLDINFO_s {
     int pickup_count;                                  /* 0x1128 */
     int temp_pickup_index;                             /* 0x112c, the next one to use */
     unsigned char unknown_1130[4];
-    struct ripple_effect_s *ripple_effects; /* 0x1134 */
-    int ripple_effect_count;                /* 0x1138 */
-    struct rtlset *rtl_set;                 /* 0x113c */
-    unsigned char unknown_1140[8];
+    struct ripple_effect_s *ripple_effects;     /* 0x1134 */
+    int ripple_effect_count;                    /* 0x1138 */
+    struct rtlset *rtl_set;                     /* 0x113c */
+    int rtl_index;                              /* 0x1140, the light that the shadows come from, -1 for none */
+    NUVEC *rtl_direction;                       /* 0x1144 */
     struct LEVEL_OBJECT_RUNTIME *level_objects; /* 0x1148 */
     void *player_starts;                        /* 0x114c */
     struct nugspline_s *start_cam_spline;       /* 0x1150 */
@@ -266,6 +283,24 @@ extern "C" {
 
     void UpdateLevel(WORLDINFO *world);
     void DrawLevel(WORLDINFO *world);
+    SCENESTATE *StoreSceneState(NUGSCN *scene, VARIPTR *buffer, VARIPTR *buffer_end);
+    void RestoreSceneState(NUGSCN *scene, SCENESTATE *state);
+    SCENESTATEOBJ *FindSceneStateObj(NUGSCN *scene, SCENESTATE *state, NUHSPECIAL *special);
+    int OtherWorldInfoLevel(WORLDINFO *world);
+    void DumpWorldInfo(WORLDINFO *world);
+    void LoadPerm1(void);
+    void LoadPerm2(void);
+    void ReArrangeLevelBuffers(void);
+    void LoadAreaCharacters(void);
+    void DestroyRippleMtls(WORLDINFO *world);
+    void DrawWorldScenes(void);
+    void UpdateLevelLoad(void);
+    void ConveyorCode(int unknown, NUVEC *velocity);
+    void InitPositions(WORLDINFO *world);
+    void NewArea(void);
+    int ResetWorldInfo(WORLDINFO *world, int level);
+    void LoadWorldInfo(WORLDINFO *world);
+    void InitWorldInfo(WORLDINFO *world);
     extern int Level; /* the level that the game is in */
     void ClearLevelProgress(int area, int restore);
     void StoreLevelProgress(WORLDINFO *world);

@@ -73,7 +73,7 @@ extern "C" void LoadMiniKit(MINIKIT *minikit, int area_index, VARIPTR *buffer, V
     }
 }
 
-extern "C" void InitMiniKit(MINIKIT *minikit, VARIPTR *buffer) {
+extern "C" void InitMiniKit(MINIKIT *minikit, VARIPTR *buffer, VARIPTR *buffer_end) {
     int direction_counts[6];
     char name[64];
     int index;

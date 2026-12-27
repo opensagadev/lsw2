@@ -49,11 +49,6 @@ extern "C" {
 
 #define CHARACTER_NAME_NONE (-1)
 
-typedef struct ICONLIST_s {
-    i16 character;
-    i16 load;
-} ICONLIST;
-
 typedef struct ANIMREDIRECT_s {
     char *name;
     i16 action_id;
@@ -302,7 +297,7 @@ static int RedirectAnim(CHARACTERANIM_CONFIG *anim, char *path) {
     return 0;
 }
 
-extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area) {
+extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area, int unknown) {
     int all;
 
     if (CutScenePlayer == NULL || area == 0x1c) {

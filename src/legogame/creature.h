@@ -5,9 +5,16 @@
 #include "legogame/game_obj.h"
 #include "legoapi/world.h"
 
+/* The characters whose icon scenes to load, up to one that is -1. */
+typedef struct ICONLIST_s {
+    i16 character;
+    i16 load;
+} ICONLIST;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+    void LoadIconScenes(ICONLIST *list, int unknown);
     void DeactivateGameObject(GAMEOBJECT *);
     void GrabVictim(GAMEOBJECT *object, GAMEOBJECT *victim);
     void ResetAICreature(GAMEOBJECT *, AISYS *);

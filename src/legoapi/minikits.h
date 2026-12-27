@@ -59,7 +59,7 @@ extern "C" {
     extern MINIKIT *Bonus_MiniKit[240];
     int AllMiniKitsDone(void);
     void LoadMiniKit(MINIKIT *minikit, int area_index, VARIPTR *buffer, VARIPTR *buffer_end);
-    void InitMiniKit(MINIKIT *minikit, VARIPTR *buffer);
+    void InitMiniKit(MINIKIT *minikit, VARIPTR *buffer, VARIPTR *buffer_end);
     void DumpMiniKits(struct WORLDINFO_s *world);
     void UpdateMiniHint(void);
     void PickupMiniPiece(NUVEC *position);

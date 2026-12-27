@@ -109,7 +109,7 @@ extern "C" {
     extern i16 g_unk0064cf00[][8]; /* of each blade: ?, its object, its colour */
     void NewLanguage(int language);
     void StopPadMotors(void);
-    void RestoreSceneState(NUGSCN *scene, NUGSCN *secondary);
+    void Grabber_Reset(WORLDINFO *world);
     extern float g_unk03706228;
     extern int SuperStoryEpisode; /* the episode of the super story */
     extern TIMER SuperStoryTimer; /* and how long it takes */
@@ -1664,7 +1664,7 @@ extern "C" void CheckResetBits(void) {
     int i;
 
     if (ResetBits & 0x80) {
-        RestoreSceneState(WORLD->current_gscn, WORLD->secondary_gscn);
+        RestoreSceneState(WORLD->current_gscn, WORLD->scene_state);
     }
     texanimbits = 0;
     SetTexAnimSignals();

@@ -111,7 +111,9 @@ float guided_start_time = 0.5f;
 int guided_rotate_speed = 240000;
 float test_missile_scale = 8.0f;
 static int g_unk00669afc;
-static NUGSPLINE *g_unk00669b00;
+extern "C" {
+    NUGSPLINE *g_unk00669b00;
+}
 
 static int PartyMemberInWay(GAMEOBJECT *object, GAMEOBJECT *opponent) {
     NUVEC difference;

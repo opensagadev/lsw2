@@ -45,7 +45,6 @@ extern "C" {
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
     int ResetObjectAnim(NUHSPECIAL *special);
-    unsigned char *FindSceneStateObj(NUGSCN *scene, NUGSCN *states, NUHSPECIAL *special);
 }
 void EvalAnim2(NUHSPECIAL *special, float frame);
 
@@ -176,7 +175,7 @@ static void Obstacle_ResetForce(WORLDINFO *world, OBSTACLE *obstacle) {
 extern "C" OBSTACLE *Obstacle_Reset(WORLDINFO *world, OBSTACLE *obstacle, char *name, int mode) {
     GAMEANIMOBJ *object;
     GIZFORCE *force;
-    unsigned char *state;
+    SCENESTATEOBJ *state;
     int i;
     int j;
     int found;
@@ -216,9 +215,9 @@ extern "C" OBSTACLE *Obstacle_Reset(WORLDINFO *world, OBSTACLE *obstacle, char *
                 if (!found && ResetObjectAnim(&object->special)) {
                     object->instanim->ltime = 1.0f;
                     EvalAnim2(&object->special, object->instanim->ltime);
-                    if (world->secondary_gscn != NULL) {
-                        state = FindSceneStateObj(world->current_gscn, world->secondary_gscn, &object->special);
-                        if (state != NULL && *state & 2) {
+                    if (world->scene_state != NULL) {
+                        state = FindSceneStateObj(world->current_gscn, world->scene_state, &object->special);
+                        if (state != NULL && state->playing) {
                             object->instanim->playing = 1;
                         }
                     }

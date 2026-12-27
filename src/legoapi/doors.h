@@ -37,6 +37,9 @@ extern "C" {
     int StartDoorPositions(void);
     void Door_Reset(void);
     void InitDoors(void);
+    void SetDoorCutCam(DOOR *door);
+    void GoThroughDoor(DOOR *door, int grab_screen);
+    void CheckDoors(struct GameObject_s *object);
     DOOR *FindDoor(WORLDINFO *world, char *name);
     DOOR *FUN_004767a0(WORLDINFO *world, int area, int level, NUVEC *position);
 #ifdef __cplusplus
