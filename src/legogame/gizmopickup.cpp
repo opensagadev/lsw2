@@ -926,10 +926,10 @@ extern "C" int ReleaseHearts(void) {
         }
     }
     limit = 8;
-    if (Game.save_version > 5) {
+    if (Game.difficulty > 5) {
         limit = 9;
     }
-    wanted += limit - Game.save_version;
+    wanted += limit - Game.difficulty;
     if (wanted > total) {
         wanted = total;
     } else if (wanted < 0) {

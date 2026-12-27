@@ -1612,6 +1612,254 @@ void ClearLastSafeTakeOver(GAMEOBJECT *object) {
     }
 }
 
+/* Brings the creatures in and back, and takes away the ones that are done with. */
+extern "C" void ManageGameObjects(void) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *other;
+    GAMEOBJECT *vehicle;
+    AISYS *system;
+    AICREATURE *creature;
+    AIGROUP *group;
+    AILOCATOR *locator;
+    AILOCATOR *respawn_locator;
+    unsigned int limit;
+    int saved_bit;
+    int alive;
+    int i;
+    int j;
+
+    object = Obj;
+    memset(aicreature_sets_alive, 0, sizeof(aicreature_sets_alive));
+    for (i = 0; i < HIGHGAMEOBJECT; i++) {
+        if ((object[i].flags_1fc_word & 0x1000) && !object[i].dead && object[i].creature_set) {
+            aicreature_sets_alive[object[i].creature_set - 1]++;
+        }
+    }
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if (!(object->flags_1fc_word & 1)) {
+            continue;
+        }
+        if (!(object->flags_1fc_word & 0x1000)) {
+            if (object->ai_packet.creatdataix == 0xff) {
+                if (object->ai_packet.state == 1) {
+                    object->ai_packet.spawn_timer -= FRAMETIME;
+                    if (object->ai_packet.spawn_timer <= 0.0f) {
+                        object->flags_1fc_word |= 0x1000;
+                        object->ai_packet.state = 2;
+                        object->ai_packet.spawn_timer = 0.0f;
+                    }
+                } else if (object->ai_packet.state != 3) {
+                    if (!(object->flags_1f8 & 0x4000)) {
+                        group = object->ai_packet.group;
+                        if (group != NULL) {
+                            alive = 0;
+                            for (j = 0; j < 4; j++) {
+                                if (group->rows[j].alive) {
+                                    alive = 1;
+                                    break;
+                                }
+                            }
+                            if (!alive) {
+                                DestroyAIGroup(group);
+                            } else {
+                                for (j = 0; j < object->ai_packet.group->nmembers; j++) {
+                                    if (object->ai_packet.group->members[j] == (APIOBJECT *)object) {
+                                        object->ai_packet.group->members[j] = NULL;
+                                    }
+                                }
+                            }
+                        }
+                        RemoveGameObject(object);
+                    } else {
+                        AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, &object->ai_packet.processor, FRAMETIME);
+                    }
+                }
+            } else {
+                system = WORLD->ai_sys;
+                creature = &system->creatures[object->ai_packet.creatdataix];
+                switch (object->ai_packet.state) {
+                    case 0:
+                        switch (creature->activate_type) {
+                            case 0:
+                                if (Game.difficulty >= creature->activate_difficulty) {
+                                    ResetAICreature(object, system);
+                                } else {
+                                    object->ai_packet.state = 4;
+                                }
+                                break;
+                            case 1:
+                                if (creature->activate_area != NULL) {
+                                    if (player != NULL && (creature->activate_area->checks & ((u64)1 << player->object_id))) {
+                                        if (Game.difficulty >= creature->activate_difficulty) {
+                                            if (creature->ngroup > 1 && creature->stagger_start > 0.0f && object->ai_packet.groupix) {
+                                                object->ai_packet.spawn_timer = object->ai_packet.groupix * creature->stagger_start;
+                                                object->ai_packet.state = 1;
+                                            } else {
+                                                ResetAICreature(object, system);
+                                            }
+                                        } else {
+                                            object->ai_packet.state = 4;
+                                        }
+                                    }
+                                } else {
+                                    creature->activate_type = 0;
+                                }
+                                break;
+                            case 2:
+                                if (Game.difficulty >= creature->activate_difficulty) {
+                                    AIScriptProcess(system, (APIOBJECT *)object, &object->ai_packet, &object->ai_packet.processor,
+                                                    FRAMETIME);
+                                }
+                                break;
+                        }
+                        break;
+                    case 1:
+                        group = object->ai_packet.group;
+                        if (group != NULL && !group->can_respawn) {
+                            break;
+                        }
+                        alive = 1;
+                        if (creature->activate_type == 1) {
+                            if (player == NULL || !(creature->activate_area->checks & ((u64)1 << player->object_id)) ||
+                                Game.difficulty < creature->activate_difficulty) {
+                                alive = 0;
+                            }
+                        }
+                        if (alive) {
+                            object->ai_packet.spawn_timer -= FRAMETIME;
+                            if (object->ai_packet.spawn_timer <= 0.0f) {
+                                if (group != NULL) {
+                                    locator = object->ai_packet.locator;
+                                    respawn_locator = object->ai_packet.respawn_locator;
+                                    for (j = 0; j < object->ai_packet.group->nmembers; j++) {
+                                        if (object->ai_packet.group->members[j] != NULL) {
+                                            other = (GAMEOBJECT *)object->ai_packet.group->members[j]->objptr;
+                                            other->ai_packet.spawn_timer = 0.0f;
+                                            other->ai_packet.locator = locator;
+                                            other->ai_packet.respawn_locator = respawn_locator;
+                                            ResetAICreature(other, WORLD->ai_sys);
+                                            if (object->ai_packet.group->leader == NULL) {
+                                                object->ai_packet.group->leader = object->ai_packet.group->members[j];
+                                            }
+                                        }
+                                    }
+                                    object->ai_packet.group->in_formation = 0;
+                                    object->ai_packet.group->reversed = 0;
+                                } else {
+                                    object->ai_packet.spawn_timer = 0.0f;
+                                    ResetAICreature(object, WORLD->ai_sys);
+                                }
+                            }
+                        } else if (creature->ngroup > 1 && creature->stagger_start > 0.0f) {
+                            object->ai_packet.spawn_timer = object->ai_packet.groupix * creature->stagger_start;
+                        }
+                        break;
+                }
+            }
+        } else if (object->dead) {
+            if (object->tag_object_callback != NULL) {
+                object->tag_object_callback(object);
+                object->tag_object_callback = NULL;
+            }
+            if (object->invulnerable_timer > 0.0f) {
+                object->invulnerable_timer -= FRAMETIME;
+                if (object->invulnerable_timer <= 0.0f) {
+                    SetToLastSafePos(object);
+                    GameObjectOrigin(object);
+                    object->velocity.x = object->velocity.z = 0.0f;
+                    object->velocity.y = -0.1f;
+                    object->movement_angle = object->facing_angle = object->movement_facing_angle;
+                    saved_bit = object->flags_1fc_bit_13;
+                    ResetPlayerMoves(object);
+                    object->flags_1fc_bit_13 = saved_bit;
+                    object->current_hp = object->max_hitpoints;
+                    object->dead = 0;
+                    object->player.shield_hitpoints = object->character_data->game_character->shield_hitpoints;
+                    object->player.saved_hitpoints = 4;
+                    object->player.character_context = -1;
+                    object->flags_ef0 |= 0x10;
+                    if (object->player_index != -1) {
+                        object->spawn_protection_timer = 2.5f;
+                    }
+                    AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+                    vehicle = object->player.takeover_owner;
+                    if (vehicle != NULL && (vehicle->player.rider == NULL || vehicle->player.rider == object) &&
+                        (vehicle->flags_1fc_word & 0x1000) && vehicle->player.character_context != 0x2c && !vehicle->dead) {
+                        GetTakeOverPos(vehicle, &object->position);
+                        TakeOverGameObject(object, object->player.takeover_owner, 0, 1);
+                    }
+                    if (object->player_controlled && WORLD->level_idx == 0x8c && !disable_narrow_socks) {
+                        GameCam_Blend(GameCam, 0.5f, 0, 0);
+                    }
+                }
+            } else {
+                object->death_timer += FRAMETIME;
+                if (object->death_timer >= object->death_delay) {
+                    object->death_timer = object->death_delay;
+                    other = Obj;
+                    for (j = 0; j < HIGHGAMEOBJECT; j++, other++) {
+                        other->collision_contact_mask &= ~object->collision_identity_mask;
+                        other->ai_packet.knows_about &= ~((u64)1 << object->object_id);
+                        other->seen_opponents &= ~((u64)1 << object->object_id);
+                        other->excluded_opponents &= ~((u64)1 << object->object_id);
+                    }
+                    if (object->flags_1f8 & 0x4000) {
+                        if (!(object->flags_1f8 & 0x400)) {
+                            object->invulnerable_timer = 2.0f;
+                            continue;
+                        }
+                        creature = &WORLD->ai_sys->creatures[object->ai_packet.creatdataix];
+                        if (!object->respawnable) {
+                            if (creature->max_n_respawns != -1 && object->ai_packet.respawn_locator == NULL) {
+                                limit = (creature->max_n_respawns - creature->min_n_respawns) * (Game.difficulty - 1) / 9 +
+                                        creature->min_n_respawns + 1;
+                            } else {
+                                limit = object->ai_packet.n_times_spawned + 1;
+                            }
+                            if (object->ai_packet.n_times_spawned >= limit) {
+                                object->flags_1fc_word &= ~0x1000;
+                                object->ai_packet.state = 4;
+                                continue;
+                            }
+                        } else if (!object->respawn_at_origin) {
+                            object->invulnerable_timer = 1.0f;
+                            continue;
+                        }
+                        object->flags_1fc_word &= ~0x1000;
+                        object->ai_packet.state = 1;
+                        object->ai_packet.spawn_timer = 1.0f - (Game.difficulty - 1.0f) * (1.0f / 9.0f);
+                        object->ai_packet.spawn_timer = object->ai_packet.spawn_timer * creature->max_t_respawn +
+                                                        (1.0f - object->ai_packet.spawn_timer) * creature->min_t_respawn;
+                    } else if (object->respawnable) {
+                        object->invulnerable_timer = 1.0f;
+                    } else {
+                        group = object->ai_packet.group;
+                        if (group != NULL) {
+                            alive = 0;
+                            for (j = 0; j < 4; j++) {
+                                if (group->rows[j].alive) {
+                                    alive = 1;
+                                    break;
+                                }
+                            }
+                            if (!alive) {
+                                DestroyAIGroup(group);
+                            } else {
+                                for (j = 0; j < object->ai_packet.group->nmembers; j++) {
+                                    if (object->ai_packet.group->members[j] == (APIOBJECT *)object) {
+                                        object->ai_packet.group->members[j] = NULL;
+                                    }
+                                }
+                            }
+                        }
+                        RemoveGameObject(object);
+                    }
+                }
+            }
+        }
+    }
+}
+
 int KillGameObject(GAMEOBJECT *object, int reason) {
     NUVEC momentum;
     NUVEC position;

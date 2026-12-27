@@ -41,7 +41,7 @@ typedef struct EPISODESAVE {
 
 typedef struct GAMESAVE {
     unsigned char header_00;                  /* 0x000 */
-    unsigned char save_version;               /* 0x001 */
+    unsigned char difficulty;                 /* 0x001 */
     unsigned char header_02;                  /* 0x002 */
     unsigned char areas_opened;               /* 0x003 */
     OPTIONSSAVE options_save;                 /* 0x004 */

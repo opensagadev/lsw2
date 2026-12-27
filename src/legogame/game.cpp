@@ -1603,7 +1603,7 @@ extern "C" void NewGame(void) {
     adaptivedifficulty.accumulator = 0.5f;
     adaptivedifficulty.unknown_8 = 0.0f;
     NewLanguage(g_unk0064f714);
-    Game.save_version = 5;
+    Game.difficulty = 5;
     Game.area_save[EDataList[0].areas[0]].unlocked = 1;
     Game.character_purchased_bits[0] |= 0x40000;
     Game.character_purchased_bits[6] |= 0x400;

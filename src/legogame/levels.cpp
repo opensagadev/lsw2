@@ -19,6 +19,7 @@
 #include "legoapi/tubes.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/move.h"
 #include "legogame/game_obj.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
@@ -230,7 +231,6 @@ extern "C" {
     extern float VehicleLoopTime;
     extern NARROWSOCK g_unk0063c138;
     void BuildIt_Finish(GIZBUILDIT *buildit);
-    void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
     int FindPlatInst(int instance);
     void KillBossCompleteLevel(int character, int lock, float time);

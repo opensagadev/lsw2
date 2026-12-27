@@ -620,6 +620,7 @@ address,symbol,size,ctype,unit
 0x00442f90,_ObjHitShield,534,,legogame/game_obj.cpp
 0x004431b0,_TargetGameObject,1069,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
+0x00443640,_ManageGameObjects,2417,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp

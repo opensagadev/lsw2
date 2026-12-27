@@ -17,6 +17,7 @@ extern "C" {
     void ReleaseBuildIt(GAMEOBJECT *object, int finished);
     void ReleaseForce(GAMEOBJECT *object, int unknown);
     void GetTakeOverPos(GAMEOBJECT *object, NUVEC *position);
+    void TakeOverGameObject(GAMEOBJECT *rider, GAMEOBJECT *vehicle, int blend_camera, int immediate);
     void Move_CANNON(GAMEOBJECT *object);
     int NewBlockAction(GAMEOBJECT *object);
     void ReleaseTakeOver(GAMEOBJECT *object);

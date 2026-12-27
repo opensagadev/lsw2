@@ -2439,7 +2439,7 @@ extern "C" void ResetAICreatures(AISYS *aisys) {
                     if (creature->activate_type != 0) {
                         continue;
                     }
-                    if (Game.save_version >= creature->activate_difficulty) {
+                    if (Game.difficulty >= creature->activate_difficulty) {
                         if (creature->ngroup > 1 && creature->stagger_start > 0.0f && obj->ai_packet.groupix) {
                             obj->ai_packet.spawn_timer = obj->ai_packet.groupix * creature->stagger_start;
                             obj->ai_packet.state = 1;

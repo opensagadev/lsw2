@@ -733,7 +733,7 @@
     {"name": "ObjHitShield", "symbol": "_ObjHitShield", "address": "0x00442f90", "units": ["src/legogame/game_obj.cpp"], "target_size": 534, "exact_match": false, "status": "different", "objdiff_percent": 98.1},
     {"name": "TargetGameObject", "symbol": "_TargetGameObject", "address": "0x004431b0", "units": ["src/legogame/game_obj.cpp"], "target_size": 1068, "exact_match": false, "status": "different", "objdiff_percent": 63.6},
     {"name": "ClearLastSafeTakeOver", "symbol": "_ClearLastSafeTakeOver", "address": "0x004435e0", "units": ["src/legogame/game_obj.cpp"], "target_size": 94, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_00443640", "symbol": "", "address": "0x00443640", "units": [], "target_size": 2353, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "ManageGameObjects", "symbol": "_ManageGameObjects", "address": "0x00443640", "units": ["src/legogame/game_obj.cpp"], "target_size": 2353, "exact_match": false, "status": "different", "objdiff_percent": 79.4},
     {"name": "fun_00443f80", "symbol": "", "address": "0x00443f80", "units": [], "target_size": 6163, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "KillGameObject", "symbol": "_KillGameObject", "address": "0x004457a0", "units": ["src/legogame/game_obj.cpp"], "target_size": 3100, "exact_match": false, "status": "different", "objdiff_percent": 91.6},
     {"name": "KillPlayer", "symbol": "_KillPlayer", "address": "0x004463c0", "units": ["src/legogame/game_obj.cpp"], "target_size": 69, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6208,10 +6208,10 @@
     "mapped_code_bytes": 1738134,
     "exact_match_bytes": 749191,
     "exact_match_percent": 43.10317846610215,
-    "fuzzy_coverage_percent": 60.06987407184948,
+    "fuzzy_coverage_percent": 60.177361871984566,
     "functions": 6201,
     "exact_functions": 4053,
-    "different_functions": 446,
-    "unwritten_functions": 1702
+    "different_functions": 447,
+    "unwritten_functions": 1701
   }
 }

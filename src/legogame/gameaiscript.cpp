@@ -61,7 +61,6 @@ extern "C" {
     extern float ObstacleCamTime;
     extern float ObstacleCamEnd;
     extern float ObstacleCamBlendOutTime;
-    int TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void RegisterTakeOverObject(GAMEOBJECT *object);
     void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
