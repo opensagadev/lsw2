@@ -53,15 +53,15 @@ typedef struct GAMEPAD {
         unsigned char runtime_flags; /* 0x5a, what the AI wants */
 
         struct {
-            unsigned char unknown_5a_0 : 2;
-            unsigned char use_force : 1;
-            unsigned char unknown_5a_3 : 1;
-            unsigned char push_force : 1;
-            unsigned char unknown_5a_5 : 3;
+            u16 unknown_5a_0 : 2;
+            u16 use_force : 1;
+            u16 unknown_5a_3 : 1;
+            u16 push_force : 1;
+            u16 unknown_5a_5 : 3;
         };
     };
 
-    unsigned char unknown_5b[5];
+    unsigned char unknown_5c[4];
 } GAMEPAD;
 
 /* The bits of the pad words. */

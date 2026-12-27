@@ -255,6 +255,7 @@ typedef struct PLAYERPACKET {
             unsigned int : 2;
             unsigned int unknown_e20_28 : 1;
             unsigned int unknown_e20_29 : 1;
+            unsigned int unknown_e20_30 : 1;
         };
     };
 
