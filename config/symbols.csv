@@ -2503,7 +2503,6 @@ address,symbol,size,ctype,unit
 0x00531050,_edanimDoInput,2224,,gameapi/gamelib/edanim.c
 0x005318f0,_edanimFileSave,602,,gameapi/gamelib/edanim.c
 0x00531b50,_edanimDrawCursor,1351,,gameapi/gamelib/edanim.c
-0x005320a0,_FUN_005320a0,21,,
 0x005320a0,gameapi/gamelib/edanim.c:_FUN_005320a0,21,,
 0x005320c0,_edanimcbSetSwitchType,56,,gameapi/gamelib/edanim.c
 0x00532100,_edanimcbSetSwitchId,47,,gameapi/gamelib/edanim.c
