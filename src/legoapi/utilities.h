@@ -3,7 +3,10 @@
 #define UTILITIES_H
 
 #include "common.h"
+#include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/numath.h"
+
+struct GameObject_s;
 
 #ifdef __cplusplus
 extern "C" {
@@ -17,6 +20,9 @@ extern "C" {
     float SeekLinearF(float current, float target, float step);
     u16 TurnRot(u16 current, u16 target, int speed);
     void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate);
+    int GetObjShadowName(char *shadow_name, char *name, char *suffix);
+    void SetAnimFrame(NUHSPECIAL *special, float frame);
+    float GameShadow(struct GameObject_s *object, NUVEC *position, float probe, int mask);
     float SeekValF(float current, float target, float rate);
 
 #ifdef __cplusplus

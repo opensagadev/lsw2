@@ -58,6 +58,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 
+void EvalAnim(NUHSPECIAL *special, NUINSTANIM *anim, float frame, NUMTX *matrix);
 void GameAnimSet_EvalAnim(GAMEANIMSET *set);
 #endif
 

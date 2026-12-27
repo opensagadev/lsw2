@@ -1062,7 +1062,7 @@ extern "C" void NewRumble(void *pad, float strength) {
     }
 }
 
-extern "C" void NewBuzz(void *pad, float duration, int ignored) {
+extern "C" void NewBuzz(void *pad, float duration) {
     if (pad != NULL) {
         NuSound3AddRumble(pad, duration, 0, 0.0f, 0.0f);
     }

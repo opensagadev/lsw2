@@ -59,7 +59,6 @@ extern "C" {
     void ReleaseTakeOver(GAMEOBJECT *object);
     void RegisterTakeOverObject(GAMEOBJECT *object);
     void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
-    float GameShadow(void *unknown, NUVEC *position, float height, int unknown_1);
     void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
     void AddMiscPickups(NUVEC *position, int unknown, int value, int torpedoes);

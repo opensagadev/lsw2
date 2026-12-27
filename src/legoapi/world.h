@@ -21,12 +21,16 @@ typedef struct LEVELSFXENTRY {
     unsigned char unknown_00f; /* 0xf */
 } LEVELSFXENTRY;
 
-/* What the player has done in a level: kept when the level is left (more members follow). */
+/* What a level remembers while the player is away from it. */
 typedef struct level_progress_s {
     unsigned int flags; /* 0x0 */
     unsigned int unknown_04;
     u64 disabled_ai_objects; /* 0x8, a bit for each game object that is switched off */
     u64 activated_creatures; /* 0x10, by AIPACKET.creatdataix */
+    unsigned char unknown_18[0x248 - 0x18];
+    unsigned int push_blocks_stored; /* 0x248, a bit for each push block that has a position here */
+    unsigned int push_blocks_hidden; /* 0x24c */
+    NUVEC push_block_positions[32];  /* 0x250 */
 } LEVELPROGRESS;
 
 /* An object of the game in the level's scene. */
@@ -90,9 +94,10 @@ typedef struct WORLDINFO_s {
     struct gizforce_s *forces; /* 0x07f8 */
     int force_count;           /* 0x07fc */
     unsigned char unknown_800[0x850 - 0x800];
-    int push_block_count;            /* 0x0850 */
-    struct pushblock_s *push_blocks; /* 0x0854 */
-    unsigned char unknown_858[8];
+    int push_block_count;                              /* 0x0850 */
+    struct pushblock_s *push_blocks;                   /* 0x0854 */
+    int push_position_count;                           /* 0x0858 */
+    NUVEC *push_positions;                             /* 0x085c */
     int special_sfx_count;                             /* 0x0860 */
     struct SPECIAL_RESOURCE_ENTRY *special_sfx;        /* 0x0864 */
     int special_sfx_event_count;                       /* 0x0868 */

@@ -16,10 +16,11 @@ typedef struct obstacle_s {
     float unknown_54;
     float unknown_58;
     unsigned char unknown_5c[0x70 - 0x5c];
-    unsigned char flags; /* 0x70, 8: only a character that can pull levers */
-    unsigned char unknown_71[0x88 - 0x71];
-    signed char chain; /* 0x88, -1 without one */
-    unsigned char unknown_89[2];
+    unsigned int flags; /* 0x70, 8: only a character that can pull levers */
+    unsigned char unknown_74[0x88 - 0x74];
+    signed char chain;       /* 0x88, -1 without one */
+    signed char chain_phase; /* 0x89 */
+    unsigned char unknown_8a;
     unsigned char unknown_8b_0 : 3;
     unsigned char disabled : 1;
     unsigned char unknown_8b_4 : 1;

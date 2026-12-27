@@ -39,6 +39,10 @@ extern "C" {
     void FullReflect(NUVEC *N, NUVEC *L, NUVEC *R);
     float NewShadowEx(NUVEC *ppos, float size, float ytol, float eytol, int extra_mask);
     float NewShadow(NUVEC *ppos, float size, float ytol, int extramask);
+    void PlatOnOff(int platform, int on);
+    void NewTerrPlatformsOff(void);
+    int ShadowInfo(void);
+    int EShadowInfo(void);
 
 #ifdef __cplusplus
 }

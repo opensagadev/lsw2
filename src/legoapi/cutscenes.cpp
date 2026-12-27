@@ -1,6 +1,8 @@
 // from saga-pc src/legoapi/cutscenes.cpp
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
+#include "legoapi/surfaces.h"
+#include "legoapi/utilities.h"
 #include "legoapi/world.h"
 
 extern "C" {
@@ -38,14 +40,6 @@ typedef struct configentry_s {
 #define LEVELOBJECT_REF_FIRST 0x38
 #define LEVELOBJECT_REF_END 0x59
 
-#define TERSURFACE_REFLECTIVE 2
-
-typedef struct TERSURFACE_s {
-    unsigned char unknown_00[6];
-    unsigned char flags;
-    unsigned char unknown_07;
-} TERSURFACE;
-
 typedef struct OBJTAB_s {
     char *name;
     int kind;
@@ -73,7 +67,6 @@ extern struct nusound_filename_info_s *g_unk03700444;
 extern "C" {
     extern float FRAMETIME;
     extern float g_unk036f60b4;
-    extern TERSURFACE g_unk00645630[];
     extern OBJTAB g_unk00643c34[];
     extern LEVELDATA LDataList[MAX_LEVELS];
     extern CHARACTERDATA CDataList[];
@@ -113,7 +106,6 @@ extern "C" {
     void *FindDoor(WORLDINFO *world, char *name);
     void GoThroughDoor(void *door, int);
 
-    float GameShadow(void *object, NUVEC *position, float height, int flags);
     int ShadowInfo(void);
     void NuRndrStartReflectionRender(int);
     void NuRndrEndReflectionRender(void);
