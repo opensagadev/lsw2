@@ -1,12 +1,22 @@
 // from saga-pc src/legogame/creature.cpp
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
+#include "legoapi/edsplines.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/text.h"
+#include "legoapi/timing.h"
+#include "legoapi/utilities.h"
 #include "legoapi/world.h"
+#include "legogame/collection.h"
+#include "legogame/game.h"
 #include "legogame/torpedo.h"
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
+#include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/nucore/bgproc.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuportal.h"
 #include "nu2api/nucore/nustring.h"
@@ -15,6 +25,7 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 }
 
+#include <stdio.h>
 #include <string.h>
 
 /* A pseudo random number from 0 to n - 1. */
@@ -41,8 +52,8 @@ typedef struct ANIMREDIRECT_s {
 } ANIMREDIRECT;
 
 typedef struct OBJTAB_s {
-    char *name;
     int kind;
+    char *name;
 } OBJTAB;
 
 typedef struct TERSURFACE_s {
@@ -53,14 +64,21 @@ typedef struct TERSURFACE_s {
 
 #define TERSURFACE_REFLECTIVE 2
 
+typedef struct ICONPOSITION_s {
+    float x;
+    float y;
+} ICONPOSITION;
+
+#define MAX_COLLECTED 128
+
 typedef struct player_coin_packet_s {
     int coins;
 } PLAYERCOINPACKET;
 
 extern "C" {
-    extern CHARACTERDATA g_unk0063caf0[MAX_CHARACTERS];
+    extern CHARACTERDATA CDataList[MAX_CHARACTERS];
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
-    extern OBJTAB g_unk00643d3c[];
+    extern OBJTAB g_unk00643d38[];
     extern TERSURFACE g_unk00645630[];
     extern unsigned char g_unk00640fb8[5];
     extern unsigned char g_unk00640fc0[5];
@@ -77,7 +95,7 @@ extern "C" {
     extern unsigned char g_unk00640ff0[3];
     extern ANIMREDIRECT g_unk00640e70[];
     extern int g_unk0063c9b8;
-    extern int g_unk0066cd10;
+    extern int nopakfile;
     extern VARIPTR g_unk0066a3ec;
     extern VARIPTR g_unk0066a3f0;
     extern VARIPTR g_unk0066a3dc;
@@ -93,7 +111,7 @@ extern "C" {
     extern int g_unk03707460[];
     extern NUVEC *g_unk037079a0[MAX_PLAYERS];
     extern u16 g_unk03707530[MAX_PLAYERS];
-    extern NUMTX *g_unk03735f80;
+    extern struct nucamera_s *pNuCam;
     extern float FRAMETIME;
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
@@ -103,9 +121,63 @@ extern "C" {
     extern NUVEC v000;
     extern NUVEC g_unk00643954;
     extern float g_unk037789e4;
+    extern float g_unk00640ffc;
+    extern float g_unk00641010;
+    extern float g_unk00641014;
+    extern float g_unk00641018;
+    extern float g_unk0064101c;
+    extern float g_unk00641030;
+    extern int g_unk0370b0c0;
+    extern int g_unk036f60ec;
+    extern float g_unk036f60c8;
+    extern APICHARACTERMODELLIST *g_unk0066a334;
+    extern CHARSCENE g_unk00661ba8[3];
+    extern unsigned char Old_Game;
+    extern unsigned char g_unk03711033[][8];
+    extern unsigned int g_unk037110f8[];
+    extern COLLECT g_unk00641b98;
+    extern unsigned char g_unk006439d2;
+    extern unsigned char g_unk006439e6;
+    extern float g_unk00641bbc;
+    extern float g_unk00641bc0;
+    extern float g_unk00641bc4;
+    extern float g_unk00641bc8;
+    extern float g_unk00641bcc;
+    extern float g_unk00641bd4;
+    extern float g_unk00641bd8;
+    extern float g_unk00641bdc;
+    extern float ICONSIZE;
+    extern float Fade;
+    extern unsigned char g_unk036fe133[64][0x84];
+    extern int g_unk0066a394;
+    extern int g_unk0064c8e0;
+    extern int g_unk0064e2f0;
+    extern int append;
+    extern unsigned char (*LevelCharacterTypeIDFn)(char *name);
+
+    float FUN_00407d60(GAMEOBJECT *obj);
+    void FUN_0048fbe0(GAMEOBJECT *obj);
+    void AddFootSteps(GAMEOBJECT *obj);
+    void APIObjectVelocities(GAMEOBJECT *obj);
+    void GameObjectOrigin(GAMEOBJECT *obj);
+    float GetVehicleHoverHeight(GAMEOBJECT *obj, int);
+    float VehicleTurnOrLoopOffset(GAMEOBJECT *obj);
+    void Draw3DObjectMtx(int object, NUMTX *mtx);
+    int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
+    void ComplexSockPosition(struct socksys_s *sys, NUVEC *position, int, int, SOCKPOSITION *sock);
+    int EpisodeComplete(int episode, int);
+    int AllMiniKitsDone(void);
+    int AreaFromMiniKitID(int id);
+    int Old_AreaFromMiniKitID(int id);
+    int bgGetProcActive(void);
+    void ReCalculateCompletionPoints(void);
+    void DrawPlayerIcon(int id, float x, float y, float z, float size, int frame, float, float, int);
+    int GetMenuID(void);
+    CHARACTER_MODEL_LAYERS *APICharacterLoaded(int id);
+    void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet);
+    void ResetCoinPacket(PLAYERCOINPACKET *packet);
 
     int qrand(void);
-    float GameShadow(void *object, NUVEC *position, float height, int flags);
     int ShadowInfo(void);
     int EShadowInfo(void);
     void FindAnglesZX(NUVEC *normal, i16 *, i16 *);
@@ -142,6 +214,10 @@ unsigned char g_unk037134e8[MAX_PLAYERS];
 unsigned char g_unk03713108[MAX_PLAYERS];
 unsigned char g_unk037135b0[MAX_PLAYERS];
 unsigned char g_unk036f6050[MAX_PLAYERS];
+int g_unk037135b8;
+int g_unk037134e0;
+ICONLIST g_unk03713550[3];
+ICONPOSITION g_unk03724000[MAX_COLLECTED];
 
 extern "C" void InitGameCData(void) {
     int i;
@@ -149,24 +225,24 @@ extern "C" void InitGameCData(void) {
     g_unk037135c0[0] = g_unk0063c9d0;
     memcpy(&g_unk037135c0[1], &g_unk037135c0[0], sizeof(g_unk037135c0) - sizeof(g_unk037135c0[0]));
     for (i = 0; i < MAX_CHARACTERS; i++) {
-        g_unk0063caf0[i].game_character = &g_unk037135c0[i];
-        g_unk0063caf0[i].extra_flags = 0;
-        if (g_unk0063caf0[i].name_id == CHARACTER_NAME_NONE) {
-            g_unk0063caf0[i].name_id = 1;
+        CDataList[i].game_character = &g_unk037135c0[i];
+        CDataList[i].extra_flags = 0;
+        if (CDataList[i].name_id == CHARACTER_NAME_NONE) {
+            CDataList[i].name_id = 1;
         }
-        if (g_unk0063caf0[i].game_character == NULL) {
-            g_unk0063caf0[i].game_character = &g_unk0063c9d0;
+        if (CDataList[i].game_character == NULL) {
+            CDataList[i].game_character = &g_unk0063c9d0;
         }
-        if (g_unk0063caf0[i].move_fn == NULL) {
-            g_unk0063caf0[i].move_fn = Move_DEFAULT;
+        if (CDataList[i].move_fn == NULL) {
+            CDataList[i].move_fn = Move_DEFAULT;
         }
-        if (g_unk0063caf0[i].animate_fn == NULL) {
-            g_unk0063caf0[i].animate_fn = Animate_DEFAULT;
+        if (CDataList[i].animate_fn == NULL) {
+            CDataList[i].animate_fn = Animate_DEFAULT;
         }
     }
 }
 
-extern "C" void LoadIconScenes(ICONLIST *list) {
+extern "C" void LoadIconScenes(ICONLIST *list, int area) {
     char path[0x100];
     int icon;
     int id;
@@ -174,10 +250,10 @@ extern "C" void LoadIconScenes(ICONLIST *list) {
     if (list) {
         for (; (id = list->character) != -1; list++) {
             if (g_unk03713120[id] == NULL && list->load) {
-                icon = g_unk0063caf0[id].icon_model;
+                icon = CDataList[id].icon_model;
                 if (icon != -1) {
                     NuStrCpy(path, "stuff\\icons\\");
-                    NuStrCat(path, g_unk00643d3c[icon].name);
+                    NuStrCat(path, g_unk00643d38[icon].name);
                     NuStrCat(path, ".gsc");
                     g_unk03713120[id] = NuGScnRead(&g_unk0066a3ec, g_unk0066a3f0, path);
                 }
@@ -220,7 +296,7 @@ extern "C" void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area) {
         all = 0;
     }
     APIObjectRegisterAnimRedirect(RedirectAnim);
-    g_unk0066cd10 = g_unk0063c9b8 == 0;
+    nopakfile = g_unk0063c9b8 == 0;
     if (area) {
         APILoadCharacterModels(list, area, &g_unk0066a3dc, g_unk0066a3e0, all);
     } else {
@@ -334,7 +410,7 @@ extern "C" float BlobShadowFade(NUVEC *position, float fade_near, float fade_far
     float dist;
 
     if (!(alpha <= 0.0f)) {
-        NuVecSub(&delta, position, (NUVEC *)&g_unk03735f80->_30);
+        NuVecSub(&delta, position, (NUVEC *)&pNuCam->mtx._30);
         dist = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (fade_far * fade_far > dist) {
             if (fade_near * fade_near < dist) {
@@ -509,7 +585,7 @@ extern "C" void ResetPlayerContexts(PLAYERPACKET *packet) {
     packet->released_movement_animation = -1;
 }
 
-extern "C" void ResetPlayerPacket(PLAYERPACKET *packet) {
+extern "C" void ResetPlayerPacket(PLAYERPACKET *packet, CHARACTERDATA *character) {
     int i;
 
     packet->movement_lean_angle = 0;
@@ -651,7 +727,7 @@ extern "C" int CanPullLevers(int id) {
     if (id == 0x37 || id == 0x3b) {
         return 0;
     }
-    if (g_unk0063caf0[id].model_flags & (CHARACTER_MODEL_JEDI | CHARACTER_MODEL_BLASTER | CHARACTER_MODEL_TELEPORT)) {
+    if (CDataList[id].model_flags & (CHARACTER_MODEL_JEDI | CHARACTER_MODEL_BLASTER | CHARACTER_MODEL_TELEPORT)) {
         if (id == 0xc0 || id == 0xdc) {
             return 0;
         }
@@ -1123,6 +1199,988 @@ extern "C" void DeflectPlayer(NUVEC *normal, NUVEC *velocity, NUVEC *result, int
     result->z = normal->z * dot + velocity->z;
 }
 
+extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
+    GAMEPAD *pad = obj->player.pad;
+    NUVEC offset;
+    NUVEC position;
+    u16 yaw;
+    u16 pitch;
+    float distance;
+    float hover;
+    float speed;
+    int lean;
+
+    obj->start_position = obj->position;
+    obj->initial_position = obj->collision_position;
+    obj->previous_ground_flags = obj->ground_flags;
+    obj->previous_floor_height = obj->floor_height;
+    pad->previous_input_magnitude = pad->input_magnitude;
+    pad->previous_input_angle = pad->input_angle;
+    obj->previous_movement_angle = obj->movement_angle;
+    obj->flags_ef0 &= ~0x800;
+    if (obj->model_draw_result) {
+        obj->offscreen_time = 0.0f;
+    } else {
+        obj->offscreen_time += FRAMETIME;
+    }
+    if (obj->player.character_context == 0x2c) {
+        obj->player.turn_braking += FRAMETIME;
+    }
+    speed = obj->run_speed_override != 1000000000.0f ? obj->run_speed_override : obj->character_data->game_character->run_speed;
+    distance = speed * FRAMETIME;
+    MoveSplinePosition(&obj->movement_spline_position, distance);
+    PointAlongSpline(obj->movement_spline_position.spline, obj->movement_spline_position.along, &position, &yaw, &pitch,
+                     obj->movement_spline_position.looping);
+    if (distance < 0.0f) {
+        yaw += 0x8000;
+        pitch = -pitch;
+    }
+    obj->movement_facing_angle = yaw;
+    obj->movement_angle = obj->facing_angle = SeekRot(obj->facing_angle, yaw, g_unk00641014);
+    obj->pitch_angle = SeekRot(obj->pitch_angle, -pitch, g_unk00641014);
+    obj->movement_spline_lateral_speed = SeekValF(obj->movement_spline_lateral_speed, -obj->movement_spline_offset.x, g_unk00641018);
+    obj->movement_spline_offset.x += obj->movement_spline_lateral_speed * FRAMETIME;
+    if (obj->movement_spline_offset.x != 0.0f || obj->movement_spline_offset.y != 0.0f || obj->movement_spline_offset.z != 0.0f) {
+        NuVecRotateX(&offset, &obj->movement_spline_offset, obj->pitch_angle);
+        NuVecRotateY(&offset, &offset, obj->movement_angle);
+        NuVecAdd(&position, &position, &offset);
+    }
+    if (obj->spline_follow_terrain) {
+        hover = GetVehicleHoverHeight(obj, 0);
+        obj->floor_height = GameShadow(obj, &position, 5.0f, 0x1f);
+        position.y = obj->floor_height + hover;
+        position.y = SeekValF(obj->position.y, position.y, 5.0f);
+    }
+    if (obj->player.delayed_turn_timer > 0.0f && obj->player.character_context != 0x2b && obj->player.character_context != 0x37 &&
+        obj->player.character_context != 0x3c) {
+        obj->player.delayed_turn_timer -= FRAMETIME;
+    }
+    if (WORLD->level_idx == 0x8c) {
+        position.y += VehicleTurnOrLoopOffset(obj);
+    }
+    SeekVec(&obj->position, &obj->position, &position, g_unk00641010);
+    NuVecSub(&obj->velocity, &obj->position, &obj->start_position);
+    NuVecScale(&obj->velocity, &obj->velocity, 1.0f / FRAMETIME);
+    obj->movement_mode = 0;
+    if (obj->character_data->game_character->flags & 1) {
+        if (obj->player.character_context != 0x2b && obj->player.character_context != 0x37 && obj->player.character_context != 0x3c) {
+            lean = (int)(RotDiff(obj->previous_movement_angle, obj->movement_angle) / FRAMETIME) +
+                   (int)(g_unk0064101c * obj->movement_spline_lateral_speed);
+            if (lean < -0x10000) {
+                lean = -0x10000;
+            } else if (lean > 0x10000) {
+                lean = 0x10000;
+            }
+        } else {
+            lean = 0;
+        }
+        lean /= 4;
+        if (lean < -0x2000) {
+            lean = -0x2000;
+        } else if (lean > 0x2000) {
+            lean = 0x2000;
+        }
+        obj->player.movement_lean_angle = SeekRot(obj->player.movement_lean_angle, lean, 8.0f);
+    }
+    APIObjectVelocities(obj);
+    GameObjectOrigin(obj);
+}
+
+static void FUN_0041e6c0(GAMEOBJECT *obj) {
+    obj->floor_surface = 0;
+    obj->player.unknown_6a5[0] = 0;
+    obj->surface_normal = g_unk00643954;
+    obj->water_height = NO_TERRAIN;
+    obj->ground_layer = -1;
+    obj->roof_height = NO_TERRAIN;
+    obj->roof_surface_id = -1;
+    obj->terrain_platform_id = -1;
+}
+
+/* Stands in for the function at 0x0041e720, which moves a character over the terrain. */
+extern "C" void Unk_InlineUser_0041e720(GAMEOBJECT *obj) {
+    FUN_0041e6c0(obj);
+}
+
+extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
+    CHARACTER_MODEL_LAYERS *model = obj->character_model;
+    GAMEPAD *pad = obj->player.pad;
+    float *time;
+    float direction;
+    float speed;
+    float rate;
+    float frame;
+    float duration;
+    int count;
+    int step;
+
+    obj->anim_packet.previous_animation = obj->anim_packet.animation_index;
+    obj->character_data->animate_fn(obj);
+    if (obj->ai_packet.anim_override[0] != -1 && (obj->ai_packet.anim_override[0] == MAX_CHARACTER_ANIMS ||
+                                                  obj->anim_packet.requested_animation == obj->ai_packet.anim_override[0])) {
+        obj->anim_packet.requested_animation = obj->ai_packet.anim_override[1];
+    }
+    if (model && (!obj->dead || obj->death_delay != 0.0f) && obj->dead != 1) {
+        direction = 1.0f;
+        if (obj->flags_ef0 & 0x800) {
+            direction = -1.0f;
+        }
+        if (obj->character_model->action_animations[1] == NULL) {
+            if (obj->id == 0xb6 || obj->id == 0xb7 || obj->id == 0xb8 || obj->id == 0xba || obj->id == 0xc6) {
+                speed = obj->facing_direction.x * obj->velocity.x + obj->facing_direction.z * obj->velocity.z;
+                if (speed < 0.0f) {
+                    speed = 0.0f;
+                }
+            } else {
+                speed = pad->input_magnitude;
+            }
+        } else {
+            speed = pad->animation_input_magnitude;
+        }
+        rate = obj->player.character_context == 0x2e ? FUN_00407d60(obj) : 1.0f;
+        UpdateAnimPacket(model, &obj->anim_packet, rate * (FRAMETIME * 30.0f), speed * direction, rate * FRAMETIME,
+                         obj->character_data->game_character->backwards_factor);
+        if (obj->anim_packet.flags & 4) {
+            time = NULL;
+            if (obj->anim_packet.blending) {
+                if (obj->anim_packet.blend_target_animation == 0x61) {
+                    time = &obj->anim_packet.blend_target_time;
+                }
+            } else if (obj->anim_packet.animation_index == 0x61) {
+                time = &obj->anim_packet.current_time;
+            }
+            if (time) {
+                duration = AnimDuration(obj->id, 0x61, 0.0f, 0.0f, 0);
+                count = (int)(duration * (1.0f / 3.0f));
+                if (NuFmod(duration, 3.0f) > 0.15f) {
+                    count++;
+                }
+                step = RANDOM(count);
+                frame = step * (obj->character_model->animations[0x61]->playback_rate * 0.3f) + 1.0f;
+                if (NuAnimEndFrame((NUANIMDATA2 *)obj->character_model->action_animations[0x61]) > frame) {
+                    *time = frame;
+                }
+                obj->player.flags_e20_bit_16 = step;
+            }
+        }
+        FUN_0048fbe0(obj);
+        AddFootSteps(obj);
+    }
+}
+
+static float FUN_00420ba0(GAMEOBJECT *obj) {
+    float *time;
+
+    if (obj->character_data->game_character->variant == CHARVARIANT_REBEL && (time = AnimPlaying(&obj->anim_packet, 0x60, 1, 0)) != NULL &&
+        *time >= 18.0f && *time <= 65.0f) {
+        if (*time <= 27.0f) {
+            return (*time - 18.0f) * (1.0f / 9.0f);
+        }
+        if (*time < 55.0f) {
+            return 1.0f;
+        }
+        return 1.0f - (*time - 55.0f) * 0.1f;
+    }
+    return 0.0f;
+}
+
+static void FUN_00420c40(GAMEOBJECT *obj, int reflect) {
+    NUVEC scale;
+    NUMTX mtx;
+    NUMTX reflection;
+    int locator;
+    float size;
+
+    locator = obj->character_data->game_character->shield_locator;
+    if (locator == -1 || obj->character_model->points_of_interest[locator] == NULL) {
+        return;
+    }
+    if (!obj->player.shield_hitpoints && obj->character_data->game_character->shield_hitpoints > 0 && obj->player.shield_timer > 0.0f) {
+        if ((g_unk036f60ec & 3) >= 2u) {
+            return;
+        }
+        size = 1.0f;
+    } else {
+        if (obj->player.shield_scale <= 0.0f) {
+            return;
+        }
+        size = obj->player.shield_scale;
+    }
+    scale.y = scale.z = scale.x = size;
+    NuMtxSetScale(&mtx, &scale);
+    NuMtxTranslate(&mtx, (NUVEC *)&obj->player.locator_matrices[locator]._30);
+    Draw3DObjectMtx(obj->player.shield_timer > 0.0f ? 0x2c : 0x2b, &mtx);
+    if (reflect && MatrixReflection(&mtx, obj->reflection_enabled, obj->reflection_height, &reflection)) {
+        NuRndrStartReflectionRender(0);
+        Draw3DObjectMtx(obj->player.shield_timer > 0.0f ? 0x4d : 0x4c, &reflection);
+        NuRndrEndReflectionRender();
+    }
+}
+
+static void FUN_00420da0(GAMEOBJECT *obj, int reflect) {
+    NUVEC scale;
+    NUMTX mtx;
+    NUMTX reflection;
+    int object1;
+    int object2;
+    int count;
+    int i;
+
+    if (WORLD->level_objects[0x33].active && WORLD->level_objects[0x34].active) {
+        count = 0;
+        for (i = 0; i < MAX_LOCATORS; i++) {
+            if ((obj->character_data->game_character->thrust_locators & (1 << i)) && obj->character_model->points_of_interest[i]) {
+                scale.x = obj->player.thrust_effect_scale +
+                          0.5f * ((obj->player.effect_noise[count++] * (1.0f / 255.0f) - 0.5f) * obj->player.thrust_effect_scale);
+                if (!(scale.x <= 0.0f)) {
+                    mtx = obj->player.locator_matrices[i];
+                    scale.y = scale.z = scale.x;
+                    NuMtxPreScale(&mtx, &scale);
+                    Draw3DObjectMtx(0x33, &mtx);
+                    Draw3DObjectMtx(0x34, &mtx);
+                    if (reflect && MatrixReflection(&mtx, obj->reflection_enabled, obj->reflection_height, &reflection)) {
+                        object1 = 0x54;
+                        if (!WORLD->level_objects[0x54].active) {
+                            object1 = 0x33;
+                        }
+                        object2 = 0x55;
+                        if (!WORLD->level_objects[0x55].active) {
+                            object2 = 0x33;
+                        }
+                        NuRndrStartReflectionRender(0);
+                        Draw3DObjectMtx(object1, &mtx);
+                        Draw3DObjectMtx(object2, &mtx);
+                        NuRndrEndReflectionRender();
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Stands in for the function at 0x00425490, which draws what a character carries. */
+extern "C" float Unk_InlineUser_00425490(GAMEOBJECT *obj, int reflect) {
+    FUN_00420c40(obj, reflect);
+    FUN_00420da0(obj, reflect);
+    return FUN_00420ba0(obj);
+}
+
+extern "C" void ConfigureComplexShadow(GAMEOBJECT *obj) {
+    NUVEC direction;
+    float distance;
+    int alpha;
+
+    if (obj) {
+        direction.x = 65536.0f;
+        direction.y = obj->collision_position.y;
+        direction.z = obj->floor_height - 0.1f;
+    } else {
+        direction.x = 0.0f;
+        direction.y = g_unk00641030;
+        if (WORLD->level_idx == 0x98 || WORLD->area_index == 0xb) {
+            direction.y = g_unk00641030 * 3.0f;
+        }
+        direction.z = 0.0f;
+        direction.y *= -0.25f;
+    }
+    alpha = WORLD->area_index == 5 ? 0x3f : 0x17;
+    distance = 150.0f;
+    if (!g_unk0370b0c0) {
+        distance = 30.0f;
+    }
+    NuRndrShadowDirCol(&direction, alpha << 24, distance, distance);
+}
+
+static void LoadCharacterScene(int id, CHARSCENE *scene, VARIPTR *buffer, VARIPTR end) {
+    char path[0x80];
+
+    sprintf(path, "chars\\%s\\%s.gsc", CDataList[id].name, CDataList[id].name);
+    scene->scene = NuGScnRead(buffer, end, path);
+    if (scene->scene) {
+        NuSpecialFind(scene->scene, &scene->special, CDataList[id].name, 1);
+    }
+}
+
+extern "C" void LoadCharacterScene_Level(int id, CHARSCENE *scene, WORLDINFO *world) {
+    if (world->cutscene_characters[id / 32] & (1 << (id & 31))) {
+        LoadCharacterScene(id, scene, &world->giz_buffer, world->buffer_end);
+    }
+}
+
+extern "C" void LoadCharacterScene_Area(int id, CHARSCENE *scene) {
+    int index;
+
+    memset(scene, 0, sizeof(CHARSCENE));
+    if (apicharsys->playermodelids[id] != -1 && InModelList(g_unk0066a334, id, &index) && g_unk0066a334[index].count) {
+        LoadCharacterScene(id, scene, &g_unk0066a3ec, g_unk0066a3f0);
+    }
+}
+
+extern "C" void DrawCharacterScene(WORLDINFO *world, int id, NUMTX *mtx, NUMTX *reflection) {
+    NUHSPECIAL *special;
+
+    switch (id) {
+        case 0x21:
+            special = g_unk00661ba8[0].scene ? &g_unk00661ba8[0].special : &world->character_scenes[0].special;
+            break;
+        case 0x6:
+            special = g_unk00661ba8[1].scene ? &g_unk00661ba8[1].special : &world->character_scenes[1].special;
+            break;
+        case 0xc1:
+            special = g_unk00661ba8[2].scene ? &g_unk00661ba8[2].special : &world->character_scenes[2].special;
+            break;
+        default:
+            return;
+    }
+    if (special && NuSpecialExistsFn(special)) {
+        if (mtx) {
+            NuSpecialDrawAt(special, mtx);
+        }
+        if (reflection) {
+            NuSpecialDrawAt(special, reflection);
+        }
+    }
+}
+
+extern "C" void DumpCharacterScenes_Level(WORLDINFO *world) {
+    if (world->character_scenes[0].scene) {
+        NuGScnRemove(world->character_scenes[0].scene);
+    }
+    world->character_scenes[0].scene = NULL;
+    if (world->character_scenes[1].scene) {
+        NuGScnRemove(world->character_scenes[1].scene);
+    }
+    world->character_scenes[1].scene = NULL;
+    if (world->character_scenes[2].scene) {
+        NuGScnRemove(world->character_scenes[2].scene);
+    }
+    world->character_scenes[2].scene = NULL;
+}
+
+extern "C" void DumpCharacterScenes_Area(void) {
+    if (g_unk00661ba8[0].scene) {
+        NuGScnRemove(g_unk00661ba8[0].scene);
+    }
+    g_unk00661ba8[0].scene = NULL;
+    if (g_unk00661ba8[1].scene) {
+        NuGScnRemove(g_unk00661ba8[1].scene);
+    }
+    g_unk00661ba8[1].scene = NULL;
+    if (g_unk00661ba8[2].scene) {
+        NuGScnRemove(g_unk00661ba8[2].scene);
+    }
+    g_unk00661ba8[2].scene = NULL;
+}
+
+extern "C" int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock) {
+    NUVEC total;
+    float count;
+    int i;
+
+    total.x = 0.0f;
+    total.y = 0.0f;
+    total.z = 0.0f;
+    count = 0.0f;
+    for (i = 0; i < 2; i++) {
+        if (Player[i] && (Player[i]->flags_1fc & 0x80)) {
+            NuVecAdd(&total, &total, &Player[i]->position);
+            count += 1.0f;
+        }
+    }
+    if (count > 0.0f) {
+        NuVecScale(position, &total, 1.0f / count);
+        if (sock) {
+            ComplexSockPosition(WORLD->sock_sys, position, -1, -1, sock);
+        }
+        return 1;
+    }
+    if (sock) {
+        sock->sock_index = -1;
+    }
+    return 0;
+}
+
+extern "C" COLLECT_ITEM *CollectIDUnlocked(int id) {
+    int index = g_unk037135c0[id].collect_index;
+    int area;
+
+    if (index == -1) {
+        return NULL;
+    }
+    if (!(Game.character_unlocked_bits[id / 32] & (1 << (id & 31)))) {
+        switch (MasterCollection.items[index].kind) {
+            case COLLECT_ALWAYS:
+                break;
+            case COLLECT_AREA:
+                area = MasterCollection.items[index].area;
+                if (area == -1 || !Game.area_save[area].complete) {
+                    return NULL;
+                }
+                break;
+            case COLLECT_EPISODES:
+                if (!EpisodeComplete(0, 0) || !EpisodeComplete(1, 0) || !EpisodeComplete(2, 0)) {
+                    return NULL;
+                }
+                break;
+            default:
+                return NULL;
+            case COLLECT_MINIKITS:
+                if (!AllMiniKitsDone()) {
+                    return NULL;
+                }
+                break;
+        }
+    }
+    return &MasterCollection.items[index];
+}
+
+extern i16 g_unk00641a88[MAX_COLLECTED + 2];
+int g_unk00641be0[2] = {0x12, 0xca};
+int g_unk00641be8 = -1;
+int g_unk00641bec = -1;
+/* The character of each character number of the first game, 255 for none. */
+unsigned char g_unk00641bf0[] = {
+    81,  60,  62,  99,  0,   70,  255, 54,  56,  94,  255, 255, 255, 92,  98,  255, 255, 255, 96,  255, 88,  71,  73,  72,  74,  75,  255,
+    255, 93,  255, 66,  255, 255, 255, 255, 57,  255, 255, 255, 255, 255, 255, 255, 95,  61,  255, 255, 255, 255, 255, 255, 255, 255, 89,
+    255, 255, 255, 255, 255, 255, 255, 255, 76,  63,  65,  64,  255, 90,  255, 255, 255, 255, 255, 255, 55,  255, 255, 255, 255, 255, 255,
+    255, 255, 58,  255, 255, 255, 255, 255, 255, 255, 91,  255, 255, 255, 255, 255, 69,  87,  67,  68,  82,  83,  84,  85,  86,  255, 255,
+    255, 79,  80,  77,  78,  59,  255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+};
+i16 g_unk00641c78[] = {51, 23, 166, 165, 161, 17, 11, 28, 7, 3, 12, 1, 46, -1};
+
+extern "C" int Collected(int id) {
+    int area;
+    int i;
+    i16 *list;
+
+    area = AreaFromMiniKitID(id);
+    if (area != -1) {
+        if (Game.area_save[area].minikit_complete) {
+            return 1;
+        }
+    } else {
+        area = Old_AreaFromMiniKitID(id);
+        if (area != -1) {
+            if (!Old_Game && g_unk03711033[area][0]) {
+                return 2;
+            }
+        } else {
+            for (list = g_unk00641a88; *list != -1; list++) {
+                if (*list == id) {
+                    return 3;
+                }
+            }
+            for (i = 0; i < 0x85; i++) {
+                if (g_unk00641bf0[i] == id) {
+                    if (!Old_Game && (g_unk037110f8[i / 32] & (1 << (i & 31)))) {
+                        return 4;
+                    }
+                    return 0;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" int CollectIndex(COLLECT *collect, int id) {
+    COLLECT_ITEM *item = collect->items;
+    int i;
+
+    for (i = 0; item->id != -1; i++, item++) {
+        if (item->id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+extern "C" int AddToCollection(int id) {
+    if (g_unk037135c0[id].collect_index == -1 || Collected(id) || g_unk037135b8 == MAX_COLLECTED) {
+        return 0;
+    }
+    g_unk00641a88[g_unk037135b8] = id;
+    g_unk037135b8++;
+    g_unk00641a88[g_unk037135b8] = -1;
+    Game.character_unlocked_bits[id / 32] |= 1 << (id & 31);
+    Game.character_purchased_bits[id / 32] |= 1 << (id & 31);
+    return 1;
+}
+
+extern "C" void SetCollectionFromGameState(void) {
+    unsigned int i;
+    int count;
+
+    g_unk037135b8 = 0;
+    g_unk00641a88[0] = -1;
+    for (i = 0; (int)i < MAX_CHARACTERS; i++) {
+        if (Game.character_purchased_bits[i / 32] & (1 << (i & 31))) {
+            AddToCollection(i);
+        }
+    }
+    for (g_unk037135b8 = 0; g_unk037135b8 < MAX_COLLECTED; g_unk037135b8++) {
+        if (g_unk00641a88[g_unk037135b8] == -1) {
+            break;
+        }
+    }
+}
+
+extern "C" void SetCollectionGrid(COLLECT *collect) {
+    g_unk00641bd4 = g_unk00641bd8;
+    g_unk00641bbc = g_unk00641bc0;
+    if (collect == &g_unk00641b98 && !Old_Game && g_unk006439d2) {
+        g_unk00641bd4 = g_unk00641bdc;
+        g_unk00641bbc = g_unk00641bc4;
+    }
+}
+
+extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, APICHARACTERMODELLIST *list, float alpha, int not_loaded) {
+    float step_x = g_unk00641bc8 * size;
+    float step_y = g_unk00641bcc * size;
+    float icon_size = ICONSIZE * size;
+    float left;
+    float icon_x;
+    float icon_y;
+    float icon_alpha;
+    int count;
+    int columns;
+    int rows;
+    int row;
+    int column;
+    int index;
+    int icon;
+    int id;
+    int listed;
+
+    if (collect->items && !(Fade > -0.1f)) {
+        if (!Old_Game && g_unk006439d2) {
+            count = collect->extra_count;
+            columns = collect->extra_columns;
+        } else {
+            count = collect->grid_count;
+            columns = collect->columns;
+        }
+        if (columns > 0 && count > 0) {
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
+            }
+            rows = count / columns + 1;
+            icon_y = y - (rows - 1) * step_y * 0.5f;
+            left = x - (columns - 1) * step_x * 0.5f;
+            for (row = 0; row < rows; row++) {
+                icon_x = left;
+                for (column = 0; column < columns; column++) {
+                    index = row * columns + column;
+                    if (index < count) {
+                        id = collect->items[index].id;
+                        g_unk03724000[index].x = icon_x;
+                        g_unk03724000[index].y = icon_y;
+                        if (!(alpha <= 0.0f)) {
+                            icon = 0x1c9;
+                            icon_alpha = 1.0f;
+                            if (list && InModelList(list, id, &listed)) {
+                                if (not_loaded) {
+                                    icon_x += step_x;
+                                    continue;
+                                }
+                                if (listed == 0) {
+                                    icon = 0x1c7;
+                                    icon_alpha = NU_SIN_LUT((int)(g_unk036f60c8 * 65536.0f)) * 0.125f + 0.375f;
+                                } else if (listed == 1) {
+                                    icon = 0x1c5;
+                                    icon_alpha = NU_SIN_LUT((int)(g_unk036f60c8 * 65536.0f)) * 0.125f + 0.375f;
+                                } else {
+                                    icon_alpha = 0.25f;
+                                }
+                            }
+                            if (!Collected(id)) {
+                                icon_alpha = 0.25f;
+                                id = -1;
+                            }
+                            icon_alpha *= alpha;
+                            if (icon_alpha > 0.0f) {
+                                DrawPlayerIcon(id, icon_x, icon_y, 0.002f, icon_size, icon, icon_alpha, icon_alpha, 1);
+                            }
+                        }
+                    }
+                    icon_x += step_x;
+                }
+                icon_y += step_y;
+            }
+        }
+    }
+}
+
+extern "C" void CollectAllCharacters(int first, int count) {
+    COLLECT_ITEM *item = &MasterCollection.items[first];
+    unsigned int bits = 32;
+    int j;
+    int i;
+
+    for (i = 0; i < count; item++, i++) {
+        if (item->id == -1) {
+            break;
+        }
+        if (item->kind != 4 && !Collected(item->id)) {
+            AddToCollection(item->id);
+            Game.character_purchased_bits[item->id / 32] |= 1 << (item->id & 31);
+        }
+    }
+    if (first + count > MasterCollection.count) {
+        for (j = 0; j < 64; j++) {
+            Game.unknown_310[(unsigned int)j / bits] |= (u64)1 << ((unsigned int)j % bits);
+            if (WORLD->level_idx == 0xb0) {
+                g_unk036fe133[j][0] = 1;
+            }
+        }
+    }
+    ReCalculateCompletionPoints();
+}
+
+extern "C" void RememberPlayerIDs(int force, int id1, int id2) {
+    int ids[2];
+    int collected;
+    int i;
+
+    if (g_unk0370b0c0 || GAMEDEMO) {
+        return;
+    }
+    if (!force && (!(WORLD->current_level->flags & 2) || (WORLD->current_level->flags & 0x60))) {
+        return;
+    }
+    ids[0] = id1;
+    ids[1] = id2;
+    for (i = 0; i < 2; i++) {
+        if (ids[i] != -1 && !(CDataList[ids[i]].model_flags & CHARACTER_MODEL_VEHICLE) && ids[i] != g_unk00641be0[i] &&
+            (collected = Collected(ids[i])) != 0 && collected == 3 && ids[i] != 0xa2 && ids[i] != 0xa3 &&
+            ids[i] != g_unk00641be0[(i - 1) & 1]) {
+            g_unk00641be0[i] = ids[i];
+        }
+    }
+    if (id1 != id2 && id1 == g_unk00641be0[1] && id2 == g_unk00641be0[0]) {
+        i = g_unk00641be0[0];
+        g_unk00641be0[0] = g_unk00641be0[1];
+        g_unk00641be0[1] = i;
+    }
+}
+
+extern "C" void MakeMapModelList(void) {
+    g_unk03713550[0].character = g_unk00641be0[0];
+    g_unk03713550[0].load = 1;
+    g_unk03713550[1].character = g_unk00641be0[1];
+    g_unk03713550[1].load = 1;
+    g_unk03713550[2].character = -1;
+    g_unk03713530[0] = g_unk00641be0[0];
+    g_unk03713530[1] = g_unk00641be0[1];
+    g_unk03713530[2] = -1;
+}
+
+static void LoadSingleCharacter(BGPROCINFO *proc) {
+    APICHARACTERMODELLIST list[2];
+    NUGSCN *scene;
+    int i;
+
+    list[0].model_id = g_unk00641be8;
+    list[0].count = 1;
+    list[1].model_id = -1;
+    list[1].count = 0;
+    append = 1;
+    nopakfile = g_unk0063c9b8 == 0;
+    APILoadCharacterModels(list, 0, &g_unk0066a3ec, g_unk0066a3f0, 1);
+    LoadIconScenes((ICONLIST *)list, 0);
+    scene = g_unk03713120[list[0].model_id];
+    if (scene) {
+        for (i = 0; i < 0x220; i++) {
+            if (g_unk00643d38[i].kind == 2 && !NuSpecialExistsFn(&WORLD->level_objects[i].special)) {
+                NuSpecialFind(g_unk03713120[list[0].model_id], &WORLD->level_objects[i].special, g_unk00643d38[i].name, 1);
+            }
+        }
+    }
+    g_unk00641bec = g_unk00641be8;
+    g_unk00641be8 = -1;
+}
+
+extern "C" void UpdateCharacterLoad(void) {
+    int ids[MAX_CHARACTERS];
+    int menu = GetMenuID();
+    int size;
+    int index;
+    int count;
+    int i;
+
+    if (WORLD->level_idx == 0xb0 && !GAMEDEMO && menu != 0xb && menu != 0x9 && menu != 0xd && menu != 0xe && menu != 0xf &&
+        !g_unk0066a394 && g_unk0064c8e0 && g_unk00641be8 == -1 && g_unk00641bec == -1 && !bgGetProcActive()) {
+        size = (0x3ff - (int)(-1048576.0f * (g_unk0064e2f0 * (1.0f / 7077888.0f)))) & ~0x3ff;
+        if ((unsigned int)(g_unk0066a3f0.intaddr - g_unk0066a3ec.intaddr) >= (unsigned int)size) {
+            count = 0;
+            if (!APICharacterLoaded(0x10)) {
+                ids[0] = 0x10;
+                count = 1;
+            } else if (!APICharacterLoaded(0xb2)) {
+                ids[0] = 0xb2;
+                count = 1;
+            } else if (!APICharacterLoaded(0xa4)) {
+                ids[0] = 0xa4;
+                count = 1;
+            } else if (!APICharacterLoaded(0xc5)) {
+                ids[0] = 0xc5;
+                count = 1;
+            } else if (!APICharacterLoaded(0xa1)) {
+                ids[0] = 0xa1;
+                count = 1;
+            } else {
+                for (i = 0; i < MAX_CHARACTERS; i++) {
+                    if (!(CDataList[i].model_flags & CHARACTER_MODEL_VEHICLE) && !APICharacterLoaded(i) && i != 0xa2 && i != 0xa3 &&
+                        (index = g_unk037135c0[i].collect_index) != -1 && MasterCollection.items[index].kind != 4 && Collected(i)) {
+                        ids[count++] = i;
+                    }
+                }
+            }
+            if (count > 0) {
+                g_unk00641be8 = ids[count > 1 ? RANDOM(count) : 0];
+                g_unk037134e0 = 0;
+                bgPostRequest(LoadSingleCharacter, NULL, NULL, NULL);
+            }
+        }
+    }
+}
+
+extern "C" int CompletionCharacter(COLLECT_ITEM *item) {
+    if (item->id == 0x12 || item->id == 0xca || item->id == 0xa2 || item->id == 0xa3) {
+        return 0;
+    }
+    return item->kind != 4;
+}
+
+extern "C" int FindPlayerID(GAMEOBJECT *obj) {
+    return obj->player_index;
+}
+
+extern "C" void CollectDemoCharacters(void) {
+    i16 *id;
+
+    for (id = g_unk00641c78; *id != -1; id++) {
+        AddToCollection(*id);
+    }
+}
+
+extern "C" int ActivePlayerInRange(NUVEC *position, float range, float *distance) {
+    float dist;
+    int i;
+
+    for (i = 0; i < MAX_PLAYERS; i++) {
+        if (Player[i] && (Player[i]->flags_1fc & 0x80)) {
+            dist = NuVecDistSqr(&Player[i]->collision_position, position, NULL);
+            if (dist < range) {
+                if (distance) {
+                    *distance = dist;
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" int AvailableToPlayer(unsigned int flags, int variant, int unknown, int all) {
+    int i;
+
+    for (i = 0; i < MAX_PLAYERS; i++) {
+        if (Player[i]) {
+            if (flags) {
+                if ((Player[i]->character_data->model_flags & flags) != flags) {
+                    continue;
+                }
+                if (!all) {
+                    return 1;
+                }
+            }
+            if (variant != -1) {
+                if (Player[i]->character_data->game_character->variant != variant) {
+                    continue;
+                }
+                if (!all) {
+                    return 1;
+                }
+            }
+            if (unknown == 0 || Player[i]->unknown_f38 == unknown) {
+                return 1;
+            }
+        }
+    }
+    if (FreePlay || WORLD->level_idx == 0xb0) {
+        for (i = 0; i < apicharsys->character_count; i++) {
+            if (apicharsys->playermodelids[i] != -1 && ((g_unk037135c0[i].collect_index != -1 && Collected(i)) ||
+                                                        (FreePlay && (g_unk037135c0[i].flags & 0x800) && g_unk006439e6))) {
+                if (flags) {
+                    if ((CDataList[i].model_flags & flags) != flags) {
+                        continue;
+                    }
+                    if (!all) {
+                        return 1;
+                    }
+                }
+                if (variant != -1) {
+                    if (g_unk037135c0[i].variant != variant) {
+                        continue;
+                    }
+                    if (!all) {
+                        return 1;
+                    }
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" GAMEOBJECT *GetOtherActivePlayer(GAMEOBJECT *obj) {
+    GAMEOBJECT *other;
+
+    if (obj == Player[0]) {
+        other = Player[1];
+    } else if (obj == Player[1]) {
+        other = Player[0];
+    } else {
+        return NULL;
+    }
+    if (other && (other->flags_1fc & 0x80)) {
+        return other;
+    }
+    return NULL;
+}
+
+extern "C" char *GetCharacterName(int id, GAMEOBJECT *obj) {
+    if (obj) {
+        if (obj->player.rider && obj->player.rider->character_data->name_id != -1) {
+            id = obj->player.rider->id;
+        } else {
+            id = obj->id;
+        }
+    } else if (id == -1) {
+        return TTab[1];
+    }
+    if (id == 0xa2 && Game.weirdo_named[0]) {
+        return Game.weirdo_names[0];
+    }
+    if (id == 0xa3 && Game.weirdo_named[1]) {
+        return Game.weirdo_names[1];
+    }
+    return TTab[CDataList[id].name_id];
+}
+
+extern "C" void ResetPlayerMoves(GAMEOBJECT *obj) {
+    ResetPlayerPacket(&obj->player, obj->character_data);
+    obj->movement_direction = v000;
+    obj->player.hud_icon_timer = 0.0f;
+    obj->player.input_toggle_hold_time = g_unk00640ffc;
+    obj->flags_ef0 |= 0x10;
+    ResetCharacterIdle(obj, 2, GetDefaultIdle(obj));
+    if (obj->character_model->action_animations[1]) {
+        ResetAnimPacket(&obj->anim_packet, 1);
+        SetAnimTimeRandom(obj->character_model, &obj->anim_packet);
+    } else {
+        ResetAnimPacket(&obj->anim_packet, -1);
+    }
+    obj->previous_ground_flags = 0;
+    obj->ground_flags = 0;
+    SetGameObjectCharacterData(obj);
+    obj->spawn_protection_timer = 0.0f;
+    obj->vehicle_hit_timer = 0.0f;
+    ResetCoinPacket(obj->player.coin_packet);
+    obj->respawn_timer = 0.0f;
+    obj->flags_1fc_word &= ~0x2000;
+}
+
+extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
+    unsigned char type;
+
+    AutoSetAICapabilities(obj);
+    obj->can_pull_levers = CanPullLevers(obj->id);
+    obj->ai_packet.typemask = 0;
+    obj->ai_packet.started_processing = 0;
+    if (FreePlay && !(obj->flags_1f8 & 0x400)) {
+        obj->ai_packet.typemask = ~(u64)0;
+    } else if (LevelCharacterTypeIDFn) {
+        type = LevelCharacterTypeIDFn(obj->character_data->name);
+        if (type != 0xff) {
+            if (type < 0x40) {
+                obj->ai_packet.typemask = (u64)1 << type;
+            } else {
+                obj->ai_packet.typemask = ~(u64)0;
+            }
+        }
+    }
+    obj->flags_ef4 &= ~0x2d4;
+    obj->run_speed_override = 1000000000.0f;
+    obj->walk_speed_override = 1000000000.0f;
+    obj->creature_set = 0;
+    obj->doomed_escape_locator = NULL;
+    obj->flags_ef0 &= ~0x63000327;
+    obj->portal_flags &= ~0xff400076;
+    obj->portal_flags |= 2;
+    obj->unknown_ef8 = 1000000000.0f;
+    obj->unknown_efc = 1000000000.0f;
+    obj->extra_layer_mask = 0;
+    obj->ai_packet.move_range = DEFAULT_MOVE_RANGE;
+    obj->ai_packet.move_range_returning = 0;
+    if (obj->ai_packet.move_range > 0.0f) {
+        obj->ai_packet.move_range_type = 1;
+    } else {
+        obj->ai_packet.move_range_type = 0;
+    }
+    obj->portal_flags &= ~0x8000;
+    if (obj->character_data->model_flags & CHARACTER_MODEL_RESPAWN) {
+        obj->portal_flags |= 0x10000;
+    } else {
+        obj->portal_flags &= ~0x10000;
+    }
+    obj->not_with_party = 0;
+    obj->ai_packet.working_opponent_is_threat = 0;
+    obj->ai_packet.been_spotted = 0;
+    obj->portal_flags &= ~0xb20101;
+    obj->ai_packet.working_nearest_opponent_range = 1000000000.0f;
+    obj->ai_packet.working_opponent_rng = 1000000000.0f;
+    obj->alert_target = NULL;
+    obj->alert_timer = 0.0f;
+    obj->ai_packet.nearest_opponent = NULL;
+    obj->ai_packet.working_nearest_opponent = NULL;
+    obj->ai_packet.opponent = NULL;
+    obj->ai_packet.working_opponent = NULL;
+    obj->ai_packet.knows_about = 0;
+    obj->seen_opponents = 0;
+    obj->unknown_f40 = 0;
+    obj->last_attacker = NULL;
+    obj->ai_packet.antinode_timer = 0.0f;
+    obj->excluded_opponents = 0;
+    obj->unknown_db0 = 0.0f;
+    memset(obj->joint_overrides, 0, 2 * sizeof(obj->joint_overrides[0]));
+    obj->joint_override_count = 0;
+    obj->head_target = NULL;
+    obj->ai_packet.dont_avoid_mask = 0;
+    obj->collision_link = NULL;
+    obj->collision_exclusion_mask = 0;
+    if ((obj->character_data->model_flags & CHARACTER_MODEL_DONT_PUSH) && (obj->player_index == -1 || obj->player.rider)) {
+        obj->flags_1fc_word |= 2;
+    } else {
+        obj->flags_1fc_word &= ~2;
+    }
+    if (obj->character_data->game_character->flags & 0x2000) {
+        obj->flags_ef0 |= 0x10000000;
+    } else {
+        obj->flags_ef0 &= ~0x10000000;
+    }
+    obj->flags_1fc_word &= ~0x80800;
+    obj->flags_ef0 &= ~0x80800000;
+    if (WORLD->level_idx == 0x70 && obj->id == 0x82) {
+        obj->flags_ef0 |= 0x80000;
+    } else {
+        obj->flags_ef0 &= ~0x80000;
+    }
+    ResetPlayerAI(obj);
+}
+
 /* Stands in for the function at 0x004233e0, which picks what a citizen looks like. */
 extern "C" void Unk_InlineUser_004233e0(GAMEOBJECT *obj) {
     if (obj->character_data->game_character->variant == 1) {
@@ -1133,3 +2191,6 @@ extern "C" void Unk_InlineUser_004233e0(GAMEOBJECT *obj) {
         CLOUDCITYCITIZEN_Set(obj);
     }
 }
+
+/* The characters the player owns, ended by -1. */
+i16 g_unk00641a88[MAX_COLLECTED + 2] = {0x12, 0xca, 0xa2, 0xa3, -1};

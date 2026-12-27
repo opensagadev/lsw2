@@ -49,11 +49,12 @@ typedef struct GAMESAVE {
     AREA_SAVE area_save[29];                  /* 0x17c */
     EPISODESAVE episode_save[3];              /* 0x2d8 */
     unsigned int gold_brick_bits[2];          /* 0x308 */
-    unsigned char unknown_310[0xc];           /* 0x310 */
+    unsigned int unknown_310[2];              /* 0x310 */
+    unsigned int unknown_318;                 /* 0x318 */
     unsigned int unknown_31c;                 /* 0x31c, eight bits that each give a gold brick */
     unsigned char customiser[0x18];           /* 0x320 */
     unsigned int character_purchased_bits[8]; /* 0x338 */
-    unsigned char unknown_358[0x378 - 0x358]; /* 0x358 */
+    unsigned int character_unlocked_bits[8];  /* 0x358 */
     unsigned int extra_purchased_bits;        /* 0x378 */
     unsigned char unknown_37c[0x388 - 0x37c]; /* 0x37c */
     u16 completion_points;                    /* 0x388 */
@@ -67,7 +68,8 @@ typedef struct GAMESAVE {
     unsigned char missions_complete[10];      /* 0x3bc */
     unsigned char unknown_3c6[2];             /* 0x3c6 */
     char weirdo_names[2][16];                 /* 0x3c8 */
-    unsigned char unknown_3e8[4];             /* 0x3e8 */
+    unsigned char weirdo_named[2];            /* 0x3e8 */
+    unsigned char unknown_3ea[2];             /* 0x3ea */
 } GAMESAVE;
 
 typedef char check_GAMESAVE_size[sizeof(GAMESAVE) == 0x3ec ? 1 : -1];

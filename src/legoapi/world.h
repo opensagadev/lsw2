@@ -42,6 +42,12 @@ typedef struct LEVEL_OBJECT_RUNTIME {
     unsigned char unknown_0f;
 } LEVEL_OBJECT_RUNTIME;
 
+/* The scene of a character that is drawn without its model. */
+typedef struct CHARSCENE {
+    NUGSCN *scene;      /* 0x0 */
+    NUHSPECIAL special; /* 0x4 */
+} CHARSCENE;
+
 /* A loaded level with everything that lives in its buffer. Members without a proven place are padding: name them here
  * when the code shows them (saga-pc has about the same members in the same order). */
 typedef struct WORLDINFO_s {
@@ -70,8 +76,8 @@ typedef struct WORLDINFO_s {
     struct gameanimsys_s *game_anim_sys;     /* 0x0150 */
     NUGSCN *icons_scene;                     /* 0x0154 */
     MINIKIT minikit;                         /* 0x0158, the area's */
-    unsigned char unknown_170[0x1a0 - 0x170];
-    MINIKIT **minikits; /* 0x01a0 */
+    CHARSCENE character_scenes[3];           /* 0x0170 */
+    MINIKIT **minikits;                      /* 0x01a0 */
     unsigned char unknown_1a4[4];
     struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
     int teleport_count;                /* 0x01ac */

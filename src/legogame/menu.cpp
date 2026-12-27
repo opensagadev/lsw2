@@ -18,6 +18,7 @@ extern "C" {
 #include "legoapi/text.h"
 #include "legoapi/timing.h"
 #include "legoapi/world.h"
+#include "legogame/collection.h"
 #include "legogame/game.h"
 #include "legogame/hub.h"
 #include "legogame/missions.h"
@@ -74,8 +75,6 @@ extern "C" {
     extern int pcres;
     extern int NOMUSIC;
 
-    void SetCollectionFromGameState(void);
-    void CollectAllCharacters(int a, int count);
     void PlayFMV(int movie, char **a, int *b);
     void NudxInput_MenuInput(int on);
     void api_pc_runconfigmenu(void);
@@ -274,23 +273,8 @@ extern "C" {
     extern i16 DemoCoinTriggerID[3];
     extern int DemoCoinTriggerTotal[3];
     extern int DemoCoinTrigger;
-    extern struct COLLECT MasterCollection;
     extern char g_unk005e0f74[];
 }
-
-typedef struct COLLECT_ITEM {
-    i16 id;
-    unsigned char unknown_2[0xa];
-    char *hint;
-} COLLECT_ITEM;
-
-typedef struct COLLECT {
-    COLLECT_ITEM *items;
-    unsigned char unknown_4[6];
-    u16 count;
-} COLLECT;
-
-extern "C" int CollectIndex(COLLECT *collect, int id);
 
 void MenuDrawClues(MENU *menu) {
     char text[20][64];
@@ -1315,7 +1299,7 @@ void MenuUpdateCustomise(MENU *menu) {
     end = Customise_UpdateMenu(menu);
     if (memcmp(Game.customiser, OldCustomiseGame.customiser, sizeof(Game.customiser)) != 0 ||
         memcmp(Game.weirdo_names, OldCustomiseGame.weirdo_names, sizeof(Game.weirdo_names)) != 0 ||
-        Game.unknown_3e8[0] != OldCustomiseGame.unknown_3e8[0] || Game.unknown_3e8[1] != OldCustomiseGame.unknown_3e8[1]) {
+        Game.weirdo_named[0] != OldCustomiseGame.weirdo_named[0] || Game.weirdo_named[1] != OldCustomiseGame.weirdo_named[1]) {
         customise_changed = 1;
     } else {
         customise_changed = 0;

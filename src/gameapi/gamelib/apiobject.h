@@ -223,6 +223,8 @@ extern "C" {
     void ResetAnimPacket(ANIMPACKET *packet, int animation);
     float *AnimPlaying(ANIMPACKET *packet, int animation, int target, int source);
     int CurrentAnim(ANIMPACKET *packet);
+    void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, float frame_step, float movement_speed, float blend_step,
+                          float backwards_multiplier);
     float AnimSpeed(CHARACTER_MODEL_LAYERS *model, int animation);
     int NewRayCast(NUVEC *position, NUVEC *movement, float radius, int scan_flags);
     float APIObjectSafeDivide(float a, float b);

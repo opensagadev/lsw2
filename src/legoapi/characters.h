@@ -147,7 +147,8 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     i16 sfx_engine;                    // 0x0e4
     i16 sfx_shoot;                     // 0x0e6
     i16 sfx_footstep;                  // 0x0e8
-    unsigned char pad_0ea[0x4];        // 0x0ea
+    unsigned char pad_0ea[0x2];        // 0x0ea
+    i16 collect_index;                 // 0x0ec, its item in MasterCollection
     i16 coin_value;                    // 0x0ee
     u16 shadow_locators;               // 0x0f0
     u16 thrust_locators;               // 0x0f2
