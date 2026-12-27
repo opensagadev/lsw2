@@ -34,10 +34,11 @@ typedef struct level_progress_s {
     u16 characters_taken;    /* 0x3a, the pickups of the last type */
     unsigned char unknown_3c[0xa0 - 0x3c];
     unsigned int destroyed_turrets; /* 0xa0, a bit for each turret */
-    unsigned char unknown_a4[0x248 - 0xa4];
-    unsigned int push_blocks_stored; /* 0x248, a bit for each push block that has a position here */
-    unsigned int push_blocks_hidden; /* 0x24c */
-    NUVEC push_block_positions[32];  /* 0x250 */
+    unsigned char unknown_a4[0x208 - 0xa4];
+    unsigned char buildits_built[0x40]; /* 0x208, how many pieces of each buildit are in place */
+    unsigned int push_blocks_stored;    /* 0x248, a bit for each push block that has a position here */
+    unsigned int push_blocks_hidden;    /* 0x24c */
+    NUVEC push_block_positions[32];     /* 0x250 */
     unsigned char unknown_3d0[0xc];
     unsigned int destroyed_trooper_cannon_mask; /* 0x3dc */
 } LEVELPROGRESS;
@@ -170,9 +171,9 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_878[4];
     struct BLOWNUP **blownups; /* 0x087c */
     unsigned char unknown_880[8];
-    int unknown_888;                        /* 0x0888, without it there are no blowups */
-    int blowup_count;                       /* 0x088c */
-    struct GIZMOBLOWUP **blowups;           /* 0x0890 */
+    struct GIZBUILDIT *buildit_buffer;      /* 0x0888, one after another */
+    int buildit_count;                      /* 0x088c */
+    struct GIZBUILDIT **buildits;           /* 0x0890 */
     int page_pp;                            /* 0x0894 */
     int page_part;                          /* 0x0898 */
     int page_anim;                          /* 0x089c */

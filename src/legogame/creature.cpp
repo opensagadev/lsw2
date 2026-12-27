@@ -194,7 +194,7 @@ extern "C" {
     void ResetCode(GAMEOBJECT *obj);
     GAMEOBJECT *FUN_0043f410(void);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
-    float FUN_00407d60(GAMEOBJECT *obj);
+    float BuildItMul(GAMEOBJECT *obj);
     void AutoWeaponOnOff(GAMEOBJECT *obj);
     void AddFootSteps(GAMEOBJECT *obj);
     void APIObjectVelocities(GAMEOBJECT *obj);
@@ -1380,7 +1380,7 @@ extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
         } else {
             speed = pad->animation_input_magnitude;
         }
-        rate = obj->player.character_context == 0x2e ? FUN_00407d60(obj) : 1.0f;
+        rate = obj->player.character_context == 0x2e ? BuildItMul(obj) : 1.0f;
         UpdateAnimPacket(model, &obj->anim_packet, rate * (FRAMETIME * 30.0f), speed * direction, rate * FRAMETIME,
                          obj->character_data->game_character->backwards_factor);
         if (obj->anim_packet.flags & 4) {

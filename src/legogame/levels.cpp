@@ -195,7 +195,7 @@ extern "C" {
     extern float TURNTIME;
     extern float VehicleLoopTime;
     extern NARROWSOCK g_unk0063c138;
-    void FUN_00408060(GIZBUILDIT *buildit);
+    void BuildIt_Finish(GIZBUILDIT *buildit);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
@@ -288,7 +288,7 @@ extern "C" {
     extern NUVEC g_unk0064643c;
     extern float g_unk00646448;
     extern ADDPART Default_ADDPART;
-    extern GIZBUILDIT *LevBuildIt[4];
+    extern GIZBUILDIT *LevBuildIt[8];
     extern AILOCATOR *g_unk0370e06c[2];
     extern NUINSTANIM *g_unk00669d84;
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
@@ -2465,12 +2465,12 @@ void ResetTrooperCannons(WORLDINFO *world, int trooper_id) {
         sprintf(name, "trooper_cannon%d", cannon + 1);
         troopercannons[index].buildit = BuildIt_Find(world, name);
         if (troopercannons[index].buildit != NULL) {
-            troopercannons[index].object = GetNamedGameObject(world->ai_sys, troopercannons[index].buildit->name);
+            troopercannons[index].object = GetNamedGameObject(world->ai_sys, troopercannons[index].buildit->character);
         }
         if (troopercannons[index].obstacle != NULL && troopercannons[index].buildit != NULL && troopercannons[index].object != NULL) {
             if ((world->level_progress->destroyed_trooper_cannon_mask & (1 << cannon)) == 0) {
-                FUN_00408060(troopercannons[index].buildit);
-                ActivateCharacter(troopercannons[index].buildit->name, 0, 0);
+                BuildIt_Finish(troopercannons[index].buildit);
+                ActivateCharacter(troopercannons[index].buildit->character, 0, 0);
                 AddGameDebris(world->game_debris_sys, 0x59, &troopercannons[index].object->collision_position);
                 trooper = AddDynamicCreature(trooper_id, &troopercannons[index].object->collision_position,
                                              troopercannons[index].object->movement_angle, "CannonTrooper",

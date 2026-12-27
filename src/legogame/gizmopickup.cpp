@@ -4,6 +4,7 @@ extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
+#include "legoapi/gizmo.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/surfaces.h"
@@ -575,10 +576,10 @@ extern "C" int TotalLevelCoinTally(WORLDINFO *world, int *pickups, int *forces, 
         *forces = count;
     }
     count = 0;
-    if (world->unknown_888) {
-        int number = world->blowup_count;
+    if (world->buildit_buffer) {
+        int number = world->buildit_count;
         for (i = 0; i < number; i++) {
-            score = world->blowups[i]->score;
+            score = world->buildits[i]->coin_value;
             total += score;
             count += score;
         }

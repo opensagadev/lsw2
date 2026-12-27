@@ -114,7 +114,7 @@ typedef struct PLAYERPACKET {
     struct PART_s *incoming_part;          /* 0x4f4 */
     struct PART_s *blocked_part;           /* 0x4f8 */
     struct PART_s *force_part;             /* 0x4fc */
-    unsigned int unknown_500;              /* 0x500 */
+    struct GIZBUILDIT *buildit;            /* 0x500 */
     struct GameObject_s *collision_target; /* 0x504 */
 
     union { /* 0x508 */
@@ -126,7 +126,6 @@ typedef struct PLAYERPACKET {
 
     union { /* 0x510 what the character works with in its context */
         void *grapple;
-        struct GIZBUILDIT *buildit;
         struct GIZMOBLOWUP *carried_blowup;
         struct GIZSPINNER_s *pushed_spinner;
         struct PART_s *force_throw_part;
@@ -244,25 +243,30 @@ typedef struct PLAYERPACKET {
         };
     };
 
-    i16 glow_model;                        /* 0x67e */
-    unsigned char effect_noise[4];         /* 0x680 */
-    unsigned char combo_stage;             /* 0x684 */
-    unsigned char unknown_685;             /* 0x685 */
-    unsigned char glow_pending_kind;       /* 0x686 */
-    unsigned char blocked_attack_stage;    /* 0x687 */
-    unsigned char jump_sequence;           /* 0x688 */
-    unsigned char action_movement_state;   /* 0x689 */
-    unsigned char block_latch;             /* 0x68a */
-    unsigned char unknown_68b[2];          /* 0x68b */
-    unsigned char jump_variant_state;      /* 0x68d */
-    unsigned char weapon_draw_state;       /* 0x68e */
-    signed char unknown_68f;               /* 0x68f, -1 at a reset */
-    unsigned char unknown_690[4];          /* 0x690 */
-    unsigned char wall_run_state;          /* 0x694 */
-    unsigned char shield_hitpoints;        /* 0x695 */
-    unsigned char saved_hitpoints;         /* 0x696 */
-    unsigned char context_phase;           /* 0x697 */
-    unsigned char big_jump_animation;      /* 0x698 */
+    i16 glow_model;                      /* 0x67e */
+    unsigned char effect_noise[4];       /* 0x680 */
+    unsigned char combo_stage;           /* 0x684 */
+    unsigned char unknown_685;           /* 0x685 */
+    unsigned char glow_pending_kind;     /* 0x686 */
+    unsigned char blocked_attack_stage;  /* 0x687 */
+    unsigned char jump_sequence;         /* 0x688 */
+    unsigned char action_movement_state; /* 0x689 */
+    unsigned char block_latch;           /* 0x68a */
+    unsigned char unknown_68b[2];        /* 0x68b */
+    unsigned char jump_variant_state;    /* 0x68d */
+    unsigned char weapon_draw_state;     /* 0x68e */
+    signed char unknown_68f;             /* 0x68f, -1 at a reset */
+    unsigned char unknown_690[4];        /* 0x690 */
+    unsigned char wall_run_state;        /* 0x694 */
+    unsigned char shield_hitpoints;      /* 0x695 */
+    unsigned char saved_hitpoints;       /* 0x696 */
+    unsigned char context_phase;         /* 0x697 */
+
+    union { /* 0x698 */
+        unsigned char big_jump_animation;
+        unsigned char buildit_speed; /* how many pieces it has built since it started */
+    };
+
     unsigned char unknown_699[2];          /* 0x699 */
     unsigned char landing_followup;        /* 0x69b */
     unsigned char takeover_turn_direction; /* 0x69c */
