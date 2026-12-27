@@ -86,6 +86,10 @@ __inline void FUN_0055f1f0(void *matrix) {
 
 /* Makes the destination view for a size: the texture-space matrix is the usual
  * x * 0.5 + 0.5, y * -0.5 + 0.5. */
+
+void Unk_0055f230(void) {
+}
+
 void PCShadowViewInit(PCSHADOWVIEW *view, int width, int height) {
     if (pc_shadow_enabled != 0) {
         view->width = width;

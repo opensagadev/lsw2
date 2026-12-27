@@ -14,6 +14,12 @@ void NuCameraSet(NUCAMERA *camera) {
     d3dSetTransform(3, &pmtx); /* D3DTS_PROJECTION */
 }
 
+extern i32 g_unk006543d0;
+
+void Unk_00555580(i32 value) {
+    g_unk006543d0 = value;
+}
+
 void NuCameraSetProjectionMtx(NUMTX *mtx, float fFOV, float fAspect, float fNearPlane, float fFarPlane) {
     float w;
     float Q;

@@ -28,6 +28,57 @@ NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
     NULL,         NULL,         FUN_0056d980, FUN_0056d9c0, FUN_0056d9a0, NULL, NULL, NULL, NULL,         NULL,         NULL,
 };
 
+void Unk_0056d5e0(void) {
+}
+
+i32 Unk_0056d5f0(void) {
+    return 0;
+}
+
+void Unk_0056d660(void) {
+}
+
+i32 Unk_0056d780(void) {
+    return 0;
+}
+
+i32 Unk_0056d790(void) {
+    return 0;
+}
+
+i32 Unk_0056d820(void) {
+    return 0;
+}
+
+i32 Unk_0056d830(void) {
+    return 0;
+}
+
+void Unk_0056d840(void) {
+}
+
+void Unk_0056d850(void) {
+}
+
+void Unk_0056d860(void) {
+}
+
+void Unk_0056d870(void) {
+}
+
+void Unk_0056d880(void) {
+}
+
+void Unk_0056d890(void) {
+}
+
+void Unk_0056d8a0(void) {
+}
+
+i32 Unk_0056d8b0(void) {
+    return 0;
+}
+
 void NuDisplaySceneAddPS(NUDISPLAYSCENE *ds) {
     int i;
     NUDISPLAYLISTITEM *item;

@@ -1009,6 +1009,12 @@ static __inline NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *dl, unsig
     return dl->add_item++;
 }
 
+extern i32 g_unk0065b934;
+
+void Unk_005796a0(i32 value) {
+    g_unk0065b934 = value;
+}
+
 int NuDisplayListRndrSpecial(NUHSPECIAL *special, NUMTX *mtx, int skinned, NUMTX *skin_mtx, DEFORMERWEIGHTSARRAY *blend_vals) {
     NUSPECIALOBJECT *sob;
     VARIPTR *buff;

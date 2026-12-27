@@ -245,6 +245,12 @@ void NuGScnSetCfg(NUGSCFG *cfg) {
     nugscn_cfg = cfg;
 }
 
+void Unk_0054ac10(void) {
+}
+
+void Unk_0054ac20(void) {
+}
+
 void NuGSceneSetCrossFadeAlpha(NUGSCN *sc, int use_alpha, int alpha, int darken) {
     if (use_alpha != 0) {
         if (alpha != sc->crossfade_alpha || darken != sc->crossfade_darken) {
@@ -375,6 +381,12 @@ void NuGScnReleasePC(NUGSCN *scn) {
         d3dRelease(&scn->textures[i]);
     }
     PCFrameUnlock();
+}
+
+void Unk_0054afd0(void) {
+}
+
+void Unk_0054afe0(void) {
 }
 
 void NuGSceneDestroyResources(NUGSCN *scn) {
@@ -636,6 +648,9 @@ typedef struct nugeomcall_pc_s {
 } NUGEOMCALLPC;
 
 #define DLSET(geom) ((NUGEOMDLSET *)(geom)->vbset)
+
+void Unk_0054b6a0(void) {
+}
 
 void ReadTextureSet(NUFILE fh) {
     unsigned char *base;
@@ -944,6 +959,9 @@ void NuPCDisplayListFixUpFaceon(void *geom) {
 
     g = geom;
     g->faceons = g->faceons != NULL ? (NUFACEON *)((char *)&g->faceons + (int)g->faceons) : NULL;
+}
+
+void Unk_0054c440(void) {
 }
 
 void FixDisplayListBuffers(NUDISPLAYSCENE *ds) {
@@ -1705,6 +1723,12 @@ NUGSCN *NuGScnRead(VARIPTR *buffer, VARIPTR buffend, char *gscfile) {
 
 NUGSCN *NuGScnReadForMultiRender(VARIPTR *buffer, VARIPTR buffend, char *gscfile) {
     return NuGScnRead(buffer, buffend, gscfile);
+}
+
+void Unk_0054df40(void) {
+}
+
+void Unk_0054df50(void) {
 }
 
 void NuGScnRndr3(NUGSCN *scn) {

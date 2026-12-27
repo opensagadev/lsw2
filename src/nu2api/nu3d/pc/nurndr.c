@@ -216,6 +216,20 @@ void NuRndrResetStreams(void) {
     }
 }
 
+void Unk_00555ed0(void) {
+}
+
+int Unk_00555ee0(void) {
+    return nurndr_inscene;
+}
+
+void Unk_00555f60(void) {
+}
+
+void Unk_005560c0(NUMTL *value) {
+    nurndr_override_mtl = value;
+}
+
 void PCFogSetColour(unsigned int colour) {
     nurndr_fogcolour = colour & 0xffffff;
     d3dSetRenderState(D3DRS_FOGCOLOR, colour);
@@ -246,6 +260,21 @@ typedef struct RENDERER_CLEAR_RECORD {
 } RENDERER_CLEAR_RECORD;
 extern struct RENDERER_CLEAR_RECORD RendererClearRecords[32];
 
+i32 Unk_005562a0(void) {
+    return 1;
+}
+
+f32 Unk_005562b0(void) {
+    return 0.0f;
+}
+
+i32 Unk_00556480(void) {
+    return -1;
+}
+
+void Unk_00556e20(void) {
+}
+
 void RendererClearUpdate(int frames) {
     int i;
 
@@ -270,38 +299,36 @@ void RendererClearUpdate(int frames) {
     }
 }
 
-typedef struct nurnd_vertex3d_s {
-    NUVEC position;
-    NUVEC normal;
-    unsigned int colour;
-    float u;
-    float v;
-} NURND_VERTEX3D;
+extern i32 g_unk0330a0ec;
+
+void Unk_00556ef0(void) {
+    g_unk0330a0ec = 1;
+}
 
 void NuRndrCross3d(NUVEC *position, float size) {
-    NURND_VERTEX3D line[2];
-    line[0].colour = 0xffffffff;
-    line[1].colour = 0xffffffff;
-    line[0].position.x = position->x - size;
-    line[0].position.y = position->y;
-    line[0].position.z = position->z;
-    line[1].position.x = position->x + size;
-    line[1].position.y = position->y;
-    line[1].position.z = position->z;
+    NUVTX_TC1 line[2];
+    line[0].diffuse = 0xffffffff;
+    line[1].diffuse = 0xffffffff;
+    line[0].pnt.x = position->x - size;
+    line[0].pnt.y = position->y;
+    line[0].pnt.z = position->z;
+    line[1].pnt.x = position->x + size;
+    line[1].pnt.y = position->y;
+    line[1].pnt.z = position->z;
     NuRndrLine3d(line, NULL, NULL);
-    line[0].position.x = position->x;
-    line[0].position.y = position->y - size;
-    line[0].position.z = position->z;
-    line[1].position.x = position->x;
-    line[1].position.y = position->y + size;
-    line[1].position.z = position->z;
+    line[0].pnt.x = position->x;
+    line[0].pnt.y = position->y - size;
+    line[0].pnt.z = position->z;
+    line[1].pnt.x = position->x;
+    line[1].pnt.y = position->y + size;
+    line[1].pnt.z = position->z;
     NuRndrLine3d(line, NULL, NULL);
-    line[0].position.x = position->x;
-    line[0].position.y = position->y;
-    line[0].position.z = position->z - size;
-    line[1].position.x = position->x;
-    line[1].position.y = position->y;
-    line[1].position.z = position->z + size;
+    line[0].pnt.x = position->x;
+    line[0].pnt.y = position->y;
+    line[0].pnt.z = position->z - size;
+    line[1].pnt.x = position->x;
+    line[1].pnt.y = position->y;
+    line[1].pnt.z = position->z + size;
     NuRndrLine3d(line, NULL, NULL);
 }
 
@@ -312,14 +339,31 @@ typedef struct PC_SHADOW_QUEUE_RECORD {
     unsigned char unknown_12[6];
 } PC_SHADOW_QUEUE_RECORD;
 extern struct PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128];
-int NuRndrStrip3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix, int count);
+
+extern i32 g_unk0330a03c;
+
+void Unk_00557780(i32 value) {
+    g_unk0330a03c = value;
+}
+
+extern i32 g_unk0330a038;
+
+void Unk_00557790(i32 value) {
+    g_unk0330a038 = value;
+}
+
+void Unk_00557980(void) {
+}
 
 void NuRndrReleaseVertexBuffer(void) {
     d3dRelease(&nurndr_vb);
 }
 
+void Unk_00558040(void) {
+}
+
 void NuRndrShadPolys(NUMTL *material) {
-    static NURND_VERTEX3D NuRndrShadowVertices[4] = {0};
+    static NUVTX_TC1 NuRndrShadowVertices[4] = {0};
     int index;
     struct PC_SHADOW_QUEUE_RECORD *record;
     NUVEC position;
@@ -337,41 +381,98 @@ void NuRndrShadPolys(NUMTL *material) {
         position = record->position;
         colour = (unsigned int)(short)record->opacity << 24;
         radius = record->radius;
-        NuRndrShadowVertices[0].colour = colour;
-        NuRndrShadowVertices[1].colour = colour;
-        NuRndrShadowVertices[2].colour = colour;
-        NuRndrShadowVertices[3].colour = colour;
+        NuRndrShadowVertices[0].diffuse = colour;
+        NuRndrShadowVertices[1].diffuse = colour;
+        NuRndrShadowVertices[2].diffuse = colour;
+        NuRndrShadowVertices[3].diffuse = colour;
         left = position.x - radius;
-        NuRndrShadowVertices[0].position.x = left;
-        NuRndrShadowVertices[0].position.y = position.y;
+        NuRndrShadowVertices[0].pnt.x = left;
+        NuRndrShadowVertices[0].pnt.y = position.y;
         front = position.z - radius;
-        NuRndrShadowVertices[0].position.z = front;
-        NuRndrShadowVertices[0].u = 0.0f;
-        NuRndrShadowVertices[0].v = 0.0f;
+        NuRndrShadowVertices[0].pnt.z = front;
+        NuRndrShadowVertices[0].tc[0] = 0.0f;
+        NuRndrShadowVertices[0].tc[1] = 0.0f;
         right = position.x + radius;
-        NuRndrShadowVertices[1].position.x = right;
-        NuRndrShadowVertices[1].position.y = position.y;
-        NuRndrShadowVertices[1].position.z = front;
-        NuRndrShadowVertices[1].u = 1.0f;
-        NuRndrShadowVertices[1].v = 0.0f;
-        NuRndrShadowVertices[2].position.x = left;
-        NuRndrShadowVertices[2].position.y = position.y;
+        NuRndrShadowVertices[1].pnt.x = right;
+        NuRndrShadowVertices[1].pnt.y = position.y;
+        NuRndrShadowVertices[1].pnt.z = front;
+        NuRndrShadowVertices[1].tc[0] = 1.0f;
+        NuRndrShadowVertices[1].tc[1] = 0.0f;
+        NuRndrShadowVertices[2].pnt.x = left;
+        NuRndrShadowVertices[2].pnt.y = position.y;
         back = position.z + radius;
-        NuRndrShadowVertices[2].position.z = back;
-        NuRndrShadowVertices[2].u = 0.0f;
-        NuRndrShadowVertices[2].v = 1.0f;
-        NuRndrShadowVertices[3].position.x = right;
-        NuRndrShadowVertices[3].position.y = position.y;
-        NuRndrShadowVertices[3].position.z = back;
-        NuRndrShadowVertices[3].u = 1.0f;
-        NuRndrShadowVertices[3].v = 1.0f;
+        NuRndrShadowVertices[2].pnt.z = back;
+        NuRndrShadowVertices[2].tc[0] = 0.0f;
+        NuRndrShadowVertices[2].tc[1] = 1.0f;
+        NuRndrShadowVertices[3].pnt.x = right;
+        NuRndrShadowVertices[3].pnt.y = position.y;
+        NuRndrShadowVertices[3].pnt.z = back;
+        NuRndrShadowVertices[3].tc[0] = 1.0f;
+        NuRndrShadowVertices[3].tc[1] = 1.0f;
         NuRndrStrip3d(NuRndrShadowVertices, material, NULL, 4);
     }
     NuRndrShadowCnt = 0;
 }
 
+void Unk_005583a0(void) {
+}
+
 void NuRndrShadowOnOff(int flag) {
     nurndr_shadowson = flag;
+}
+
+void Unk_005583c0(void) {
+}
+
+void Unk_005583d0(void) {
+}
+
+void Unk_00558510(void) {
+}
+
+void Unk_00558520(void) {
+}
+
+void Unk_00558530(void) {
+}
+
+void Unk_00558540(void) {
+}
+
+void Unk_00558550(void) {
+}
+
+void Unk_00558560(void) {
+}
+
+void Unk_00558570(void) {
+}
+
+void Unk_00558580(void) {
+}
+
+void Unk_00558590(void) {
+}
+
+i32 Unk_005585a0(void) {
+    return 1;
+}
+
+i32 Unk_005585b0(void) {
+    return 0;
+}
+
+void Unk_005585c0(void) {
+}
+
+void Unk_00558630(void) {
+}
+
+void Unk_00558640(void) {
+}
+
+i32 Unk_00558650(void) {
+    return 1;
 }
 
 int NuRndrQueueGobj(NUGOBJ *gobj, int njoints, NUMTX *wm, void *mtxarg, int flag) {

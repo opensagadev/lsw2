@@ -86,6 +86,38 @@ static int saveload_getinfo(void) {
     return count;
 }
 
+i32 Unk_0058a200(void) {
+    return 0;
+}
+
+i32 Unk_0058a210(void) {
+    return 1;
+}
+
+i32 Unk_0058a220(void) {
+    return 1;
+}
+
+i32 Unk_0058a230(void) {
+    return 1;
+}
+
+i32 Unk_0058a240(void) {
+    return 1;
+}
+
+i32 Unk_0058a250(void) {
+    return 1;
+}
+
+i32 Unk_0058a260(void) {
+    return 1;
+}
+
+i32 Unk_0058a270(void) {
+    return 0;
+}
+
 int saveloadCheckSlotsUsed(void) {
     int used = 0;
     int slot;
@@ -100,6 +132,14 @@ int saveloadCheckSlotsUsed(void) {
         }
     }
     return used;
+}
+
+i32 Unk_0058a380(void) {
+    return 0;
+}
+
+i32 Unk_0058a390(void) {
+    return 0;
 }
 
 void saveloadASLoad(int slotid, void *data, int size) {
@@ -131,6 +171,9 @@ void saveloadASCallEachFrame(void) {
             saveload_status = 1;
         }
     }
+}
+
+void Unk_0058a480(void) {
 }
 
 void saveloadASSave(int slotid, void *data, int size, unsigned int code) {

@@ -83,12 +83,6 @@ static NUCAMSTATE cam_states[16];
 
 static int cam_state_count;
 
-int NuRndrTriStrip3dQueue(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm, int cnt);
-
-int NuRndrTriStrip3dClip(NUVTX_TC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl) {
-    return NuRndrTriStrip3dQueue(vtx, mtl, wm, cnt);
-}
-
 static float FUN_00552140(float f) {
     float rv;
 

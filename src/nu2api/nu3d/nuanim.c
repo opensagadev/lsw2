@@ -678,6 +678,13 @@ int NuIsPaused(void) {
 /* Relocates a loaded file's data and returns it. 'ANI5' files carry a pointer block,
  * 'ANI3'/'ANI4' fix themselves up, and version 2 is relocated by the address it was
  * saved at (the header then records the file size and its new address). */
+
+extern i32 g_unk00655770;
+
+void Unk_005671a0(i32 value) {
+    g_unk00655770 = value;
+}
+
 NUANIMDATA2 *NuAnimData2Fixup(int fsize, NUANIMDATAHDR **animhdr) {
     NUANIMDATAHDR *hdr;
     int Version;

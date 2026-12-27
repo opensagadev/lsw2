@@ -21,6 +21,12 @@ void NuBuildGammaTable(float gamma, float brightness, unsigned char *table) {
 
 NUVEC g_unk036f5fdc;
 
+void Unk_005dc2a0(void) {
+}
+
+void Unk_005dc2b0(void) {
+}
+
 void FUN_005dc2c0(void) {
     g_unk036f5fdc.x = 0.0f;
     g_unk036f5fdc.y = -1.0f;

@@ -314,6 +314,9 @@ void NuMtlUpdatePS(NUMTL *mtl) {
     NuMtlRemove(mtl);
 }
 
+void Unk_00560370(void) {
+}
+
 void NuMtlSetZModeLockStatus(int status) {
     g_unk00655064 = status;
 }
@@ -376,6 +379,24 @@ void NuMtlRenderListAdd(NUMTLRENDERITEM *item) {
     }
     rlist_tail[mtl->renderplane][pri] = item;
     item->next = NULL;
+}
+
+void Unk_00560510(void) {
+}
+
+void Unk_00560520(void) {
+}
+
+void Unk_00560530(void) {
+}
+
+void Unk_00560540(void) {
+}
+
+void Unk_00560550(void) {
+}
+
+void Unk_00560560(void) {
 }
 
 void NuRndrChangeRenderOrder(int order) {
@@ -753,6 +774,18 @@ NUMTL *NuMtlCreateEx(int cnt, int renderplane) {
         numtl_nmtls++;
     }
     return sm;
+}
+
+void Unk_00560e30(void) {
+}
+
+void Unk_00560e40(void) {
+}
+
+void Unk_00560e50(void) {
+}
+
+void Unk_00560e60(void) {
 }
 
 NUMTL *NuMtlCreate(int cnt) {

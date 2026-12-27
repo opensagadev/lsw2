@@ -40,6 +40,14 @@ void NuListRemove(NULISTHDR *hdr, NULISTLNK *lnk) {
     }
 }
 
+typedef struct Unk_0058f4e0_s {
+    i32 value; // 0x0
+} Unk_0058f4e0_t;
+
+i32 Unk_0058f4e0(Unk_0058f4e0_t *p) {
+    return p->value;
+}
+
 NULISTLNK *NuListGetNext(NULISTHDR *hdr, NULISTLNK *lnk) {
     if (lnk != NULL) {
         return lnk->next;

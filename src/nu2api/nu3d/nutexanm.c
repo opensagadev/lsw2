@@ -135,6 +135,10 @@ void NuTexAnimProgSysInit(void) {
     texanim_rand.idum = 0;
 }
 
+void Unk_0056bbd0(void) {
+    sys_progs = 0;
+}
+
 NUTEXANIMPROG *NuTexAnimProgFind(char *name) {
     NUTEXANIMPROG *p;
 

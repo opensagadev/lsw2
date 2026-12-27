@@ -800,6 +800,12 @@ void NuTexUnReserveEx(int *reserveid) {
     }
 }
 
+void Unk_005636d0(void) {
+}
+
+void Unk_005636e0(void) {
+}
+
 int FUN_005636f0(int count) {
     return count * sizeof(NUSYSTEX);
 }
@@ -836,6 +842,9 @@ int NuTexTypeFlag(int tid) {
         }
     }
     return 0;
+}
+
+void Unk_00563780(void) {
 }
 
 void NuTexReleaseForReset(void) {

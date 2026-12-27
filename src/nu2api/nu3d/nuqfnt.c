@@ -164,6 +164,103 @@ void NuQFntSetJustifiedTolerances(float squash, float stretch) {
     qfnt_justify_stretch = 1.0f > stretch ? 1.0f : stretch;
 }
 
+void Unk_00571a10(void) {
+}
+
+void Unk_00571a20(void) {
+}
+
+u8 Unk_00571a30(void) {
+    return 32;
+}
+
+u8 Unk_00571a40(void) {
+    return 32;
+}
+
+void Unk_00571a50(void) {
+}
+
+void Unk_00571a60(void) {
+}
+
+void Unk_00571a70(void) {
+}
+
+i32 Unk_00571a80(void) {
+    return 1;
+}
+
+i32 Unk_00571a90(void) {
+    return 1;
+}
+
+i32 Unk_00571aa0(void) {
+    return 1;
+}
+
+void Unk_00571ab0(void) {
+}
+
+void Unk_00571ac0(void) {
+}
+
+i32 Unk_00571ad0(void) {
+    return 1;
+}
+
+void Unk_00571ae0(void) {
+}
+
+void Unk_00571af0(void) {
+}
+
+void Unk_00571b00(void) {
+}
+
+void Unk_00571b10(void) {
+}
+
+i32 Unk_00571b20(void) {
+    return 1;
+}
+
+i32 Unk_00571b30(void) {
+    return 1;
+}
+
+i32 Unk_00571b40(void) {
+    return 1;
+}
+
+i32 Unk_00571b50(void) {
+    return 1;
+}
+
+i32 Unk_00571b60(void) {
+    return 1;
+}
+
+void Unk_00571b70(void) {
+}
+
+void Unk_00571b80(void) {
+}
+
+i32 Unk_00571b90(void) {
+    return 0;
+}
+
+void Unk_00571ba0(void) {
+}
+
+void Unk_00571bb0(void) {
+}
+
+i32 Unk_00571bc0(void) {
+    return 0;
+}
+
 void NuQFntPrintW(NUQFNT *font, NUWCHAR *text) {
     if (font == NULL) {
         font = system_qfont;

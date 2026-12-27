@@ -3,7 +3,7 @@
 
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/numath/nufloat.h"
-#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nurndr2d.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/numath/nutrig.h"
@@ -92,7 +92,7 @@ void NuLgtArcLaserDraw(int paused) {
     vpcsmtx = NuCameraGetVPCSMtx();
     if (NuRndrBeginSceneEx(1, 2, 0)) {
         NuRndrPushCoordMode(0);
-        NuRndrBegin2d(0, 5, NuLgtArcMtl[0].Mtl);
+        FUN_0054f470(0, 5, NuLgtArcMtl[0].Mtl);
         for (n = 0; n < NuLgtArcLaserCnt; n++) {
             pnts[4].x = NuLgtArcLaserData[n].start.x;
             pnts[4].y = NuLgtArcLaserData[n].start.y;
@@ -486,7 +486,7 @@ void NuLgtLaserDraw(int paused) {
             pnts[2].x = wx + pnts[5].x + norm2.x;
             pnts[2].y = wy + pnts[5].y + norm2.y;
             NuRndrPushCoordMode(1);
-            NuRndrBegin2d(1, 7, NuLgtArcMtl[0].Mtl);
+            FUN_0054f470(1, 7, NuLgtArcMtl[0].Mtl);
             for (id = 0; 4 > id; id++) {
                 NuRndrVtxCol2d((((((ca[1 - (id & 1)] << 8) | (cb[1 - (id & 1)] & 0xff)) << 8) | (cg[1 - (id & 1)] & 0xff)) << 8) |
                                (cr[1 - (id & 1)] & 0xff));
@@ -514,6 +514,17 @@ void NuLgtLaserDraw(int paused) {
 
 void NuLgtSetArcMat(NUMTL *material, float u0, float v0, float u1, float v1) {
     NuLgtSetArcMatEx(0, material, u0, v0, u1, v1);
+}
+
+void Unk_0056f7d0(void) {
+}
+
+extern i32 g_unk03388074;
+extern i32 g_unk03388078;
+
+void Unk_0056f7e0(void) {
+    g_unk03388074 = 0;
+    g_unk03388078 = 0;
 }
 
 void NuWaterReleaseForReset(void) {

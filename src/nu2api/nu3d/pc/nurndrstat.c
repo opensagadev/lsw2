@@ -78,6 +78,13 @@ __inline void RndrStateClear(NURNDRSTATE *state) {
 }
 
 /* Copies the camera's view matrix and the projection terms the renderer uses. */
+
+void Unk_00573a90(void) {
+}
+
+void Unk_00573aa0(void) {
+}
+
 int NuRndrStateUpdateCameraState(void) {
     NUMTX *proj;
 
@@ -153,6 +160,10 @@ void *RndrStateBuildKonstState(NUGLOBALRNDRSTATE *local_state) {
     return konst;
 }
 
+i32 Unk_00573f10(void) {
+    return 0;
+}
+
 __inline void RndrStateResetGlobalState(NUGLOBALRNDRSTATE *state) {
     state->const_alpha_enabled = 0;
     state->const_tint_enabled = 0;
@@ -191,6 +202,11 @@ static __inline void *RndrStateBuildFogState(NUGLOBALRNDRSTATE *local_state) {
 
 /* Brings a material list's render state up to date with local_state: each part whose id
  * changed gets an item calling its (cached or newly built) state. */
+
+void *Unk_00574000(void) {
+    return (void *)&render_state;
+}
+
 void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local_state) {
     if (local_state == NULL || dlist->state->global_id == local_state->state.global_id) {
         return;

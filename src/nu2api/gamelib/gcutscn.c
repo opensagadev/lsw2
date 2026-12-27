@@ -1368,6 +1368,10 @@ void NuGCutCharAnimProcess(NUGCUTCHAR *cutchar, float current_frame, NUMTX *mtx,
     }
 }
 
+void Unk_00587040(NUCUTSCENECHARACTERRENDER *value) {
+    NuCutSceneCharacterRender = value;
+}
+
 void NuSetCutSceneCharacterEvalFn(NUCUTSCENECHARACTEREVAL *fn) {
     NuCutSceneCharacterEval = fn;
 }
@@ -1393,6 +1397,11 @@ void NuSetCutSceneSFXUpdateFn(NUCUTSCENESFXUPDATE *fn) {
 }
 
 /* Finds each cutscene trigger in the scene's trigger system by name (ix -1 if missing). */
+
+void Unk_00587090(NUCUTSCENERIGIDPOSTRENDER *value) {
+    NuCutSceneRigidPostRender = value;
+}
+
 static void NuGCutTriggerSysFixUp(NUGCUTSCENE *cutscene, NUTRIGGERSYS *triggersys) {
     int i;
     int j;

@@ -713,6 +713,10 @@ extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
 
 /* Draws an item with an effect that needs no extra passes: in a special mode if its
  * material's byte 0x9e is 0xff, one draw call a pass. */
+
+void Unk_0057f250(void) {
+}
+
 extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
     unsigned int passes;
     unsigned int i;
@@ -827,6 +831,13 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
 
 /* Makes the screen-sized quad (the back buffer's size, in the screen's pre-transformed
  * coordinates, black with alpha 0x4b). */
+
+void Unk_00580200(void) {
+}
+
+void Unk_00580210(void) {
+}
+
 extern "C" void PCStencilQuadCreate(void) {
     PCQUADVTX *v;
 

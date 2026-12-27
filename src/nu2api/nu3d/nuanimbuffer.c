@@ -96,6 +96,16 @@ void NuAnimBuffProceduralAnimation(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, int n
 
 /* The last joint of the subtree starting at start: joints follow their parents, so
  * the subtree ends before the next joint sharing start's parent. */
+
+void Unk_005696d0(void) {
+}
+
+void Unk_00569760(void) {
+}
+
+void Unk_00569770(void) {
+}
+
 int findrange(NUHGOBJ *hgobj, int start) {
     int numjoints;
     int firstparent;

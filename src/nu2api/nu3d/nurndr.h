@@ -128,10 +128,6 @@ typedef struct nurndrqcmdprim_s {
 extern NURNDRQVB nurndrq_vb[2];
 extern NURNDRQCMD *nurndrq_tail2d;
 extern NURNDRQCMD *nurndrq_tail3d;
-extern unsigned char nurndrq_full2d;
-extern unsigned char nurndrq_skip2d;
-extern unsigned char nurndrq_full3d;
-extern unsigned char nurndrq_skip3d;
 extern int nurndr_coord_mode[16];
 extern int nurndr_coord_sp;
 extern float nurndr_coord_scale_x;
@@ -149,83 +145,6 @@ void NuRndrQueueReset(void);
 void NuRndrQueueInit(VARIPTR *buff, VARIPTR buffend);
 void NuRndrEnd2d(void);
 
-#define NURNDR_D3DCOLOUR(c) ((((c) & 0xff) << 16) + (((c) >> 16) & 0xff) + ((c) & 0xff00) + ((c) & 0xff000000))
-
-static __inline void NuRndrVtxCol2d(NUCOLOUR32 col) {
-    if (!nurndrq_skip2d) {
-        ((NUVTX_TLTC1 *)nurndrq_vb[0].ptr)->diffuse = NURNDR_D3DCOLOUR(col);
-    }
-}
-
-static __inline void NuRndrVtxUV2d(float u, float v) {
-    NUVTX_TLTC1 *vtx;
-
-    if (!nurndrq_skip2d) {
-        vtx = (NUVTX_TLTC1 *)nurndrq_vb[0].ptr;
-        vtx->tc[0] = u;
-        vtx->tc[1] = v;
-    }
-}
-
-static __inline void NuRndrVtxCol3d(NUCOLOUR32 col) {
-    if (!nurndrq_skip3d) {
-        ((NUVTX_TLCTC1 *)nurndrq_vb[1].ptr)->diffuse = NURNDR_D3DCOLOUR(col);
-    }
-}
-
-static __inline void NuRndrVtxUV3d(float u, float v) {
-    NUVTX_TLCTC1 *vtx;
-
-    if (!nurndrq_skip3d) {
-        vtx = (NUVTX_TLCTC1 *)nurndrq_vb[1].ptr;
-        vtx->tc[0] = u;
-        vtx->tc[1] = v;
-    }
-}
-
-static __inline void NuRndrAddVtx3dInline(float x, float y, float z) {
-    NUVTX_TLCTC1 *v;
-
-    v = (NUVTX_TLCTC1 *)nurndrq_vb[1].ptr;
-    if (nurndrq_full3d || nurndrq_skip3d) {
-        return;
-    }
-    if ((unsigned char *)(v + nurndrq_vb[1].start) >= nurndrq_vb[1].end) {
-        nurndrq_skip3d = 1;
-        return;
-    }
-    v->pnt.x = x;
-    v->pnt.y = y;
-    v->pnt.z = z;
-    v++;
-    nurndrq_vb[1].ptr = (unsigned char *)v;
-    ((NURNDRQCMDPRIM *)nurndrq_tail3d)->nverts++;
-}
-
-static __inline void NuRndrPushCoordMode(int mode) {
-    if (nurndr_coord_sp < 15) {
-        nurndr_coord_sp++;
-        NuRndrSetCoordMode(mode);
-    }
-}
-
-static __inline void NuRndrPopCoordMode(void) {
-    if (nurndr_coord_sp > 0) {
-        nurndr_coord_sp--;
-        NuRndrSetCoordMode(nurndr_coord_mode[nurndr_coord_sp]);
-    }
-}
-
-/* Ends a 3D primitive: a dropped one gets no vertices. */
-static __inline void NuRndrEnd3d(void) {
-    if (!nurndrq_full3d && nurndrq_skip3d) {
-        ((NURNDRQCMDPRIM *)nurndrq_tail3d)->nverts = 0;
-    }
-}
-
-void NuRndrAddVtx2d(float x, float y);
-void NuRndrAddVtx2dZ(float x, float y, float z);
-void NuRndrTriLines3d(NUVEC *a, NUVEC *b, NUVEC *c, NUCOLOUR32 col);
 void NuRndrLine2di(int x1, int y1, int x2, int y2, NUCOLOUR32 col, NUMTL *mtl);
 void NuRndrRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl);
 void NuRndrRectUV2di(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl);
@@ -238,13 +157,23 @@ int NuRndrLine3d(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm);
 int NuRndrTriStrip3dClip(NUVTX_TC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl);
 void NuRndr3dLine(float x0, float y0, float z0, float x1, float y1, float z1, unsigned int colour);
 void NuRndrSphereMtx(NUMTX *mtx, NUCOLOUR32 col, int segs, NUMTL *mtl);
-void NuRndrWireBox(NUVEC *min, NUVEC *max, NUMTX *mtx, NUCOLOUR32 col);
+void NuRndrBoundingBox(NUVEC *min, NUVEC *max, NUMTX *mtx, NUCOLOUR32 col);
+void NuRndrAxes(NUMTX *mtx, float size);
+void NuRndrAxisArrowsMtx(NUMTX *mtx, float size, NUMTL *mtl);
+int NuRndrStrip3d(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm, int cnt);
+int NuRndrTri3dClip(NUVTX_TC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl);
+void NuRndrSolidTri(NUVEC *a, NUVEC *b, NUVEC *c, NUCOLOUR32 col);
+void NuRndrWireTri(NUVEC *a, NUVEC *b, NUVEC *c, NUCOLOUR32 col);
+int NuRndrLine2d(NUVTX_TLTC1 *vtx, NUMTL *mtl);
+void NuRndrRect(float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl);
+void NuRndrRect2d(float x, float y, float z, float w, float h, NUCOLOUR32 col, NUMTL *mtl);
+void NuRndrRectUV2d(float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl);
+void NuRndrRectUV2diZ(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl, int z);
+void NuRndrGradRect2diZ(int x, int y, int w, int h, NUCOLOUR32 *col, NUMTL *mtl, int z);
 
 /* nurndr_gen.c */
 void NuRndrSphere(NUVEC *pos, float radius, unsigned int col, float yscale);
 void NuRndrSphereEx(NUVEC *pos, float radius, unsigned int col, float yscale, int step);
-
-void NuRndrAddVtx3d(float x, float y, float z);
 
 int NuRndrFogEnable(int enable);
 
