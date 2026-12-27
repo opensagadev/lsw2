@@ -17,6 +17,8 @@ extern "C" {
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nustring.h"
+#include "legoapi/text.h"
+#include <string.h>
 
     extern WORLDINFO *LWORLD;
     extern GAMEOBJECT *player;
@@ -42,10 +44,40 @@ extern "C" {
     void NudxTx_GetTextureSurface(void *texture, int level, void **surface);
     void PCCopyBackBuffer(void *surface);
     void PCSetConfigValue(int index, int value);
+
+    /* What the input code shows. */
+    extern char *(*menunames)[2];
+    extern char *(*g_unk0066a980)[2];
+    extern char *g_unk00651cd8;
+    extern char *PcCtlLabel;
+    extern char **PcCtlNames2;
+    extern char *g_unk03739a88;
+    extern char **PcMouseKeyNames;
+    extern char **PcPadKeyNames;
+    extern char **PcCtlNames1;
+    extern char *g_unk03739d00;
+    extern char *g_unk03739d08;
+    extern char *g_unk03739d0c;
+    extern char *g_unk03739d10;
+    extern char **TextInputKeyNames;
+    extern char **g_unk03739d1c;
+    extern char *g_unk03739d2c;
+    extern char *g_unk03739d30;
+    extern char *g_unk03739d3c;
+    extern char *g_unk03739d40;
     int PCGetConfigValue(int index);
 }
 
 void DrawGameObjects(void);
+
+char *g_unk0064e2f4[5] = {"Translate", "Translate", "Translate", "Translate", "Translate"};
+char *g_unk0064e308[4] = {"J1 SLD1LOW", "J1 SLD1HIGH", "J1 SLD2LOW", "J1 SLD2HIGH"};
+static char *g_unk0066ad08[24];
+static char *g_unk0066ad68[64];
+static char *g_unk0066ae68[3];
+static char *g_unk0066ae74[6];
+static char g_unk0066ae90[0x400];
+static char *g_unk0066b290[24];
 
 extern "C" void WorldInfo_StreamLevel(BGPROCINFO *info) {
     PCResetDevice();
@@ -148,4 +180,77 @@ extern "C" void GetMasterConfigData(void) {
     Game.options_save.rumble_1 = ((unsigned char *)&rumble)[0];
     Game.options_save.rumble_2 = ((unsigned char *)&rumble)[1];
     PcMousePlayer = PCGetConfigValue(7);
+}
+
+extern "C" void InitAPISTrings(void) {
+    char *name;
+    int i;
+    g_unk03739d3c = TTab[1217];
+    g_unk03739d40 = TTab[1216];
+    g_unk03739d08 = TTab[1250];
+    g_unk03739d0c = TTab[1251];
+    g_unk03739d30 = g_unk0064e2f4[0];
+    g_unk03739d2c = TTab[722];
+    g_unk03739a88 = TTab[723];
+    g_unk00651cd8 = TTab[723];
+    g_unk0066ae68[0] = TTab[1550];
+    g_unk0066ae68[1] = TTab[816];
+    g_unk0066ae68[2] = TTab[817];
+    g_unk03739d1c = g_unk0066ae68;
+    PcCtlLabel = TTab[1551];
+    g_unk03739d00 = TTab[727];
+    g_unk03739d10 = TTab[1552];
+    memset(g_unk0066b290, 0, sizeof(g_unk0066b290));
+    PcCtlNames1 = g_unk0066b290;
+    PcCtlNames1[0] = TTab[1187];
+    PcCtlNames1[1] = TTab[1188];
+    PcCtlNames1[2] = TTab[1189];
+    PcCtlNames1[3] = TTab[1190];
+    PcCtlNames1[8] = TTab[1191];
+    PcCtlNames1[9] = TTab[1192];
+    PcCtlNames1[10] = TTab[1193];
+    PcCtlNames1[11] = TTab[1194];
+    PcCtlNames1[16] = TTab[1195];
+    PcCtlNames1[18] = TTab[1196];
+    PcCtlNames1[20] = TTab[1197];
+    memset(g_unk0066ad08, 0, sizeof(g_unk0066ad08));
+    PcCtlNames2 = g_unk0066ad08;
+    PcCtlNames2[0] = TTab[1553];
+    PcCtlNames2[1] = TTab[1554];
+    PcCtlNames2[2] = TTab[1189];
+    PcCtlNames2[3] = TTab[1190];
+    PcCtlNames2[8] = TTab[1191];
+    PcCtlNames2[9] = TTab[1192];
+    PcCtlNames2[10] = TTab[1193];
+    PcCtlNames2[11] = TTab[1194];
+    PcCtlNames2[16] = TTab[1195];
+    PcCtlNames2[18] = TTab[1196];
+    PcCtlNames2[20] = TTab[1197];
+    PcMouseKeyNames = g_unk0066ad68;
+    for (i = 0; i < 12; ++i) {
+        PcMouseKeyNames[i] = TTab[1153 + i];
+    }
+    for (i = 0; i < 4; ++i) {
+        PcMouseKeyNames[12 + i] = g_unk0064e308[i];
+    }
+    for (i = 16; i < 32; ++i) {
+        PcMouseKeyNames[i] = TTab[1149 + i];
+    }
+    name = g_unk0066ae90;
+    for (i = 0; i < 32; ++i) {
+        PcMouseKeyNames[32 + i] = name;
+        NuStrCpy(name, PcMouseKeyNames[i]);
+        name[1] = '2';
+        name += NuStrLen(name) + 1;
+    }
+    PcPadKeyNames = g_unk0066ae74;
+    PcPadKeyNames[0] = TTab[1555];
+    PcPadKeyNames[1] = TTab[1556];
+    PcPadKeyNames[2] = TTab[1557];
+    PcPadKeyNames[3] = TTab[1558];
+    PcPadKeyNames[4] = TTab[1559];
+    PcPadKeyNames[5] = TTab[1560];
+    menunames = (char *(*)[2]) & TTab[1561];
+    g_unk0066a980 = (char *(*)[2]) & TTab[1567];
+    TextInputKeyNames = &TTab[931];
 }

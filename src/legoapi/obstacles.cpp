@@ -5,6 +5,8 @@
 
 #include "legoapi/gameanim.h"
 #include "legoapi/gizforce.h"
+#include "legoapi/gizmo.h"
+#include "legogame/players.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/pushblocks.h"
 #include "legoapi/spinners.h"
@@ -13,6 +15,7 @@
 #include "legoapi/world.h"
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
+#include "legogame/gizbombgen.h"
 #include "legogame/levels.h"
 #include "legogame/torpedo.h"
 
@@ -24,9 +27,31 @@ extern "C" {
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/vumtx.h"
+#include "nu2api/nu3d/nurndr.h"
 
     extern int g_unk0066ac58;
+    extern NUMTX g_unk03735d98;
+    extern NUVEC g_unk03735dfc;
+    extern float g_unk0064d5b4;
+    extern float g_unk0064d5c0;
+    extern float g_unk0064d5c4;
+    extern float g_unk0064d5c8;
+    extern float g_unk0064d5cc;
+    extern float g_unk0064d5d0;
+    extern float g_unk0064d5d4;
+    extern float g_unk0064e53c;
+    extern unsigned char g_unk00643a4a;
+    extern float g_unk0066ac18;
+    extern float AreaMinikitScale;
+    extern int Done_FirstTag;
+    int Draw3DObject(int object, NUVEC *position, u16 x_rotation, u16 y_rotation, u16 z_rotation, float x_scale, float y_scale,
+                     float z_scale, int unknown);
+    int Draw3DObjectMtx(int object, NUMTX *matrix);
+    int AvailableToPlayer(unsigned int model_flags, int variant, unsigned int helper_type, int all);
     void CheckOverflow(WORLDINFO *world);
     int GetSettingI(char *text, char *name, int *value);
     int GetSettingF(char *text, char *name, float *value);
@@ -1475,6 +1500,221 @@ extern "C" void ObstacleChains_Update(WORLDINFO *world) {
                 obstacle->chain_reverse_timer -= FRAMETIME;
                 if (obstacle->chain_reverse_timer <= 0.0f) {
                     Obstacle_ChainBackwards(world, obstacle);
+                }
+            }
+        }
+    }
+}
+
+/* With a next chain, the chain must be in the phase that the obstacle leads to. */
+#define OBSTACLE_IN_PHASE(world, obstacle)                                                                                                 \
+    ((obstacle)->next_chain == -1 || (world)->chain_phase[(obstacle)->next_chain] == (obstacle)->next_chain_phase)
+
+extern "C" void Obstacles_Draw(WORLDINFO *world) {
+    NUVEC position;
+    NUVEC scale;
+    NUVEC delta;
+    NUMTX matrix;
+    NUVEC direction;
+    NUMTX helmet_matrix;
+    NUMTX *source;
+    OBSTACLE *obstacle;
+    GAMEANIMOBJ *object;
+    BOMBGENERATOR *generator;
+    float pulse;
+    float bob;
+    float distance;
+    float distance2;
+    float alpha;
+    float turn;
+    float t;
+    u16 angle;
+    int tilt;
+    int i;
+    int j;
+    int i_obj;
+    pulse = NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f)) * 0.15f + 0.85f;
+    turn = NuFmod(GameTimer.time_elapsed, 3.0f);
+    if (turn < 1.5f) {
+        bob = (1.0f - NU_COS_LUT_F(65536.0f * (turn / 1.5f))) * 0.5f;
+    } else {
+        bob = 0.0f;
+    }
+    bob *= 1.2f;
+    for (i = 0; i < world->obstacle_count; ++i) {
+        obstacle = world->obstacles[i];
+        if (obstacle->invisible || obstacle->disabled) {
+            continue;
+        }
+        if (!GAMEDEMO && (obstacle->flags & 0x600) && bob > 0.0f && obstacle->level_pickup == 0x63 && Done_FirstTag &&
+            OBSTACLE_IN_PHASE(world, obstacle) && (!obstacle->buildit || obstacle->buildit->complete == 2)) {
+            if (!((obstacle->flags & 0x400) ? AvailableToPlayer(0x40, -1, 0, 0) : AvailableToPlayer(0x20, -1, 0, 0))) {
+                continue;
+            }
+            if (obstacle->needed_for && obstacle->needed_for->locked) {
+                matrix = g_unk03735d98;
+                position = obstacle->position;
+                NuVecSub(&delta, &position, &g_unk03735dfc);
+                NuVecNorm(&direction, &delta);
+                NuVecScale(&delta, &direction, 0.2f);
+                NuVecAdd(&position, &position, &delta);
+                distance = NuVecDistSqr(&g_unk03735dfc, &obstacle->position, &delta);
+                if (distance > 16.0f) {
+                    if (distance >= 36.0f) {
+                        alpha = 1.0f;
+                    } else {
+                        alpha = (NuFsqrt(distance) - 4.0f) * 0.5f;
+                    }
+                    alpha = (1.0f - GameAnimSet_GetAnimPos(obstacle->anim_set, 0)) * (alpha * 0.75f);
+                    *(NUVEC *)&matrix._30 = position;
+                    delta.x = delta.y = bob;
+                    delta.z = 1.0f;
+                    NuMtxPreScale(&matrix, &delta);
+                    i_obj = (obstacle->flags & 0x400) ? 0x65 : 0x69;
+                    if (world->level_objects[i_obj].active) {
+                        NuSpecialDrawAtAlpha(&world->level_objects[i_obj].special, &matrix, alpha);
+                    }
+                    if (world->level_objects[0x1c7].active) {
+                        matrix._30 -= direction.x * 0.0125f;
+                        matrix._31 -= direction.y * 0.0125f;
+                        matrix._32 -= direction.z * 0.0125f;
+                        NuSpecialDrawAtAlpha(&world->level_objects[0x1c7].special, &matrix, alpha);
+                    }
+                }
+            }
+        } else if (obstacle->flags & OBSTACLE_TORPEDO_MACHINE) {
+            if (obstacle->activation_time > 0.0f) {
+                distance = obstacle->activation_time * 2.0f;
+                if (distance >= 0.3f) {
+                    GetTorpedoMachinePos((TORPEDOMACHINE *)obstacle, &position);
+                    distance = NU_SIN_LUT_F(16384.0f * ((distance - 0.3f) / 0.7f)) * (g_unk0064e53c * 4.0f);
+                    distance *= NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) / 0.2f)) * 0.1f + 1.0f;
+                    if (WORLD->level_objects[0x35].active) {
+                        Draw3DObject(0x35, &position, 0, 0, 0, distance, distance, distance, 2);
+                    }
+                    if (WORLD->level_objects[0x37].active) {
+                        Draw3DObject(0x37, &position, 0, 0, 0, distance, distance, distance, 2);
+                    }
+                }
+            }
+        } else if (obstacle->flags & OBSTACLE_HELMET) {
+            if (obstacle->helmet && obstacle->anim_set && OBSTACLE_IN_PHASE(world, obstacle)) {
+                distance = GameAnimSet_GetCurrentFrame(obstacle->anim_set, 0);
+                if (distance < g_unk0064d5c8) {
+                    source = NuSpecialGetMtx(&obstacle->anim_set->objects->special);
+                    if (source) {
+                        helmet_matrix = *source;
+                        if (obstacle->activation_time > 0.0f) {
+                            obstacle->activation_time -= FRAMETIME;
+                            if (obstacle->activation_time < 0.0f) {
+                                obstacle->activation_time = 0.0f;
+                            }
+                            t = NuFdiv(obstacle->activation_time, g_unk0064d5b4);
+                            if (t > 1.0f) {
+                                t = 1.0f;
+                            } else if (t < 0.0f) {
+                                t = 0.0f;
+                            }
+                            turn = 1.0f - t;
+                            helmet_matrix._31 += g_unk0064d5c0 * turn + g_unk0064d5c4 * t;
+                            helmet_matrix._31 += g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
+                            scale.x = scale.y = scale.z = g_unk0066ac18 * t + turn;
+                            NuMtxPreScale(&helmet_matrix, &scale);
+                        } else if (distance < g_unk0064d5c8) {
+                            helmet_matrix._31 += g_unk0064d5c0;
+                            t = NuFdiv(distance, g_unk0064d5d4);
+                            if (t > 1.0f) {
+                                t = 1.0f;
+                            }
+                            helmet_matrix._31 +=
+                                (1.0f - t) * (g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f));
+                        }
+                        source = NuSpecialGetDrawMtx(&obstacle->anim_set->objects->special);
+                        if (source) {
+                            helmet_matrix._30 = source->_30;
+                            helmet_matrix._32 = source->_32;
+                        }
+                    }
+                    Draw3DObjectMtx(obstacle->helmet + 0x214, &helmet_matrix);
+                }
+            }
+        } else if ((obstacle->flags & 0x4000000) && g_unk00643a4a && obstacle->anim_set && obstacle->anim_set->num_objects > 0 &&
+                   WORLD->level_objects[0x5a].active) {
+            if (obstacle->chain == -1 || world->chain_phase[obstacle->chain] != obstacle->chain_phase ||
+                !(generator = FindBombGenerator(world->bomb_generators, NULL, obstacle->chain)) || !generator->bomb) {
+                NuSpecialDrawAt(&WORLD->level_objects[0x5a].special, NuSpecialGetDrawMtx(&obstacle->anim_set->objects->special));
+            }
+        } else if ((obstacle->flags & OBSTACLE_START_LOCKED) && (obstacle->flags & 0x11000) &&
+                   (obstacle->locked || obstacle->activation_time > 0.0f) && obstacle->lever && obstacle->shadow_y != 2000000.0f &&
+                   OBSTACLE_IN_PHASE(world, obstacle)) {
+            i_obj = (obstacle->flags & 0x1000) ? 0x14 : 0x15;
+            if (WORLD->level_objects[i_obj].active) {
+                position = *(NUVEC *)obstacle->lever->pts;
+                position.y = obstacle->shadow_y;
+                if (obstacle->flags & 0x40000000) {
+                    t = GameShadow(NULL, (NUVEC *)obstacle->lever->pts, 5.0f, -1);
+                    if (t != 2000000.0f) {
+                        position.y = t + 0.005f;
+                    }
+                }
+                distance = NuVecDist(&g_unk03735dfc, &position, NULL);
+                if (distance < 10.0f) {
+                    if (distance < 2.0f) {
+                        distance = 1.0f;
+                    } else {
+                        distance = 1.0f - (distance - 2.0f) * 0.125f;
+                    }
+                    distance =
+                        (NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f)) * 0.2f + 0.8f) * distance;
+                    if (obstacle->activation_time > 0.0f) {
+                        t = obstacle->activation_time / 0.6f;
+                        distance = t * distance;
+                    }
+                    scale.x = scale.y = scale.z = 0.8f;
+                    NuMtxSetScale(&matrix, &scale);
+                    VuMtxRotateY(&matrix, (int)(65536.0f * (NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f)));
+                    NuMtxTranslate(&matrix, &position);
+                    NuSpecialDrawAtAlpha(&WORLD->level_objects[i_obj].special, &matrix, distance);
+                }
+            }
+        } else if (obstacle->anim_set && !Obstacle_Finished(obstacle) && WORLD->level_objects[0x1f0].active) {
+            turn = NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f;
+            angle = (int)(turn * 65536.0f);
+            tilt = (int)(NU_SIN_LUT(angle * 2) * 1820.0f);
+            scale.x = scale.y = scale.z = AreaMinikitScale;
+            object = obstacle->anim_set->objects;
+            for (j = 0; j < obstacle->anim_set->num_objects; ++j, ++object) {
+                if ((((OBSTACLEOBJECT *)object->data)->flags & 0x40) &&
+                    (obstacle->level_pickup == 0xff || !(obstacle->level_pickup & 0x20) || !LevPickup[obstacle->level_pickup & 0x1f])) {
+                    NuMtxSetScale(&matrix, &scale);
+                    NuMtxRotateY(&matrix, angle);
+                    NuMtxRotateX(&matrix, (u16)tilt);
+                    if (((OBSTACLEOBJECT *)object->data)->flags & 0x80) {
+                        NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&object->special));
+                    } else {
+                        NuMtxTranslate(&matrix, NuSpecialGetDrawPos(&object->special));
+                    }
+                    NuSpecialDrawAt(&WORLD->level_objects[0x1f0].special, &matrix);
+                }
+            }
+        }
+        if ((obstacle->flags & OBSTACLE_LEVER) && obstacle->anim_set && obstacle->anim_state == 0 && OBSTACLE_IN_PHASE(world, obstacle) &&
+            player && world->level_objects[0x16].active) {
+            object = obstacle->anim_set->objects;
+            for (j = 0; j < obstacle->anim_set->num_objects; ++j, ++object) {
+                if (NuSpecialGetVisibilityFn(&object->special) && (((OBSTACLEOBJECT *)object->data)->flags & 0x10)) {
+                    matrix = *NuSpecialGetDrawMtx(&object->special);
+                    distance = NuVecDistSqr((NUVEC *)&matrix._30, &player->position, NULL);
+                    if (player2) {
+                        distance2 = NuVecDistSqr((NUVEC *)&matrix._30, &player2->position, NULL);
+                        if (distance2 < distance) {
+                            distance = distance2;
+                        }
+                    }
+                    if (distance < 36.0f) {
+                        distance = (1.0f - NuFsqrt(distance) / 6.0f) * pulse;
+                        NuSpecialDrawAtAlpha(&world->level_objects[0x16].special, &matrix, distance);
+                    }
                 }
             }
         }

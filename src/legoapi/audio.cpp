@@ -9,6 +9,7 @@ extern "C" {
 #include "legoapi/levels.h"
 #include "legoapi/obstacles.h"
 #include "legoapi/surfaces.h"
+#include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/levels.h"
@@ -89,6 +90,15 @@ extern "C" {
     extern int g_unk0370046c;
     extern int MusicOnFlag;
     extern int CurrentMusicPair_Quiet;
+    extern float g_unk0066b6f4;
+    extern AIAREA *LevArea[];
+    extern TIMER LevelTimer;
+    extern int CUTSTOPGAME;
+    extern int DoubleScore;
+
+    int SarlaccPitDiscoActive(void);
+    void ResetPreSeek(void);
+    void SetPreSeekStartPoint(float offset);
 }
 
 extern "C" float ChatterWait = 0.0f;
@@ -618,6 +628,88 @@ int CheckMusicSwapInstant(void) {
     return -1;
 }
 
+int FUN_004c48f0(void) {
+    int i;
+    int j;
+    int other;
+    if (MusicState() != 11 && MusicState() != 12) {
+        if (Game.options_save.music_enabled) {
+            if (g_unk0066b6d4) {
+                other = 1 - g_unk0066b6d4->action;
+                if (other) {
+                    if (g_unk0066b6d4->action_id != -1) {
+                        MusicPreSeek(g_unk0066b6d4->action_id);
+                    }
+                } else {
+                    if (g_unk0066b6d4->quiet_id != -1) {
+                        MusicPreSeek(g_unk0066b6d4->quiet_id);
+                    }
+                }
+                if (g_unk0066b6d4->flag) {
+                    *g_unk0066b6d4->flag = 1;
+                }
+            } else if (g_unk03700450 && g_unk0064f3a0 != -1) {
+                if (g_unk0066b444 != -1) {
+                    if (GetCurrentMusicId() == ActionPairTab[g_unk0066b444].quiet_id) {
+                        g_unk0370043c = 1.0f;
+                        g_unk03700434 = g_unk03700468 = 0;
+                        ResetPreSeek();
+                        MusicPreSeek(ActionPairTab[g_unk0066b444].action_id);
+                    } else if (GetCurrentMusicId() == ActionPairTab[g_unk0066b444].action_id) {
+                        g_unk0370043c = 1.0f;
+                        g_unk03700434 = g_unk03700468 = 1;
+                        ResetPreSeek();
+                        MusicPreSeek(ActionPairTab[g_unk0066b444].quiet_id);
+                    }
+                }
+                g_unk03700464 = 1;
+            }
+        } else if (g_unk0066b6d4 && g_unk0066b6d4->flag) {
+            *g_unk0066b6d4->flag = 1;
+        }
+        g_unk0066b6d4 = NULL;
+        g_unk03700450 = 0;
+        g_unk03700458 = 1;
+        return 0;
+    }
+    if (g_unk03700458) {
+        g_unk03700458 = 0;
+        g_unk03700450 = 1;
+        g_unk0066b6d4 = NULL;
+        for (i = 0; g_unk0064f3a8[i].track != -1; ++i) {
+            if (g_unk0064f3a8[i].track == GetOppMusicId()) {
+                g_unk0066b6d4 = &g_unk0064f3a8[i];
+                ResetPreSeek();
+                if (Game.options_save.music_enabled) {
+                    if (g_unk0064f3a8[i].action) {
+                        MusicPreSeek(g_unk0064f3a8[i].action_id);
+                    } else {
+                        MusicPreSeek(g_unk0064f3a8[i].quiet_id);
+                    }
+                } else {
+                    MusicPreSeek(g_unk0064f3a8[i].ambient_id);
+                }
+                if (g_unk0064f3a8[i].quiet_id != -1) {
+                    for (j = 0; ActionPairTab[j].quiet_id != -1 && ActionPairTab[j].quiet_id != g_unk0064f3a8[i].quiet_id; ++j) {
+                    }
+                    if (ActionPairTab[j].quiet_id == g_unk0064f3a8[i].quiet_id) {
+                        g_unk0064f3a0 = ActionPairTab[j].action_id;
+                        g_unk03700434 = g_unk03700468 = g_unk0064f3a8[i].action;
+                        g_unk0370043c = 5.0f;
+                        g_unk03700464 = 1;
+                        g_unk03700438 = 1;
+                        g_unk0066b444 = j;
+                        return 1;
+                    }
+                }
+                g_unk0064f3a0 = -1;
+                return 1;
+            }
+        }
+    }
+    return 1;
+}
+
 extern "C" void PlayMusicPair(int track) {
     int action;
     int ambient;
@@ -930,5 +1022,104 @@ extern "C" void GamePlayMusic(int only_changes) {
     }
     if (CurrentMusicPair_Quiet != -1 && CurrentMusicPair_Quiet != g_unk0064f388) {
         PlayMusicPair(CurrentMusicPair_Quiet);
+    }
+}
+
+extern "C" void ProcessMusicChanges(void) {
+    NUVEC position;
+    SOCKPOSITION sock;
+    int boulder;
+    int swap;
+    switch (WORLD->level_idx) {
+        case 2:
+            if (AveragePlayerPos(&position, &sock) && sock.sock_index == 10) {
+                boulder = 1;
+                break;
+            }
+            g_unk0066b6f4 = 0.0f;
+        default:
+            boulder = 0;
+            break;
+    }
+    g_unk03700460 = CheckMusicOther();
+    if (FUN_004c54f0()) {
+        if (g_unk0064f3a0 < 0) {
+            return;
+        }
+    } else {
+        if (FUN_004c48f0() || g_unk0064f3a0 == -1) {
+            return;
+        }
+        if (WORLD->current_level->music_index == -1) {
+            g_unk03700468 = 0;
+        } else if (DoubleScore) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0x8c && (swap = CheckMusicSwapInstant()) != -1) {
+            g_unk03700468 = swap;
+        } else if (WORLD->level_idx == 0x80) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0xac) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0x24) {
+            g_unk03700468 = 1;
+        } else if (Player[0] && (Player[0]->ai_packet.opponent ||
+                                 (Player[0]->ai_packet.nearest_opponent && !Player[0]->ai_packet.nearest_opponent->dead &&
+                                  Player[0]->ai_packet.nearest_opponent_range < 3.0f))) {
+            g_unk03700468 = 1;
+        } else if (Player[1] && (Player[1]->ai_packet.opponent ||
+                                 (Player[1]->ai_packet.nearest_opponent && !Player[1]->ai_packet.nearest_opponent->dead &&
+                                  Player[1]->ai_packet.nearest_opponent_range < 3.0f))) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0x69 || WORLD->level_idx == 0x86 || WORLD->level_idx == 0x88) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0x17 && LevArea[0] && (LevArea[0]->checks & ((u64)1 << Player[0]->ai_packet.apiobj->objid)) &&
+                   LevAIMessage[0] && LevAIMessage[0]->val < 4.0f) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 2 && boulder && LevGizObst[0] && !Obstacle_AtStart(LevGizObst[0])) {
+            if (!Paused) {
+                g_unk0066b6f4 += FRAMETIME;
+            }
+            if (g_unk0066b6f4 >= 1.65f) {
+                g_unk03700468 = 1;
+            } else {
+                g_unk03700468 = 0;
+            }
+        } else if (WORLD->level_idx == 0x86 && LevelTimer.time_elapsed < 10.0f) {
+            g_unk03700468 = 1;
+        } else if (WORLD->level_idx == 0x87 && SarlaccPitDiscoActive()) {
+            g_unk03700468 = 1;
+        } else {
+            g_unk03700468 = 0;
+        }
+    }
+    if (g_unk03700468 && WORLD->level_idx == 0xb0 && GameCam->sock_position.sock_index >= 0 && GameCam->sock_position.sock_index <= 3) {
+        g_unk03700468 = 0;
+    }
+    if (!g_unk03700468 && g_unk03700440) {
+        g_unk03700468 = 1;
+    } else {
+        g_unk03700440 = 0;
+    }
+    if (MusicOnFlag && !CUTSTOPGAME) {
+        if (g_unk0370043c > 0.0f) {
+            if (!Paused) {
+                g_unk0370043c -= FRAMETIME;
+            }
+        } else if (Game.options_save.music_enabled) {
+            if (g_unk03700434 != g_unk03700468 && !MusicSeeking()) {
+                SwapMusic(g_unk03700468 ? (boulder ? 1 : 3) : 2);
+                g_unk03700434 = g_unk03700468;
+                if (g_unk03700468) {
+                    g_unk03700464 = 0;
+                    g_unk0370043c = 6.0f;
+                }
+            } else if (!g_unk03700434 && MusicState() == 4 && !MusicSeeking() && !g_unk03700464 && g_unk0066b444 != -1) {
+                g_unk03700464 = 1;
+                ResetPreSeek();
+                SetPreSeekStartPoint(ActionPairTab[g_unk0066b444].offsets[g_unk03700438]);
+                MusicPreSeek(g_unk0064f3a0);
+                g_unk03700438 = (g_unk03700438 + 1) % ActionPairTab[g_unk0066b444].offset_count;
+            }
+        }
     }
 }

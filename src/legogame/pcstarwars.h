@@ -13,6 +13,7 @@ extern "C" {
     void NudxTx_CopyBackBuffer0(int texture);
     void SetMasterConfigData(void);
     void GetMasterConfigData(void);
+    void InitAPISTrings(void);
 #ifdef __cplusplus
 }
 #endif

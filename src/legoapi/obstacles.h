@@ -129,6 +129,7 @@ extern "C" {
     void Obstacles_StoreProgress(WORLDINFO *world);
     void ObstacleChains_Reset(WORLDINFO *world);
     void Obstacles_OpenAllDoors(void);
+    void Obstacles_Draw(WORLDINFO *world);
 
 #ifdef __cplusplus
 }

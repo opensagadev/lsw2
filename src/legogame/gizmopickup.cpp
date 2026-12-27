@@ -143,6 +143,20 @@ static void VuMtxRotateY(NUMTX *matrix, int angle) {
     matrix->_32 = cosine * matrix->_32 - sine * m30;
 }
 
+extern "C" void FUN_004b88a0(WORLDINFO *world) {
+    int i;
+    int j;
+    if (world->unknown_10cc == 0) {
+        for (i = 0; i < 10; ++i) {
+            for (j = 0; j < world->pickup_type_count[i]; ++j) {
+                world->pickups_of_type[i][j].active = 1;
+                world->pickups_of_type[i][j].flags |= 0x1c;
+                world->pickups_of_type[i][j].wait = 0.0f;
+            }
+        }
+    }
+}
+
 void PartUpdate_Heart(PART *part) {
     NUVEC position = *(NUVEC *)&part->mtx._30;
     part->yrot = (int)(FRAMETIME * 16384.0f + part->yrot);

@@ -16,9 +16,13 @@ extern "C" {
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
+#include "legoapi/text.h"
+#include "legogame/panel.h"
 }
 
+#include <d3d9.h>
 #include <string.h>
 
 extern "C" {
@@ -76,7 +80,16 @@ extern "C" {
     extern int grab_screen_image;
     extern int g_unk0066b3e0;
 
+    extern float g_unk036f60b4;
+    extern int PlayerID[];
+
     void dummyFunc2Arg(int x, int y);
+    void StarWarsIntroText(int alpha);
+    int NudxFw_ClockTickAndClampedFrameTime(double min, double max);
+    void NuTexCreateD3D(int tid, NUTEX *tex);
+    void NudxTx_GetTextureSurface(void *texture, int level, void **surface);
+    void d3dClear(DWORD count, const void *rects, DWORD flags, DWORD colour, float z, DWORD stencil);
+    void d3dSetRenderTarget(DWORD index, IDirect3DSurface9 *surface);
     unsigned char nupc_getwidescreen(void);
     void SetGameFog(void);
     void PauseGameMusic(void);
@@ -103,6 +116,9 @@ int g_unk0064e5fc = 1;
 int g_unk0064e600 = 1;
 float ScreenPauseFadeSpeed = 2.0f;
 float g_unk0064e608 = 32.0f;
+float g_unk0064e620 = 0.1425f;
+float g_unk0064e624 = 0.16624999f;
+float g_unk0064e628 = 0.4f;
 float g_unk0066b3b8 = 0;
 int g_unk0066b3bc = 0;
 int g_unk0066b3c0 = 0;
@@ -369,6 +385,26 @@ extern "C" void ReleasePauseRenderRT(void) {
     }
 }
 
+extern "C" void FUN_004c0660(void) {
+    NUTEX tex;
+    IDirect3DSurface9 *surface;
+    if (pause_rt != 0) {
+        NuTexReleaseD3D(pause_rt);
+        tex.width = 0x200;
+        tex.height = 0x200;
+        tex.type = (NUTEXTYPE)0xb;
+        NuTexCreateD3D(pause_rt, &tex);
+        NudxTx_GetTextureSurface(NuTexGetD3DTexture(pause_rt), 0, (void **)&surface);
+        d3dSetRenderTarget(0, surface);
+        d3dSetRenderState(D3DRS_COLORWRITEENABLE, 0xf);
+        d3dClear(0, NULL, D3DCLEAR_TARGET, 0xff000000, 1.0f, 0);
+        d3dSetRenderTarget(0, NULL);
+        surface->Release();
+        grab_screen_image = 2;
+        pause_rndr_on = 0;
+    }
+}
+
 extern "C" void InitPauseRender(void) {
     NUTEX tex;
     tex.width = 0x200;
@@ -560,6 +596,63 @@ extern "C" void FinishLoop(int frames) {
     } while (--frames > 0);
     g_unk0066b3e0 = 0;
     g_unk0066b3dc = 0;
+}
+
+extern "C" void FadeLoop(char *text, int direction, float duration) {
+    NUHSPECIAL special;
+    NUVEC scale;
+    NUMTX matrix;
+    float alpha;
+    float target;
+    float step;
+    float x;
+    if (direction == 0) {
+        alpha = 0.0f;
+        target = 1.0f;
+    } else {
+        alpha = 1.0f;
+        target = 0.0f;
+    }
+    if (duration == 0.0f) {
+        duration = 0.1f;
+    }
+    duration = NuFabs(duration);
+    step = g_unk036f60b4 / duration;
+    while (alpha != target) {
+        alpha = SeekLinearF(alpha, target, step);
+        if (NuRndrBeginScene(1)) {
+            NuRndrClear(0xb00, 0, 1.0f);
+            SetQFont2D();
+            if (text) {
+                if (NuStrICmp(text, "icons") == 0) {
+                    if (direction == 0) {
+                        x = (g_unk0064e620 - (g_unk0064e620 + 0.25f)) * NU_SIN_LUT_F(alpha * 16384.0f) + (g_unk0064e620 + 0.25f);
+                    } else {
+                        x = g_unk0064e620;
+                    }
+                    drawplayericon_find = 1;
+                    DrawPlayerIcon(PlayerID[0], -x, g_unk0064e624, 0.0f, g_unk0064e628, 0x1c7, alpha, alpha, 1);
+                    drawplayericon_find = 1;
+                    DrawPlayerIcon(PlayerID[1], x, -g_unk0064e624, 0.0f, g_unk0064e628, 0x1c5, alpha, alpha, 1);
+                } else if (NuStrICmp(text, "vader") == 0) {
+                    if (g_unk0066a3c0) {
+                        NuSpecialFind(g_unk0066a3c0, &special, "mem_card", 1);
+                        scale.x = scale.y = scale.z = 0.125f;
+                        NuMtxSetScale(&matrix, &scale);
+                        matrix._32 = 1.0f;
+                        NuSpecialDrawAtAlpha(&special, &matrix, alpha);
+                    }
+                } else if (text == TTab[52]) {
+                    StarWarsIntroText((int)(alpha * 128.0f));
+                } else {
+                    Text3D(text, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0, (int)(alpha * 255.0f), (int)(alpha * 191.0f), (int)(alpha * 0.0f));
+                }
+            }
+            NuRndrEndScene();
+            step = NudxFw_ClockTickAndClampedFrameTime(g_unk036f60b4, g_unk036f60b4 * 5.0f);
+        }
+        NuRndrSwapScreen(1);
+    }
 }
 
 extern "C" void ResetGameFog(void) {
