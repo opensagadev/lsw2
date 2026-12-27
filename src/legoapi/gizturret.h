@@ -84,6 +84,7 @@ extern "C" {
     void FindTurretPlatIDs(GIZTURRETSYS *system);
     GIZTURRET *FindTurretPlatID(GIZTURRETSYS *system, int platform);
     GIZTURRET *FindTurret(GIZTURRETSYS *system, char *name);
+    int HitTurret(GIZTURRETSYS *system, GIZTURRET *turret, NUVEC *position, int player, int damage);
     GIZTURRET *FindTurretByHSpecial(GIZTURRETSYS *system, NUHSPECIAL *special, int *index);
 #ifdef __cplusplus
 }

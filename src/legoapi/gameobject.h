@@ -72,6 +72,11 @@ typedef struct OBJECT_LIGHT_STATE_GAME {
     NUVEC direction[3];
 } OBJECT_LIGHT_STATE_GAME;
 
+/* What a player's force can see: how long ago it was, for each force object. */
+typedef struct player_force_los_slot_s {
+    float times[384];
+} FORCELOSSLOT;
+
 /* The player packet: the control state of one character, which ResetPlayerPacket clears. */
 typedef struct PLAYERPACKET {
     CHARACTER_SHADOW_PACKET shadows;                   /* 0x000 */

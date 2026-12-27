@@ -24,6 +24,7 @@ void NuMtxSetRotationZ(NUMTX *m, NUANG a);
 void NuMtxTranslate(NUMTX *m, NUVEC *t);
 void NuMtxPreTranslate(NUMTX *m, NUVEC *t);
 void NuMtxScale(NUMTX *m, NUVEC *s);
+void NuMtxScaleU(NUMTX *m, float s);
 NUVEC NuMtxGetScale(NUMTX *m);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
 void NuMtxRotateX(NUMTX *m, NUANG a);

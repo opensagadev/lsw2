@@ -5,6 +5,9 @@
 #include "legoapi/world.h"
 
 struct GameObject_s;
+struct PLAYERPACKET;
+struct bolt_s;
+struct obstacle_s;
 
 /* GIZFORCE_CONFIG.type */
 #define FORCE_TYPE_GROUP 1      /* the objects of a group move together */
@@ -18,10 +21,11 @@ struct GameObject_s;
 #define FORCE_TYPE_PROXIMITY 0x1000 /* moves while someone is near */
 #define FORCE_TYPE_PUSH_BLOCK 0x4000
 
-#define FORCE_IS_STACK(force)                                                                                                              \
-    ((force)->config->type == FORCE_TYPE_STACK_Y || (force)->config->type == FORCE_TYPE_STACK_X ||                                         \
-     (force)->config->type == FORCE_TYPE_STACK_MINUS_X || (force)->config->type == FORCE_TYPE_STACK_MINUS_Y ||                             \
-     (force)->config->type == FORCE_TYPE_STACK_Z || (force)->config->type == FORCE_TYPE_STACK_MINUS_Z)
+#define CONFIG_IS_STACK(config)                                                                                                            \
+    ((config)->type == FORCE_TYPE_STACK_Y || (config)->type == FORCE_TYPE_STACK_X || (config)->type == FORCE_TYPE_STACK_MINUS_X ||         \
+     (config)->type == FORCE_TYPE_STACK_MINUS_Y || (config)->type == FORCE_TYPE_STACK_Z || (config)->type == FORCE_TYPE_STACK_MINUS_Z)
+
+#define FORCE_IS_STACK(force) CONFIG_IS_STACK((force)->config)
 
 typedef struct gizforce_config_s {
     int index;                    /* 0x00, the object's instance or special in the level's scene, -1 without one */
@@ -92,7 +96,8 @@ typedef struct gizforce_s {
             unsigned char unknown_21_1 : 1;
             unsigned char unknown_21_2 : 2;
             unsigned char being_used : 1;
-            unsigned char unknown_21_5 : 3;
+            unsigned char unknown_21_5 : 1;
+            unsigned char unknown_21_6 : 2;
         };
     };
 
@@ -135,7 +140,8 @@ typedef struct GIZFORCESTACK {
     unsigned char complete; /* 0x3 */
     float height;           /* 0x4 */
     GIZFORCE *first;        /* 0x8, the top */
-    unsigned char unknown_0c[8];
+    unsigned char unknown_0c[4];
+    struct PLAYERPACKET *user; /* 0x10, who moves something of it */
 } GIZFORCESTACK;
 
 /* A piece of a force object that the Force has blown up. */
@@ -243,6 +249,9 @@ extern "C" {
     void ResetBlowUps(WORLDINFO *world);
     void ResetBlowUpEffectKeys(WORLDINFO *world);
     void Force_FixUpBlowUpsAndTurrets(WORLDINFO *world);
+    void ProcessForceObject(GIZFORCE *force);
+    int SmashForce(struct GameObject_s *object, GIZFORCE *force, struct bolt_s *bolt, int kind, int damage, GIZFORCEBLOWUP **hit_blowup);
+    void UpdateForce(WORLDINFO *world);
     int HitForce(struct GameObject_s *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, struct bolt_s *bolt,
                  int how, unsigned char *hit_flags);
 

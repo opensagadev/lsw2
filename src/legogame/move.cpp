@@ -175,7 +175,6 @@ extern "C" {
     extern unsigned char g_unk00643b62;
     extern float g_unk0064d578;
     extern float g_unk0064d57c;
-    int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int kind, int unknown_1, int unknown_2);
     extern int dagobah_training;
     extern float Fade;
     extern int CUTCAM;

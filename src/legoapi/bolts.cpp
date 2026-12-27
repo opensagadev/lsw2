@@ -64,7 +64,6 @@ extern "C" {
     extern float g_unk0064e53c;
     int FindPlayerID(GAMEOBJECT *object);
     int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int player, int damage, GIZFORCEBLOWUP **blowup);
-    int HitTurret(GIZTURRETSYS *system, GIZTURRET *turret, NUVEC *position, int player, int damage);
     void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, float speed, NUVEC *direction, NUVEC *intercept);
     void NewRayCastGetImpactNormal(NUVEC *normal);
     void NewTerrHitInfo(unsigned char *info);

@@ -205,7 +205,7 @@ typedef struct WORLDINFO_s {
     struct gizforce_s **twin_forces;    /* 0x080c, those with a second object that is drawn */
     int twin_force_count;               /* 0x0810 */
     unsigned char unknown_814[4];
-    int unknown_818[8]; /* 0x0818 */
+    u64 unknown_818[4]; /* 0x0818, a bit for each force object that is visible from the start */
     unsigned char unknown_838[0x10];
     int unknown_848;                                   /* 0x0848 */
     struct PICKUPLOCK *pickup_locks;                   /* 0x084c */

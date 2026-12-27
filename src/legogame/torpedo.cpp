@@ -8,6 +8,7 @@ extern "C" {
 #include "legoapi/cheats.h"
 #include "legoapi/gamemessages.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/gizforce.h"
 #include "legoapi/gizmoblowups.h"
 #include "legoapi/obstacles.h"
 #include "legoapi/utilities.h"
@@ -27,7 +28,6 @@ extern "C" {
     extern float FRAMETIME;
     void FUN_004baef0(int a, int b, int count, NUVEC *position, NUVEC *direction, float speed, int c, float scale, float lifetime, int d,
                       int e, int f);
-    int SmashForce(GAMEOBJECT *object, GIZMOBLOWUP *blowup, BOLT *bolt, int a, int b, int c);
 }
 #include "nu2api/numath/vumtx.h"
 
@@ -251,7 +251,7 @@ extern "C" {
                 NuVecSub(&delta, &packet->target->position, &bolt->position);
                 target = packet->target;
                 if (NuVecMagSqr(&delta) < target->radius * 2.0f) {
-                    SmashForce(bolt->owner, target, bolt, 5, -1, 0);
+                    SmashForce(bolt->owner, (GIZFORCE *)target, bolt, 5, -1, 0);
                 }
             }
             packet->flags = TORPEDO_USED;

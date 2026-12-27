@@ -75,11 +75,6 @@ typedef struct player_coin_packet_s {
     i16 last_coin;
 } PLAYERCOINPACKET;
 
-/* What a player's force can see. */
-typedef struct player_force_los_slot_s {
-    unsigned char unknown_000[0x600];
-} FORCELOSSLOT;
-
 typedef struct UNK661918_s {
     unsigned char unknown_00[0x30];
 } UNK661918;

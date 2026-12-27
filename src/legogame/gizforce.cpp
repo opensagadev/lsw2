@@ -35,6 +35,7 @@ extern "C" {
 #include "legoapi/parts.h"
 #include "legoapi/pushblocks.h"
 #include "legoapi/timing.h"
+#include "legoapi/surfaces.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
 #include "legogame/game_deb.h"
@@ -71,15 +72,32 @@ extern "C" {
     void FUN_00466b40(GAMEOBJECT *object);
     int FindPlayerID(GAMEOBJECT *object);
     void NewBuzz(void *pad, float duration);
+    int SphereSphereOverlap(NUVEC *a, float radius_a, NUVEC *b, float radius_b);
+    void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
+    void AddShoveObject(NUHSPECIAL *special, int platform);
+    int UnderPlayerControl(GAMEOBJECT *object);
+    extern int Done_AnyForce;
+    extern PART *g_unk006620c4; /* the part that hits a force object */
 }
+int FindPlatInst(int instance);
 void EvalAnim2(NUHSPECIAL *special, float frame);
 void Tatooine_BlownUpBlowUp(BLOWNUP *blown_up);
 
 int g_unk037122a0;
-GIZFORCE *g_unk03711540[MAX_FORCES];  /* what DrawForceImHere looks at */
-static int g_unk037128c0[MAX_FORCES]; /* its sound has been played */
-static int g_unk037122c0[MAX_FORCES]; /* the same for the groups */
-static int g_unk03711b60[MAX_FORCES];
+GIZFORCE *g_unk03711540[MAX_FORCES];                  /* what DrawForceImHere looks at */
+static int g_unk037128c0[MAX_FORCES];                 /* its sound has been played */
+static int g_unk037122c0[MAX_FORCES];                 /* the same for the groups */
+static int g_unk03711b60[MAX_FORCES];                 /* the sound of its end has been played */
+static unsigned char g_unk03712160[MAX_FORCE_GROUPS]; /* the group has been updated in this frame */
+static i16 g_unk03712220[MAX_FORCE_STACKS][8];        /* the force objects of each stack */
+static i16 g_unk037122b0[MAX_FORCE_STACKS];           /* and how many they are */
+static float g_unk006620ac;
+static float g_unk006620b0;
+static float g_unk006620b4;
+static float g_unk006620b8;
+extern "C" int g_unk006620bc; /* the last bolt could not harm what it hit */
+int g_unk006620bc;
+static PART *g_unk006620c0; /* what SmashForce was called for */
 
 static inline void AngVecSet(NUANGVEC *angles, int x, int y, int z) {
     angles->x = x;
@@ -1822,6 +1840,168 @@ void FinishForceObject(GIZFORCE *force) {
     force->flags = (force->flags & 0xff05) | 1;
 }
 
+/* A group whose objects move together. */
+void UpdateAnimGroup(WORLDINFO *world, GIZFORCE *force) {
+    GIZFORCEGROUP *group = force->group;
+    GIZFORCE *other;
+    NUINSTANIM *animation;
+    NUHSPECIAL *special;
+    int visible;
+    int finished;
+    int i;
+
+    animation = NuSpecialGetInstAnim(&force->special);
+    if ((force->config->flags & 1) != 0 || (force->config->flags & 8) != 0) {
+        g_unk03712160[force->config->group_index] = 1;
+    }
+    if (animation == NULL || group->count <= 0) {
+        return;
+    }
+    if ((force->flags & 1) != 0) {
+        if (force->user != NULL) {
+            if ((force->user->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0 || force->user->player.character_context == 8) {
+                return;
+            }
+        } else {
+            for (i = 0; i < group->count; i++) {
+                if ((force->flags & 2) != 0) {
+                    group->forces[i]->flags &= 0xfffc;
+                }
+            }
+        }
+        for (i = 0; i < group->count; i++) {
+            if ((group->forces[i]->flags & 2) == 0) {
+                SetForceOriginPos(group->forces[i]);
+            }
+        }
+        if (force->config->random_time + force->config->time > 0.0f) {
+            int used[MAX_FORCES];
+
+            NuMemSet128(used, 0, sizeof(used) / 16);
+            finished = 0;
+            for (i = 0; i < group->count; i++) {
+                other = group->forces[i];
+                if (used[other->index] == 0) {
+                    other->time_left -= FRAMETIME;
+                    used[other->index] = 1;
+                    if (other->time_left <= 0.0f) {
+                        finished++;
+                    }
+                }
+            }
+            if (finished == group->count) {
+                for (i = 0; i < group->count; i++) {
+                    other = group->forces[i];
+                    FinishForceObject(other);
+                    other->flags &= 0xfefe;
+                    animation = NuSpecialGetInstAnim(&other->special);
+                    if (animation != NULL) {
+                        animation->playing = 1;
+                        animation->tfactor = -animation->fparam1;
+                        other->playback = 0.0f;
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < group->count; i++) {
+                other = group->forces[i];
+                FinishForceObject(other);
+                other->flags &= 0xfefe;
+                animation = NuSpecialGetInstAnim(&other->special);
+                if (animation != NULL) {
+                    animation->playing = 1;
+                    animation->tfactor = -animation->fparam1;
+                    other->playback = 0.0f;
+                }
+            }
+        }
+    } else if ((force->config->flags & 9) != 0 && (force->flags & 3) == 0) {
+        if (!animation->playing && animation->ltime > 1.0f && force->user == NULL) {
+            for (i = 0; i < group->count; i++) {
+                other = group->forces[i];
+                animation = NuSpecialGetInstAnim(&other->special);
+                if (animation != NULL) {
+                    other->flags &= 0xfffe;
+                    animation->playing = 1;
+                    animation->tfactor = -animation->fparam1;
+                    other->playback = 0.0f;
+                }
+            }
+        } else if (!animation->playing) {
+            if ((force->flags & 0x4000) == 0 && animation->ltime <= 1.0f) {
+                force->flags |= 0x4000;
+                if (force->return_sfx != -1) {
+                    PlaySfxById(force->return_sfx, &force->position);
+                }
+                g_unk037128c0[force->index] = 0;
+                g_unk037122c0[force->index] = 0;
+            }
+            visible = 0;
+            finished = 0;
+            for (i = 0; i < group->count; i++) {
+                special = &group->forces[i]->special;
+                if (NuSpecialGetVisibilityFn(special)) {
+                    visible++;
+                }
+                animation = NuSpecialGetInstAnim(special);
+                if (animation != NULL && animation->ltime > 1.0f) {
+                    finished++;
+                }
+            }
+            if (finished == visible && visible != 0) {
+                if ((group->forces[0]->flags & 2) == 0) {
+                    for (i = 0; i < group->count; i++) {
+                        other = group->forces[i];
+                        animation = NuSpecialGetInstAnim(&other->special);
+                        animation->playing = 1;
+                        animation->tfactor = -animation->fparam1;
+                        other->playback = 0.0f;
+                    }
+                } else {
+                    for (i = 0; i < group->count; i++) {
+                        other = group->forces[i];
+                        other->flags &= 0xfffc;
+                        animation = NuSpecialGetInstAnim(&other->special);
+                        if (animation != NULL) {
+                            if (other->special.scene->instanimdata[animation->anim_ix] != NULL &&
+                                animation->ltime >= NuAnimEndFrameOld(other->special.scene->instanimdata[animation->anim_ix])) {
+                                FinishForceObject(other);
+                            }
+                            animation->tfactor = -animation->fparam1;
+                        }
+                        other->playback = 0.0f;
+                    }
+                }
+            } else if (finished == 0) {
+                for (i = 0; i < group->count; i++) {
+                    group->forces[i]->flags &= 0xff7f;
+                }
+            }
+        } else {
+            i16 moved[MAX_FORCES];
+
+            NuMemSet128(moved, 0, sizeof(moved) / 16);
+            for (i = 0; i < group->count; i++) {
+                other = group->forces[i];
+                if (moved[other->index] == 0) {
+                    animation = NuSpecialGetInstAnim(&other->special);
+                    NuSpecialSetNoVisiTest(&other->special, animation != NULL && animation->playing ? 1 : 0);
+                    if ((other->flags & 3) == 0 && animation != NULL) {
+                        if (animation->playing) {
+                            PlayAnim(animation, &other->playback, FRAMETIME * 5.0f, 0);
+                            moved[other->index] = 1;
+                        } else {
+                            animation->playing = 1;
+                            animation->tfactor = -animation->fparam1;
+                            other->playback = -1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 void UpdateProximityObject(WORLDINFO *world, GIZFORCE *force) {
     NUINSTANIM *animation;
 
@@ -1845,4 +2025,1380 @@ void UpdateProximityObject(WORLDINFO *world, GIZFORCE *force) {
         return;
     }
     HitForceJudder();
+}
+
+void ProcessAnimGroup(GIZFORCE *force, float *offset) {
+    GIZFORCEGROUP *group;
+    GIZFORCE *other;
+    NUINSTANIM *animation;
+    float end;
+    int played = 0;
+    int finished = 0;
+    int i;
+
+    animation = NuSpecialGetInstAnim(&force->special);
+    if (animation != NULL) {
+        end = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+        if (!animation->playing && end <= animation->ltime) {
+            if ((force->flags & 1) == 0) {
+                finished = 1;
+            }
+        } else if ((force->flags & 1) == 0) {
+            force->flags &= 0xbfff;
+            PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 1);
+        }
+    }
+    group = force->group;
+    for (i = 0; i < group->count; i++) {
+        other = group->forces[i];
+        if (other != force) {
+            other->flags = force->flags;
+            animation = NuSpecialGetInstAnim(&other->special);
+            if (animation != NULL) {
+                end = NuAnimEndFrameOld(other->special.scene->instanimdata[animation->anim_ix]);
+                if (!animation->playing && end <= animation->ltime) {
+                    if ((other->flags & 1) == 0) {
+                        finished++;
+                    }
+                } else if ((other->flags & 1) == 0) {
+                    other->flags &= 0xbfff;
+                    animation->playing = 1;
+                    other->playback = force->playback;
+                    animation->tfactor = other->playback * animation->fparam1;
+                }
+            }
+        }
+    }
+    if (finished == group->count) {
+        group = force->group;
+        for (i = 0; i < group->count; i++) {
+            other = group->forces[i];
+            if (other->config->random_time + other->config->time > 0.0f) {
+                other->time_left = qrand() * (other->config->random_time * (1.0f / 65535.0f)) + other->config->time;
+            }
+            if ((other->config->flags & 0x1000) == 0) {
+                FinishForceObject(other);
+                if (other->time_left == 0.0f) {
+                    other->complete = 1;
+                }
+            } else {
+                other->finished = 1;
+            }
+            AddForcePickups(other, -1, NULL);
+            Done_AnyForce = 1;
+            if (force->complete_sfx != -1 && played == 0) {
+                played = 1;
+                PlaySfxById(force->complete_sfx, &force->position);
+            }
+        }
+    }
+}
+
+void ProcessStackForward(GIZFORCE *force, float *offset) {
+    NUINSTANIM *animation = NuSpecialGetInstAnim(&force->special);
+    float end = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+    GIZFORCE *other;
+    float height = 0.0f;
+    float scale;
+    int count;
+    int i;
+
+    if (force->config->group_index > -1) {
+        if ((force->flags & 0x80) != 0) {
+            height = force->stack_height;
+        } else {
+            height = WORLD->force_stacks[force->config->group_index].height;
+        }
+    }
+    scale = 1.0f / (end - 1.0f);
+    g_unk006620b0 = scale * (animation->ltime - 1.0f);
+    if (!animation->playing && animation->ltime > 1.0f) {
+        if ((force->flags & 1) == 0) {
+            if (FORCE_IS_STACK(force)) {
+                IncStackHeight(force, WORLD->force_stacks, force->config->group_index, force->config->type);
+            } else {
+                force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
+            }
+            if ((force->config->flags & 0x1000) == 0) {
+                FinishForceObject(force);
+                AddForcePickups(force, -1, NULL);
+                Done_AnyForce = 1;
+                if (force->complete_sfx != -1) {
+                    PlaySfxById(force->complete_sfx, &force->position);
+                }
+            }
+            force->unknown_00_2 = 0;
+            count = 0;
+            for (i = 0; i < g_unk037122b0[force->config->group_index]; i++) {
+                other = &WORLD->forces[g_unk03712220[force->config->group_index][i]];
+                if (other != NULL && !other->unknown_00_2) {
+                    count++;
+                }
+            }
+            if (count == WORLD->force_stacks[force->config->group_index].total) {
+                WORLD->force_stacks[force->config->group_index].state = 0;
+            }
+            WORLD->force_stacks[force->config->group_index].user = NULL;
+        }
+        force->flags &= 0xfffd;
+    } else if ((force->flags & 1) == 0) {
+        PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 1);
+        *offset = 0.0f;
+        if (FORCE_IS_STACK(force)) {
+            *offset = g_unk006620b0 * height;
+        }
+        if (NuSpecialExistsFn(&force->shadow_special)) {
+            animation = NuSpecialGetInstAnim(&force->shadow_special);
+            if (animation != NULL) {
+                PlayAnim(animation, &force->playback, -1.0f, 1);
+                if (force->config->type != FORCE_TYPE_STACK_Y && force->config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                    SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset, force->config->type);
+                }
+            }
+        }
+        force->unknown_00_2 = 1;
+        force->flags &= 0xbfff;
+        WORLD->force_stacks[force->config->group_index].state = 3;
+    }
+}
+
+void ProcessStackBackward(GIZFORCE *force, float *offset) {
+    NUINSTANIM *animation = NuSpecialGetInstAnim(&force->special);
+    float end = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+    GIZFORCE *other;
+    float height = 0.0f;
+    float scale;
+    int count;
+    int i;
+
+    if (force->config->group_index > -1) {
+        if ((force->flags & 0x80) != 0) {
+            height = force->stack_height;
+        } else {
+            height = WORLD->force_stacks[force->config->group_index].height;
+        }
+    }
+    scale = 1.0f / (end - 1.0f);
+    g_unk006620b4 = scale * (animation->ltime - 1.0f);
+    if (!animation->playing && animation->ltime <= 1.0f) {
+        if ((force->flags & 1) == 0) {
+            if (FORCE_IS_STACK(force)) {
+                DecStackHeight(force, WORLD->force_stacks, force->config->group_index, force->config->type);
+                force->height = 0xff;
+            } else {
+                force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
+            }
+            if ((force->config->flags & 0x1000) == 0) {
+                FinishForceObject(force);
+                force->flags &= 0xfffe;
+                if (force->complete_sfx != -1) {
+                    PlaySfxById(force->complete_sfx, &force->position);
+                }
+            }
+            force->unknown_00_2 = 0;
+            count = 0;
+            for (i = 0; i < g_unk037122b0[force->config->group_index]; i++) {
+                other = &WORLD->forces[g_unk03712220[force->config->group_index][i]];
+                if (other != NULL && !other->unknown_00_2) {
+                    count++;
+                }
+            }
+            if (count == WORLD->force_stacks[force->config->group_index].total) {
+                WORLD->force_stacks[force->config->group_index].state = 0;
+            }
+            WORLD->force_stacks[force->config->group_index].user = NULL;
+        }
+        force->flags &= 0xfffd;
+    } else if ((force->flags & 1) == 0) {
+        PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 0);
+        *offset = 0.0f;
+        if (FORCE_IS_STACK(force)) {
+            *offset = g_unk006620b4 * height;
+        }
+        if (NuSpecialExistsFn(&force->shadow_special)) {
+            animation = NuSpecialGetInstAnim(&force->shadow_special);
+            if (animation != NULL) {
+                PlayAnim(animation, &force->playback, -1.0f, 0);
+                if (force->config->type != FORCE_TYPE_STACK_Y && force->config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                    SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset, force->config->type);
+                }
+            }
+        }
+        force->flags &= 0x7fff;
+        force->unknown_00_2 = 1;
+        WORLD->force_stacks[force->config->group_index].state = 3;
+    }
+}
+
+void ProcessGeneralObject(GIZFORCE *force, float *offset) {
+    NUINSTANIM *animation = NuSpecialGetInstAnim(&force->special);
+    float time = animation->ltime;
+    int playing = animation->playing;
+    float end = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+    i16 group_index = force->config->group_index;
+    float height = 0.0f;
+    float scale;
+
+    if ((force->flags & 0x80) == 0) {
+        if (group_index > -1) {
+            height = WORLD->force_stacks[group_index].height;
+        }
+        scale = 1.0f / (end - 1.0f);
+        g_unk006620b8 = scale * (animation->ltime - 1.0f);
+        if (!playing && time >= end) {
+            if ((force->flags & 1) == 0) {
+                if (FORCE_IS_STACK(force)) {
+                    IncStackHeight(force, WORLD->force_stacks, group_index, force->config->type);
+                } else {
+                    force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
+                }
+                if ((force->config->flags & 0x1000) == 0) {
+                    FinishForceObject(force);
+                } else {
+                    force->flags |= 1;
+                }
+                AddForcePickups(force, -1, NULL);
+                Done_AnyForce = 1;
+                if (force->complete_sfx != -1 && g_unk03711b60[force->index] == 0) {
+                    g_unk03711b60[force->index] = 1;
+                    PlaySfxById(force->complete_sfx, &force->position);
+                }
+            }
+            if ((force->config->flags & 0x1000) == 0) {
+                force->flags &= 0xfffd;
+            }
+        } else if ((force->flags & 1) == 0) {
+            PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 1);
+            *offset = 0.0f;
+            if (FORCE_IS_STACK(force)) {
+                *offset = g_unk006620b8 * height;
+            }
+            if (NuSpecialExistsFn(&force->shadow_special)) {
+                animation = NuSpecialGetInstAnim(&force->shadow_special);
+                if (animation != NULL) {
+                    PlayAnim(animation, &force->playback, -1.0f, 1);
+                    if (force->config->type != FORCE_TYPE_STACK_Y && force->config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                        SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset, force->config->type);
+                    }
+                }
+            }
+            g_unk03711b60[force->index] = 0;
+        }
+    } else if (animation->ltime > 1.0f && (force->flags & 1) == 0) {
+        float stack_height = 0.0f;
+
+        *offset = 0.0f;
+        if (FORCE_IS_STACK(force)) {
+            if (group_index > -1) {
+                stack_height = WORLD->force_stacks[group_index].height;
+            }
+            scale = 1.0f / (end - 1.0f);
+            g_unk006620b8 = scale * (animation->ltime - 1.0f);
+            *offset = g_unk006620b8 * stack_height;
+        }
+        PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 0);
+        SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, *offset, force->config->type);
+        if (NuSpecialExistsFn(&force->shadow_special)) {
+            animation = NuSpecialGetInstAnim(&force->shadow_special);
+            if (animation != NULL) {
+                animation->playing = 1;
+                animation->tfactor = animation->fparam1 * force->playback;
+                if (force->config->type != FORCE_TYPE_STACK_Y && force->config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                    SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset, force->config->type);
+                }
+            }
+        }
+    }
+}
+
+extern "C" void ProcessForceObject(GIZFORCE *force) {
+    NUINSTANIM *animation = NULL;
+    NUINSTANIM *second_animation;
+    float *offset;
+
+    if ((force->flags & 0x100) != 0) {
+        return;
+    }
+    switch (force->config->type) {
+        case FORCE_TYPE_STACK_X:
+        case FORCE_TYPE_STACK_MINUS_X:
+            offset = &force->unknown_44.x;
+            force->unknown_44.y = 0.0f;
+            force->unknown_44.z = 0.0f;
+            break;
+        case FORCE_TYPE_STACK_Z:
+        case FORCE_TYPE_STACK_MINUS_Z:
+            force->unknown_44.x = 0.0f;
+            offset = &force->unknown_44.z;
+            force->unknown_44.y = 0.0f;
+            break;
+        case FORCE_TYPE_STACK_Y:
+        case FORCE_TYPE_STACK_MINUS_Y:
+            force->unknown_44.x = 0.0f;
+            offset = &force->unknown_44.y;
+            force->unknown_44.z = 0.0f;
+            break;
+        default:
+            force->unknown_44.x = 0.0f;
+            offset = &force->unknown_44.y;
+            force->unknown_44.z = 0.0f;
+            break;
+    }
+    if ((force->flags & 4) != 0) {
+        if (NuSpecialGetVisibilityFn(&force->special)) {
+            NuSpecialSetVisibility(&force->special, 0);
+            NuSpecialSetVisibility(&force->second_special, 1);
+            force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
+            AddForcePickups(force, -1, NULL);
+            Done_AnyForce = 1;
+            if (force->user != NULL) {
+                NewBuzz(force->user->player.pad->bound_pad, 0.1f);
+            }
+            force->flags = (force->flags & 0xefff) | 0x100;
+            animation = NuSpecialGetInstAnim(&force->second_special);
+            second_animation = NuSpecialGetInstAnim(&force->special);
+            if (animation != NULL && second_animation != NULL) {
+                animation->ltime = second_animation->ltime;
+            }
+            if (force->complete_sfx != -1) {
+                PlaySfxById(force->complete_sfx, &force->position);
+            }
+        }
+    } else if (force->config->type == FORCE_TYPE_PROXIMITY || (force->flags & 0x800) != 0) {
+        BlowUpForceObject(force, 1, force->user != NULL ? FindPlayerID(force->user) : -1);
+    } else {
+        switch (force->config->type) {
+            case FORCE_TYPE_GROUP:
+                animation = NuSpecialGetInstAnim(&force->special);
+                if (animation != NULL) {
+                    ProcessAnimGroup(force, offset);
+                }
+                break;
+            case FORCE_TYPE_STACK_X:
+            case FORCE_TYPE_STACK_MINUS_X:
+            case FORCE_TYPE_STACK_Y:
+            case FORCE_TYPE_STACK_MINUS_Y:
+            case FORCE_TYPE_STACK_Z:
+            case FORCE_TYPE_STACK_MINUS_Z:
+                animation = NuSpecialGetInstAnim(&force->special);
+                if (animation != NULL) {
+                    if (WORLD->force_stacks[force->config->group_index].state != 3) {
+                        WORLD->force_stacks[force->config->group_index].state = 3;
+                        WORLD->force_stacks[force->config->group_index].user = &force->user->player;
+                    } else if (WORLD->force_stacks[force->config->group_index].user != &force->user->player) {
+                        break;
+                    }
+                    if ((force->flags & 0x80) == 0) {
+                        ProcessStackForward(force, offset);
+                    } else {
+                        ProcessStackBackward(force, offset);
+                    }
+                }
+                break;
+            case 2:
+            case 0x400:
+                animation = NuSpecialGetInstAnim(&force->special);
+                if (animation != NULL) {
+                    ProcessGeneralObject(force, offset);
+                }
+                break;
+        }
+    }
+    if ((force->flags & 0x100) != 0) {
+        return;
+    }
+    if (force->user != NULL && force->user->player.hover_blend <= 0.0f) {
+        force->user->player.hover_blend = force->config->hit_points;
+    }
+    if (FORCE_IS_STACK(force) && ((animation != NULL && animation->playing) || (force->flags & 1) != 0)) {
+        SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, *offset, force->config->type);
+    } else if ((force->flags & 2) != 0) {
+        if ((force->flags & 0x38) == 0) {
+            if (force->config->type == 4) {
+                RattleForce(force, 0.0f, 0.0f, 0.0f);
+                force->user->player.hover_blend -= FRAMETIME;
+                if (force->user != NULL && force->user->player.hover_blend <= 0.0f) {
+                    AddForcePickups(force, -1, NULL);
+                    Done_AnyForce = 1;
+                    if (force->complete_sfx != -1) {
+                        PlaySfxById(force->complete_sfx, &force->position);
+                    }
+                    force->flags &= 0xff05;
+                }
+            }
+        } else if (force->hits_left > 0.0f) {
+            RattleForce(force, 0.0f, 0.0f, 0.0f);
+            force->hits_left -= FRAMETIME;
+            if (force->hits_left <= 0.0f) {
+                SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, *offset, force->config->type);
+                force->flags &= 0xff05;
+            }
+        } else {
+            force->hits_left = 0.0f;
+            SetForceOriginPos(force);
+        }
+    }
+}
+
+void ActivateBlasterForceObject(GIZFORCE *force, BOLT *bolt, int *done, int *result) {
+    SwitchOffPushBlock(force);
+    force->flags |= 0x100a;
+    if (force->config->one_time) {
+        force->flags |= 0x800;
+    }
+    ProcessForceObject(force);
+    if (bolt != NULL && bolt->owner != NULL && bolt->owner->player_controlled) {
+        NewRumble(bolt->owner->player.pad->bound_pad, 0.7f);
+    }
+    AddForcePickups(force, bolt != NULL && bolt->owner != NULL ? bolt->owner->player_index : -1, NULL);
+    *done = 1;
+    *result = 1;
+}
+
+extern "C" int SmashForce(GAMEOBJECT *object, GIZFORCE *force, BOLT *bolt, int kind, int damage, GIZFORCEBLOWUP **hit_blowup) {
+    NUVEC delta = v000;
+    GIZFORCEBLOWUP *blowup;
+    GIZFORCEBLOWUP *other;
+    PART *part = g_unk006620c0;
+    int result = 0;
+    int old_hits = 0;
+    int finished;
+    int hit;
+    int hits;
+    int done;
+    int i;
+    int j;
+
+    g_unk006620c0 = NULL;
+    g_unk006620bc = 0;
+    if (hit_blowup != NULL) {
+        *hit_blowup = NULL;
+    }
+    if (object != NULL && force != NULL && force->config->type == FORCE_TYPE_PUSH_BLOCK && (force->config->flags & 0x100) == 0) {
+        NuVecSub(&delta, &object->collision_position, &force->position);
+        if (delta.x == delta.z) {
+            if (delta.x < 0.0f) {
+                delta.x = -(qrand() * (1.0f / 65535.0f));
+                delta.z = -(qrand() * (1.0f / 65535.0f));
+            } else {
+                delta.x = qrand() * (1.0f / 65535.0f);
+                delta.z = qrand() * (1.0f / 65535.0f);
+            }
+        }
+        if (NuFabs(delta.x) > NuFabs(delta.z)) {
+            delta.z = 0.0f;
+        } else {
+            delta.x = 0.0f;
+        }
+        NuVecNorm(&delta, &delta);
+        KnockPushBlock(force, &delta);
+        return 0;
+    }
+    if (force->config->type != FORCE_TYPE_PROXIMITY && (force->config->flags & 0x100) == 0 && (force->config->flags & 6) == 0) {
+        return 0;
+    }
+    finished = 1;
+    blowup = NULL;
+    for (i = 0; i < WORLD->blownup_count; i++) {
+        other = (GIZFORCEBLOWUP *)WORLD->blownups[i];
+        if (other->force == force) {
+            blowup = other;
+            if (kind == 3 && (blowup->flags & 0x2000) != 0) {
+                return 0;
+            }
+            for (j = 0; finished && j < other->part_count; j++) {
+                if ((other->parts[j].flags & 4) != 0) {
+                    if (!Obstacle_Finished(other->parts[j].obstacle)) {
+                        finished = 0;
+                    }
+                } else if ((other->parts[j].flags & 8) != 0) {
+                    if ((other->parts[j].force->flags & 0x101) == 0) {
+                        finished = 0;
+                    }
+                }
+            }
+            if (hit_blowup != NULL) {
+                *hit_blowup = other;
+            }
+            old_hits = other->unknown_54;
+            if (!finished) {
+                return 0;
+            }
+            break;
+        }
+    }
+    hit = 0;
+    if (blowup != NULL) {
+        if (blowup->unknown_54 != 0 ||
+            !(kind == 3 || kind == 6 ||
+              (bolt != NULL && bolt->time >= bolt->lifetime && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
+               (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT) != 0) ||
+              (blowup->flags & 0x1000) != 0)) {
+            if (damage == -1) {
+                blowup->unknown_54 = 0;
+                hit = 1;
+            } else if (bolt != NULL && bolt->owner != NULL && (bolt->owner->id == 0xa0 || bolt->owner->id == 0x2a) &&
+                       bolt->owner->player_controlled) {
+                blowup->unknown_54 = 0;
+                hit = 1;
+            } else if (bolt != NULL && (((blowup->flags & 0x10000) != 0 && (bolt->flags & 1) == 0) ||
+                                        ((blowup->flags & 0x20000) != 0 && (bolt->flags & 0x20000) == 0))) {
+                g_unk006620bc = 1;
+            } else if ((blowup->flags & 0x100) == 0 ||
+                       ((bolt == NULL || bolt->owner == NULL || (bolt->owner->character_data->model_flags & 0x2000) != 0) && kind != 0 &&
+                        kind != 3)) {
+                if (blowup->unknown_54 > 0) {
+                    hits = blowup->unknown_54 - damage;
+                    if (hits < 0) {
+                        hits = 0;
+                    }
+                    blowup->unknown_54 = hits;
+                    hit = 1;
+                }
+            }
+        }
+    }
+    if (object != NULL && object->id == 0x3b) {
+        PlaySfx("Grv_GuardImpact", &force->position);
+    } else if (object != NULL && object->id == 0xbd) {
+        PlaySfx("wpn_bib_stab", &force->position);
+    } else if (bolt != NULL && bolt->type_id == 0x18) {
+        PlaySfx("imp_impacts", &force->position);
+    } else {
+        PlaySfx("SaberSmack01", &force->position);
+    }
+    done = 0;
+    if (bolt != NULL && (force->config->flags & 4) != 0 && bolt->owner != NULL && blowup != NULL &&
+        (bolt->owner->character_data->model_flags & 0x2000) == 0 && (blowup->flags & 0x100) != 0 && !UnderPlayerControl(bolt->owner)) {
+        return result;
+    }
+    if ((!hit || (blowup != NULL && blowup->unknown_54 > 0)) && force->config->type != FORCE_TYPE_BLEND && force->config->type != 4) {
+        if (blowup != NULL) {
+            if (blowup->unknown_54 == 0) {
+                return result;
+            }
+            if (hit) {
+                AddBlowUpParts(blowup, NULL);
+            }
+        }
+        if (bolt == NULL && part == NULL) {
+            if (object != NULL) {
+                NewRumble(object->player.pad->bound_pad, 0.5f);
+            }
+        } else {
+            if (blowup == NULL && (force->config->flags & 4) != 0) {
+                ActivateBlasterForceObject(force, bolt, &done, &result);
+            }
+            if (bolt != NULL && bolt->owner != NULL && bolt->owner->player_controlled) {
+                NewRumble(bolt->owner->player.pad->bound_pad, 0.5f);
+            } else if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
+                NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+            }
+        }
+    } else {
+        force->hits_left = force->config->hit_points;
+        if (kind == 2 || kind == 3 || kind == 5) {
+            if (kind == 5 && blowup != NULL && (blowup->flags & 0x800) != 0) {
+                if (object != NULL) {
+                    NewRumble(object->player.pad->bound_pad, 0.7f);
+                }
+                result = 1;
+            } else {
+                SwitchOffPushBlock(force);
+                if (force->config->type == 4) {
+                    force->flags |= 0x100;
+                }
+                force->flags |= 8;
+                if (force->config->one_time) {
+                    force->flags |= 0x1802;
+                    ProcessForceObject(force);
+                }
+                if (object != NULL) {
+                    NewRumble(object->player.pad->bound_pad, 0.7f);
+                }
+                AddForcePickups(force, -1, NULL);
+                result = 1;
+            }
+        } else if (bolt == NULL && part == NULL) {
+            if ((force->config->flags & 2) != 0 || kind == 4) {
+                if (force->config->type == 4) {
+                    force->flags |= 0x100;
+                }
+                force->flags |= 0x10;
+                if (force->config->one_time) {
+                    force->flags |= 0x1802;
+                    ProcessForceObject(force);
+                }
+                if (object != NULL) {
+                    if (blowup != NULL && blowup->unknown_55 > 0) {
+                        NewBuzz(object->player.pad->bound_pad, 0.1f);
+                    }
+                    NewRumble(object->player.pad->bound_pad, 0.7f);
+                }
+                AddForcePickups(force, -1, NULL);
+                result = 1;
+            } else {
+                if (blowup != NULL) {
+                    blowup->unknown_54 = old_hits;
+                }
+                return result;
+            }
+        } else if ((force->config->flags & 4) != 0) {
+            ActivateBlasterForceObject(force, bolt, &done, &result);
+            if (part != NULL && part->owner != NULL && ((GAMEOBJECT *)part->owner)->player_controlled) {
+                NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+            }
+            if (!done) {
+                return result;
+            }
+        } else {
+            return result;
+        }
+    }
+    if (blowup == NULL || (blowup->flags & 0x80000) == 0) {
+        HitForceJudder();
+    }
+    return result;
+}
+
+extern "C" int HitForce(GAMEOBJECT *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, int how,
+                        unsigned char *hit_flags) {
+    PART *part = g_unk006620c4;
+    GIZFORCEBLOWUP *blowup = NULL;
+    GIZFORCE *best;
+    GIZFORCE *force;
+    GIZTURRET *turret;
+    NUVEC centre;
+    NUVEC delta;
+    float force_radius;
+    float best_distance;
+    float distance;
+    int only_simple;
+    int skip_first;
+    int damage;
+    int player;
+    int i;
+    int j;
+
+    g_unk006620c4 = NULL;
+    if (WORLD->unknown_7e8 != 0) {
+        return 0;
+    }
+    if (WORLD->level_idx == 0x8c && owner != NULL && owner->player.rider == NULL && (how == 0 || how == 3 || how == 5)) {
+        only_simple = 1;
+    } else {
+        only_simple = 0;
+    }
+    if (WORLD->level_idx == 0x88 && owner != NULL && owner->player.rider == NULL) {
+        skip_first = 1;
+    } else {
+        skip_first = 0;
+    }
+    best = NULL;
+    best_distance = 1000000.0f;
+    force = WORLD->forces;
+    for (i = 0; i < WORLD->force_count; i++, force++) {
+        if (!NuSpecialGetVisibilityFn(&force->special)) {
+            continue;
+        }
+        if (bolt != NULL) {
+            if (force->config->type != FORCE_TYPE_BLEND && force->config->type != FORCE_TYPE_PUSH_BLOCK && force->platform != -1) {
+                continue;
+            }
+        } else if (HitForceReject(force)) {
+            continue;
+        }
+        if (how == 1) {
+            if ((force->config->flags & 4) == 0) {
+                continue;
+            }
+        } else if (how == 2 || how == 3 || how == 5) {
+            if (force->config->type != FORCE_TYPE_PROXIMITY && (force->config->flags & 0x100) == 0) {
+                continue;
+            }
+        }
+        if (only_simple &&
+            (force->turret_index != -1 ||
+             (force->blow_up_index != -1 &&
+              (force == LevForceObj[0] || force == LevForceObj[1] || force == LevForceObj[2] || force == LevForceObj[3] ||
+               force == LevForceObj[4] || force == LevForceObj[5] || force == LevForceObj[6] || force == LevForceObj[7] ||
+               force == LevForceObj[8] || force == LevForceObj[9] || force == LevForceObj[10] || force == LevForceObj[11] ||
+               force == LevForceObj[12] || force == LevForceObj[13] || force == LevForceObj[14] || force == LevForceObj[15])))) {
+            NewRumble(owner->player.pad->bound_pad, 0.5f);
+            continue;
+        }
+        if (skip_first && (force == LevForceObj[0] || force == LevForceObj[1] || force == LevForceObj[2] || force == LevForceObj[3])) {
+            continue;
+        }
+        if (maximum->x < force->minimum.x || minimum->x > force->maximum.x || maximum->z < force->minimum.z ||
+            minimum->z > force->maximum.z || maximum->y < force->minimum.y || minimum->y > force->maximum.y) {
+            continue;
+        }
+        for (j = count - 1; j >= 0; j--) {
+            NuSpecialGetRadius(&force->special, &centre, &force_radius);
+            if (SphereSphereOverlap(&force->position, force_radius, &points[j], radius)) {
+                distance = NuVecDistSqr(owner != NULL ? &owner->collision_position : &points[j], &force->position, NULL);
+                if (distance < best_distance) {
+                    best_distance = distance;
+                    best = force;
+                }
+                break;
+            }
+        }
+    }
+    if (best != NULL && (bolt == NULL || !HitForceReject(best))) {
+        if (how == 2 || how == 5) {
+            damage = -1;
+        } else {
+            damage = 1;
+            if (bolt != NULL) {
+                damage = GetBoltTypeByID(bolt->type_id, WORLD)->damage;
+                if (ExtrasCheats[7].on && (bolt->flags & 1) != 0) {
+                    damage *= 2;
+                }
+            }
+        }
+        turret = FindTurretByHSpecial(WORLD->turret_sys, &best->special, NULL);
+        if (turret != NULL) {
+            player = -1;
+            if (owner != NULL) {
+                player = FindPlayerID(owner);
+            }
+            HitTurret(WORLD->turret_sys, turret, &force->position, player, player == -1 ? 0 : damage);
+        } else {
+            g_unk006620c0 = part;
+            if (!SmashForce(owner, best, bolt, how, damage, &blowup) && bolt != NULL && blowup != NULL && blowup->unknown_54 == 0 &&
+                (bolt->flags & 0x4000) == 0) {
+                NuVecSub(&delta, &best->position, &bolt->position);
+                NuVecNorm(&delta, &delta);
+                AddDeflectedBolt(bolt, &bolt->direction, &delta, hit_flags);
+            }
+        }
+        AlertSurroundingCreatures(owner, points);
+    }
+    return (int)best;
+}
+
+static GIZFORCE *FindForceByIndex(WORLDINFO *world, int index) {
+    GIZFORCE *force = world->forces;
+    int i;
+
+    for (i = 0; force != NULL; i++, force++) {
+        if (force->config == NULL || force->config->index == index) {
+            break;
+        }
+    }
+    if (i < MAX_FORCES && force != NULL && force->config != NULL) {
+        return force;
+    }
+    return NULL;
+}
+
+/* The box around a box that a matrix has turned. */
+#define GROW_BOUND(low, high, value)                                                                                                       \
+    if ((value) < (low)) {                                                                                                                 \
+        (low) = (value);                                                                                                                   \
+    } else if ((value) >= (high)) {                                                                                                        \
+        (high) = (value);                                                                                                                  \
+    }
+
+#define GROW_BOUNDS(low, high, point)                                                                                                      \
+    GROW_BOUND((low).x, (high).x, (point).x)                                                                                               \
+    GROW_BOUND((low).y, (high).y, (point).y)                                                                                               \
+    GROW_BOUND((low).z, (high).z, (point).z)
+
+extern "C" void ResetForce(WORLDINFO *world) {
+    GIZFORCE *force;
+    GIZFORCE *previous;
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC corners[8];
+    NUMTX matrix;
+    NUMTX *force_matrix;
+    int done[208];
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float height;
+    float scale;
+    u64 bit;
+    int count;
+    int index;
+    int i;
+    int j;
+
+    if (world->unknown_7e8 != 0) {
+        return;
+    }
+    world->twin_force_count = 0;
+    memset(g_unk037122b0, 0, sizeof(g_unk037122b0));
+    memset(g_unk03712220, -1, sizeof(g_unk03712220));
+    SetupForceGlobalArray(world);
+    force = world->forces;
+    if (world->unknown_848 == 0 && WORLD->force_count > 0) {
+        for (i = 0; i < WORLD->force_count; i++) {
+            if (NuSpecialGetVisibilityFn(&force[i].special)) {
+                world->unknown_818[i / 64] |= (u64)1 << (i % 64);
+            }
+        }
+        world->unknown_848 = 1;
+    }
+    for (i = 0; i < world->force_count; i++, force++) {
+        force->playback = 0.0f;
+        force->unknown_44.x = 0.0f;
+        force->unknown_44.y = 0.0f;
+        force->unknown_44.z = 0.0f;
+        force->screen_position.z = 0.0f;
+        force->flags = (force->flags & 0xfefc) | 0x4000;
+        force->time_left = qrand() * (force->config->random_time * (1.0f / 65535.0f)) + force->config->time;
+        force->height = 0xff;
+        force->unknown_00_2 = 0;
+        if (FORCE_IS_STACK(force)) {
+            g_unk03712220[force->config->group_index][g_unk037122b0[force->config->group_index]] = i;
+            g_unk037122b0[force->config->group_index]++;
+        }
+        force->hits_left = 0.0f;
+        force->platform = -1;
+        if (world->terrain != NULL) {
+            force->platform = FindPlatInst(NuSpecialGetInstanceix(&force->special));
+        }
+        NuSpecialGetBounds(&force->special, &minimum, &maximum);
+        force_matrix = (NUMTX *)NuSpecialGetInstAnim(&force->special);
+        if (force_matrix == NULL) {
+            force_matrix = NuSpecialGetDrawMtx(&force->special);
+        }
+        matrix = *force_matrix;
+        corners[0].x = minimum.x;
+        corners[0].y = minimum.y;
+        corners[0].z = minimum.z;
+        corners[1].x = maximum.x;
+        corners[1].y = minimum.y;
+        corners[1].z = minimum.z;
+        corners[2].x = maximum.x;
+        corners[2].y = minimum.y;
+        corners[2].z = maximum.z;
+        corners[3].x = minimum.x;
+        corners[3].y = minimum.y;
+        corners[3].z = maximum.z;
+        corners[4].x = minimum.x;
+        corners[4].y = maximum.y;
+        corners[4].z = minimum.z;
+        corners[5].x = maximum.x;
+        corners[5].y = maximum.y;
+        corners[5].z = minimum.z;
+        corners[6].x = maximum.x;
+        corners[6].y = maximum.y;
+        corners[6].z = maximum.z;
+        corners[7].x = minimum.x;
+        corners[7].y = maximum.y;
+        corners[7].z = maximum.z;
+        for (j = 0; j < 8; j++) {
+            NuVecMtxTransform(&corners[j], &corners[j], &matrix);
+        }
+        minimum.x = minimum.y = minimum.z = 1000000000.0f;
+        maximum.x = maximum.y = maximum.z = -1000000.0f;
+        GROW_BOUNDS(minimum, maximum, corners[0])
+        GROW_BOUNDS(minimum, maximum, corners[1])
+        GROW_BOUNDS(minimum, maximum, corners[2])
+        GROW_BOUNDS(minimum, maximum, corners[3])
+        GROW_BOUNDS(minimum, maximum, corners[4])
+        GROW_BOUNDS(minimum, maximum, corners[5])
+        GROW_BOUNDS(minimum, maximum, corners[6])
+        GROW_BOUNDS(minimum, maximum, corners[7])
+        force->position.x = (maximum.x - minimum.x) * 0.5f + minimum.x;
+        force->position.y = (maximum.y - minimum.y) * 0.5f + minimum.y;
+        force->position.z = (maximum.z - minimum.z) * 0.5f + minimum.z;
+        force->minimum = minimum;
+        force->maximum = maximum;
+    }
+    Obstacles_FixUp(world);
+    if (world->level_progress != NULL) {
+        force = world->forces;
+        for (i = 0; i < world->force_count; i++, force++) {
+            bit = (u64)1 << (i % 64);
+            if ((world->level_progress->forces_complete[i / 64] & bit) != 0) {
+                if (force->config->type == FORCE_TYPE_PROXIMITY ||
+                    ((force->config->flags & 0x100) != 0 && (world->level_progress->forces_blown_up[i / 64] & bit) != 0) ||
+                    ((force->config->flags & 0x8000) != 0 && (world->level_progress->forces_blown_up[i / 64] & bit) != 0) ||
+                    force->config->type == 0x2000) {
+                    BlowUpForceObject(force, 0, -1);
+                } else if (force->config->type == FORCE_TYPE_BLEND) {
+                    NuSpecialSetVisibility(&force->special, 0);
+                    force->flags |= 0x100;
+                } else {
+                    CompleteForceObject(force, NULL);
+                }
+            }
+            if ((world->level_progress->forces_pickups_done[i / 64] & bit) != 0) {
+                force->unknown_00_3 = 1;
+            }
+        }
+        for (i = 0; i < MAX_FORCE_STACKS; i++) {
+            count = world->level_progress->force_stacks[i].height;
+            previous = NULL;
+            height = 0.0f;
+            for (j = 0; j < count; j++) {
+                index = world->level_progress->force_stacks[i].forces[j];
+                if (index == -1) {
+                    continue;
+                }
+                force = FindForceByIndex(world, index);
+                if (force == NULL) {
+                    continue;
+                }
+                SetObjToAnimEnd(&force->special, 1);
+                if (previous != NULL) {
+                    switch (force->config->type) {
+                        case FORCE_TYPE_STACK_Y:
+                        case FORCE_TYPE_STACK_MINUS_Y:
+                            height += previous->size.y;
+                            NuSpecialGetInstanceMtx(&force->special)->_31 += height;
+                            break;
+                        case FORCE_TYPE_STACK_X:
+                        case FORCE_TYPE_STACK_MINUS_X:
+                            height += previous->size.x;
+                            NuSpecialGetInstanceMtx(&force->special)->_30 += height;
+                            if (NuSpecialExistsFn(&force->shadow_special)) {
+                                NuSpecialGetInstanceMtx(&force->shadow_special)->_30 += height;
+                            }
+                            break;
+                        case FORCE_TYPE_STACK_Z:
+                        case FORCE_TYPE_STACK_MINUS_Z:
+                            height += previous->size.z;
+                            NuSpecialGetInstanceMtx(&force->special)->_32 += height;
+                            if (NuSpecialExistsFn(&force->shadow_special)) {
+                                NuSpecialGetInstanceMtx(&force->shadow_special)->_32 += height;
+                            }
+                            break;
+                    }
+                }
+                IncStackHeight(force, world->force_stacks, i, force->config->type);
+                force->finished = 1;
+                previous = force;
+            }
+        }
+    }
+    memset(done, 0, sizeof(done));
+    force = world->forces;
+    for (i = 0; i < world->force_count; i++, force++) {
+        if (force->config->type == FORCE_TYPE_GROUP && done[force->config->group_index] == 0) {
+            for (j = 0; j < force->group->count; j++) {
+                NuSpecialGetBounds(&force->special, &minimum, &maximum);
+                x += (maximum.x - minimum.x) * 0.5f + minimum.x;
+                y += (maximum.y - minimum.y) * 0.5f + minimum.y;
+                z += (maximum.z - minimum.z) * 0.5f + minimum.z;
+            }
+            if (j > 0) {
+                scale = 1.0f / j;
+                force->group->position.x = x * scale;
+                force->group->position.y = y * scale;
+                force->group->position.z = z * scale;
+            }
+            done[force->config->group_index] = 1;
+        }
+    }
+    memset(done, 0, sizeof(done));
+    force = world->forces;
+    for (i = 0; i < world->force_count; i++, force++) {
+        if (force->config->type == FORCE_TYPE_GROUP && done[force->config->group_index] == 0) {
+            for (j = 0; j < force->group->count; j++) {
+                if (force->group->forces[j] != force) {
+                    if (force->group->forces[j]->process_sfx == -1) {
+                        force->group->forces[j]->process_sfx = force->process_sfx;
+                    }
+                    if (force->group->forces[j]->complete_sfx == -1) {
+                        force->group->forces[j]->complete_sfx = force->complete_sfx;
+                    }
+                }
+            }
+            done[force->config->group_index] = 1;
+        }
+    }
+}
+
+extern "C" void ResetBlowUps(WORLDINFO *world) {
+    GIZFORCEBLOWUP *blowup;
+    int visible;
+    int piece;
+    int i;
+    int j;
+
+    if (world->unknown_7e8 != 0) {
+        return;
+    }
+    piece = 0;
+    for (i = 0; i < world->blownup_count; i++) {
+        blowup = (GIZFORCEBLOWUP *)world->blownups[i];
+        blowup->unknown_54 = blowup->unknown_55;
+        for (j = 0; j < blowup->part_count; j++) {
+            if ((blowup->parts[j].flags & 0xc) == 0) {
+                if ((blowup->flags & 8) != 0) {
+                    if ((world->level_progress->minikits_taken & (1 << piece)) != 0) {
+                        visible = 0;
+                    } else {
+                        continue;
+                    }
+                } else if ((blowup->parts[j].flags & 3) != 0) {
+                    visible = blowup->parts[j].flags & 1;
+                    if (visible) {
+                        continue;
+                    }
+                } else {
+                    visible = 0;
+                }
+                if (NuSpecialExistsFn(&blowup->parts[j].special)) {
+                    if ((blowup->parts[j].flags & 0x10) != 0 && blowup->force->complete) {
+                        visible = 1;
+                    }
+                    NuSpecialSetVisibility(&blowup->parts[j].special, visible);
+                }
+            }
+        }
+        if ((blowup->flags & 8) != 0) {
+            if ((world->level_progress->minikits_taken & (1 << piece)) != 0) {
+                blowup->force->flags |= 0x101;
+                BlowUpForceObject(blowup->force, 0, -1);
+            }
+            piece++;
+        }
+    }
+}
+
+extern "C" void UpdateForce(WORLDINFO *world) {
+    NUVEC positions[MAX_FORCE_GROUPS];
+    unsigned char counts[MAX_FORCE_GROUPS];
+    i16 played[MAX_FORCES];
+    GIZFORCE *force;
+    GIZFORCE *other;
+    GIZFORCE_CONFIG *config;
+    GIZFORCEGROUP *group;
+    NUINSTANIM *animation;
+    NUINSTANIM *shadow_animation;
+    NUVEC position;
+    NUVEC minimum;
+    NUVEC maximum;
+    NUVEC corners[8];
+    NUMTX decal_matrix;
+    NUMTX matrix;
+    NUMTX *force_matrix;
+    float *offset;
+    float height;
+    float scale;
+    i16 group_index;
+    int count;
+    int i;
+    int j;
+    int k;
+
+    if (world->unknown_7e8 != 0) {
+        return;
+    }
+    NuMemSet128(played, 0, sizeof(played) / 16);
+    NuMemSet128(counts, 0, sizeof(counts) / 16);
+    NuMemSet128(positions, 0, 0x90);
+    NuMemSet128(g_unk03712160, 0, sizeof(g_unk03712160) / 16);
+    for (i = 0; i < world->force_count; i++) {
+        force = &world->forces[i];
+        config = force->config;
+        if (force->unknown_21_5) {
+            continue;
+        }
+        if ((config->type == FORCE_TYPE_PROXIMITY || config->type == 0x2000 || config->type == FORCE_TYPE_PUSH_BLOCK) &&
+            NuSpecialExistsFn(&force->decal_special) && !force->unknown_21_1 && !NuSpecialGetVisibilityFn(&force->special)) {
+            if (force->decal_time > 0.0f) {
+                force->decal_time -= FRAMETIME;
+                decal_matrix = *NuSpecialGetMtx(&force->decal_special);
+                if (config->type == FORCE_TYPE_PUSH_BLOCK) {
+                    decal_matrix._30 = NuSpecialGetInstanceMtx(&force->decal_special)->_30;
+                    decal_matrix._31 = NuSpecialGetInstanceMtx(&force->decal_special)->_31;
+                    decal_matrix._32 = NuSpecialGetInstanceMtx(&force->decal_special)->_32;
+                }
+                position = *(NUVEC *)&decal_matrix._30;
+                *(NUVEC *)&decal_matrix._30 = v000;
+                NuMtxScaleU(&decal_matrix, 1.0f - force->decal_time * 10.0f);
+                *(NUVEC *)&decal_matrix._30 = position;
+                NuSpecialSetDrawMtx(&force->decal_special, &decal_matrix);
+            } else {
+                force->unknown_21_1 = 1;
+            }
+        }
+        if (config->type == FORCE_TYPE_BLEND && !NuSpecialGetVisibilityFn(&force->special)) {
+            if (force->complete && config->random_time + config->time > 0.0f) {
+                force->time_left -= FRAMETIME;
+                if (force->time_left <= 0.0f) {
+                    NuSpecialSetVisibility(&force->special, 1);
+                    force->flags &= 0xfee7;
+                }
+            }
+        }
+        if (force->complete) {
+            continue;
+        }
+        if (force->platform != -1 && NuSpecialGetVisibilityFn(&force->special) && NuSpecialGetInstAnim(&force->special) != NULL &&
+            NuSpecialGetInstAnim(&force->special)->playing && (config->flags & 0x400) == 0) {
+            AddShoveObject(&force->special, (u16)force->platform);
+        }
+        if (Player[0] != NULL && Player[0]->player.gizforce_los_info != NULL) {
+            Player[0]->player.gizforce_los_info->times[i] += FRAMETIME;
+        }
+        if (Player[1] != NULL && Player[1]->player.gizforce_los_info != NULL) {
+            Player[1]->player.gizforce_los_info->times[i] += FRAMETIME;
+        }
+        switch (config->type) {
+            case FORCE_TYPE_STACK_X:
+            case FORCE_TYPE_STACK_MINUS_X:
+                offset = &force->unknown_44.x;
+                force->unknown_44.z = 0.0f;
+                force->unknown_44.y = 0.0f;
+                break;
+            case FORCE_TYPE_STACK_Z:
+            case FORCE_TYPE_STACK_MINUS_Z:
+                force->unknown_44.x = 0.0f;
+                offset = &force->unknown_44.z;
+                force->unknown_44.y = 0.0f;
+                break;
+            case FORCE_TYPE_STACK_Y:
+            case FORCE_TYPE_STACK_MINUS_Y:
+                force->unknown_44.x = 0.0f;
+                offset = &force->unknown_44.y;
+                force->unknown_44.z = 0.0f;
+                break;
+            default:
+                force->unknown_44.x = 0.0f;
+                offset = &force->unknown_44.y;
+                force->unknown_44.z = 0.0f;
+                break;
+        }
+        if ((force->flags & 0x18) != 0) {
+            ProcessForceObject(force);
+        }
+        if (force->hits_left > 0.0f) {
+            force->hits_left -= FRAMETIME;
+            if (force->hits_left <= 0.0f) {
+                SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, force->unknown_44.y, config->type);
+                force->flags &= 0xfffd;
+            }
+        } else {
+            force->hits_left = 0.0f;
+        }
+        if (config->type == FORCE_TYPE_BLEND) {
+        } else if (config->type == FORCE_TYPE_GROUP) {
+            if (g_unk03712160[config->group_index] == 0 && NuSpecialGetVisibilityFn(&force->special)) {
+                UpdateAnimGroup(world, force);
+            }
+        } else if (config->type == 0x2000) {
+            if ((force->flags & 2) != 0) {
+                UpdateProximityObject(world, force);
+            }
+        } else {
+            group_index = config->group_index;
+            animation = NuSpecialGetInstAnim(&force->special);
+            NuSpecialSetNoVisiTest(&force->special, animation != NULL && animation->playing ? 1 : 0);
+            if ((force->flags & 1) != 0) {
+                if ((force->flags & 2) != 0) {
+                    force->flags &= 0xfffc;
+                }
+                if (config->type == 0x400 && force->time_left >= 0.0f) {
+                    force->time_left -= FRAMETIME;
+                    if (force->time_left <= 0.0f) {
+                        force->flags &= 0xfffe;
+                        animation->playing = 1;
+                        animation->tfactor = -animation->fparam1;
+                        force->playback = 0.0f;
+                    }
+                }
+            } else if ((force->flags & 3) == 0 && animation != NULL) {
+                if ((force->flags & 0x80) != 0) {
+                    if (!animation->playing && animation->ltime <= 1.0f && (force->flags & 2) == 0) {
+                        force->flags &= 0xfffe;
+                        animation->playing = 1;
+                        animation->tfactor = animation->fparam1;
+                        if (CONFIG_IS_STACK(config)) {
+                            force->playback = 1.0f;
+                        }
+                    } else if (animation->playing) {
+                        if (force->special.scene->instanimdata[animation->anim_ix] != NULL) {
+                            scale = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+                            *offset = 0.0f;
+                            height = 0.0f;
+                            if (CONFIG_IS_STACK(config)) {
+                                height = force->stack_height;
+                                force->unknown_00_2 = 1;
+                                WORLD->force_stacks[config->group_index].state = 3;
+                            }
+                            scale = 1.0f / (scale - 1.0f);
+                            g_unk006620ac = scale * (animation->ltime - 1.0f);
+                            *offset = g_unk006620ac * height;
+                            PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 1);
+                            SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, *offset, config->type);
+                            if (NuSpecialExistsFn(&force->shadow_special)) {
+                                shadow_animation = NuSpecialGetInstAnim(&force->shadow_special);
+                                if (shadow_animation != NULL) {
+                                    PlayAnim(shadow_animation, &force->playback, -1.0f, 1);
+                                    if (config->type != FORCE_TYPE_STACK_Y && config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                                        SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset,
+                                                       config->type);
+                                    }
+                                }
+                            }
+                            if (force->process_sfx != -1) {
+                                PlaySfxById(force->process_sfx, &force->position);
+                            }
+                        }
+                    } else {
+                        force->flags |= 1;
+                        animation->playing = 0;
+                        if (CONFIG_IS_STACK(config)) {
+                            WORLD->force_stacks[config->group_index].state = 0;
+                            force->unknown_00_2 = 0;
+                            count = 0;
+                            for (k = 0; k < g_unk037122b0[config->group_index]; k++) {
+                                other = &WORLD->forces[g_unk03712220[config->group_index][k]];
+                                if (other != NULL && !other->unknown_00_2) {
+                                    count++;
+                                }
+                            }
+                            if (count == WORLD->force_stacks[config->group_index].total) {
+                                WORLD->force_stacks[config->group_index].state = 0;
+                            }
+                        }
+                        if ((force->flags & 0x8000) == 0) {
+                            force->flags |= 0x8000;
+                            if (force->return_sfx != -1) {
+                                PlaySfxById(force->complete_sfx, &force->position);
+                            }
+                        }
+                    }
+                } else if (!animation->playing && animation->ltime > 1.0f && (force->flags & 2) == 0) {
+                    force->flags &= 0xfffe;
+                    animation->playing = 1;
+                    animation->tfactor = -animation->fparam1;
+                    if (CONFIG_IS_STACK(config)) {
+                        force->playback = -1.0f;
+                    }
+                } else if (animation->playing) {
+                    if (force->special.scene->instanimdata[animation->anim_ix] != NULL) {
+                        scale = NuAnimEndFrameOld(force->special.scene->instanimdata[animation->anim_ix]);
+                        *offset = 0.0f;
+                        height = 0.0f;
+                        if (CONFIG_IS_STACK(config)) {
+                            height = world->force_stacks[group_index].height;
+                            force->unknown_00_2 = 1;
+                            WORLD->force_stacks[config->group_index].state = 3;
+                        }
+                        scale = 1.0f / (scale - 1.0f);
+                        g_unk006620ac = scale * (animation->ltime - 1.0f);
+                        *offset = g_unk006620ac * height;
+                        PlayAnim(animation, &force->playback, FRAMETIME * 5.0f, 0);
+                        SetForceOffset(NuSpecialGetInstanceMtx(&force->special), force->origin, *offset, config->type);
+                        if (NuSpecialExistsFn(&force->shadow_special)) {
+                            shadow_animation = NuSpecialGetInstAnim(&force->shadow_special);
+                            if (shadow_animation != NULL) {
+                                PlayAnim(shadow_animation, &force->playback, -1.0f, 0);
+                                if (config->type != FORCE_TYPE_STACK_Y && config->type != FORCE_TYPE_STACK_MINUS_Y) {
+                                    SetForceOffset(NuSpecialGetInstanceMtx(&force->shadow_special), force->shadow_origin, *offset,
+                                                   config->type);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ((force->flags & 0x4000) == 0) {
+                        force->flags |= 0x4000;
+                        if (force->return_sfx != -1) {
+                            PlaySfxById(force->return_sfx, &force->position);
+                        }
+                    }
+                    if (CONFIG_IS_STACK(config)) {
+                        if ((signed char)force->height != -1 &&
+                            (signed char)force->height == WORLD->force_stacks[config->group_index].count - 1) {
+                            DecStackHeight(force, WORLD->force_stacks, config->group_index, config->type);
+                        }
+                        force->flags &= 0xfffe;
+                        force->stack_height = 0.0f;
+                        force->unknown_00_2 = 0;
+                        count = 0;
+                        for (k = 0; k < g_unk037122b0[config->group_index]; k++) {
+                            other = &WORLD->forces[g_unk03712220[config->group_index][k]];
+                            if (other != NULL && !other->unknown_00_2) {
+                                count++;
+                            }
+                        }
+                        if (count == WORLD->force_stacks[config->group_index].total) {
+                            WORLD->force_stacks[config->group_index].state = 0;
+                        }
+                        force->height = 0xff;
+                    }
+                }
+            }
+            if (config->type != 4 && !CONFIG_IS_STACK(config) && config->type != FORCE_TYPE_PUSH_BLOCK) {
+                SetForceOriginPos(force);
+            }
+        }
+        animation = NuSpecialGetInstAnim(&force->special);
+        if ((animation != NULL && animation->playing) || (force->flags & 0x82) != 0 || force->config->type == FORCE_TYPE_PUSH_BLOCK) {
+            NuSpecialGetBounds(&force->special, &minimum, &maximum);
+            force_matrix = (NUMTX *)animation;
+            if (force_matrix == NULL) {
+                force_matrix = NuSpecialGetDrawMtx(&force->special);
+            }
+            matrix = *force_matrix;
+            corners[0].x = minimum.x;
+            corners[0].y = minimum.y;
+            corners[0].z = minimum.z;
+            corners[1].x = maximum.x;
+            corners[1].y = minimum.y;
+            corners[1].z = minimum.z;
+            corners[2].x = maximum.x;
+            corners[2].y = minimum.y;
+            corners[2].z = maximum.z;
+            corners[3].x = minimum.x;
+            corners[3].y = minimum.y;
+            corners[3].z = maximum.z;
+            corners[4].x = minimum.x;
+            corners[4].y = maximum.y;
+            corners[4].z = minimum.z;
+            corners[5].x = maximum.x;
+            corners[5].y = maximum.y;
+            corners[5].z = minimum.z;
+            corners[6].x = maximum.x;
+            corners[6].y = maximum.y;
+            corners[6].z = maximum.z;
+            corners[7].x = minimum.x;
+            corners[7].y = maximum.y;
+            corners[7].z = maximum.z;
+            for (j = 0; j < 8; j++) {
+                NuVecMtxTransform(&corners[j], &corners[j], &matrix);
+            }
+            minimum.x = minimum.y = minimum.z = 1000000000.0f;
+            maximum.x = maximum.y = maximum.z = -1000000.0f;
+            GROW_BOUNDS(minimum, maximum, corners[0])
+            GROW_BOUNDS(minimum, maximum, corners[1])
+            GROW_BOUNDS(minimum, maximum, corners[2])
+            GROW_BOUNDS(minimum, maximum, corners[3])
+            GROW_BOUNDS(minimum, maximum, corners[4])
+            GROW_BOUNDS(minimum, maximum, corners[5])
+            GROW_BOUNDS(minimum, maximum, corners[6])
+            GROW_BOUNDS(minimum, maximum, corners[7])
+            force->position.x = (maximum.x - minimum.x) * 0.5f + minimum.x;
+            force->position.y = (maximum.y - minimum.y) * 0.5f + minimum.y;
+            force->position.z = (maximum.z - minimum.z) * 0.5f + minimum.z;
+            force->minimum = minimum;
+            force->maximum = maximum;
+        }
+        group = force->group;
+        if (group != NULL) {
+            positions[config->group_index].x += force->position.x;
+            positions[config->group_index].y += force->position.y;
+            positions[config->group_index].z += force->position.z;
+            counts[config->group_index]++;
+            if (counts[config->group_index] == force->group->count) {
+                scale = 1.0f / group->count;
+                group->position.x = scale * positions[config->group_index].x;
+                group->position.y = scale * positions[config->group_index].y;
+                group->position.z = scale * positions[config->group_index].z;
+            }
+        }
+        ForceUpdateSfx(i, force, played);
+    }
 }
