@@ -99,9 +99,9 @@ extern "C" {
     extern float DEFAULT_MOVE_RANGE;
     extern struct nugspline_s *ObstacleCamSpl;
     extern int disable_narrow_socks;
-    extern int g_unk0066a2b8; /* how often the players died in the area */
-    extern int g_unk0066a2c0; /* and in the level */
-    extern int g_unk036f7b08; /* how many speeders were shot down */
+    extern int g_unk0066a2b8;          /* how often the players died in the area */
+    extern int g_unk0066a2c0;          /* and in the level */
+    extern int speeder_hitpoints_lost; /* how many speeders were shot down */
     extern float g_unk037007d0;
     extern float drop_back_in_timer;
     extern int FreePlay;
@@ -118,7 +118,7 @@ extern "C" {
     extern int g_unk03735fbc;
     float AdaptiveDifficultyChange(ADAPTIVEDIFFICULTY *difficulty, float amount);
     extern int g_unk036f60d0;
-    extern int g_unk0066b91c;
+    extern int players_cannot_exit_speeder;
     extern float g_unk038a7460; /* the least y of the normal of a floor that one stands on */
     extern int BonusArea;
     extern int LevSafePlatID[2];

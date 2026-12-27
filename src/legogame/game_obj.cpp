@@ -358,7 +358,7 @@ void DropOut(int player, int resume, int force) {
     int tertiary;
     int secondary;
     object = Player[player];
-    if (g_unk0066b91c == 0 || object->id != 0x19 || object->player.takeover_source == NULL || object->player_index == -1) {
+    if (players_cannot_exit_speeder == 0 || object->id != 0x19 || object->player.takeover_source == NULL || object->player_index == -1) {
         ReleaseTakeOver(object);
     }
     object = Player[player];
@@ -2006,7 +2006,7 @@ int KillGameObject(GAMEOBJECT *object, int reason) {
         if (message != NULL) {
             message->val += 1.0f;
         }
-        g_unk036f7b08++;
+        speeder_hitpoints_lost++;
     }
     if (!(object->character_data->model_flags & 0x2000)) {
         object->velocity.x = 0.0f;
@@ -2598,7 +2598,7 @@ int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned cha
                 goto done;
             }
             health = damage == -1 ? 0 : target->current_hp - damage;
-            if (health <= 0 && g_unk0066b91c != 0 && target->id == 0x19 && target->player.takeover_source != NULL &&
+            if (health <= 0 && players_cannot_exit_speeder != 0 && target->id == 0x19 && target->player.takeover_source != NULL &&
                 target->player_index != -1) {
                 kill_rider = 1;
             } else {

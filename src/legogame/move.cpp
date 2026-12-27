@@ -167,7 +167,6 @@ extern "C" {
     PART *FUN_004399a0(GAMEOBJECT *object, NUVEC *position, float radius, int frames, int unknown);
     GIZFORCE *FUN_004315c0(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, float range, float range_squared, int unknown,
                            int directed, int unknown_1, int bolt);
-    NUVEC *FUN_004ce9a0(WORLDINFO *world, NUVEC *position, NUVEC *direction, float range, float range_squared, int directed);
     extern float g_unk0064d564;
     extern float g_unk0064d568;
     extern float g_unk0064d56c;
@@ -180,8 +179,6 @@ extern "C" {
     void BuildItPushAwayFromEnd(GAMEOBJECT *object);
     int LevBuildIt_CanStart(WORLDINFO *world, GIZBUILDIT *buildit);
     void BuildIt_SetStepTime(GIZBUILDIT *buildit, GAMEOBJECT *object);
-    int FUN_004ce0f0(GIZSPINNER *spinner, int direction);
-    void FUN_004ce2b0(GAMEOBJECT *object, GIZSPINNER *spinner);
     extern unsigned char g_unk00643b62;
     extern float g_unk0064d578;
     extern float g_unk0064d57c;
@@ -269,7 +266,6 @@ extern "C" {
     extern int Done_AnyBeastTakeOver;
     extern int Done_AnyVehicleTakeOver;
     extern int Done_AnyGetOut;
-    extern int g_unk0066b91c;
     extern int MiniCutCam;
     extern float g_unk0064d504;
     extern float g_unk0064d4c8;
@@ -3812,13 +3808,13 @@ static void PushCode(GAMEOBJECT *object) {
         object->player.character_context = CHARACTER_CONTEXT_NONE;
     }
     if (object->player.character_context == 41) {
-        if (FUN_004ce0f0(object->player.pushed_spinner, (signed char)object->player.unknown_6a6)) {
+        if (Spinner_Push(object->player.pushed_spinner, (signed char)object->player.unknown_6a6)) {
             if (object->player_controlled) {
                 NewRumble(object->player.pad->bound_pad, 0.4f * (qrand() * (1.0f / 65535.0f)));
             }
             PlaySfx("fly_paddle_rotate_lp", &object->collision_position);
         } else if (qrand() < 0x800) {
-            FUN_004ce2b0(object, object->player.pushed_spinner);
+            Spinner_PushFail(object, object->player.pushed_spinner);
         } else {
             object->player.pushed_spinner->flags &= ~0x300;
         }
@@ -7764,7 +7760,7 @@ static void StartQuickShoot(GAMEOBJECT *object, int animation) {
             SetForceTarget(object, force);
         } else if ((part = TargetPart(object, &object->collision_position, &direction, range, range_squared, 1, bolt)) != NULL) {
             SetPartTarget(object, part);
-        } else if ((spinner = FUN_004ce9a0(WORLD, &object->collision_position, &direction, range, range_squared, 1)) != NULL) {
+        } else if ((spinner = Spinner_Target(WORLD, &object->collision_position, &direction, range, range_squared, 1)) != NULL) {
             SetSpinnerTarget(object, spinner);
         } else if ((target = TargetGameObject(object, &object->collision_position, &direction, range, range_squared, 0x200, 1, 0, bolt)) !=
                    NULL) {
@@ -8156,7 +8152,7 @@ static void FireCode(GAMEOBJECT *object, int pressed, int held, float wait, int 
                 targeted = SetForceTarget(object, force);
             } else if ((part = TargetPart(object, &origin, &direction, range, range_squared, directed, bolt_id)) != NULL) {
                 targeted = SetPartTarget(object, part);
-            } else if ((spinner = FUN_004ce9a0(WORLD, &origin, &direction, range, range_squared, directed)) != NULL) {
+            } else if ((spinner = Spinner_Target(WORLD, &origin, &direction, range, range_squared, directed)) != NULL) {
                 targeted = SetSpinnerTarget(object, spinner);
             } else if (bolt->flags & 0x200) {
                 object->player.attack_target_position.x = object->velocity.x * bolt->lifetime + range * direction.x + origin.x;
@@ -8329,7 +8325,7 @@ extern "C" void TakeOverCode(GAMEOBJECT *object, int pressed) {
     target = object->player.takeover_source;
     if (target != NULL) {
         if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
-            if (!g_unk0066b91c || target->id != 25) {
+            if (!players_cannot_exit_speeder || target->id != 25) {
                 buttons = target->player.pad->buttons_pressed;
                 if (object->flags_ef0 & 0x40000000) {
                     buttons &= ~0x40;

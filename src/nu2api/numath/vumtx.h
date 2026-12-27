@@ -49,6 +49,28 @@ static __inline void VuMtxSetRotationZ(NUMTX *m, NUANG a) {
     m->_33 = numtx_identity._33;
 }
 
+static __inline void VuMtxSetRotationY(NUMTX *m, NUANG a) {
+    float cosy = NU_COS_LUT(a);
+    float siny = NU_SIN_LUT(a);
+
+    m->_00 = cosy;
+    m->_01 = 0.0f;
+    m->_02 = -siny;
+    m->_03 = 0.0f;
+    m->_10 = numtx_identity._10;
+    m->_11 = numtx_identity._11;
+    m->_12 = numtx_identity._12;
+    m->_13 = numtx_identity._13;
+    m->_20 = siny;
+    m->_21 = 0.0f;
+    m->_22 = cosy;
+    m->_23 = 0.0f;
+    m->_30 = numtx_identity._30;
+    m->_31 = numtx_identity._31;
+    m->_32 = numtx_identity._32;
+    m->_33 = numtx_identity._33;
+}
+
 static __inline void VuMtxRotateX(NUMTX *m, NUANG a) {
     float cosx;
     float sinx;

@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/levels.cpp
 #include "legogame/levels.h"
+#include "legoapi/spinners.h"
 #include "legoapi/world.h"
 #include "legoapi/levels.h"
 #include "gameapi/gamelib/apiobject.h"
@@ -88,7 +89,6 @@ extern "C" {
     void FUN_0042f310(WORLDINFO *world);
     void FUN_004dade0(WORLDINFO *world);
     void BuildIts_StoreProgress(WORLDINFO *world);
-    void FUN_004cedf0(WORLDINFO *world);
     void FUN_00465360(WORLDINFO *world);
 }
 
@@ -289,7 +289,6 @@ extern "C" {
     void PartCollide_3D(PART *part);
 
     void BuildIt_SetToEnd(GIZBUILDIT *buildit);
-    void Spinners_Reset(WORLDINFO *world);
     void LevChatterSfx(char *name, NUVEC *position);
     extern int g_unk0064bb64;
     extern TUBE *g_unk03706590[3];
@@ -2471,7 +2470,7 @@ static void KilledTrooperCannon(GAMEOBJECT *object) {
     }
 }
 
-static void InitTrooperCannons(void) {
+void InitTrooperCannons(WORLDINFO *world) {
     memset(troopercannons, 0, sizeof(troopercannons));
 }
 
@@ -2528,7 +2527,7 @@ void HothEscapeA_Init(WORLDINFO *world) {
     LevGizObst[1] = Obstacle_Find(world, "miniscreen2");
     LevGizObst[2] = Obstacle_Find(world, "miniscreen3");
     LevGizObst[3] = Obstacle_Find(world, "miniscreen4");
-    InitTrooperCannons();
+    InitTrooperCannons(world);
     LevGizObst[4] = Obstacle_Find(world, "pads");
     LevGizObst[5] = Obstacle_Find(world, "pad_1");
     LevGizObst[6] = Obstacle_Find(world, "pad_2");
@@ -2607,7 +2606,7 @@ void HothEscapeA_Update(WORLDINFO *world) {
 }
 
 void HothEscapeB_Init(WORLDINFO *world) {
-    InitTrooperCannons();
+    InitTrooperCannons(world);
     InitLevVehicle(0xc6, "snow_mob_terrain");
     LevBuildIt[0] = BuildIt_Find(world, "minikit_build");
 }
@@ -2650,7 +2649,7 @@ void HothEscapeC_Init(WORLDINFO *world) {
     LevFlag[1] = 0;
     LevFlag[2] = 0;
     LevFlag[3] = 0;
-    InitTrooperCannons();
+    InitTrooperCannons(world);
 }
 
 void HothEscapeC_Update(WORLDINFO *world) {
@@ -5021,7 +5020,7 @@ void StoreLevelProgress(WORLDINFO *world) {
         StoreProgressPushblocks(world);
         FUN_004dade0(world);
         BuildIts_StoreProgress(world);
-        FUN_004cedf0(world);
+        Spinners_StoreProgress(world);
         FUN_00465360(world);
     }
     if (world->level_progress != NULL) {
