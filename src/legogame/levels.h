@@ -36,6 +36,8 @@ typedef struct LEVVEHICLE {
 } LEVVEHICLE;
 
 /* What the functions of the current level keep: every level uses them for its own things. */
+void ResetTrooperCannons(WORLDINFO *world, int trooper_id);
+
 extern "C" {
     extern OBSTACLE *LevGizObst[16];
     extern AIMESSAGE *LevAIMessage[8];

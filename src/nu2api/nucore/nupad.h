@@ -121,6 +121,7 @@ extern int g_profilePlayerPad;
 
 NUPAD *NuPadOpen(int port, int slot);
 void NuPadSetStatus(int gamepad, int active);
+void NuPadSetMotors(NUPAD *pad, int motor1, int motor2);
 void NuPadUpdatePads(void);
 void NuPadMapPortToPS2Port(int gamepad, int port);
 int NuPadGetFirstActivePad(void);

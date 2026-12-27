@@ -1,0 +1,77 @@
+// from saga-pc src/legogame/speederchase.cpp
+extern "C" {
+#include "gameapi/ai/aisys/aisys.h"
+#include "legoapi/levels.h"
+#include "legoapi/world.h"
+#include "legogame/game.h"
+#include "nu2api/numath/nuvec.h"
+}
+#include "legogame/levels.h"
+#include "legogame/speederchase.h"
+
+int players_going_forward = 1;
+
+void SpeederChaseA_Reset(WORLDINFO *world) {
+    ResetTrooperCannons(world, 0xf);
+    InitBikeParts();
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "SpeedersToKill", NULL);
+    LevAIMessage[1] = CheckAIMessage(gizaimessagesys, "SpeedersKilled", NULL);
+    LevAIMessage[2] = CheckAIMessage(gizaimessagesys, "Stage", NULL);
+    LevAIMessage[3] = CheckAIMessage(gizaimessagesys, "Phase", NULL);
+    LevAIMessage[4] = CheckAIMessage(gizaimessagesys, "KeepPlayersOnSpeeders", NULL);
+    LevAIMessage[5] = CheckAIMessage(gizaimessagesys, "SpeederMode", NULL);
+    players_going_forward = 1;
+}
+
+void SpeederChaseA_Panel(WORLDINFO *world) {
+    i16 targets[10];
+    unsigned char defeated[10] = {0};
+    int count;
+    int killed;
+    int i;
+
+    if (LevAIMessage[0] == NULL || LevAIMessage[1] == NULL || LevAIMessage[3] == NULL || LevAIMessage[3]->val != 1.0f ||
+        !(LevAIMessage[0]->val > 0.0f)) {
+        return;
+    }
+    count = (int)LevAIMessage[0]->val;
+    if (count > 10) {
+        count = 10;
+    }
+    killed = (int)LevAIMessage[1]->val;
+    for (i = 0; i < count; ++i) {
+        targets[i] = 0x19;
+        if (i >= count - killed) {
+            defeated[i] = 1;
+        }
+    }
+    DrawMeleeTargets(targets, defeated, count);
+}
+
+extern "C" {
+
+    int ObjIsTargetSpeeder(GAMEOBJECT *object) {
+        if (object->id != 0x19 || WORLD->level_idx != LEVEL_SPEEDERCHASEA || object->player.rider == NULL) {
+            return 0;
+        }
+        return object->player_index == -1;
+    }
+
+    int SpeedersDroppedBack(void) {
+        if (WORLD->level_idx == LEVEL_SPEEDERCHASEA && disable_narrow_socks == 0 && g_unk036f7b04 == 2) {
+            return 1;
+        }
+        return 0;
+    }
+
+    float SpeederChaseATATInOutMul(NUVEC *start, NUVEC *end) {
+        float multiplier = NuVecXZDist(start, end, NULL) * 0.125f;
+
+        if (multiplier > 1.0f) {
+            multiplier = 1.0f;
+        } else if (multiplier < 0.1f) {
+            multiplier = 0.1f;
+        }
+        return multiplier;
+    }
+}

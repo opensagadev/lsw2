@@ -33,6 +33,7 @@ extern "C" {
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
+#include "legogame/speederchase.h"
 #include "legogame/motion.h"
 #include "legogame/move.h"
 #include "legogame/players.h"
@@ -146,7 +147,7 @@ extern "C" {
     void AddExplosion(NUVEC *position, float radius, float duration, GAMEOBJECT *object, int player_index, int type);
     void GameObjectOrigin(GAMEOBJECT *object);
     int LevelCharacterID(int id);
-    float SpeederChaseATATInOutMul(NUVEC *from, NUVEC *to);
+
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void KillGameObject(GAMEOBJECT *object, int how);
     void AICreatureResumeScript(GAMEOBJECT *object);
