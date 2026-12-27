@@ -35,6 +35,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 Library functions, those with a name in functions.tsv, are excluded from the denominator.
 """
 import csv
+import json
 import os
 import sys
 from pathlib import Path
@@ -104,6 +105,7 @@ from annotated.counting import (MATCHED, NAMED, STUB, UNKNOWN, start, write_todo
 
 # --- the numbers in README.md ---------------------------------------------------
 README = ROOT / "README.md"
+MATCHING = ROOT / "matching.json"
 
 
 def readme_files(funcs, lib, by, total, pct):
@@ -111,7 +113,9 @@ def readme_files(funcs, lib, by, total, pct):
     from report import badges
     functions = sum(1 for a in funcs if a not in lib)
     named = by[NAMED][0]
-    shown = [badges.percent("exact", "exact match", pct),
+    fuzzy = json.loads(MATCHING.read_text())["progress"]["fuzzy_coverage_percent"]
+    shown = [badges.percent("fuzzy", "fuzzy match", fuzzy),
+             badges.percent("exact", "exact match", pct),
              badges.count("functions", "functions matched", by[MATCHED][0], functions)]
     runs = f"{settings.REPOSITORY}/actions/workflows/build.yml"
     link = (f" [![build](https://img.shields.io/github/actions/workflow/status/{settings.REPOSITORY}/build.yml"
@@ -121,6 +125,8 @@ def readme_files(funcs, lib, by, total, pct):
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
+- **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
+  is written but not exact counts for the part that matches, an unwritten one for nothing.
 - **Exact match**: {by[MATCHED][1]:,} of {total:,} bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, {by[MATCHED][0]:,} of {functions:,} game functions. Statically linked libraries are

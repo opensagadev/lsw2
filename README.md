@@ -1,11 +1,13 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/exact.svg" alt="exact match: 16.039%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 1,403 / 6,202" width="277" height="28">
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 16.542%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 16.039%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 1,403 / 6,202" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/starwars2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/starwars2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
+- **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
+  is written but not exact counts for the part that matches, an unwritten one for nothing.
 - **Exact match**: 277,658 of 1,731,149 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, 1,403 of 6,202 game functions. Statically linked libraries are

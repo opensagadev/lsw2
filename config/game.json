@@ -2,7 +2,7 @@
   "name": "LSW2",
   "title": "LEGO Star Wars II: The Original Trilogy",
   "exe": "LegoStarWarsII.exe",
-  "repository": "",
+  "repository": "opensagadev/starwars2",
   "compiler": "vc71",
   "code": [
     [
