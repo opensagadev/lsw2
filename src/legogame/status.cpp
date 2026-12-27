@@ -194,6 +194,7 @@ extern "C" {
 
     void StatusRumbleUpdate(void) {
         int motor;
+        float power;
         RUMBLE_PACKET_RESOURCE *rumble = StatusPacket.rumble;
         int i;
 
@@ -201,7 +202,8 @@ extern "C" {
             UpdateRumble(rumble);
             if ((&Game.options_save.rumble_1)[i] != 0 && StatusPacket.player_active[i] != 0) {
                 if (rumble->amount > 0.0f) {
-                    motor = ((rumble->amount * rumble->intensity) * 255.0f) / rumble->decay_duration;
+                    power = rumble->amount * rumble->intensity;
+                    motor = (power * 255.0f) / rumble->decay_duration;
                 } else {
                     motor = 0;
                 }
@@ -904,9 +906,9 @@ static void DrawBonusTime(STATUSPACKET *packet, float position, int alpha) {
 
 /* Draws what the packet's phase shows, and what the phases before it leave on the screen. */
 extern "C" void DrawStatusPacket(void) {
+    STATUSPACKET *packet = &StatusPacket;
     char text[256];
     char text2[256];
-    char *labels[2];
     COLLECT *collection;
     float icons_alpha;
     float icons_y;
@@ -915,12 +917,11 @@ extern "C" void DrawStatusPacket(void) {
     float ratio;
     float slide;
     float scale;
-    float x;
     float y;
     float t;
-    float start;
-    unsigned int total;
-    signed char stage;
+    float coin_y; /* the height of the players' coins */
+    int stage;
+    signed char type;
     int red;
     int green;
     int blue;
@@ -930,20 +931,21 @@ extern "C" void DrawStatusPacket(void) {
     int previous;
     int remaining;
     int align;
-    int rotation;
-    int tilt;
+    u16 rotation;
+    u16 tilt;
     int text_alpha;
-    unsigned char fade_alpha;
     int i;
+    char *title;
 
-    collection = StatusPacket.bonus != 0 ? &g_unk00641ba4 : &g_unk00641b98;
+    collection = packet->bonus != 0 ? &g_unk00641ba4 : &g_unk00641b98;
     icons_alpha = -1.0f;
     memset(StatusMiniKitDrawCache, 0, sizeof(StatusMiniKitDrawCache));
     if (GAMEDEMO != 0) {
         if (GAMEDEMO == 1 && Fade == -0.1f) {
+            char *labels[2];
             labels[0] = TTab[0x338];
             labels[1] = TTab[0x38e];
-            y = -0.75f - MENUDY * 0.5f;
+            slide = -0.75f - MENUDY * 0.5f;
             for (i = 0; i < 2; ++i) {
                 if (i == StatusDemoOption) {
                     if (menu_flash != 0) {
@@ -960,8 +962,8 @@ extern "C" void DrawStatusPacket(void) {
                     green = MENUENTRYG;
                     blue = MENUENTRYB;
                 }
-                Text3D(labels[i], 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red, green, blue);
-                y += MENUDY;
+                Text3D(labels[i], 0.0f, slide, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red, green, blue);
+                slide += MENUDY;
             }
         }
         return;
@@ -969,63 +971,66 @@ extern "C" void DrawStatusPacket(void) {
     if (Fade > -0.1f) {
         return;
     }
-    if (StatusPacket.player_count != 0) {
+    if (packet->player_count != 0) {
+        float end;
         icons_y = STATSPOSY;
-        stage = StatusPacket.phases[StatusPacket.phase];
-        switch (stage) {
+        type = packet->phases[packet->phase];
+        stage = type;
+        switch (type) {
             case STATUS_STAGE_COINS:
                 alpha = 1.0f;
-                y = value = STATSPOS2Y;
+                slide = coin_y = STATSPOS2Y;
                 scale = g_unk0064f620;
-                switch (StatusPacket.step) {
+                switch (packet->step) {
                     case 0:
                         alpha = 0.0f;
                         break;
                     case 1:
-                        alpha = StatusPacket.phase_time;
-                        t = 1.0f - (NU_COS_LUT_F(StatusPacket.phase_time / StatusPacket.phase_duration * 32768.0f) + 1.0f) * 0.5f;
-                        icons_y = (STATSPOSY - STATSPOS2Y) *
-                                      NU_SIN_LUT_F(NuFdiv(StatusPacket.phase_time, StatusPacket.phase_duration) * 16384.0f) +
+                        alpha = packet->phase_time;
+                        coin_y = 1.0f - (NU_COS_LUT_F(packet->phase_time / packet->phase_duration * 32768.0f) + 1.0f) * 0.5f;
+                        icons_y = (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(NuFdiv(packet->phase_time, packet->phase_duration) * 16384.0f) +
                                   STATSPOS2Y;
                         scale = g_unk0064f620;
-                        y = (g_unk0064f61c - STATSPOS2Y) * t + STATSPOS2Y;
-                        value = (STATSPOSY - STATSPOS2Y) * t + STATSPOS2Y;
+                        slide = (g_unk0064f61c - STATSPOS2Y) * coin_y + STATSPOS2Y;
+                        coin_y = (STATSPOSY - STATSPOS2Y) * coin_y + STATSPOS2Y;
                         break;
                     case 2:
-                        y = g_unk0064f61c;
-                        value = STATSPOSY;
+                        slide = g_unk0064f61c;
+                        coin_y = STATSPOSY;
                         scale = g_unk0064f620;
                         break;
                     case 3:
-                        alpha = 1.0f - StatusPacket.phase_time;
-                        t = 1.0f - (NU_COS_LUT_F((1.0f - StatusPacket.phase_time / StatusPacket.phase_duration) * 32768.0f) + 1.0f) * 0.5f;
-                        y = (g_unk0064f61c - STATSPOSY) * t + STATSPOSY;
-                        value = (STATSPOSY - STATSPOS2Y) * t + STATSPOS2Y;
+                        alpha = 1.0f - packet->phase_time;
+                        t = 1.0f - (NU_COS_LUT_F((1.0f - packet->phase_time / packet->phase_duration) * 32768.0f) + 1.0f) * 0.5f;
+                        slide = (g_unk0064f61c - STATSPOSY) * t + STATSPOSY;
+                        coin_y = (STATSPOSY - STATSPOS2Y) * t + STATSPOS2Y;
                         scale = (g_unk0064f620 - CoinTotalScale) * t + CoinTotalScale;
                         break;
                 }
-                if (StatusPacket.step > 0) {
+                if (packet->step > 0) {
                     for (i = 0; i < 2; ++i) {
-                        t = StatusPacket.player_active[i] != 0 ? 1.0f : DROPINALPHA;
+                        float score_x;
+                        float x;
+                        t = packet->player_active[i] != 0 ? 1.0f : DROPINALPHA;
                         if (i == 0) {
                             x = -PANEL_COINX;
-                            ratio = -PANEL_SCOREX;
+                            score_x = -PANEL_SCOREX;
                             align = 2;
                         } else {
                             x = PANEL_COINX;
-                            ratio = PANEL_SCOREX;
+                            score_x = PANEL_SCOREX;
                             align = 8;
                         }
-                        index = StatusPacket.coins_remaining[i] >= 1000 ? 0x1e5 : StatusPacket.coins_remaining[i] >= 100 ? 0x1dd : 0x1d5;
+                        index = packet->coins_remaining[i] >= 1000 ? 0x1e5 : packet->coins_remaining[i] >= 100 ? 0x1dd : 0x1d5;
                         if (WORLD->level_objects[index].active) {
-                            DrawPanel3DObject(x, value, 1.0f, PANEL_COINSCALE, PANEL_COINSCALE, PANEL_COINSCALE, 0, 0, 0,
+                            DrawPanel3DObject(x, coin_y, 1.0f, PANEL_COINSCALE, PANEL_COINSCALE, PANEL_COINSCALE, 0, 0, 0,
                                               &WORLD->level_objects[index].special, 0, t);
                         }
-                        Text_MakeScore(StatusPacket.coins_remaining[i], text2);
-                        Text3DEx((unsigned char *)text2, ratio, value, 1.0f, PANEL_SCORESCALE, PANEL_SCORESCALE, PANEL_SCORESCALE, align,
+                        Text_MakeScore(packet->coins_remaining[i], text2);
+                        Text3DEx((unsigned char *)text2, score_x, coin_y, 1.0f, PANEL_SCORESCALE, PANEL_SCORESCALE, PANEL_SCORESCALE, align,
                                  255, 191, 0, t * 128.0f);
                     }
-                    CoinTotal_Draw(*StatusPacket.score, y, scale, 1, 1.0f, 255, 191, 0);
+                    CoinTotal_Draw(*packet->score, slide, scale, 1, 1.0f, 255, 191, 0);
                 }
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
@@ -1037,87 +1042,88 @@ extern "C" void DrawStatusPacket(void) {
                 break;
             case STATUS_STAGE_MINIKIT:
                 alpha = 1.0f;
-                switch (StatusPacket.step) {
-                    case 0:
-                        alpha = 0.0f;
-                        break;
+                switch (packet->step) {
                     case 1:
-                        alpha = StatusPacket.phase_time;
-                        if (StatusPacket.phase_time < 1.0f) {
-                            t = StatusPacket.phase_time;
-                        } else if (StatusPacket.phase_time < StatusPacket.phase_duration) {
+                        alpha = packet->phase_time;
+                        if (packet->phase_time < 1.0f) {
+                            t = packet->phase_time;
+                        } else if (packet->phase_time < packet->phase_duration) {
                             t = 1.0f;
                         } else {
                             t = 1.0f;
                         }
                         value = 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f;
-                        if (StatusPacket.phase_time <= StatusPacket.phase_duration) {
+                        if (packet->phase_time <= packet->phase_duration) {
                             DrawStatusMiniKit(g_unk0066bd60, (g_unk0066bd64 - g_unk0064f604) * value + g_unk0064f604, g_unk0064f5fc,
-                                              g_unk0064f5f4, 0.0f, currentminikit, &StatusPacket, 0.0f);
+                                              g_unk0064f5f4, 0.0f, currentminikit, packet, 0.0f);
                         } else {
-                            DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, 0.0f, currentminikit,
-                                              &StatusPacket, 0.0f);
+                            DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, 0.0f, currentminikit, packet,
+                                              0.0f);
                         }
-                        count = StatusPacket.new_minikits <= 0 ? Game.area_save[StatusPacket.area_id].minikit_count : currentminikit;
+                        count = packet->new_minikits <= 0 ? Game.area_save[packet->area_id].minikit_count : currentminikit;
                         if (count < 0) {
                             count = 0;
                         }
-                        DrawMiniKitCount(value, 1.0f, count, StatusPacket.minikit_max);
+                        DrawMiniKitCount(value, 1.0f, count, packet->minikit_max);
                         break;
                     case 2:
-                        start = StatusPacket.phase_duration - 0.25f;
-                        if (StatusPacket.phase_time < start) {
-                            slide = NU_COS_LUT_F(NuFdiv(StatusPacket.phase_time, start) * 16384.0f + 49152.0f) * g_unk0064f5f4;
+                        end = packet->phase_duration - 0.25f;
+                        if (packet->phase_time < end) {
+                            slide = NU_COS_LUT_F(NuFdiv(packet->phase_time, end) * 16384.0f + 49152.0f) * g_unk0064f5f4;
                         } else {
                             slide = g_unk0064f5f4;
                         }
-                        DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, slide, currentminikit + 1,
-                                          &StatusPacket, 0.0f);
-                        count = StatusPacket.new_minikits <= 0 ? Game.area_save[StatusPacket.area_id].minikit_count : currentminikit;
+                        DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, slide, currentminikit + 1, packet,
+                                          0.0f);
+                        count = packet->new_minikits <= 0 ? Game.area_save[packet->area_id].minikit_count : currentminikit;
                         if (count < 0) {
                             count = 0;
                         }
-                        DrawMiniKitCount(1.0f, 1.0f, count, StatusPacket.minikit_max);
+                        DrawMiniKitCount(1.0f, 1.0f, count, packet->minikit_max);
                         break;
                     case 3:
-                        start = StatusPacket.phase_duration - jibberlen;
-                        if (StatusPacket.phase_time > start) {
-                            slide = (StatusPacket.phase_time - start) / jibberlen;
+                        end = packet->phase_duration - jibberlen;
+                        if (packet->phase_time > end) {
+                            slide = (packet->phase_time - end) / jibberlen;
                         } else {
                             slide = 0.0f;
                         }
                         DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, g_unk0064f5f4, currentminikit + 1,
-                                          &StatusPacket, slide);
-                        count = StatusPacket.new_minikits <= 0 ? Game.area_save[StatusPacket.area_id].minikit_count : currentminikit;
+                                          packet, slide);
+                        count = packet->new_minikits <= 0 ? Game.area_save[packet->area_id].minikit_count : currentminikit;
                         if (slide >= 0.5f) {
                             ++count;
                         }
                         if (count < 0) {
                             count = 0;
                         }
-                        DrawMiniKitCount(1.0f, (1.0f - NuFabs(NU_COS_LUT_F(slide * 32768.0f))) * 0.25f + 1.0f, count,
-                                         StatusPacket.minikit_max);
+                        t = (1.0f - NuFabs(NU_COS_LUT_F(slide * 32768.0f)));
+                        DrawMiniKitCount(1.0f, t * 0.25f + 1.0f, count, packet->minikit_max);
                         break;
                     case 4:
-                        alpha = 1.0f - StatusPacket.phase_time;
-                        t = 1.0f - (NU_COS_LUT_F(NuFdiv(StatusPacket.phase_time, StatusPacket.phase_duration) * 32768.0f) + 1.0f) * 0.5f;
+                        alpha = 1.0f - packet->phase_time;
+                        t = (NU_COS_LUT_F(NuFdiv(packet->phase_time, packet->phase_duration) * 32768.0f) + 1.0f) * 0.5f;
+                        t = 1.0f - t;
                         DrawStatusMiniKit((g_unk0064f600 - g_unk0066bd60) * t + g_unk0066bd60,
                                           (g_unk0064f608 - g_unk0066bd64) * t + g_unk0066bd64, g_unk0064f5fc,
                                           (g_unk0064f5f8 - g_unk0064f5f4) * t + g_unk0064f5f4, 1.0f,
-                                          Game.area_save[StatusPacket.area_id].minikit_count, &StatusPacket, 0.0f);
-                        t = StatusPacket.phase_time < 1.0f ? 1.0f - StatusPacket.phase_time : 0.0f;
+                                          Game.area_save[packet->area_id].minikit_count, packet, 0.0f);
+                        t = packet->phase_time < 1.0f ? 1.0f - packet->phase_time : 0.0f;
                         DrawMiniKitCount(1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f, 1.0f,
-                                         Game.area_save[StatusPacket.area_id].minikit_count, StatusPacket.minikit_max);
+                                         Game.area_save[packet->area_id].minikit_count, packet->minikit_max);
                         break;
                     case 6:
-                        alpha = 1.0f - StatusPacket.phase_time;
-                        t = StatusPacket.phase_time < 1.0f ? 1.0f - StatusPacket.phase_time : 0.0f;
-                        if (StatusPacket.phase_time < StatusPacket.phase_duration) {
+                        alpha = 1.0f - packet->phase_time;
+                        t = packet->phase_time < 1.0f ? 1.0f - packet->phase_time : 0.0f;
+                        if (packet->phase_time < packet->phase_duration) {
                             DrawMiniKitCount(1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f, 1.0f,
-                                             Game.area_save[StatusPacket.area_id].minikit_count, StatusPacket.minikit_max);
+                                             Game.area_save[packet->area_id].minikit_count, packet->minikit_max);
                             DrawStatusMiniKit(g_unk0066bd60, g_unk0066bd64, g_unk0064f5fc, g_unk0064f5f4, 1.0f,
-                                              Game.area_save[StatusPacket.area_id].minikit_count, &StatusPacket, 0.0f);
+                                              Game.area_save[packet->area_id].minikit_count, packet, 0.0f);
                         }
+                        break;
+                    case 0:
+                        alpha = 0.0f;
                         break;
                 }
                 if (alpha < 0.0f) {
@@ -1131,59 +1137,59 @@ extern "C" void DrawStatusPacket(void) {
             case STATUS_STAGE_TRUE_JEDI:
             case STATUS_STAGE_TRUE_JEDI_SCORE:
                 alpha = 1.0f;
-                switch (StatusPacket.step) {
-                    case 0:
-                        alpha = 0.0f;
-                        break;
+                switch (packet->step) {
                     case 1:
-                        alpha = StatusPacket.phase_time;
-                        t = 1.0f - (NU_COS_LUT_F(NuFdiv(StatusPacket.phase_time, StatusPacket.phase_duration) * 32768.0f) + 1.0f) * 0.5f;
+                        alpha = packet->phase_time;
+                        t = 1.0f - (NU_COS_LUT_F(NuFdiv(packet->phase_time, packet->phase_duration) * 32768.0f) + 1.0f) * 0.5f;
                         DrawBuildUpBar(0.0f, (g_unk0064f5e0 - STATSPOS2Y) * NU_SIN_LUT_F(t * 16384.0f) + STATSPOS2Y, 0, 100, 1.0f,
                                        (g_unk0064f5dc - 1.0f) * t + 1.0f);
                         break;
                     case 2:
-                        t = StatusPacket.phase_time;
+                        t = packet->phase_time;
                         if (t > 1.0f) {
                             t = 1.0f;
                         }
                         value = 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f;
-                        DrawBuildUpBar(0.0f, g_unk0064f5e0, StatusPacket.buildup_percent, 100, 1.0f, g_unk0064f5dc);
-                        sprintf(text, "%i%%", (int)StatusPacket.buildup_percent);
+                        DrawBuildUpBar(0.0f, g_unk0064f5e0, packet->buildup_percent, 100, 1.0f, g_unk0064f5dc);
+                        sprintf(text, "%i%%", (int)packet->buildup_percent);
                         Text3DEx((unsigned char *)text, 0.0f, g_unk0064f5f0, 1.0f, g_unk0064f5ec, g_unk0064f5ec, g_unk0064f5ec, 0, 255, 191,
                                  0, value * 128.0f);
                         break;
                     case 3:
-                        if (StatusPacket.phase_time < 1.0f) {
-                            t = StatusPacket.phase_time;
-                        } else if (StatusPacket.phase_time < StatusPacket.phase_duration) {
+                        if (packet->phase_time < 1.0f) {
+                            t = packet->phase_time;
+                        } else if (packet->phase_time < packet->phase_duration) {
                             t = 1.0f;
                         } else {
                             t = 1.0f;
                         }
                         t = 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f;
                         if (t < 1.0f) {
-                            value = t * 0.5f;
-                            scale = value + 1.0f;
-                            x = 1.0f - value;
-                            fade_alpha = (1.0f - t) * 64.0f;
-                            scale = scale * g_unk0064f5ec;
-                            Text3DEx((unsigned char *)"100%", 0.0f, g_unk0064f5f0, 1.0f, scale, scale, scale, 0, 255, 191, 0, fade_alpha);
-                            scale = x * g_unk0064f5ec;
-                            Text3DEx((unsigned char *)"100%", 0.0f, g_unk0064f5f0, 1.0f, scale, scale, scale, 0, 255, 191, 0, fade_alpha);
+                            float size;
+                            float shrink;
+                            size = t * 0.5f + 1.0f;
+                            shrink = 1.0f - t * 0.5f;
+                            Text3DEx((unsigned char *)"100%", 0.0f, g_unk0064f5f0, 1.0f, size * g_unk0064f5ec, size * g_unk0064f5ec,
+                                     size * g_unk0064f5ec, 0, 255, 191, 0, (1.0f - t) * 64.0f);
+                            Text3DEx((unsigned char *)"100%", 0.0f, g_unk0064f5f0, 1.0f, shrink * g_unk0064f5ec, shrink * g_unk0064f5ec,
+                                     shrink * g_unk0064f5ec, 0, 255, 191, 0, (1.0f - t) * 64.0f);
                         }
-                        DrawBuildUpBar(0.0f, g_unk0064f5e0, StatusPacket.buildup_percent, 100, 1.0f, g_unk0064f5dc);
+                        DrawBuildUpBar(0.0f, g_unk0064f5e0, packet->buildup_percent, 100, 1.0f, g_unk0064f5dc);
                         break;
                     case 6:
-                        alpha = 1.0f - StatusPacket.phase_time;
-                        if (stage == STATUS_STAGE_TRUE_JEDI_SCORE && alpha > 0.0f) {
-                            sprintf(text, "%i%%", (int)StatusPacket.buildup_percent);
+                        alpha = 1.0f - packet->phase_time;
+                        if (type == STATUS_STAGE_TRUE_JEDI_SCORE && alpha > 0.0f) {
+                            sprintf(text, "%i%%", (int)packet->buildup_percent);
                             Text3DEx((unsigned char *)text, 0.0f, g_unk0064f5f0, 1.0f, g_unk0064f5ec, g_unk0064f5ec, g_unk0064f5ec, 0, 255,
                                      191, 0, alpha * 128.0f);
                         }
-                        t = StatusPacket.phase_time < 1.0f ? 1.0f - StatusPacket.phase_time : 0.0f;
+                        t = packet->phase_time < 1.0f ? 1.0f - packet->phase_time : 0.0f;
                         t = 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f;
                         DrawBuildUpBar(0.0f, (g_unk0064f5e0 - STATSPOS2Y) * NU_SIN_LUT_F(t * 16384.0f) + STATSPOS2Y,
-                                       StatusPacket.buildup_percent, 100, 1.0f, (g_unk0064f5dc - 1.0f) * t + 1.0f);
+                                       packet->buildup_percent, 100, 1.0f, (g_unk0064f5dc - 1.0f) * t + 1.0f);
+                        break;
+                    case 0:
+                        alpha = 0.0f;
                         break;
                 }
                 if (alpha < 0.0f) {
@@ -1193,33 +1199,36 @@ extern "C" void DrawStatusPacket(void) {
                 }
                 NuStrCpy(text, TTab[0x4d]);
                 NuStrCat(text, " - ");
-                NuStrCat(text, TTab[StatusPacket.free_play != 0 ? 0x338 : 0x337]);
+                NuStrCat(text, TTab[packet->free_play != 0 ? 0x338 : 0x337]);
                 Text3DEx((unsigned char *)text, 0.0f, g_unk0064f5e8, 1.0f, g_unk0064f5e4, g_unk0064f5e4, g_unk0064f5e4, 0, 255, 255, 255,
                          alpha * 128.0f);
                 break;
             case STATUS_STAGE_NEW_CHARACTERS:
-                if (StatusPacket.step != 0) {
-                    id = StatusNewCharacterIds[StatusPacket.step - 1];
+                if (packet->step != 0) {
+                    float x;
+                    id = StatusNewCharacterIds[packet->step - 1];
                     if (id != -1) {
+                        float size;
                         DrawCollection(collection, 0.0f, g_unk00641bbc, g_unk00641bd4, NULL, 1.0f, 0);
                         x = 0.0f;
-                        y = g_unk0064f5c4;
-                        scale = 0.4f;
-                        if (StatusPacket.phase_time < 0.5f) {
-                            if (StatusPacket.phase_time > 0.25f && g_unk0066bd74 == 0) {
+                        scale = g_unk0064f5c4;
+                        size = 0.4f;
+                        if (packet->phase_time < 0.5f) {
+                            if (packet->phase_time > 0.25f && g_unk0066bd74 == 0) {
                                 PlaySfx("Char_Icon_App", NULL);
                                 g_unk0066bd74 = 1;
                             }
-                            slide = StatusPacket.phase_time + StatusPacket.phase_time;
+                            slide = packet->phase_time + packet->phase_time;
                             value = NU_SIN_LUT_F(slide * 16384.0f);
                         } else {
-                            slide = 1.0f;
-                            if (StatusPacket.phase_time < 2.0f) {
+                            if (packet->phase_time < 2.0f) {
+                                slide = 1.0f;
                                 g_unk0066bd74 = 0;
                                 g_unk0066bd78 = 0;
                                 value = 1.0f;
                             } else {
-                                ratio = StatusPacket.phase_time - 2.0f;
+                                ratio = packet->phase_time - 2.0f;
+                                slide = 1.0f;
                                 value = 1.0f - NU_SIN_LUT_F(ratio * 16384.0f);
                                 if (g_unk0066bd78 == 0) {
                                     PlaySfx("Char_Icon_Slide", NULL);
@@ -1228,30 +1237,29 @@ extern "C" void DrawStatusPacket(void) {
                                 ratio = 1.0f - (NU_COS_LUT_F(ratio * 32768.0f) + 1.0f) * 0.5f;
                                 index = CollectIndex(collection, id);
                                 if (index != -1) {
-                                    x = ratio * g_unk03724000[index].x;
-                                    y = (g_unk03724000[index].y - y) * ratio + y;
-                                    scale = (ICONSIZE * g_unk00641bd4 - 0.4f) * ratio + 0.4f;
+                                    x = (g_unk03724000[index].x - x) * ratio + x;
+                                    scale = (g_unk03724000[index].y - scale) * ratio + scale;
+                                    size = (ICONSIZE * g_unk00641bd4 - 0.4f) * ratio + 0.4f;
                                 }
                             }
                         }
-                        DrawPlayerIcon(id, x, y, 0.0f, scale, 0x1c9, slide, slide, 1);
+                        DrawPlayerIcon(id, x, scale, 0.0f, size, 0x1c9, slide, slide, 1);
                         SmartTextEx((unsigned char *)TTab[CDataList[id].name_id], 0.0f, g_unk0064f5c8, 1.0f, g_unk0064f5cc, g_unk0064f5cc,
                                     g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, value * 128.0f);
                     }
                 } else {
-                    start = -(1.0f - NuFabs(g_unk00641bbc) + 1.0f);
+                    float from = -((1.0f - NuFabs(g_unk00641bbc)) + 1.0f);
                     DrawCollection(collection, 0.0f,
-                                   (g_unk00641bbc - start) *
-                                           NU_SIN_LUT_F(NuFdiv(StatusPacket.phase_time, StatusPacket.phase_duration) * 16384.0f) +
-                                       start,
+                                   (g_unk00641bbc - from) * NU_SIN_LUT_F(NuFdiv(packet->phase_time, packet->phase_duration) * 16384.0f) +
+                                       from,
                                    g_unk00641bd4, NULL, 1.0f, 0);
                 }
                 break;
             case 6:
-                if (StatusPacket.step == 0) {
+                if (packet->step == 0) {
                     value = 1.0f;
                 } else {
-                    value = 1.0f - NuFdiv(StatusPacket.phase_time, StatusPacket.phase_duration);
+                    value = 1.0f - NuFdiv(packet->phase_time, packet->phase_duration);
                 }
                 DrawCollection(collection, 0.0f, g_unk00641bbc, g_unk00641bd4, NULL, value, 0);
                 break;
@@ -1263,21 +1271,21 @@ extern "C" void DrawStatusPacket(void) {
             case STATUS_STAGE_AREA_COMPLETE:
             case STATUS_STAGE_SUPER_STORY_COMPLETE:
             case STATUS_STAGE_MISSION:
-                if (StatusPacket.step > 0) {
-                    if (StatusPacket.phase_time < 0.5f) {
-                        t = StatusPacket.phase_time + StatusPacket.phase_time;
-                    } else if (StatusPacket.phase_time < 3.5f) {
+                if (packet->step > 0) {
+                    if (packet->phase_time < 0.5f) {
+                        t = packet->phase_time + packet->phase_time;
+                    } else if (packet->phase_time < 3.5f) {
                         t = 1.0f;
                     } else {
-                        t = 1.0f - (StatusPacket.phase_time - 3.5f) * 2.0f;
+                        t = 1.0f - (packet->phase_time - 3.5f) * 2.0f;
                     }
                     if (t > 0.0f) {
                         text_alpha = t * 128.0f;
                         if (stage == STATUS_STAGE_SUPER_STORY_COMPLETE) {
-                            sprintf(text, "%s: %s", TTab[EDataList[StatusPacket.episode_id].name_id],
-                                    TTab[EDataList[StatusPacket.episode_id].text_id]);
-                            scale = g_unk0064f644 * 0.75f;
-                            SmartTextEx((unsigned char *)text, 0.0f, g_unk0064f63c, 1.0f, scale, scale, scale, 0, g_unk0064c9dc,
+                            sprintf(text, "%s: %s", TTab[EDataList[packet->episode_id].name_id],
+                                    TTab[EDataList[packet->episode_id].text_id]);
+                            value = g_unk0064f644 * 0.75f;
+                            SmartTextEx((unsigned char *)text, 0.0f, g_unk0064f63c, 1.0f, value, value, value, 0, g_unk0064c9dc,
                                         g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x4a], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
                                         0, g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
@@ -1295,7 +1303,7 @@ extern "C" void DrawStatusPacket(void) {
                             SmartTextEx((unsigned char *)TTab[0x3d], 0.0f, 0.0f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
                                         g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == STATUS_STAGE_MISSION) {
-                            if (StatusPacket.mission_state == MISSION_STATE_COMPLETE) {
+                            if (packet->mission_state == MISSION_STATE_COMPLETE) {
                                 red = green = blue = 255;
                                 id = 0x31;
                             } else {
@@ -1318,42 +1326,44 @@ extern "C" void DrawStatusPacket(void) {
                     }
                 }
                 if (stage == STATUS_STAGE_MISSION) {
-                    if (StatusPacket.step == 0) {
+                    float end;
+                    if (packet->step == 0) {
                         icons_alpha = 0.0f;
                     } else {
-                        start = StatusPacket.phase_duration - 0.5f;
-                        if (StatusPacket.phase_time < start) {
+                        end = packet->phase_duration - 0.5f;
+                        if (packet->phase_time < end) {
                             icons_alpha = 0.0f;
                         } else {
-                            icons_alpha = (StatusPacket.phase_time - start) * 2.0f;
+                            icons_alpha = (packet->phase_time - end) * 2.0f;
                         }
                     }
-                    if (StatusPacket.mission_state == MISSION_STATE_COMPLETE) {
-                        if (Game.gold_bricks > StatusPacket.previous_gold_bricks) {
+                    if (packet->mission_state == MISSION_STATE_COMPLETE) {
+                        unsigned int total;
+                        if (Game.gold_bricks > packet->previous_gold_bricks) {
                             icons_alpha = 0.0f;
                         }
-                        if (StatusPacket.phase_time < 0.75f) {
+                        if (packet->phase_time < 0.75f) {
                             scale = 0.0f;
-                            ratio = StatusPacket.phase_time * 1.4285715f;
+                            ratio = packet->phase_time * 1.4285715f;
                         } else {
-                            start = StatusPacket.phase_duration - 0.75f;
-                            if (StatusPacket.phase_time < start) {
+                            end = packet->phase_duration - 0.75f;
+                            if (packet->phase_time < end) {
                                 ratio = 1.0f;
-                                scale = (StatusPacket.phase_time - 0.75f) / (start - 0.75f);
+                                scale = (packet->phase_time - 0.75f) / (end - 0.75f);
                             } else {
                                 scale = 1.0f;
-                                ratio = 1.0f - (StatusPacket.phase_time - start) * (1.0f / 0.75f);
+                                ratio = 1.0f - (packet->phase_time - end) * (1.0f / 0.75f);
                             }
                         }
                         value = ratio;
-                        if (StatusPacket.phase_time >= 0.75f) {
+                        if (packet->phase_time >= 0.75f) {
                             value = 1.0f;
                         }
-                        total = StatusPacket.original_score;
-                        IncreaseScore(&total, (StatusPacket.reward_score - StatusPacket.original_score) * scale, 0);
+                        total = packet->original_score;
+                        IncreaseScore(&total, (packet->reward_score - packet->original_score) * scale, 0);
                         CoinTotal_Draw(total, (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(value * 16384.0f) + STATSPOS2Y, CoinTotalScale, 1,
                                        1.0f, 255, 191, 0);
-                        t = Mission[CurrentMission->index].time - StatusPacket.elapsed_time;
+                        t = Mission[CurrentMission->index].time - packet->elapsed_time;
                         if (t < 0.0f) {
                             t = 0.0f;
                         }
@@ -1364,42 +1374,42 @@ extern "C" void DrawStatusPacket(void) {
                 }
                 break;
             case STATUS_STAGE_BONUS_COMPLETE:
-                if (StatusPacket.step > 0 && StatusPacket.newly_completed != 0) {
-                    if (StatusPacket.phase_time < 0.5f) {
-                        t = StatusPacket.phase_time + StatusPacket.phase_time;
-                    } else if (StatusPacket.phase_time < 3.5f) {
+                if (packet->step > 0 && packet->newly_completed != 0) {
+                    if (packet->phase_time < 0.5f) {
+                        t = packet->phase_time + packet->phase_time;
+                    } else if (packet->phase_time < 3.5f) {
                         t = 1.0f;
                     } else {
-                        t = 1.0f - (StatusPacket.phase_time - 3.5f) * 2.0f;
+                        t = 1.0f - (packet->phase_time - 3.5f) * 2.0f;
                     }
                     if (t > 0.0f) {
                         SmartTextEx((unsigned char *)TTab[0x45], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
                                     g_unk0064c9dc, g_unk0064c9e0, g_unk0066a8c8, 1.7f, 1, NULL, 0, t * 128.0f);
                     }
                 }
-                if (StatusPacket.step == 0) {
+                if (packet->step == 0) {
                     icons_alpha = 0.0f;
-                } else if (StatusPacket.newly_completed == 0) {
-                    icons_alpha = StatusPacket.phase_time / StatusPacket.phase_duration;
+                } else if (packet->newly_completed == 0) {
+                    icons_alpha = packet->phase_time / packet->phase_duration;
                 } else {
-                    start = StatusPacket.phase_duration - 0.5f;
-                    if (StatusPacket.phase_time < start) {
+                    float end = packet->phase_duration - 0.5f;
+                    if (packet->phase_time < end) {
                         icons_alpha = 0.0f;
                     } else {
-                        icons_alpha = (StatusPacket.phase_time - start) * 2.0f;
+                        icons_alpha = (packet->phase_time - end) * 2.0f;
                     }
                 }
                 break;
             case STATUS_STAGE_RED_BRICK:
-                if (StatusPacket.step > 0) {
-                    if (StatusPacket.phase_time < 1.0f) {
-                        ratio = NU_SIN_LUT_F(StatusPacket.phase_time * 16384.0f);
+                if (packet->step > 0) {
+                    if (packet->phase_time < 1.0f) {
+                        ratio = NU_SIN_LUT_F(packet->phase_time * 16384.0f);
                     } else {
-                        start = StatusPacket.phase_duration - 1.0f;
-                        if (StatusPacket.phase_time < start) {
+                        float end = packet->phase_duration - 1.0f;
+                        if (packet->phase_time < end) {
                             ratio = 1.0f;
                         } else {
-                            ratio = NU_SIN_LUT_F((1.0f - (StatusPacket.phase_time - start)) * 16384.0f);
+                            ratio = NU_SIN_LUT_F((1.0f - (packet->phase_time - end)) * 16384.0f);
                         }
                     }
                     SmartTextEx((unsigned char *)TTab[0x4f], 0.0f, 0.05f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
@@ -1407,105 +1417,106 @@ extern "C" void DrawStatusPacket(void) {
                     rotation = 65536.0f * (NuFmod(GlobalTimer.time_elapsed, 4.0f) / 4.0f);
                     DrawPanel3DObjectNoAlpha(0.0f, ratio - 1.5f, 1.0f, 1.0f, 1.0f, 1.0f, NU_SIN_LUT(rotation * 2) * 1820.0f, rotation, 0,
                                              &WORLD->level_objects[0x1f2].special, 2);
-                    SmartTextEx((unsigned char *)TTab[ExtrasCheats[StatusPacket.area->cheat_index].text_id], 0.0f,
-                                1.5f + (0.5f - 1.5f) * ratio, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, 255, 255, 255, 1.7f, 1,
-                                NULL, 0, 0x80);
+                    SmartTextEx((unsigned char *)TTab[ExtrasCheats[packet->area->cheat_index].text_id], 0.0f,
+                                (ratio * (0.5f - 1.5f)) + 1.5f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, 255, 255, 255, 1.7f,
+                                1, NULL, 0, 0x80);
                 }
                 break;
             case STATUS_STAGE_GOLD_BRICK:
-                if (StatusPacket.step > 0 && StatusPacket.phase_time >= 1.0f &&
-                    StatusPacket.phase_duration - 1.0f > StatusPacket.phase_time) {
+                if (packet->step > 0 && packet->phase_time >= 1.0f && packet->phase_duration - 1.0f > packet->phase_time) {
                     count = Game.gold_bricks;
-                    previous = StatusPacket.previous_gold_bricks;
+                    previous = packet->previous_gold_bricks;
                     remaining = count - previous - 1;
-                    if (StatusPacket.phase_time < 2.0f) {
-                        ratio = NU_SIN_LUT_F((StatusPacket.phase_time - 1.0f) * 16384.0f);
+                    if (packet->phase_time < 2.0f) {
+                        ratio = NU_SIN_LUT_F((packet->phase_time - 1.0f) * 16384.0f);
                     } else {
-                        start = StatusPacket.phase_duration - 2.0f;
-                        if (StatusPacket.phase_time < start) {
+                        float end = packet->phase_duration - 2.0f;
+                        if (packet->phase_time < end) {
                             ratio = 1.0f;
                         } else {
-                            ratio = NU_SIN_LUT_F((1.0f - (StatusPacket.phase_time - start)) * 16384.0f);
+                            ratio = NU_SIN_LUT_F((1.0f - (packet->phase_time - end)) * 16384.0f);
                         }
                     }
-                    if (StatusPacket.phase_time < 2.0f) {
+                    if (packet->phase_time < 2.0f) {
                         i = previous;
-                    } else if (remaining * 2.5f + 2.0f > StatusPacket.phase_time) {
-                        i = (StatusPacket.phase_time - 2.0f) * 0.4f + (previous + 1);
+                    } else if (remaining * 2.5f + 2.0f > packet->phase_time) {
+                        i = (packet->phase_time - 2.0f) * 0.4f + (previous + 1);
                     } else {
                         i = count;
                     }
                     sprintf(text, "%i/%i", i, GOLDBRICKPOINTS);
-                    SmartTextEx((unsigned char *)text, 0.0f, ratio * (0.3f - 1.3f) + 1.3f, 1.0f, 1.5f, 1.5f, 1.5f, 0, 255, 255, 255, 1.7f,
+                    SmartTextEx((unsigned char *)text, 0.0f, (ratio * (0.3f - 1.3f)) + 1.3f, 1.0f, 1.5f, 1.5f, 1.5f, 0, 255, 255, 255, 1.7f,
                                 1, NULL, 0, ratio * 128.0f);
                     rotation = 65536.0f * (NuFmod(GlobalTimer.time_elapsed, 4.0f) / 4.0f);
-                    DrawPanel3DObjectNoAlpha(0.0f, ratio * (1.3f - 0.3f) - 1.3f, 1.0f, 1.0f, 1.0f, 1.0f, NU_SIN_LUT(rotation * 2) * 1820.0f,
-                                             rotation, 0, &WORLD->level_objects[0x1f3].special, 2);
+                    DrawPanel3DObjectNoAlpha(0.0f, (ratio * (1.3f - 0.3f)) - 1.3f, 1.0f, 1.0f, 1.0f, 1.0f,
+                                             NU_SIN_LUT(rotation * 2) * 1820.0f, rotation, 0, &WORLD->level_objects[0x1f3].special, 2);
                     if (Game.gold_bricks > 60) {
-                        CoinTotal_Draw(*StatusPacket.score, (STATSPOSY - STATSPOS2Y) * ratio + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 255,
-                                       191, 0);
+                        CoinTotal_Draw(*packet->score, ((STATSPOSY - STATSPOS2Y) * ratio) + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 255, 191,
+                                       0);
                     }
                 }
-                if ((StatusPacket.step == 0 || StatusPacket.phase_time < 1.0f) && StatusPacket.mission_state != MISSION_STATE_NONE &&
-                    Game.gold_bricks > StatusPacket.previous_gold_bricks) {
+                if ((packet->step == 0 || packet->phase_time < 1.0f) && packet->mission_state != MISSION_STATE_NONE &&
+                    Game.gold_bricks > packet->previous_gold_bricks) {
                     icons_alpha = 0.0f;
                 }
                 break;
             case STATUS_STAGE_BONUS_WIN:
-                if (StatusPacket.step == 0) {
+                if (packet->step == 0) {
                     icons_alpha = 0.0f;
                 } else {
-                    if (StatusPacket.phase_time >= 0.5f) {
+                    if (packet->phase_time >= 0.5f) {
                         icons_alpha = 1.0f;
                     } else {
-                        icons_alpha = StatusPacket.phase_time + StatusPacket.phase_time;
+                        icons_alpha = packet->phase_time + packet->phase_time;
                     }
-                    if (StatusPacket.phase_time < 2.0f && NuFmod(StatusPacket.phase_time, 0.2f) >= 0.1f) {
-                        x = -0.675f;
-                        if (StatusPacket.bonus_winner != 0) {
-                            x = 0.675f;
+                    if (packet->phase_time < 2.0f && NuFmod(packet->phase_time, 0.2f) >= 0.1f) {
+                        float winner_x = -0.675f;
+                        if (packet->bonus_winner != 0) {
+                            winner_x = 0.675f;
                         }
-                        SmartTextEx((unsigned char *)TTab[0x54], x, STATSPOSY, 1.0f, 0.7f, 0.7f, 0.7f,
-                                    StatusPacket.bonus_winner != 0 ? 8 : 2, 0, 255, 0, 0.35f, 1, NULL, 0, icons_alpha * 128.0f);
+                        SmartTextEx((unsigned char *)TTab[0x54], winner_x, STATSPOSY, 1.0f, 0.7f, 0.7f, 0.7f,
+                                    packet->bonus_winner != 0 ? 8 : 2, 0, 255, 0, 0.35f, 1, NULL, 0, icons_alpha * 128.0f);
                     }
-                    DrawBonusScore(STATSPOSY, StatusPacket.player_active[0], StatusPacket.player_active[1], icons_alpha);
+                    DrawBonusScore(STATSPOSY, packet->player_active[0], packet->player_active[1], icons_alpha);
                 }
                 break;
             case STATUS_STAGE_BONUS_TIME:
             case 27:
-                if (StatusPacket.step > 0) {
+                if (packet->step > 0) {
                     t = 0.0f;
-                    if (StatusPacket.phase_time < 0.5f) {
-                        value = StatusPacket.phase_time + StatusPacket.phase_time;
+                    if (packet->phase_time < 0.5f) {
+                        value = packet->phase_time + packet->phase_time;
                     } else {
                         value = 1.0f;
-                        if (StatusPacket.phase_time < 3.0f) {
+                        if (packet->phase_time < 3.0f) {
                             t = 0.0f;
                         } else {
-                            t = StatusPacket.phase_time - 3.0f;
+                            t = packet->phase_time - 3.0f;
                         }
                     }
                     text_alpha = value * 128.0f;
-                    DrawBonusTime(&StatusPacket, 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f, text_alpha);
+                    DrawBonusTime(packet, 1.0f - (NU_COS_LUT_F(t * 32768.0f) + 1.0f) * 0.5f, text_alpha);
                 }
                 break;
             case STATUS_STAGE_ALL_MINIKITS:
-                if (StatusPacket.step > 0) {
+                if (packet->step > 0) {
                     slide = 0.0f;
-                    value = 0.0f;
                     index = 1;
-                    if (StatusPacket.phase_time < 0.5f) {
-                        value = StatusPacket.phase_time + StatusPacket.phase_time;
-                    } else if (StatusPacket.phase_time < 3.5f) {
+                    if (packet->phase_time < 0.5f) {
+                        value = packet->phase_time + packet->phase_time;
+                    } else if (packet->phase_time < 3.5f) {
                         value = 1.0f;
-                    } else if (StatusPacket.phase_time < 4.0f) {
-                        slide = (StatusPacket.phase_time - 3.5f) * 2.0f;
+                    } else if (packet->phase_time < 4.0f) {
+                        slide = (packet->phase_time - 3.5f) * 2.0f;
                         value = 1.0f - slide;
-                    } else if (StatusPacket.phase_time < 6.0f) {
-                        slide = 1.0f;
-                    } else if (StatusPacket.phase_time < 6.5f) {
-                        index = 0;
-                        slide = 1.0f - (StatusPacket.phase_time - 6.0f) * 2.0f;
+                    } else {
+                        value = 0.0f;
+                        if (packet->phase_time < 6.0f) {
+                            slide = 1.0f;
+                        } else if (packet->phase_time < 6.5f) {
+                            index = 0;
+                            slide = 1.0f - (packet->phase_time - 6.0f) * 2.0f;
+                        }
                     }
                     if (slide > 0.0f) {
                         if (index != 0) {
@@ -1524,61 +1535,62 @@ extern "C" void DrawStatusPacket(void) {
                 }
                 break;
             case STATUS_STAGE_PROMPT:
-                if (StatusPacket.phase_time < 0.5f) {
-                    Status_DrawPromptMenu(&StatusPacket, 0, NU_SIN_LUT_F((StatusPacket.phase_time + StatusPacket.phase_time) * 16384.0f));
+                if (packet->phase_time < 0.5f) {
+                    Status_DrawPromptMenu(packet, 0, NU_SIN_LUT_F((packet->phase_time + packet->phase_time) * 16384.0f));
                 } else {
-                    Status_DrawPromptMenu(&StatusPacket, 1, 1.0f);
-                    DrawPlayerIconPrompts(StatusPacket.player_active[0], 0x2d6, 1.0f, -1, -1, -1, StatusPacket.player_active[1], 0x2d6,
-                                          1.0f, -1, -1, -1);
+                    Status_DrawPromptMenu(packet, 1, 1.0f);
+                    DrawPlayerIconPrompts(packet->player_active[0], 0x2d6, 1.0f, -1, -1, -1, packet->player_active[1], 0x2d6, 1.0f, -1, -1,
+                                          -1);
                 }
                 break;
             case STATUS_STAGE_EXIT:
-                if (StatusPacket.phase < StatusPacket.phase_count - 1 && StatusPacket.phase_time < 0.5f) {
-                    Status_DrawPromptMenu(&StatusPacket, 0, 1.0f - (StatusPacket.phase_time + StatusPacket.phase_time));
+                if (packet->phase < packet->phase_count - 1 && packet->phase_time < 0.5f) {
+                    Status_DrawPromptMenu(packet, 0, 1.0f - (packet->phase_time + packet->phase_time));
                 }
                 break;
             case STATUS_STAGE_SUPER_STORY_TIME:
-                if (StatusPacket.step > 0) {
-                    if (StatusPacket.phase_time < 0.5f) {
-                        t = StatusPacket.phase_time + StatusPacket.phase_time;
+                if (packet->step > 0) {
+                    float time;
+                    if (packet->phase_time < 0.5f) {
+                        t = packet->phase_time + packet->phase_time;
                         ratio = t;
                     } else {
                         ratio = 1.0f;
-                        if (StatusPacket.phase_time < 4.5f) {
+                        if (packet->phase_time < 4.5f) {
                             t = 1.0f;
                         } else {
-                            t = 1.0f - (StatusPacket.phase_time - 4.5f) * 2.0f;
+                            t = 1.0f - (packet->phase_time - 4.5f) * 2.0f;
                         }
                     }
                     text_alpha = t * 128.0f;
-                    CoinTotal_Draw(*StatusPacket.score, (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(ratio * 16384.0f) + STATSPOS2Y,
-                                   CoinTotalScale, 1, 1.0f, 255, 191, 0);
-                    if (StatusPacket.new_best_time != 0.0f) {
-                        labels[0] = TTab[0x40];
+                    CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(ratio * 16384.0f) + STATSPOS2Y, CoinTotalScale,
+                                   1, 1.0f, 255, 191, 0);
+                    if (packet->new_best_time != 0.0f) {
+                        title = TTab[0x40];
                         red = 0;
                         green = 255;
                     } else {
-                        labels[0] = TTab[0x48];
+                        title = TTab[0x48];
                         red = 255;
                         green = 0;
                     }
-                    SmartTextEx((unsigned char *)labels[0], 0.0f, g_unk0066bd6c - StatusTimeStepY, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, 0,
+                    SmartTextEx((unsigned char *)title, 0.0f, g_unk0066bd6c - StatusTimeStepY, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, 0,
                                 1.7f, 1, NULL, 0, text_alpha);
-                    if (StatusPacket.new_best_time != 0.0f) {
-                        if (StatusPacket.phase_time < 0.5f) {
+                    if (packet->new_best_time != 0.0f) {
+                        if (packet->phase_time < 0.5f) {
                             t = 0.0f;
-                        } else if (StatusPacket.phase_time < 4.0f) {
-                            t = (StatusPacket.phase_time - 0.5f) * (1.0f / 3.5f);
+                        } else if (packet->phase_time < 4.0f) {
+                            t = (packet->phase_time - 0.5f) * (1.0f / 3.5f);
                         } else {
                             t = 1.0f;
                         }
-                        value = (StatusPacket.new_best_time - StatusPacket.previous_best_time) * t + StatusPacket.previous_best_time;
+                        time = (packet->new_best_time - packet->previous_best_time) * t + packet->previous_best_time;
                     } else {
-                        value = StatusPacket.superstory_time;
+                        time = packet->superstory_time;
                     }
-                    Text_MakeTime(value, 1, 1, 1, text);
+                    Text_MakeTime(time, 1, 1, 1, text);
                     Text3DEx((unsigned char *)text, 0.0f, g_unk0066bd6c, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, text_alpha);
-                    Text_MakeTime(StatusPacket.previous_best_time, 1, 1, 1, text);
+                    Text_MakeTime(packet->previous_best_time, 1, 1, 1, text);
                     NuStrCpy(text2, "(");
                     NuStrCat(text2, text);
                     NuStrCat(text2, ")");
@@ -1587,39 +1599,39 @@ extern "C" void DrawStatusPacket(void) {
                 }
                 break;
             case STATUS_STAGE_SUPER_STORY_SCORE:
-                if (StatusPacket.step > 0) {
-                    if (StatusPacket.phase_time < 0.5f) {
+                if (packet->step > 0) {
+                    if (packet->phase_time < 0.5f) {
+                        t = packet->phase_time + packet->phase_time;
                         ratio = 1.0f;
-                        t = StatusPacket.phase_time + StatusPacket.phase_time;
-                    } else if (StatusPacket.phase_time < 4.5f) {
+                    } else if (packet->phase_time < 4.5f) {
                         ratio = 1.0f;
                         t = 1.0f;
                     } else {
-                        t = 1.0f - (StatusPacket.phase_time - 4.5f) * 2.0f;
+                        t = 1.0f - (packet->phase_time - 4.5f) * 2.0f;
                         ratio = t;
                     }
                     text_alpha = t * 128.0f;
-                    if (StatusPacket.new_best_score != 0) {
-                        labels[0] = TTab[0x41];
+                    if (packet->new_best_score != 0) {
+                        title = TTab[0x41];
                         red = 0;
                         green = 255;
                     } else {
-                        labels[0] = TTab[0x49];
+                        title = TTab[0x49];
                         red = 255;
                         green = 0;
                     }
-                    SmartTextEx((unsigned char *)labels[0], 0.0f, g_unk0066bd70 - StatusTimeStepY, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, 0,
+                    SmartTextEx((unsigned char *)title, 0.0f, g_unk0066bd70 - StatusTimeStepY, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, 0,
                                 1.7f, 1, NULL, 0, text_alpha);
-                    if (StatusPacket.phase_time < 0.5f) {
+                    if (packet->phase_time < 0.5f) {
                         t = 0.0f;
-                    } else if (StatusPacket.phase_time < 4.0f) {
-                        t = (StatusPacket.phase_time - 0.5f) * (1.0f / 3.5f);
+                    } else if (packet->phase_time < 4.0f) {
+                        t = (packet->phase_time - 0.5f) * (1.0f / 3.5f);
                     } else {
                         t = 1.0f;
                     }
-                    Text_MakeScore(StatusPacket.superstory_score * t, text2);
+                    Text_MakeScore(packet->superstory_score * t, text2);
                     Text3DEx((unsigned char *)text2, 0.0f, g_unk0066bd70, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, text_alpha);
-                    Text_MakeScore(StatusPacket.previous_best_score, text2);
+                    Text_MakeScore(packet->previous_best_score, text2);
                     NuStrCpy(text, "(");
                     NuStrCat(text, text2);
                     NuStrCat(text, ")");
@@ -1628,47 +1640,50 @@ extern "C" void DrawStatusPacket(void) {
                 } else {
                     ratio = 1.0f;
                 }
-                CoinTotal_Draw(*StatusPacket.score, (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(ratio * 16384.0f) + STATSPOS2Y, CoinTotalScale,
-                               1, 1.0f, 255, 191, 0);
+                CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(ratio * 16384.0f) + STATSPOS2Y, CoinTotalScale, 1,
+                               1.0f, 255, 191, 0);
                 break;
         }
-        if (DrawGoldBrick_Stage != -1 && DrawGoldBrick_Phase != -1 && StatusPacket.phases[StatusPacket.phase] == DrawGoldBrick_Stage &&
-            StatusPacket.step == DrawGoldBrick_Phase && (DrawGoldBrick_Stage != STATUS_STAGE_MINIKIT || StatusPacket.phase_time < 5.5f)) {
-            scale = DrawGoldBrick_Stage == STATUS_STAGE_MINIKIT ? 5.5f : StatusPacket.phase_duration;
+        if (DrawGoldBrick_Stage != -1 && DrawGoldBrick_Phase != -1 && packet->phases[packet->phase] == DrawGoldBrick_Stage &&
+            packet->step == DrawGoldBrick_Phase && (DrawGoldBrick_Stage != STATUS_STAGE_MINIKIT || !(packet->phase_time >= 5.5f))) {
+            float fade_in;
+            float duration = DrawGoldBrick_Stage == STATUS_STAGE_MINIKIT ? 5.5f : packet->phase_duration;
             rotation = 65536.0f * (NuFmod(GlobalTimer.time_elapsed, 4.0f) / 4.0f);
             tilt = NU_SIN_LUT(rotation * 2) * 1820.0f;
-            start = scale * 0.25f;
-            slide = scale * 0.75f;
-            if (StatusPacket.phase_time < start) {
-                ratio = NU_SIN_LUT_F(StatusPacket.phase_time / start * 16384.0f);
-            } else if (StatusPacket.phase_time < slide) {
+            fade_in = duration * 0.25f;
+            slide = duration * 0.75f;
+            if (packet->phase_time < fade_in) {
+                ratio = NU_SIN_LUT_F(packet->phase_time / fade_in * 16384.0f);
+            } else if (packet->phase_time < slide) {
                 ratio = 1.0f;
             } else {
-                ratio = NU_SIN_LUT_F((1.0f - (StatusPacket.phase_time - slide) / (scale - slide)) * 16384.0f);
+                ratio = NU_SIN_LUT_F((1.0f - (packet->phase_time - slide) / (duration - slide)) * 16384.0f);
             }
-            value = g_unk0064f634 * ratio;
-            DrawPanel3DObjectNoAlpha(g_unk0064f62c, g_unk0064f630, 1.0f, value, value, value, tilt, rotation, 0,
+            slide = g_unk0064f634 * ratio;
+            DrawPanel3DObjectNoAlpha(g_unk0064f62c, g_unk0064f630, 1.0f, slide, slide, slide, tilt, rotation, 0,
                                      &WORLD->level_objects[0x1f3].special, 2);
             Text3DEx((unsigned char *)"+1", g_unk0064f62c, g_unk0064f630 - 0.15f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 0, 255, ratio * 128.0f);
         }
-        if (StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_SAVE) {
+        if (packet->phases[packet->phase] == STATUS_STAGE_SAVE) {
             return;
         }
-        if (StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_FADE) {
+        if (packet->phases[packet->phase] == STATUS_STAGE_FADE) {
             value = 0.0f;
-        } else if (StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_EXIT) {
-            if (StatusPacket.phase_time < 1.0f) {
-                value = 1.0f - StatusPacket.phase_time;
+        } else if (packet->phases[packet->phase] == STATUS_STAGE_EXIT) {
+            if (packet->phase_time < 1.0f) {
+                value = 1.0f - packet->phase_time;
             } else {
                 value = 0.0f;
             }
-        } else if (StatusPacket.phases[StatusPacket.phase] == STATUS_STAGE_GOLD_BRICK && StatusPacket.step != 0) {
-            if (StatusPacket.phase_time < 1.0f) {
-                value = 1.0f - StatusPacket.phase_time;
+        } else if (packet->phases[packet->phase] == STATUS_STAGE_GOLD_BRICK) {
+            if (packet->step == 0) {
+                value = 1.0f;
+            } else if (packet->phase_time < 1.0f) {
+                value = 1.0f - packet->phase_time;
             } else {
-                start = StatusPacket.phase_duration - 1.0f;
-                if (StatusPacket.phase_time >= start) {
-                    value = (StatusPacket.phase_time - start) / (StatusPacket.phase_duration - start);
+                float end = packet->phase_duration - 1.0f;
+                if (packet->phase_time >= end) {
+                    value = (packet->phase_time - end) / (packet->phase_duration - end);
                 } else {
                     value = 0.0f;
                 }
@@ -1690,51 +1705,49 @@ extern "C" void DrawStatusPacket(void) {
                 slide = 1.0f - NuFabs(NU_COS_LUT_F(t * 32768.0f)) + 1.0f;
                 switch (i) {
                     case STATUS_STAGE_COINS:
-                        CoinTotal_Draw(*StatusPacket.score, (STATSPOSY - STATSPOS2Y) * ratio + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 255,
-                                       191, 0);
+                        CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * ratio + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 255, 191, 0);
                         break;
                     case STATUS_STAGE_MINIKIT:
-                        if (Game.area_save[StatusPacket.area_id].minikit_count > 0) {
+                        if (Game.area_save[packet->area_id].minikit_count > 0) {
                             DrawStatusMiniKit(g_unk0064f600, g_unk0064f608, g_unk0064f5fc, g_unk0064f5f8 * ratio, 1.0f,
-                                              Game.area_save[StatusPacket.area_id].minikit_count, &StatusPacket, 0.0f);
+                                              Game.area_save[packet->area_id].minikit_count, packet, 0.0f);
                         } else {
-                            scale = g_unk0064f614 * slide;
-                            Text3DEx((unsigned char *)"?", g_unk0064f600, g_unk0064f618 + g_unk0064f608, g_unk0064f5fc, scale, scale, scale,
-                                     0, 255, 255, 255, text_alpha);
+                            Text3DEx((unsigned char *)"?", g_unk0064f600, g_unk0064f618 + g_unk0064f608, g_unk0064f5fc,
+                                     g_unk0064f614 * slide, g_unk0064f614 * slide, g_unk0064f614 * slide, 0, 255, 255, 255, text_alpha);
                         }
-                        if (Game.area_save[StatusPacket.area_id].minikit_count == StatusPacket.minikit_max) {
+                        if (Game.area_save[packet->area_id].minikit_count == packet->minikit_max) {
                             Text3DEx((unsigned char *)"$", g_unk0064f600, g_unk0064f628 + g_unk0064f608, 1.0f, g_unk0064f624, g_unk0064f624,
                                      g_unk0064f624, 0, 255, 0, 127, text_alpha);
                         } else {
-                            sprintf(text, "%i/%i", Game.area_save[StatusPacket.area_id].minikit_count, StatusPacket.minikit_max);
+                            sprintf(text, "%i/%i", Game.area_save[packet->area_id].minikit_count, packet->minikit_max);
                             Text3DEx((unsigned char *)text, g_unk0064f600, g_unk0064f60c + g_unk0064f608, 1.0f, g_unk0064f610,
                                      g_unk0064f610, g_unk0064f610, 0, 255, 0, 127, text_alpha);
                         }
                         break;
                     case STATUS_STAGE_BONUS_WIN:
-                        DrawBonusScore(STATSPOSY, StatusPacket.player_active[0], StatusPacket.player_active[1], value);
+                        DrawBonusScore(STATSPOSY, packet->player_active[0], packet->player_active[1], value);
                         break;
                     case STATUS_STAGE_BONUS_TIME:
                     case 27:
-                        DrawBonusTime(&StatusPacket, 1.0f, text_alpha);
+                        DrawBonusTime(packet, 1.0f, text_alpha);
                         break;
                     case STATUS_STAGE_MISSION:
-                        if (StatusPacket.mission_state == MISSION_STATE_COMPLETE) {
-                            CoinTotal_Draw(*StatusPacket.score, STATSPOSY, CoinTotalScale, 1, value, 255, 191, 0);
+                        if (packet->mission_state == MISSION_STATE_COMPLETE) {
+                            CoinTotal_Draw(*packet->score, STATSPOSY, CoinTotalScale, 1, value, 255, 191, 0);
                         }
                         break;
                 }
             }
         }
         if (StatusDrawPlayerIcons != 0) {
-            Status_DrawPlayerIcons(&StatusPacket, icons_y, icons_alpha >= 0.0f ? icons_alpha : value);
+            Status_DrawPlayerIcons(packet, icons_y, icons_alpha >= 0.0f ? icons_alpha : value);
         }
     } else {
-        slide = g_unk0064f5c0 - GameTimer.time_elapsed;
-        if (slide < 0.0f) {
-            slide = 0.0f;
+        float time_left = g_unk0064f5c0 - GameTimer.time_elapsed;
+        if (time_left < 0.0f) {
+            time_left = 0.0f;
         }
-        Text_MakeTime(slide, 0, 0, 0, text);
+        Text_MakeTime(time_left, 0, 0, 0, text);
         Text3D(text, NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed, 0.432f) / 0.432f)) * 0.01f,
                NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed, 0.5f) / 0.5f)) * 0.01f, 1.0f, 1.0f, 1.0f, 1.0f, 0, 255, 191, 0);
     }
@@ -1744,37 +1757,37 @@ extern "C" {
 
     /* Goes on from the screen: to the next area, or back to the hub with exit set. */
     void FinishStatusPacket(int exit) {
-        RememberPlayerIDs(1, StatusPacket.player_models[0], StatusPacket.player_models[1]);
+        STATUSPACKET *packet = &StatusPacket;
+        RememberPlayerIDs(1, packet->player_models[0], packet->player_models[1]);
         new_level = 0xb0;
-        if (exit == 0 &&
-            (StatusPacket.super_bonus != 0 || StatusPacket.unknown_a7 != 0 || StatusPacket.mission_state != MISSION_STATE_NONE)) {
-            new_level = FUN_00476c00(AData[StatusPacket.area_id].levels[0]);
+        if (exit == 0 && (packet->super_bonus != 0 || packet->unknown_a7 != 0 || packet->mission_state != MISSION_STATE_NONE)) {
+            new_level = FUN_00476c00(AData[packet->area_id].levels[0]);
             grab_screen_image = 1;
             ResetBits = -1;
-            if (StatusPacket.mission_state != MISSION_STATE_NONE) {
+            if (packet->mission_state != MISSION_STATE_NONE) {
                 InitMission(CurrentMission->index);
                 new_level = CurrentMission->level;
             }
-        } else if (exit == 0 && StatusPacket.next_area != -1) {
-            new_level = AData[StatusPacket.next_area].levels[0];
-            if ((AData[StatusPacket.next_area].flags & 2) != 0) {
+        } else if (exit == 0 && packet->next_area != -1) {
+            new_level = AData[packet->next_area].levels[0];
+            if ((AData[packet->next_area].flags & 2) != 0) {
                 grab_screen_image = 1;
             } else {
                 g_unk0066a33c = 1;
             }
-        } else if (StatusPacket.super_story != 0 || (StatusPacket.area_id == SUPER_BONUS_AREA && StatusPacket.free_play == 0)) {
+        } else if (packet->super_story != 0 || (packet->area_id == SUPER_BONUS_AREA && packet->free_play == 0)) {
             new_level = 0xb2;
             grab_screen_image = 1;
             g_unk0066b3c4 = 1;
             g_unk0066b3e0 = 1;
             g_unk0066b3c8 = 1;
-            if (StatusPacket.episode_id != -1) {
-                g_unk00661be0 = StatusPacket.episode_id;
+            if (packet->episode_id != -1) {
+                g_unk00661be0 = packet->episode_id;
             } else {
                 g_unk00661be0 = 0;
             }
         }
-        if (new_level == 0xb0 && StatusPacket.mission_state != MISSION_STATE_NONE && CurrentMission != NULL) {
+        if (new_level == 0xb0 && packet->mission_state != MISSION_STATE_NONE && CurrentMission != NULL) {
             hub_from_mission = CurrentMission->index;
         }
         NuSoundStopRumble();

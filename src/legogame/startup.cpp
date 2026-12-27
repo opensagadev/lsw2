@@ -106,6 +106,7 @@ void StarWarsIntroText(int alpha) {
 static void InitLegalScreen(NUGSCN **scene, NUHSPECIAL *special, NUMTX *matrix) {
     VARIPTR end = g_unk0066a3fc;
     VARIPTR buffer;
+    char path[256]; /* unused, but the function has a stack cookie */
 
     buffer.voidptr = (char *)end.voidptr - 0x400000;
     switch (NuLanguageGet()) {
@@ -149,7 +150,7 @@ void StartUpSequence(void) {
     float fade = 0.0f;
     NUGSCN *scene = NULL;
     int choose_language = g_unk0066bed0 != 0;
-    NUHSPECIAL special = {0};
+    NUHSPECIAL special = {NULL, NULL, NULL};
     float time;
     float last_time;
     float end;
@@ -202,7 +203,7 @@ void StartUpSequence(void) {
             case 2:
                 if (saveload_status == 1 && GameMenuLevel == 0) {
                     phase = 3;
-                    fade = 0.0f;
+                    time = 0.0f;
                     InitLegalScreen(&scene, &special, &matrix);
                 }
                 break;
@@ -266,14 +267,13 @@ void StartUpSequence(void) {
                     }
                     for (j = 0; j < 6; ++j) {
                         if (saves[j].missing == 0) {
-                            int k;
-
-                            for (k = 0; k < 5; ++k) {
-                                Old_Game.purchased[k] |= saves[j].purchased[k];
+                            // The same counter as the loop over the folders, so one save that is found ends that loop.
+                            for (i = 0; i < 5; ++i) {
+                                Old_Game.purchased[i] |= saves[j].purchased[i];
                             }
-                            for (k = 0; k < 22; ++k) {
-                                if (saves[j].characters[k][0] != 0) {
-                                    Old_Game.characters[k][0] = 1;
+                            for (i = 0; i < 22; ++i) {
+                                if (saves[j].characters[i][0] != 0) {
+                                    Old_Game.characters[i][0] = 1;
                                 }
                             }
                             Old_Game.missing = 0;

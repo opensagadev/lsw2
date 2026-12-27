@@ -219,7 +219,7 @@ extern "C" {
         int desired_pitch;
         int desired_yaw;
         int should_fire;
-        NUVEC *offset;
+
         int angle;
         int scatter_pitch;
         int scatter_yaw;
@@ -296,8 +296,8 @@ extern "C" {
                             g_unk036f604c[0] = RotDiff(0, turret->yaw) * 0.05f;
                             averaged = 1;
                         } else if (averaged == 1) {
-                            g_unk036f604c[1] = g_unk036f604c[1] + RotDiff(g_unk036f604c[1], RotDiff(0, turret->pitch) * 0.05f) * 0.5f;
-                            g_unk036f604c[0] = g_unk036f604c[0] + RotDiff(g_unk036f604c[0], RotDiff(0, turret->yaw) * 0.05f) * 0.5f;
+                            g_unk036f604c[1] += (RotDiff(g_unk036f604c[1], RotDiff(0, turret->pitch) * 0.05f) * 0.5f);
+                            g_unk036f604c[0] += (RotDiff(g_unk036f604c[0], RotDiff(0, turret->yaw) * 0.05f) * 0.5f);
                         }
                         if (turret->fire_timer > 0.0f && (turret->controller->player.pad->buttons_pressed & GAMEPAD_ACTION) != 0) {
                             if (turret->fire_timer > turret->fire_interval * g_unk0064f758) {
@@ -458,8 +458,10 @@ extern "C" {
                         BoltNoSfx = 1;
                     }
                     if (bolt_type->random_angle != 0) {
-                        scatter_pitch = (int)(bolt_type->random_angle - NuRandFloat() * bolt_type->random_angle * 2.0f) / 2;
-                        scatter_yaw = (int)(bolt_type->random_angle - NuRandFloat() * bolt_type->random_angle * 2.0f);
+                        spread = bolt_type->random_angle;
+                        scatter_pitch = (int)(spread - NuRandFloat() * spread * 2.0f) / 2;
+                        spread = bolt_type->random_angle;
+                        scatter_yaw = (int)(spread - NuRandFloat() * spread * 2.0f);
                     } else {
                         scatter_pitch = 0;
                         scatter_yaw = 0;
@@ -473,12 +475,11 @@ extern "C" {
                     } else {
                         sound_barrel = 0;
                     }
-                    offset = turret->fire_offset;
-                    for (j = 0; j < barrels; ++j, ++offset) {
+                    for (j = 0; j < barrels; ++j) {
                         muzzle_matrix = *draw;
-                        if (offset->x != 0.0f || offset->y != 0.0f || offset->z != 0.0f) {
+                        if (turret->fire_offset[j].x != 0.0f || turret->fire_offset[j].y != 0.0f || turret->fire_offset[j].z != 0.0f) {
                             NuMtxPreRotateY(&muzzle_matrix, 0x8000);
-                            NuMtxPreTranslate(&muzzle_matrix, offset);
+                            NuMtxPreTranslate(&muzzle_matrix, &turret->fire_offset[j]);
                         }
                         direction_matrix = *draw;
                         if ((turret->flags & 2) != 0) {
@@ -497,11 +498,11 @@ extern "C" {
                             angles.y = temp_yrot;
                             NuMtxSetRotationXYVU0(&direction_matrix, &angles);
                         }
+                        int owner = turret->controller != NULL ? 4 : 2;
                         if (j != sound_barrel) {
                             BoltNoSfx = 1;
                         }
-                        AddBolt(NULL, (NUVEC *)&muzzle_matrix._30, &direction_matrix, turret->bolt_type,
-                                turret->controller != NULL ? 4 : 2);
+                        AddBolt(NULL, (NUVEC *)&muzzle_matrix._30, &direction_matrix, turret->bolt_type, owner);
                     }
                 }
             }

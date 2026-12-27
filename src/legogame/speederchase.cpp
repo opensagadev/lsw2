@@ -195,10 +195,10 @@ extern "C" {
 
 static void SpeederChase_SetMode(AISCRIPTPROCESS *processor, int mode) {
     set_speedermode = mode;
+    processor->action_data1 = mode;
     processor->action_timer = 0.0f;
-    processor->action_data1 = (u8)mode;
-    speeder_mode_ahead_timer = 0.0f;
     speeder_hitpoints_lost = 0;
+    speeder_mode_ahead_timer = 0.0f;
 }
 
 int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int param_count, int first_time,
@@ -365,7 +365,7 @@ int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
                     if (speeder_shootrate > 0.0f) {
                         processor->action_timer -= elapsed;
                         if (processor->action_timer <= 0.0f) {
-                            processor->action_timer = speeder_shootrate * 0.5f + NuRandFloat() * speeder_shootrate;
+                            processor->action_timer = (NuRandFloat() * speeder_shootrate) + (speeder_shootrate * 0.5f);
                             if (can_fire != 0) {
                                 object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
                                 return 0;

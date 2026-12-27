@@ -325,14 +325,14 @@ extern "C" {
         }
         if (area_id != -1) {
             area = &AData[area_id];
-            text_id = area->text_id;
             episode_index = area->episode_index;
+            text_id = area->text_id;
             area_index = area->area_index;
         } else {
             area = NULL;
             text_id = -1;
-            episode_index = -1;
             area_index = -1;
+            episode_index = -1;
         }
         lines[0] = NULL;
         lines[1] = NULL;

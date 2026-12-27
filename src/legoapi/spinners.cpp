@@ -41,7 +41,7 @@ extern "C" {
 
     /* Reads the spinners from the text of a level. */
     int Spinners_Configure(WORLDINFO *world, char *text) {
-        NUHSPECIAL specials[8][64];
+        char specials[8 * 64 * sizeof(NUHSPECIAL)];
         char name[64];
         char end_name[32];
         char start_name[32];
@@ -63,7 +63,6 @@ extern "C" {
         float collide_radius;
         float target_radius;
         float setting;
-        int i;
         int j;
 
         if (text == NULL) {
@@ -87,8 +86,8 @@ extern "C" {
                 NuStrCpy(key, "spin_obj=\"");
                 found = NuStrIStr(start, key);
                 if (found != NULL) {
-                    found += NuStrLen(key);
-                    value = ExtractConfigString(found, name, 63, 0, 0, 0);
+                    length = NuStrLen(key);
+                    value = ExtractConfigString(found + length, name, 63, 0, 0, 0);
                     if (value > 0 && NuSpecialFind(world->current_gscn, &spinner->special, name, 1) != 0) {
                         spinner->position = *NuSpecialGetDrawPos(&spinner->special);
                         NuStrCpy(key, "reset_spinner");
@@ -109,7 +108,7 @@ extern "C" {
                             if (value > 0) {
                                 cursor = found + value + length + 1;
                                 if (NuSpecialFind(world->current_gscn, &special, name, 1) != 0 && NuSpecialGetInstAnim(&special) != NULL) {
-                                    specials[world->spinner_count][spinner->object_count] = special;
+                                    ((NUHSPECIAL *)specials)[world->spinner_count * 64 + spinner->object_count] = special;
                                     spinner->object_count++;
                                 }
                             } else {
@@ -118,12 +117,12 @@ extern "C" {
                         }
                         if (spinner->object_count > 0) {
                             NuSpecialGetBounds(&spinner->special, &min, &max);
-                            depth = max.z - min.z;
                             width = max.x - min.x;
-                            if (depth > width) {
-                                spinner->target_radius = depth;
-                            } else {
+                            depth = max.z - min.z;
+                            if (width > depth) {
                                 spinner->target_radius = width;
+                            } else {
+                                spinner->target_radius = depth;
                             }
                             spinner->target_y_offset = 0.0f;
                             spinner->collide_radius = spinner->target_radius * 0.5f;
@@ -179,8 +178,8 @@ extern "C" {
                             if (NuStrIStr(start, "x_axis") != NULL && (spinner->flags & SPINNER_PASSIVE) == 0) {
                                 spinner->flags |= SPINNER_X_AXIS;
                             }
-                            spinner++;
                             world->spinner_count++;
+                            spinner++;
                         }
                     }
                 }
@@ -193,12 +192,12 @@ extern "C" {
         }
         if (world->spinner_count > 0) {
             world->giz_buffer.voidptr = (void *)(((unsigned int)spinner + 3) & ~3);
-            for (i = 0; i < world->spinner_count; i++) {
-                world->spinners[i].anim_set =
-                    GameAnimSet_Create(world->game_anim_sys, &world->giz_buffer, &world->buffer_end, 0, world->spinners[i].object_count);
-                if (world->spinners[i].anim_set != NULL) {
-                    for (j = 0; j < world->spinners[i].object_count; j++) {
-                        GameAnimSet_AddSpecial(world->spinners[i].anim_set, &specials[i][j]);
+            for (value = 0; value < world->spinner_count; value++) {
+                world->spinners[value].anim_set = GameAnimSet_Create(world->game_anim_sys, &world->giz_buffer, &world->buffer_end, 0,
+                                                                     world->spinners[value].object_count);
+                if (world->spinners[value].anim_set != NULL) {
+                    for (j = 0; j < world->spinners[value].object_count; j++) {
+                        GameAnimSet_AddSpecial(world->spinners[value].anim_set, &((NUHSPECIAL *)specials)[value * 64 + j]);
                     }
                 }
             }
@@ -339,17 +338,37 @@ extern "C" {
                     return 2;
                 }
                 GameAnimSet_SetTFactor(spinner->anim_set, spinner->speed);
+                if (direction == SPINNER_PUSH_FORWARDS) {
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->flags |= SPINNER_FORWARDS;
+                    } else {
+                        spinner->flags &= ~SPINNER_FORWARDS;
+                    }
+                } else {
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->flags &= ~SPINNER_FORWARDS;
+                    } else {
+                        spinner->flags |= SPINNER_FORWARDS;
+                    }
+                }
             } else {
                 if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
                     return 2;
                 }
                 GameAnimSet_SetTFactor(spinner->anim_set, -spinner->speed);
-            }
-            if ((direction == SPINNER_PUSH_BACKWARDS && (spinner->flags & SPINNER_REVERSED) == 0) ||
-                (direction != SPINNER_PUSH_BACKWARDS && (spinner->flags & SPINNER_REVERSED) != 0)) {
-                spinner->flags |= SPINNER_FORWARDS;
-            } else {
-                spinner->flags &= ~SPINNER_FORWARDS;
+                if (direction == SPINNER_PUSH_BACKWARDS) {
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->flags &= ~SPINNER_FORWARDS;
+                    } else {
+                        spinner->flags |= SPINNER_FORWARDS;
+                    }
+                } else {
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->flags |= SPINNER_FORWARDS;
+                    } else {
+                        spinner->flags &= ~SPINNER_FORWARDS;
+                    }
+                }
             }
             step = 0x10000 / spinner->steps;
             if ((spinner->flags & SPINNER_FORWARDS) != 0) {
@@ -370,7 +389,7 @@ extern "C" {
         int result = 0;
         int at_start;
         int at_end;
-        int stop;
+        int moving;
         int let_go;
         int end_lock;
 
@@ -381,20 +400,29 @@ extern "C" {
             at_start = GameAnimSet_IsAnimationReset(spinner->anim_set);
             at_end = GameAnimSet_IsAnimationFinished(spinner->anim_set, 0);
             end_lock = spinner->flags & SPINNER_END_LOCK;
-            stop = 0;
+            moving = 0;
             let_go = 0;
             if (direction == SPINNER_PUSH_FORWARDS) {
                 if ((spinner->flags & SPINNER_ENDLESS) != 0) {
-                    if (at_start) {
-                        stop = 1;
-                    } else if (at_end && end_lock) {
-                        let_go = 1;
-                        stop = 1;
+                    if (!at_start) {
+                        if (at_end && end_lock) {
+                            let_go = 1;
+                        } else {
+                            moving = 1;
+                        }
                     }
-                } else if (at_end) {
-                    stop = 1;
+                } else if (!at_end) {
+                    moving = 1;
                 }
-                if (stop) {
+                if (moving) {
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->rotation += step;
+                    } else {
+                        spinner->rotation -= step;
+                    }
+                    spinner->flags |= SPINNER_PUSHED;
+                    result = 1;
+                } else {
                     spinner->flags &= ~SPINNER_PUSHED;
                     if ((spinner->flags & SPINNER_REVERSED) != 0) {
                         spinner->flags |= SPINNER_NUDGE_POSITIVE;
@@ -404,37 +432,20 @@ extern "C" {
                     if (let_go) {
                         direction = -1;
                     }
-                } else {
-                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
-                        spinner->rotation += step;
-                    } else {
-                        spinner->rotation -= step;
-                    }
-                    spinner->flags |= SPINNER_PUSHED;
-                    result = 1;
                 }
             } else {
                 if ((spinner->flags & SPINNER_ENDLESS) != 0) {
-                    if (at_end) {
-                        stop = 1;
+                    if (!at_end) {
+                        moving = 1;
                     }
-                } else if (at_start) {
-                    stop = 1;
-                } else if (at_end && end_lock) {
-                    let_go = 1;
-                    stop = 1;
-                }
-                if (stop) {
-                    spinner->flags &= ~SPINNER_PUSHED;
-                    if ((spinner->flags & SPINNER_REVERSED) == 0) {
-                        spinner->flags |= SPINNER_NUDGE_POSITIVE;
+                } else if (!at_start) {
+                    if (at_end && end_lock) {
+                        let_go = 1;
                     } else {
-                        spinner->flags |= SPINNER_NUDGE_NEGATIVE;
+                        moving = 1;
                     }
-                    if (let_go) {
-                        direction = -1;
-                    }
-                } else {
+                }
+                if (moving) {
                     if ((spinner->flags & SPINNER_REVERSED) != 0) {
                         spinner->rotation -= step;
                     } else {
@@ -442,6 +453,16 @@ extern "C" {
                     }
                     spinner->flags |= SPINNER_PUSHED;
                     result = 1;
+                } else {
+                    spinner->flags &= ~SPINNER_PUSHED;
+                    if ((spinner->flags & SPINNER_REVERSED) != 0) {
+                        spinner->flags |= SPINNER_NUDGE_NEGATIVE;
+                    } else {
+                        spinner->flags |= SPINNER_NUDGE_POSITIVE;
+                    }
+                    if (let_go) {
+                        direction = -1;
+                    }
                 }
             }
         }
@@ -486,12 +507,12 @@ extern "C" {
         int no_judder;
         int nudge_positive;
         int nudge_negative;
+        int playing;
         float speed;
         float radius;
         float dx;
         float dz;
         float blend;
-        float remaining;
 
         spinner = world->spinners;
         if (spinner == NULL) {
@@ -525,9 +546,11 @@ extern "C" {
                     goto next;
                 }
             }
-            minimum.x = spinner->position.x - spinner->collide_radius;
+            minimum.x = spinner->position.x;
+            minimum.x -= spinner->collide_radius;
             maximum.x = spinner->collide_radius + spinner->position.x;
-            minimum.z = spinner->position.z - spinner->collide_radius;
+            minimum.z = spinner->position.z;
+            minimum.z -= spinner->collide_radius;
             maximum.z = spinner->collide_radius + spinner->position.z;
             if ((spinner->flags & SPINNER_PASSIVE) == 0) {
                 object = Obj;
@@ -570,13 +593,12 @@ extern "C" {
             if (stopped == 0) {
                 previous_state = spinner->state;
                 if (spinner->timer > 0.0f) {
-                    remaining = spinner->timer - FRAMETIME;
-                    spinner->timer = remaining;
-                    if (remaining <= 0.0f) {
+                    spinner->timer -= FRAMETIME;
+                    if (spinner->timer <= 0.0f) {
                         spinner->rotation = spinner->target_rotation;
                         GameAnimSet_Stop(spinner->anim_set);
                     } else {
-                        blend = NU_SIN_LUT((int)((1.0f - remaining * 4.0f) * 16384.0f));
+                        blend = NU_SIN_LUT((int)((1.0f - spinner->timer * 4.0f) * 16384.0f));
                         difference = RotDiff(spinner->start_rotation, spinner->target_rotation);
                         if ((spinner->flags & SPINNER_FORWARDS) != 0 && difference < 0) {
                             difference += 0x10000;
@@ -586,21 +608,23 @@ extern "C" {
                         spinner->rotation = (int)(difference * blend + spinner->start_rotation);
                     }
                 } else if (spinner->player != -1) {
+                    playing = 0;
                     if ((spinner->player == SPINNER_PUSH_FORWARDS && (spinner->flags & SPINNER_ENDLESS) == 0) ||
                         (spinner->player != SPINNER_PUSH_FORWARDS && (spinner->flags & SPINNER_ENDLESS) != 0)) {
                         if (GameAnimSet_IsAnimationFinished(spinner->anim_set, 0) == 0) {
                             GameAnimSet_SetTFactor(spinner->anim_set, spinner->speed);
-                            GameAnimSet_Play(spinner->anim_set);
-                        } else {
-                            GameAnimSet_Stop(spinner->anim_set);
+                            playing = 1;
                         }
                     } else {
                         if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
                             GameAnimSet_SetTFactor(spinner->anim_set, -spinner->speed);
-                            GameAnimSet_Play(spinner->anim_set);
-                        } else {
-                            GameAnimSet_Stop(spinner->anim_set);
+                            playing = 1;
                         }
+                    }
+                    if (playing != 0) {
+                        GameAnimSet_Play(spinner->anim_set);
+                    } else {
+                        GameAnimSet_Stop(spinner->anim_set);
                     }
                 } else {
                     GameAnimSet_Stop(spinner->anim_set);
@@ -629,6 +653,7 @@ extern "C" {
 
     /* The nearest paddle that a character can reach. */
     NUVEC *Spinner_Target(WORLDINFO *world, NUVEC *position, NUVEC *direction, float range, float range_squared, int directed) {
+        GIZSPINNER *spinner = world->spinners;
         NUVEC target = v000;
         NUVEC best_target = v000;
         NUVEC facing = *direction;
@@ -638,7 +663,6 @@ extern "C" {
         NUVEC delta;
         NUVEC towards;
         NUVEC *best;
-        GIZSPINNER *spinner;
         float best_dot;
         float distance;
         float dot;
@@ -649,7 +673,6 @@ extern "C" {
         u16 normal_angle;
         u16 cone;
 
-        spinner = world->spinners;
         if (spinner == NULL) {
             return NULL;
         }
@@ -671,7 +694,7 @@ extern "C" {
             normal_angle = angle + 0x4000;
             for (j = 0; j < spinner->steps; j++, angle += step, normal_angle += step) {
                 target.x = NU_SIN_LUT(angle) * spinner->target_radius + spinner->position.x;
-                target.z = NU_COS_LUT(angle) * spinner->target_radius + spinner->position.z;
+                target.z = (NU_COS_LUT(angle) * spinner->target_radius) + spinner->position.z;
                 normal.x = NU_SIN_LUT(normal_angle);
                 normal.z = NU_COS_LUT(normal_angle);
                 if (directed == 0) {

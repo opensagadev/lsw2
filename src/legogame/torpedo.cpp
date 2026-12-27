@@ -296,7 +296,7 @@ extern "C" {
             object->player.torpedo_fire_cooldown = fire_cooldown;
             object->player.torpedo->ricochet_count = 0;
         }
-        maximum = getMaxTorpedos(object);
+        maximum = object->id == 0x22 || object->id == 0x91 || object->id == 0xcc || object->id == 0x97 || object->id == 0x90 ? 5 : 3;
         while (object->player.torpedo->count > maximum) {
             AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[69].effect,
                                         &object->player.torpedo->pickup_positions[object->player.torpedo->count], 30, 0, 0);
@@ -312,7 +312,9 @@ extern "C" {
         } else {
             machine = Obstacle_FindTorpedoMachine(WORLD, &object->collision_position, &distance);
             if (machine != NULL && distance < TorpedoGrabRange2) {
-                NewRumble(object->player.pad->bound_pad, 0.4f * (qrand() / 65535.0f));
+                float amount = qrand();
+                amount = amount / 65535.0f;
+                NewRumble(object->player.pad->bound_pad, 0.4f * amount);
                 if (object->player.torpedo->count < maximum) {
                     NewBuzz(object->player.pad->bound_pad, 0.1f);
                     GetTorpedoMachinePos(machine, &object->player.torpedo->pickup_positions[object->player.torpedo->count]);
