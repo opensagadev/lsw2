@@ -44,6 +44,7 @@ extern "C" {
 #include "legoapi/world.h"
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
+#include "legogame/gameai.h"
 #include "legogame/creature.h"
 #include "legogame/game_obj.h"
 #include "legogame/gamecam.h"
@@ -98,15 +99,15 @@ typedef struct TURNANIM {
 /* A vehicle that someone may ride, remembered while the level is left. */
 typedef struct TAKEOVEROBJECT {
     GAMEOBJECT *object;
-    NUVEC position;           /* 0x04 */
-    int angle;                /* 0x10 */
-    char script[16];          /* 0x14 */
-    i16 id;                   /* 0x24 */
-    unsigned char creature;   /* 0x26 */
-    signed char start_area;   /* 0x27 */
-    signed char area;         /* 0x28 */
-    signed char hitpoints;    /* 0x29 */
-    signed char player_index; /* 0x2a */
+    NUVEC position;             /* 0x04 */
+    int angle;                  /* 0x10 */
+    char script[16];            /* 0x14 */
+    i16 id;                     /* 0x24 */
+    unsigned char creature;     /* 0x26 */
+    unsigned char start_area;   /* 0x27 */
+    unsigned char area;         /* 0x28 */
+    signed char hitpoints;      /* 0x29 */
+    unsigned char player_index; /* 0x2a */
 } TAKEOVEROBJECT;
 
 /* What the character may be interrupted in, by context. */
@@ -202,6 +203,7 @@ extern "C" {
     extern i16 g_unk0064cf00[][8];
     extern TAKEOVEROBJECT takeoverobjects[8];
     extern int num_takeoverobjects;
+    void FUN_004a2530(GAMEOBJECT *object, GAMEOBJECT *target, int unknown);
     extern float buck_xzrange;
     extern float buck_maxy;
     extern float buck_miny;
@@ -6240,4 +6242,61 @@ void Move_WEIRDO(GAMEOBJECT *object) {
     HeadMovement(object);
     CloakMovement(object);
     HairMovement(object);
+}
+
+extern "C" void ReStoreStatusTakeOverObjectSys(int restore_progress) {
+    GAMEOBJECT *object;
+    GAMEOBJECT *controller;
+    int area = LDataList[WORLD->level_idx].unknown_031;
+    int i;
+    int j;
+    for (i = 0; i < num_takeoverobjects; i++) {
+        if (restore_progress != 0 || takeoverobjects[i].area != area) {
+            takeoverobjects[i].object = NULL;
+        }
+        if (takeoverobjects[i].player_index != 0xff) {
+            takeoverobjects[i].area = area;
+        }
+        if (takeoverobjects[i].start_area == area) {
+            if (takeoverobjects[i].object == NULL) {
+                if (takeoverobjects[i].creature == 0xff) {
+                    if (takeoverobjects[i].area == area) {
+                        takeoverobjects[i].object =
+                            AddDynamicCreature(takeoverobjects[i].id, &takeoverobjects[i].position, takeoverobjects[i].angle,
+                                               takeoverobjects[i].script, NULL, NULL, 1, NULL, NULL, 0, 0);
+                    }
+                } else {
+                    object = Obj;
+                    for (j = 0; j < HIGHGAMEOBJECT; j++, object++) {
+                        if (object->ai_packet.creatdataix == takeoverobjects[i].creature) {
+                            takeoverobjects[i].object = object;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (takeoverobjects[i].object != NULL && takeoverobjects[i].area != area) {
+                KillGameObject(takeoverobjects[i].object, 4);
+                takeoverobjects[i].object = NULL;
+            }
+        } else if (takeoverobjects[i].area == area && takeoverobjects[i].object == NULL) {
+            takeoverobjects[i].object = AddDynamicCreature(takeoverobjects[i].id, &takeoverobjects[i].position, takeoverobjects[i].angle,
+                                                           takeoverobjects[i].script, NULL, NULL, 1, NULL, NULL, 0, 0);
+        }
+        if (takeoverobjects[i].object != NULL) {
+            takeoverobjects[i].object->current_hp = takeoverobjects[i].hitpoints;
+            if (takeoverobjects[i].player_index != 0xff && (controller = Player[takeoverobjects[i].player_index]) != NULL) {
+                takeoverobjects[i].object->dead = 0;
+                takeoverobjects[i].object->flags_1fc_word |= 0x1000;
+                takeoverobjects[i].object->flags_1fc_word |= 1;
+                takeoverobjects[i].object->ai_packet.state = 2;
+                SnapCreaturePos(takeoverobjects[i].object, &controller->position, controller->movement_angle,
+                                &controller->ai_packet.pathinfo, 1);
+                InitPlayerAI(controller);
+                FUN_004a2530(controller, takeoverobjects[i].object, 0);
+            } else {
+                SnapCreaturePos(takeoverobjects[i].object, &takeoverobjects[i].position, takeoverobjects[i].angle, NULL, 1);
+            }
+        }
+    }
 }

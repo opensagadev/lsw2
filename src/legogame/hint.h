@@ -39,7 +39,6 @@ extern "C" {
     void ExpandHintMessage(char *input, char *output);
     void SpeederChase_DrawMeleeTargets(i16 *targets, unsigned char *defeated, int count);
     void DrawHint(int max_lines);
-    int ExpandButtonString(char *name, char *output);
 #ifdef __cplusplus
 }
 #endif

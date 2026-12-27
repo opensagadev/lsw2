@@ -1227,6 +1227,8 @@ address,symbol,size,ctype,unit
 0x00479180,?DeathStarRescueC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x004791e0,?HothEscapeC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x004794b0,_InitPositions,,,
+0x00479af0,_ResetWorldInfo,,,
+0x00479cc0,_LoadWorldInfo,,,
 0x0047ca60,_Map_InitSelectMode,,,
 0x0047cbd0,_Map_InitBonusMode,,,
 0x0047d140,_Map_UpdateFreePlay,,,
@@ -1473,7 +1475,9 @@ address,symbol,size,ctype,unit
 0x0049d430,_ApplyGravity,1821,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
+0x004a2530,_FUN_004a2530,,,
 0x004a27b0,_TakeOverGameObject,,,
+0x004a27f0,_ReStoreStatusTakeOverObjectSys,477,,legogame/move.cpp
 0x004a46c0,?FindForcePushTarget@@YAHPAUGameObject_s@@HH@Z,,,
 0x004a75b0,?Move_PROTOCOL@@YAXPAUGameObject_s@@@Z,243,,legogame/move.cpp
 0x004a76a0,?Move_DROID@@YAXPAUGameObject_s@@@Z,405,,legogame/move.cpp
@@ -1567,9 +1571,13 @@ address,symbol,size,ctype,unit
 0x004b6e30,_ExpandHintMessage,268,,legoapi/hint.cpp
 0x004b6f40,_SpeederChase_DrawMeleeTargets,483,,legoapi/hint.cpp
 0x004b7130,_DrawHint,1002,,legoapi/hint.cpp
-0x004b81f0,_ExpandButtonString,423,,legoapi/hint.cpp
-0x004b8450,_NudxTx_CopyBackBuffer0,,,
-0x004b8520,_GetMasterConfigData,,,
+0x004b8150,_WorldInfo_StreamLevel,,,
+0x004b81f0,_ExpandButtonString,423,,legogame/pcstarwars.cpp
+0x004b83a0,_process_shadowmap_casting,106,,legogame/pcstarwars.cpp
+0x004b8410,_FUN_004b8410,51,,legogame/pcstarwars.cpp
+0x004b8450,_NudxTx_CopyBackBuffer0,51,,legogame/pcstarwars.cpp
+0x004b8490,_SetMasterConfigData,135,,legogame/pcstarwars.cpp
+0x004b8520,_GetMasterConfigData,126,,legogame/pcstarwars.cpp
 0x004b8900,?PartUpdate_Heart@@YAXPAUPART_s@@@Z,99,,legogame/gizmopickup.cpp
 0x004b8970,_PartStop_Flickerer,78,,legogame/gizmopickup.cpp
 0x004b89c0,_FUN_004b89c0,,,
@@ -1700,7 +1708,7 @@ address,symbol,size,ctype,unit
 0x004c2e20,_PlayFootStepSfx,569,,legoapi/audio.cpp
 0x004c3060,_PlayDieSfx,132,,legoapi/audio.cpp
 0x004c30f0,_PlayGruntSfx,173,,legoapi/audio.cpp
-0x004c31a0,_PlayBoltHitSfx,,,
+0x004c31a0,_PlayBoltHitSfx,97,,legoapi/audio.cpp
 0x004c3210,_ResetLevelSfx,38,,legoapi/audio.cpp
 0x004c3240,_AddLevelSfx,235,,legoapi/audio.cpp
 0x004c3330,_SetSpecialSfxBits,90,,legoapi/audio.cpp
@@ -3582,11 +3590,15 @@ address,symbol,size,ctype,unit
 0x0055f2b0,_NuRndrShadowsEnabled,63,,nu2api/nu3d/pc/nurndrshadow.c
 0x0055f350,_NuRndrFxItemsDisabled,72,,nu2api/nu3d/pc/nurndrshadow.c
 0x0055f3b0,_PCReleaseStencilBuffers,98,,nu2api/nu3d/pc/nurndrshadow.c
+0x0055f420,_FUN_0055f420,,,
 0x0055f490,_NuRndrGetShadowCamera,159,,nu2api/nu3d/pc/nurndrshadow.c
+0x0055f530,_FUN_0055f530,,,
 0x0055f710,_PCShadowViewInit,132,,nu2api/nu3d/pc/nurndrshadow.c
 0x0055f7a0,_PCShadowCamInit,244,,nu2api/nu3d/pc/nurndrshadow.c
+0x0055fd50,_FUN_0055fd50,,,
 0x0055fda0,_PCStencilBuffers,160,,nu2api/nu3d/pc/nurndrshadow.c
 0x0055fe40,_FUN_0055fe40,96,,nu2api/nu3d/pc/nurndrshadow.c
+0x0055fea0,_FUN_0055fea0,,,
 0x00560030,_NuColour3To32x,228,,nu2api/nu3d/pc/numtl.c
 0x00560120,_NuMtlClearOt,28,,nu2api/nu3d/pc/numtl.c
 0x00560140,_NuMtlGetEmptyMatPoolSlot,47,,nu2api/nu3d/pc/numtl.c
@@ -5275,11 +5287,13 @@ address,symbol,size,ctype,unit
 0x005e11e4,__real@3f2aaaab,,,
 0x005e1244,__real@44e38000,,,
 0x005e1258,__real@477fff00,,,
+0x005e1280,??_C@_0M@FPPMINE@imp_impacts?$AA@,,,
 0x005e12b0,__real@4e6e6b28,,,
 0x005e12c8,??_C@_06BAPMGMJB@plasma?$AA@,,,
 0x005e3968,??_C@_03NBAOADML@gun?$AA@,,,
 0x005e39c4,??_C@_08DAIEDLBM@mem_card?$AA@,,,
 0x005e39d0,??_C@_0N@NNAKNPPD@slave1_level?$AA@,,,
+0x005e3ca4,??_C@_08JAAGDHJK@BlastHit?$AA@,,,
 0x005e3cc4,__real@3d000000,,,
 0x005e43d4,__real@41a00000,,,
 0x005e43dc,??_C@_0N@MLHMDPOC@FS_WaterJump?$AA@,,,
@@ -6134,6 +6148,7 @@ address,symbol,size,ctype,unit
 0x005ecbf4,??_C@_0M@CHMOHNEO@Rebel_grunt?$AA@,,,
 0x005ecc00,??_C@_0N@MDLHPCMI@STroop_Grunt?$AA@,,,
 0x005ecc10,??_C@_0L@IFOAICLA@Leia_grunt?$AA@,,,
+0x005ecc1c,??_C@_0BA@LKLLKNOA@imp_proton_torp?$AA@,,,
 0x005ecddc,__real@3f7c28f6,,,
 0x005ecde0,__real@3c820821,,,
 0x005ece10,??_C@_07ODBDEKLM@shop_?$CFc?$AA@,,,
@@ -8053,6 +8068,7 @@ address,symbol,size,ctype,unit
 0x0064bb5c,_new_level,,,
 0x0064bb60,_LastLData,,,
 0x0064bb68,_g_unk0064bb68,,,
+0x0064bb6c,_level_already_loaded,,,
 0x0064bb78,_AData,,,
 0x0064bba2,_g_unk0064bba2,,,
 0x0064c7b4,_Area,,,
@@ -8060,6 +8076,7 @@ address,symbol,size,ctype,unit
 0x0064c7c0,_EDataList,,,
 0x0064c7c0,_g_unk0064c7c0,,,
 0x0064c820,_WORLD,,,
+0x0064c824,_LWORLD,,,
 0x0064c82c,_RoomVisible,,,
 0x0064c82c,_g_unk0064c82c,,,
 0x0064c830,_g_unk0064c830,,,
@@ -8762,6 +8779,7 @@ address,symbol,size,ctype,unit
 0x00661b84,_g_unk00661b84,,,
 0x00661b84,_makeplayerlist_freeplay,,,
 0x00661b88,?g_unk00661b88@@3HA,4,,legogame/creature.cpp
+0x00661b94,_casting_shadowmap,,,
 0x00661ba8,_g_unk00661ba8,,,
 0x00661bdc,legoapi/credits.cpp:_g_unk00661bdc,4,,
 0x00661be0,_g_unk00661be0,,,
@@ -9548,6 +9566,9 @@ address,symbol,size,ctype,unit
 0x00684f78,gameapi/edtools/edmain.c:_edinternalcam,4,,
 0x00684f7c,gameapi/edtools/edmain.c:_edmaincam,4,,
 0x00684f84,_ed_fnt,,,
+0x00684fd8,_g_unk00684fd8,,,
+0x00684fdc,_g_unk00684fdc,,,
+0x00684fe0,_g_unk00684fe0,,,
 0x00684fe8,_menu_6c978c,,,
 0x00684fec,_menu_6c9790,,,
 0x00684ff0,_menu_6c9794,,,
@@ -10252,6 +10273,7 @@ address,symbol,size,ctype,unit
 0x03707900,_LevPathCnx,,,
 0x03707940,_LevFlag,,,
 0x03707950,_LevSafePlatID,,,
+0x03707988,_next_level,,,
 0x0370798c,_waiting_for_level,,,
 0x0370799c,_g_unk0370799c,,,
 0x037079a0,_g_unk037079a0,,,
@@ -10278,7 +10300,9 @@ address,symbol,size,ctype,unit
 0x0370e4a0,_LevMtx,,,
 0x0370e4e0,_AreaHack,,,
 0x0370e4e0,_g_unk0370e4e0,,,
+0x0370e4e4,_g_unk0370e4e4,,,
 0x0370e500,_GamePad,,,
+0x0370fd0c,_g_unk0370fd0c,,,
 0x0370fe04,_i_temp_xrot,4,,legoapi/utilities.c
 0x0370fe08,_temp_xrot,,,
 0x0370fe0a,_temp_zrot,,,

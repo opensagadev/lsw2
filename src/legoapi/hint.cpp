@@ -8,10 +8,10 @@
 #include "legoapi/world.h"
 #include "legogame/game.h"
 #include "legogame/panel.h"
+#include "legogame/pcstarwars.h"
 
 extern "C" {
 #include "gameapi/gui/gamemenu/apitext.h"
-#include "gameapi/gui/gamemenu/nuconfig.h"
 #include "legoapi/utilities.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
@@ -417,27 +417,4 @@ extern "C" void DrawHint(int max_lines) {
                                      2);
         }
     }
-}
-
-extern "C" int ExpandButtonString(char *name, char *output) {
-    if (NuStrICmp(name, "[TAG]") == 0 || NuStrICmp(name, "[TRIANGLE]") == 0 || NuStrICmp(name, "[T]") == 0) {
-        NuStrCpy(output, GetButtonIconString(8, TTab[0x330], TTab[0x331]));
-        return 1;
-    } else if (NuStrICmp(name, "[ACTION]") == 0 || NuStrICmp(name, "[SQUARE]") == 0 || NuStrICmp(name, "[S]") == 0) {
-        NuStrCpy(output, GetButtonIconString(11, TTab[0x330], TTab[0x331]));
-        return 1;
-    } else if (NuStrICmp(name, "[SPECIAL]") == 0 || NuStrICmp(name, "[CIRCLE]") == 0 || NuStrICmp(name, "[O]") == 0) {
-        NuStrCpy(output, GetButtonIconString(9, TTab[0x330], TTab[0x331]));
-        return 1;
-    } else if (NuStrICmp(name, "[JUMP]") == 0 || NuStrICmp(name, "[CROSS]") == 0 || NuStrICmp(name, "[X]") == 0) {
-        NuStrCpy(output, GetButtonIconString(10, TTab[0x330], TTab[0x331]));
-        return 1;
-    } else if (NuStrICmp(name, "[TOGGLELEFT]") == 0) {
-        NuStrCpy(output, GetButtonIconString(16, TTab[0x330], TTab[0x331]));
-        return 1;
-    } else if (NuStrICmp(name, "[TOGGLERIGHT]") == 0) {
-        NuStrCpy(output, GetButtonIconString(18, TTab[0x330], TTab[0x331]));
-        return 1;
-    }
-    return 0;
 }

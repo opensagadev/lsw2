@@ -3,6 +3,7 @@ extern "C" {
 #include <string.h>
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/audio.h"
+#include "legoapi/bolts.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/levels.h"
@@ -100,8 +101,8 @@ extern "C" void ChatterSfx(GAMEOBJECT *object, char *name, float wait) {
             int sfx = GetSfxId(name);
             if (sfx != LastChatterSfx || !(wait > 0.0f)) {
                 PlaySfxById(sfx, &object->collision_position);
-                LastChatterSfx = sfx;
                 ChatterWait = 2.0f * (qrand() * (1.0f / 65535.0f)) + 3.0f;
+                LastChatterSfx = sfx;
             } else {
                 ChatterWait = wait;
                 LastChatterSfx = -1;
@@ -319,6 +320,18 @@ extern "C" void PlayGruntSfx(GAMEOBJECT *object) {
         PlaySfx("ChewyPush", &object->collision_position);
     } else {
         PlaySfx("Rebel_grunt", &object->collision_position);
+    }
+}
+
+extern "C" void PlayBoltHitSfx(BOLT *bolt) {
+    if (bolt->type_id != 0xe && bolt->type_id != 0x1b && bolt->type_id != 0x1c) {
+        if (bolt->type_id != 0x18 && bolt->type_id != 0x19 && bolt->type_id != 0x1a) {
+            PlaySfx("BlastHit", &bolt->position);
+        } else {
+            PlaySfx("imp_impacts", &bolt->position);
+        }
+    } else {
+        PlaySfx("imp_proton_torp", &bolt->position);
     }
 }
 
@@ -614,8 +627,8 @@ extern "C" void PlayMusicPair(int track) {
     g_unk0064f390 = -1;
     g_unk0064f394 = -1;
     g_unk0064f398 = -1;
-    g_unk0064f39c = -1;
     g_unk0066b444 = -1;
+    g_unk0064f39c = -1;
     action = 0;
     while (ActionPairTab[action].quiet_id != -1) {
         if (ActionPairTab[action].quiet_id == track || ActionPairTab[action].action_id == track) {
