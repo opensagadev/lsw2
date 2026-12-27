@@ -1788,7 +1788,7 @@ address,symbol,size,ctype,unit
 0x00495b20,legogame/move.cpp:?ThermalDetonatorCode@@YAXPAUGameObject_s@@H@Z,705,,
 0x00495df0,_ResetForceBack,13,,legogame/move.cpp
 0x00495e00,_SetForceBack,64,,legogame/move.cpp
-0x00495e40,legogame/move.cpp:?ForcedBackCode@@YAXPAUGameObject_s@@@Z,666,,
+0x00495e40,legogame/move.cpp:?ForcedBackCode@@YAXPAUGameObject_s@@@Z,681,,
 0x004960f0,_ResetForceGlow,47,,legogame/move.cpp
 0x00496120,_DrawForceGlowSprite,614,,legogame/move.cpp
 0x00496390,_ForceGlowCentreAndRadius,1257,,legogame/move.cpp
@@ -1827,7 +1827,7 @@ address,symbol,size,ctype,unit
 0x004990f0,legogame/move.cpp:?FUN_004990f0@@YAXPAUGameObject_s@@@Z,1243,,
 0x004995d0,legogame/move.cpp:?FUN_004995d0@@YAXPAUGameObject_s@@@Z,1247,,
 0x00499ab0,legogame/move.cpp:?CloakMovement@@YAXPAUGameObject_s@@@Z,492,,
-0x00499ca0,legogame/move.cpp:?HairMovement@@YAXPAUGameObject_s@@@Z,443,,
+0x00499ca0,legogame/move.cpp:?HairMovement@@YAXPAUGameObject_s@@@Z,421,,
 0x00499e50,legogame/move.cpp:?DefaultAnim@@YAXPAUGameObject_s@@@Z,180,,
 0x00499f10,legogame/move.cpp:?FallLandCode@@YAXPAUGameObject_s@@@Z,153,,
 0x00499fb0,legogame/move.cpp:?FUN_00499fb0@@YAXPAUGameObject_s@@H@Z,966,,
@@ -1859,7 +1859,7 @@ address,symbol,size,ctype,unit
 0x0049bca0,?Animate_CANNON@@YAXPAUGameObject_s@@@Z,86,,legogame/move.cpp
 0x0049bd00,?Animate_WEIRDO@@YAXPAUGameObject_s@@@Z,808,,legogame/move.cpp
 0x0049c030,_Animate_DEFAULT,117,,legogame/move.cpp
-0x0049c0b0,?Disorientate@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,674,,legogame/move.cpp
+0x0049c0b0,?Disorientate@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,672,,legogame/move.cpp
 0x0049c350,_DisorientateCode,176,,legogame/move.cpp
 0x0049c400,_FUN_0049c400,507,,legogame/move.cpp
 0x0049c600,legogame/move.cpp:?FUN_0049c600@@YAHPAUGameObject_s@@@Z,298,,
@@ -1887,7 +1887,7 @@ address,symbol,size,ctype,unit
 0x004a29d0,legogame/move.cpp:?FUN_004a29d0@@YAXPAUGameObject_s@@PAUgizforce_s@@@Z,66,,
 0x004a2a20,legogame/move.cpp:?ForceCode@@YAXPAUGameObject_s@@HHH@Z,4398,,
 0x004a3b60,legogame/move.cpp:?ForceDeflectCode@@YAXPAUGameObject_s@@HH@Z,1081,,
-0x004a3fa0,legogame/move.cpp:?ForcePushCode@@YAXPAUGameObject_s@@H@Z,1770,,
+0x004a3fa0,legogame/move.cpp:?ForcePushCode@@YAXPAUGameObject_s@@H@Z,1809,,
 0x004a46c0,?FindForcePushTarget@@YAXPAUGameObject_s@@HH@Z,1576,,legogame/move.cpp
 0x004a4cf0,?ForceThrowCode@@YAXPAUGameObject_s@@HH@Z,1284,,legogame/move.cpp
 0x004a5200,_FUN_004a5200,,,
@@ -1907,7 +1907,7 @@ address,symbol,size,ctype,unit
 0x004a8350,_Move_CANNON,814,,legogame/move.cpp
 0x004a8680,_Move_DEFAULT,,,
 0x004a86d0,_TakeOverCode,1656,,legogame/move.cpp
-0x004a8d50,?ShootCode@@YAHPAUGameObject_s@@HHHHH@Z,3128,,legogame/move.cpp
+0x004a8d50,?ShootCode@@YAHPAUGameObject_s@@HHHHH@Z,3133,,legogame/move.cpp
 0x004a9990,?Move_BLASTER@@YAXPAUGameObject_s@@@Z,1541,,legogame/move.cpp
 0x004a9fa0,?Move_JEDI@@YAXPAUGameObject_s@@@Z,1150,,legogame/move.cpp
 0x004aa420,?Move_ASTROMECH@@YAXPAUGameObject_s@@@Z,772,,legogame/move.cpp
@@ -8635,6 +8635,8 @@ address,symbol,size,ctype,unit
 0x005ec10c,??_C@_0BE@ICGIBACL@drd_r2_mvt_water_lp?$AA@,,,
 0x005ec120,??_C@_08HDJABPMI@R2Thrust?$AA@,,,
 0x005ec12c,??_C@_0M@EDNFGCOM@Probot_Chat?$AA@,,,
+0x005ec138,__real@42960000,,,
+0x005ec13c,__real@3e2aaaab,,,
 0x005ec140,__real@3fb851ec,,,
 0x005ec150,__real@c0a00000,,,
 0x005ec154,__real@3c888889,,,
@@ -8642,6 +8644,7 @@ address,symbol,size,ctype,unit
 0x005ec178,??_C@_0P@HOOELCGC@AT_AT_Activate?$AA@,,,
 0x005ec1c0,??_C@_0BC@IBNEMDIG@JustBeenTakenOver?$AA@,,,
 0x005ec1d4,__real@49742400,,,
+0x005ec1e4,??_C@_0L@GAFGMFNG@Jawa_Dizzy?$AA@,,,
 0x005ec1f0,??_C@_0BB@MDDPNKNA@ForceChokeCrunch?$AA@,,,
 0x005ec204,??_C@_0P@BCEMCEH@ForceMindTrick?$AA@,,,
 0x005ec214,??_C@_05BGAACLGB@R2Zap?$AA@,,,
@@ -11428,6 +11431,9 @@ address,symbol,size,ctype,unit
 0x0064d510,legogame/move.cpp:_FORCEBLENDTIME,4,,
 0x0064d518,legogame/move.cpp:_g_unk0064d518,4,,
 0x0064d51c,legogame/move.cpp:_g_unk0064d51c,4,,
+0x0064d520,_g_unk0064d520,,,
+0x0064d524,_g_unk0064d524,,,
+0x0064d528,_g_unk0064d528,,,
 0x0064d52c,_FORCEGLOWSPRITESCALE,,,
 0x0064d530,_FORCEGLOWHOLD,,,
 0x0064d534,_FORCEGLOWTIME,4,,legogame/move.cpp
@@ -11441,10 +11447,13 @@ address,symbol,size,ctype,unit
 0x0064d55c,legogame/move.cpp:_JUMPENDTIME,4,,
 0x0064d560,legogame/move.cpp:_testlimit,4,,
 0x0064d568,legogame/move.cpp:_g_unk0064d568,4,,
+0x0064d56c,legogame/move.cpp:_g_unk0064d56c,4,,
+0x0064d574,legogame/move.cpp:_g_unk0064d574,4,,
 0x0064d578,legogame/move.cpp:_g_unk0064d578,4,,
 0x0064d57c,legogame/move.cpp:_g_unk0064d57c,4,,
 0x0064d580,legogame/move.cpp:_speeder_offset_speed,4,,
 0x0064d58c,legogame/move.cpp:_speeder_smoke_rate,4,,
+0x0064d590,_disorientAxis,,,
 0x0064d594,legogame/move.cpp:_testlaser_sizew,4,,
 0x0064d598,legogame/move.cpp:_testlaser_sizel,4,,
 0x0064d59c,legogame/move.cpp:_testlaser_sizewab,4,,
@@ -12643,6 +12652,7 @@ address,symbol,size,ctype,unit
 0x0066abfc,_player_tag_timer,4,,legogame/move.cpp
 0x0066ac00,_do_player_tag,4,,legogame/move.cpp
 0x0066ac04,legogame/move.cpp:_g_unk0066ac04,4,,
+0x0066ac0c,legogame/move.cpp:_g_unk0066ac0c,4,,
 0x0066ac10,legogame/move.cpp:_testlaser_type,4,,
 0x0066ac14,_g_unk0066ac14,,,
 0x0066ac18,_g_unk0066ac18,,,

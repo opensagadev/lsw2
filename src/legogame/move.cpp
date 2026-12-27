@@ -157,7 +157,7 @@ extern "C" {
     extern float shove_extra;
     extern float shovemom;
     extern float shovemax;
-    extern int disorientAxis;
+    extern unsigned char disorientAxis;
     static int testlaser_type = 0;
     static float testlaser_sizew = 1.0f;
     static float testlaser_sizel = 1.0f;
@@ -172,10 +172,10 @@ extern "C" {
     extern int LukeAppGravHack;
     extern float g_unk0064d564;
     static float g_unk0064d568 = 2.0f;
-    extern float g_unk0064d56c;
-    extern float g_unk0064d570;
-    extern float g_unk0064d574;
-    extern float g_unk0066ac0c;
+    static float g_unk0064d56c = -1.8325958f;
+    static float g_unk0064d570 = 2.0f;
+    static float g_unk0064d574 = 2.0f;
+    static float g_unk0066ac0c = 0.0f;
     GIZBUILDIT *BuildIt_FindNearest(WORLDINFO *world, GAMEOBJECT *object, int to_build);
     void BuildIt_SetHeadTarget(GIZBUILDIT *buildit, GAMEOBJECT *object);
     void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit);
@@ -5579,7 +5579,12 @@ extern "C" void SetForceBack(GAMEOBJECT *object, NUVEC *position, float radius, 
 static void ForcedBackCode(GAMEOBJECT *object) {
     float distance;
     GAMEOBJECT *other;
-    int flat = WORLD->level_idx == 22;
+    int flat;
+    if (WORLD->level_idx == 22) {
+        flat = 1;
+    } else {
+        flat = 0;
+    }
     if (ForceBackPos != NULL && !(object->flags_ef0 & APIOBJECT_CANNOT_BE_FORCED_BACK)) {
         if (flat) {
             distance = NuVecXZDistSqr(&object->collision_position, ForceBackPos, NULL);
@@ -5610,7 +5615,7 @@ static void ForcedBackCode(GAMEOBJECT *object) {
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[108].effect, &object->collision_position, 50, FRAMETIME, 0, 0,
                                               0);
         }
-        NewRumble(object->player.pad->bound_pad, qrand() * (1.0f / 65535.0f) * 0.6f);
+        NewRumble(object->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.6f);
         return;
     }
     if (ForceBackPos != NULL && object != ForceBackObj && (ForceBackType != 2 || (object->character_data->model_flags & 0x10)) &&
@@ -6984,7 +6989,7 @@ static void HairMovement(GAMEOBJECT *object) {
     }
     amount *= amount;
     object->joint_overrides[object->joint_override_count].joint_id = object->character_data->game_character->cloak_joint_2;
-    object->joint_overrides[object->joint_override_count].rz = (1.0f - amount) * g_unk0066ac0c + amount * g_unk0064d56c;
+    object->joint_overrides[object->joint_override_count].rz = ((1.0f - amount) * g_unk0066ac0c) + (amount * g_unk0064d56c);
     if (object->joint_overrides[object->joint_override_count].rz != 0.0f) {
         object->joint_overrides[object->joint_override_count].flags = NUJOINTANIM_ROTATE | NUJOINTANIM_APPLY_Z_ROTATE_LIMITS;
         if (g_unk0066ac0c > g_unk0064d56c) {
@@ -11300,136 +11305,134 @@ static void ForceDeflectCode(GAMEOBJECT *object, int pressed, int held) {
 
 /* The lightning from the hands of a character to its victim. */
 #define DRAW_FORCE_LIGHTNING(object, target, kind)                                                                                         \
-    {                                                                                                                                      \
-        NUVEC origins[2];                                                                                                                  \
-        NUVEC position;                                                                                                                    \
-        NUVEC delta;                                                                                                                       \
-        float height;                                                                                                                      \
-        float distance;                                                                                                                    \
-        int i;                                                                                                                             \
-        ForceLightning_Origin(object, &origins[0], &origins[1]);                                                                           \
-        position.x = target->collision_position.x;                                                                                         \
-        position.z = target->collision_position.z;                                                                                         \
-        height = target->upper_position.y - target->lower_position.y;                                                                      \
-        for (i = 0; i < 2; i++) {                                                                                                          \
-            if (origins[i].y != 1000000000.0f) {                                                                                           \
-                position.y = height * 0.25f + (qrand() * (1.0f / 65535.0f)) * height * 0.5f + target->lower_position.y;                    \
-                distance = NuVecDist(&position, &origins[i], &delta);                                                                      \
-                NuLgtLaser(lightning_type, lightning_sizew[kind], lightning_sizel[kind], lightning_sizewab[kind], &origins[i], &delta,     \
-                           lightning_col[kind], lightning_endw[kind], distance);                                                           \
-                PlaySfx("ForceLightningLp", &target->collision_position);                                                                  \
-            }                                                                                                                              \
+    ForceLightning_Origin(object, &origins[0], &origins[1]);                                                                               \
+    position.x = target->collision_position.x;                                                                                             \
+    position.z = target->collision_position.z;                                                                                             \
+    height = target->upper_position.y - target->lower_position.y;                                                                          \
+    for (i = 0; i < 2; i++) {                                                                                                              \
+        if (origins[i].y != 1000000000.0f) {                                                                                               \
+            position.y = (((qrand() * (1.0f / 65535.0f)) * height) * 0.5f) + (height * 0.25f) + target->lower_position.y;                  \
+            distance = NuVecDist(&position, &origins[i], &delta);                                                                          \
+            NuLgtLaser(lightning_type, lightning_sizew[kind], lightning_sizel[kind], lightning_sizewab[kind], &origins[i], &delta,         \
+                       lightning_col[kind], lightning_endw[kind], distance);                                                               \
+            PlaySfx("ForceLightningLp", &target->collision_position);                                                                      \
         }                                                                                                                                  \
     }
 
 static void ForcePushCode(GAMEOBJECT *object, int held) {
     GAMEOBJECT *caught;
     GAMEOBJECT *target;
+    NUVEC origins[2];
+    NUVEC position;
+    NUVEC delta;
+    float height;
+    float distance;
+    int i;
     int damage;
     int immune;
-    if (object->player.character_context != CONTEXT_FORCE_PUSH) {
+    PLAYERPACKET *player = &object->player;
+    int flags;
+
+    if (player->character_context != CONTEXT_FORCE_PUSH) {
         return;
     }
-    if (object->player.pad->runtime_flags & 0x10) {
+    if (player->pad->runtime_flags & 0x10) {
         held = 1;
     }
-    object->player.flags_e20 |= 0x400000;
-    caught = object->player.force_target;
+    player->flags_e20 |= 0x400000;
+    caught = player->force_target;
     if (caught != NULL) {
         if ((caught->flags_1fc_word & APIOBJECT_FLAG_IN_USE) && (caught->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) && !caught->dead) {
-            if (!(object->player.flags_e20 & 0xc00) && caught->player.character_context != CONTEXT_FORCE_PUSHED) {
+            if (!(player->flags_e20 & 0xc00) && caught->player.character_context != CONTEXT_FORCE_PUSHED) {
                 caught->player.force_target = NULL;
                 EndForce(caught, 0);
             }
         } else {
-            object->player.force_target = NULL;
+            player->force_target = NULL;
         }
     }
-    target = object->player.force_target;
-    if (target != NULL) {
-        if (object->player.flags_e20 & 0x800) {
-            object->player.glow_pending = target;
-            object->player.glow_pending_kind = 1;
+    if (player->force_target != NULL) {
+        target = player->force_target;
+        if (player->flags_e20 & 0x800) {
+            player->glow_pending = target;
+            player->glow_pending_kind = 1;
             SetObjAsHeadTarget(object, target, 2, 1.0f, 0.0f, 0.0f);
-            if (target != NULL && (object->player.flags_e20 & 0x200)) {
-                DRAW_FORCE_LIGHTNING(object, target, 0);
+            if (target != NULL && (player->flags_e20 & 0x200)) {
+                DRAW_FORCE_LIGHTNING(object, target, 0)
             }
         } else {
             NewRumble(target->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.4f);
-            if (object->player.flags_e20 & 0x200) {
-                DRAW_FORCE_LIGHTNING(object, target, 1);
+            if (player->flags_e20 & 0x200) {
+                DRAW_FORCE_LIGHTNING(object, target, 1)
             }
-            object->player.glow_pending = target;
-            object->player.glow_pending_kind = 1;
+            player->glow_pending = target;
+            player->glow_pending_kind = 1;
             SetObjAsHeadTarget(object, target, 2, 1.0f, 0.0f, 0.0f);
             if (target->player.character_context != CONTEXT_FORCE_PUSHED ||
                 target->character_model->action_animations[target->player.context_animation] == NULL ||
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
-                object->player.context_timer += FRAMETIME;
+                player->context_timer += FRAMETIME;
             }
-            NewRumble(object->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.4f);
-            if (object->player.context_timer >= (object->player.mind_trick            ? g_unk0064d528
-                                                 : target->id == 14                   ? 0.5f
-                                                 : (object->player.flags_e20 & 0x100) ? g_unk0064d524
-                                                                                      : g_unk0064d520) ||
-                (!(object->player.flags_e20 & 0x100) && !object->player.mind_trick && object->player.context_timer >= 0.2f &&
-                 caught->contact_count && (caught->id == 14 || MoveFabs(caught->contact_normal.y) < NU_COS_LUT(0x2aaa)))) {
-                if (!object->player.mind_trick && target->id != 12 &&
+            NewRumble(player->pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.4f);
+            if (player->context_timer >= (player->mind_trick            ? g_unk0064d528
+                                          : target->id == 14            ? 0.5f
+                                          : (player->flags_e20 & 0x100) ? g_unk0064d524
+                                                                        : g_unk0064d520) ||
+                (!(player->flags_e20 & 0x100) && !player->mind_trick && player->context_timer >= 0.2f && caught->contact_count &&
+                 (caught->id == 14 || MoveFabs(caught->contact_normal.y) < NU_COS_LUT(0x2aaa)))) {
+                if (!player->mind_trick && target->id != 12 &&
                     (!(target->character_data->model_flags & CHARACTER_MODEL_DROID) || target->max_hitpoints <= 1)) {
-                    if (FreePlay && (object->player.flags_e20 & 0x200) &&
-                        (target->character_data->game_character->flags & CHARACTER_GAME_RESIST_ZAP)) {
-                        immune = 1;
-                        damage = 0;
-                    } else {
-                        immune = 0;
-                        damage = target->player_index != -1 ? 1 : target->current_hp;
-                    }
-                    if (ObjHitObj(object, target, damage, WORLD->level_idx == 3 && object->creature) == 2) {
+                    immune = FreePlay && (player->flags_e20 & 0x200) &&
+                             (target->character_data->game_character->flags & CHARACTER_GAME_RESIST_ZAP);
+                    damage = immune ? 0 : target->player_index != -1 ? 1 : target->current_hp;
+                    flags = WORLD->level_idx == 3 && object->creature;
+                    if (ObjHitObj(object, target, damage, flags) == 2) {
                         KillRumble(object);
                     } else {
-                        NewBuzz(object->player.pad->bound_pad, 0.1f);
+                        NewBuzz(player->pad->bound_pad, 0.1f);
                         NewBuzz(target->player.pad->bound_pad, 0.1f);
-                        if ((object->player.flags_e20 & 0x100) && !immune) {
+                        if ((player->flags_e20 & 0x100) && !immune) {
                             target->player.fall_animation_timer = MINFALLTIME;
                         }
                     }
-                    if (object->player.force_target != NULL) {
-                        object->player.force_target->player.force_target = NULL;
-                        EndForce(object->player.force_target, 0);
+                    caught = player->force_target;
+                    if (caught != NULL) {
+                        caught->player.force_target = NULL;
+                        EndForce(caught, 0);
                     }
-                    object->player.force_target = NULL;
-                    object->player.pad->runtime_flags &= ~0x10;
-                    object->player.force_action_target = 0;
+                    player->force_target = NULL;
+                    player->pad->runtime_flags &= ~0x10;
+                    player->force_action_target = 0;
                 } else {
-                    if (object->player.mind_trick) {
+                    if (player->mind_trick) {
                         if (DeactivatePlayer(target, 5.0f, NULL) && target->id == 17) {
                             PlaySfx("Jawa_Dizzy", &target->collision_position);
                         }
                     } else {
                         DeactivatePlayer(target, 8.0f, NULL);
                     }
-                    NewBuzz(object->player.pad->bound_pad, 0.1f);
+                    NewBuzz(player->pad->bound_pad, 0.1f);
                 }
-                object->player.context_duration = 0.0f;
+                player->context_duration = 0.0f;
             }
         }
     }
-    if (object->player.context_duration >= 0.2f && held && object->player.force_target != NULL) {
-        object->player.context_duration -= FRAMETIME;
-        if (object->player.context_duration <= 0.2f) {
-            object->player.context_duration = 0.2f;
+    if (player->context_duration >= 0.2f && held && player->force_target != NULL) {
+        player->context_duration -= FRAMETIME;
+        if (player->context_duration <= 0.2f) {
+            player->context_duration = 0.2f;
         }
     } else {
-        object->player.context_duration -= FRAMETIME;
-        if (object->player.context_duration <= 0.0f) {
-            target = object->player.force_target;
-            if (object->player.context_timer >= 0.4f && target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) &&
-                !target->dead && (target->id == 62 || target->id == 65 || target->id == 64 || target->id == 12 || target->id == 95)) {
+        player->context_duration -= FRAMETIME;
+        if (player->context_duration <= 0.0f) {
+            target = player->force_target;
+            if (player->context_timer >= 0.4f && target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) && !target->dead &&
+                (target->id == 62 || target->id == 65 || target->id == 64 || target->id == 12 || target->id == 95)) {
                 DeactivatePlayer(target, 4.0f, NULL);
-                NewRumble(object->player.pad->bound_pad, 0.5f);
+                NewRumble(player->pad->bound_pad, 0.5f);
             }
             ReleaseForce(object, 0);
-            if ((object->player.flags_e20 & 0x100) && target != NULL) {
+            if ((player->flags_e20 & 0x100) && target != NULL) {
                 target->player.fall_animation_timer = MINFALLTIME;
             }
         }
@@ -11467,18 +11470,18 @@ void FindForcePushTarget(GAMEOBJECT *object, int pressed, int kind) {
          object->player.character_context != CONTEXT_WEAPON_IN && object->player.character_context != CONTEXT_WEAPON_OUT)) {
         return;
     }
-    choke = object->character_data->game_character->flags & CHARACTER_GAME_CHOKE;
+    int can_choke = object->character_data->game_character->flags & CHARACTER_GAME_CHOKE;
     lightning = object->character_data->game_character->flags & CHARACTER_GAME_LIGHTNING;
     if (object->player.pad->push_force && object->player.force_action_target) {
         best = (GAMEOBJECT *)object->player.force_action_target;
-        other_choke = choke;
+        other_choke = can_choke;
         other_lightning = lightning;
         other_trick = 0;
         if (!(best->character_data->model_flags & CHARACTER_MODEL_DROID) &&
             (best->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) &&
             best->character_model->action_animations[67] != NULL) {
             other_trick = 1;
-        } else if (choke == 0 && lightning == 0) {
+        } else if (can_choke == 0 && lightning == 0) {
             if (!(best->character_data->model_flags & CHARACTER_MODEL_DROID) && best->character_model->action_animations[67] != NULL) {
                 other_trick = 1;
             } else if (best->character_model->action_animations[43] == NULL &&
@@ -11542,7 +11545,7 @@ void FindForcePushTarget(GAMEOBJECT *object, int pressed, int kind) {
             if (other->unknown_dcc_24) {
                 continue;
             }
-            other_choke = choke;
+            other_choke = can_choke;
             other_lightning = lightning;
             other_trick = 0;
             if (!other_choke && object->character_data->game_character->variant == CHARVARIANT_LUKE &&
@@ -11578,7 +11581,9 @@ void FindForcePushTarget(GAMEOBJECT *object, int pressed, int kind) {
                         other->character_model->action_animations[5] == NULL)) {
                 continue;
             }
-            distance = NuVecDistSqr(&object->collision_position, &other->collision_position, &delta);
+            NUVEC *start = &object->collision_position;
+            NUVEC *end = &other->collision_position;
+            distance = NuVecDistSqr(start, end, &delta);
             if (other->id == 160) {
                 distance *= 1.0f / 3.0f;
             }
@@ -12388,6 +12393,7 @@ extern "C" void Move_DEFAULT(GAMEOBJECT *object) {
 }
 
 int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int in_jump, int remote) {
+    int finished = 0;
     GAMEOBJECT *target;
     GIZFORCE *force;
     PART *part;
@@ -12587,8 +12593,7 @@ int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int in_
             if (object->player.context_timer > 0.0f) {
                 object->player.character_context = CONTEXT_SHOOT;
             } else {
-                object->player.quick_shoot_timer = 0.0f;
-                goto done;
+                finished = 1;
             }
         } else if (object->id != 76 || CurrentAnim(&object->anim_packet) != 23) {
             duration = object->player.quick_shoot_timer - animduration_blendouttime;
@@ -12613,16 +12618,18 @@ int ShootCode(GAMEOBJECT *object, int pressed, int interact, int weapon, int in_
                                                                                                                                      : 3);
             }
         } else {
-            object->player.quick_shoot_timer = 0.0f;
-            goto done;
+            finished = 1;
         }
-        if (object->player.quick_shoot_timer <= 0.0f) {
-            object->player.quick_shoot_timer = ((qrand() * (1.0f / 65535.0f)) * 0.2f) + 0.2f;
-            if (object->id == 174) {
-                object->player.quick_shoot_timer *= 5.0f;
+        if (!finished) {
+            if (object->player.quick_shoot_timer <= 0.0f) {
+                object->player.quick_shoot_timer = ((qrand() * (1.0f / 65535.0f)) * 0.2f) + 0.2f;
+                if (object->id == 174) {
+                    object->player.quick_shoot_timer *= 5.0f;
+                }
             }
+        } else {
+            object->player.quick_shoot_timer = 0.0f;
         }
-    done:
         if (object->player.character_context != CONTEXT_SHOOT) {
             object->player.context_animation = previous_animation;
         } else {
