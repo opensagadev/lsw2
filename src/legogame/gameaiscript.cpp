@@ -1083,7 +1083,7 @@ float Condition_FinishedSpline(AISYS *system, AISCRIPTPROCESS *process, AIPACKET
 }
 
 float Condition_CurrentHintId(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    return (float)Hint_CurrentId();
+    return (float)CurrentHintId();
 }
 
 void *Condition_HintAvailableInit(AISYS *system, char *name) {
@@ -1094,14 +1094,14 @@ void *Condition_HintAvailableInit(AISYS *system, char *name) {
 }
 
 float Condition_HintAvailable(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && Hint_isAvailable((int)argument) != 0) {
+    if (argument != NULL && HintAvailable((int)argument) != 0) {
         return 1.0f;
     }
     return 0.0f;
 }
 
 float Condition_HintComplete(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && Hint_isCompleteById((int)argument) != 0) {
+    if (argument != NULL && HintComplete((int)argument) != 0) {
         return 1.0f;
     }
     return 0.0f;

@@ -8,6 +8,7 @@
 #include "legoapi/world.h"
 #include "legogame/cable.h"
 #include "legogame/game.h"
+#include "legogame/hint.h"
 #include "legogame/players.h"
 
 extern "C" {
@@ -78,7 +79,6 @@ extern "C" {
 
     int qrand(void);
     int GetMenuID(void);
-    void CancelHint(void);
     int RotDiff(u16 from, u16 to);
     int ObstacleChain_GetPhase(WORLDINFO *world, int chain);
     void SetEnvMapMtx(void);

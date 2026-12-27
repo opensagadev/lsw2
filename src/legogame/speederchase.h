@@ -18,7 +18,6 @@ extern "C" {
     extern int g_unk036f7b04;
 
     void InitBikeParts(void);
-    void DrawMeleeTargets(i16 *targets, unsigned char *defeated, int count);
     int ObjIsTargetSpeeder(GAMEOBJECT *object);
     int SpeedersDroppedBack(void);
     float SpeederChaseATATInOutMul(NUVEC *start, NUVEC *end);

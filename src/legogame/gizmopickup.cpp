@@ -72,7 +72,6 @@ extern "C" {
     GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *not_this, int flags, float radius, float y_radius, int a6, int a7,
                                       int a8, int *a9, int a10, void *test);
     int CountOpenEpisodeAreas(int episode, int area);
-    void CancelHint(void);
     void MakePartVector(NUVEC *result, NUVEC *momentum, float scale);
     void PartCollide_3D(PART *part);
     void CheckOverflow(WORLDINFO *world);

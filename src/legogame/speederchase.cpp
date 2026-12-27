@@ -5,6 +5,7 @@ extern "C" {
 #include "legoapi/levels.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "legogame/hint.h"
 #include "nu2api/nu3d/nuanimv3.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nuvec.h"
@@ -101,7 +102,7 @@ void SpeederChaseA_Panel(WORLDINFO *world) {
             defeated[i] = 1;
         }
     }
-    DrawMeleeTargets(targets, defeated, count);
+    SpeederChase_DrawMeleeTargets(targets, defeated, count);
 }
 
 extern "C" {

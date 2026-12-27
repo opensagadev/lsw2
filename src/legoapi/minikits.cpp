@@ -15,6 +15,7 @@ extern "C" {
 #include "legoapi/timing.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "legogame/hint.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -24,7 +25,6 @@ extern "C" {
     extern MINIKIT *Bonus_MiniKit[240];
     extern void *bonus_savecharacterbufferptr;
     extern void *characterbuffer_ptr;
-    extern float HintAlpha;
     extern char MiniKitDirectionNames[6][5];
     extern float PANEL_MINIKITY;
     extern float PANEL_MINIKITSCALE;
@@ -36,8 +36,6 @@ extern "C" {
     extern int pickup_hint;
     extern float pickup_hint_wait;
 
-    int CurrentHintId(void);
-    void SetHint(int hint, int a);
     int Collected(int character);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
 }

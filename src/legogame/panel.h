@@ -7,6 +7,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    extern float ICONX;
+    extern float BOSSICONSIZE;
+    extern float MELEEICONDX;
     extern float PANEL3DMULX;
     extern float PANEL3DMULY;
     extern float STATSPOSY;
@@ -46,6 +49,7 @@ extern "C" {
     void DrawBonusScore(float y, int active0, int active1, float alpha);
     void DrawPlayerHud(int paused);
     void ResetPanelPositions(void);
+    void DrawPlayerIcon(int model, float x, float y, float z, float scale, int frame, float alpha, float frame_alpha, int draw_model);
     void DrawBossHitPoints(GAMEOBJECT *object);
     void DrawMeleeTargetsRows(i16 *models, int unused, float *alphas, int count);
     void DrawMeleeTargetsNumber(i16 *models, char *counts, int number, char reset);

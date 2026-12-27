@@ -56,7 +56,7 @@ typedef struct GAMESAVE {
     unsigned int character_purchased_bits[8]; /* 0x338 */
     unsigned int character_unlocked_bits[8];  /* 0x358 */
     unsigned int extra_purchased_bits;        /* 0x378 */
-    unsigned char unknown_37c[8];             /* 0x37c */
+    unsigned int hints_done[2];               /* 0x37c */
     unsigned int coins;                       /* 0x384 */
     u16 completion_points;                    /* 0x388 */
     unsigned char gold_bricks;                /* 0x38a */
