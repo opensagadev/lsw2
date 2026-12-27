@@ -414,6 +414,38 @@ static void DisplayListClipUpdate(NUDISPLAYSCENE *ds) {
     }
 }
 
+#include "nu2api/nucore/nutypes.h"
+#include "nu2api/nu3d/nugscn.h"
+#include "nu2api/nu3d/nugscn.h"
+#define NUDLIST_TERMINATE 0x84
+#define NUDLISTITEM_END 4
+
+void NuDisplayListStreamAlloc(VARIPTR *cursor, int arg2, int count) {
+    int index;
+
+    global_dlist_manager.maxfx = count;
+    global_dlist_manager.fx_used = cursor->u8;
+    cursor->intaddr += count;
+    global_dlist_manager.fx_sort_pris = (NUSORTPRI *)((cursor->intaddr + 3U) & ~3U);
+    cursor->intaddr = ((cursor->intaddr + 3U) & ~3U) + count * 36;
+    global_dlist_manager.fx_items = (NUDISPLAYLISTITEM *)((cursor->intaddr + 0xfU) & ~0xfU);
+    cursor->intaddr = ((cursor->intaddr + 0xfU) & ~0xfU) + count * 32;
+    for (index = 0; index < count; index++) {
+        NUDISPLAYLISTITEM *item;
+        global_dlist_manager.fx_used[index] = 0;
+        item = &global_dlist_manager.fx_items[index * 2 + 1];
+        item->type = NUDLIST_TERMINATE;
+        item->next = NULL;
+        item->id = NUDLISTITEM_END;
+    }
+}
+
+void fun_00603950(NUDISPLAYLISTITEM *item, int value, float scale, int flags);
+
+void fun_005deca0(int handle, int value, float scale, int flags) {
+    fun_00603950(&global_dlist_manager.fx_items[(handle - 1) * 2], value, scale, flags);
+}
+
 /* Flips every scene to its other buffer for the new frame. */
 void NuDisplayListSwapBuffersBeginFrame(void) {
     int j;

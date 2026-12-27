@@ -24,3 +24,23 @@ float NuInfiniteLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *lp) 
     }
     return d1;
 }
+
+int NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum) {
+    int result = 0;
+    if (point->x >= maximum->x) {
+        result |= 1;
+    } else if (point->x <= minimum->x) {
+        result |= 8;
+    }
+    if (point->y >= maximum->y) {
+        result |= 2;
+    } else if (point->y <= minimum->y) {
+        result |= 16;
+    }
+    if (point->z >= maximum->z) {
+        result |= 4;
+    } else if (point->z <= minimum->z) {
+        result |= 32;
+    }
+    return result;
+}

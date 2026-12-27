@@ -51,3 +51,45 @@ void NuHtmlEnd(void) {
     NuHtmlFlush(1);
     hfh = 0;
 }
+
+int NuFileCopy(char *destination, char *source);
+
+void NuHtmlBitmap(char *filename, int width, int height, char *caption, char *source) {
+    char tag[256];
+    NuHtmlWrite("<P>");
+    if (width != 0 && height != 0) {
+        sprintf(tag, "<IMG ALIGN=\"left\" HEIGHT=\"%d\" WIDTH=\"%d\" SRC=\"%s\">", height, width, filename);
+    } else {
+        sprintf(tag, "<IMG ALIGN=\"left\" SRC=\"%s\">", filename);
+    }
+    NuHtmlWrite(tag);
+    if (caption != NULL) {
+        NuHtmlWrite(caption);
+    }
+    NuHtmlWrite("<BR CLEAR=\"all\"> <P>&nbsp;<P>");
+    if (!(source != NULL && NuStrCmp(filename, source) != 0)) {
+        return;
+    }
+    NuFileCopy(filename, source);
+}
+
+void NuHtmlTitle(char *title) {
+    NuHtmlWrite("<HR><Center><B>");
+    NuHtmlWrite(title);
+    NuHtmlWrite("</B></Center><HR>");
+    NuHtmlWrite("<P><P>");
+}
+
+void NuHtmlGraphArray(char **strings) {
+    for (; *strings != NULL; ++strings) {
+        NuHtmlWrite(*strings);
+    }
+}
+
+extern float curx;
+extern float cury;
+
+void setpoint(float x) {
+    curx = x;
+    cury = 0.0f;
+}

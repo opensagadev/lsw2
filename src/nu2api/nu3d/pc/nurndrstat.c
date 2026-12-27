@@ -5,6 +5,50 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/numtx.h"
 
+extern int render_buffer_current;
+extern unsigned int render_buffer_a;
+extern unsigned int render_buffer_size;
+extern unsigned int render_buffer_b;
+
+void RenderBufferSelect(void) {
+    switch (render_buffer_current) {
+        case 0:
+            render_buffer.intaddr = render_buffer_a;
+            render_buffer_end.intaddr = render_buffer_a + render_buffer_size;
+            break;
+        case 1:
+            render_buffer.intaddr = render_buffer_b;
+            render_buffer_end.intaddr = render_buffer_b + render_buffer_size;
+            break;
+    }
+    if ((render_buffer.intaddr & 0xf) != 0) {
+        render_buffer.intaddr = (render_buffer.intaddr + 0xf) & 0xfffffff0;
+    }
+}
+
+extern unsigned int render_buffer_used;
+extern unsigned int render_buffer_peak;
+
+void RenderBufferSwap(void) {
+    switch (render_buffer_current) {
+        case 0:
+            render_buffer_used = (unsigned int)(render_buffer.intaddr - render_buffer_a);
+            break;
+        case 1:
+            render_buffer_used = (unsigned int)(render_buffer.intaddr - render_buffer_b);
+            break;
+    }
+    if (render_buffer_used > render_buffer_peak) {
+        render_buffer_peak = render_buffer_used;
+    }
+    if (render_buffer_used > render_buffer_size) {
+        for (;;) {
+        }
+    }
+    render_buffer_current = (render_buffer_current + 1) % 2;
+    RenderBufferSelect();
+}
+
 typedef struct rndrlightstate_s {
     NUCOLOUR3 ambient;
     NUCOLOUR3 colour[3];

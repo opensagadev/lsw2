@@ -75,6 +75,22 @@ static int saveload_getinfo(void) {
     return count;
 }
 
+int saveloadCheckSlotsUsed(void) {
+    int used = 0;
+    int slot;
+    char *name;
+    FILE *file;
+    for (slot = 0; slot < 6; ++slot) {
+        name = fullslotname(slot);
+        file = fopen(name, "rb");
+        if (file != NULL) {
+            ++used;
+            fclose(file);
+        }
+    }
+    return used;
+}
+
 void saveloadASLoad(int slotid, void *data, int size) {
     char *path;
     FILE *fp;
@@ -129,4 +145,12 @@ void saveloadInit(VARIPTR *buff, VARIPTR buffend, int maxsavegamesize, char *pro
     saveload_getinfo();
     saveload_status = 1;
     saveload_autosave = -1;
+}
+
+int saveloadAutoSave(void *buffer, int size, unsigned int hash) {
+    if (saveload_autosave == -1 || saveload_autosave >= 6) {
+        return 0;
+    }
+    saveloadASSave(saveload_autosave, buffer, size, hash);
+    return 1;
 }

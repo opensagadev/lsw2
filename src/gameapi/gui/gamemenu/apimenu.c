@@ -43,9 +43,9 @@ extern int apisave_6c9540;
 extern int apisave_6c956c;
 extern float apisave_6c9570;
 extern float apisave_6c9574;
-extern int apisave_6c95dc;
-extern int DAT_006c95d8;
-extern int DAT_006c957c;
+extern int memcard_cardchanged;
+extern int memcard_autosaveenabled;
+extern int memcard_autosavedisabled;
 
 /* The menu state. */
 int MenuDisableHeaders;
@@ -302,6 +302,18 @@ char *apitxt_NOTENOUGHSPACE = "Insufficient drive space to save games.";
 #define MENU_MEMORY_X(m) (MenuInfo[(m)].memory_x)
 #define MENU_MEMORY_Y(m) (MenuInfo[(m)].memory_y)
 
+void MenuInitialiseEx(MENUFNINFO *menu_info, int menu_id_count, int language_count, void (*draw_save_slots_info_fn)(float, float, int, int),
+                      int is_fade_enabled, int is_shadow_enabled);
+extern void (*drawslotsfn)(float x, float y, int highlight, int slot);
+
+void MenuInitialise(MENUFNINFO *menu_info, int menu_id_count, int language_count, void (*fn)(float x, float y, int highlight, int slot),
+                    int is_fade_enabled, int is_shadow_enabled) {
+    MenuInitialiseEx(menu_info, menu_id_count, language_count, NULL, is_fade_enabled, is_shadow_enabled);
+    if (fn != NULL) {
+        drawslotsfn = fn;
+    }
+}
+
 void MenuReset(void) {
     memset(GameMenu, 0, sizeof(GameMenu));
     GameMenu[0].menu = -1;
@@ -378,7 +390,7 @@ void DrawMenuHeader(void) {
 }
 
 void MenuEnterSave(MENU *menu) {
-    apisave_6c95dc = 0;
+    memcard_cardchanged = 0;
     Menu_InSaveFlow = 1;
     Menu_LastFlow = 2;
     if (SAVESLOTS <= 6) {
@@ -446,14 +458,22 @@ void MenuEnterSaveConfirm(MENU *menu) {
 }
 
 void MenuEnterAutoSaveWarning(MENU *menu) {
-    DAT_006c95d8 = 1;
-    DAT_006c957c = 0;
+    memcard_autosaveenabled = 1;
+    memcard_autosavedisabled = 0;
+}
+
+void MenuEnterAutoSaveCancel(MENU *menu) {
+    if (MenuASCancelFinished == 0) {
+        memcard_autosaveenabled = 0;
+        memcard_autosavedisabled = 0;
+        menu->y_max = 0;
+    }
 }
 
 void MenuEnterLoad(MENU *menu) {
     int slots;
 
-    apisave_6c95dc = 0;
+    memcard_cardchanged = 0;
     slots = SAVESLOTS;
     if (SAVESLOTS > 6) {
         slots = apisave_6c9604;
@@ -488,7 +508,7 @@ void MenuEnterHeaderSave(MENU *menu) {
 }
 
 void MenuEnterStartNewGame(MENU *menu) {
-    DAT_006c95d8 = 0;
+    memcard_autosaveenabled = 0;
     saveload_autosave = -1;
     BackupMenu();
 }
@@ -705,7 +725,7 @@ void MenuDrawLoading(MENU *menu) {
 void MenuUpdateSave(MENU *menu) {
     int slot;
 
-    if (apisave_6c95dc != 0 || apisave_61716c != 2) {
+    if (memcard_cardchanged != 0 || apisave_61716c != 2) {
         MenuEnterSave(menu);
     }
     slot = menu->x - menu->x_min;
@@ -800,7 +820,7 @@ void MenuUpdateFormatConfirm(MENU *menu) {
         }
         if (MenuInfo[GameMenu[GameMenuLevel - 1].menu].id == 0x3fa) {
             MenuCardWarningState = 3;
-            apisave_6c95dc = 0;
+            memcard_cardchanged = 0;
             BackupMenuNoFn();
             return;
         }
@@ -824,7 +844,7 @@ void MenuUpdateFileCorrupt(MENU *menu) {
     }
     if (MenuInfo[GameMenu[GameMenuLevel - 1].menu].id == 0x3fa) {
         MenuCardWarningState = 3;
-        apisave_6c95dc = 0;
+        memcard_cardchanged = 0;
         BackupMenuNoFn();
         return;
     }
@@ -832,10 +852,26 @@ void MenuUpdateFileCorrupt(MENU *menu) {
     NewMenu(0x3f9, 1, -1);
 }
 
+void MenuUpdateFormatting(MENU *menu) {
+    if (memcard_formatme != 0) {
+        memcard_formatmessage_delay = 1.5f;
+    }
+    if (memcard_formatme != 0 || memcard_formatting != 0 || memcard_formatmessage_delay > 0.0f) {
+        memcard_formatresult_delay = 1.5f;
+        if (memcard_formatme != 0 && memcard_cardchanged != 0) {
+            memcard_formatme = 0;
+            memcard_formatfailed = 1;
+        }
+    }
+    if (memcard_formatresult_delay <= 0.0f) {
+        BackupMenu();
+    }
+}
+
 void MenuUpdateDeleting(MENU *menu) {
     if (memcard_deleteneeded != 0 || memcard_deletemessage_delay > 0.0f) {
         memcard_deleteresult_delay = 1.5f;
-        if (memcard_deleteneeded == 0 || apisave_6c95dc == 0) {
+        if (memcard_deleteneeded == 0 || memcard_cardchanged == 0) {
             return;
         }
         memcard_deleteneeded = 0;

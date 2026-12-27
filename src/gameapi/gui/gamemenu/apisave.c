@@ -9,8 +9,8 @@
 /* Memory-card state shared with the menus (named by address until the rest of the save
  * code is decompiled). */
 extern int apisave_6c9604;
-extern int apisave_6c95dc;
-extern int DAT_006c95d8;
+extern int memcard_cardchanged;
+extern int memcard_autosaveenabled;
 extern int saveload_034b72a0;
 extern int apisave_61716c;
 extern int apisave_617174;
@@ -19,7 +19,7 @@ extern int apisave_6c956c;
 extern float apisave_6c9570;
 extern float apisave_6c9574;
 extern int DAT_006c9578;
-extern int DAT_006c957c;
+extern int memcard_autosavedisabled;
 extern int MenuLoadOccurred;
 
 void *SaveSlotPointer;
@@ -238,12 +238,12 @@ void UpdateSaveSlots(void) {
         memcard_autosaveneeded = 0;
         apisave_6c9570 = 0.0f;
         apisave_6c9574 = 0.0f;
-        DAT_006c957c = 1;
+        memcard_autosavedisabled = 1;
     }
 }
 
 int TriggerAutoSave(void) {
-    if (memcard_autosave != 0 && DAT_006c95d8 != 0 && saveload_autosave != -1) {
+    if (memcard_autosave != 0 && memcard_autosaveenabled != 0 && saveload_autosave != -1) {
         memcard_autosaveneeded = 1;
         return 1;
     }
@@ -256,7 +256,7 @@ void loadsaveCallEachFrame(void) {
 
     saveloadASCallEachFrame();
     if (saveload_034b72a0 != 0) {
-        apisave_6c95dc = 1;
+        memcard_cardchanged = 1;
     }
     UpdateSaveSlots();
     n = 0;

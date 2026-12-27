@@ -126,6 +126,20 @@ int IsSfxLooping(int id) {
     return -1;
 }
 
+void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume) {
+    int sfx_id = GetSfxId(name);
+    if (sfx_id != -1) {
+        PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
+    }
+}
+
+void PlaySfxAndSetPitch(char *name, NUVEC *position, float pitch) {
+    int sfx_id = GetSfxId(name);
+    if (sfx_id != -1) {
+        PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
+    }
+}
+
 /* Resets a sound table entry to its defaults, naming it from the name pool, and keeps a
  * copy to revert to. */
 void InitSoundInfo(int index) {
@@ -152,6 +166,23 @@ void InitSoundInfo(int index) {
     g_soundInfo[index].group = -1;
     g_soundInfo[index].index = -1;
     g_revertSoundInfo[index] = g_soundInfo[index];
+}
+
+#include "nu2api/nucore/nufpar.h"
+extern float g_audioVersion;
+
+void fnAudioAudio(NUFPAR *f) {
+    g_audioVersion = NuFParGetFloat(f);
+}
+
+void NuSound3StopSFX(void);
+void NuSound3SetSFXPitch(int pitch);
+
+void PauseGameAudio(int ignored) {
+    if (NOSOUND == 0) {
+        NuSound3StopSFX();
+        NuSound3SetSFXPitch(0);
+    }
 }
 
 /* Where in the next music track to start. */

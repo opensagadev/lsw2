@@ -337,6 +337,35 @@ int rtlDynamicSetPos(int handle, NUVEC *pos) {
     return 0;
 }
 
+int rtlDynamicSetRadii(int id, float inner, float outer) {
+    RTL *light;
+    if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+        return 0;
+    }
+    light = (RTL *)NuLstGetByIdx(rtl_dynamic_pool, id);
+    if (light != NULL) {
+        light->r = inner;
+        light->fr = inner > outer ? inner : outer;
+        return 1;
+    }
+    return 0;
+}
+
+int rtlDynamicEnable(int id, int enabled) {
+    RTL *light;
+    int previous;
+    if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+        return 0;
+    }
+    light = (RTL *)NuLstGetByIdx(rtl_dynamic_pool, id);
+    if (light != NULL) {
+        previous = !light->disable_flag;
+        light->disable_flag = enabled == 0;
+        return previous;
+    }
+    return 0;
+}
+
 /* Frees every dynamic light; returns the pool's capacity. */
 int rtlResetDynamic(void) {
     RTL *rtl;
@@ -842,6 +871,13 @@ static void rtlCalcShadow(RTLIDATA *l) {
         l->shadow_dir = l->shadow_d;
         l->shadow_intensity = l->shadow_i;
     }
+}
+
+float rtlSpecularValue(RTLIDATA *data) {
+    if (data != NULL) {
+        return data->specular_intensity;
+    }
+    return 0.0f;
 }
 
 /* Works out a block's lighting at pos from a light set plus the dynamic lights (rd is

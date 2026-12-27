@@ -498,6 +498,88 @@ void eduiItemColourPickSetRGB(EDUIITEM *i, float r, float g, float b) {
     cp->y = cp->v;
 }
 
+unsigned int eduicbProcessColourPick(EDUIMENU *m, EDUIITEM *item, float frametime, NUPAD *pad) {
+    int dx;
+    int dy;
+    float v;
+
+    dx = pad->l_alg_x - 128;
+    if (dx > 0) {
+        if (dx < 32) {
+            dx = 0;
+        } else {
+            dx = (dx - 32) * 255 / 223;
+        }
+    } else if (dx > -32) {
+        dx = 0;
+    } else {
+        dx = (dx + 32) * 255 / 223;
+    }
+    dy = pad->l_alg_y - 128;
+    if (dy > 0) {
+        if (dy < 32) {
+            dy = 0;
+        } else {
+            dy = (dy - 32) * 255 / 223;
+        }
+    } else if (dy > -32) {
+        dy = 0;
+    } else {
+        dy = (dy + 32) * 255 / 223;
+    }
+    ((EDUIITEM_COLOURPICK *)item)->x = (float)dx * frametime * 0.01f + ((EDUIITEM_COLOURPICK *)item)->x;
+    ((EDUIITEM_COLOURPICK *)item)->y = (float)dy * frametime * 0.01f + ((EDUIITEM_COLOURPICK *)item)->y;
+    ((EDUIITEM_COLOURPICK *)item)->x = MIN(1.0f, MAX(0.0f, ((EDUIITEM_COLOURPICK *)item)->x));
+    ((EDUIITEM_COLOURPICK *)item)->y = MIN(1.0f, MAX(0.0f, ((EDUIITEM_COLOURPICK *)item)->y));
+    if (pad->l2_alg) {
+        v = ((EDUIITEM_COLOURPICK *)item)->s - (float)pad->l2_alg * frametime * 0.005f;
+        ((EDUIITEM_COLOURPICK *)item)->s = MAX(0.0f, v);
+        return 1;
+    }
+    if (pad->r2_alg) {
+        ((EDUIITEM_COLOURPICK *)item)->s = MIN(1.0f, (float)pad->r2_alg * frametime * 0.005f + ((EDUIITEM_COLOURPICK *)item)->s);
+        return 1;
+    }
+    ((EDUIITEM_COLOURPICK *)item)->h = ((EDUIITEM_COLOURPICK *)item)->x * 360.0f;
+    ((EDUIITEM_COLOURPICK *)item)->v = ((EDUIITEM_COLOURPICK *)item)->y;
+    HSVtoRGB(((EDUIITEM_COLOURPICK *)item)->h, ((EDUIITEM_COLOURPICK *)item)->s, ((EDUIITEM_COLOURPICK *)item)->v,
+             &((EDUIITEM_COLOURPICK *)item)->r, &((EDUIITEM_COLOURPICK *)item)->g, &((EDUIITEM_COLOURPICK *)item)->b);
+    if ((pad->paddata_db & 0x40) && ((EDUIITEM_COLOURPICK *)item)->cbOnPress) {
+        ((EDUIITEM_COLOURPICK *)item)->cbOnPress(m, item, pad->paddata);
+    }
+    return 0;
+}
+
+unsigned int eduicbProcessGreyPick(EDUIMENU *m, EDUIITEM *item, float frametime, NUPAD *pad) {
+    EDUIITEM_COLOURPICK *cp;
+    int ladj;
+    int radj;
+
+    cp = (EDUIITEM_COLOURPICK *)item;
+    ladj = pad->l2_alg;
+    radj = pad->r2_alg;
+    if (pad->l1_alg) {
+        ladj = pad->l1_alg;
+    }
+    if (pad->r1_alg) {
+        radj = pad->r1_alg;
+    }
+    if (ladj) {
+        cp->v = MAX(0.0f, cp->v - (float)ladj / 4192.0f);
+        return 1;
+    }
+    if (radj) {
+        cp->v = MIN(1.0f, (float)radj / 4192.0f + cp->v);
+        return 1;
+    }
+    cp->s = 0.0f;
+    cp->h = 0.0f;
+    if ((pad->paddata_db & 0x40) && cp->cbOnPress) {
+        cp->cbOnPress(m, item, pad->paddata);
+    }
+    return 0;
+}
+
 /* Sets a slider's value, (optionally) showing it for a while and calling its callback. */
 void eduiItemSliderSetValEx(EDUIITEM *i, float val, int show, int cb) {
     EDUIITEM_SLIDER *s;
@@ -543,6 +625,35 @@ static int eduicbRenderSliderInt(EDUIMENU *menu, EDUIITEM *item, int x, int y, i
                   item->attr.acol[item->highlight], uimtls[UIMTL_SOLID]);
     NuRndrLine2di((int)((float)w * s->val + (float)(x - 1)) << 4, y << 3, (int)((float)w * s->val + (float)(x - 1)) << 4, (h + y) * 8 - 8,
                   item->attr.acol[item->highlight], uimtls[UIMTL_SOLID]);
+    return h * 2;
+}
+
+int eduicbRenderSlider(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, int sel) {
+    EDUIITEM_SLIDER *s;
+    int yoff;
+    int h;
+    char tmp[512];
+
+    s = (EDUIITEM_SLIDER *)item;
+    item->xp = x;
+    item->yp = y;
+    h = (int)(NuQFntHeight(system_qfont) * 1.25f) >> 3;
+    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    NuRndrRect2di(x << 4, y << 3, w << 4, h << 4, item->attr.bcol[item->highlight], uimtls[ui_bgmtl]);
+    NuQFntSet(system_qfont);
+    NuQFntSetColour(system_qfont, item->attr.acol[item->highlight]);
+    NuStrCpy(tmp, item->txt);
+    NuStrCat(tmp, s->fmt);
+    NuQFntPrintEx(system_qfont, (w + x * 2) << 3, yoff + (y << 3), 2, tmp, s->actval);
+    y += h;
+    if (s->val >= 0.0 && s->val <= 1.0) {
+        NuRndrLine2di((int)((float)(w - 2) * s->val + (float)(x + 1)) << 4, y << 3, (int)((float)(w - 2) * s->val + (float)(x + 1)) << 4,
+                      (h + y) * 8 - 8, item->attr.acol[item->highlight], uimtls[UIMTL_SOLID]);
+        NuRndrLine2di((int)((float)(w - 2) * s->val + (float)x) << 4, y << 3, (int)((float)(w - 2) * s->val + (float)x) << 4,
+                      (h + y) * 8 - 8, item->attr.acol[item->highlight], uimtls[UIMTL_SOLID]);
+        NuRndrLine2di((int)((float)(w - 2) * s->val + (float)(x - 1)) << 4, y << 3, (int)((float)(w - 2) * s->val + (float)(x - 1)) << 4,
+                      (h + y) * 8 - 8, item->attr.acol[item->highlight], uimtls[UIMTL_SOLID]);
+    }
     return h * 2;
 }
 

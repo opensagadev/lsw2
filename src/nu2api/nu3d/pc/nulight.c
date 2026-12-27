@@ -43,6 +43,21 @@ int NuLgtArcLaserCnt;
 
 int NuLgtArcLaserOldCnt;
 
+void NuLgtSetArcMatEx(int type, NUMTL *material, float u0, float v0, float u1, float v1) {
+    if (type >= 4) {
+        return;
+    }
+    NuLgtArcMtl[type].Mtl = material;
+    NuLgtArcMtl[type].U0 = u0;
+    NuLgtArcMtl[type].V0 = v0;
+    NuLgtArcMtl[type].U1 = u1;
+    NuLgtArcMtl[type].V1 = v1;
+}
+
+void NuLgtSetArcMat(NUMTL *material, float u0, float v0, float u1, float v1) {
+    NuLgtSetArcMatEx(0, material, u0, v0, u1, v1);
+}
+
 void NuWaterReleaseForReset(void) {
     if (nuwater_rt != NULL) {
         nuwater_rt->lpVtbl->Release(nuwater_rt);

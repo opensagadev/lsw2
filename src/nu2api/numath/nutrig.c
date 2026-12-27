@@ -52,6 +52,34 @@ void NuTrigInit(void) {
     }
 }
 
+unsigned short fxyd(float dx, float dy) {
+    if (dx > dy) {
+        return 0x4000 - ang[(int)((dy * 512.0f) / dx)];
+    }
+    return ang[(int)((dx * 512.0f) / dy)];
+}
+
+float NuAngAtanQuadrantInterpF(float dx, float dy);
+
+float NuAtan2DAF(float dx, float dy) {
+    if (dx == 0.0f) {
+        return dy < 0.0f ? 32768.0f : 0.0f;
+    }
+    if (dy == 0.0f) {
+        return dx < 0.0f ? -16384.0f : 16384.0f;
+    }
+    if (dx < 0.0f) {
+        if (dy < 0.0f) {
+            return NuAngAtanQuadrantInterpF(-dx, -dy) - 32768.0f;
+        }
+        return -NuAngAtanQuadrantInterpF(-dx, dy);
+    }
+    if (dy < 0.0f) {
+        return 32768.0f - NuAngAtanQuadrantInterpF(dx, -dy);
+    }
+    return NuAngAtanQuadrantInterpF(dx, dy);
+}
+
 NUANG NuAngAdd(NUANG ang1, NUANG ang2) {
     NUANG a = (ang1 + ang2) & 0xffff;
 

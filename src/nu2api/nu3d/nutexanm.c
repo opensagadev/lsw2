@@ -41,6 +41,26 @@ static NUTEXANIMPROG *parprog;
 /* Appends a word of code to the program being assembled. */
 #define NTA_CODE(x) (parprog->code[parprog->eop++] = (short)(x))
 
+extern NUTEXANIMLIST TextureAnimationListBuffer[64];
+extern int xdeflabtabcnt;
+extern NURAND texanim_rand;
+
+void NuTexAnimProgSysInit(void) {
+    int i;
+    sys_progs = NULL;
+    for (i = 0; i < 63; i++) {
+        TextureAnimationListBuffer[i].succ = &TextureAnimationListBuffer[i + 1];
+    }
+    TextureAnimationListBuffer[63].succ = NULL;
+    ntal_free = TextureAnimationListBuffer;
+    ntal_first = NULL;
+    xdeflabtabcnt = 0;
+    nta_sig_old = 0;
+    nta_sig_off = 0;
+    nta_sig_on = 0;
+    texanim_rand.idum = 0;
+}
+
 NUTEXANIMPROG *NuTexAnimProgFind(char *name) {
     NUTEXANIMPROG *p;
 
@@ -67,6 +87,14 @@ void NuTexAnimProgInit(NUTEXANIMPROG *p) {
         p->name[0] = '\0';
         p->xdef_cnt = 0;
         p->script_mask = 1;
+    }
+}
+
+void NuTexAnimProgWrite(char *path, NUTEXANIMPROG *program) {
+    NUFILE file = NuFileOpen(path, 1);
+    if (file != 0) {
+        NuFileWrite(file, program, sizeof(*program) + program->eop * 2);
+        NuFileClose(file);
     }
 }
 
@@ -138,6 +166,133 @@ void NuTexAnimEnvDestroy(NUTEXANIMENV *e) {
  * from folding the two constants into one. */
 #define NTA_TIME(frames) ((float)((float)(frames) / 60.0f) * 4096.0f)
 
+void NuTexAnimEnvReset(NUTEXANIMENV *environment) {
+    if (environment != NULL) {
+        environment->pc = 0;
+        environment->rep_ix = 0;
+        environment->ra_ix = 0;
+        environment->pause = 0;
+        environment->pause_r = 0;
+        environment->pause_cnt = 0;
+        environment->tex_ix = 0;
+    }
+}
+
+void pftaScriptMask(NUFPAR *fp) {
+    parprog->script_mask = NuFParGetInt(fp);
+}
+
+void pftaTex(NUFPAR *fp) {
+    int tid;
+
+    tid = NuFParGetInt(fp);
+    NTA_CODE(0);
+    NTA_CODE(tid);
+}
+
+void pftaTexR(NUFPAR *fp) {
+    int tid;
+
+    tid = NuFParGetInt(fp);
+    NTA_CODE(1);
+    NTA_CODE(tid);
+}
+
+void pftaTexAdj(NUFPAR *fp) {
+    int tid;
+    int mi;
+    int ma;
+
+    tid = NuFParGetInt(fp);
+    mi = NuFParGetInt(fp);
+    ma = NuFParGetInt(fp);
+    NTA_CODE(2);
+    NTA_CODE(tid);
+    NTA_CODE(mi);
+    NTA_CODE(ma);
+}
+
+void pftaTexAdjR(NUFPAR *fp) {
+    int rmi;
+    int rma;
+    int mi;
+    int ma;
+
+    rmi = NuFParGetInt(fp);
+    rma = NuFParGetInt(fp);
+    mi = NuFParGetInt(fp);
+    ma = NuFParGetInt(fp);
+    NTA_CODE(3);
+    NTA_CODE(rmi);
+    NTA_CODE(rma);
+    NTA_CODE(mi);
+    NTA_CODE(ma);
+}
+
+void pftaWait(NUFPAR *fp) {
+    int fcnt;
+    int fcnt2;
+
+    fcnt = NuFParGetInt(fp);
+    fcnt2 = NuFParGetInt(fp);
+    NTA_CODE(4);
+    NTA_CODE(NTA_TIME(fcnt));
+    NTA_CODE(NTA_TIME(fcnt2));
+}
+
+void pftaRate(NUFPAR *fp) {
+    int fcnt;
+    int fcnt2;
+
+    fcnt = NuFParGetInt(fp);
+    fcnt2 = NuFParGetInt(fp);
+    NTA_CODE(7);
+    NTA_CODE(NTA_TIME(fcnt));
+    NTA_CODE(NTA_TIME(fcnt2));
+}
+
+void pftaOn(NUFPAR *fp) {
+    int sig;
+
+    sig = NuFParGetInt(fp);
+    parprog->on_sig[sig] = parprog->eop;
+    parprog->on_mask |= 1 << sig;
+}
+
+void pftaOff(NUFPAR *fp) {
+    int sig;
+
+    sig = NuFParGetInt(fp);
+    parprog->off_sig[sig] = parprog->eop;
+    parprog->off_mask |= 1 << sig;
+}
+
+void pftaRet(NUFPAR *fp) {
+    NTA_CODE(0xc);
+}
+
+void pftaRepeat(NUFPAR *fp) {
+    int cnt;
+    int lab;
+
+    cnt = NuFParGetInt(fp);
+    if (cnt == 0) {
+        cnt = 0x7fffffff;
+    }
+    lab = NuFParGetInt(fp);
+    NTA_CODE(0xd);
+    NTA_CODE(cnt);
+    NTA_CODE(lab);
+}
+
+void pftaRepend(NUFPAR *fp) {
+    NTA_CODE(0xe);
+}
+
+void pftaEnd(NUFPAR *fp) {
+    NTA_CODE(0x10);
+}
+
 void NuTexAnimXRef(int lid, NUTEXANIMENV *ignore) {
     NUTEXANIMLIST *rv;
     NUTEXANIM *nta;
@@ -179,6 +334,31 @@ void NuTexAnimSetSignals(unsigned int sig) {
     nta_sig_on = (nta_sig_old ^ sig) & sig;
     nta_sig_off = (nta_sig_old ^ sig) & ~sig;
     nta_sig_old = sig;
+}
+
+void NuTexAnimProcessList(NUTEXANIM *animation) {
+    while (animation != NULL) {
+        if (animation->env != NULL) {
+            NuTexAnimEnvProc(animation->env);
+        }
+        animation = animation->succ;
+    }
+}
+
+void NuTexAnimResetList(NUTEXANIM *animation) {
+    while (animation != NULL) {
+        NUTEXANIMENV *environment = animation->env;
+        if (environment != NULL) {
+            environment->pc = 0;
+            environment->rep_ix = 0;
+            environment->ra_ix = 0;
+            environment->pause = 0;
+            environment->pause_r = 0;
+            environment->pause_cnt = 0;
+            environment->tex_ix = 0;
+        }
+        animation = animation->succ;
+    }
 }
 
 void NuTexAnimAddList(NUTEXANIM *nta) {
@@ -239,4 +419,21 @@ void NuTexAnimProcess(float frametime) {
             }
         }
     }
+}
+
+void NuTexAnimRestart(void) {
+    NUTEXANIMLIST *list;
+    for (list = ntal_first; list != NULL; list = list->succ) {
+        NuTexAnimResetList((NUTEXANIM *)list->nta);
+    }
+}
+
+NUTEXANIM *NuTexAnimFind(NUTEXANIM *animation, const char *name) {
+    while (animation != NULL) {
+        if (NuStrICmp(animation->ntaname, name) == 0) {
+            return animation;
+        }
+        animation = animation->succ;
+    }
+    return NULL;
 }

@@ -12,6 +12,64 @@ int nugobj_count;
 
 int PCReleaseComObject(void *object);
 
+#include "nu2api/numath/numath.h"
+
+typedef struct PC_GOBJ_REGISTRY_AUX {
+    struct PC_GOBJ_REGISTRY_AUX *next;
+    int type;
+    unsigned short index_count;
+    unsigned short index_capacity;
+    void *payload;
+    unsigned char unknown_10[4];
+    unsigned char unknown_14;
+    unsigned char unknown_15[0x27];
+    int first_vertex;
+    unsigned char unknown_40[0x10];
+} PC_GOBJ_REGISTRY_AUX;
+
+typedef struct PC_GOBJ_REGISTRY_CHILD {
+    struct PC_GOBJ_REGISTRY_CHILD *next;
+    int owns_vertices;
+    int vertex_buffer_index;
+    unsigned char unknown_0c[4];
+    int vertex_count;
+    unsigned char unknown_14[4];
+    int base_vertex;
+    void *locked_vertices;
+    void *owned_buffer;
+    unsigned char unknown_24[8];
+    struct PC_GOBJ_REGISTRY_AUX *auxiliary;
+    struct PC_GOBJ_SKIN_RECORD *skin;
+    struct NUVEC4 *skin_weights;
+    struct PC_GOBJ_NATIVE_RESOURCE *native_resource;
+    unsigned char unknown_3c[0xc];
+    struct PC_BUFFER_RESOURCE *vertex_buffer;
+    unsigned char unknown_4c[0x1c];
+    int vertex_type;
+    unsigned int stream_format;
+    unsigned char unknown_70[0x28];
+} PC_GOBJ_REGISTRY_CHILD;
+
+void fun_00602ea0(struct PC_GOBJ_REGISTRY_CHILD *child, struct PC_GOBJ_REGISTRY_AUX *aux) {
+    struct PC_GOBJ_REGISTRY_AUX *link;
+
+    struct PC_GOBJ_REGISTRY_AUX *last = NULL;
+    for (link = child->auxiliary; link != NULL; link = link->next) {
+        last = link;
+    }
+    if (last != NULL) {
+        last->next = aux;
+    } else {
+        child->auxiliary = aux;
+    }
+}
+
+void PcGobjRegistryAuxClearPayload(struct PC_GOBJ_REGISTRY_AUX *aux) {
+    if (aux != NULL && aux->payload != NULL) {
+        aux->payload = NULL;
+    }
+}
+
 /* Size of a vertex of the given type (0 for a type this doesn't know). */
 int NuPCVertexSize(int vtxtype) {
     switch (vtxtype) {

@@ -148,3 +148,13 @@ void SetQFont2D(void) {
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
 }
+
+void Text3D(char *text, float x, float y, float z, float x_scale, float y_scale, float z_scale, unsigned int alignment, unsigned char red,
+            unsigned char green, unsigned char blue) {
+    Text3DEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, 128);
+}
+
+void SmartText(char *text, float x, float y, float z, float sx, float sy, float sz, int align, int red, int green, int blue,
+               float max_width, int center) {
+    SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128);
+}

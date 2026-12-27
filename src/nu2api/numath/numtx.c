@@ -17,6 +17,14 @@ void NuMtxSetTranslation(NUMTX *m, NUVEC *t) {
     m->_00 = m->_11 = m->_22 = m->_33 = 1.0f;
 }
 
+void NuMtxSetScale(NUMTX *m, NUVEC *s) {
+    m->_00 = s->x;
+    m->_11 = s->y;
+    m->_22 = s->z;
+    m->_01 = m->_02 = m->_03 = m->_10 = m->_12 = m->_13 = m->_20 = m->_21 = m->_23 = m->_30 = m->_31 = m->_32 = 0.0f;
+    m->_33 = 1.0f;
+}
+
 void NuMtxSetRotationX(NUMTX *m, NUANG a) {
     m->_11 = m->_22 = NU_COS_LUT(a);
     m->_12 = NU_SIN_LUT(a);
@@ -42,6 +50,42 @@ void NuMtxSetRotationZ(NUMTX *m, NUANG a) {
     m->_22 = 1.0;
     m->_02 = m->_12 = m->_03 = m->_23 = m->_20 = m->_21 = m->_13 = m->_30 = m->_31 = m->_32 = 0.0f;
     m->_33 = 1.0;
+}
+
+void NuMtxSetRotationAxis(NUMTX *m, NUANG angle, NUVEC *axis) {
+    NUANG half_angle = angle >> 1;
+    float sine = NuTrigTable[(half_angle >> 1) & 0x7fff];
+    float cosine = NuTrigTable[((half_angle + 0x4000) >> 1) & 0x7fff];
+    float a = axis->x * sine;
+    float two_a = a + a;
+    float b = axis->y * sine;
+    float two_b = b + b;
+    float c = axis->z * sine;
+    float two_c = c + c;
+    float two_sa = cosine * two_a;
+    float two_aa = a * two_a;
+    float two_sb = cosine * two_b;
+    float two_ab = a * two_b;
+    float two_bb = b * two_b;
+    float two_sc = cosine * two_c;
+    float two_ac = a * two_c;
+    float two_bc = b * two_c;
+    float two_cc = c * two_c;
+
+    m->_00 = 1.0f - (two_bb + two_cc);
+    m->_11 = 1.0f - (two_aa + two_cc);
+    m->_22 = 1.0f - (two_aa + two_bb);
+    m->_33 = 1.0f;
+    m->_01 = two_ab + two_sc;
+    m->_02 = two_ac - two_sb;
+    m->_03 = 0.0f;
+    m->_10 = two_ab - two_sc;
+    m->_12 = two_bc + two_sa;
+    m->_13 = 0.0f;
+    m->_20 = two_ac + two_sb;
+    m->_21 = two_bc - two_sa;
+    m->_23 = 0.0f;
+    m->_30 = m->_31 = m->_32 = 0.0f;
 }
 
 void NuMtxTranslate(NUMTX *m, NUVEC *t) {
@@ -71,6 +115,21 @@ void NuMtxScale(NUMTX *m, NUVEC *s) {
     m->_32 *= s->z;
 }
 
+void NuMtxScaleU(NUMTX *m, float s) {
+    m->_00 *= s;
+    m->_01 *= s;
+    m->_02 *= s;
+    m->_10 *= s;
+    m->_11 *= s;
+    m->_12 *= s;
+    m->_20 *= s;
+    m->_21 *= s;
+    m->_22 *= s;
+    m->_30 *= s;
+    m->_31 *= s;
+    m->_32 *= s;
+}
+
 NUVEC NuMtxGetScale(NUMTX *m) {
     NUVEC scale;
 
@@ -91,6 +150,57 @@ void NuMtxPreScale(NUMTX *m, NUVEC *s) {
     m->_20 *= s->z;
     m->_21 *= s->z;
     m->_22 *= s->z;
+}
+
+void NuMtxRotateX(NUMTX *m, NUANG angle) {
+    float cos_x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+    float sin_x = NuTrigTable[(angle >> 1) & 0x7fff];
+    float m01 = m->_01;
+    float m11 = m->_11;
+    float m21 = m->_21;
+    float m31 = m->_31;
+
+    m->_01 = (m01 * cos_x) - (m->_02 * sin_x);
+    m->_02 = (m01 * sin_x) + (m->_02 * cos_x);
+    m->_11 = (m11 * cos_x) - (m->_12 * sin_x);
+    m->_12 = (m11 * sin_x) + (m->_12 * cos_x);
+    m->_21 = (m21 * cos_x) - (m->_22 * sin_x);
+    m->_22 = (m21 * sin_x) + (m->_22 * cos_x);
+    m->_31 = (m31 * cos_x) - (m->_32 * sin_x);
+    m->_32 = (m31 * sin_x) + (m->_32 * cos_x);
+}
+
+void NuMtxPreRotateY(NUMTX *m, NUANG angle) {
+    float cos_y = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+    float sin_y = NuTrigTable[(angle >> 1) & 0x7fff];
+    float m00 = m->_00;
+    float m01 = m->_01;
+    float m02 = m->_02;
+
+    m->_00 = (cos_y * m00) - (m->_20 * sin_y);
+    m->_01 = (cos_y * m01) - (m->_21 * sin_y);
+    m->_02 = (cos_y * m02) - (m->_22 * sin_y);
+    m->_20 = sin_y * m00 + m->_20 * cos_y;
+    m->_21 = sin_y * m01 + m->_21 * cos_y;
+    m->_22 = sin_y * m02 + m->_22 * cos_y;
+}
+
+void NuMtxRotateZ(NUMTX *m, NUANG angle) {
+    float cos_z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+    float sin_z = NuTrigTable[(angle >> 1) & 0x7fff];
+    float m00 = m->_00;
+    float m10 = m->_10;
+    float m20 = m->_20;
+    float m30 = m->_30;
+
+    m->_00 = (m00 * cos_z) - (m->_01 * sin_z);
+    m->_01 = (m00 * sin_z) + (m->_01 * cos_z);
+    m->_10 = (m10 * cos_z) - (m->_11 * sin_z);
+    m->_11 = (m10 * sin_z) + (m->_11 * cos_z);
+    m->_20 = (m20 * cos_z) - (m->_21 * sin_z);
+    m->_21 = (m20 * sin_z) + (m->_21 * cos_z);
+    m->_30 = (m30 * cos_z) - (m->_31 * sin_z);
+    m->_31 = (m30 * sin_z) + (m->_31 * cos_z);
 }
 
 void NuMtxPreRotateZ(NUMTX *m, NUANG a) {
@@ -342,10 +452,42 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
     }
 }
 
+void NuMtxGetXAxis(NUMTX *m, NUVEC *x) {
+    x->x = m->_00;
+    x->y = m->_01;
+    x->z = m->_02;
+}
+
+void NuMtxGetYAxis(NUMTX *m, NUVEC *y) {
+    y->x = m->_10;
+    y->y = m->_11;
+    y->z = m->_12;
+}
+
+void NuMtxGetZAxis(NUMTX *m, NUVEC *z) {
+    z->x = m->_20;
+    z->y = m->_21;
+    z->z = m->_22;
+}
+
 void NuMtxGetTranslation(NUMTX *m, NUVEC *t) {
     t->x = m->_30;
     t->y = m->_31;
     t->z = m->_32;
+}
+
+void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z);
+
+void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
+    NUVEC x_vector;
+    NUVEC z_vector;
+    x_vector.x = matrix->_00;
+    x_vector.y = matrix->_01;
+    x_vector.z = matrix->_02;
+    z_vector.x = matrix->_20;
+    z_vector.y = matrix->_21;
+    z_vector.z = matrix->_22;
+    NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
 }
 
 float NuMtxDet3(NUMTX *m) {

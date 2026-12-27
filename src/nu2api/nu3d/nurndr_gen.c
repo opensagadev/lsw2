@@ -22,6 +22,58 @@ unsigned int global_frame_count;
 #define WIND_SIN(x) NuTrigTable[((int)((x) * 10430.378f) >> 1) & 0x7fff]
 #define WIND_COS(x) NuTrigTable[((0x4000 - (int)((x) * -10430.378f)) >> 1) & 0x7fff]
 
+#include "nu2api/numath/numath.h"
+extern NUVEC NuRndrDebBase;
+extern NUVEC NuRndrDebRange;
+extern NUVEC NuRndrDebRangeInv;
+
+void NuRndrSetDebrisRange(NUVEC *base, NUVEC *range) {
+    NuRndrDebBase = *base;
+    NuRndrDebRange = *range;
+    NuRndrDebRangeInv.x = 1.0f / NuRndrDebRange.x;
+    NuRndrDebRangeInv.y = 1.0f / NuRndrDebRange.y;
+    NuRndrDebRangeInv.z = 1.0f / NuRndrDebRange.z;
+}
+
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/nu3d/nugscn.h"
+
+void NuRndrSphereTRS(NUVEC *translation, struct NUANGVEC *rotation, NUVEC *scale, int colour, int segments, NUMTL *material) {
+    NUMTX matrix;
+    if (rotation != NULL) {
+        NuMtxSetRotateXYZ(&matrix, rotation);
+    } else {
+        matrix = numtx_identity;
+    }
+    if (translation != NULL) {
+        NuMtxTranslate(&matrix, translation);
+    }
+    if (scale != NULL) {
+        NuMtxPreScale(&matrix, scale);
+    }
+    NuRndrSphereMtx(&matrix, colour, segments, material);
+}
+
+void NuRndrAxisArrows(NUVEC *position, void *unused1, float length, NUMTL *material) {
+    NUMTX matrix;
+    NuMtxSetIdentity(&matrix);
+    NuMtxTranslate(&matrix, position);
+    NuRndrAxisArrowsMtx(&matrix, length, material);
+}
+
+#include "nu2api/numath/nuvec.h"
+
+void NuRndrAnglesZX(NUVEC *direction, NUVEC *angles) {
+    NUVEC rotated;
+    angles->x = NuAtan2D(direction->z, direction->y);
+    NuVecRotateX(&rotated, direction, -(int)angles->x);
+    angles->z = -(float)NuAtan2D(rotated.x, rotated.y);
+}
+
 void NuDepthOfFieldEffect(float aperture, float focalLength, float planeInFocus) {
     NuRndr_depthOfField.hasDepthOfField = 1;
     NuRndr_depthOfField.aperture = aperture;

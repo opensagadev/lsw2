@@ -215,6 +215,17 @@ void CreateColourPicker(void) {
 /* The camera's view plane (its z axis and distance), kept for the debug drawing. */
 float ed_camera_plane[4];
 
+#include "nu2api/numath/numath.h"
+int NewRayCast(NUVEC *position, NUVEC *movement, float radius, int scan_flags);
+void NewRayCastGetImpactNormal(NUVEC *normal);
+extern NUVEC PartImpactNormalPrivate;
+
+int PartRayCast(NUVEC *position, NUVEC *movement, float radius, int flags) {
+    int hit = NewRayCast(position, movement, radius, flags);
+    NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+    return hit;
+}
+
 void NuRndrUpdateCameraPlane(void) {
     NUCAMERA cam;
 

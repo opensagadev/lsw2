@@ -3101,3 +3101,98 @@ void edpartChangeFilter(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 void edpartChangeFilterString(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     NuStrNCpy(edpart_filter_string, ((EDUIITEM_TEXTPICK *)item)->buff, 16);
 }
+
+extern EDUIMENU *edpart_opt_menu;
+void edpartCancelOptMenu(EDUIMENU *menu, EDUIMENU *parent);
+
+void edpartOptMenu(void) {
+    edpart_opt_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelOptMenu, "PART Editor");
+    if (edpart_opt_menu != NULL) {
+        eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartTypeMenu, "Emitter Type..."));
+        if (edpart_curr != -1) {
+            eduiMenuAddItem(edpart_opt_menu,
+
+                            eduiItemSelCreate(1, &edblack, 0, 0, edpartInstanceMenu, "Instance Select..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartInstanceSettingsMenu, "Instance Settings..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartEmitMenu, "Emitter Settings..."));
+            eduiMenuAddItem(edpart_opt_menu,
+
+                            eduiItemSelCreate(1, &edblack, 0, 0, edpartDebrisSettingsMenu, "Debris Settings..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartSoundsMenu, "Attached Sounds..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartSwitchMenu, "Switch Menu..."));
+        } else {
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Instance Select..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Instance Settings..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Emitter Settings..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Debris Settings..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Attached Sounds..."));
+            eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edgrey, 0, 0, NULL, "Switch Menu..."));
+        }
+        eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartDataMenu, "Data Menu..."));
+        eduiMenuAddItem(edpart_opt_menu, eduiItemSelCreate(1, &edblack, 0, 0, edpartScaleEffectMenu, "Super Scale..."));
+        eduiMenuAddItem(edpart_opt_menu,
+
+                        eduiItemToggleCreate(1, &edblack, edpart_filter, 1, edpartChangeFilter, "Instance Filter"));
+
+        eduiMenuAddItem(edpart_opt_menu, eduiItemTextPickCreate(0, &edblack, edpartChangeFilterString, "Filter String: "));
+        strcpy(((EDUIITEM_TEXTPICK *)edui_last_item)->buff, edpart_filter_string);
+        ((EDUIITEM_TEXTPICK *)edui_last_item)->maxlen = 15;
+    }
+}
+
+extern int edpart_first_time_this_level;
+extern int edpart_nearest;
+
+void edpartInit(void) {
+    edpart_first_time_this_level = 1;
+    edpart_mtl = NuMtlCreate(1);
+    edpart_mtl->diffuse.r = 0.5f;
+    edpart_mtl->diffuse.g = 0.5f;
+    edpart_mtl->diffuse.b = 0.5f;
+    edpart_mtl->attrib.cull = 2;
+    edpart_mtl->attrib.zmode = 0;
+    edpart_mtl->alpha = 1.0f;
+    edpart_mtl->attrib.alpha = 0;
+    NuMtlUpdate(edpart_mtl);
+    edpart_boxmtl = NuMtlCreate(1);
+    edpart_boxmtl->diffuse.r = 0.5f;
+    edpart_boxmtl->diffuse.g = 0.5f;
+    edpart_boxmtl->diffuse.b = 0.5f;
+    edpart_boxmtl->attrib.cull = 2;
+    edpart_boxmtl->attrib.zmode = 3;
+    edpart_boxmtl->alpha = 1.0f;
+    edpart_boxmtl->attrib.alpha = 0;
+    NuMtlUpdate(edpart_boxmtl);
+    edpart_curr = -1;
+    edpart_nearest = -1;
+    edpart_create_type = -1;
+    edpart_effect_list = 0;
+    edpart_emitrotz = 0;
+    edpart_emitroty = 0;
+    edpart_emitrotx = 0;
+}
+
+#include "nu2api/numath/numath.h"
+extern NUVEC edpart_entry_position;
+
+void edpartEnter(void) {
+    NUVEC zero;
+
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    if (edmainQueryLocVec() != NULL) {
+        edpart_entry_position = *edmainQueryLocVec();
+    } else {
+        edpart_entry_position = *(NUVEC *)&global_camera.mtx._30;
+    }
+    if (edpart_first_time_this_level != 0) {
+        if (edmainQueryLocVec() != NULL) {
+            edcamSetPosAng(edmainQueryLocVec(), 0, 0);
+        } else {
+            edcamSetPosAng(&zero, 0, 0);
+        }
+        edpart_first_time_this_level = 0;
+    }
+    edpart_curr = -1;
+}

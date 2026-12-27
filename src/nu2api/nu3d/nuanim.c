@@ -77,6 +77,17 @@ NUANIMDATA2 *NuAnimData2FixPtrs(NUANIMDATA2 *animdata, int address_offset, int R
     return animdata;
 }
 
+int NuAnimDataFindVersion(char *path) {
+    unsigned int header[3] = {0};
+    NUFILE file = NuFileOpen(path, NUFILE_READ);
+    if (file != 0) {
+        NuFileRead(file, header, sizeof(header));
+        NuFileClose(file);
+        return (int)header[0];
+    }
+    return -1;
+}
+
 /* Clamps a time to [1, end - 0.01] and splits it into 32-frame chunks. An end time of
  * exactly 1 pins every time to the first frame. */
 void NuAnimDataCalcTime(NUANIMDATA *animdata, float time, NUANIMTIME *atime) {

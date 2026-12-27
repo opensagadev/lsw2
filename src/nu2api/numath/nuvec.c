@@ -89,6 +89,21 @@ void NuVecRotateZ(NUVEC *v, NUVEC *v0, NUANG a) {
     v->z = v0->z;
 }
 
+void NuVecRotateYValZ(NUVEC *out, float magnitude, NUANG angle) {
+    float cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+    float sine = NuTrigTable[(angle >> 1) & 0x7fff];
+
+    out->x = magnitude * sine;
+    out->y = 0.0f;
+    out->z = magnitude * cosine;
+}
+
+void NuVecNeg(NUVEC *out, NUVEC *vector) {
+    out->x = -vector->x;
+    out->y = -vector->y;
+    out->z = -vector->z;
+}
+
 void NuVecAdd(NUVEC *v, NUVEC *v0, NUVEC *v1) {
     v->x = v0->x + v1->x;
     v->y = v0->y + v1->y;

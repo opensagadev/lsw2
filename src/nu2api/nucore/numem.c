@@ -35,6 +35,14 @@ int highallocaddr;
 
 static int peakallocaddr;
 
+int NuFileCopyEx(char *destination, char *source, void *buffer, int capacity);
+
+int NuFileCopy(char *destination, char *source) {
+    char buffer[1024];
+
+    return NuFileCopyEx(destination, source, buffer, sizeof(buffer));
+}
+
 void NuMemSetExternal(VARIPTR *ptr, VARIPTR *end) {
     if (ptr != NULL) {
         memext.ptr = ptr;

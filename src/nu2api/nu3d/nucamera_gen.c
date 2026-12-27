@@ -57,6 +57,12 @@ float zxs;
 
 float zys;
 
+int NuRndrTriStrip3dQueue(NUVTX_TC1 *vtx, NUMTL *mtl, NUMTX *wm, int cnt);
+
+int NuRndrTriStrip3dClip(NUVTX_TC1 *vtx, int cnt, NUMTX *wm, NUMTL *mtl) {
+    return NuRndrTriStrip3dQueue(vtx, mtl, wm, cnt);
+}
+
 void NuCameraSetVPortClipMtx(NUMTX *vcmtx, NUMTX *vmtx, NUCAMERA *cam, int fast) {
     float fc;
     float nc;
@@ -245,6 +251,10 @@ void NuCameraGet(NUCAMERA *camera) {
     *camera = global_camera;
 }
 
+void NuCameraSetAxes(NUVEC *axes) {
+    cam_axes = *axes;
+}
+
 void NuCameraGetClipMtx(NUMTX *vport, NUMTX *sci) {
     if (vport != NULL) {
         *vport = vpc_vport_mtx;
@@ -259,6 +269,19 @@ void NuCameraRayCast(NUVEC *p, float x, float y) {
     p->y = zy * y;
     p->z = 1.0f;
     NuVecMtxRotate(p, p, &global_camera.mtx);
+}
+
+void NuCameraTransformView(NUVEC *view, NUVEC *world, int count, NUMTX *matrix) {
+    NUMTX transform;
+    NUVEC *end = world + count;
+    if (matrix != NULL) {
+        NuMtxMul(&transform, matrix, &vmtx);
+    } else {
+        transform = vmtx;
+    }
+    while (world < end) {
+        NuVecMtxTransform(view++, world++, &transform);
+    }
 }
 
 int NuCameraClipTestSphere(NUVEC *pnt, float radius, NUMTX *wm) {
@@ -279,6 +302,81 @@ int NuCameraClipTestSphere(NUVEC *pnt, float radius, NUMTX *wm) {
         return 1;
     }
     return 0;
+}
+
+#include "nu2api/numath/numath.h"
+#include "nu2api/numath/numath.h"
+#define NUCAMERA_CLIP_NEAR 0x20
+#define NUCAMERA_CLIP_FAR 0x10
+#define NUCAMERA_CLIP_LEFT 0x1
+#define NUCAMERA_CLIP_RIGHT 0x2
+#define NUCAMERA_CLIP_BOTTOM 0x8
+#define NUCAMERA_CLIP_TOP 0x4
+
+int NuCameraClipTestPoints(NUVEC *points, int count, NUMTX *world_matrix) {
+    NUMTX matrix;
+    int common;
+    int i;
+    if (world_matrix != NULL) {
+        NuMtxMulH(&matrix, world_matrix, &vmtx);
+    } else {
+        matrix = vmtx;
+    }
+    common = -1;
+    for (i = 0; i < count; ++i) {
+        NUVEC t;
+        int flags;
+        NuVecMtxTransform(&t, &points[i], &matrix);
+        flags = 0;
+        if (t.z < global_camera.nearclip) {
+            flags |= NUCAMERA_CLIP_NEAR;
+        }
+        if (t.z > global_camera.farclip) {
+            flags |= NUCAMERA_CLIP_FAR;
+        }
+        if (t.x < -t.z * zx) {
+            flags |= NUCAMERA_CLIP_LEFT;
+        }
+        if (t.x > t.z * zx) {
+            flags |= NUCAMERA_CLIP_RIGHT;
+        }
+        if (t.y < -t.z * zy) {
+            flags |= NUCAMERA_CLIP_BOTTOM;
+        }
+        if (t.y > t.z * zy) {
+            flags |= NUCAMERA_CLIP_TOP;
+        }
+        common &= flags;
+    }
+    return common;
+}
+
+void NuCameraGetClippingRatios(float *horizontal, float *vertical) {
+    *horizontal = zx;
+    *vertical = zy;
+}
+
+float NuCameraCalcAperture(float focal_length, float root_fstop) {
+    float aperture;
+
+    root_fstop = root_fstop * root_fstop;
+    if (focal_length == 0.0f || root_fstop == 0.0f) {
+        aperture = 0.0f;
+    } else {
+        aperture = focal_length / root_fstop;
+    }
+    return aperture;
+}
+
+float NuCameraCalcRootFStop(float focal_length, float aperture) {
+    float ratio;
+
+    if (focal_length == 0.0f || aperture == 0.0f) {
+        ratio = 0.0f;
+    } else {
+        ratio = focal_length / aperture;
+    }
+    return NuFsqrt(ratio);
 }
 
 void NuCameraSetEx(NUCAMERA *camera, int fast) {

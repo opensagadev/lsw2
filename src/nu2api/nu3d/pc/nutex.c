@@ -131,6 +131,12 @@ int NuTexUnRef(int tid) {
     return 0;
 }
 
+int NuTexPixelBits(int type);
+
+int NuTexImageSize(int type, int width, int height) {
+    return NuTexPixelBits(type) * width * height / 8;
+}
+
 void *NuTexGetD3DTexture(int tid) {
     return tinfo[tid - 1].d3dtexture;
 }

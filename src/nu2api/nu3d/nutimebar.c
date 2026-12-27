@@ -93,6 +93,22 @@ found:
     return tbh;
 }
 
+int TimeBarAddSet(NUTIMEBARSET *timebar) {
+    int index;
+    for (index = 0; index < 16; ++index) {
+        if (NuTimeBar_SetList[index] == NULL) {
+            NuTimeBar_SetList[index] = timebar;
+            return index - 1;
+        }
+    }
+    NuError(__FUNCTION__);
+    return 0;
+}
+
+int NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR unused_buffer, int *colours) {
+    return CreateTimeBar(buffer, unused_buffer, colours, 16);
+}
+
 int NuTimeBarCreateSet(NUCOLOUR32 *colours) {
     VARIPTR end;
 
@@ -119,6 +135,46 @@ void NuTimeBarSlotReset(int tbh, int slotix) {
             tbset->time[tbset->buf[slotix] == 0][slotix] = 0;
         }
     }
+}
+
+void _NuTimeBarSlotBegin(int tbh, int slotix, char *txt) {
+    NUTIMEBARSET *tbset;
+
+    if (NuTimeBar_Initialised) {
+        tbset = NuTimeBar_SetList[tbh + 1];
+        NuTimeGet(&tbset->start[slotix]);
+        tbset->txt[slotix] = txt;
+    }
+}
+
+int _NuTimeBarSlotEnd(int tbh, int slotix) {
+    NUTIMEBARSET *tbset;
+    NUTIME time;
+    NUTIME delta;
+
+    if (!NuTimeBar_Initialised) {
+        return 0;
+    }
+    tbset = NuTimeBar_SetList[tbh + 1];
+    NuTimeGet(&time);
+    NuTimeSub(&delta, &time, &tbset->start[slotix]);
+    tbset->time[1 - tbset->buf[slotix]][slotix] += delta.low;
+    return tbset->time[1 - tbset->buf[slotix]][slotix];
+}
+
+void NuTimeBarSlotSet(int set, int slot, int value) {
+    NUTIMEBARSET *timebar;
+
+    if (NuTimeBar_Initialised == 0) {
+        return;
+    }
+    timebar = NuTimeBar_SetList[set + 1];
+    timebar->time[1 - timebar->buf[slot]][slot] = value;
+}
+
+int NuTimeBarSlotLastValueMicroseconds(int set, int slot) {
+    NUTIMEBARSET *timebar = NuTimeBar_SetList[set + 1];
+    return timebar->time[timebar->buf[slot]][slot];
 }
 
 /* Makes the engine's set (handle -1, 7 slots) and the default one (handle 0). */

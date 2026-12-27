@@ -72,7 +72,7 @@ int g_unk0330a00c;
 
 int g_unk0330a010;
 
-int g_unk0330a04c;
+int NuRndrShadowCnt;
 
 /* 32 records of 0x28 bytes, whose first short NuRndrInitPC clears. */
 typedef struct nurndr_rec_s {
@@ -188,6 +188,158 @@ NURNDR_STREAMREC *NuRndrStreamSlotNew(int slot) {
         nurndr_slot_tags[slot] = 0;
     }
     return rec;
+}
+
+#define D3DRS_FOGCOLOR 34
+
+void PCFogSetColour(unsigned int colour) {
+    nurndr_fogcolour = colour & 0xffffff;
+    d3dSetRenderState(D3DRS_FOGCOLOR, colour);
+    nurndr_fogblack = 0;
+}
+
+#define D3DRS_FOGSTART 36
+#define D3DRS_FOGEND 37
+
+void PCFogSetRange(float start, float end) {
+    d3dSetRenderState(D3DRS_FOGSTART, *(unsigned int *)&start);
+    d3dSetRenderState(D3DRS_FOGEND, *(unsigned int *)&end);
+}
+
+#include "nu2api/numath/numath.h"
+
+typedef struct RENDERER_CLEAR_RECORD {
+    NUVEC position;
+    float start_radius;
+    float end_radius;
+    float radius;
+    unsigned int colour;
+    unsigned int current_colour;
+    short active;
+    short duration;
+    unsigned short extra_bytes;
+    unsigned char unknown_26[2];
+} RENDERER_CLEAR_RECORD;
+extern struct RENDERER_CLEAR_RECORD RendererClearRecords[32];
+
+void RendererClearUpdate(int frames) {
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        struct RENDERER_CLEAR_RECORD *record = &RendererClearRecords[i];
+        if (record->active != 0) {
+            record->active -= frames;
+            if (record->active <= 0) {
+                record->active = 0;
+            } else {
+                float t = (float)record->active / record->duration;
+                float fade;
+                record->radius = (record->start_radius - record->end_radius) * t + record->end_radius;
+                if (t > 0.75f) {
+                    fade = (1.0f - t) * 4.0f;
+                } else {
+                    fade = t * 1.3333334f;
+                }
+                record->current_colour = ((unsigned int)((record->colour >> 24) * fade) << 24) + (record->colour & 0xffffff);
+            }
+        }
+    }
+}
+
+typedef struct nurnd_vertex3d_s {
+    NUVEC position;
+    NUVEC normal;
+    unsigned int colour;
+    float u;
+    float v;
+} NURND_VERTEX3D;
+
+void NuRndrCross3d(NUVEC *position, float size) {
+    NURND_VERTEX3D line[2];
+    line[0].colour = 0xffffffff;
+    line[1].colour = 0xffffffff;
+    line[0].position.x = position->x - size;
+    line[0].position.y = position->y;
+    line[0].position.z = position->z;
+    line[1].position.x = position->x + size;
+    line[1].position.y = position->y;
+    line[1].position.z = position->z;
+    NuRndrLine3d(line, NULL, NULL);
+    line[0].position.x = position->x;
+    line[0].position.y = position->y - size;
+    line[0].position.z = position->z;
+    line[1].position.x = position->x;
+    line[1].position.y = position->y + size;
+    line[1].position.z = position->z;
+    NuRndrLine3d(line, NULL, NULL);
+    line[0].position.x = position->x;
+    line[0].position.y = position->y;
+    line[0].position.z = position->z - size;
+    line[1].position.x = position->x;
+    line[1].position.y = position->y;
+    line[1].position.z = position->z + size;
+    NuRndrLine3d(line, NULL, NULL);
+}
+
+typedef struct PC_SHADOW_QUEUE_RECORD {
+    NUVEC position;
+    float radius;
+    unsigned short opacity;
+    unsigned char unknown_12[6];
+} PC_SHADOW_QUEUE_RECORD;
+extern struct PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128];
+int NuRndrStrip3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix, int count);
+
+void NuRndrShadPolys(NUMTL *material) {
+    static NURND_VERTEX3D NuRndrShadowVertices[4] = {0};
+    int index;
+    struct PC_SHADOW_QUEUE_RECORD *record;
+    NUVEC position;
+    float radius;
+    float left;
+    float right;
+    float front;
+    float back;
+    unsigned int colour;
+    if (NuRndrShadowCnt == 0) {
+        return;
+    }
+    record = NuRndrShadPolDat;
+    for (index = 0; index < NuRndrShadowCnt; ++index, ++record) {
+        position = record->position;
+        colour = (unsigned int)(short)record->opacity << 24;
+        radius = record->radius;
+        NuRndrShadowVertices[0].colour = colour;
+        NuRndrShadowVertices[1].colour = colour;
+        NuRndrShadowVertices[2].colour = colour;
+        NuRndrShadowVertices[3].colour = colour;
+        left = position.x - radius;
+        NuRndrShadowVertices[0].position.x = left;
+        NuRndrShadowVertices[0].position.y = position.y;
+        front = position.z - radius;
+        NuRndrShadowVertices[0].position.z = front;
+        NuRndrShadowVertices[0].u = 0.0f;
+        NuRndrShadowVertices[0].v = 0.0f;
+        right = position.x + radius;
+        NuRndrShadowVertices[1].position.x = right;
+        NuRndrShadowVertices[1].position.y = position.y;
+        NuRndrShadowVertices[1].position.z = front;
+        NuRndrShadowVertices[1].u = 1.0f;
+        NuRndrShadowVertices[1].v = 0.0f;
+        NuRndrShadowVertices[2].position.x = left;
+        NuRndrShadowVertices[2].position.y = position.y;
+        back = position.z + radius;
+        NuRndrShadowVertices[2].position.z = back;
+        NuRndrShadowVertices[2].u = 0.0f;
+        NuRndrShadowVertices[2].v = 1.0f;
+        NuRndrShadowVertices[3].position.x = right;
+        NuRndrShadowVertices[3].position.y = position.y;
+        NuRndrShadowVertices[3].position.z = back;
+        NuRndrShadowVertices[3].u = 1.0f;
+        NuRndrShadowVertices[3].v = 1.0f;
+        NuRndrStrip3d(NuRndrShadowVertices, material, NULL, 4);
+    }
+    NuRndrShadowCnt = 0;
 }
 
 NURNDR_STREAMREC *NuRndrStreamSlotFind(int tag, int slot, int value) {
@@ -430,7 +582,7 @@ void NuRndrInitPC(void) {
     dir.y = -0.75f;
     dir.z = -0.75f;
     NuRndrShadowDirCol(&dir, 0x202020, 4.0f, 6.0f);
-    g_unk0330a04c = 0;
+    NuRndrShadowCnt = 0;
     rec = g_unk03830760;
     do {
         rec->first = 0;

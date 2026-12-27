@@ -7,6 +7,20 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short character) {
+    if (character < 0x80) {
+        *dst++ = (unsigned char)character;
+    } else if (character < 0x800) {
+        *dst++ = (unsigned char)((character >> 6) | 0xc0);
+        *dst++ = (unsigned char)((character & 0x3f) | 0x80);
+    } else {
+        *dst++ = (unsigned char)((character >> 12) | 0xe0);
+        *dst++ = (unsigned char)(((character >> 6) & 0x3f) | 0x80);
+        *dst++ = (unsigned char)((character & 0x3f) | 0x80);
+    }
+    return dst;
+}
+
 int NuStrICmpWC(char *a, char *b, char *WCMatch) {
     char ua;
     char ub;

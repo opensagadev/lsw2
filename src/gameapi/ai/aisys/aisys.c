@@ -21,6 +21,22 @@ AIANTINODE dynamic_antinodes[16];
 
 FINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
 
+int AIScriptSetInterrupt(AISCRIPTPROCESS *pProcessor, unsigned char uPriority, unsigned char uID, char *pcStateName, float fTime) {
+    AISTATE *pState;
+
+    if (uPriority >= pProcessor->interrupt_priority) {
+        pState = AIStateFind(pcStateName, pProcessor->aiscript);
+        if (pState != NULL) {
+            pProcessor->interrupt_priority = uPriority;
+            pProcessor->interrupt_id = uID;
+            pProcessor->interrupt_timer = fTime;
+            pProcessor->interrupt_state = pState;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Cancel the interrupt if it is the one named. */
 void AIScriptClearInterrupt(AISCRIPTPROCESS *pProcessor, char *pcStateName) {
     if (pProcessor->interrupt_state != NULL) {
