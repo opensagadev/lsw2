@@ -380,7 +380,7 @@ address,symbol,size,ctype,unit
 0x0041d470,_NewRumbleAllPlayers,127,,legogame/creature.cpp
 0x0041d4f0,_SetPlayer,85,,legogame/creature.cpp
 0x0041d550,_DeflectPlayer,111,,legogame/creature.cpp
-0x0041d5c0,_KeepOnScreen,1048,,legogame/creature.cpp
+0x0041d5c0,_KeepOnScreen,1046,,legogame/creature.cpp
 0x0041d9e0,_MovePlayerSpline,1066,,legogame/creature.cpp
 0x0041de10,_MovePlayer,2222,,legogame/creature.cpp
 0x0041e6c0,legogame/creature.cpp:?FUN_0041e6c0@@YAXPAUGameObject_s@@@Z,86,,
@@ -7062,7 +7062,9 @@ address,symbol,size,ctype,unit
 0x005e1190,??_C@_0O@HBLBKPLK@cutscenes_end?$AA@,,,
 0x005e11a0,??_C@_0BA@IMGEBHKB@cutscenes_start?$AA@,,,
 0x005e11b0,??_C@_0L@CGHCLBKG@WipeScreen?$AA@,,,
+0x005e11bc,??_C@_06NDFEKJME@SwChar?$AA@,,,
 0x005e11c4,__real@3f59999a,,,
+0x005e11c8,__real@bf59999a,,,
 0x005e11cc,??_C@_09LFDCAADC@fader_end?$AA@,,,
 0x005e11d8,??_C@_0M@DJFHHPBI@fader_start?$AA@,,,
 0x005e11e4,__real@3f2aaaab,,,
