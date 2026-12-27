@@ -712,6 +712,7 @@ address,symbol,size,ctype,unit
 0x004ecb00,_PlaySfxByIdAndSetVolume,29,,gameapi/gamelib/audio.c
 0x004ecb20,_PlaySfxByIdAndSetVolumeAndPitch,5,,gameapi/gamelib/audio.c
 0x004ecb30,_PlaySfx,43,,gameapi/gamelib/audio.c
+0x004ecb60,_FUN_004ecb60,10,,gameapi/effects/objects/part.c
 0x004ecb70,_ResetParts,51,,gameapi/effects/objects/part.c
 0x004ecbb0,_InitParts,303,,gameapi/effects/objects/part.c
 0x004ecce0,_EdFileSetReadWrongEndianess,,,
@@ -722,13 +723,17 @@ address,symbol,size,ctype,unit
 0x004eccf0,_NewPartRotation,124,,gameapi/effects/objects/part.c
 0x004ecd70,_NewPartOrderedRotation,157,,gameapi/effects/objects/part.c
 0x004ece10,_PartTimeSlip,619,,gameapi/effects/objects/part.c
+0x004ed080,_HitParts,355,,gameapi/effects/objects/part.c
 0x004ed1f0,_KillPart,154,,gameapi/effects/objects/part.c
+0x004ed290,_FindPart,178,,gameapi/effects/objects/part.c
+0x004ed350,_SetPartRTLSet,10,,gameapi/effects/objects/part.c
 0x004ed360,_PARTStartOffset,396,,gameapi/effects/objects/part.c
 0x004ed4f0,_PARTLookupType,72,,gameapi/effects/objects/part.c
 0x004ed540,_PARTLookupTypePageOnly,154,,gameapi/effects/objects/part.c
 0x004ed5e0,_AddPARTEffect,283,,gameapi/effects/objects/part.c
 0x004ed700,_AddFiniteShotPART,152,,gameapi/effects/objects/part.c
-0x004ede40,_UpdatePartEmits,,,
+0x004ed7a0,_AddPart,1695,,gameapi/effects/objects/part.c
+0x004ede40,_UpdatePartEmits,2468,,gameapi/effects/objects/part.c
 0x004ee890,_UpdateParts,2783,,gameapi/effects/objects/part.c
 0x004ef370,_DrawParts,388,,gameapi/effects/objects/part.c
 0x004ef500,_TerrainSetImpactData,35,,gameapi/gamelib/newterr.c
@@ -5833,6 +5838,7 @@ address,symbol,size,ctype,unit
 0x00683904,gameapi/gamelib/audio.c:_g_audioVersion,4,,
 0x00683908,_NOSOUND,4,,gameapi/gamelib/audio.c
 0x0068390c,_NOMUSIC,4,,gameapi/gamelib/audio.c
+0x00683918,_PartRTL,,,
 0x0068391c,_partglobaltime,4,,gameapi/effects/objects/part.c
 0x00683920,_part_types_used,4,,gameapi/effects/objects/part.c
 0x00683924,_part_emits_used,4,,gameapi/effects/objects/part.c

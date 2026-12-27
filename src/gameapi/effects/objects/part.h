@@ -299,6 +299,10 @@ void RemovePARTEffect(int key);
 void PARTEmitterPos(int key, float x, float y, float z);
 int AddFiniteShotPART(int type, NUVEC *pos, int repeats);
 PART *AddPart(ADDPART *ap);
+PART *HitParts(void *excluded_owner, NUVEC *points, int point_count, float radius, NUVEC *minimum, NUVEC *maximum, unsigned int flags);
+PART *FindPart(NUVEC *position, int player, void *owner);
+void SetPartRTLSet(void *rtl_set);
+void FUN_004ecb60(unsigned int seed); /* the seed of the parts' random numbers */
 void UpdatePartEmits(float frametime);
 void UpdateParts(float frametime);
 void DrawParts(int paused);

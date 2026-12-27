@@ -47,6 +47,10 @@ int part_page_used[8];
 
 short part_platimpactlist[4];
 
+void FUN_004ecb60(unsigned int seed) {
+    partseed = seed;
+}
+
 /* Clears every part. */
 void ResetParts(void) {
     if (Part != NULL) {
@@ -121,6 +125,33 @@ void PartTimeSlip(void) {
     partglobaltime -= 800.0f;
 }
 
+PART *HitParts(void *excluded_owner, NUVEC *points, int point_count, float radius, NUVEC *minimum, NUVEC *maximum, unsigned int flags) {
+    PART *part = Part;
+    int index;
+
+    for (index = 0; index < MAXPARTS; ++index, ++part) {
+        int point;
+        if (part->active == 0 || part->owner == excluded_owner || (part->flags & flags) == 0) {
+            continue;
+        }
+        if (maximum->x < part->min.x || minimum->x > part->max.x || maximum->z < part->min.z || minimum->z > part->max.z ||
+            maximum->y < part->min.y || minimum->y > part->max.y) {
+            continue;
+        }
+        for (point = point_count - 1; point >= 0; --point) {
+            NUVEC difference;
+            float combined_radius;
+            NuVecSub(&difference, &points[point], (NUVEC *)&part->mtx._30);
+            combined_radius = radius + part->target_radius;
+            if (difference.x * difference.x + difference.y * difference.y + difference.z * difference.z <=
+                combined_radius * combined_radius) {
+                return part;
+            }
+        }
+    }
+    return NULL;
+}
+
 /* Ends a part: frees its debris and light and calls its kill function. */
 void KillPart(PART *part, int mode) {
     int key;
@@ -142,6 +173,37 @@ void KillPart(PART *part, int mode) {
             part->KillFn(part, mode);
         }
     }
+}
+
+PART *FindPart(NUVEC *position, int player, void *owner) {
+    PART *part;
+    float nearest;
+    PART *result;
+    int i;
+    if (Part == NULL) {
+        return NULL;
+    }
+    part = Part;
+    nearest = 1000000.0f;
+    result = NULL;
+    for (i = 0; i < MAXPARTS; ++i, ++part) {
+        if (part->active != 0 && (player == -1 || part->id == player) && (owner == NULL || part->owner == owner)) {
+            if (position != NULL) {
+                float distance = NuVecDistSqr(position, (NUVEC *)&part->mtx._30, NULL);
+                if (distance < nearest) {
+                    result = part;
+                    nearest = distance;
+                }
+            } else {
+                return part;
+            }
+        }
+    }
+    return result;
+}
+
+void SetPartRTLSet(void *rtl_set) {
+    PartRTL = rtl_set;
 }
 
 /* Moves an emitter to a random point in its on/off cycle (plus an offset). */
@@ -306,6 +368,434 @@ __inline static void PartMtxCopy(NUMTX *dst, NUMTX *src) {
     dst->_31 = src->_31;
     dst->_32 = src->_32;
     dst->_33 = src->_33;
+}
+
+/* Makes a part from the description; NULL if there is no room or no object for it. */
+PART *AddPart(ADDPART *ap) {
+    PART *part;
+    NUMTX lmtx;
+    NUVEC vec;
+    int count;
+    int i;
+
+    vec.x = 0.0f;
+    vec.y = 0.0f;
+    vec.z = -1.0f;
+    if ((ap->gobj == NULL && ap->hspecial == NULL && ap->i_obj != -1 && ap->i_obj != 9999) ||
+        (NULL != ap->hspecial && NuSpecialExistsFn(ap->hspecial) == 0)) {
+        return NULL;
+    }
+    part = &Part[i_part];
+    count = 0;
+    while (part->active && (part->flags & 0x200) && count < MAXPARTS) {
+        i_part++;
+        if (i_part == MAXPARTS) {
+            i_part = 0;
+        }
+        part = &Part[i_part];
+        count++;
+    }
+    if (count != MAXPARTS) {
+        part = &Part[i_part];
+        if (part->active) {
+            if (NULL != part->StolenFn) {
+                part->StolenFn(part);
+            }
+            KillPart(part, 0);
+        }
+        if (ap->mtx != NULL) {
+            part->mtx = *ap->mtx;
+            lmtx = *ap->mtx;
+            NuVecMtxRotate(&vec, &vec, &lmtx);
+            part->yrot = NuAtan2D(vec.x, vec.z);
+            NuVecRotateY(&vec, &vec, -part->yrot);
+            part->xrot = -NuAtan2D(vec.y, vec.z);
+        } else {
+            if (ap->pos == NULL) {
+                return NULL;
+            }
+            NuMtxSetTranslation(&part->mtx, ap->pos);
+        }
+        /* start_pos, owner, owner_flags, then target, in the original's order (0x500535-0x500568;
+         * variant search 572babe6 had swapped the pairs): ap may alias part as far as the code
+         * knows, so each read of *ap stays after the stores before it. */
+        part->start_pos = *(NUVEC *)&part->mtx._30;
+        part->owner = ap->owner;
+        part->owner_flags = ap->owner_flags;
+        part->target = ap->target;
+        part->mom = *ap->mom;
+        part->lifeleft = part->maxlifeleft = ap->lifeleft;
+        part->id = -1;
+        part->player_id = -1;
+        part->scaletime = ap->frametime;
+        part->scaledir = 1;
+        part->target_radius = ap->radius;
+        part->radius = (part->scaletime / PARTSCALEUPTIME) * part->target_radius;
+        part->collide_radius = ap->collide_radius;
+        part->draw_scale = ap->draw_scale;
+        part->gravity = ap->gravity;
+        part->bounce = ap->bounce;
+        part->height = ap->height;
+        part->i_obj = ap->i_obj;
+        part->active = 1;
+        part->stopped = 0;
+        part->flags = ap->flags;
+        part->misc1 = 0;
+        if (ap->rtl != NULL) {
+            part->lcol[0] = ap->rtl->cols[0];
+            part->ldir[0] = ap->rtl->dirs[0];
+            part->lcol[1] = ap->rtl->cols[1];
+            part->ldir[1] = ap->rtl->dirs[1];
+            part->lcol[2] = ap->rtl->cols[2];
+            part->ldir[2] = ap->rtl->dirs[2];
+            part->lamb = *(NUVEC *)&ap->rtl->amb;
+            part->lit = 1;
+        } else {
+            part->lit = 0;
+            if (ap->tint.x == 1.0f && ap->tint.y == 1.0f && ap->tint.z == 1.0f) {
+                part->tinted = 0;
+            } else {
+                part->lamb = ap->tint;
+                part->tinted = 1;
+            }
+        }
+        part->ptr_hspecial = ap->hspecial;
+        if (part->ptr_hspecial != NULL) {
+            part->hspecial = *part->ptr_hspecial;
+        } else {
+            memset(&part->hspecial, 0, sizeof(part->hspecial));
+        }
+        part->gobj = ap->gobj;
+        part->time = 0.0f;
+        part->min.x = part->mtx._30 - part->target_radius;
+        part->impact = 0;
+        part->impacted_platform = 0;
+        part->max.x = part->mtx._30 + part->target_radius;
+        part->min.y = part->mtx._31 - part->target_radius;
+        part->max.y = part->mtx._31 + part->target_radius;
+        part->min.z = part->mtx._32 - part->target_radius;
+        part->max.z = part->mtx._32 + part->target_radius;
+        part->ExtraFn = ap->ExtraFn;
+        part->MoveFn = ap->MoveFn;
+        part->DeflectFn = ap->DeflectFn;
+        part->ImpactFn = ap->ImpactFn;
+        part->CollideFn = ap->CollideFn;
+        part->KillFn = ap->KillFn;
+        part->UpdateFn = ap->UpdateFn;
+        part->StopFn = ap->StopFn;
+        part->StolenFn = ap->StolenFn;
+        part->DrawFn = ap->DrawFn;
+        part->rotate_x = ap->rotate_x;
+        part->rotate_y = ap->rotate_y;
+        part->rotate_z = ap->rotate_z;
+        part->rotate_variation_x = ap->rotate_variation_x;
+        part->rotate_variation_y = ap->rotate_variation_y;
+        part->rotate_variation_z = ap->rotate_variation_z;
+        part->rotate_speed_x = 0;
+        part->rotate_speed_y = 0;
+        part->rotate_speed_z = 0;
+        part->rotate_speed[0] = 0;
+        part->rotate_speed[1] = 0;
+        if (part->flags & 0x80) {
+            NewPartRotation(part);
+        }
+        if (part->flags & 0x100000) {
+            NewPartOrderedRotation(part);
+        }
+        if (ap->make_emitter != -1) {
+            part->local_gdeb_emitter = -1;
+            part->gdeb_emitter = &part->local_gdeb_emitter;
+            AddDebrisEffect(part->gdeb_emitter, ap->make_emitter, part->mtx._30, part->mtx._31, part->mtx._32);
+            DebrisPopulateInstance(*part->gdeb_emitter, 0.0f);
+        } else {
+            part->gdeb_emitter = ap->emitter;
+        }
+        part->gdeb_trail1 = ap->trail1;
+        part->gdeb_trail1_persec = ap->trail1_persec;
+        part->gdeb_trail2 = ap->trail2;
+        part->gdeb_trail2_persec = ap->trail2_persec;
+        part->gdeb_impact = ap->impact_debris;
+        part->gpart_impact = ap->impact_part;
+        part->gdeb_die = ap->die_debris;
+        part->lastmtx = part->mtx;
+        part->streak = NULL;
+        part->firstframe = 1;
+        part->ignoreId = ap->ignore_id;
+        part->damage = 1;
+        part->damageGoodie = 1;
+        part->damageBaddie = 1;
+        if ((part->flags & 0x2000) && ap->light != NULL && PartRTL != NULL) {
+            part->gdeb_light = ap->light;
+            *ap->light = rtlDynamicAllocTemplate(PartRTL, ap->light_id);
+        }
+        i_part++;
+        if (i_part == MAXPARTS) {
+            i_part = 0;
+        }
+        return part;
+    }
+    return NULL;
+}
+
+/* Runs the emitters: switches them on and off and throws out the parts due this frame. */
+void UpdatePartEmits(float frametime) {
+    short rx;
+    NUHSPECIAL hspecial;
+    int j;
+    float lastcamdist;
+    ADDPART ap;
+    float nextemit;
+    int i;
+    PART_TYPEDESC *pt;
+    PART_EMITDESC *pe;
+    int iterations;
+    float emitival;
+    NUVEC mom;
+    NUVEC pos;
+    NUMTX orient;
+    int whichobject;
+    int setswitch[32][2];
+    int setswitchptr;
+    short ry;
+    short rz;
+
+    setswitchptr = -1;
+    for (i = 0; i < MAX_PART_EMITS; i++) {
+        if (part_page_on[part_emits[i].pageid] == 0 || part_emits[i].type == -1) {
+            continue;
+        }
+        pt = &part_types[part_emits[i].type];
+        if (pt->object[0] == -1) {
+            continue;
+        }
+        emitival = 1.0f / pt->persec;
+        pe = &part_emits[i];
+        if (pe->trigger_type == 1 && pe->active != 2) {
+            if (pe->trigger_id != -1) {
+                switch (object_switches[pe->trigger_id]) {
+                    case 0:
+                        pe->active = 0;
+                        break;
+                    case 1:
+                        pe->active = 1;
+                        break;
+                    case 2:
+                        pe->active = 2;
+                        setswitchptr = (setswitchptr + 1) & 31;
+                        setswitch[setswitchptr][1] = 4;
+                        setswitch[setswitchptr][0] = pe->trigger_id;
+                        break;
+                    case 3:
+                        pe->active = 2;
+                    case 4:
+                        setswitchptr = (setswitchptr + 1) & 31;
+                        setswitch[setswitchptr][1] = 0;
+                        setswitch[setswitchptr][0] = pe->trigger_id;
+                        break;
+                }
+            }
+            if (2 == pe->active) {
+                float timediff;
+
+                PARTStartOffset(i, 0.0f);
+                timediff = pe->ontime - partglobaltime;
+                pe->ontime = pe->ontime - timediff;
+                pe->offtime = pe->offtime - timediff;
+                pe->lastemit = partglobaltime - emitival;
+            }
+        }
+        lastcamdist = pe->camdist;
+        pe->camdist = CameraEmitterDistance(&pe->pos);
+        if (0 != pe->sounds) {
+            j = 0;
+            if (j < 4) {
+                do {
+                    if (pt->sound_id[j] != -1) {
+                        SetSfxBit_On(pt->sound_id[j]);
+                        if (pt->sound_type[j] == PART_SOUND_CONTINUOUS) {
+                            PlaySfxById(pt->sound_id[j], &pe->pos);
+                        }
+                    }
+                    j++;
+                } while (j < 4);
+            }
+        }
+        iterations = 0;
+        if (pt->flags & 0x400000) {
+            if (!(pe->camdist < pt->cutoff) || !(lastcamdist >= pt->cutoff)) {
+                if (pe->ontime > pe->offtime) {
+                    pe->offtime = frametime + pe->offtime;
+                    pe->ontime = frametime + pe->ontime;
+                    pe->lastemit = frametime + pe->lastemit;
+                }
+            } else {
+                pe->ontime = partglobaltime;
+                pe->offtime = pe->ontime - 1.0f;
+                pe->lastemit = partglobaltime - emitival + 0.001f;
+            }
+        }
+        nextemit = emitival + pe->lastemit;
+        if (partglobaltime + frametime > nextemit) {
+            do {
+                if (iterations++ >= 100) {
+                    break;
+                }
+                while (nextemit >= pe->offtime) {
+                    if (!(nextemit > pe->ontime && partglobaltime + frametime > nextemit)) {
+                        break;
+                    }
+                    if (pe->ontime >= pe->offtime) {
+                        pe->offtime = NuRandFloatSeeded(&partseed) * pt->ival_on_ran + pt->ival_on + pe->ontime;
+                        if (0 != pe->sounds && pe->active != 0) {
+                            for (j = 0; j < 4; j++) {
+                                if (pt->sound_id[j] != -1 && pt->sound_type[j] == PART_SOUND_ONEDGE) {
+                                    PlaySfxById(pt->sound_id[j], &pe->pos);
+                                }
+                            }
+                        }
+                        if (pe->repeats != 0 && --pe->repeats == 0) {
+                            RemovePARTEffect(i);
+                            nextemit = partglobaltime + 99999.9f;
+                        }
+
+                    } else {
+                        float timeoff;
+
+                        timeoff = NuRandFloatSeeded(&partseed) * pt->ival_off_ran + pt->ival_off;
+
+                        nextemit = timeoff + pe->offtime;
+                        pe->ontime = nextemit;
+                        nextemit += 0.001f;
+                        pe->lastemit = (nextemit - emitival) + 0.001f;
+                        if (pe->active == 2) {
+                            pe->active = 0;
+                        }
+                        if (pe->sounds != 0 && pe->active != 0) {
+                            for (j = 0; 4 > j; j++) {
+                                if (!(pt->sound_id[j] != -1 && pt->sound_type[j] == PART_SOUND_OFFEDGE)) {
+                                    continue;
+                                }
+                                PlaySfxById(pt->sound_id[j], &pe->pos);
+                            }
+                        }
+                    }
+                }
+                if (nextemit < partglobaltime + frametime) {
+                    if (0 != pe->active && (pt->cutoff == 0.0f || pe->camdist < pt->cutoff)) {
+                        ap = Default_ADDPART;
+                        pos.x = NuRandFloatSeeded(&partseed) * pt->varstart.x * 2.0f - pt->varstart.x;
+                        pos.y = NuRandFloatSeeded(&partseed) * pt->varstart.y * 2.0f - pt->varstart.y;
+                        pos.z = NuRandFloatSeeded(&partseed) * pt->varstart.z * 2.0f - pt->varstart.z;
+                        NuVecRotateZ(&pos, &pos, pe->emitrotz);
+                        NuVecRotateY(&pos, &pos, pe->emitroty);
+                        NuVecRotateX(&pos, &pos, pe->emitrotx);
+                        NuVecAdd(&pos, &pos, &pe->pos);
+                        mom.z = 0.0f;
+                        mom.x = 0.0f;
+                        ap.pos = &pos;
+                        mom.y = pt->speed;
+                        mom.x = NuRandFloatSeeded(&partseed) * pt->varemit.x * 2.0f - pt->varemit.x + mom.x;
+                        mom.y = NuRandFloatSeeded(&partseed) * pt->varemit.y * 2.0f - pt->varemit.y + mom.y;
+                        mom.z = NuRandFloatSeeded(&partseed) * pt->varemit.z * 2.0f - pt->varemit.z + mom.z;
+                        NuVecRotateZ(&mom, &mom, pe->emitrotz);
+                        NuVecRotateY(&mom, &mom, pe->emitroty);
+                        NuVecRotateX(&mom, &mom, pe->emitrotx);
+                        ap.mom = &mom;
+                        ap.gravity = pt->grav;
+                        ap.bounce = pt->bounce;
+                        if (pt->objectcount == 0) {
+                            whichobject = 0;
+                        } else if (pt->objectdistribution == 0) {
+                            whichobject = (int)(NuRandFloatSeeded(&partseed) * 65535.0f) % pt->objectcount;
+                        } else if (pt->objectdistribution == 1) {
+                            if (++pe->objectcounter >= pt->objectcount) {
+                                pe->objectcounter = 0;
+                            }
+                            whichobject = pe->objectcounter;
+                        } else {
+                            whichobject = 0;
+                        }
+                        ap.i_obj = pt->object[whichobject];
+                        if (pt->object[whichobject] == 9999) {
+                            ap.gobj = NULL;
+                        } else if (pt->object[whichobject] != -1) {
+                            if (pt->objectscene[whichobject] == 0) {
+                                ap.hspecial = &hspecial;
+                                NuGScnGetSpecial(&hspecial, part_page_scene[pt->pageid], pt->object[whichobject]);
+                            } else if (pt->objectscene[whichobject] == 1) {
+                                ap.hspecial = &hspecial;
+                                NuGScnGetSpecial(&hspecial, edbits_things_scene, pt->object[whichobject]);
+                            } else {
+                                break;
+                            }
+                        }
+                        ap.lifeleft = NuRandFloatSeeded(&partseed) * pt->ranmaxlife + pt->maxlife;
+                        NuMtxSetIdentity(&orient);
+                        rx = (int)((float)pt->instancevarrotx * NuRandFloatSeeded(&partseed) * 2.0f + (float)pt->instancerotx -
+                                   (float)pt->instancevarrotx);
+                        ry = (int)((float)pt->instancevarroty * NuRandFloatSeeded(&partseed) * 2.0f + (float)pt->instanceroty -
+                                   (float)pt->instancevarroty);
+                        rz = (int)((float)pt->instancevarrotz * NuRandFloatSeeded(&partseed) * 2.0f + (float)pt->instancerotz -
+                                   (float)pt->instancevarrotz);
+                        ap.rotate_x = pt->instancerotx;
+                        ap.rotate_y = pt->instanceroty;
+                        ap.rotate_z = pt->instancerotz;
+                        ap.rotate_variation_x = pt->instancevarrotx;
+                        ap.rotate_variation_y = pt->instancevarroty;
+                        ap.rotate_variation_z = pt->instancevarrotz;
+                        NuMtxRotateX(&orient, rx);
+                        NuMtxRotateY(&orient, ry);
+                        NuMtxRotateZ(&orient, rz);
+                        orient._30 = pos.x;
+                        orient._31 = pos.y;
+                        orient._32 = pos.z;
+                        ap.mtx = &orient;
+                        ap.flags = pt->flags & ~0x60000;
+                        if (pt->trail1_debris != -1) {
+                            ap.trail1 = pt->trail1_debris;
+                            ap.flags |= 0x40000;
+                        }
+                        if (pt->trail2_debris != -1) {
+                            ap.trail2 = pt->trail2_debris;
+                            ap.flags |= 0x40000;
+                        }
+                        if (pt->emitter_debris != -1) {
+                            ap.make_emitter = pt->emitter_debris;
+                            ap.flags |= 0x20000;
+                        }
+                        ap.trail1_persec = pt->trail1_debris_persec;
+                        ap.trail2_persec = pt->trail2_debris_persec;
+                        ap.impact_debris = pt->impact_debris;
+                        if (pt->impact_part == -1 && pt->impact_part_name[0] != 0) {
+                            pt->impact_part = PARTLookupType(pt->impact_part_name);
+                        }
+                        ap.impact_part = pt->impact_part;
+                        ap.die_debris = pt->die_debris;
+                        ap.tint.x = pt->tintr;
+                        ap.tint.y = pt->tintg;
+                        ap.tint.z = pt->tintb;
+                        AddPart(&ap);
+                        if (pe->sounds != 0) {
+                            for (j = 0; 4 > j; j++) {
+                                if (pt->sound_id[j] != -1 && pt->sound_type[j] == PART_SOUND_PERPART) {
+                                    PlaySfxById(pt->sound_id[j], &pe->pos);
+                                }
+                            }
+                        }
+                    }
+                    pe->lastemit = nextemit;
+                    nextemit = nextemit + emitival;
+                }
+            } while (nextemit < partglobaltime + frametime);
+        }
+    }
+    i = 0;
+    if (i <= setswitchptr) {
+        do {
+            object_switches[setswitch[i][0]] = (char)setswitch[i][1];
+            i++;
+        } while (i <= setswitchptr);
+    }
 }
 
 /* Moves every part a frame: gravity, bouncing, spinning, debris trails, and the emitters. */
