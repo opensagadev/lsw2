@@ -43,8 +43,8 @@ int g_unk00660c94;
 int g_unk00660c98;
 PLAYERCHARACTERCONFIG *g_unk00660c9c;
 
-volatile WORLDINFO *g_unk03724400;
-volatile LEVELDATA *levelconfig_ldata;
+WORLDINFO *g_unk03724400;
+LEVELDATA *levelconfig_ldata;
 char g_unk03724420[0x11800];
 
 extern "C" int GetMusicIndex(char *name, struct nusound_filename_info_s *music, int count);
@@ -307,7 +307,7 @@ extern "C" void LoadLevelConfigFile(WORLDINFO *world) {
     }
 }
 
-extern "C" void ConfigureLevelBeforeLoad(volatile WORLDINFO *world) {
+extern "C" void ConfigureLevelBeforeLoad(WORLDINFO *world) {
     int value;
     int loaded = world->current_level->flags & LEVEL_CONFIG_LOADED;
 

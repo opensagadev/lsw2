@@ -2283,96 +2283,94 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
             if (255 != ai->current_route) {
                 ai->special_route_cannot_reach_destination = 1;
             }
-            if (1) {
-                do {
-                    if (ai->current_route != 255 && !(dest_cnx->routes & (1LL << ai->current_route))) {
-                        node = &path->nodes[dest_cnx->ix[0]];
-                        if (~node->routeaccess & node->routes & (1LL << ai->current_route)) {
-                            dest_to1 = FLT_MAX;
-                        }
-                        node = &path->nodes[dest_cnx->ix[1]];
-                        if (~node->routeaccess & node->routes & (1LL << ai->current_route)) {
-                            dest_to2 = FLT_MAX;
+            do {
+                if (ai->current_route != 255 && !(dest_cnx->routes & (1LL << ai->current_route))) {
+                    node = &path->nodes[dest_cnx->ix[0]];
+                    if (~node->routeaccess & node->routes & (1LL << ai->current_route)) {
+                        dest_to1 = FLT_MAX;
+                    }
+                    node = &path->nodes[dest_cnx->ix[1]];
+                    if (~node->routeaccess & node->routes & (1LL << ai->current_route)) {
+                        dest_to2 = FLT_MAX;
+                    }
+                }
+                if (!(obj_cnx->flags[ai->pathinfo.dir] & 0x40000000)) {
+                    if (dest_to1 == FLT_MAX || obj_to[ai->pathinfo.dir == 0] == FLT_MAX) {
+                        dist = FLT_MAX;
+                    } else {
+                        dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir == 0], dest_cnx->ix[0],
+                                                            ai->current_route, 0);
+                        if (dist != FLT_MAX) {
+                            dist = dest_to1 + obj_to[ai->pathinfo.dir == 0] + dist;
                         }
                     }
-                    if (!(obj_cnx->flags[ai->pathinfo.dir] & 0x40000000)) {
-                        if (dest_to1 == FLT_MAX || obj_to[ai->pathinfo.dir == 0] == FLT_MAX) {
-                            dist = FLT_MAX;
-                        } else {
-                            dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir == 0], dest_cnx->ix[0],
-                                                                ai->current_route, 0);
-                            if (dist != FLT_MAX) {
-                                dist = dest_to1 + obj_to[ai->pathinfo.dir == 0] + dist;
-                            }
-                        }
-                        if (dist < nearest) {
-                            nodeix = dest_cnx->ix[0];
-                            nearest = dist;
-                            dir = ai->pathinfo.dir;
-                            ai->special_route_cannot_reach_destination = 0;
-                        }
-                        if (dest_to2 == FLT_MAX || obj_to[ai->pathinfo.dir == 0] == FLT_MAX) {
-                            dist = FLT_MAX;
-                        } else {
-                            dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir == 0], dest_cnx->ix[1],
-                                                                ai->current_route, 0);
-                            if (dist != FLT_MAX) {
-                                dist = dest_to2 + obj_to[ai->pathinfo.dir == 0] + dist;
-                            }
-                        }
-                        if (dist < nearest) {
-                            nodeix = dest_cnx->ix[1];
-                            nearest = dist;
-                            dir = ai->pathinfo.dir;
-                            ai->special_route_cannot_reach_destination = 0;
+                    if (dist < nearest) {
+                        nodeix = dest_cnx->ix[0];
+                        nearest = dist;
+                        dir = ai->pathinfo.dir;
+                        ai->special_route_cannot_reach_destination = 0;
+                    }
+                    if (dest_to2 == FLT_MAX || obj_to[ai->pathinfo.dir == 0] == FLT_MAX) {
+                        dist = FLT_MAX;
+                    } else {
+                        dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir == 0], dest_cnx->ix[1],
+                                                            ai->current_route, 0);
+                        if (dist != FLT_MAX) {
+                            dist = dest_to2 + obj_to[ai->pathinfo.dir == 0] + dist;
                         }
                     }
-                    if (!(obj_cnx->flags[ai->pathinfo.dir == 0] & 0x40000000)) {
-                        if (dest_to1 == FLT_MAX || obj_to[ai->pathinfo.dir] == FLT_MAX) {
-                            dist = FLT_MAX;
-                        } else {
-                            dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir], dest_cnx->ix[0],
-                                                                ai->current_route, 0);
-                            if (dist != FLT_MAX) {
-                                dist = dest_to1 + obj_to[ai->pathinfo.dir] + dist;
-                            }
-                        }
-                        if (dist < nearest) {
-                            nodeix = dest_cnx->ix[0];
-                            nearest = dist;
-                            dir = ai->pathinfo.dir == 0;
-                            ai->special_route_cannot_reach_destination = 0;
-                        }
-                        if (!(dest_to2 == FLT_MAX || obj_to[ai->pathinfo.dir] == FLT_MAX)) {
-                            dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir], dest_cnx->ix[1],
-                                                                ai->current_route, 0);
-                            if (dist != FLT_MAX) {
-                                dist = dest_to2 + obj_to[ai->pathinfo.dir] + dist;
-                            }
-                        } else {
-                            dist = FLT_MAX;
-                        }
-                        if (dist < nearest) {
-                            nodeix = dest_cnx->ix[1];
-                            nearest = dist;
-                            dir = ai->pathinfo.dir == 0;
-                            ai->special_route_cannot_reach_destination = 0;
+                    if (dist < nearest) {
+                        nodeix = dest_cnx->ix[1];
+                        nearest = dist;
+                        dir = ai->pathinfo.dir;
+                        ai->special_route_cannot_reach_destination = 0;
+                    }
+                }
+                if (!(obj_cnx->flags[ai->pathinfo.dir == 0] & 0x40000000)) {
+                    if (dest_to1 == FLT_MAX || obj_to[ai->pathinfo.dir] == FLT_MAX) {
+                        dist = FLT_MAX;
+                    } else {
+                        dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir], dest_cnx->ix[0],
+                                                            ai->current_route, 0);
+                        if (dist != FLT_MAX) {
+                            dist = dest_to1 + obj_to[ai->pathinfo.dir] + dist;
                         }
                     }
-                    if (!ai->special_route_cannot_reach_destination) {
-                        break;
+                    if (dist < nearest) {
+                        nodeix = dest_cnx->ix[0];
+                        nearest = dist;
+                        dir = ai->pathinfo.dir == 0;
+                        ai->special_route_cannot_reach_destination = 0;
                     }
-                    if (ai->current_route != 255) {
-                        routes_tried |= 1 << ai->current_route;
+                    if (!(dest_to2 == FLT_MAX || obj_to[ai->pathinfo.dir] == FLT_MAX)) {
+                        dist = AIPathNodeDistanceToPathNode(ai->pathinfo.path, obj_cnx->ix[ai->pathinfo.dir], dest_cnx->ix[1],
+                                                            ai->current_route, 0);
+                        if (dist != FLT_MAX) {
+                            dist = dest_to2 + obj_to[ai->pathinfo.dir] + dist;
+                        }
+                    } else {
+                        dist = FLT_MAX;
                     }
-                    AISysFindRoute(ai);
-                    if (routes_tried & (1 << ai->current_route)) {
-                        return;
+                    if (dist < nearest) {
+                        nodeix = dest_cnx->ix[1];
+                        nearest = dist;
+                        dir = ai->pathinfo.dir == 0;
+                        ai->special_route_cannot_reach_destination = 0;
                     }
-                    dest_to1 = AIFabs(dest_cnx->dist * ai->dest_pathinfo.dist);
-                    dest_to2 = AIFabs((1.0f - ai->dest_pathinfo.dist) * dest_cnx->dist);
-                } while (1);
-            }
+                }
+                if (!ai->special_route_cannot_reach_destination) {
+                    break;
+                }
+                if (ai->current_route != 255) {
+                    routes_tried |= 1 << ai->current_route;
+                }
+                AISysFindRoute(ai);
+                if (routes_tried & (1 << ai->current_route)) {
+                    return;
+                }
+                dest_to1 = AIFabs(dest_cnx->dist * ai->dest_pathinfo.dist);
+                dest_to2 = AIFabs((1.0f - ai->dest_pathinfo.dist) * dest_cnx->dist);
+            } while (1);
             ai->goalnode = &path->nodes[nodeix];
             AISysCharacterSetPathCnx(ai, objpos, obj_cnx, dir);
             prev_cnx = NULL;

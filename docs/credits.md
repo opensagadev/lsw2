@@ -7,7 +7,7 @@ project's source, format documentation.
 
 - [decomp-template-msvc](https://github.com/opensagadev/decomp-template-msvc): this repository started as a copy of it. Its
   layout, checks and documentation come from [lij1](https://github.com/opensagadev/lij1),
-  [saga-pc](https://github.com/opensagadev/saga-pc) and [lb1](https://github.com/wasdhjklxyz/lb1).
+  [saga-pc](https://github.com/opensagadev/saga-pc) and [lb1](https://github.com/opensagadev/lb1).
 - [decomp-tools](https://github.com/opensagadev/decomp-tools): the matching tools and the compiler notes, written for
   saga-pc and lb1.
 - [wibo](https://github.com/decompals/wibo) (decompals) runs the compiler; Ghidra (NSA) and
