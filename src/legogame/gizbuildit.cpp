@@ -40,7 +40,9 @@ typedef struct EPISODEAREAS {
 } EPISODEAREAS;
 
 extern "C" {
+    extern NUVEC v001;
     extern NUVEC v010;
+    extern ADDPART Default_ADDPART;
     extern float g_unk038a7460;
     extern EPISODEAREAS g_unk0064c7c0[3];
     extern int g_unk03706058;
@@ -57,6 +59,17 @@ extern "C" {
     void SetHeadTarget(GAMEOBJECT *object, NUVEC *target, int priority, float unknown_1, float unknown_2, float unknown_3);
     void SetKillPartMom(NUVEC *momentum);
     int ReleaseHearts(void);
+    void PartStop_Flickerer(PART *part);
+    int PartDraw_Flickerer(PART *part);
+    void PartImpact_Brick(PART *part);
+    void NuMtxGetXAxis(NUMTX *mtx, NUVEC *axis);
+    void NuMtxGetYAxis(NUMTX *mtx, NUVEC *axis);
+    void NuMtxGetZAxis(NUMTX *mtx, NUVEC *axis);
+    void NewBuzzFrames(void *pad, int frames);
+    int GetSettingI(char *text, char *name, int *value);
+    int GetSettingF(char *text, char *name, float *value);
+    int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes);
+    int ExtractMultipleStrings(char *text, char **values, int length, int max, char **end);
     void ReleaseBuildIt(GAMEOBJECT *object, int finished);
     void BuildIt_Finish(GIZBUILDIT *buildit);
 }
@@ -64,6 +77,232 @@ extern "C" {
 void PushAway(NUVEC *position, float radius, NUVEC *minimum, NUVEC *maximum, GAMEOBJECT *object, int, float, int);
 
 static float g_unk00660c4c;
+
+extern "C" int BuildIts_Configure(WORLDINFO *world, char *text) {
+    char key[32];
+    char start[32];
+    char value[32];
+    char pair[32];
+    char end[32];
+    char names[2][64];
+    char *name[2];
+    GIZBUILDIT *buildit;
+    NUMTX *mtx;
+    char *cursor;
+    char *next;
+    char *section_end;
+    char *string;
+    char saved;
+    NUVEC start_minimum;
+    NUVEC start_maximum;
+    NUVEC end_minimum;
+    NUVEC end_maximum;
+    float setting;
+    int pair_length;
+    int number;
+    int i;
+
+    name[0] = names[0];
+    name[1] = names[1];
+    if (!text) {
+        return 0;
+    }
+    buildit = (GIZBUILDIT *)((world->giz_buffer.intaddr + 3) & ~3);
+    world->giz_buffer.voidptr = buildit;
+    world->buildit_buffer = buildit;
+    NuStrCpy(start, "buildit_start");
+    NuStrCpy(end, "buildit_end");
+    NuStrCpy(pair, "pair=\"");
+    pair_length = NuStrLen(pair);
+    text = NuStrIStr(text, start);
+    while (text) {
+        cursor = text + NuStrLen(start);
+        next = NuStrIStr(cursor, start);
+        section_end = NuStrIStr(cursor, end);
+        if (section_end && (!next || next >= section_end)) {
+            saved = *section_end;
+            *section_end = 0;
+            memset(buildit, 0, sizeof(GIZBUILDIT));
+            start_minimum.x = end_minimum.x = 1000000.0f;
+            start_maximum.x = end_maximum.x = -1000000.0f;
+            start_minimum.y = end_minimum.y = 1000000.0f;
+            start_maximum.y = end_maximum.y = -1000000.0f;
+            start_minimum.z = end_minimum.z = 1000000.0f;
+            start_maximum.z = end_maximum.z = -1000000.0f;
+            string = cursor;
+            while (buildit->piece_count < 255) {
+                string = NuStrIStr(string, pair);
+                if (!string) {
+                    break;
+                }
+                string += pair_length;
+                if (ExtractMultipleStrings(string, name, 63, 2, &string) != 2) {
+                    continue;
+                }
+                if (!NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].start_special, name[0], 1) ||
+                    !NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].end_special, name[1], 1)) {
+                    continue;
+                }
+                mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].start_special);
+                buildit->pieces[buildit->piece_count].start_position = *(NUVEC *)&mtx->_30;
+                if (mtx->_30 < start_minimum.x) {
+                    start_minimum.x = mtx->_30;
+                }
+                if (mtx->_30 > start_maximum.x) {
+                    start_maximum.x = mtx->_30;
+                }
+                if (mtx->_31 < start_minimum.y) {
+                    start_minimum.y = mtx->_31;
+                }
+                if (mtx->_31 > start_maximum.y) {
+                    start_maximum.y = mtx->_31;
+                }
+                if (mtx->_32 < start_minimum.z) {
+                    start_minimum.z = mtx->_32;
+                }
+                if (mtx->_32 > start_maximum.z) {
+                    start_maximum.z = mtx->_32;
+                }
+                buildit->pieces[buildit->piece_count].start_reflection_height = NO_TERRAIN;
+                buildit->pieces[buildit->piece_count].start_mtx = *mtx;
+                mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].end_special);
+                if (mtx->_30 < end_minimum.x) {
+                    end_minimum.x = mtx->_30;
+                }
+                if (mtx->_30 > end_maximum.x) {
+                    end_maximum.x = mtx->_30;
+                }
+                if (mtx->_31 < end_minimum.y) {
+                    end_minimum.y = mtx->_31;
+                }
+                if (mtx->_31 > end_maximum.y) {
+                    end_maximum.y = mtx->_31;
+                }
+                if (mtx->_32 < end_minimum.z) {
+                    end_minimum.z = mtx->_32;
+                }
+                if (mtx->_32 > end_maximum.z) {
+                    end_maximum.z = mtx->_32;
+                }
+                buildit->pieces[buildit->piece_count].end_position = *(NUVEC *)&mtx->_30;
+                buildit->pieces[buildit->piece_count].end_reflection_height = NO_TERRAIN;
+                buildit->pieces[buildit->piece_count].wobble_time = 0.0f;
+                buildit->pieces[buildit->piece_count].wobble_time = 0.2f;
+                buildit->piece_count++;
+            }
+            if (buildit->piece_count) {
+                buildit->start_position.x = (start_maximum.x + start_minimum.x) * 0.5f;
+                buildit->start_position.y = (start_maximum.y + start_minimum.y) * 0.5f;
+                buildit->start_position.z = (start_maximum.z + start_minimum.z) * 0.5f;
+                buildit->radius = start_maximum.x - start_minimum.x > start_maximum.z - start_minimum.z ? start_maximum.x - start_minimum.x
+                                                                                                        : start_maximum.z - start_minimum.z;
+                buildit->radius *= g_unk038a7460;
+                buildit->flags = GIZBUILDIT_START_PUSH | GIZBUILDIT_PUSH_WHILE_BUILDING;
+                buildit->area_hack = -1;
+                buildit->collide_y_scale = 100;
+                buildit->size = sizeof(GIZBUILDIT) + (buildit->piece_count - 1) * sizeof(GIZBUILDITPIECE);
+                buildit->position.x = (end_maximum.x + end_minimum.x) * 0.5f;
+                buildit->name[0] = 0;
+                buildit->position.y = (end_maximum.y + end_minimum.y) * 0.5f;
+                buildit->position.z = (end_maximum.z + end_minimum.z) * 0.5f;
+                NuStrCpy(key, "name=\"");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    number = ExtractConfigString(string + NuStrLen(key), value, 15, 0, 0, 0);
+                    if (number > 0) {
+                        NuStrCpy(buildit->name, value);
+                    }
+                }
+                buildit->coin_value = buildit->piece_count * 50;
+                if (GetSettingI(cursor, "coin_value=", &number) && number >= 0) {
+                    buildit->coin_value = number;
+                }
+                buildit->hop_mul = 1.0f;
+                if (GetSettingF(cursor, "hop_mul=", &setting)) {
+                    buildit->hop_mul = setting;
+                }
+                buildit->coin_y_offset = 0.0f;
+                if (GetSettingF(cursor, "coin_y_offset=", &setting)) {
+                    buildit->coin_y_offset = setting;
+                }
+                buildit->move_set_size = 1;
+                if (GetSettingI(cursor, "move_set_size=", &number)) {
+                    if (number < 1) {
+                        number = 1;
+                    } else if (number > buildit->piece_count) {
+                        number = buildit->piece_count;
+                    }
+                    buildit->move_set_size = number;
+                }
+                if (GetSettingI(cursor, "clunk_angle=", &number)) {
+                    buildit->clunk_angle = number * 0x10000 / 360;
+                    buildit->flags |= GIZBUILDIT_CLUNK_ANGLE;
+                }
+                buildit->character[0] = 0;
+                NuStrCpy(key, "character=\"");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    number = ExtractConfigString(string + NuStrLen(key), value, 31, 0, 0, 0);
+                    if (number > 0) {
+                        NuStrCpy(buildit->character, value);
+                        buildit->flags |= GIZBUILDIT_CHARACTER;
+                    }
+                }
+                NuStrCpy(key, "start_push_off");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    buildit->flags &= ~GIZBUILDIT_START_PUSH;
+                }
+                NuStrCpy(key, "end_push_on");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    buildit->flags |= GIZBUILDIT_END_PUSH;
+                }
+                NuStrCpy(key, "push_from_pieces");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    buildit->flags |= GIZBUILDIT_PIECE_PUSH;
+                }
+                NuStrCpy(key, "dont_push_while_building");
+                string = NuStrIStr(cursor, key);
+                if (string) {
+                    buildit->flags &= ~GIZBUILDIT_PUSH_WHILE_BUILDING;
+                }
+                if (GetSettingI(cursor, "area_hack=", &number) && number >= 0 && number < 4) {
+                    buildit->area_hack = number;
+                }
+                if (GetSettingF(cursor, "collide_y_scale=", &setting)) {
+                    number = (int)NuFabs(setting) * 100.0f;
+                    if (number > 255) {
+                        number = 255;
+                    }
+                    buildit->collide_y_scale = number;
+                }
+                buildit = (GIZBUILDIT *)((char *)buildit + buildit->size);
+                world->buildit_count++;
+            }
+            *section_end = saved;
+            text = section_end + NuStrLen(end);
+        } else {
+            text += NuStrLen(start);
+        }
+        text = NuStrIStr(text, start);
+    }
+    if (world->buildit_count > 0) {
+        GIZBUILDIT *first = world->buildit_buffer;
+
+        world->giz_buffer.intaddr = ((int)buildit + 3) & ~3;
+        world->buildits = (GIZBUILDIT **)world->giz_buffer.voidptr;
+        for (i = 0; i < world->buildit_count; i++) {
+            world->buildits[i] = first;
+            first = (GIZBUILDIT *)((char *)first + first->size);
+        }
+        world->giz_buffer.voidptr = &world->buildits[i];
+    } else {
+        world->buildit_buffer = NULL;
+    }
+    return 1;
+}
 
 extern "C" GIZBUILDIT *BuildIt_Find(WORLDINFO *world, char *name) {
     GIZBUILDIT *buildit;
@@ -371,6 +610,8 @@ extern "C" void ReleaseBuildIt(GAMEOBJECT *object, int finished) {
 }
 
 extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit) {
+    int nearest_piece = 0;
+    float radius = 0.0f;
     NUVEC centre = v000;
     NUVEC nearest = v000;
     NUVEC position;
@@ -380,10 +621,8 @@ extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit
     NUVEC maximum;
     float nearest_distance;
     float distance;
-    float radius;
     float dx;
     float dz;
-    int nearest_piece = 0;
     int i;
 
     if (!object || !buildit) {
@@ -416,18 +655,10 @@ extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit
             piece = *NuSpecialGetDrawPos(&buildit->pieces[i].start_special);
             dx = piece.x - start.x;
             dz = piece.z - start.z;
-            if (dx > maximum.x) {
-                maximum.x = dx;
-            }
-            if (dz > maximum.z) {
-                maximum.z = dz;
-            }
-            if (dx < minimum.x) {
-                minimum.x = dx;
-            }
-            if (dz < minimum.z) {
-                minimum.z = dz;
-            }
+            maximum.x = maximum.x > dx ? maximum.x : dx;
+            maximum.z = maximum.z > dz ? maximum.z : dz;
+            minimum.x = minimum.x < dx ? minimum.x : dx;
+            minimum.z = minimum.z < dz ? minimum.z : dz;
         }
         radius = NuFsqrt(maximum.x * maximum.x + maximum.z * maximum.z);
     }
@@ -436,6 +667,83 @@ extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit
     minimum.x += nearest.x;
     minimum.z += nearest.z;
     PushAway(&nearest, radius, &minimum, &maximum, object, 0, 1.0f, 0);
+}
+
+extern "C" void BuildItPushAwayFromEnd(GAMEOBJECT *object) {
+    GIZBUILDIT *buildit;
+    NUVEC centre;
+    NUVEC nearest;
+    NUVEC position;
+    NUVEC end;
+    NUVEC piece;
+    NUVEC minimum;
+    NUVEC maximum;
+    float nearest_distance;
+    float distance;
+    float radius;
+    float dx;
+    float dz;
+    int nearest_piece = 0;
+    int i;
+    int j;
+    float largest_distance = -1.0e9f;
+
+    position = object->collision_position;
+    for (i = 0; i < WORLD->buildit_count; i++) {
+        buildit = WORLD->buildits[i];
+        nearest = v000;
+        if (!(buildit->flags & GIZBUILDIT_END_PUSH) || !buildit->active || buildit->built_count <= 0) {
+            continue;
+        }
+        end = buildit->position;
+        minimum.x = 1.0e9f;
+        minimum.z = 1.0e9f;
+        maximum.x = -1.0e9f;
+        maximum.z = -1.0e9f;
+        if (buildit->flags & GIZBUILDIT_PIECE_PUSH) {
+            nearest_distance = 1.0e9f;
+            for (j = 0; j < buildit->built_count; j++) {
+                piece = *NuSpecialGetDrawPos(&buildit->pieces[j].end_special);
+                dx = piece.x - position.x;
+                dz = piece.z - position.z;
+                distance = dx * dx + dz * dz;
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest = piece;
+                    nearest_piece = j;
+                }
+            }
+            NuSpecialGetBounds(&buildit->pieces[nearest_piece].start_special, &minimum, &maximum);
+            NuSpecialGetRadius(&buildit->pieces[nearest_piece].start_special, &centre, &radius);
+        } else {
+            nearest.y = end.y;
+            for (j = 0; j < buildit->built_count; j++) {
+                piece = *NuSpecialGetDrawPos(&buildit->pieces[j].end_special);
+                nearest.x += piece.x;
+                nearest.z += piece.z;
+                dx = piece.x - end.x;
+                dz = piece.z - end.z;
+                maximum.x = maximum.x > dx ? maximum.x : dx;
+                maximum.z = maximum.z > dz ? maximum.z : dz;
+                minimum.x = minimum.x < dx ? minimum.x : dx;
+                minimum.z = minimum.z < dz ? minimum.z : dz;
+                distance = dx * dx + dz * dz;
+                if (distance > largest_distance) {
+                    largest_distance = distance;
+                }
+            }
+            nearest.x /= buildit->built_count;
+            nearest.z /= buildit->built_count;
+            radius = NuFsqrt(largest_distance);
+        }
+        maximum.x += nearest.x;
+        maximum.y = nearest.y + 0.01f;
+        maximum.z += nearest.z;
+        minimum.x += nearest.x;
+        minimum.y = nearest.y;
+        minimum.z += nearest.z;
+        PushAway(&nearest, radius, &minimum, &maximum, object, 0, 1.0f, 0);
+    }
 }
 
 extern "C" float BuildItMul(GAMEOBJECT *object) {
@@ -646,6 +954,90 @@ extern "C" void BuildIt_SetToEnd(GIZBUILDIT *buildit) {
     }
 }
 
+/* Which pieces the level lets the players build. 0 when it has no rules for it. */
+extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
+    int hide_others = 0;
+    int lock_first = 0;
+    int bricks;
+    int first;
+    int last;
+    int count;
+    int locked;
+    int visible;
+    int i;
+
+    switch (world->level_idx) {
+        case 0x69:
+            if (buildit != LevBuildIt[0]) {
+                return 0;
+            }
+            if (buildit->built_count <= 3 && ObstacleChain_GetPhase(world, 9) != 1) {
+                first = 3;
+                count = 5;
+            } else if (buildit->built_count <= 8 && ObstacleChain_GetPhase(world, 0) != 1) {
+                first = 8;
+                count = 1;
+            } else {
+                return 0;
+            }
+            break;
+        case 0xb0:
+            if (!LevBuildIt[0]) {
+                return 0;
+            }
+            for (i = 0; i < 7; i++) {
+                if (buildit == LevBuildIt[i]) {
+                    break;
+                }
+            }
+            if (i >= 7 || i == -1) {
+                return 0;
+            }
+            bricks = Game.gold_bricks;
+            count = LevBuildIt[i]->piece_count;
+            if (bricks < count) {
+                if (bricks < 0) {
+                    bricks = 0;
+                }
+                first = bricks;
+                count -= bricks;
+                hide_others = 1;
+                lock_first = 1;
+                break;
+            }
+            if (buildit->complete || buildit->built_count) {
+                return 0;
+            }
+            locked = !LevBuildIt_CanStart(world, LevBuildIt[i]);
+            for (i = 0; i < buildit->piece_count; i++) {
+                buildit->pieces[i].locked = locked;
+                NuSpecialSetVisibility(&buildit->pieces[i].start_special, 1);
+            }
+            return 1;
+        default:
+            return 0;
+    }
+    if (first == -1 || count <= 0) {
+        return 0;
+    }
+    last = first + count - 1;
+    for (i = 0; i < buildit->piece_count; i++) {
+        visible = 1;
+        if (i < first) {
+            buildit->pieces[i].locked = lock_first != 0;
+        } else {
+            buildit->pieces[i].locked = 1;
+            if (i <= last) {
+                visible = 0;
+            }
+        }
+        if (hide_others || (i >= first && i <= last)) {
+            NuSpecialSetVisibility(&buildit->pieces[i].start_special, visible);
+        }
+    }
+    return 1;
+}
+
 extern "C" void BuildIts_Reset(WORLDINFO *world) {
     GIZBUILDIT *buildit;
     GIZBUILDITPIECE *piece;
@@ -713,10 +1105,201 @@ extern "C" void BuildIts_Reset(WORLDINFO *world) {
     }
 }
 
-/* The part of BuildIts_UpdateAfterCharacters that gives the functions above their caller. */
-extern "C" float Unk_InlineUser_004087a0(GIZBUILDIT *buildit, NUVEC *axis) {
-    GAMEOBJECT *builder = GetBuilder(buildit);
+extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
+    GIZBUILDIT *buildit;
+    GIZBUILDITPIECE *piece;
+    GAMEOBJECT *builder;
+    ADDPART params;
+    NUMTX mtx;
+    NUVEC position;
+    NUVEC offset;
+    NUVEC momentum;
+    NUVEC direction;
+    NUVEC axis;
+    float time;
+    float buzz;
+    float chance;
+    float ratio;
+    int buzz_frames;
+    int stop;
+    int has_rules;
+    int hearts;
+    int angle;
+    int i;
+    int j;
 
-    BuildIt_SetStepTime(buildit, builder);
-    return BuildIt_ScaleWobbleRotation(axis);
+    if (!world->buildit_buffer) {
+        return;
+    }
+    if (g_unk00660c4c > 0.0f) {
+        g_unk00660c4c -= FRAMETIME;
+    }
+    for (i = 0; i < world->buildit_count; i++) {
+        buildit = world->buildits[i];
+        if (!buildit->active) {
+            continue;
+        }
+        if (buildit->complete == 1) {
+            buildit->time += FRAMETIME;
+            if (buildit->time >= 0.6f) {
+                g_unk03706058 = 1;
+                BuildIt_Finish(buildit);
+                if (buildit->character[0]) {
+                    position = buildit->position;
+                    builder = ActivateCharacter(buildit->character, &position, 0);
+                    if (builder) {
+                        AddGameDebris(world->game_debris_sys, 0x59, &builder->collision_position);
+                    } else {
+                        for (j = 0; j < buildit->piece_count; j++) {
+                            params = Default_ADDPART;
+                            params.hspecial = &buildit->pieces[j].end_special;
+                            params.mtx = NuSpecialGetDrawMtx(&buildit->pieces[j].end_special);
+                            SetKillPartMom(&momentum);
+                            params.mom = &momentum;
+                            params.radius = 0.1f;
+                            params.collide_radius = 0.1f;
+                            params.gravity = -5.0f;
+                            params.frametime = FRAMETIME;
+                            params.StopFn = PartStop_Flickerer;
+                            params.DrawFn = PartDraw_Flickerer;
+                            params.ImpactFn = PartImpact_Brick;
+                            AddPart(&params);
+                        }
+                    }
+                }
+                position = buildit->pieces[buildit->piece_count - 1].end_position;
+                position.y += buildit->coin_y_offset;
+                PlaySfx("MK-Pickup", &position);
+                if (world->level_idx == 0x70 && buildit == LevBuildIt[0]) {
+                    PlaySfx("CarbonFreezeCrane", &position);
+                }
+                NewRumbleAllPlayers(0.75f, 0.1f, 0);
+                GameCam_Judder(GameCam, -0.4f, 0, NULL);
+                hearts = ReleaseHearts();
+                if (buildit->coin_value > 0 || hearts) {
+                    NuVecRotateX(&direction, &v001, -0x2000);
+                    NuVecRotateY(&direction, &direction,
+                                 NuAtan2D(buildit->start_position.x - position.x, buildit->start_position.z - position.z));
+                    AddPickups(buildit->coin_value, hearts, 0, &position, &direction, 2.0f, -1, 1.75f, NO_TERRAIN, NULL, 1,
+                               WORLD->area_index == 27);
+                }
+                time = 1.0f;
+            } else {
+                time = buildit->time * 1.6666666f;
+            }
+            for (j = 0; j < buildit->piece_count; j++) {
+                position = buildit->pieces[j].end_position;
+                offset.x = 0.0f;
+                if (buildit->flags & GIZBUILDIT_CLUNK_ANGLE) {
+                    offset.y = 0.0f;
+                    offset.z = NU_SIN_LUT((int)(time * 32768.0f)) * 0.2f;
+                    NuVecRotateY(&offset, &offset, buildit->clunk_angle);
+                } else {
+                    offset.y = NU_SIN_LUT((int)(time * 32768.0f)) * 0.2f;
+                    offset.z = 0.0f;
+                }
+                NuVecAdd(&position, &position, &offset);
+                NuSpecialSetDrawPos(&buildit->pieces[j].end_special, &position);
+            }
+        } else if (buildit->complete == 0) {
+            buzz_frames = 0;
+            buzz = 0.0f;
+            if (buildit->being_built) {
+                builder = GetBuilder(buildit);
+                time = buildit->time;
+                buildit->time -= FRAMETIME;
+                if (buildit->time <= 0.0f) {
+                    NuSpecialSetVisibility(&buildit->pieces[buildit->built_count].start_special, 0);
+                    NuSpecialSetVisibility(&buildit->pieces[buildit->built_count].end_special, 1);
+                    PlaySfx("LegoForm", NuSpecialGetDrawPos(&buildit->pieces[buildit->built_count].end_special));
+                    buildit->built_count++;
+                    stop = 0;
+                    if (buildit->built_count == buildit->piece_count) {
+                        buildit->complete = 1;
+                        buildit->time = 0.0f;
+                        for (j = 0; j < buildit->piece_count; j++) {
+                            AddGameDebris(WORLD->game_debris_sys, RANDOM(6) + 0x49, &buildit->pieces[j].end_position);
+                        }
+                        buzz = 0.1f;
+                    } else {
+                        BuildIt_SetStepTime(buildit, builder);
+                        buzz_frames = 1;
+                        stop = LevBuildIt_Stop(world, buildit);
+                    }
+                    if (builder) {
+                        if (buzz > 0.0f) {
+                            NewBuzz(builder->player.pad->bound_pad, buzz);
+                        } else if (buzz_frames) {
+                            NewBuzzFrames(builder->player.pad->bound_pad, buzz_frames);
+                        }
+                        if (!stop && !buildit->complete && (builder->player.pad->buttons_held & 0x20)) {
+                            builder->player.flags_e20_bit_16 = !builder->player.flags_e20_bit_16;
+                            if (builder->player.buildit_speed < 10) {
+                                builder->player.buildit_speed++;
+                            }
+                        } else {
+                            ReleaseBuildIt(builder, buildit->complete);
+                        }
+                    }
+                } else {
+                    if (time == buildit->step_time) {
+                        AddGameDebris(WORLD->game_debris_sys, RANDOM(6) + 0x49,
+                                      NuSpecialGetDrawPos(&buildit->pieces[buildit->built_count].start_special));
+                    }
+                    NuSpecialSetVisibility(&buildit->pieces[buildit->built_count].start_special, 0);
+                }
+            } else {
+                buildit->time = buildit->step_time = 0.3f;
+                NuSpecialSetVisibility(&buildit->pieces[buildit->built_count].start_special, 1);
+            }
+        }
+        if (buildit->complete) {
+            continue;
+        }
+        has_rules = LevBuildIt_TurnOff(world, buildit);
+        if (buildit->complete) {
+            continue;
+        }
+        chance = 0.1f - (buildit->piece_count - buildit->built_count) * 0.002f;
+        if (chance < 0.01f) {
+            chance = 0.01f;
+        }
+        if (!buildit->reacting) {
+            chance *= 0.1f;
+        }
+        piece = buildit->pieces;
+        for (j = 0; j < buildit->piece_count; j++, piece++) {
+            mtx = piece->start_mtx;
+            if (piece->wobble_time > 0.0f) {
+                piece->wobble_time -= FRAMETIME;
+                if (piece->wobble_time <= 0.0f && g_unk00660c4c <= 0.0f && (buildit->reacting || qrand() < 0x8000)) {
+                    PlaySfx("LegoSingle", &buildit->start_position);
+                    g_unk00660c4c = 0.2f * (qrand() * (1.0f / 65535.0f)) + 0.1f;
+                }
+            } else if (j >= buildit->built_count && (!has_rules || !piece->locked) && NuSpecialGetOnScreenFn(&piece->start_special) &&
+                       qrand() * (1.0f / 65535.0f) < chance) {
+                piece->wobble_time = 0.2f;
+                piece->wobble_direction = RANDOM(6);
+            }
+            if (piece->wobble_time > 0.0f) {
+                ratio = piece->wobble_time * 5.0f;
+                angle = NU_SIN_LUT((int)((1.0f - ratio) * 65536.0f)) * 3640.0f;
+                if (piece->wobble_direction & 1) {
+                    angle = -angle;
+                }
+                if (piece->wobble_direction == 0 || piece->wobble_direction == 1) {
+                    NuMtxGetXAxis(&mtx, &axis);
+                    NuMtxPreRotateX(&mtx, BuildIt_ScaleWobbleRotation(&axis) * angle);
+                } else if (piece->wobble_direction == 2 || piece->wobble_direction == 3) {
+                    NuMtxGetYAxis(&mtx, &axis);
+                    NuMtxPreRotateY(&mtx, BuildIt_ScaleWobbleRotation(&axis) * angle);
+                } else {
+                    NuMtxGetZAxis(&mtx, &axis);
+                    NuMtxPreRotateZ(&mtx, BuildIt_ScaleWobbleRotation(&axis) * angle);
+                }
+                mtx._31 += NU_SIN_LUT((int)(ratio * 32768.0f)) * buildit->hop_mul * 0.05f;
+            }
+            NuSpecialSetDrawMtx(&piece->start_special, &mtx);
+        }
+    }
 }

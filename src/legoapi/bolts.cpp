@@ -12,6 +12,7 @@
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
 #include "legogame/players.h"
+#include "legogame/torpedo.h"
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
@@ -47,7 +48,6 @@ extern "C" {
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     void ThermalDetonate(NUVEC *position);
-    void TorpedoHitTarget(BOLT *bolt);
     int TerrainPlatId(void);
     struct GIZSPINNER_s *Spinner_Find(WORLDINFO *world, NUVEC *position, int);
     int Spinner_Spin(struct GIZSPINNER_s *spinner, int surface);
@@ -560,6 +560,20 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     index = AddBolt(NULL, &position, &mtx, type_id, bolt->hit_flags);
     if (processed && index != -1) {
         processed[index] = 1;
+    }
+}
+
+void updateBolt_PhotonTorpedo(BOLT *bolt) {
+    NUVEC delta;
+
+    if (bolt->owner && bolt->owner->player.torpedo) {
+        HomeNearestTorpTarget(bolt, bolt->owner->player.torpedo);
+        if (bolt->owner->player.torpedo->target) {
+            NuVecSub(&delta, &bolt->owner->player.torpedo->target->position, &bolt->position);
+            if (NuVecMagSqr(&delta) < bolt->owner->player.torpedo->target->radius) {
+                EndBolt(bolt, 1);
+            }
+        }
     }
 }
 

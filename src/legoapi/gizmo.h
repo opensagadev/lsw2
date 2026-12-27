@@ -24,7 +24,7 @@ typedef struct GIZBUILDITPIECE {
     float end_reflection_height;    /* 0x34 */
     float wobble_time;              /* 0x38 */
     unsigned char wobble_direction; /* 0x3c */
-    unsigned char ready;            /* 0x3d */
+    unsigned char locked;           /* 0x3d, the level does not let it be built yet */
     unsigned char unknown_3e[2];
     NUMTX start_mtx; /* 0x40 */
 } GIZBUILDITPIECE;

@@ -30,6 +30,7 @@ address,symbol,size,ctype,unit
 0x004032a0,_DrawBolts,724,,legoapi/bolts.cpp
 0x00403580,_FindIncomingBolt,374,,legoapi/bolts.cpp
 0x00403700,_AddDeflectedBolt,441,,legoapi/bolts.cpp
+0x00403c30,?updateBolt_PhotonTorpedo@@YAXPAUbolt_s@@@Z,120,,legoapi/bolts.cpp
 0x00403cb0,legoapi/bolts.cpp:?BoltHitSpinner@@YAHPAUbolt_s@@PAE@Z,203,,
 0x00403d80,_AddBolt,,,
 0x00405a10,_CreateBombGeneratorSys,56,,legogame/gizbombgen.cpp
@@ -42,6 +43,7 @@ address,symbol,size,ctype,unit
 0x00406370,_InDoubleScoreZone,99,,legogame/bonus.cpp
 0x004063e0,_DoubleScoreAlpha,59,,legogame/bonus.cpp
 0x00406420,_DrawInDoubleScoreZone,142,,legogame/bonus.cpp
+0x004064b0,_BuildIts_Configure,2226,,legogame/gizbuildit.cpp
 0x00406d90,_BuildIt_Find,86,,legogame/gizbuildit.cpp
 0x00406df0,legogame/gizbuildit.cpp:?GetBuilder@@YAPAUGameObject_s@@PAUGIZBUILDIT@@@Z,52,,
 0x00406e30,_BuildIts_UpdateBeforeCharacters,60,,legogame/gizbuildit.cpp
@@ -58,7 +60,8 @@ address,symbol,size,ctype,unit
 0x00407300,_DrawBuildItPiece,594,,legogame/gizbuildit.cpp
 0x00407560,_GetBuildItPlayerPos,476,,legogame/gizbuildit.cpp
 0x00407740,_ReleaseBuildIt,70,,legogame/gizbuildit.cpp
-0x00407790,_BuildItPushAwayFromStart,663,,legogame/gizbuildit.cpp
+0x00407790,_BuildItPushAwayFromStart,671,,legogame/gizbuildit.cpp
+0x00407a30,_BuildItPushAwayFromEnd,816,,legogame/gizbuildit.cpp
 0x00407d60,_BuildItMul,148,,legogame/gizbuildit.cpp
 0x00407e00,_LevBuildIt_Stop,84,,legogame/gizbuildit.cpp
 0x00407e60,_LevBuildIt_CanStart,290,,legogame/gizbuildit.cpp
@@ -67,7 +70,9 @@ address,symbol,size,ctype,unit
 0x00408160,_BuildIt_SetStepTime,54,,legogame/gizbuildit.cpp
 0x004081a0,_BuildIt_SetToStart,315,,legogame/gizbuildit.cpp
 0x004082e0,_BuildIt_SetToEnd,107,,legogame/gizbuildit.cpp
+0x00408350,_LevBuildIt_TurnOff,471,,legogame/gizbuildit.cpp
 0x00408550,_BuildIts_Reset,584,,legogame/gizbuildit.cpp
+0x004087a0,_BuildIts_UpdateAfterCharacters,2432,,legogame/gizbuildit.cpp
 0x00409190,_APIObjectSafeDivide,,,
 0x00409190,gameapi/gamelib/newterr.c:_NuFdiv,,,
 0x004091d0,_InitCables,17,,legogame/cable.cpp
@@ -1382,6 +1387,7 @@ address,symbol,size,ctype,unit
 0x0049bd00,?Animate_WEIRDO@@YAXPAUGameObject_s@@@Z,808,,legogame/move.cpp
 0x0049c030,_Animate_DEFAULT,117,,legogame/move.cpp
 0x0049cdb0,_AddShoveObject,,,
+0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x004a27b0,_TakeOverGameObject,,,
 0x004a46c0,?FindForcePushTarget@@YAHPAUGameObject_s@@HH@Z,,,
 0x004a8680,_FUN_004a8680,,,
