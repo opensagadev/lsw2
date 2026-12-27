@@ -23,6 +23,7 @@ extern "C" {
 #include "legogame/game.h"
 #include "legogame/hub.h"
 #include "legogame/missions.h"
+#include "legogame/shop.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -90,7 +91,6 @@ extern "C" {
     extern float CreditsEndTime;
     extern void *CreditList;
     extern int BonusWinFlag;
-    extern float ShopNameAlpha;
     extern int makeplayerlist_freeplay;
     extern int makefreeplaymodellist;
     extern int GameMode;
@@ -104,8 +104,6 @@ extern "C" {
     extern unsigned char g_unk0066bcd8[2];
     extern int buttons_store[15];
 
-    int UpdateShop(MENU *menu);
-    void DrawShopPrompts(void);
     int Customise_UpdateMenu(MENU *menu);
     void Customise_MenuDrawPanel(void);
     void DrawCredits(void *list, float time);

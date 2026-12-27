@@ -40,38 +40,38 @@ typedef struct EPISODESAVE {
 } EPISODESAVE;
 
 typedef struct GAMESAVE {
-    unsigned char header_00;                  /* 0x000 */
-    unsigned char difficulty;                 /* 0x001 */
-    unsigned char header_02;                  /* 0x002 */
-    unsigned char areas_opened;               /* 0x003 */
-    OPTIONSSAVE options_save;                 /* 0x004 */
-    unsigned char unknown_011;                /* 0x011 */
-    i16 level_save[181];                      /* 0x012 */
-    AREA_SAVE area_save[29];                  /* 0x17c */
-    EPISODESAVE episode_save[3];              /* 0x2d8 */
-    unsigned int gold_brick_bits[2];          /* 0x308 */
-    unsigned int unknown_310[2];              /* 0x310 */
-    unsigned int unknown_318;                 /* 0x318 */
-    unsigned int unknown_31c;                 /* 0x31c, eight bits that each give a gold brick */
-    unsigned char customiser[2][12];          /* 0x320, the piece of each category */
-    unsigned int character_purchased_bits[8]; /* 0x338 */
-    unsigned int character_unlocked_bits[8];  /* 0x358 */
-    unsigned int extra_purchased_bits;        /* 0x378 */
-    unsigned int hints_done[2];               /* 0x37c */
-    unsigned int coins;                       /* 0x384 */
-    u16 completion_points;                    /* 0x388 */
-    unsigned char gold_bricks;                /* 0x38a */
-    unsigned char unknown_38b;                /* 0x38b */
-    unsigned int game_time;                   /* 0x38c */
-    unsigned char unknown_390;                /* 0x390 */
-    unsigned char unknown_391;                /* 0x391 */
-    unsigned char unknown_392;                /* 0x392 */
-    unsigned char unknown_393[0x3bc - 0x393]; /* 0x393 */
-    unsigned char missions_complete[10];      /* 0x3bc */
-    unsigned char unknown_3c6[2];             /* 0x3c6 */
-    char weirdo_names[2][16];                 /* 0x3c8 */
-    unsigned char weirdo_named[2];            /* 0x3e8 */
-    unsigned char unknown_3ea[2];             /* 0x3ea */
+    unsigned char header_00;                   /* 0x000 */
+    unsigned char difficulty;                  /* 0x001 */
+    unsigned char header_02;                   /* 0x002 */
+    unsigned char areas_opened;                /* 0x003 */
+    OPTIONSSAVE options_save;                  /* 0x004 */
+    unsigned char unknown_011;                 /* 0x011 */
+    i16 level_save[181];                       /* 0x012 */
+    AREA_SAVE area_save[29];                   /* 0x17c */
+    EPISODESAVE episode_save[3];               /* 0x2d8 */
+    unsigned int hint_purchased_bits[2];       /* 0x308 */
+    unsigned int character_shop_bits[2];       /* 0x310, the characters bought in the shop */
+    unsigned int extra_unlocked_bits[1];       /* 0x318 */
+    unsigned int gold_brick_purchased_bits[1]; /* 0x31c, eight bits */
+    unsigned char customiser[2][12];           /* 0x320, the piece of each category */
+    unsigned int character_purchased_bits[8];  /* 0x338 */
+    unsigned int character_unlocked_bits[8];   /* 0x358 */
+    unsigned int extra_purchased_bits;         /* 0x378 */
+    unsigned int hints_done[2];                /* 0x37c */
+    unsigned int coins;                        /* 0x384 */
+    u16 completion_points;                     /* 0x388 */
+    unsigned char gold_bricks;                 /* 0x38a */
+    unsigned char unknown_38b;                 /* 0x38b */
+    float game_time;                           /* 0x38c */
+    unsigned char unknown_390;                 /* 0x390 */
+    unsigned char unknown_391;                 /* 0x391 */
+    unsigned char unknown_392;                 /* 0x392 */
+    unsigned char unknown_393[0x3bc - 0x393];  /* 0x393 */
+    unsigned char missions_complete[10];       /* 0x3bc */
+    unsigned char unknown_3c6[2];              /* 0x3c6 */
+    char weirdo_names[2][16];                  /* 0x3c8 */
+    unsigned char weirdo_named[2];             /* 0x3e8 */
+    unsigned char unknown_3ea[2];              /* 0x3ea */
 } GAMESAVE;
 
 typedef char check_GAMESAVE_size[sizeof(GAMESAVE) == 0x3ec ? 1 : -1];

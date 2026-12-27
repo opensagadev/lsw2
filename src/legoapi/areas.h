@@ -10,7 +10,9 @@ typedef struct area_data_s {
     i16 *levels; /* 0x00 */
     char *dir;   /* 0x04, of its config file below levels */
     char *file;  /* 0x08 */
-    unsigned char unknown_0c[0x28 - 0xc];
+    unsigned char unknown_0c[0x18 - 0xc];
+    i16 name_id; /* 0x18, in TTab */
+    unsigned char unknown_1a[0xe];
     i16 minikit_id;           /* 0x28, a character of the list */
     u16 flags;                /* 0x2a */
     int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */

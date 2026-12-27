@@ -895,12 +895,12 @@ extern "C" void ReCalculateCompletionPoints(void) {
         }
     }
     for (i = 0; i < 64; i++) {
-        if (Game.gold_brick_bits[(unsigned int)i >> 5] & ((u64)1 << (i & 0x1f))) {
+        if (Game.hint_purchased_bits[(unsigned int)i >> 5] & ((u64)1 << (i & 0x1f))) {
             Game.completion_points++;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (Game.unknown_31c & ((u64)1 << i)) {
+        if (Game.gold_brick_purchased_bits[0] & ((u64)1 << i)) {
             Game.completion_points++;
             Game.gold_bricks++;
         }

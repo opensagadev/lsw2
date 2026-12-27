@@ -15,6 +15,7 @@
 #include "legogame/game_obj.h"
 #include "legogame/torpedo.h"
 #include "legogame/players.h"
+#include "legogame/shop.h"
 #include "legogame/move.h"
 #include "legogame/creature.h"
 
@@ -154,7 +155,7 @@ extern "C" {
     extern float g_unk00641bdc;
     extern float ICONSIZE;
     extern float Fade;
-    extern unsigned char g_unk036fe133[64][0x84];
+
     extern int g_unk0066a394;
     extern int g_unk0064c8e0;
     extern int g_unk0064e2f0;
@@ -1848,9 +1849,9 @@ extern "C" void CollectAllCharacters(int first, int count) {
     }
     if (first + count > MasterCollection.count) {
         for (j = 0; j < 64; j++) {
-            Game.unknown_310[(unsigned int)j / bits] |= (u64)1 << ((unsigned int)j % bits);
+            Game.character_shop_bits[(unsigned int)j / bits] |= (u64)1 << ((unsigned int)j % bits);
             if (WORLD->level_idx == 0xb0) {
-                g_unk036fe133[j][0] = 1;
+                CharItems[j].unlocked = 1;
             }
         }
     }

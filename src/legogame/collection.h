@@ -14,8 +14,9 @@ typedef struct COLLECT_ITEM {
     i16 id;             /* 0x0 */
     unsigned char kind; /* 0x2, COLLECT_ */
     signed char area;   /* 0x3 */
-    unsigned char unknown_4[8];
-    char *hint; /* 0xc */
+    unsigned int price; /* 0x4, in the shop */
+    unsigned int code;  /* 0x8, the CRC of the code that gives it */
+    char *hint;         /* 0xc */
 } COLLECT_ITEM;
 
 /* A list of characters and the grid to show it in. */
@@ -36,6 +37,8 @@ extern "C" {
 
     int Collected(int id);
     int CollectIndex(COLLECT *collect, int id);
+    COLLECT_ITEM *CollectIDUnlocked(int id);
+    int AddToCollection(int id);
     void SetCollectionFromGameState(void);
     void CollectAllCharacters(int first, int count);
 #ifdef __cplusplus
