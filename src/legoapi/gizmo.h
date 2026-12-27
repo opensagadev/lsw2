@@ -10,9 +10,19 @@
 typedef struct GIZBUILDIT {
     unsigned char unknown_00[0x10];
     char name[0x10]; /* 0x10 */
-    unsigned char unknown_20[0x65 - 0x20];
+    unsigned char unknown_20[0x3c - 0x20];
+    NUVEC position; /* 0x3c */
+    unsigned char unknown_48[0x65 - 0x48];
     unsigned char complete; /* 0x65 */
 } GIZBUILDIT;
+
+/* Something that is turned by pushing. */
+typedef struct GIZSPINNER_s {
+    unsigned char unknown_00[0x2c];
+    u16 flags; /* 0x2c */
+    unsigned char unknown_2e;
+    signed char unknown_2f;
+} GIZSPINNER;
 
 typedef struct gizmo_s { // size 0x8
 

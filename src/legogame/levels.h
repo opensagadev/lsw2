@@ -45,7 +45,7 @@ extern "C" {
     extern struct AIPATHCNX_s *LevPathCnx[16];
     extern int LevPathCnxDir;
     extern struct AIPATHNODE_s *LevPathNode[4];
-    extern struct GIZBUILDIT *LevBuildIt[2];
+    extern struct GIZBUILDIT *LevBuildIt[4];
     extern struct AIAREA_s *LevArea[4];
     extern int LevSfxId[4];
     extern NUHSPECIAL LevHSpecial[88];

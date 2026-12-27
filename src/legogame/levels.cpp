@@ -7,6 +7,7 @@
 #include "legoapi/gamepads.h"
 #include "legoapi/gizmo.h"
 #include "legoapi/gizmoblowups.h"
+#include "legoapi/surfaces.h"
 #include "legoapi/timing.h"
 #include "legoapi/tubes.h"
 #include "legogame/collection.h"
@@ -28,6 +29,7 @@ extern "C" {
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
+#include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 
     void NuSpecialUpdate(NUHSPECIAL *special);
@@ -84,6 +86,14 @@ typedef struct ASTEROID {
     i16 rotation_speed_y;
     unsigned char activated;
 } ASTEROID;
+
+/* A radio of the palace, that plays once its obstacle is done. */
+typedef struct RADIO {
+    OBSTACLE *obstacle;
+    NUHSPECIAL special;
+    int state; /* 0: off, 1: playing, 2: it has played */
+    float timer;
+} RADIO;
 
 /* What is kept of a bonus character with a minikit. */
 typedef struct BONUS_MINIKIT_SAVE {
@@ -148,6 +158,23 @@ extern "C" {
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
+    int FindPlatInst(int instance);
+    void FUN_004c2850(int character, int lock, float time);
+    void FUN_004c28a0(int character, int lock, float time, int level);
+    OBSTACLE *FUN_004ae1d0(WORLDINFO *world, int chain, int phase, int *count);
+    extern int LevSafePlatID[2];
+    extern int g_unk00669e3c;
+    extern int g_unk00669dec;
+    extern int g_unk0370778c;
+    extern unsigned char g_unk0370e4e0[3];
+    extern struct GIZSPINNER_s *g_unk00669dc4;
+    extern struct GIZSPINNER_s *g_unk00669dc8;
+    extern RADIO g_unk00669df0[3];
+    extern int g_unk0066a280;
+    extern float g_unk00646644;
+    extern float g_unk00646648;
+    extern float g_unk0064664c;
+    extern AIMESSAGE *g_unk0066a23c;
     extern TROOPERCANNON troopercannons[4];
     extern ASTEROID asteroids[4];
     extern int nasteroids;
@@ -195,7 +222,7 @@ extern "C" {
     extern NUVEC g_unk0064643c;
     extern float g_unk00646448;
     extern ADDPART Default_ADDPART;
-    extern GIZBUILDIT *LevBuildIt[2];
+    extern GIZBUILDIT *LevBuildIt[4];
     extern AILOCATOR *g_unk0370e06c[2];
     extern NUINSTANIM *g_unk00669d84;
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
@@ -2855,4 +2882,580 @@ void AsteroidChaseC_Update(WORLDINFO *world) {
             }
         }
     }
+}
+
+void DagobahA_Init(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "lrg_box_3", 0);
+}
+
+void DagobahA_Reset(WORLDINFO *world) {
+    LevPickup[0] = FUN_00469520(0, 1);
+}
+
+void DagobahA_Update(WORLDINFO *world) {
+    if (LevPickup[0] == 0 && FUN_00469520(0, 1) != 0) {
+        SetLevPickupFlag(0);
+    }
+    if (LevPickup[4] == 0 && world->chain_phase[0x2c] == world->chain_phase_count[0x2c] - 1) {
+        LevTime[3] += FRAMETIME;
+        if (LevTime[3] >= 1.5f) {
+            SetLevPickupFlag(4);
+        }
+    }
+}
+
+void DagobahB_Init(WORLDINFO *world) {
+    InitLevChainChar(0x24, "tractor_1");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "cut_barrier", 1);
+    if (world->terrain != NULL) {
+        if (NuSpecialFind(world->current_gscn, &LevHSpecial[10], "pad_2_base_2", 1) != 0) {
+            LevSafePlatID[0] = FindPlatInst(NuSpecialGetInstanceix(&LevHSpecial[10]));
+        }
+        if (NuSpecialFind(world->current_gscn, &LevHSpecial[11], "pad_4_base_2", 1) != 0) {
+            LevSafePlatID[1] = FindPlatInst(NuSpecialGetInstanceix(&LevHSpecial[11]));
+        }
+    }
+}
+
+void DagobahB_Update(WORLDINFO *world) {
+    if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[0], FreePlay == 0);
+    }
+}
+
+void DagobahC_Init(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "xwing", 0);
+    LevForceObj[1] = FindForceObject(world, "gate1", 0);
+    LevForceObj[2] = FindForceObject(world, "green_plant_18", 0);
+    LevForceObj[3] = FindForceObject(world, "vine_01", 0);
+    LevForceObj[4] = FindForceObject(world, "vine_02", 0);
+    LevForceObj[5] = FindForceObject(world, "vine_03", 0);
+    LevForceObj[6] = FindForceObject(world, "vine_04", 0);
+    LevForceObj[7] = FindForceObject(world, "vine_05", 0);
+    LevForceObj[8] = FindForceObject(world, "vine_06", 0);
+    LevForceObj[9] = FindForceObject(world, "vine_07", 0);
+    LevForceObj[10] = FindForceObject(world, "vine_08", 0);
+    LevForceObj[11] = FindForceObject(world, "vine_09", 0);
+    LevForceObj[12] = FindForceObject(world, "vine_10", 0);
+    LevForceObj[13] = FindForceObject(world, "vine_11", 0);
+    LevBuildIt[0] = BuildIt_Find(world, "buildit3");
+}
+
+void DagobahC_Reset(WORLDINFO *world) {
+    int index;
+    if (LevBuildIt[0] != NULL && LevBuildIt[0]->complete == 2 && world->chain_phase[0x29] == 6 && world->chain_phase[0x2b] == 0) {
+        BuildIt_SetToEnd(LevBuildIt[0]);
+    }
+    if (g_unk00669e3c != 0) {
+        if (LevForceObj[0] != NULL) {
+            NuSpecialSetVisibility(&LevForceObj[0]->special, 1);
+        }
+        if (LevForceObj[1] != NULL) {
+            NuSpecialSetVisibility(&LevForceObj[1]->special, 0);
+        }
+    }
+    if (CutScenePlayer != NULL) {
+        for (index = 1; index <= 13; index++) {
+            if (LevForceObj[index] != NULL) {
+                NuSpecialSetVisibility(&LevForceObj[index]->special, 0);
+            }
+        }
+    }
+}
+
+void DagobahC_Update(WORLDINFO *world) {
+    if (FreePlay != 0) {
+        if (FinishForce(0, 0, 1, 0.0f) != 0) {
+            CompleteLevel(WORLD);
+        }
+    } else if (FinishForce(0, 0, 1, 0.0f) != 0) {
+        NewCutScene(NULL, WORLD, "dagobah_outro");
+    }
+    if (g_unk00669e3c == 0 && LevForceObj[1] != NULL && (LevForceObj[1]->flags & 0x101) != 0) {
+        g_unk00669e3c = 1;
+    }
+}
+
+void DagobahD_Init(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(world, "cage2", 0);
+    LevGizObst[0] = Obstacle_Find(world, "platform1down");
+    LevGizObst[1] = Obstacle_Find(world, "platform2down");
+    LevGizObst[2] = Obstacle_Find(world, "platform3down");
+}
+
+void DagobahD_Reset(WORLDINFO *world) {
+    LevGameObject[0] = FindGameObject(0x23, 1, 1, 0, 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+    if (LevGizObst[0] != NULL && WORLD->chain_phase[0] >= 1) {
+        Obstacle_SetToEnd(LevGizObst[0]);
+    }
+    if (LevGizObst[1] != NULL && WORLD->chain_phase[1] >= 1) {
+        Obstacle_SetToEnd(LevGizObst[1]);
+    }
+    if (LevGizObst[2] != NULL && WORLD->chain_phase[2] >= 1) {
+        Obstacle_SetToEnd(LevGizObst[2]);
+    }
+}
+
+void DagobahD_Update(WORLDINFO *world) {
+    if (LevPickup[1] == 0 && FUN_00469520(0, 1) != 0) {
+        SetLevPickupFlag(1);
+    }
+}
+
+void DagobahE_Update(WORLDINFO *world) {
+    LevUpdateChainCounter(0xbf, 0x8f, 0x1f, 1);
+    if (LevPickup[1] == 0 && LevObstFinished(0, 1, 0) != 0) {
+        SetLevPickupFlag(1);
+    }
+    if (LevPickup[2] == 0 && FUN_00469520(0, 1) != 0) {
+        SetLevPickupFlag(2);
+    }
+}
+
+void CloudCityEscapeA_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "conveyor_moving");
+    LevBuildIt[0] = BuildIt_Find(world, "fixit_1");
+    LevBuildIt[1] = BuildIt_Find(world, "fixit_2");
+    LevBuildIt[2] = BuildIt_Find(world, "fixit_4");
+    LevForceObj[0] = FindForceObject(world, "pot_open", 0);
+    LevGizObst[2] = Obstacle_Find(world, "chairs");
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "push_1_complete", 1);
+    LevFlag[0] = 0;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "gas_1_out", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "gas_2_out", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "gas_3_out", 1);
+}
+
+void CloudCityEscapeA_Reset(WORLDINFO *world) {
+    LevPickup[0x64] = g_unk0370778c == 0;
+    LevPickup[0x65] = g_unk0370778c == 1;
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
+}
+
+void CloudCityEscapeA_Update(WORLDINFO *world) {
+    int index;
+    if (g_unk00669dec < 3) {
+        if (g_unk0370e4e0[0] == 0 && LevBuildIt[1] != NULL && LevBuildIt[1]->complete == 2) {
+            g_unk0370e4e0[0] = 1;
+            g_unk00669dec++;
+            AddGameMsgCount(&LevBuildIt[1]->position, g_unk00669dec, 3, 0xff, 0xff, 0xff);
+            if (g_unk00669dec == 3) {
+                g_unk0370778c = 0;
+                SetLevPickupFlag(0x64);
+            }
+        }
+        if (g_unk0370e4e0[1] == 0 && LevBuildIt[2] != NULL && LevBuildIt[2]->complete == 2) {
+            g_unk0370e4e0[1] = 1;
+            g_unk00669dec++;
+            AddGameMsgCount(&LevBuildIt[2]->position, g_unk00669dec, 3, 0xff, 0xff, 0xff);
+            if (g_unk00669dec == 3) {
+                g_unk0370778c = 1;
+                SetLevPickupFlag(0x65);
+            }
+        }
+    }
+    if (LevPickup[2] == 0 && FUN_00469520(0, 1) != 0) {
+        SetLevPickupFlag(2);
+    }
+    if (LevPickup[3] == 0 && LevObstFinished(2, 1, 0) != 0) {
+        SetLevPickupFlag(3);
+    }
+    g_unk00645630[14].flags = 0x2002;
+    if (world->chain_phase[0xd] == 1) {
+        g_unk00645630[14].flags = 0x6042;
+    }
+    if (LevFlag[0] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+        PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
+        LevFlag[0] = 1;
+    }
+    for (index = 1; index <= 3; index++) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[index]) != 0) {
+            PlaySfx("env_steam_lp", NuSpecialGetDrawPos(&LevHSpecial[index]));
+        }
+    }
+}
+
+void CloudCityEscapeB_Init(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "slave1_level", 1);
+}
+
+void CloudCityEscapeB_Update(WORLDINFO *world) {
+    int visible = FreePlay != 0;
+    if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[0], visible);
+    }
+    LevPickup[1] = visible;
+}
+
+void CloudCityEscapeC_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "conveyor_moving");
+    LevGizObst[1] = Obstacle_Find(world, "conveyor_button");
+    LevBuildIt[0] = BuildIt_Find(world, "fixit_2");
+    LevGizObst[2] = Obstacle_Find(world, "chandelier");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "gas_1_out", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "gas_2_out", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "gas_3_out", 1);
+}
+
+void CloudCityEscapeC_Reset(WORLDINFO *world) {
+    LevPickup[0x66] = g_unk0370778c == 2;
+}
+
+void CloudCityEscapeC_Update(WORLDINFO *world) {
+    int index;
+    if (g_unk00669dec < 3 && g_unk0370e4e0[2] == 0 && LevBuildIt[0] != NULL && LevBuildIt[0]->complete == 2) {
+        g_unk0370e4e0[2] = 1;
+        g_unk00669dec++;
+        AddGameMsgCount(&LevBuildIt[0]->position, g_unk00669dec, 3, 0xff, 0xff, 0xff);
+        if (g_unk00669dec == 3) {
+            g_unk0370778c = 2;
+            SetLevPickupFlag(0x66);
+        }
+    }
+    g_unk00645630[14].flags = 0x2002;
+    if (world->chain_phase[5] < 2) {
+        g_unk00645630[14].flags = 0x6042;
+    }
+    if (LevPickup[7] == 0 && LevObstFinished(2, 1, 0) != 0) {
+        SetLevPickupFlag(7);
+    }
+    for (index = 0; index < 3; index++) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[index]) != 0) {
+            PlaySfx("env_steam_lp", NuSpecialGetDrawPos(&LevHSpecial[index]));
+        }
+    }
+}
+
+void CloudCityTrapA_Init(WORLDINFO *world) {
+    InitLevChainChar(2, "troopercannon_1");
+    LevBuildIt[0] = BuildIt_Find(world, "buildit2");
+}
+
+void CloudCityTrapA_Reset(WORLDINFO *world) {
+    char name[20];
+    int index;
+    LevGameObject[0] = FindGameObject(0x23, 1, 1, 0, 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+    LevGizObst[0] = Obstacle_Find(world, "chamber");
+    LevGizObst[1] = Obstacle_Find(world, "carbon_minikit");
+    for (index = 1; index < 9; index++) {
+        sprintf(name, "dummy_steam_on_%d", index);
+        NuSpecialFind(world->current_gscn, &LevHSpecial[0], name, 1);
+    }
+}
+
+void CloudCityTrapA_Update(WORLDINFO *world) {
+    NUVEC position = {33.0f, -0.75f, -3.0f};
+    int index;
+    if (LevGizObst[0] != NULL && ObstacleChain_GetPhase(WORLD, LevGizObst[0]->chain) == 1) {
+        AIAntinodeCreateSingleFrame(&position, 0.5f);
+    }
+    for (index = 0; index < 8; index++) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[index]) != 0) {
+            PlaySfx("env_steam_lp", NuSpecialGetDrawPos(&LevHSpecial[index]));
+        }
+    }
+    if (LevPickup[1] == 0 && ObstacleChain_GetPhase(world, 5) == 5) {
+        SetLevPickupFlag(1);
+    }
+}
+
+void CloudCityTrapB_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "minikit");
+}
+
+void CloudCityTrapB_Reset(WORLDINFO *world) {
+    LevGameObject[0] = FindGameObject(0x23, 1, 1, 0, 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+    LevAIMessage[1] = CheckAIMessage(gizaimessagesys, "TrapBEndFight", NULL);
+}
+
+void CloudCityTrapB_Update(WORLDINFO *world) {
+    if (LevAIMessage[1] != NULL && LevAIMessage[1]->val == 1.0f) {
+        if (FreePlay != 0) {
+            FUN_004c2850(0x23, 0, 0.0f);
+        } else {
+            FUN_004c28a0(0x23, 0, 0.0f, 0x73);
+        }
+    }
+    if (LevPickup[1] == 0 && LevObstFinished(0, 1, 0) != 0) {
+        SetLevPickupFlag(1);
+    }
+}
+
+void CloudCityTrapC_Reset(WORLDINFO *world) {
+    LevGameObject[0] = FindGameObject(0x23, 1, 1, 0, 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, world->ai_sys->aipathsys->levelpath, "gap1_a", "gap1_b", &LevPathCnxDir);
+    LevGizObst[0] = Obstacle_Find(world, "plat_1");
+    LevGizObst[1] = Obstacle_Find(world, "lift_stop1");
+}
+
+void CloudCityTrapC_Update(WORLDINFO *world) {
+    unsigned int flags = 0;
+    if (LevPathCnx[0] != NULL) {
+        LevPathCnx[0]->flags[LevPathCnxDir] &= 0x7fffeffb;
+        if ((LevGizObst[1] != NULL && Obstacle_AtStart(LevGizObst[1]) == 0 && player->collision_position.z < -20.0f) ||
+            player->collision_position.z < -21.0f) {
+            flags = 0x1000;
+        }
+        if (LevGizObst[0] != NULL && Obstacle_AtStart(LevGizObst[0]) == 0) {
+            flags |= 4;
+        }
+        if (flags == 0) {
+            flags = 0x80000000;
+        }
+        LevPathCnx[0]->flags[LevPathCnxDir] |= flags;
+    }
+}
+
+void DagobahD_Panel(WORLDINFO *world) {
+    if (LevGameObject[0] != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
+        FUN_004b49a0(LevGameObject[0]);
+    }
+}
+
+static void InitRadio(WORLDINFO *world, char *obstacle, char *special) {
+    if (g_unk0066a280 < 3 && obstacle != NULL && special != NULL) {
+        g_unk00669df0[g_unk0066a280].obstacle = Obstacle_Find(world, obstacle);
+        NuSpecialFind(world->current_gscn, &g_unk00669df0[g_unk0066a280].special, special, 1);
+        if (g_unk00669df0[g_unk0066a280].obstacle != NULL && NuSpecialExistsFn(&g_unk00669df0[g_unk0066a280].special) != 0) {
+            g_unk0066a280++;
+        }
+    }
+}
+
+static void ResetRadios(void) {
+    int index;
+    for (index = 0; index < g_unk0066a280; index++) {
+        if (g_unk00669df0[index].obstacle != NULL) {
+            g_unk00669df0[index].state = 0;
+            g_unk00669df0[index].timer = 0.0f;
+        }
+    }
+}
+
+/* The radios of the palace: each plays for a while when its chain of obstacles is done, and beats with the music. */
+void UpdateRadio(WORLDINFO *world) {
+    NUMTX *matrix;
+    NUMTX *draw_matrix;
+    NUVEC scale;
+    int angle = 0;
+    int index;
+    for (index = 0; index < g_unk0066a280; index++) {
+        if (g_unk00669df0[index].obstacle != NULL && g_unk00669df0[index].obstacle->chain != -1) {
+            switch (g_unk00669df0[index].state) {
+                case 2:
+                    if (ObstacleChain_GetPhase(world, g_unk00669df0[index].obstacle->chain) != g_unk00669df0[index].obstacle->chain_phase) {
+                        g_unk00669df0[index].state = 0;
+                        g_unk00669df0[index].timer = 0.0f;
+                    }
+                    break;
+                case 1:
+                    if (ObstacleChain_GetPhase(world, g_unk00669df0[index].obstacle->chain) != g_unk00669df0[index].obstacle->chain_phase) {
+                        g_unk00669df0[index].state = 0;
+                        g_unk00669df0[index].timer = 0.0f;
+                    } else {
+                        g_unk00669df0[index].timer -= FRAMETIME;
+                        if (g_unk00669df0[index].timer <= 0.0f) {
+                            g_unk00669df0[index].timer = 0.0f;
+                            g_unk00669df0[index].state = 2;
+                        }
+                    }
+                    break;
+                case 0:
+                    if (ObstacleChain_GetPhase(world, g_unk00669df0[index].obstacle->chain) == g_unk00669df0[index].obstacle->chain_phase) {
+                        g_unk00669df0[index].state = 1;
+                        g_unk00669df0[index].timer = g_unk00646644;
+                    }
+                    break;
+            }
+            if (g_unk00669df0[index].state == 1) {
+                PlaySfx("swdisco", NuSpecialGetDrawPos(&g_unk00669df0[index].special));
+                angle = (int)(NuFmod(g_unk00669df0[index].timer, g_unk00646648) * 65536.0f);
+            }
+            if (NuSpecialExistsFn(&g_unk00669df0[index].special) != 0) {
+                matrix = NuSpecialGetMtx(&g_unk00669df0[index].special);
+                draw_matrix = NuSpecialGetDrawMtx(&g_unk00669df0[index].special);
+                *draw_matrix = *matrix;
+                if (angle != 0) {
+                    scale.y = scale.z = scale.x = g_unk0064664c * NU_SIN_LUT(angle) + 1.0f;
+                    NuMtxPreScale(draw_matrix, &scale);
+                    NuSpecialUpdate(&g_unk00669df0[index].special);
+                }
+            }
+        }
+    }
+}
+
+extern "C" float FUN_00470ab0(void) {
+    int index;
+    for (index = 0; index < g_unk0066a280; index++) {
+        if (g_unk00669df0[index].state == 1) {
+            return 1.0f;
+        }
+    }
+    return 0.0f;
+}
+
+void JabbasPalaceA_Init(WORLDINFO *world) {
+    InitRadio(world, "radio", "radio_01");
+    LevForceObj[0] = FindForceObject(world, "push_box_ent", 0);
+    LevForceObj[1] = FindForceObject(world, "torch7", 0);
+    LevForceObj[2] = FindForceObject(world, "torch8", 0);
+    LevForceObj[3] = FindForceObject(world, "push_box_ent1", 0);
+    classicBlowups[0] = (BLOWNUP *)FindForceBlowUp(world, LevForceObj[3], NULL, NULL);
+    LevGizObst[1] = Obstacle_Find(world, "bigdoor");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "grill_02", 1);
+}
+
+void JabbasPalaceA_Reset(WORLDINFO *world) {
+    ResetRadios();
+}
+
+void JabbasPalaceA_Update(WORLDINFO *world) {
+    NUVEC position = {-0.01503f, 0.7414f, 11.5824f};
+    AIANTINODE *antinode;
+    UpdateRadio(world);
+    if (NuSpecialExistsFn(&LevHSpecial[0]) != 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) == 0) {
+        antinode = AIAntinodeCreateSingleFrame(&position, 1.0f);
+        if (antinode != NULL) {
+            antinode->type = 2;
+            antinode->rx = 0.82443f;
+            antinode->rz = 1.0f;
+        }
+    }
+    if (LevForceObj[0] != NULL && LevForceObj[0]->active) {
+        AIAntinodeCreateSingleFrame(&LevForceObj[0]->position, 0.3f);
+    }
+    if (LevForceObj[3] != NULL && LevForceObj[3]->active && (LevForceObj[3]->flags & 1) == 0) {
+        AIAntinodeCreateSingleFrame(&LevForceObj[3]->position, 0.3f);
+    }
+}
+
+void JabbasPalaceB_Init(WORLDINFO *world) {
+    g_unk00669dc4 = Spinner_FindBySpecialName(world, "spin_bridge1");
+    g_unk00669dc8 = Spinner_FindBySpecialName(world, "spin_bridge3");
+    LevGizObst[0] = FUN_004ae1d0(world, 0x1d, 1, NULL);
+    LevGizObst[1] = FUN_004ae1d0(world, 0x1e, 2, NULL);
+    LevGizObst[2] = FUN_004ae1d0(world, 0x1f, 2, NULL);
+    InitRadio(world, "radio", "radio_01");
+    LevGizObst[5] = Obstacle_Find(world, "warden_door");
+    LevForceObj[5] = FindForceObject(world, "prison_stone", 0);
+}
+
+void JabbasPalaceB_Update(WORLDINFO *world) {
+    GIZSPINNER *bridge = g_unk00669dc4;
+    GIZSPINNER *other = g_unk00669dc8;
+    if (bridge != NULL) {
+        if (other != NULL) {
+            if (bridge->unknown_2f != -1 && other->unknown_2f != -1) {
+                bridge->flags &= ~0x20;
+                other->flags &= ~0x20;
+            } else {
+                bridge->flags |= 0x20;
+                other->flags |= 0x20;
+            }
+        } else {
+            bridge->flags |= 0x20;
+        }
+    } else if (other != NULL) {
+        other->flags |= 0x20;
+    }
+    UpdateRadio(world);
+}
+
+void JabbasPalaceD_Init(WORLDINFO *world) {
+    LevGizObst[0] = Obstacle_Find(world, "HanSolo_lever");
+    InitRadio(world, "radio", "radio_01");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "curtain_a", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "curtain_b", 1);
+}
+
+void JabbasPalaceD_Reset(WORLDINFO *world) {
+    int visible = FreePlay == 0;
+    if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[0], visible);
+    }
+    if (NuSpecialExistsFn(&LevHSpecial[1]) != 0) {
+        NuSpecialSetVisibility(&LevHSpecial[1], visible);
+    }
+    ResetRadios();
+}
+
+void JabbasPalaceD_Update(WORLDINFO *world) {
+    FinishObstNewLevel(0, 0, 1, 2.0f, FreePlay != 0 ? 0x80 : 0x81);
+    UpdateRadio(world);
+}
+
+void JabbasPalaceE_Init(WORLDINFO *world) {
+    InitRadio(world, "radio", "radio_01");
+    LevForceObj[0] = FindForceObject(world, "proximity_01", 0);
+    LevForceObj[1] = FindForceObject(world, "proximity_02", 0);
+    LevFlag[6] = 0;
+    LevFlag[7] = 0;
+}
+
+void JabbasPalaceE_Reset(WORLDINFO *world) {
+    LevGameObject[0] = GetNamedGameObject(world->ai_sys, "AI_rancor");
+    LevArea[0] = AISysFindArea(world->ai_sys, "Alcove_1");
+    LevArea[1] = AISysFindArea(world->ai_sys, "Alcove_2");
+    LevArea[2] = AISysFindArea(world->ai_sys, "Back_Room");
+    ResetRadios();
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+}
+
+void JabbasPalaceE_Update(WORLDINFO *world) {
+    GAMEOBJECT *object;
+    int index;
+    if (FreePlay != 0) {
+        FUN_004c2850(0x7a, 0, 0.0f);
+    } else {
+        FUN_004c28a0(0x7a, 0, 0.0f, 0x82);
+    }
+    if (LevGameObject[0] != NULL) {
+        LevGameObject[0]->excluded_opponents = 0;
+        if (aicreature_sets_alive[0] != 0) {
+            for (index = 0; index < 8; index++) {
+                if (Player[index] != NULL) {
+                    LevGameObject[0]->excluded_opponents |= (u64)1 << Player[index]->object_id;
+                }
+            }
+        } else {
+            for (index = 0; index < 8; index++) {
+                object = Player[index];
+                if (object != NULL && ((LevArea[0] != NULL && (LevArea[0]->checks & ((u64)1 << object->object_id)) != 0) ||
+                                       (LevArea[1] != NULL && (LevArea[1]->checks & ((u64)1 << object->object_id)) != 0) ||
+                                       (LevArea[2] != NULL && (LevArea[2]->checks & ((u64)1 << object->object_id)) != 0))) {
+                    LevGameObject[0]->excluded_opponents |= (u64)1 << object->object_id;
+                }
+            }
+        }
+    }
+    UpdateRadio(world);
+    if (world->chain_phase[1] == 2) {
+        if (LevFlag[6] == 0) {
+            PlaySfx("exp_minecart", &LevForceObj[0]->position);
+            LevFlag[6] = 1;
+        }
+    } else {
+        LevFlag[6] = 0;
+    }
+    if (world->chain_phase[2] == 2) {
+        if (LevFlag[7] == 0) {
+            PlaySfx("exp_minecart", &LevForceObj[1]->position);
+            LevFlag[7] = 1;
+        }
+    } else {
+        LevFlag[7] = 0;
+    }
+}
+
+int SarlaccPitDiscoActive(void) {
+    if (WORLD->level_idx == 0x87 && g_unk0066a23c != NULL && g_unk0066a23c->val == 1.0f) {
+        return 1;
+    }
+    return 0;
 }
