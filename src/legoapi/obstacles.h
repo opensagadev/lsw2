@@ -45,7 +45,6 @@ extern "C" {
     void Obstacle_SetVisibility(OBSTACLE *obstacle, int visible);
     OBSTACLE *Obstacle_Find(WORLDINFO *world, char *name);
     void Obstacle_Reset(WORLDINFO *world, OBSTACLE *obstacle, int unknown_1, int unknown_2);
-    int Obstacle_AtStart(OBSTACLE *obstacle);
     void Obstacle_Lock(char *name, OBSTACLE *obstacle);
     void Obstacle_Unlock(char *name, OBSTACLE *obstacle);
     void Obstacle_PlayForwards(char *name, OBSTACLE *obstacle, int unknown, int stay_open);

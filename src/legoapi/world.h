@@ -35,6 +35,16 @@ typedef struct level_progress_s {
     unsigned char unknown_3d0[0x10];
 } LEVELPROGRESS;
 
+/* A sound that an animation of the level plays at a frame. */
+typedef struct SPECIAL_RESOURCE_EVENT {
+    float previous_frame; /* 0x0 */
+    unsigned char flags;  /* 0x4 */
+    unsigned char unknown_05;
+    i16 sfx_id;                          /* 0x6 */
+    float trigger_frame;                 /* 0x8 */
+    struct SPECIAL_RESOURCE_EVENT *next; /* 0xc */
+} SPECIAL_RESOURCE_EVENT;
+
 /* An object of the game in the level's scene. */
 typedef struct LEVEL_OBJECT_RUNTIME {
     NUHSPECIAL special;   /* 0x0 */

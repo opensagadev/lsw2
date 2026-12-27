@@ -2,6 +2,7 @@
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
+#include "legoapi/levels.h"
 #include "legoapi/surfaces.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
@@ -34,7 +35,6 @@ typedef struct configentry_s {
 #define CONFIG_FLOAT 2
 #define CONFIG_TEXT 4
 
-#define LEVEL_MAP 0xb0
 #define MAX_LEVELS 0xb4
 
 /* The names of the level's objects from LEVELOBJECT_REF_FIRST on are those of the reflections. */

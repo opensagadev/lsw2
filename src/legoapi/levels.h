@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+#define LEVEL_MAP 0xb0
+
 /* LEVELDATA.flags */
 enum LEVEL_FLAGS {
     LEVEL_CONFIG_LOADED = 0x1,        /* set once the level's config file has been read */

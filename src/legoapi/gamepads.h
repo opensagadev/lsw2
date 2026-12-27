@@ -76,6 +76,7 @@ extern "C" {
     extern unsigned int GAMEPAD_MENUCANCEL;
     void NewRumble(void *pad, float amount);
     void NewBuzz(void *pad, float duration);
+    void NewRumbleAllPlayers(float strength, float duration, int frames);
 #ifdef __cplusplus
 }
 #endif
