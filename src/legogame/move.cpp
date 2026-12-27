@@ -165,8 +165,6 @@ extern "C" {
     extern float MUDGRAVITY;
     extern int LukeAppGravHack;
     PART *FUN_004399a0(GAMEOBJECT *object, NUVEC *position, float radius, int frames, int unknown);
-    GIZFORCE *FUN_004315c0(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, float range, float range_squared, int unknown,
-                           int directed, int unknown_1, int bolt);
     extern float g_unk0064d564;
     extern float g_unk0064d568;
     extern float g_unk0064d56c;
@@ -3951,11 +3949,11 @@ extern "C" void EndForce(GAMEOBJECT *object) {
                 for (i = 0; i < group->count; i++) {
                     force = group->forces[i];
                     force->flags &= 0xefbc;
-                    force->using_object = NULL;
+                    force->playback = 0.0f;
                 }
             } else {
                 force->flags &= 0xefbc;
-                object->player.gizforce_target->using_object = NULL;
+                object->player.gizforce_target->playback = 0.0f;
             }
         }
         object->player.gizforce_target = NULL;
@@ -7755,7 +7753,7 @@ static void StartQuickShoot(GAMEOBJECT *object, int animation) {
     if (target != NULL) {
         SetObjTarget(object, target);
     } else if (object->player_controlled) {
-        force = FUN_004315c0(object, &object->collision_position, &direction, range, range_squared, 0, 1, 0, bolt);
+        force = TargetForce(object, &object->collision_position, &direction, range, range_squared, 0, 1, 0, bolt);
         if (force != NULL) {
             SetForceTarget(object, force);
         } else if ((part = TargetPart(object, &object->collision_position, &direction, range, range_squared, 1, bolt)) != NULL) {
@@ -8148,7 +8146,7 @@ static void FireCode(GAMEOBJECT *object, int pressed, int held, float wait, int 
                     NuVecScale(&position, &position, range);
                     NuVecAdd(&object->player.attack_target_position, &origin, &position);
                 }
-            } else if ((force = FUN_004315c0(object, &origin, &direction, range, range_squared, 0, directed, 0, bolt_id)) != NULL) {
+            } else if ((force = TargetForce(object, &origin, &direction, range, range_squared, 0, directed, 0, bolt_id)) != NULL) {
                 targeted = SetForceTarget(object, force);
             } else if ((part = TargetPart(object, &origin, &direction, range, range_squared, directed, bolt_id)) != NULL) {
                 targeted = SetPartTarget(object, part);

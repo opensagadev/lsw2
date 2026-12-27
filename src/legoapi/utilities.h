@@ -30,7 +30,7 @@ extern "C" {
     void VecRotateAxis(NUVEC *vector, u16 angle, NUVEC *axis);
     u16 TurnRot(u16 current, u16 target, int speed);
     void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate);
-    int GetObjShadowName(char *shadow_name, char *name, char *suffix);
+    char *GetObjShadowName(char *shadow_name, char *name, char *suffix);
     void SetAnimFrame(NUHSPECIAL *special, float frame);
     float GameShadow(struct GameObject_s *object, NUVEC *position, float probe, int mask);
     void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);

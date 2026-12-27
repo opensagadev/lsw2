@@ -2056,13 +2056,13 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
                                 }
                             }
                             if (force->process_sfx != -1) {
-                                AddLevelSfx(world, force->sfx_position, NULL, force->process_sfx);
+                                AddLevelSfx(world, force->origin, NULL, force->process_sfx);
                             }
                             if (force->complete_sfx != -1) {
-                                AddLevelSfx(world, force->sfx_position, NULL, force->complete_sfx);
+                                AddLevelSfx(world, force->origin, NULL, force->complete_sfx);
                             }
                             if (force->return_sfx != -1) {
-                                AddLevelSfx(world, force->sfx_position, NULL, force->return_sfx);
+                                AddLevelSfx(world, force->origin, NULL, force->return_sfx);
                             }
                             if ((force->process_sfx != -1 || force->complete_sfx != -1 || force->return_sfx) && force->config->type == 1 &&
                                 !groups_done[force->config->group_index]) {

@@ -898,9 +898,9 @@ void *Condition_NumForceObjectsInit(AISYS *system, char *name) {
 float Condition_NumForceObjects(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     int unused_only = (int)argument & 1;
     if (packet != NULL && packet->apiobj != NULL && ((int)argument & 2) != 0) {
-        return (float)NumberForceObjects(WORLD, packet->apiobj, unused_only, 0);
+        return (float)NumberForceObjects(WORLD, (GAMEOBJECT *)packet->apiobj, unused_only, 0);
     }
-    return (float)NumberForceObjects(WORLD, packet->apiobj, unused_only, 1);
+    return (float)NumberForceObjects(WORLD, (GAMEOBJECT *)packet->apiobj, unused_only, 1);
 }
 
 void *Condition_BeenToLevelInit(AISYS *system, char *name) {

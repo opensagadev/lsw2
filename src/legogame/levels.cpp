@@ -64,7 +64,6 @@ extern "C" {
     GAMEOBJECT *ActivateCharacter(char *name, int unknown_1, int unknown_2);
     void DeactivateCharacter(char *name);
     int CanPullLevers(int character);
-    void FUN_00430680(GIZFORCE *force);
     void NewPickupDebris(int pickup);
     void CompleteLevel(WORLDINFO *world);
 
@@ -91,7 +90,6 @@ extern "C" {
     void StoreProgressAICharacter(void);
     void StoreProgressPickups(WORLDINFO *world);
     void StoreProgressPushblocks(WORLDINFO *world);
-    void FUN_0042f310(WORLDINFO *world);
     void FUN_004dade0(WORLDINFO *world);
     void BuildIts_StoreProgress(WORLDINFO *world);
     void Grabber_StoreProgress(WORLDINFO *world);
@@ -2108,7 +2106,7 @@ static int FinishForce(int lock, int first, int count, float time) {
                 return 0;
             }
             for (index = 0; index < count; index++) {
-                FUN_00430680(LevForceObj[first + index]);
+                CompleteForceObjects(LevForceObj[first + index]);
             }
             if (time <= 0.0f) {
                 break;
@@ -6231,7 +6229,7 @@ void ClearLevelProgress(int area, int restore) {
     memset(LevelProgressData, 0, sizeof(LevelProgressData));
     for (index = 0; index < 12; index++) {
         for (part = 0; part < 8; part++) {
-            memset(LevelProgressData[index].unknown_138[part].unknown_00, -1, 0x10);
+            memset(LevelProgressData[index].force_stacks[part].forces, -1, 0x10);
         }
         LevelProgressData[index].unknown_3d4 = 2000000.0f;
     }
@@ -6250,7 +6248,7 @@ void StoreLevelProgress(WORLDINFO *world) {
         StoreProgressAICharacter();
         StoreProgressPickups(world);
         Obstacles_StoreProgress(world);
-        FUN_0042f310(world);
+        StoreProgressForce(world);
         StoreProgressPushblocks(world);
         FUN_004dade0(world);
         BuildIts_StoreProgress(world);

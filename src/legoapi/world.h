@@ -37,12 +37,16 @@ typedef struct level_progress_s {
     u64 obstacles_finished[4];              /* 0x40, a bit for each obstacle */
     unsigned char obstacle_chain_phase[64]; /* 0x60 */
     unsigned int destroyed_turrets;         /* 0xa0, a bit for each turret */
-    unsigned char unknown_a4[0x138 - 0xa4];
+    unsigned char unknown_a4[4];
+    u64 forces_complete[6];     /* 0xa8, a bit for each force object */
+    u64 forces_blown_up[6];     /* 0xd8 */
+    u64 forces_pickups_done[6]; /* 0x108, its pickups have been thrown out */
 
     struct {
-        signed char unknown_00[0x10]; /* all -1 when nothing is remembered */
-        unsigned char unknown_10[2];
-    } unknown_138[8];
+        i16 forces[8]; /* GIZFORCE_CONFIG.index of each one, all -1 when nothing is remembered */
+        unsigned char height;
+        unsigned char unknown_11;
+    } force_stacks[8]; /* 0x138 */
 
     struct {
         float position; /* of the animation, 0 to 1 */
@@ -176,13 +180,20 @@ typedef struct WORLDINFO_s {
     struct GIZTURRETSYS_s *turret_sys;            /* 0x07e0 */
     struct BOMBGENERATORSYS_s *bomb_generators;   /* 0x07e4 */
     int unknown_7e8;                              /* 0x07e8, without it there are no force objects */
-    unsigned char unknown_7ec[0x7f8 - 0x7ec];
-    struct gizforce_s *forces; /* 0x07f8 */
-    int force_count;           /* 0x07fc */
-    unsigned char unknown_800[4];
+    struct gizforce_config_s *force_configs;      /* 0x07ec */
+    int force_config_count;                       /* 0x07f0 */
+    unsigned char unknown_7f4[4];
+    struct gizforce_s *forces;          /* 0x07f8 */
+    int force_count;                    /* 0x07fc */
+    int force_reflection_count;         /* 0x0800 */
     struct GIZFORCESTACK *force_stacks; /* 0x0804 */
     struct GIZFORCEGROUP *force_groups; /* 0x0808 */
-    unsigned char unknown_80c[0x84c - 0x80c];
+    struct gizforce_s **twin_forces;    /* 0x080c, those with a second object that is drawn */
+    int twin_force_count;               /* 0x0810 */
+    unsigned char unknown_814[4];
+    int unknown_818[8]; /* 0x0818 */
+    unsigned char unknown_838[0x10];
+    int unknown_848;                                   /* 0x0848 */
     struct PICKUPLOCK *pickup_locks;                   /* 0x084c */
     int push_block_count;                              /* 0x0850 */
     struct pushblock_s *push_blocks;                   /* 0x0854 */
@@ -195,7 +206,7 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_870[4];
     int blownup_count; /* 0x0874 */
     unsigned char unknown_878[4];
-    struct BLOWNUP **blownups;              /* 0x087c */
+    struct BLOWNUP **blownups;              /* 0x087c, the same as GIZFORCEBLOWUP */
     struct GIZSPINNER_s *spinners;          /* 0x0880 */
     int spinner_count;                      /* 0x0884 */
     struct GIZBUILDIT *buildit_buffer;      /* 0x0888, one after another */

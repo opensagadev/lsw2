@@ -44,7 +44,6 @@ extern "C" {
     void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders, int unknown);
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
-    void ResetForceObject(GIZFORCE *force, int unknown);
     int ResetObjectAnim(NUHSPECIAL *special);
     unsigned char *FindSceneStateObj(NUGSCN *scene, NUGSCN *states, NUHSPECIAL *special);
 }

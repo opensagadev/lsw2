@@ -180,7 +180,7 @@ extern "C" {
     void DestroySnakeBody(GAMEOBJECT *obj);
     void GetTopBot(GAMEOBJECT *obj);
     void GameObjectDimensions(GAMEOBJECT *obj);
-    void FUN_00431b00(GAMEOBJECT *obj);
+    void ResetForceLineOfSight(GAMEOBJECT *obj);
     int FUN_00498850(GAMEOBJECT *obj, int);
     void ResetCode(GAMEOBJECT *obj);
     float BuildItMul(GAMEOBJECT *obj);
@@ -2268,7 +2268,7 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     obj->flags_ef0 |= 0x10;
     InitPlayerShadow(obj);
     moved = SetPlayerOnSurface(obj, id == 0x5 || id == 0xde ? 2 : 1);
-    FUN_00431b00(obj);
+    ResetForceLineOfSight(obj);
     obj->flags_ef0 &= ~0x10000;
     obj->current_hp = hitpoints;
     obj->max_hitpoints = max_hitpoints;
