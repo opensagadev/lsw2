@@ -16,10 +16,17 @@ extern "C" {
     extern TIMER GamePlayTimer;
     extern TIMER GameTimer;
     extern TIMER GlobalTimer;
+    extern TIMER BonusTimer;
+    extern TIMER SuperStoryTimer; /* how long the player takes for an episode */
+    extern TIMER PauseTimer;
+    extern TIMER g_unk036f6070;
+    extern TIMER g_unk036f6100;
+    extern TIMER g_unk0370b0b0;
     extern TIMER LevelTimer;
 
     void ResetTimer(TIMER *timer, float reset_time);
     void UpdateTimer(TIMER *timer);
+    void GameTiming(void);
 #ifdef __cplusplus
 }
 #endif

@@ -331,6 +331,21 @@ MENUFNINFO MenuInfo[100] = {
     {0, 0, 0, 0, 0, 0, 0, 0},
 };
 
+char *apitxt_ENGLISH = "English";
+
+char *apitxt_FRENCH = "Fran\xc3\xa7"
+                      "ais";
+
+char *apitxt_GERMAN = "Deutsch";
+
+char *apitxt_ITALIAN = "Italiano";
+
+char *apitxt_SPANISH = "Espa\xc3\xb1ol";
+
+char *apitxt_DANISH = "Dansk";
+
+char *apitxt_DUTCH = "Nederlands";
+
 char *apitxt_SLOT = "Slot";
 
 char *apitxt_PRESENT = "Present";

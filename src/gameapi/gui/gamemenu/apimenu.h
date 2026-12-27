@@ -95,6 +95,12 @@ extern char *apitxt_NO;
 extern char *apitxt_OK;
 extern char *apitxt_CANCEL;
 extern char *apitxt_RETRY;
+extern char *apitxt_ENGLISH;
+extern char *apitxt_FRENCH;
+extern char *apitxt_GERMAN;
+extern char *apitxt_ITALIAN;
+extern char *apitxt_SPANISH;
+extern char *apitxt_DANISH;
 extern char *apitxt_SLOT;
 extern char *apitxt_PRESENT;
 extern char *apitxt_EMPTY;
@@ -130,6 +136,7 @@ extern char *apitxt_NOTENOUGHSPACE;
 
 /* The menu's colours, text scale and the next entry's overrides (defined in apimenu.c). */
 extern float MENUTEXTSCALE;
+extern float MENUDY;
 extern unsigned char MENUNORMALR, MENUNORMALG, MENUNORMALB;
 extern unsigned char MENUENTRYR, MENUENTRYG, MENUENTRYB;
 extern unsigned char MENUFLASH0R, MENUFLASH0G, MENUFLASH0B;

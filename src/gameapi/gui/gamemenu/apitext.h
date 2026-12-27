@@ -13,6 +13,8 @@ typedef struct MESSAGEBOX_s {
 } MESSAGEBOX;
 
 extern NUQFNT *QFont2D;
+extern NUQFNT *QFont3DZ;
+extern int create_qfont3dz;
 extern NUQFNT *QFont2DLower;
 extern NUQFNT *SmartTextFont;
 

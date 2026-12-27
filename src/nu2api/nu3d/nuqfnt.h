@@ -128,6 +128,10 @@ u16 UnicodeToIndexFast(VUCHARIDX *map, int count, u16 unicode);
 NUWCHAR NuQFntEncodeUnicodeChar(NUQFNT *font, NUWCHAR character);
 void NuQFntEncodeUnicodeString(VUFNT *font, u16 *text);
 void NuQFntUTF8toQCode(NUQFNT *font, char *text, NUWCHAR *encoded);
+void NuQFntSetMtx(NUQFNT *fv, NUMTX *mtx);
+void NuQFntSetJustifiedTolerances(float squash, float stretch);
+float NuQFntPrintJustifiedW(VUFNT *font, u16 *text, float x, float y, float z, float sx, float sy, float width, float spacing,
+                            unsigned int colour, NUMTX *mtx);
 float NuQFntPrintLenW(NUQFNT *fv, NUWCHAR *txt);
 float NuQFntPrintLenU(VUFNT *font, char *text);
 float NuQFntHeight(NUQFNT *font);

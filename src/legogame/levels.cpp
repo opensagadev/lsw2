@@ -230,7 +230,7 @@ extern "C" {
     extern unsigned char g_unk006439d2;
     extern i16 g_unk0064c830[22];
     extern BONUS_MINIKIT_SAVE g_unk03711030[22];
-    extern GAMESAVE Old_Game;
+    extern OLDGAMESAVE Old_Game;
 
     int Collected(int character);
     void CollectDemoCharacters(void);
@@ -1854,7 +1854,7 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
         if (collected == 0) {
             continue;
         }
-        if (collected == 4 && (Old_Game.header_00 != 0 || g_unk006439d2 == 0)) {
+        if (collected == 4 && (Old_Game.missing != 0 || g_unk006439d2 == 0)) {
             continue;
         }
         if (id == 0xa2 || id == 0xa3) {
@@ -7101,8 +7101,6 @@ extern "C" {
     void PCCheckDevice(void);
     void ReadPads(void);
     int NuSoundLoadingSfx(void);
-    void InitLoadText(int unknown);
-    void DrawLoadText(int area, float elapsed, int unknown, float alpha);
     void UpdateStarField(float elapsed);
     __declspec(dllimport) void __stdcall Sleep(u32 milliseconds);
 }
@@ -8372,7 +8370,7 @@ int ResetWorldInfo(WORLDINFO *world, int level) {
         if (world->area_index != -1) {
             world->area = &AData[world->area_index];
             world->episode_index = world->area->episode_index;
-            world->unknown_128 = world->area->unknown_39;
+            world->unknown_128 = world->area->area_index;
         } else {
             world->episode_index = world->unknown_128 = -1;
         }

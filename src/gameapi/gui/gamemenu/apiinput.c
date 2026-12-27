@@ -468,7 +468,7 @@ void PcCtlReadPads(void) {
     PcCtlPadMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
 }
 
-void FUN_0053f4a0(char **names1, char **names2, char **padnames) {
+void api_pc_initialise(char **names1, char **names2, char **padnames) {
     PcCtlInitText(names1, names2, padnames);
 }
 

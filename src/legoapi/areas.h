@@ -12,7 +12,8 @@ typedef struct area_data_s {
     char *file;  /* 0x08 */
     unsigned char unknown_0c[0x18 - 0xc];
     i16 name_id; /* 0x18, in TTab */
-    unsigned char unknown_1a[0x24 - 0x1a];
+    i16 text_id; /* 0x1a, of the text before it */
+    unsigned char unknown_1c[0x24 - 0x1c];
     void (*new_area)(void);   /* 0x24, when the players come in */
     i16 minikit_id;           /* 0x28, a character of the list */
     u16 flags;                /* 0x2a */
@@ -21,9 +22,9 @@ typedef struct area_data_s {
     i8 cheat_index;           /* 0x36, in Cheat, what the red brick gives; -1 for none */
     u8 level_count;           /* 0x37 */
     i8 episode_index;         /* 0x38 */
-    signed char unknown_39;
-    i16 unknown_3a;         /* 0x3a, a level: the one after the last in free play */
-    struct AREA_SAVE *save; /* 0x3c */
+    i8 area_index;            /* 0x39, in the episode */
+    i16 unknown_3a;           /* 0x3a, a level: the one after the last in free play */
+    struct AREA_SAVE *save;   /* 0x3c */
     unsigned char unknown_40[0x60 - 0x40];
     struct nugspline_s *viewer_spline; /* 0x60, the camera of the minikit viewer and what it looks at */
     i16 *free_play_characters;         /* 0x64, ends with -1 */
@@ -32,8 +33,8 @@ typedef struct area_data_s {
 } AREA_DATA;
 
 typedef struct episode_data_s {
-    i16 unknown_00;
-    i16 unknown_02;
+    i16 name_id;              /* 0x00 */
+    i16 text_id;              /* 0x02 */
     i8 areas[14];             /* 0x04, ends with -1 */
     unsigned char area_count; /* 0x12 */
     signed char unknown_13;   /* an area, -1 for none */

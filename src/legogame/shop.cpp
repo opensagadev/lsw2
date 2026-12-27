@@ -1791,7 +1791,7 @@ void DrawSubItemMenu2D(void) {
             if (available == 1) {
                 name = TTab[AData[LDataList[g_unk00643860[id].level].area_index].name_id];
             } else {
-                name = TTab[EDataList[available - 2].unknown_02];
+                name = TTab[EDataList[available - 2].text_id];
             }
             SmartTextEx((unsigned char *)name, 0.0f, g_unk0064c9d4, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0, 1.7f, 1, NULL, 0,
                         ShopNameAlpha * 128.0f);

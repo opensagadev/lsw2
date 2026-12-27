@@ -129,9 +129,7 @@ extern "C" {
     extern float g_unk036f60c8;
     extern APICHARACTERMODELLIST *g_unk0066a334;
     extern CHARSCENE g_unk00661ba8[3];
-    extern unsigned char Old_Game;
-    extern unsigned char g_unk03711033[][8];
-    extern unsigned int g_unk037110f8[];
+    extern OLDGAMESAVE Old_Game;
     extern COLLECT g_unk00641b98;
     extern unsigned char g_unk006439d2;
     extern unsigned char g_unk006439e6;
@@ -1666,7 +1664,7 @@ extern "C" int Collected(int id) {
     } else {
         area = Old_AreaFromMiniKitID(id);
         if (area != -1) {
-            if (!Old_Game && g_unk03711033[area][0]) {
+            if (!Old_Game.missing && Old_Game.characters[area][0]) {
                 return 2;
             }
         } else {
@@ -1677,7 +1675,7 @@ extern "C" int Collected(int id) {
             }
             for (i = 0; i < 0x85; i++) {
                 if (g_unk00641bf0[i] == id) {
-                    if (!Old_Game && (g_unk037110f8[i / 32] & (1 << (i & 31)))) {
+                    if (!Old_Game.missing && (Old_Game.purchased[i / 32] & (1 << (i & 31)))) {
                         return 4;
                     }
                     return 0;
@@ -1739,7 +1737,7 @@ extern "C" void SetCollectionFromGameState(void) {
 extern "C" void SetCollectionGrid(COLLECT *collect) {
     g_unk00641bd4 = g_unk00641bd8;
     g_unk00641bbc = g_unk00641bc0;
-    if (collect == &g_unk00641b98 && !Old_Game && g_unk006439d2) {
+    if (collect == &g_unk00641b98 && !Old_Game.missing && g_unk006439d2) {
         g_unk00641bd4 = g_unk00641bdc;
         g_unk00641bbc = g_unk00641bc4;
     }
@@ -1764,7 +1762,7 @@ extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, A
     int listed;
 
     if (collect->items && !(Fade > -0.1f)) {
-        if (!Old_Game && g_unk006439d2) {
+        if (!Old_Game.missing && g_unk006439d2) {
             count = collect->extra_count;
             columns = collect->extra_columns;
         } else {

@@ -80,7 +80,7 @@ extern "C" {
     extern int g_unk03710710;
     extern int PlayerID[2];
     extern TIMER g_unk036f6070;
-    extern TIMER g_unk036f6090;
+    extern TIMER PauseTimer;
     extern float JoinInTime;
     extern int g_unk0066bedc;
     extern float g_unk0066b6e0[2];
@@ -1695,7 +1695,7 @@ extern "C" void CheckResetBits(void) {
     ResetTimer(&GameTimer, 0.0f);
     ResetTimer(&GamePlayTimer, 0.0f);
     ResetTimer(&g_unk036f6070, 0.0f);
-    ResetTimer(&g_unk036f6090, 0.0f);
+    ResetTimer(&PauseTimer, 0.0f);
     JoinInTime = 0.0f;
     g_unk0066bedc = 0;
     SetHint(-1, 0);

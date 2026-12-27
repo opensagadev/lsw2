@@ -68,7 +68,7 @@ extern "C" {
     extern unsigned char PlayerActive[2];
     extern float DEBUGMENUSCALE;
     extern float NEWGAMEMENUY;
-    extern unsigned char Old_Game;
+    extern OLDGAMESAVE Old_Game;
     extern char *characterbuffer_ptr;
     extern int characterbuffer_end;
     extern int new_level_from_menu;
@@ -179,7 +179,7 @@ void MenuExitOptions(MENU *menu) {
 void MenuUpdateExtras(MENU *menu) {
     if (menu->SELECT) {
         int index = (menu->i + 25) % 26;
-        if ((Game.extra_purchased_bits & (1 << index)) && (index != 0 || !Old_Game) &&
+        if ((Game.extra_purchased_bits & (1 << index)) && (index != 0 || !Old_Game.missing) &&
             ((!BonusArea && WORLD->area_index != BONUS_AREA) ||
              (index != 12 && index != 15 && index != 18 && index != 21 && index != 24))) {
             if (index == 3) {
@@ -229,7 +229,7 @@ void MenuDrawExtras(MENU *menu) {
         } else {
             if (Game.extra_purchased_bits & (1 << index)) {
                 alpha = 1.0f;
-                if (index == 0 && Old_Game) {
+                if (index == 0 && Old_Game.missing) {
                     NuStrCpy(number, TTab[663]);
                 } else if (index == 3 && (Game.unknown_391 || Game.unknown_392)) {
                     if (ExtrasCheats[3].on == 0) {
@@ -247,7 +247,7 @@ void MenuDrawExtras(MENU *menu) {
                 }
             } else {
                 alpha = 0.5f;
-                if (index == 0 && Old_Game) {
+                if (index == 0 && Old_Game.missing) {
                     NuStrCpy(number, TTab[663]);
                 } else {
                     NuStrCpy(number, TTab[88]);

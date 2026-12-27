@@ -37,7 +37,7 @@ static int create_qfont2dz;
 
 static int create_qfont3d;
 
-static int create_qfont3dz;
+int create_qfont3dz;
 
 NUQFNT *SmartTextFont;
 

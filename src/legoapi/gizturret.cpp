@@ -2,9 +2,14 @@
 extern "C" {
 #include <string.h>
 #include "gameapi/gamelib/NewTerrain.h"
+#include "gameapi/gamelib/audio.h"
 #include "legoapi/gameobject.h"
+#include "legoapi/gamepads.h"
+#include "legoapi/gizforce.h"
 #include "legoapi/gizturret.h"
+#include "legoapi/utilities.h"
 #include "legoapi/world.h"
+#include "legogame/gamecam.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nutrig.h"
@@ -77,6 +82,171 @@ extern "C" {
             return (NUVEC *)&(NuSpecialExistsFn(&turret->gun_special) != 0 ? NuSpecialGetMtx(&turret->gun_special) : matrix)->_30;
         }
         return NULL;
+    }
+
+    /* Each frame one turret chooses who it shoots at. */
+    void TurretOpponentSelection(GIZTURRETSYS *system, int goody_count, GAMEOBJECT ***goodies, int baddy_count, GAMEOBJECT ***baddies) {
+        GAMEOBJECT *selected = NULL;
+        float selected_distance = 1000000000.0f;
+        GAMEOBJECT ***candidates;
+        GAMEOBJECT *candidate;
+        GIZTURRET *turret;
+        NUVEC *position;
+        unsigned int flag;
+        float distance;
+        int count;
+        int i;
+
+        if (system == NULL) {
+            return;
+        }
+        if (system->cursor >= system->count) {
+            system->cursor = 0;
+            return;
+        }
+        turret = &system->turrets[system->cursor];
+        if (turret != NULL && !turret->destroyed && NuSpecialGetVisibilityFn(&turret->special) != 0) {
+            position = GetTurretPos(turret);
+            if ((turret->flags & 0x2000) != 0) {
+                count = baddy_count;
+                candidates = baddies;
+            } else {
+                count = goody_count;
+                candidates = goodies;
+            }
+            if (count != 0 && candidates != NULL) {
+                for (i = 0; i < count; ++i) {
+                    candidate = *candidates[i];
+                    if (turret->fire_range != 0.0f && (candidate->character_data->model_flags & 0x80000) != 0) {
+                        continue;
+                    }
+                    if ((turret->flags & 0x4000) != 0 && candidate->player.rider == NULL) {
+                        continue;
+                    }
+                    distance = NuVecDistSqr(&candidate->collision_position, position, NULL);
+                    if ((turret->flags & 0x800) != 0) {
+                        if (!(distance < turret->view_range * turret->view_range)) {
+                            continue;
+                        }
+                        if (selected != NULL) {
+                            flag = candidate->character_data->model_flags & 0x10;
+                            if (flag == 0 || (selected->character_data->model_flags & 0x10) != 0) {
+                                if (flag != (selected->character_data->model_flags & 0x10)) {
+                                    continue;
+                                }
+                                if (!(distance < selected_distance)) {
+                                    continue;
+                                }
+                            }
+                        }
+                    } else if ((turret->flags & 0x200) != 0) {
+                        if (!(distance < turret->view_range * turret->view_range)) {
+                            continue;
+                        }
+                        if (selected != NULL) {
+                            flag = candidate->player_controlled;
+                            if (flag == 0 || (selected->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                                if (flag != selected->player_controlled) {
+                                    continue;
+                                }
+                                if (!(distance < selected_distance)) {
+                                    continue;
+                                }
+                            }
+                        }
+                    } else if (!(distance < turret->view_range * turret->view_range) || !(distance < selected_distance)) {
+                        continue;
+                    }
+                    selected_distance = distance;
+                    selected = candidate;
+                }
+            }
+            if (selected != NULL) {
+                turret->opponent = selected;
+            } else {
+                turret->opponent = NULL;
+            }
+        }
+        if (++system->cursor >= system->count) {
+            system->cursor = 0;
+        }
+    }
+
+    GIZTURRET *CreateTurret(GIZTURRETSYS *system, char *name, int unknown) {
+        GIZTURRET *turret = NULL;
+        NUHSPECIAL special;
+
+        if (system != NULL && system->count < MAX_TURRETS && NuSpecialFind(system->scene, &special, name, 1) != 0) {
+            turret = &system->turrets[system->count++];
+            if (turret != NULL) {
+                turret->special = special;
+                turret->unknown_d0 = unknown;
+                turret->fire_interval = 1.0f;
+                turret->view_range = 70.0f;
+                turret->fire_range = 50.0f;
+                turret->hitpoints = 1;
+                turret->x_turn_factor = 8.0f;
+                turret->y_turn_factor = 8.0f;
+            }
+        }
+        return turret;
+    }
+
+    /* A bolt hits a turret. */
+    void HitTurret(GIZTURRETSYS *system, GIZTURRET *turret, NUVEC *position, int player, int damage) {
+        GIZFORCEBLOWUP *blowup;
+        float judder;
+        int found;
+        int i;
+
+        if (turret->disabled || (signed char)turret->hitpoints <= 0) {
+            return;
+        }
+        if (damage == -1) {
+            turret->hitpoints = 0;
+        } else {
+            turret->hitpoints -= damage;
+        }
+        found = 0;
+        blowup = NULL;
+        i = 0;
+        while (!found && i < WORLD->blownup_count) {
+            blowup = (GIZFORCEBLOWUP *)WORLD->blownups[i];
+            if (NuSpecialCompare(&blowup->force->special, &turret->special) != 0 ||
+                NuSpecialCompare(&blowup->force->special, &turret->gun_special) != 0) {
+                found = 1;
+            } else {
+                ++i;
+            }
+        }
+        if ((signed char)turret->hitpoints <= 0) {
+            if (found) {
+                BlowUpForceObject(blowup->force, 1, player);
+                if (WORLD->level_idx == 0x56) {
+                    PlaySfx("exp_asteroid", NULL);
+                }
+            }
+            turret->hitpoints = 0;
+            judder = qrand() < 0x8000 ? 0.4f : -0.4f;
+            GameCam_Judder(GameCam, judder, 2, NULL);
+            NewRumbleAllPlayers(1.0f, 0.0f, 0);
+            if ((turret->flags & 0x20) != 0) {
+                turret->flags |= 0x40;
+                NuSpecialSetVisibility(&turret->special, 1);
+            } else {
+                if (!found) {
+                    NuSpecialSetVisibility(&turret->special, 0);
+                }
+                turret->destroyed = 1;
+            }
+        } else {
+            if (found) {
+                AddBlowUpParts(blowup, NULL);
+            }
+            if (player != -1 && (Player[player]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                NewBuzz(Player[player]->player.pad->bound_pad, 0.1f);
+            }
+        }
     }
 
     void StoreProgressTurrets(WORLDINFO *world) {
