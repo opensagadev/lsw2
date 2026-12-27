@@ -181,8 +181,10 @@ extern "C" {
             } else {
                 turret->opponent = NULL;
             }
-        }
-        if (++system->cursor >= system->count) {
+            if (++system->cursor >= system->count) {
+                system->cursor = 0;
+            }
+        } else if (++system->cursor >= system->count) {
             system->cursor = 0;
         }
     }

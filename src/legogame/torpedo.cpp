@@ -312,7 +312,7 @@ extern "C" {
         } else {
             machine = Obstacle_FindTorpedoMachine(WORLD, &object->collision_position, &distance);
             if (machine != NULL && distance < TorpedoGrabRange2) {
-                NewRumble(object->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.4f);
+                NewRumble(object->player.pad->bound_pad, 0.4f * (qrand() / 65535.0f));
                 if (object->player.torpedo->count < maximum) {
                     NewBuzz(object->player.pad->bound_pad, 0.1f);
                     GetTorpedoMachinePos(machine, &object->player.torpedo->pickup_positions[object->player.torpedo->count]);
@@ -394,7 +394,7 @@ extern "C" {
             float target_radius;
 
             ForceGlowCentreAndRadius(object->player.torpedo->target, NULL, &target_position, &target_radius);
-            message = AddGameMessage("X", &target_position, g_unk0064f754 * g_unk037007d0, NULL, 0.0f, 255, 0, 255, 0x10c7, 0.0f);
+            message = AddGameMessage("X", &target_position, g_unk037007d0 * g_unk0064f754, NULL, 0.0f, 255, 0, 255, 0x10c7, 0.0f);
             if (message != NULL) {
                 message->id = 8;
                 message->alpha = (object->player.glow_alpha * 4.0f) * 128.0f;

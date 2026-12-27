@@ -2188,7 +2188,7 @@
     {"name": "Spinner_FindBySpecialName", "symbol": "_Spinner_FindBySpecialName", "address": "0x004cdf30", "units": ["src/legoapi/spinners.cpp"], "target_size": 103, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Spinner_Spin", "symbol": "_Spinner_Spin", "address": "0x004cdfa0", "units": ["src/legoapi/spinners.cpp"], "target_size": 336, "exact_match": false, "status": "different", "objdiff_percent": 82.8},
     {"name": "Spinner_Push", "symbol": "_Spinner_Push", "address": "0x004ce0f0", "units": ["src/legoapi/spinners.cpp"], "target_size": 445, "exact_match": false, "status": "different", "objdiff_percent": 56.8},
-    {"name": "Spinner_PushFail", "symbol": "_Spinner_PushFail", "address": "0x004ce2b0", "units": ["src/legoapi/spinners.cpp"], "target_size": 163, "exact_match": false, "status": "different", "objdiff_percent": 60.7},
+    {"name": "Spinner_PushFail", "symbol": "_Spinner_PushFail", "address": "0x004ce2b0", "units": ["src/legoapi/spinners.cpp"], "target_size": 163, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Spinners_Update", "symbol": "_Spinners_Update", "address": "0x004ce360", "units": ["src/legoapi/spinners.cpp"], "target_size": 1590, "exact_match": false, "status": "different", "objdiff_percent": 88.1},
     {"name": "Spinner_Target", "symbol": "_Spinner_Target", "address": "0x004ce9a0", "units": ["src/legoapi/spinners.cpp"], "target_size": 1090, "exact_match": false, "status": "different", "objdiff_percent": 86.4},
     {"name": "Spinners_StoreProgress", "symbol": "_Spinners_StoreProgress", "address": "0x004cedf0", "units": ["src/legoapi/spinners.cpp"], "target_size": 183, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -2242,7 +2242,7 @@
     {"name": "CreateTurretSys", "symbol": "_CreateTurretSys", "address": "0x004d9b80", "units": ["src/legoapi/gizturret.cpp"], "target_size": 69, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetTurretTgt", "symbol": "?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z", "address": "0x004d9bd0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 353, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetTurretPos", "symbol": "_GetTurretPos", "address": "0x004d9d40", "units": ["src/legoapi/gizturret.cpp"], "target_size": 91, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "TurretOpponentSelection", "symbol": "_TurretOpponentSelection", "address": "0x004d9da0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 524, "exact_match": false, "status": "different", "objdiff_percent": 89.2},
+    {"name": "TurretOpponentSelection", "symbol": "_TurretOpponentSelection", "address": "0x004d9da0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 524, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateTurretSys", "symbol": "_UpdateTurretSys", "address": "0x004d9fb0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 3428, "exact_match": false, "status": "different", "objdiff_percent": 84.9},
     {"name": "CreateTurret", "symbol": "_CreateTurret", "address": "0x004dad20", "units": ["src/legoapi/gizturret.cpp"], "target_size": 181, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "StoreProgressTurrets", "symbol": "_StoreProgressTurrets", "address": "0x004dade0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 100, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -2252,8 +2252,8 @@
     {"name": "FindTurret", "symbol": "_FindTurret", "address": "0x004dafd0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 76, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FindTurretByHSpecial", "symbol": "_FindTurretByHSpecial", "address": "0x004db020", "units": ["src/legoapi/gizturret.cpp"], "target_size": 133, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "HitTurret", "symbol": "_HitTurret", "address": "0x004db0b0", "units": ["src/legoapi/gizturret.cpp"], "target_size": 419, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004db260", "symbol": "", "address": "0x004db260", "units": [], "target_size": 8, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004db270", "symbol": "", "address": "0x004db270", "units": [], "target_size": 8, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "NUAPIRestoreDeviceObjects", "symbol": "_NUAPIRestoreDeviceObjects", "address": "0x004db260", "units": ["src/legogame/nuapidevice.cpp"], "target_size": 8, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "NUAPIReleaseDeviceObjects", "symbol": "_NUAPIReleaseDeviceObjects", "address": "0x004db270", "units": ["src/legogame/nuapidevice.cpp"], "target_size": 8, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitRopeMtl", "symbol": "_InitRopeMtl", "address": "0x004db280", "units": ["src/legogame/zipup.cpp"], "target_size": 286, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawRopeSingle", "symbol": "_DrawRopeSingle", "address": "0x004db3a0", "units": ["src/legogame/zipup.cpp"], "target_size": 1683, "exact_match": false, "status": "different", "objdiff_percent": 89.9},
     {"name": "InitFn_LevelCharacterTypeID", "symbol": "_InitFn_LevelCharacterTypeID", "address": "0x004dba40", "units": ["src/gameapi/ai/aisys/aisys.c"], "target_size": 10, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1739110,
-    "exact_match_bytes": 984556,
-    "exact_match_percent": 56.61263519846358,
-    "fuzzy_coverage_percent": 84.92247758911164,
+    "exact_match_bytes": 985259,
+    "exact_match_percent": 56.653058173433536,
+    "fuzzy_coverage_percent": 84.93033511393753,
     "functions": 6201,
-    "exact_functions": 4920,
-    "different_functions": 545,
-    "unwritten_functions": 736
+    "exact_functions": 4924,
+    "different_functions": 543,
+    "unwritten_functions": 734
   }
 }

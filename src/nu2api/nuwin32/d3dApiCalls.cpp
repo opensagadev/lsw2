@@ -540,8 +540,8 @@ extern "C" void PCInvalidateRenderTarget(void) {
 
 /* Steps with nothing to do on the PC. */
 extern "C" {
-    int FUN_004db260(void);
-    int FUN_004db270(void);
+    int NUAPIRestoreDeviceObjects(void);
+    int NUAPIReleaseDeviceObjects(void);
     void FUN_00555ed0(void);
     void FUN_005621f0(void);
     void FUN_00562200(void);
@@ -617,7 +617,7 @@ extern "C" void PCReleaseRenderResources(void) {
     }
     PCEffectsOnLostDevice();
     FUN_00562200();
-    FUN_004db270();
+    NUAPIReleaseDeviceObjects();
     FUN_00581250();
     NuRndrQueueReleaseBuffers();
     if (pc_display.back_buffer != NULL) {
@@ -666,7 +666,7 @@ extern "C" void PCRecreateRenderResources(void) {
     NuDlistCreateVertexBuffer();
     DebrisCreateD3DBuffers();
     NuEmptyFolded();
-    FUN_004db260();
+    NUAPIRestoreDeviceObjects();
     FUN_005621f0();
     NuTexRecreateRenderTargets();
     d3dxCreateFont(14, 0, 0, 0, FALSE, 0, 0, 0, 0, "Arial", (void **)&pc_display.font);

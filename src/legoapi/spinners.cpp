@@ -459,12 +459,10 @@ extern "C" {
 
     void Spinner_PushFail(GAMEOBJECT *object, GIZSPINNER *spinner) {
         NUVEC position;
-        float random;
 
         NewBuzzFrames(object->player.pad->bound_pad, 1);
         position.x = object->player.pushed_spinner->position.x;
-        random = qrand() * (1.0f / 65535.0f);
-        position.y = object->player.pushed_spinner->position.y + (random * 0.25f + 0.15f);
+        position.y = object->player.pushed_spinner->position.y + (0.25f * (qrand() / 65535.0f) + 0.15f);
         position.z = object->player.pushed_spinner->position.z;
         AddGameDebris(WORLD->game_debris_sys, 0, &position);
         AddGameDebris(WORLD->game_debris_sys, 0x55, &position);

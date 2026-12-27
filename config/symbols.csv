@@ -2189,7 +2189,7 @@ address,symbol,size,ctype,unit
 0x004cdf30,_Spinner_FindBySpecialName,103,,legoapi/spinners.cpp
 0x004cdfa0,_Spinner_Spin,318,,legoapi/spinners.cpp
 0x004ce0f0,_Spinner_Push,385,,legoapi/spinners.cpp
-0x004ce2b0,_Spinner_PushFail,159,,legoapi/spinners.cpp
+0x004ce2b0,_Spinner_PushFail,163,,legoapi/spinners.cpp
 0x004ce360,_Spinners_Update,1602,,legoapi/spinners.cpp
 0x004ce9a0,_Spinner_Target,1091,,legoapi/spinners.cpp
 0x004cedf0,_Spinners_StoreProgress,183,,legoapi/spinners.cpp
@@ -2250,7 +2250,7 @@ address,symbol,size,ctype,unit
 0x004d9b80,_CreateTurretSys,69,,legoapi/gizturret.cpp
 0x004d9bd0,?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z,353,,legoapi/gizturret.cpp
 0x004d9d40,_GetTurretPos,91,,legoapi/gizturret.cpp
-0x004d9da0,_TurretOpponentSelection,491,,legoapi/gizturret.cpp
+0x004d9da0,_TurretOpponentSelection,524,,legoapi/gizturret.cpp
 0x004d9fb0,_UpdateTurretSys,3436,,legoapi/gizturret.cpp
 0x004dad20,_CreateTurret,181,,legoapi/gizturret.cpp
 0x004dade0,_FUN_004dade0,,,
@@ -2261,8 +2261,8 @@ address,symbol,size,ctype,unit
 0x004dafd0,_FindTurret,76,,legoapi/gizturret.cpp
 0x004db020,_FindTurretByHSpecial,133,,legoapi/gizturret.cpp
 0x004db0b0,_HitTurret,419,,legoapi/gizturret.cpp
-0x004db260,_FUN_004db260,,,
-0x004db270,_FUN_004db270,,,
+0x004db260,_NUAPIRestoreDeviceObjects,8,,legogame/nuapidevice.cpp
+0x004db270,_NUAPIReleaseDeviceObjects,8,,legogame/nuapidevice.cpp
 0x004db280,_InitRopeMtl,286,,legogame/zipup.cpp
 0x004db3a0,_DrawRopeSingle,1677,,legogame/zipup.cpp
 0x004dba40,_InitFn_LevelCharacterTypeID,10,,gameapi/ai/aisys/aisys.c
