@@ -237,7 +237,10 @@ typedef struct PLAYERPACKET {
         u16 flags_e24;
 
         struct {
-            u16 : 13;
+            u16 : 10;
+            u16 boundary_turn : 1;
+            u16 : 1;
+            u16 loop_turn : 1;
             u16 locators_updated : 1;
         };
     };

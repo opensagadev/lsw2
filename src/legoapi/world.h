@@ -216,8 +216,8 @@ typedef struct WORLDINFO_s {
     struct nugspline_s *start_cam_spline;       /* 0x1150 */
     unsigned char unknown_1154[0x1160 - 0x1154];
     struct nugspline_s *door_line; /* 0x1160, two points: the side of it tells the next level */
-    unsigned char unknown_1164[0x1184 - 0x1164];
-    struct nugspline_s **camera_splines;         /* 0x1184 */
+    unsigned char unknown_1164[0x1180 - 0x1164];
+    struct nugspline_s *camera_splines[2];       /* 0x1180, a vehicle stays inside the first and outside the second */
     struct nugspline_s *customise_spline;        /* 0x1188 */
     struct nugspline_s *double_score_splines[5]; /* 0x118c, the areas where studs count double */
     unsigned char unknown_11a0[0x11ac - 0x11a0];
