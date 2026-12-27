@@ -106,8 +106,8 @@ void PCShadowViewInit(PCSHADOWVIEW *view, int width, int height) {
         view->uvmtx._31 = 0.5f;
         view->uvmtx._11 = -0.5f;
         view->uvmtx._22 = 1.0f;
-        view->texture = NULL;
         view->surface = NULL;
+        view->texture = NULL;
     }
 }
 

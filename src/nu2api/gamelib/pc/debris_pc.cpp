@@ -310,9 +310,10 @@ extern "C" void *DebrisInitDmaDebType(void *buffer, int *size) {
 
 /* Transforms a point by the batch's matrix. */
 extern "C" void DebrisTransformPoint(NUVEC *out, NUVEC *in) {
-    out->x = ((debris_mtx._00 * in->x + debris_mtx._10 * in->y) + debris_mtx._20 * in->z) + debris_mtx._30;
-    out->y = ((debris_mtx._01 * in->x + debris_mtx._11 * in->y) + debris_mtx._21 * in->z) + debris_mtx._31;
-    out->z = ((debris_mtx._02 * in->x + debris_mtx._12 * in->y) + debris_mtx._22 * in->z) + debris_mtx._32;
+    NUMTX *matrix = &debris_mtx;
+    out->x = ((matrix->_00 * in->x + matrix->_10 * in->y) + matrix->_20 * in->z) + matrix->_30;
+    out->y = ((matrix->_01 * in->x + matrix->_11 * in->y) + matrix->_21 * in->z) + matrix->_31;
+    out->z = ((matrix->_02 * in->x + matrix->_12 * in->y) + matrix->_22 * in->z) + matrix->_32;
 }
 
 extern "C" void DebrisCreateD3DBuffers(void) {

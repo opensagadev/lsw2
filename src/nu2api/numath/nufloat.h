@@ -10,10 +10,12 @@ void NuEquivTollerance(float f);
 float NuFloor(float f);
 float NuFmod(float a, float b);
 
-/* Clears the sign bit in memory rather than using fabs (NuEquiv, NuMtxAlignZ). */
+/* Clears the sign bit as an integer rather than using fabs (NuEquiv, NuMtxAlignZ). */
 static __inline float NuFabs(float f) {
-    *(int *)&f &= 0x7fffffff;
-    return f;
+    float r;
+
+    *(int *)&r = *(int *)&f & 0x7fffffff;
+    return r;
 }
 
 /* Division that yields 0 when either operand is 0 (both are tested, see NuQuatSlerp). */

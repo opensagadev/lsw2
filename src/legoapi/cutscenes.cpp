@@ -66,7 +66,7 @@ extern "C" {
     extern float Fade;
     extern unsigned char g_unk03735f0c;
     extern int g_unk03735c24;
-    extern instNUGCUTSCENE *g_unk033abd4c;
+    extern instNUGCUTSCENE *cutscene_load_instance;
     extern int nuvideo_global_vbcnt;
     extern AREASAVE g_unk03710c9c[];
     extern float g_unk0066b3b8;
@@ -607,13 +607,13 @@ static void bgAckStreamCutScene(BGPROCINFO *info) {
 }
 
 static void bgLoadStreamCutScene(BGPROCINFO *info) {
-    if (g_unk033abd4c) {
+    if (cutscene_load_instance) {
         instNuGCutSceneServiceLoad();
     }
 }
 
 extern "C" void Cut_BGLoadManager(void) {
-    if (g_unk033abd4c && !stream_cut_issued) {
+    if (cutscene_load_instance && !stream_cut_issued) {
         stream_cut_issued = 1;
         bgPostRequest(bgLoadStreamCutScene, bgAckStreamCutScene, NULL, 0);
     }

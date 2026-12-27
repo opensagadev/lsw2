@@ -14,6 +14,7 @@
 FILE *PCBuildUserFilePath(const char *name, const char *directory, int flags, const char *mode);
 int *PCGetConfigTable(void);
 void GetMasterConfigData(void);
+void SetMasterConfigData(void);
 
 void pc_saveconfig(void);
 
@@ -333,7 +334,7 @@ static void NuConfigWriteFile(void) {
 
     NuFileGetCurrentDirectory(olddir);
     NuFileSetCurrentDirectory("");
-    NuEmptyFolded();
+    SetMasterConfigData();
     NuConfigWrite("nuconfig.txt", PCGetConfigTable());
     NuFileSetCurrentDirectory(olddir);
 }

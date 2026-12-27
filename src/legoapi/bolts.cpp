@@ -48,7 +48,7 @@ struct GIZSPINNER_s;
 
 extern "C" {
     extern NUVEC ShadNorm;
-    extern int g_unk00683c5c;
+    extern int IgnoreWallSplines;
 
     void PlaySfx(char *name, NUVEC *position);
     int LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared);
@@ -589,7 +589,7 @@ static int BoltRayCast(BOLT *bolt, NUVEC *start, NUVEC *movement, float radius) 
 
     NuVecAdd(&end, start, movement);
     if (WORLD->area_index == 0x11) {
-        g_unk00683c5c = 1;
+        IgnoreWallSplines = 1;
     }
     if (NewRayCast(start, movement, radius, 0)) {
         bolt->hit_platform = TerrainPlatId();
@@ -602,7 +602,7 @@ static int BoltRayCast(BOLT *bolt, NUVEC *start, NUVEC *movement, float radius) 
         hit = 0;
     }
     bolt->ray_end = end;
-    g_unk00683c5c = 0;
+    IgnoreWallSplines = 0;
     return hit;
 }
 

@@ -6,6 +6,7 @@
 #include "nu2api/nucore/numem.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 
 #include "nu2api/nu3d/nucamera.h"
@@ -99,7 +100,7 @@ typedef struct TERRAIN_SPHERE {
 
 static TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8];
 i16 TerrImpact;
-static TERRAIN_LAST_IMPACT TerrLastImpact;
+TERRAIN_LAST_IMPACT TerrLastImpact;
 static NUVEC TerrImpactPos;
 static NUVEC TerrImpactNormal;
 static int PlatCodeCallback;
@@ -126,14 +127,14 @@ static int PlatSkinMaxSize;
 int SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
 static TERRAIN_POLYGON_INFO *TerrainCastAuxPolygon = 0;
 float EShadY = 0;
-static int terrhitflags = 0;
+int terrhitflags;
 static TERRAIN_SPHERE SphereData[16] = {0};
 static TERRAIN_POLYGON_INFO *ShadRoofPoly = 0;
 static int PlatCrush = 0;
 static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
-static float GetSurfaceInfoRoofHeight = 0;
+float GetSurfaceInfoRoofHeight;
 static NUVEC4 tertempvec4 = {0};
-static NUVEC TerrWallNorm = {0};
+NUVEC TerrWallNorm;
 static int WallSplCount = 0;
 float TerrainShadowHeight = 0;
 static u8 TerrWallTab[4] = {0};
@@ -153,7 +154,7 @@ static void *TerrOverRideScan = 0;
 static int curPickInst = 0;
 static NUVEC PlatImpactNorm = {0};
 static i16 castnum = 0;
-static NUVEC GetSurfaceInfoWaterNormal = {0};
+NUVEC GetSurfaceInfoWaterNormal;
 
 void TerrainSetImpactData(void *records, int *count, int max_records);
 void TerrainSetPlatConnectTol(float tolerance);
@@ -182,8 +183,8 @@ void NewScanRot(NUVEC *position, int terrain_mask);
 float NewShadow(NUVEC *ppos, float size, float ytol, int extramask);
 void NewTerrHitInfo(unsigned char *info);
 void NewRayCastGetImpactNormal(NUVEC *normal);
-static int IgnoreWallSplines = 0;
-static int WallSplinesOnly = 0;
+int IgnoreWallSplines = 0;
+int WallSplinesOnly = 0;
 void ScanWallSplineTerrain(int scan_type, int terrain_mask, int scan_flags);
 /* Appends a candidate shape to the scan list; under a non-unit object scale it appends a scaled copy from ScaleTerrain. */
 #define TERRAIN_STORE_SCAN_SHAPE(source, group)                                                                                            \
@@ -212,18 +213,18 @@ void ScanWallSplineTerrain(int scan_type, int terrain_mask, int scan_flags);
             ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;                                                        \
             ScaleTerrain[scaled_shape_count].vertices[3].y =                                                                               \
                 (source->vertices[3].y + group->origin.y) * TerI->inverse_object_scale - group->origin.y;                                  \
-            inverse = NuFdiv(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +                                                   \
-                                           TerI->object_scale_sq * source->normals[1].y * source->normals[1].y +                           \
-                                           source->normals[1].z * source->normals[1].z));                                                  \
+            inverse = NuFdiv(1.0f, NuFsqrt((source->normals[1].x * source->normals[1].x) +                                                 \
+                                           (TerI->object_scale_sq * source->normals[1].y * source->normals[1].y) +                         \
+                                           (source->normals[1].z * source->normals[1].z)));                                                \
             ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse;                                                \
             ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;                           \
             ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse;                                                \
         } else {                                                                                                                           \
             ScaleTerrain[scaled_shape_count].normals[1].y = 65536.0f;                                                                      \
         }                                                                                                                                  \
-        inverse = NuFdiv(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +                                                       \
-                                       TerI->object_scale_sq * source->normals[0].y * source->normals[0].y +                               \
-                                       source->normals[0].z * source->normals[0].z));                                                      \
+        inverse = NuFdiv(1.0f, NuFsqrt((source->normals[0].x * source->normals[0].x) +                                                     \
+                                       (TerI->object_scale_sq * source->normals[0].y * source->normals[0].y) +                             \
+                                       (source->normals[0].z * source->normals[0].z)));                                                    \
         ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse;                                                    \
         ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse;                               \
         ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse;                                                    \
@@ -872,7 +873,7 @@ void TerrSetPlatScanDist(float distance) {
 void TerrainPlatformNewUpdate(void) {
     int i;
     float corner;
-    float force;
+
     float min_x;
     float min_z;
     float max_x;
@@ -903,46 +904,46 @@ void TerrainPlatformNewUpdate(void) {
     if (CurrentTerrain == NULL) {
         return;
     }
-    min_x = (-global_camera.mtx._00 * 0.25f - global_camera.mtx._20 * 0.25f) * TerrPlatScanDist;
-    max_x = (-global_camera.mtx._00 * 0.25f - global_camera.mtx._20 * 0.25f) * TerrPlatScanDist;
-    min_z = (-global_camera.mtx._02 * 0.25f - global_camera.mtx._22 * 0.25f) * TerrPlatScanDist;
-    max_z = (-global_camera.mtx._02 * 0.25f - global_camera.mtx._22 * 0.25f) * TerrPlatScanDist;
-    corner = (global_camera.mtx._20 - global_camera.mtx._00 * 0.35f) * TerrPlatScanDist;
+    min_x = (-global_camera.mtx._00 * 0.25f - (global_camera.mtx._20 * 0.25f)) * TerrPlatScanDist;
+    max_x = (-global_camera.mtx._00 * 0.25f - (global_camera.mtx._20 * 0.25f)) * TerrPlatScanDist;
+    min_z = (-global_camera.mtx._02 * 0.25f - (global_camera.mtx._22 * 0.25f)) * TerrPlatScanDist;
+    max_z = (-global_camera.mtx._02 * 0.25f - (global_camera.mtx._22 * 0.25f)) * TerrPlatScanDist;
+    corner = (global_camera.mtx._20 - (global_camera.mtx._00 * 0.35f)) * TerrPlatScanDist;
     if (corner < min_x) {
         min_x = corner;
     }
     if (corner > max_x) {
         max_x = corner;
     }
-    corner = (global_camera.mtx._22 - global_camera.mtx._02 * 0.35f) * TerrPlatScanDist;
+    corner = (global_camera.mtx._22 - (global_camera.mtx._02 * 0.35f)) * TerrPlatScanDist;
     if (corner < min_z) {
         min_z = corner;
     }
     if (corner > max_z) {
         max_z = corner;
     }
-    corner = (global_camera.mtx._20 + global_camera.mtx._00 * 0.35f) * TerrPlatScanDist;
+    corner = (global_camera.mtx._20 + (global_camera.mtx._00 * 0.35f)) * TerrPlatScanDist;
     if (corner < min_x) {
         min_x = corner;
     }
     if (corner > max_x) {
         max_x = corner;
     }
-    corner = (global_camera.mtx._22 + global_camera.mtx._02 * 0.35f) * TerrPlatScanDist;
+    corner = (global_camera.mtx._22 + (global_camera.mtx._02 * 0.35f)) * TerrPlatScanDist;
     if (corner < min_z) {
         min_z = corner;
     }
     if (corner > max_z) {
         max_z = corner;
     }
-    corner = (global_camera.mtx._00 * 0.25f - global_camera.mtx._20 * 0.25f) * TerrPlatScanDist;
+    corner = ((global_camera.mtx._00 * 0.25f) - (global_camera.mtx._20 * 0.25f)) * TerrPlatScanDist;
     if (corner < min_x) {
         min_x = corner;
     }
     if (corner > max_x) {
         max_x = corner;
     }
-    corner = (global_camera.mtx._02 * 0.25f - global_camera.mtx._22 * 0.25f) * TerrPlatScanDist;
+    corner = ((global_camera.mtx._02 * 0.25f) - (global_camera.mtx._22 * 0.25f)) * TerrPlatScanDist;
     if (corner < min_z) {
         min_z = corner;
     }
@@ -976,16 +977,15 @@ void TerrainPlatformNewUpdate(void) {
                     if (CurrentTerrain->platforms[index].bounce_frames > 124) {
                         CurrentTerrain->platforms[index].bounce_velocity +=
                             CurrentTerrain->platforms[index].bounce_impulse -
-                            CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
+                            (CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity);
                     } else {
                         CurrentTerrain->platforms[index].bounce_velocity =
                             (1.0f - CurrentTerrain->platforms[index].bounce_damping) * CurrentTerrain->platforms[index].bounce_velocity;
                     }
-                    force = -CurrentTerrain->platforms[index].bounce_offset;
-                    force *= NuFabs(CurrentTerrain->platforms[index].bounce_offset);
                     CurrentTerrain->platforms[index].bounce_velocity +=
-                        force * CurrentTerrain->platforms[index].bounce_spring * 0.5f -
-                        CurrentTerrain->platforms[index].bounce_offset * CurrentTerrain->platforms[index].bounce_spring;
+                        ((float)(-CurrentTerrain->platforms[index].bounce_offset) * NuFabs(CurrentTerrain->platforms[index].bounce_offset) *
+                         CurrentTerrain->platforms[index].bounce_spring * 0.5f) -
+                        (CurrentTerrain->platforms[index].bounce_offset * CurrentTerrain->platforms[index].bounce_spring);
                     CurrentTerrain->platforms[index].bounce_offset += CurrentTerrain->platforms[index].bounce_velocity;
                     --CurrentTerrain->platforms[index].bounce_frames;
                     CurrentTerrain->platforms[index].scene_object->_31 += CurrentTerrain->platforms[index].bounce_offset;
@@ -1322,9 +1322,9 @@ void RotateVec(NUVEC *source, NUVEC *destination) {
 }
 
 void DeRotateTerrain(TERRAIN_POLYGON_INFO *surface) {
+    float rotated_z;
     float relative_z;
     float relative_x;
-    float rotated_z;
     float pitch;
     float sin_pitch;
     float cos_pitch;
@@ -1768,7 +1768,7 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
                     while (batch->header.kind >= 0) {
                         count = batch->header.count;
                         shape = batch->polygons;
-                        for (; count != 0; --count, ++shape) {
+                        for (; count > 0; --count, ++shape) {
                             float length;
                             float inverse;
 
@@ -2237,12 +2237,13 @@ float NewShadowEx(NUVEC *position, float unused, float height_above, float roof_
     castnum = -1;
     TerrainShadowFloorIndex = -1;
     TerrainShadowHeight = 2000000.0f;
-    EShadY = 2000000.0f;
-    GetSurfaceInfoRoofHeight = 2000000.0f;
+
     TerrainCastAuxPolygon = NULL;
     TerrainWaterCastIndex = 0;
     GetSurfaceInfoWaterNormal.y = 1.0f;
     EShadPoly = NULL;
+    EShadY = 2000000.0f;
+    GetSurfaceInfoRoofHeight = 2000000.0f;
     ShadRoofPoly = NULL;
     TerrainSurfaceClass = 0;
     ShadNorm.y = 1.0f;
@@ -2276,7 +2277,8 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
     NUVEC edge_direction;
     NUVEC cylinder_side;
     NUVEC line_cross_vector;
-    float horizontal_length_sq_wide;
+
+    float distance_sq;
     float negative_start_radius;
     // Reject an edge when both endpoints lie outside the swept sphere's
     // expanded bounds. Once an edge is rejected this way, its endpoint bits
@@ -2300,7 +2302,7 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
     // a and b are scratch values that the stages below reuse in turn.
     edge_direction.x = TerI->transformed_vertices[second_vertex].x - TerI->transformed_vertices[first_vertex].x;
     edge_direction.y = TerI->transformed_vertices[second_vertex].y - TerI->transformed_vertices[first_vertex].y;
-    a = horizontal_length_sq_wide = edge_direction.x * edge_direction.x + edge_direction.y * edge_direction.y;
+    a = edge_direction.x * edge_direction.x + edge_direction.y * edge_direction.y;
 
     // An almost vertical edge has no stable radial cylinder in the XY plane.
     // It can only overlap the sphere at the start of the sweep when it crosses
@@ -2344,9 +2346,10 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
         return 0;
     }
 
-    b = NuFdiv(b, a) * b;
+    distance_sq = NuFdiv(b, a) * b;
     edge_direction.z = TerI->transformed_vertices[second_vertex].z - TerI->transformed_vertices[first_vertex].z;
-    edge_length = NuFsqrt(edge_direction.z * edge_direction.z + horizontal_length_sq_wide);
+    edge_length =
+        NuFsqrt((edge_direction.x * edge_direction.x) + (edge_direction.y * edge_direction.y) + (edge_direction.z * edge_direction.z));
     a = NuFdiv(1.0f, edge_length);
     edge_direction.x *= a;
     edge_direction.y *= a;
@@ -2354,14 +2357,13 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
 
     horizontal_perpendicular.x = -edge_direction.y;
     horizontal_perpendicular.y = edge_direction.x;
+    b = horizontal_perpendicular.x * horizontal_perpendicular.x + horizontal_perpendicular.y * horizontal_perpendicular.y;
     line_cross_vector.x = -TerI->transformed_vertices[first_vertex].x;
     line_cross_vector.y = -TerI->transformed_vertices[first_vertex].y;
     line_cross_vector.z = -TerI->transformed_vertices[first_vertex].z;
     NuVecCross(&line_cross_vector, &line_cross_vector, &edge_direction);
 
-    hit_distance =
-        -NuFdiv(line_cross_vector.y * horizontal_perpendicular.y + line_cross_vector.x * horizontal_perpendicular.x,
-                horizontal_perpendicular.x * horizontal_perpendicular.x + horizontal_perpendicular.y * horizontal_perpendicular.y);
+    hit_distance = -NuFdiv(line_cross_vector.y * horizontal_perpendicular.y + line_cross_vector.x * horizontal_perpendicular.x, b);
 
     // This normal lies in the plane formed by the edge and the movement axis.
     // Its z component tells how far along the sweep the cylinder surface is
@@ -2369,9 +2371,9 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
     cylinder_side.x = horizontal_perpendicular.y * edge_direction.z;
     cylinder_side.y = -(horizontal_perpendicular.x * edge_direction.z);
     cylinder_side.z = horizontal_perpendicular.x * edge_direction.y - horizontal_perpendicular.y * edge_direction.x;
-    cylinder_side.z = NuFdiv(cylinder_side.z, NuFsqrt(cylinder_side.x * cylinder_side.x + cylinder_side.y * cylinder_side.y +
-                                                      cylinder_side.z * cylinder_side.z));
-    height_offset = NuFdiv(NuFsqrt(TerI->collision_radius_sq - b), cylinder_side.z);
+    height_offset = NuFsqrt(cylinder_side.x * cylinder_side.x + cylinder_side.y * cylinder_side.y + cylinder_side.z * cylinder_side.z);
+    cylinder_side.z = NuFdiv(cylinder_side.z, height_offset);
+    height_offset = NuFdiv(NuFsqrt(TerI->collision_radius_sq - distance_sq), cylinder_side.z);
 
     if (height_offset < 0.0f) {
         hit_distance = height_offset + hit_distance;
@@ -2379,10 +2381,9 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
         hit_distance = hit_distance - height_offset;
     }
     if (hit_distance >= 0.0f && hit_distance <= TerI->movement_length) {
-        const float start_x = -TerI->transformed_vertices[first_vertex].x;
-        const float start_y = -TerI->transformed_vertices[first_vertex].y;
-        b = start_x * edge_direction.x + start_y * edge_direction.y +
-            (hit_distance - TerI->transformed_vertices[first_vertex].z) * edge_direction.z;
+        b = ((float)(-TerI->transformed_vertices[first_vertex].x) * edge_direction.x) +
+            ((float)(-TerI->transformed_vertices[first_vertex].y) * edge_direction.y) +
+            ((hit_distance - TerI->transformed_vertices[first_vertex].z) * edge_direction.z);
         if (b > 0.0f && b <= edge_length) {
             if (NuFdiv(hit_distance, TerI->movement_length) < TerI->hit_time) {
                 TerI->hit_type = TERRAIN_HIT_TYPE_CYLINDER;
@@ -2437,9 +2438,9 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
                 TerI->hit_type = TERRAIN_HIT_TYPE_CYLINDER | TERRAIN_HIT_TYPE_SECOND_NORMAL;
                 TerI->hit_time = a - TerI->collision_radius;
                 inverse_distance = 1.0f / a;
-                TerI->movement_normal.x = -edge_direction.x * inverse_distance;
-                TerI->movement_normal.y = -edge_direction.y * inverse_distance;
-                TerI->movement_normal.z = -edge_direction.z * inverse_distance;
+                TerI->movement_normal.x = -(inverse_distance * edge_direction.x);
+                TerI->movement_normal.y = -(inverse_distance * edge_direction.y);
+                TerI->movement_normal.z = -(inverse_distance * edge_direction.z);
                 return 1;
             }
         }
@@ -2734,25 +2735,25 @@ int HitWallSpline() {
         normal.x = WallSplList[i + 1].position.z - WallSplList[i].position.z;
         normal.z = WallSplList[i].position.x - WallSplList[i + 1].position.x;
         NuVecNorm(&normal, &normal);
-        end_distance = ((TerI->movement.x + TerI->position.x - WallSplList[i].position.x) * normal.x) +
-                       ((TerI->movement.z + TerI->position.z - WallSplList[i].position.z) * normal.z) - TerI->collision_radius;
-        start_distance = ((TerI->position.x - WallSplList[i].position.x) * normal.x) +
-                         ((TerI->position.z - WallSplList[i].position.z) * normal.z) - TerI->collision_radius;
+        end_distance = (TerI->position.x + TerI->movement.x - WallSplList[i].position.x) * normal.x +
+                       (TerI->position.z + TerI->movement.z - WallSplList[i].position.z) * normal.z - TerI->collision_radius;
+        start_distance = (TerI->position.x - WallSplList[i].position.x) * normal.x +
+                         (TerI->position.z - WallSplList[i].position.z) * normal.z - TerI->collision_radius;
         if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -TerI->collision_radius) {
             edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
             edge.z = WallSplList[i + 1].position.z - WallSplList[i].position.z;
             if (start_distance < 0.0f) {
                 time = start_distance;
-                closest.x = TerI->position.x - (normal.x * start_distance) - (normal.x * TerI->collision_radius);
-                closest.z = TerI->position.z - (normal.z * start_distance) - (normal.z * TerI->collision_radius);
+                closest.x = TerI->position.x - normal.x * start_distance - normal.x * TerI->collision_radius;
+                closest.z = TerI->position.z - normal.z * start_distance - normal.z * TerI->collision_radius;
             } else {
                 time = start_distance / (start_distance - end_distance);
-                closest.x = ((TerI->movement.x * time) + TerI->position.x) - (normal.x * TerI->collision_radius);
-                closest.z = ((TerI->movement.z * time) + TerI->position.z) - (normal.z * TerI->collision_radius);
+                closest.x = TerI->movement.x * time + TerI->position.x - normal.x * TerI->collision_radius;
+                closest.z = TerI->movement.z * time + TerI->position.z - normal.z * TerI->collision_radius;
             }
-            distance = ((closest.x - WallSplList[i].position.x) * edge.x) + ((closest.z - WallSplList[i].position.z) * edge.z);
+            distance = (closest.x - WallSplList[i].position.x) * edge.x + (closest.z - WallSplList[i].position.z) * edge.z;
             if (distance >= -0.00005f) {
-                root = (-edge.x * (closest.x - WallSplList[i + 1].position.x)) - ((closest.z - WallSplList[i + 1].position.z) * edge.z);
+                root = -edge.x * (closest.x - WallSplList[i + 1].position.x) - (closest.z - WallSplList[i + 1].position.z) * edge.z;
                 if (root >= -0.00005f && time < TerI->hit_time) {
                     if (start_distance > 0.0f) {
                         TerI->hit_type = TERRAIN_HIT_TYPE_FACE;
@@ -2760,16 +2761,16 @@ int HitWallSpline() {
                         TerI->hit_type = TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_FACE;
                     }
                     TerI->hit_time = time;
-                    TerrWallInfo = 1;
                     TerI->movement_normal.x = normal.x;
                     TerI->movement_normal.y = normal.y;
                     TerI->movement_normal.z = normal.z;
                     TerI->terrain_group_index = -1;
                     TerI->shape_adjusted = 4;
                     TerI->surface = NULL;
+                    hit = 1.0f;
+                    TerrWallInfo = 1;
                     TerrWallTab[0] = WallSplList[i].material[0];
                     TerrWallTab[1] = WallSplList[i].material[1];
-                    hit = 1.0f;
                 }
             }
         }
@@ -2787,10 +2788,10 @@ int HitWallSpline() {
         edge.y = 0.0f;
         edge.z = TerI->movement.z;
         NuVecNorm(&edge, &edge);
-        distance = ((WallSplList[i].position.x - TerI->position.x) * edge.x) + ((WallSplList[i].position.z - TerI->position.z) * edge.z);
+        distance = (WallSplList[i].position.x - TerI->position.x) * edge.x + (WallSplList[i].position.z - TerI->position.z) * edge.z;
         if (distance >= 0.0f) {
-            closest.x = (edge.x * distance) + TerI->position.x;
-            closest.z = (edge.z * distance) + TerI->position.z;
+            closest.x = edge.x * distance + TerI->position.x;
+            closest.z = edge.z * distance + TerI->position.z;
             if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >=
                 (WallSplList[i].position.x - closest.x) * (WallSplList[i].position.x - closest.x) +
                     (WallSplList[i].position.z - closest.z) * (WallSplList[i].position.z - closest.z)) {
@@ -2800,89 +2801,89 @@ int HitWallSpline() {
                 distance = distance - root;
                 if (distance >= -0.0005f &&
                     distance * distance <= TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z) {
-                    root = NuFsqrt(TerI->movement.x * TerI->movement.x + (TerI->movement.z * TerI->movement.z));
+                    root = NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z);
                     swept_time = NuFdiv(distance, root);
                     if (swept_time < 0.0f) {
                         swept_time = 0.0f;
                     }
                     if (swept_time < TerI->hit_time) {
-                        normal.x = (edge.x * distance) + TerI->position.x - WallSplList[i].position.x;
-                        normal.z = (edge.z * distance) + TerI->position.z - WallSplList[i].position.z;
+                        normal.x = edge.x * distance + TerI->position.x - WallSplList[i].position.x;
+                        normal.z = edge.z * distance + TerI->position.z - WallSplList[i].position.z;
                         NuVecNorm(&normal, &normal);
                         TerI->hit_type = 1;
                         TerI->hit_time = swept_time;
-                        TerrWallInfo = 1;
                         TerI->movement_normal.x = normal.x;
                         TerI->movement_normal.y = normal.y;
                         TerI->movement_normal.z = normal.z;
                         TerI->shape_adjusted = 4;
                         TerI->terrain_group_index = -1;
                         TerI->surface = NULL;
+                        hit = 1.0f;
+                        TerrWallInfo = 1;
                         TerrWallTab[0] = WallSplList[i].material[0];
                         TerrWallTab[1] = WallSplList[i].material[1];
-                        hit = 1.0f;
                     }
                 } else {
-                    distance = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
-                               (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
-                    if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= distance) {
+                    root = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
+                           (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
+                    if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= root) {
                         normal.x = TerI->position.x - WallSplList[i].position.x;
                         normal.z = TerI->position.z - WallSplList[i].position.z;
                         NuVecNorm(&normal, &normal);
                         TerI->hit_type = 0x11;
-                        TerI->hit_time = (NuFsqrt(distance) - TerI->collision_radius) - 0.0005f;
-                        TerrWallInfo = 1;
+                        TerI->hit_time = NuFsqrt(root) - TerI->collision_radius - 0.0005f;
                         TerI->movement_normal.x = normal.x;
                         TerI->movement_normal.y = normal.y;
                         TerI->movement_normal.z = normal.z;
                         TerI->shape_adjusted = 4;
                         TerI->terrain_group_index = -1;
                         TerI->surface = NULL;
+                        hit = 1.0f;
+                        TerrWallInfo = 1;
                         TerrWallTab[0] = WallSplList[i].material[0];
                         TerrWallTab[1] = WallSplList[i].material[1];
-                        hit = 1.0f;
                     }
                 }
             } else {
-                distance = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
-                           (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
-                if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= distance) {
+                root = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
+                       (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
+                if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= root) {
                     normal.x = TerI->position.x - WallSplList[i].position.x;
                     normal.z = TerI->position.z - WallSplList[i].position.z;
                     NuVecNorm(&normal, &normal);
                     TerI->hit_type = 0x11;
-                    TerI->hit_time = (NuFsqrt(distance) - TerI->collision_radius) - 0.0005f;
-                    TerrWallInfo = 1;
+                    TerI->hit_time = NuFsqrt(root) - TerI->collision_radius - 0.0005f;
                     TerI->movement_normal.x = normal.x;
                     TerI->movement_normal.y = normal.y;
                     TerI->movement_normal.z = normal.z;
                     TerI->shape_adjusted = 4;
                     TerI->terrain_group_index = -1;
                     TerI->surface = NULL;
+                    hit = 1.0f;
+                    TerrWallInfo = 1;
                     TerrWallTab[0] = WallSplList[i].material[0];
                     TerrWallTab[1] = WallSplList[i].material[1];
-                    hit = 1.0f;
                 }
             }
         } else {
-            distance = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
-                       (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
-            if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= distance) {
+            root = (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
+                   (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z);
+            if ((TerI->collision_radius + 0.0005f) * (TerI->collision_radius + 0.0005f) >= root) {
                 normal.x = TerI->position.x - WallSplList[i].position.x;
                 normal.z = TerI->position.z - WallSplList[i].position.z;
                 NuVecNorm(&normal, &normal);
                 TerI->hit_type = 0x11;
-                TerI->hit_time = (NuFsqrt(distance) - TerI->collision_radius) - 0.0005f;
-                TerrWallInfo = 1;
+                TerI->hit_time = NuFsqrt(root) - TerI->collision_radius - 0.0005f;
                 TerI->movement_normal.x = normal.x;
                 TerI->movement_normal.y = normal.y;
                 TerI->movement_normal.z = normal.z;
                 TerI->shape_adjusted = 4;
                 TerI->terrain_group_index = -1;
                 TerI->surface = NULL;
+                hit = 1.0f;
+                TerrWallInfo = 1;
                 TerrWallTab[0] = WallSplList[i].material[0];
                 TerrWallTab[1] = WallSplList[i].material[1];
-                hit = 1.0f;
             }
         }
     }
@@ -2914,7 +2915,7 @@ int HitTerrain() {
 
     HitWallSpline();
 
-    TerI->horizontal_movement_length = NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z);
+    TerI->horizontal_movement_length = NuFsqrt(TerI->movement.x * TerI->movement.x + (TerI->movement.z * TerI->movement.z));
 
     for (;;) {
         while (scan[0] > 0) {
@@ -3049,7 +3050,8 @@ void ScanWallSplineTerrain(int scan_type, int terrain_mask, int scan_flags) {
                 min_z = TerI->position.z + TerI->movement.z - 0.02f - TerI->collision_radius;
                 max_z = TerI->position.z + 0.02f + TerI->collision_radius;
             }
-            NuFsqrt((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z));
+            scan_radius = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
+            NuFsqrt(scan_radius);
             break;
     }
     terminator[0] = 0;
@@ -3417,7 +3419,7 @@ void ScanTerrain(int scan_type, int terrain_mask, int scan_flags) {
                             vertices[3].y = shape->vertices[3].y;
                             vertices[3].z = shape->vertices[3].z;
                             vertices[3].w = 0.0f;
-                            NuVec4MtxTransformVU0(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
+                            NuVec4MtxTransformH(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
                         } else {
                             vertices[3] = vertices[2];
                         }
@@ -3606,21 +3608,21 @@ void ScanTerrain(int scan_type, int terrain_mask, int scan_flags) {
 }
 
 void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-    const float deflection = -(normal->x * movement->x) - normal->z * movement->z - normal->y * movement->y + 0.0003f;
+    const float deflection = (normal->x * -movement->x) + (normal->z * -movement->z) + (normal->y * -movement->y) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
     result->y = normal->y * deflection + movement->y;
     result->z = normal->z * deflection + movement->z;
 }
 
 void FullDeflectSmallY(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-    const float deflection = -(normal->x * movement->x) - normal->z * movement->z - normal->y * movement->y + 0.0003f;
+    const float deflection = (normal->x * -movement->x) + (normal->z * -movement->z) + (normal->y * -movement->y) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
     result->y = normal->y * deflection * TerrWallDeflectYScale + movement->y;
     result->z = normal->z * deflection + movement->z;
 }
 
 int FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-    const float deflection = -(normal->x * movement->x) - normal->z * movement->z - normal->y * movement->y + 0.0003f;
+    const float deflection = (normal->x * -movement->x) + (normal->z * -movement->z) + (normal->y * -movement->y) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
     result->y = normal->y * deflection + movement->y;
     result->z = normal->z * deflection + movement->z;
@@ -3628,7 +3630,7 @@ int FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
 }
 
 void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-    const float reflection = -(normal->x * movement->x) - normal->z * movement->z - normal->y * movement->y;
+    const float reflection = (normal->x * -movement->x) + (normal->z * -movement->z) + (normal->y * -movement->y);
     result->x = normal->x * reflection * 2.0f + movement->x;
     result->y = normal->y * reflection * 2.0f + movement->y;
     result->z = normal->z * reflection * 2.0f + movement->z;
@@ -3771,8 +3773,9 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
         TERRAIN_POLYGON_INFO *surface = TerI->surface;
         if (surface != NULL) {
-            walkable_normal_y = TerI->movement_normal.x * surface->normals[0].x + TerI->movement_normal.y * surface->normals[0].y +
-                                TerI->movement_normal.z * surface->normals[0].z;
+            walkable_normal_y = TerI->movement_normal.x * TerI->surface->normals[0].x +
+                                TerI->movement_normal.y * TerI->surface->normals[0].y +
+                                TerI->movement_normal.z * TerI->surface->normals[0].z;
         } else {
             walkable_normal_y = 0.707f;
         }
@@ -3926,11 +3929,13 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                 CurTrackInfo->impact_normal = TerI->impact_normal;
             } else {
                 float contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
+                float lift;
                 TerI->position.x += response_normal.x * contact_push;
                 TerI->position.y += response_normal.y * contact_push;
                 TerI->position.z += response_normal.z * contact_push;
-                TerI->position.y += response_normal.y * 0.01f;
-                TerI->movement.y += response_normal.y * 0.01f;
+                lift = response_normal.y * 0.01f;
+                TerI->position.y += lift;
+                TerI->movement.y += lift;
 
                 FullDeflect(&response_normal, &TerI->movement, &TerI->movement);
                 FullDeflect(&TerI->impact_normal, movement, movement);
@@ -4036,10 +4041,10 @@ int TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, int platform_index,
     saved_movement = TerI->movement;
     saved_group = TerI->terrain_group_index;
     saved_surface = TerI->surface;
-    saved_time = TerI->hit_time;
-    saved_unclamped_time = TerI->unclamped_hit_time;
     saved_hit_type = TerI->hit_type;
     saved_scan_group = TerI->scan_group_index;
+    saved_time = TerI->hit_time;
+    saved_unclamped_time = TerI->unclamped_hit_time;
     saved_movement_normal = TerI->movement_normal;
     saved_impact_normal = TerI->impact_normal;
     TerI->movement.x = position->x - TerI->position.x;
@@ -4159,8 +4164,8 @@ int TerrainPlatformEmbedded(NUVEC *movement_delta) {
                             CurrentTerrain->platforms[platform_index].previous_matrix._31;
             tertempvec4.z = old_query->position.z - CurrentTerrain->platforms[platform_index].previous_matrix._32;
             tertempvec4.w = 1.0f;
-            NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
-            NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[platform_index].scene_object);
+            NuVec4MtxTransformH(&tertempvec4, &tertempvec4, &tertempmat);
+            NuVec4MtxTransformH(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[platform_index].scene_object);
             TerI->movement.x = (old_query->position.x - tertempvec4.x) * 1.3f;
             TerI->movement.y = (old_query->position.y - (TerI->inverse_object_scale * tertempvec4.y + TerI->collision_radius)) * 1.3f;
             TerI->movement.z = (old_query->position.z - tertempvec4.z) * 1.3f;
@@ -4192,7 +4197,7 @@ int TerrainPlatformEmbedded(NUVEC *movement_delta) {
                         NuVec4MtxTransformVU0x3(vertices, vertices, TERRAIN_GROUP_MATRIX(group));
                         if (source->normals[1].y < 65535.0f) {
                             TERRAIN_LOAD_VERTEX(vertices[3], source->vertices[3]);
-                            NuVec4MtxTransformVU0(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
+                            NuVec4MtxTransformH(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
                         } else {
                             vertices[3] = vertices[2];
                         }
@@ -4267,7 +4272,7 @@ int TerrainPlatformEmbedded(NUVEC *movement_delta) {
                     NuVec4MtxTransformVU0x3(vertices, vertices, TERRAIN_GROUP_MATRIX(group));
                     if (source->normals[1].y < 65535.0f) {
                         TERRAIN_LOAD_VERTEX(vertices[3], source->vertices[3]);
-                        NuVec4MtxTransformVU0(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
+                        NuVec4MtxTransformH(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
                     } else {
                         vertices[3] = vertices[2];
                     }
@@ -4817,7 +4822,7 @@ int PlatformChecks(int count, NUVEC *movement) {
     i16 *output;
     i16 *input;
     float tolerance;
-    TERRAIN_GROUP *group;
+
     int platform_index;
     float platform_z;
     int clear;
@@ -4854,18 +4859,16 @@ int PlatformChecks(int count, NUVEC *movement) {
     TerI->platform_position = old_query->position;
     if (CurTrackInfo != NULL && (CurTrackInfo->flags & TERRAIN_TRACK_FLAG_CONNECTED)) {
         if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-            float height;
             NuMtxInvRSS(&tertempmat, &CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix);
             tertempvec4.x = old_query->position.x - CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix._30;
-            tertempvec4.y = (old_query->position.y - TerI->collision_radius) * TerI->object_scale -
+            tertempvec4.y = ((old_query->position.y - TerI->collision_radius) * TerI->object_scale) -
                             CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix._31;
             tertempvec4.z = old_query->position.z - CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix._32;
             tertempvec4.w = 1.0f;
-            NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
-            NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object);
+            NuVec4MtxTransformH(&tertempvec4, &tertempvec4, &tertempmat);
+            NuVec4MtxTransformH(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object);
             TerI->platform_position.x = tertempvec4.x;
-            height = tertempvec4.y * TerI->inverse_object_scale;
-            TerI->platform_position.y = height + TerI->collision_radius;
+            TerI->platform_position.y = (tertempvec4.y * TerI->inverse_object_scale) + TerI->collision_radius;
             TerI->platform_position.z = tertempvec4.z;
         } else {
             TerI->platform_position.x += CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object->_30 -
@@ -4896,27 +4899,20 @@ int PlatformChecks(int count, NUVEC *movement) {
     }
     TerI->platform_position.y = TerI->position.y - TerI->collision_radius;
     TerI = old_query;
-    if (query->hit_type == 0) {
+    if (query->hit_type == 0 || NuFabs(query->platform_normal.y - query->platform_position.y - TerI->collision_radius) > TerConTol * 0.5f ||
+        query->movement_normal.y < 0.707f) {
         NuScratchRelease();
         return count;
     }
-    if (NuFabs(query->platform_normal.y - query->platform_position.y - TerI->collision_radius) > TerConTol * 0.5f) {
-        NuScratchRelease();
-        return count;
-    }
-    if (query->movement_normal.y < 0.707f) {
-        NuScratchRelease();
-        return count;
-    }
-    group = &CurrentTerrain->groups[query->terrain_group_index];
-    platform_index = group->scene_index;
-    if (movement->y > TerConTol * 0.5f && movement->y > TerConTol * 0.5f + CurrentTerrain->platforms[platform_index].scene_object->_31 -
+    platform_index = CurrentTerrain->groups[query->terrain_group_index].scene_index;
+    if (movement->y > TerConTol * 0.5f && movement->y > (TerConTol * 0.5f) + CurrentTerrain->platforms[platform_index].scene_object->_31 -
                                                             CurrentTerrain->platforms[platform_index].previous_matrix._31) {
         NuScratchRelease();
         return count;
     }
-    if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
-        CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+    if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 &&
+        CurrentTerrain->groups[query->terrain_group_index].chunk_type == 1) {
+        CurrentTerrain->platforms[CurrentTerrain->groups[query->terrain_group_index].scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
     }
     TerI->platform_position.x = query->platform_position.x;
     if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
@@ -4929,7 +4925,7 @@ int PlatformChecks(int count, NUVEC *movement) {
     points[0].x = TerI->platform_position.x - TerI->position.x;
     points[0].y = TerI->platform_position.y - TerI->position.y;
     points[0].z = platform_z - TerI->position.z;
-    points[0].w = NuFsqrt(points[0].x * points[0].x + points[0].y * points[0].y + points[0].z * points[0].z);
+    points[0].w = NuFsqrt((points[0].x * points[0].x) + (points[0].y * points[0].y) + (points[0].z * points[0].z));
     points[0].x = NuFdiv(points[0].x, points[0].w);
     points[0].y = NuFdiv(points[0].y, points[0].w);
     points[0].z = NuFdiv(points[0].z, points[0].w);
@@ -4938,27 +4934,27 @@ int PlatformChecks(int count, NUVEC *movement) {
     points[1].z = TerI->position.z;
     clear = TerrainPlatformMoveCheck(&TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
     if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
-        TERRAIN_GROUP *hit_group = &CurrentTerrain->groups[TerI->terrain_group_index];
-        if (hit_group->chunk_type == 1) {
-            CurTrackInfo->platform_index = hit_group->scene_index;
+        if (CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == 1) {
+            CurTrackInfo->platform_index = CurrentTerrain->groups[TerI->terrain_group_index].scene_index;
         }
-        if (TerI->platform_normal.y * points[0].y + TerI->platform_normal.x * points[0].x + TerI->platform_normal.z * points[0].z < -0.7f) {
+        if ((TerI->platform_normal.y * points[0].y) + (TerI->platform_normal.x * points[0].x) + (TerI->platform_normal.z * points[0].z) <
+            -0.7f) {
             clear = 1;
         }
     }
     --count;
     if (clear == 0 && count > 0) {
-        dist = (TerI->position.x - points[1].x) * points[0].x + (TerI->position.y - points[1].y) * points[0].y +
-               (TerI->position.z - points[1].z) * points[0].z;
+        dist = ((TerI->position.x - points[1].x) * points[0].x) + ((TerI->position.y - points[1].y) * points[0].y) +
+               ((TerI->position.z - points[1].z) * points[0].z);
         if (dist < points[0].w && FullDeflectTest(&TerI->platform_normal, (NUVEC *)&points[0].x, &TerI->platform_position)) {
-            dist2 =
-                points[0].x * TerI->platform_position.x + points[0].y * TerI->platform_position.y + points[0].z * TerI->platform_position.z;
+            dist2 = (points[0].x * TerI->platform_position.x) + (points[0].y * TerI->platform_position.y) +
+                    (points[0].z * TerI->platform_position.z);
             if (dist2 > 0.0f) {
                 dist2 = (points[0].w - dist) / dist2;
                 if (dist2 < (float)0.8f) {
-                    TerI->platform_position.x = TerI->platform_position.x * dist2 + TerI->position.x;
-                    TerI->platform_position.y = TerI->platform_position.y * dist2 + TerI->position.y;
-                    TerI->platform_position.z = TerI->platform_position.z * dist2 + TerI->position.z;
+                    TerI->platform_position.x = (TerI->platform_position.x * dist2) + TerI->position.x;
+                    TerI->platform_position.y = (TerI->platform_position.y * dist2) + TerI->position.y;
+                    TerI->platform_position.z = (TerI->platform_position.z * dist2) + TerI->position.z;
                 }
             }
         }

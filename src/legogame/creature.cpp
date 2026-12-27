@@ -152,7 +152,7 @@ extern "C" {
     extern unsigned char (*LevelCharacterTypeIDFn)(char *name);
 
     extern float g_unk0064d4d4;
-    extern float g_unk0064d534;
+    extern float FORCEGLOWTIME;
     extern float g_unk0063c9c0;
     extern float g_unk0063c9c4;
     extern int drawcharactermodel_locatorsupdated;
@@ -223,7 +223,7 @@ extern "C" {
     extern int drawcharactermodel_keepmergeaction;
     extern int movegamecamera_forcesock;
     extern unsigned char g_unk00643a4a;
-    extern char *g_unk0064c82c; /* a flag for each room of the level: it is visible */
+    extern unsigned char *RoomVisible; /* a flag for each room of the level: it is visible */
     void CancelSpecialAttack(GAMEOBJECT *obj);
     int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
                         float *distance);
@@ -243,7 +243,7 @@ extern "C" {
     int GetRefObj(int object);
     int GetThrowLocator(GAMEOBJECT *object);
     float AnimListFrame(CHARACTER_MODEL_LAYERS *model, int animation, int index);
-    extern int g_unk00683c5c;
+    extern int IgnoreWallSplines;
     extern float g_unk0063c9c8;
     extern float g_unk0063c9cc;
     extern float g_unk0064100c;
@@ -1861,7 +1861,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                              (obj->character_data->move_fn == Move_SPEEDERBIKE || obj->character_data->move_fn == Move_FIGHTER) &&
                              !(obj->character_data->game_character->flags & CHARACTER_GAME_HAS_NO_TURN) &&
                              obj->character_data->game_character->hover_height > 0.0f)) {
-                            g_unk00683c5c = 1;
+                            IgnoreWallSplines = 1;
                         }
                         TerrainSetImpactData(impacts, &impact_count, MAX_IMPACTS);
                         if (obj->flags_ef0 & 0x80) {
@@ -1913,7 +1913,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                         NewTerrainScaleYMask(&position, &movement, (u8 *)&obj->terrain_contact_mask, object_index, threshold,
                                              obj->collision_radius, obj->collision_y_scale, 0, 0, terrain_mask);
                         terrain_moved = 1;
-                        g_unk00683c5c = 0;
+                        IgnoreWallSplines = 0;
                         for (i = 0; i < excluded_count; i++) {
                             PlatOnOff(excluded[i], 1);
                         }
@@ -4621,7 +4621,7 @@ extern "C" int DrawGameObjectsProcess(int unknown) {
             mtx._31 += obj->character_bottom * obj->origin_scale;
         }
         obj->transform = mtx;
-        if (obj->in_portal && !g_unk0064c82c[obj->portal_room]) {
+        if (obj->in_portal && !RoomVisible[obj->portal_room]) {
             obj->model_draw_result = 0;
             continue;
         }
@@ -4770,7 +4770,7 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
     if (obj->player.glow_alpha > 0.0f && obj->player.glow_radius > 0.0f && WORLD->level_objects[obj->player.glow_model].active &&
         !(obj->character_data->game_character->flags & 0x400)) {
         DrawForceGlowSprite(&obj->player.glow_position, obj->player.glow_radius, obj->player.glow_model,
-                            obj->player.glow_alpha / g_unk0064d534);
+                            obj->player.glow_alpha / FORCEGLOWTIME);
     }
     if (g_unk00643a0e) {
         FUN_00421210(obj, 0x207, obj->character_data->game_character->head_locator, obj->player.locator_matrices, obj->reflection_active,
@@ -4868,7 +4868,7 @@ void DrawGameObjectsDraw() {
         } else if (obj->player.force_highlight_only && obj->player.glow_alpha > 0.0f && obj->player.glow_radius > 0.0f &&
                    WORLD->level_objects[obj->player.glow_model].active && !(obj->character_data->game_character->flags & 0x400)) {
             DrawForceGlowSprite(&obj->player.glow_position, obj->player.glow_radius, obj->player.glow_model,
-                                obj->player.glow_alpha / g_unk0064d534);
+                                obj->player.glow_alpha / FORCEGLOWTIME);
         }
         if (obj->snake_body) {
             DrawSnakeBody(obj);

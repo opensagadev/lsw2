@@ -30,9 +30,6 @@ static __inline float GCutFabs(float f) {
 /* Streaming cutscenes share this many load buffers (2: each gets one of its own). */
 int NumCommonStreamingBuffers = 2;
 
-/* The cutscene whose next part is loading. */
-instNUGCUTSCENE *g_unk033abd4c;
-
 int g_unk033abd94;
 
 /* The curves NuGCutLocatorIsVisble_3 extracts: the visibility curve of a 4-curve
@@ -2635,40 +2632,40 @@ void instNuGCutSceneServiceLoad(void) {
     VARIPTR buff;
     VARIPTR endbuff;
 
-    if (g_unk033abd4c == NULL || g_unk033abd94 != 0 || g_unk033abd4c->cutscene == NULL) {
+    if (cutscene_load_instance == NULL || g_unk033abd94 != 0 || cutscene_load_instance->cutscene == NULL) {
         return;
     }
-    NuStrCpy(path, g_unk033abd4c->cutscene->filename);
+    NuStrCpy(path, cutscene_load_instance->cutscene->filename);
     dot = NuStrStr(path, ".");
     NuStrCpy(extension, dot);
-    tens = (g_unk033abd4c->chain_index + 1) / 10;
-    units = (g_unk033abd4c->chain_index + 1) % 10;
+    tens = (cutscene_load_instance->chain_index + 1) / 10;
+    units = (cutscene_load_instance->chain_index + 1) % 10;
     if (tens != 0) {
         *dot++ = '0' + tens;
     }
     *dot++ = '0' + units;
     NuStrCpy(dot, extension);
-    buff = g_unk033abd4c->load_buffer;
-    g_unk033abd4c->load_buffer.voidptr = NULL;
+    buff = cutscene_load_instance->load_buffer;
+    cutscene_load_instance->load_buffer.voidptr = NULL;
     if (buff.voidptr != NULL) {
-        g_unk033abd4c->load_in_progress = 1;
-        endbuff.intaddr = buff.intaddr + g_unk033abd4c->cutscene->buffer_size;
+        cutscene_load_instance->load_in_progress = 1;
+        endbuff.intaddr = buff.intaddr + cutscene_load_instance->cutscene->buffer_size;
         NuGCutSceneLoad(path, &buff, &endbuff, 1);
-        g_unk033abd4c->next_loaded = 1;
-        if (g_unk033abd4c->chain_index == 0 && g_unk033abd4c->cutscene->preload) {
-            instNuGCutSceneSwapBuffers(g_unk033abd4c, 1);
+        cutscene_load_instance->next_loaded = 1;
+        if (cutscene_load_instance->chain_index == 0 && cutscene_load_instance->cutscene->preload) {
+            instNuGCutSceneSwapBuffers(cutscene_load_instance, 1);
             if (NumCommonStreamingBuffers < 2) {
-                copyAnims(g_unk033abd4c->cutscene, (NUGCUTSCENE *)g_unk033abd4c->cutscene->streambuff[1]);
+                copyAnims(cutscene_load_instance->cutscene, (NUGCUTSCENE *)cutscene_load_instance->cutscene->streambuff[1]);
             } else {
-                g_unk033abd4c->doublebuff = 1;
-                NewCopyAnims(g_unk033abd4c);
+                cutscene_load_instance->doublebuff = 1;
+                NewCopyAnims(cutscene_load_instance);
             }
-            g_unk033abd4c->cutscene->preload = 0;
-            g_unk033abd4c->next_loaded = 0;
-            g_unk033abd4c->chain_index = 1;
+            cutscene_load_instance->cutscene->preload = 0;
+            cutscene_load_instance->next_loaded = 0;
+            cutscene_load_instance->chain_index = 1;
         }
-        g_unk033abd4c->load_in_progress = 0;
-        g_unk033abd4c = NULL;
+        cutscene_load_instance->load_in_progress = 0;
+        cutscene_load_instance = NULL;
     }
 }
 

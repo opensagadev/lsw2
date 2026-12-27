@@ -122,7 +122,7 @@ void GameCreatureOpponentSelection(AISYS *system, int count, APIOBJECT **objects
             if ((baddy->ai->knows_about & ((u64)1 << alert_obj->object_id)) != 0) {
                 ((GAMEOBJECT *)baddy->objptr)->alert_target = alert_obj;
                 ((GAMEOBJECT *)baddy->objptr)->alert_timer = 5.0f;
-            } else if (g_unk0064c82c[((GAMEOBJECT *)baddy->objptr)->portal_room] != 0) {
+            } else if (RoomVisible[((GAMEOBJECT *)baddy->objptr)->portal_room] != 0) {
                 difference.x = alert_pos.x - ((GAMEOBJECT *)baddy)->collision_position.x;
                 if (difference.x < baddy->heardistance) {
                     difference.z = alert_pos.z - ((GAMEOBJECT *)baddy)->collision_position.z;

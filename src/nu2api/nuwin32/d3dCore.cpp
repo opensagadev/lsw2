@@ -38,7 +38,9 @@ PCDISPLAY pc_display;
 
 D3DDISPLAYMODE *pc_mode_list[256];
 int pc_mode_format[256];
-int pc_mode_count;
+extern "C" {
+    int pc_mode_count;
+}
 int pc_depth_texture_supported;
 
 extern "C" {

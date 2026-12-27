@@ -44,8 +44,8 @@ extern "C" {
     AIPATHCNXCONTROLLER *AIPathCnxControllerCreate(AIPATHCNXCONTROLSYS *sys, AISYS *aisys, AIPATH *path, char *from, char *to, char *object,
                                                    char *cutscene, char *buildit, int fakeanimid);
     void AIPathCnxControllerSetOnRange(AIPATHCNXCONTROLLER *controller, int start, int end);
-    extern char *g_unk0064c82c; /* a flag for each room of the level: it is visible */
-    extern float g_unk006457b4; /* the advantage of the present opponent over a nearer one */
+    extern unsigned char *RoomVisible; /* a flag for each room of the level: it is visible */
+    extern float g_unk006457b4;        /* the advantage of the present opponent over a nearer one */
     extern struct GameObject_s *alert_obj;
     extern NUVEC alert_pos;
     extern float alert_timer;

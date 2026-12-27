@@ -100,6 +100,17 @@ typedef struct OBJECTTABLE {
     char *name;
 } OBJECTTABLE;
 
+/* The blade of a light sabre. */
+typedef struct BLADE {
+    i16 unknown_0;
+    i16 model;               /* 0x2, of the glow around what the force moves */
+    i16 force_colour;        /* 0x4 */
+    i16 combo_effect;        /* 0x6 */
+    i16 spark_effect;        /* 0x8, where it touches the level */
+    unsigned char colour[3]; /* 0xa */
+    unsigned char unknown_d[3];
+} BLADE;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

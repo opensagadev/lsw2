@@ -137,17 +137,6 @@ typedef struct TAKEOVEROBJECT {
     unsigned char player_index; /* 0x2a */
 } TAKEOVEROBJECT;
 
-/* The blade of a light sabre. */
-typedef struct BLADE {
-    i16 unknown_0;
-    i16 model;               /* 0x2, of the glow around what the force moves */
-    i16 force_colour;        /* 0x4 */
-    i16 combo_effect;        /* 0x6 */
-    i16 spark_effect;        /* 0x8, where it touches the level */
-    unsigned char colour[3]; /* 0xa */
-    unsigned char unknown_d[3];
-} BLADE;
-
 /* An object of the level that pushes the characters out. */
 typedef struct SHOVEOBJECT {
     NUHSPECIAL *special;
@@ -181,7 +170,6 @@ extern "C" {
     extern float ZAPPEDBYFLOORHEIGHT;
     extern float MUDGRAVITY;
     extern int LukeAppGravHack;
-    PART *FUN_004399a0(GAMEOBJECT *object, NUVEC *position, float radius, int frames, int unknown);
     extern float g_unk0064d564;
     extern float g_unk0064d568;
     extern float g_unk0064d56c;
@@ -3601,8 +3589,9 @@ static PART *FUN_00490e00(GAMEOBJECT *object) {
         object->character_model->action_animations[28] == NULL) {
         return NULL;
     }
-    return FUN_004399a0(object, &object->collision_position,
-                        object->bounds_half_height > object->bounds_radius ? object->bounds_half_height : object->bounds_radius, 10, 0);
+    return FindIncomingPart(object, &object->collision_position,
+                            object->bounds_half_height > object->bounds_radius ? object->bounds_half_height : object->bounds_radius, 10,
+                            0.0f);
 }
 
 static void StartComboJump(GAMEOBJECT *object, int forwards) {

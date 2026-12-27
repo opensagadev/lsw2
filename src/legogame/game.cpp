@@ -145,8 +145,8 @@ extern "C" {
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
     void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders, int unknown);
-    extern PART *g_unk006620c4;    /* the part that hits a force object */
-    extern i16 g_unk0064cf00[][8]; /* of each blade: ?, its object, its colour */
+    extern PART *g_unk006620c4; /* the part that hits a force object */
+    extern BLADE BladeTab[];
     void NewLanguage(int language);
     void StopPadMotors(void);
     void Grabber_Reset(WORLDINFO *world);
@@ -1623,7 +1623,7 @@ static void PartCollidePC(PART *part, int three_dimensional) {
                 (object->player_controlled || !(part->flags & 0x800000))) {
                 if (object->player.character_context == 0xc || object->player.character_context == 0x19) {
                     DeflectPart(part, object, GameDeflectPartSpeed, GameDeflectPartGravity, 0,
-                                object->player.blade_index != -1 ? g_unk0064cf00[object->player.blade_index][2] : -1);
+                                object->player.blade_index != -1 ? BladeTab[object->player.blade_index].force_colour : -1);
                 } else {
                     GameCam_Judder(GameCam, 0.2f, 0, NULL);
                     ReleaseForce(object, 0);

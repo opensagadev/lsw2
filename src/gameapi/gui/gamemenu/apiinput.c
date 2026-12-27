@@ -138,7 +138,7 @@ static int g_unk00684f88;
 static int g_unk00684f90[16];
 static int g_unk00684fe4;
 static int g_unk00684ff4;
-static unsigned int g_unk03739d38;
+unsigned int g_unk03739d38;
 
 /* A string copy as the original's inlined loop. */
 static __inline void StrCopy(char *dst, char *src) {

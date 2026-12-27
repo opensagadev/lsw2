@@ -499,9 +499,9 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, int menu_id_count, int language_cou
     MenusUsed = menu_id_count + 25;
     sprintf(txt, "Menus used: %d", MenusUsed);
     MenuLanguages = language_count;
-    header_g = MENUHEADERG;
-    MenuHeader[0] = 0;
     header_r = MENUHEADERR;
+    MenuHeader[0] = 0;
+    header_g = MENUHEADERG;
     header_b = MENUHEADERB;
     if (draw_save_slots_info_fn != NULL) {
         drawslotinfofn = draw_save_slots_info_fn;

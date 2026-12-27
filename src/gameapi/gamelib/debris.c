@@ -136,7 +136,7 @@ int numspherecolldata;
 
 int numtoruscolldata;
 
-static NUVEC debris_collide_pt;
+NUVEC debris_collide_pt;
 static int debris_sort_this_stack;
 static int debris_update_this_stack;
 static int debris_sort_delay = 6;

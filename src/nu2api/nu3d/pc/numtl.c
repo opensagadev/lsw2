@@ -16,6 +16,10 @@ extern int g_unk0369d550;
 extern int pc_render_flags;
 void PCFrameLock(void);
 void PCFrameUnlock(void);
+void Unk_00571a50();
+void Unk_00571ab0();
+void Unk_00571ac0();
+void Unk_00571b80();
 
 /* A material's shader description (kept as ints in NUMTL, see numtl.h). */
 #define MTLDESC(mtl) ((NUSHADERMTLDESC *)(mtl)->desc)
@@ -475,10 +479,10 @@ static void NuMtlRenderDebugText(int renderplane) {
     if (renderplane == 16) {
         for (i = 0; i < debug_ntext; i++) {
             t = &debug_text[i];
-            NuEmptyFolded(t->font);
-            NuEmptyFolded(t->colour, t->colour2);
-            NuEmptyFolded(t->scale);
-            NuEmptyFolded(t->x << 4, t->y << 3, t->unknown_10, t->text);
+            Unk_00571ab0(t->font);
+            Unk_00571ac0(t->colour, t->colour2);
+            Unk_00571a50(t->scale);
+            Unk_00571b80(t->x << 4, t->y << 3, t->unknown_10, t->text);
         }
         debug_ntext = 0;
     }
@@ -1360,11 +1364,11 @@ void NuMtlInit(void) {
     }
     memset(mtl_store, 0, sizeof(mtl_store));
     n = 0;
+    numtl_nmtls = 0;
     for (i = 0; i < NUMTL_RENDERPLANES; i++) {
         smlist[i] = NULL;
         smtime[i] = 0;
     }
-    numtl_nmtls = 0;
     for (; n < NUMTL_RENDERPLANES; n++) {
         render_plane_order[n] = n;
         render_plane_ix[n] = n;

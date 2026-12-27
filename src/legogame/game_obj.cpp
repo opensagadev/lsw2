@@ -2469,10 +2469,10 @@ int KillGameObject(GAMEOBJECT *object, int reason) {
                         PlaySfx((char *)"exp_thermalDet", &object->collision_position);
                     }
                     break;
-                case 0x29:
+                case 0xa1:
                     part_debris = 5;
                     break;
-                case 0xa1:
+                case 0x29:
                     debris[0] = 0x7f;
                     debris[1] = 0x82;
                     break;
