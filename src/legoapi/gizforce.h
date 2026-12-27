@@ -98,7 +98,9 @@ typedef struct gizforce_s {
 
         struct {
             unsigned char finished : 1;
-            unsigned char unknown_20_1 : 7;
+            unsigned char unknown_20_1 : 1;
+            unsigned char unknown_20_2 : 1;
+            unsigned char unknown_20_3 : 5;
             unsigned char complete : 1; /* 0x21 */
             unsigned char unknown_21_1 : 1;
             unsigned char unknown_21_2 : 2;

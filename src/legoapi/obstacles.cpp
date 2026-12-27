@@ -1554,7 +1554,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
             if (obstacle->needed_for && obstacle->needed_for->locked) {
                 matrix = g_unk03735d98;
                 position = obstacle->position;
-                NuVecSub(&delta, &position, &g_unk03735dfc);
+                NuVecSub(&delta, &g_unk03735dfc, &position);
                 NuVecNorm(&direction, &delta);
                 NuVecScale(&delta, &direction, 0.2f);
                 NuVecAdd(&position, &position, &delta);
@@ -1616,9 +1616,9 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                                 t = 0.0f;
                             }
                             turn = 1.0f - t;
-                            helmet_matrix._31 += g_unk0064d5c0 * turn + g_unk0064d5c4 * t;
+                            helmet_matrix._31 += (g_unk0064d5c0 * turn) + (g_unk0064d5c4 * t);
                             helmet_matrix._31 += g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
-                            scale.x = scale.y = scale.z = g_unk0066ac18 * t + turn;
+                            scale.x = scale.y = scale.z = (g_unk0066ac18 * t) + turn;
                             NuMtxPreScale(&helmet_matrix, &scale);
                         } else if (distance < g_unk0064d5c8) {
                             helmet_matrix._31 += g_unk0064d5c0;
@@ -1627,7 +1627,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                                 t = 1.0f;
                             }
                             helmet_matrix._31 +=
-                                (1.0f - t) * (g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f));
+                                (1.0f - t) * g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
                         }
                         source = NuSpecialGetDrawMtx(&obstacle->anim_set->objects->special);
                         if (source) {

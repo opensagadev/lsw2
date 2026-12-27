@@ -233,7 +233,10 @@ typedef struct PLAYERPACKET {
         unsigned int flags_e20;
 
         struct {
-            unsigned int : 7;
+            unsigned int : 4;
+            unsigned int unknown_e20_4 : 1;
+            unsigned int unknown_e20_5 : 1;
+            unsigned int : 1;
             unsigned int combo_in_time : 1;
             unsigned int : 2;
             unsigned int mind_trick : 1; /* the force push only confuses its victim */
@@ -251,6 +254,7 @@ typedef struct PLAYERPACKET {
             unsigned int unknown_e20_25 : 1;
             unsigned int : 2;
             unsigned int unknown_e20_28 : 1;
+            unsigned int unknown_e20_29 : 1;
         };
     };
 

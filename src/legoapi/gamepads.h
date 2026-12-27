@@ -48,7 +48,19 @@ typedef struct GAMEPAD {
     RUMBLE_PACKET_RESOURCE rumble;   /* 0x40 */
     NUVEC *operator_data;            /* 0x54 */
     u16 previous_input_angle;        /* 0x58 */
-    unsigned char runtime_flags;     /* 0x5a, what the AI wants: 0x4 use the Force, 0x10 push with it */
+
+    union {
+        unsigned char runtime_flags; /* 0x5a, what the AI wants */
+
+        struct {
+            unsigned char unknown_5a_0 : 2;
+            unsigned char use_force : 1;
+            unsigned char unknown_5a_3 : 1;
+            unsigned char push_force : 1;
+            unsigned char unknown_5a_5 : 3;
+        };
+    };
+
     unsigned char unknown_5b[5];
 } GAMEPAD;
 
