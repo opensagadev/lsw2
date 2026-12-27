@@ -59,6 +59,7 @@ EXCEPTIONS = {
     "nu2api/nu3d": {"/O2": "/Ox"},
     # its literals are pooled
     "nu2api/nu3d/pc/shadergen.cpp": {"/Ox": "/O2 /Ob1"},
+    "nu2api/gamelib/pc/debris_pc.cpp": {"/O2": "/O2 /Op"},
 }
 
 

@@ -88,3 +88,17 @@ void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane) {
     out->x = direction->x / direction->y * delta + point->x;
     out->z = direction->z / direction->y * delta + point->z;
 }
+
+/* Where the line through point along direction crosses the plane z = *plane (0 without plane). */
+void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane) {
+    float delta;
+
+    if (plane != NULL) {
+        out->z = *plane;
+    } else {
+        out->z = 0.0f;
+    }
+    delta = out->z - point->z;
+    out->x = direction->x / direction->z * delta + point->x;
+    out->y = direction->y / direction->z * delta + point->y;
+}

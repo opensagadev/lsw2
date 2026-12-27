@@ -21,6 +21,38 @@ IDirect3DSurface9 *debris_rt_surface;
 
 IDirect3DVertexBuffer9 *debris_vb;
 
+/* A box the particles repeat in: its corner and its size. */
+NUVEC debris_box_origin;
+NUVEC debris_box_size;
+
+/* The matrix the batch's particles are placed with. */
+NUMTX debris_mtx;
+
+static float debris_zclip_div = 2.0f;
+static float debris_gravity_scale = 1.89f;
+
+extern "C" unsigned char g_unk0369d4f8;
+
+/* Wraps a position into the box, so particles loop around the camera. */
+extern "C" void DebrisWrapPosition(NUVEC *pos) {
+    float fx;
+    float fy;
+    float fz;
+
+    pos->x = (pos->x - debris_box_origin.x) / debris_box_size.x;
+    pos->y = (pos->y - debris_box_origin.y) / debris_box_size.y;
+    pos->z = (pos->z - debris_box_origin.z) / debris_box_size.z;
+    fx = pos->x - (float)((int)(pos->x + 65536.0f) - 0x10000);
+    pos->x = fx;
+    fy = pos->y - (float)((int)(pos->y + 65536.0f) - 0x10000);
+    pos->y = fy;
+    fz = pos->z - (float)((int)(pos->z + 65536.0f) - 0x10000);
+    pos->z = fz;
+    pos->x = debris_box_size.x * fx + debris_box_origin.x;
+    pos->y = debris_box_size.y * fy + debris_box_origin.y;
+    pos->z = debris_box_size.z * fz + debris_box_origin.z;
+}
+
 extern "C" void DebrisReleaseD3DBuffers(void) {
     if (debris_rt_surface) {
         debris_rt_surface->Release();
@@ -33,6 +65,178 @@ extern "C" void DebrisReleaseD3DBuffers(void) {
     if (debris_vb) {
         debris_vb->Release();
         debris_vb = 0;
+    }
+}
+
+/* Fills a DMA particle type's 64 quads from its effect type: for each quad, the size,
+ * rotation, jitter and colour at that point of the effect's life. Takes a DMA type from
+ * the pool the first time. */
+extern "C" void GenericDebinfoDmaTypeUpdate(debinftype *debinfo) {
+    PartHeader *Header;
+    PartList *PartData;
+    int i;
+    int j;
+    float time;
+    float dt;
+    float tt;
+    float vr;
+    float vg;
+    float vb;
+    float va;
+    float vw;
+    float vh;
+    float vrot;
+    float vjx;
+    float vjy;
+    float *sinv;
+    float *cosv;
+    float f;
+    float wq;
+    float hq;
+    float hh;
+    float ca;
+    float sb;
+    float cc;
+    float cd;
+    float se;
+    float ce;
+    float x0;
+    float y0;
+    float x1;
+    float y1;
+
+    if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
+        return;
+    }
+    if (debinfo->DmaDebTypePointer == NULL) {
+        debinfo->DmaDebTypePointer = DmaDebTypes[freeDmaDebType];
+        freeDmaDebType++;
+    }
+    Header = (PartHeader *)debinfo->DmaDebTypePointer;
+    Header->ZClip = debinfo->grav;
+    time = (float)((unsigned int)(int)debinfo->u1 & 0x1ff);
+    Header->u0 = time * 0.003921569f;
+    time = (float)((unsigned int)(int)debinfo->v1 & 0x1ff);
+    Header->v0 = time * 0.003921569f;
+    time = (float)((unsigned int)(int)debinfo->u2 & 0x1ff);
+    Header->u1 = time * 0.003921569f;
+    time = (float)((unsigned int)(int)debinfo->v2 & 0x1ff);
+    Header->v1 = time * 0.003921569f;
+    for (i = 0; i < 64; i++) {
+        vh = 0.0f;
+        vw = 0.0f;
+        vrot = 0.0f;
+        va = 0.0f;
+        vb = 0.0f;
+        vg = 0.0f;
+        vr = 0.0f;
+        time = (float)i / 64.0f;
+        for (j = 0; j < 7; j++) {
+            if (debinfo->wslot[j].t <= time && debinfo->wslot[j + 1].t >= time) {
+                dt = debinfo->wslot[j + 1].t - debinfo->wslot[j].t;
+                tt = time - debinfo->wslot[j].t;
+                if (tt == 0.0f) {
+                    vw = debinfo->wslot[j].w;
+                } else {
+                    vw = (debinfo->wslot[j + 1].w - debinfo->wslot[j].w) * (tt / dt) + debinfo->wslot[j].w;
+                }
+                break;
+            }
+        }
+        for (j = 0; j < 7; j++) {
+            if (debinfo->hslot[j].t <= time && debinfo->hslot[j + 1].t >= time) {
+                dt = debinfo->hslot[j + 1].t - debinfo->hslot[j].t;
+                tt = time - debinfo->hslot[j].t;
+                if (tt == 0.0f) {
+                    vh = debinfo->hslot[j].h;
+                } else {
+                    vh = (debinfo->hslot[j + 1].h - debinfo->hslot[j].h) * (tt / dt) + debinfo->hslot[j].h;
+                }
+                break;
+            }
+        }
+        for (j = 0; j < 7; j++) {
+            if (debinfo->rotslot[j].t <= time && debinfo->rotslot[j + 1].t >= time) {
+                dt = debinfo->rotslot[j + 1].t - debinfo->rotslot[j].t;
+                tt = time - debinfo->rotslot[j].t;
+                if (tt == 0.0f) {
+                    vrot = debinfo->rotslot[j].r;
+                } else {
+                    vrot = (debinfo->rotslot[j + 1].r - debinfo->rotslot[j].r) * (tt / dt) + debinfo->rotslot[j].r;
+                }
+                break;
+            }
+        }
+        vjx = NU_SIN_LUT((int)(time * debinfo->jibxfreq * 65536.0f)) * debinfo->jibxamp;
+        vjy = NU_SIN_LUT((int)(time * debinfo->jibyfreq * 65536.0f)) * debinfo->jibyamp;
+        PartData = &((PartHeader *)debinfo->DmaDebTypePointer)->Data[i];
+        vw = vw * 0.8f;
+        vh = vh * 0.8f;
+        cosv = &NuTrigTable[((int)(vrot + 16384.0f) >> 1) & 0x7fff];
+        wq = vw / 4.0f;
+        ca = wq * *cosv;
+        sinv = &NuTrigTable[((int)vrot >> 1) & 0x7fff];
+        hq = vh / 4.0f;
+        sb = hq * *sinv;
+        x0 = vjx - (sb + ca);
+        cc = wq * *sinv;
+        cd = hq * *cosv;
+        y0 = (cc - cd) + vjy;
+        x1 = (ca - sb) + vjx;
+        y1 = vjy - (cd + cc);
+        hh = vh / 2.0f;
+        se = hh * *sinv;
+        ce = hh * *cosv;
+        PartData->p0.x = x0 / 2048.0f;
+        PartData->p0.y = y0 / 2048.0f;
+        PartData->p0.z = 0.0f;
+        PartData->p1.x = x1 / 2048.0f;
+        PartData->p1.y = y1 / 2048.0f;
+        PartData->p1.z = 0.0f;
+        PartData->p2.x = (se + x1) / 2048.0f;
+        PartData->p2.y = (ce + y1) / 2048.0f;
+        PartData->p2.z = 0.0f;
+        for (j = 0; j < 7; j++) {
+            if (debinfo->colslot[j].t <= time && debinfo->colslot[j + 1].t >= time) {
+                dt = debinfo->colslot[j + 1].t - debinfo->colslot[j].t;
+                tt = time - debinfo->colslot[j].t;
+                if (tt == 0.0f) {
+                    vr = debinfo->colslot[j].r;
+                    vg = debinfo->colslot[j].g;
+                    vb = debinfo->colslot[j].b;
+                } else {
+                    vr = (float)(debinfo->colslot[j + 1].r - debinfo->colslot[j].r) * (tt / dt) + debinfo->colslot[j].r;
+                    vg = (float)(debinfo->colslot[j + 1].g - debinfo->colslot[j].g) * (tt / dt) + debinfo->colslot[j].g;
+                    vb = (float)(debinfo->colslot[j + 1].b - debinfo->colslot[j].b) * (tt / dt) + debinfo->colslot[j].b;
+                }
+                break;
+            }
+        }
+        vr = vr * 2.0f;
+        if (vr > 255.0) {
+            vr = 255.0f;
+        }
+        vg = vg * 2.0f;
+        if (vg > 255.0) {
+            vg = 255.0f;
+        }
+        vb = vb * 2.0f;
+        if (vb > 255.0) {
+            vb = 255.0f;
+        }
+        for (j = 0; j < 7; j++) {
+            if (debinfo->alpslot[j].t <= time && debinfo->alpslot[j + 1].t >= time) {
+                dt = debinfo->alpslot[j + 1].t - debinfo->alpslot[j].t;
+                tt = time - debinfo->alpslot[j].t;
+                if (tt == 0.0f) {
+                    va = debinfo->alpslot[j].a;
+                } else {
+                    va = (debinfo->alpslot[j + 1].a - debinfo->alpslot[j].a) * (tt / dt) + debinfo->alpslot[j].a;
+                }
+                break;
+            }
+        }
+        PartData->colour = ((((int)va << 8 | (int)vr) << 8 | (int)vg) << 8) | (int)vb;
     }
 }
 
@@ -104,11 +308,235 @@ extern "C" void *DebrisInitDmaDebType(void *buffer, int *size) {
     return hdr;
 }
 
+/* Transforms a point by the batch's matrix. */
+extern "C" void DebrisTransformPoint(NUVEC *out, NUVEC *in) {
+    out->x = ((debris_mtx._00 * in->x + debris_mtx._10 * in->y) + debris_mtx._20 * in->z) + debris_mtx._30;
+    out->y = ((debris_mtx._01 * in->x + debris_mtx._11 * in->y) + debris_mtx._21 * in->z) + debris_mtx._31;
+    out->z = ((debris_mtx._02 * in->x + debris_mtx._12 * in->y) + debris_mtx._22 * in->z) + debris_mtx._32;
+}
+
 extern "C" void DebrisCreateD3DBuffers(void) {
     DebrisReleaseD3DBuffers();
     d3dCreateVertexBuffer(0x258000, 0x208, 0, 0, (void **)&debris_vb);
     d3dCreateTexture(pc_display.pp.BackBufferWidth >> 1, pc_display.pp.BackBufferHeight >> 1, 1, 1, 0x15, 0, (void **)&debris_rt_texture);
     debris_rt_texture->GetSurfaceLevel(0, &debris_rt_surface);
+}
+
+extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float ltime, NUMTX *mtx, float distortx,
+                                   float distorty, int mode, float camcutoff) {
+    D3DXMATRIX scale;
+    uv1deb *deb;
+    PartList *quad;
+    NUVEC *pp;
+    NUVEC pa;
+    NUVEC pb;
+    NUVEC pc;
+    NUVEC pd;
+    NUVEC pos;
+    float g;
+    float zclip;
+    unsigned int colour;
+    float dt;
+    float dist;
+    float tx;
+    float ty;
+    float tz;
+    float u0;
+    float v0;
+    float u1;
+    float v1;
+    int idx;
+    int cur;
+    int nverts;
+    int i;
+    char same = 0;
+    char used;
+
+    if (g_unk0369d4f8 & 2) {
+        return NULL;
+    }
+    deb = (uv1deb *)((char *)start + 0x20);
+    zclip = hdr->ZClip;
+    g = zclip / debris_zclip_div;
+    D3DXMatrixScaling(&scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
+    NuMtxCalcDebrisFaceOn(&debris_mtx);
+    u0 = hdr->u0;
+    v0 = hdr->v0;
+    u1 = hdr->u1;
+    v1 = hdr->v1;
+    if (debris_nbatches > 0) {
+        same = 1;
+        if (debris_batches[debris_nbatches - 1].mtl.tid != mtl->tid) {
+            same = 0;
+        }
+        if (debris_batches[debris_nbatches - 1].mtl.fxid != mtl->fxid) {
+            same = 0;
+        }
+        if (debris_batches[debris_nbatches - 1].mtl.sort_pri != mtl->sort_pri) {
+            same = 0;
+        }
+        if (mtl->attrib.alpha != debris_batches[debris_nbatches - 1].mtl.attrib.alpha) {
+            same = 0;
+        }
+        if (mtl->attrib.zmode != debris_batches[debris_nbatches - 1].mtl.attrib.zmode) {
+            same = 0;
+        }
+        if (mtl->attrib.uvmode != debris_batches[debris_nbatches - 1].mtl.attrib.uvmode) {
+            same = 0;
+        }
+        if (mtl->attrib.cull != debris_batches[debris_nbatches - 1].mtl.attrib.cull) {
+            same = 0;
+        }
+        if (mtl->attrib.afail != debris_batches[debris_nbatches - 1].mtl.attrib.afail) {
+            same = 0;
+        }
+        if (mtl->attrib.atst != debris_batches[debris_nbatches - 1].mtl.attrib.atst) {
+            same = 0;
+        }
+        if (debris_batches[debris_nbatches - 1].glass != (char)(mtl->fxid == 0x82)) {
+            same = 0;
+        }
+        if (debris_batches[debris_nbatches - 1].distortx != distortx) {
+            same = 0;
+        }
+        if (debris_batches[debris_nbatches - 1].distorty != distorty) {
+            same = 0;
+        }
+        if (same) {
+            cur = debris_nbatches - 1;
+            if (cur >= 0x200) {
+                return deb;
+            }
+        }
+    }
+    if (!same) {
+        cur = debris_nbatches;
+        if (cur >= 0x200) {
+            return deb;
+        }
+        debris_batches[cur].start = debris_nverts;
+        memcpy(&debris_batches[cur].mtl, mtl, sizeof(NUMTL));
+        debris_batches[cur].nverts = 0;
+        if (mtl->fxid == 0x82) {
+            debris_glass_used = 1;
+            debris_batches[cur].glass = 1;
+        } else {
+            debris_batches[cur].glass = 0;
+        }
+        debris_batches[cur].distortx = distortx;
+        debris_batches[cur].distorty = distorty;
+    }
+    nverts = debris_nverts;
+    used = 0;
+    for (i = 0x20; i != 0; i--) {
+        dt = ltime - deb->time;
+        idx = (int)(dt * deb->etime);
+        if ((idx & 0xffffffc0) == 0) {
+            used = 1;
+            pos.x = dt * deb->mx + deb->x;
+            pos.y = ((debris_gravity_scale * dt) * dt * g + (deb->my * dt)) + deb->y;
+            pos.z = dt * deb->mz + deb->z;
+            tx = pos.x * mtx->_00 + pos.y * mtx->_10 + pos.z * mtx->_20;
+            ty = pos.x * mtx->_01 + pos.y * mtx->_11 + pos.z * mtx->_21;
+            tz = pos.x * mtx->_02 + pos.y * mtx->_12 + pos.z * mtx->_22;
+            debris_mtx._30 = tx + mtx->_30;
+            debris_mtx._31 = ty + mtx->_31;
+            debris_mtx._32 = tz + mtx->_32;
+            if (mode == 6) {
+                DebrisWrapPosition((NUVEC *)&debris_mtx._30);
+            }
+            dist = ed_camera_plane[0] * debris_mtx._30 + ed_camera_plane[1] * debris_mtx._31 + ed_camera_plane[2] * debris_mtx._32 +
+                   ed_camera_plane[3];
+            if (dist < camcutoff) {
+                deb++;
+                continue;
+            }
+            quad = &hdr->Data[idx];
+            colour = quad->colour;
+            pp = &quad->p0;
+            DebrisTransformPoint(&pa, pp);
+            pp++;
+            debris_verts[nverts].pos = pa;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 0.0f;
+                debris_verts[nverts].v = 1.0f;
+            } else {
+                debris_verts[nverts].u = u1;
+                debris_verts[nverts].v = v1;
+            }
+            debris_nverts++;
+            nverts++;
+            DebrisTransformPoint(&pb, pp);
+            pp++;
+            debris_verts[nverts].pos = pb;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 0.0f;
+                debris_verts[nverts].v = 0.0f;
+            } else {
+                debris_verts[nverts].u = u1;
+                debris_verts[nverts].v = v0;
+            }
+            debris_nverts++;
+            nverts++;
+            DebrisTransformPoint(&pc, pp);
+            pp++;
+            debris_verts[nverts].pos = pc;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 1.0f;
+                debris_verts[nverts].v = 0.0f;
+            } else {
+                debris_verts[nverts].u = u0;
+                debris_verts[nverts].v = v0;
+            }
+            debris_nverts++;
+            nverts++;
+            debris_verts[nverts].pos = pa;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 0.0f;
+                debris_verts[nverts].v = 1.0f;
+            } else {
+                debris_verts[nverts].u = u1;
+                debris_verts[nverts].v = v1;
+            }
+            debris_nverts++;
+            nverts++;
+            debris_verts[nverts].pos = pc;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 1.0f;
+                debris_verts[nverts].v = 0.0f;
+            } else {
+                debris_verts[nverts].u = u0;
+                debris_verts[nverts].v = v0;
+            }
+            debris_nverts++;
+            nverts++;
+            pd.x = pc.x - pb.x + pa.x;
+            pd.y = pc.y - pb.y + pa.y;
+            pd.z = pc.z - pb.z + pa.z;
+            debris_verts[nverts].pos = pd;
+            debris_verts[nverts].diffuse = colour;
+            if (mtl->fxid == 0x82) {
+                debris_verts[nverts].u = 1.0f;
+                debris_verts[nverts].v = 1.0f;
+            } else {
+                debris_verts[nverts].u = u0;
+                debris_verts[nverts].v = v1;
+            }
+            debris_nverts++;
+            nverts++;
+            debris_batches[cur].nverts += 6;
+        }
+        deb++;
+    }
+    if (used && !same) {
+        debris_nbatches++;
+    }
+    return deb;
 }
 
 extern "C" {

@@ -80,3 +80,9 @@ void bgProcInit(void) {
         bg_thread = CreateThread(NULL, 0x10000, bgThreadMain, NULL, 0, &bg_threadid);
     }
 }
+
+void NuFrameEndBgLoadPS(int min_delay) {
+    if (bg_active != NULL || NuLstGetNext(bg_list, NULL) != NULL) {
+        Sleep(1);
+    }
+}

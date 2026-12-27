@@ -9,5 +9,6 @@ float NuInfiniteLineToPointDistSqr(NUVEC *s, NUVEC *e, NUVEC *pnt);
 
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane);
 void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane);
+void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, float *plane);
 
 #endif
