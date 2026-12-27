@@ -31,6 +31,9 @@ extern "C" {
     extern int party_under_cover;
     extern unsigned char aicreature_sets_alive[16];
     int CanFightLikeAJedi(struct GameObject_s *object);
+    AIPATHCNXCONTROLLER *AIPathCnxControllerCreate(AIPATHCNXCONTROLSYS *sys, AISYS *aisys, AIPATH *path, char *from, char *to, char *object,
+                                                   char *cutscene, char *buildit, int fakeanimid);
+    void AIPathCnxControllerSetOnRange(AIPATHCNXCONTROLLER *controller, int start, int end);
 #ifdef __cplusplus
 }
 #endif

@@ -119,10 +119,11 @@ typedef struct WORLDINFO_s {
     int ai_loaded;                   /* 0x0268 */
     AISYS *ai_sys;                   /* 0x026c */
     int script_processor_count;      /* 0x0270 */
-    unsigned char unknown_274[0x7d8 - 0x274];
-    struct AITRIGGERSETSYS_s *ai_trigger_set; /* 0x07d8 */
-    struct AILOCATORGROUPSYS *locator_groups; /* 0x07dc */
-    struct GIZTURRETSYS_s *turret_sys;        /* 0x07e0 */
+    unsigned char unknown_274[0x7d4 - 0x274];
+    AIPATHCNXCONTROLSYS *ai_path_cnx_control_sys; /* 0x07d4 */
+    struct AITRIGGERSETSYS_s *ai_trigger_set;     /* 0x07d8 */
+    struct AILOCATORGROUPSYS *locator_groups;     /* 0x07dc */
+    struct GIZTURRETSYS_s *turret_sys;            /* 0x07e0 */
     unsigned char unknown_7e4[4];
     int unknown_7e8; /* 0x07e8, without it there are no force objects */
     unsigned char unknown_7ec[0x7f8 - 0x7ec];

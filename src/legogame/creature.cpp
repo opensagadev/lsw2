@@ -2169,8 +2169,8 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     obj->flags_ef0 &= ~0x63000327;
     obj->portal_flags &= ~0xff400076;
     obj->portal_flags |= 2;
-    obj->unknown_ef8 = 1000000000.0f;
-    obj->unknown_efc = 1000000000.0f;
+    obj->gravity_height = 1000000000.0f;
+    obj->scale_override = 1000000000.0f;
     obj->extra_layer_mask = 0;
     obj->ai_packet.move_range = DEFAULT_MOVE_RANGE;
     obj->ai_packet.move_range_returning = 0;

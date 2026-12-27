@@ -11,6 +11,11 @@ extern "C" {
 #include "gameapi/effects/objects/part.h"
     void KillParts(GAMEOBJECT *object, int, int, int, int);
     int KillGameObject(GAMEOBJECT *object, int reason);
+    extern float GameDeflectPartGravity;
+    extern float GameDeflectPartSpeed;
+    void PartCollide_3D(PART *part);
+    void MakeThrowVector(NUVEC *velocity, NUVEC *from, NUVEC *to, NUVEC *to_velocity, float speed, float gravity);
+
     void SetKillPartMom(NUVEC *momentum);
     void PartStop_Flickerer(PART *part);
     int PartDraw_Flickerer(PART *part);

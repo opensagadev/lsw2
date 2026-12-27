@@ -496,7 +496,9 @@ typedef struct GameObject_s {
             unsigned int can_hit_force_objects : 1;
             unsigned int : 1;
             unsigned int can_attack : 1;
-            unsigned int : 9;
+            unsigned int : 7;
+            unsigned int engage_predictive : 1;
+            unsigned int : 1;
             unsigned int respawnable : 1;
             unsigned int respawn_at_origin : 1;
             unsigned int : 3;
@@ -528,12 +530,13 @@ typedef struct GameObject_s {
             unsigned int deflect_players_part : 1;
             unsigned int : 2;
             unsigned int doomed_escape_take_damage : 1;
-            unsigned int : 3;
+            unsigned int still_take_hit : 1;
+            unsigned int : 2;
             unsigned int walk_backwards : 1;
             unsigned int head_turn_restricted : 1;
             unsigned int : 4;
             unsigned int flags_ef0_bit_18 : 1;
-            unsigned int : 1;
+            unsigned int invulnerable : 1;
             unsigned int can_pull_levers : 1;
             unsigned int not_with_party : 1;
             unsigned int : 5;
@@ -586,8 +589,8 @@ typedef struct GameObject_s {
     float ai_update_distance;                     /* 0xeec */
     float shadow_opacity;                         /* 0xef0 */
     float shadow_radius;                          /* 0xef4 */
-    float unknown_ef8;                            /* 0xef8 */
-    float unknown_efc;                            /* 0xefc */
+    float gravity_height;                         /* 0xef8, from the script, 1e9 for none */
+    float scale_override;                         /* 0xefc, the same */
     struct CABLE_s *cable;                        /* 0xf00 */
     unsigned int flags_1044;                      /* 0xf04 */
     unsigned int layer_mask;                      /* 0xf08 */

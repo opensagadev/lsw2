@@ -48,6 +48,13 @@ typedef struct AISTATE_s {
     NULISTHDR refscripts;
 } AISTATE;
 
+/* AISCRIPTPROCESS.action_data1 of the engage actions */
+#define AIENGAGE_OFFSCREEN 1          /* fire at what is off the screen */
+#define AIENGAGE_KEEP_RANGE 2         /* "minrange": do not come nearer */
+#define AIENGAGE_NO_FIRE_IN_MINICUT 4 /* hold the fire during a mini cut */
+#define AIENGAGE_CIRCLE 8             /* go round the opponent */
+#define AIENGAGE_BACKING_OFF 0x10     /* too near, walking backwards */
+
 typedef struct APIOBJECT_s APIOBJECT;
 typedef struct AIPACKET_s AIPACKET;
 
@@ -576,27 +583,25 @@ typedef struct AIMESSAGESYS_s {
     NULISTHDR used_messages;
 } AIMESSAGESYS;
 
-/* A path connection a game object (cutscene, shootable, puzzle or message) opens and closes
- * (game/gameai.cpp's AIPathCnxController*; 0xb4 bytes). */
+/* A path connection that a game object opens and closes: a special, a cut scene or something to build. */
 typedef struct AIPATHCNXCONTROLLER_s {
-    /* 0x00 */ NULISTLNK lnk;
-    /* 0x08 */ AIPATHCNX *cnx;
-    /* 0x0c */ NUHSPECIAL hspecial;
-    /* 0x18 */ struct instNUGCUTSCENE_s *cutscene;
-    /* 0x1c */ void *shootable;
-    /* 0x20 */ void *puzzle;
-    /* 0x24 */ AIMESSAGE *message;
-    /* 0x28 */ unsigned int on_flags;
-    /* 0x2c */ unsigned int off_flags;
-    /* 0x30 */ unsigned int bitfield[32];
-    /* 0xb0:0 */ unsigned int dir : 1;
-    /* 0xb0:1 */ unsigned int bothways : 1;
-    /* 0xb0:2 */ unsigned int checkvisible : 1;
-    /* 0xb0:3 */ unsigned int on_open : 1;
-    /* 0xb0:4 */ unsigned int off_open : 1;
+    NULISTLNK lnk;                      /* 0x00 */
+    AIPATHCNX *cnx;                     /* 0x08 */
+    NUHSPECIAL hspecial;                /* 0x0c */
+    struct instNUGCUTSCENE_s *cutscene; /* 0x18 */
+    void *buildit;                      /* 0x1c */
+    int fakeanimid;                     /* 0x20 */
+    unsigned int on_flags;              /* 0x24 */
+    unsigned int off_flags;             /* 0x28 */
+    unsigned int bitfield[32];          /* 0x2c */
+    unsigned int dir : 1;               /* 0xac */
+    unsigned int bothways : 1;
+    unsigned int checkvisible : 1;
+    unsigned int on_open : 1;
+    unsigned int off_open : 1;
 } AIPATHCNXCONTROLLER;
 
-typedef char OffsetCheckCnxCtl[sizeof(AIPATHCNXCONTROLLER) == 0xb4 ? 1 : -1];
+typedef char OffsetCheckCnxCtl[sizeof(AIPATHCNXCONTROLLER) == 0xb0 ? 1 : -1];
 
 typedef struct AIPATHCNXCONTROLSYS_s {
     int ncontrollers;

@@ -8,6 +8,7 @@
 extern "C" {
 #endif
     void DeactivateGameObject(GAMEOBJECT *);
+    void GrabVictim(GAMEOBJECT *object, GAMEOBJECT *victim);
     void ResetAICreature(GAMEOBJECT *, AISYS *);
 #ifdef __cplusplus
 }

@@ -26,6 +26,7 @@ extern "C" {
     void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
     float SeekValF(float current, float target, float rate);
 
+    int LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared, float *distance_squared);
 #ifdef __cplusplus
 }
 #endif

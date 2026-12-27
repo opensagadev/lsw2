@@ -19,9 +19,10 @@ typedef struct GIZTURRET_s {
     unsigned char unknown_1c[4];
     NUHSPECIAL special; /* 0x20 */
     unsigned char unknown_2c[0xcc - 0x2c];
-    unsigned char unknown_cc_0 : 7;
-    unsigned char destroyed : 1; /* 0xcc */
-    unsigned char unknown_cd[0xdc - 0xcd];
+    u16 disabled : 1; /* 0xcc */
+    u16 unknown_cc_1 : 6;
+    u16 destroyed : 1;
+    unsigned char unknown_ce[0xdc - 0xce];
 } GIZTURRET;
 
 typedef struct GIZTURRETSYS_s {

@@ -146,6 +146,8 @@ typedef char check_SOCKPOSITION_size[sizeof(SOCKPOSITION) == 0x38 ? 1 : -1];
 extern "C" {
 #endif
     SOCK *FindSock(SOCKSYS *sys, char *name);
+    void MoveSockPosition(SOCKSYS *sys, SOCKPOSITION *from, float distance, SOCKPOSITION *to);
+    void SetSockPostion(SOCKSYS *sys, SOCKPOSITION *position, int index, int section, float ratio);
     float MidDistanceFromSockStart(SOCKSYS *, SOCKPOSITION *);
     void SockOff(SOCKSYS *sys, int index);
     void SockOn(SOCKSYS *sys, int index);
