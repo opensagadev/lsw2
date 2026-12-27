@@ -315,10 +315,10 @@ address,symbol,size,ctype,unit
 0x004dbbc0,_AIScriptClearInterrupt,66,,gameapi/ai/aisys/aisys.c
 0x004dbc10,_AISysBufferAlloc,57,,gameapi/ai/aisys/aisys.c
 0x004dbc50,_AISysSetLevelPath,105,,gameapi/ai/aisys/aisys.c
-0x004dbcc0,gameapi/ai/aisys/aisys.c:_AIPathSysLoad,2256,,
+0x004dbcc0,gameapi/ai/aisys/aisys.c:_AIPathSysLoad,2208,,
 0x004dc560,_CreateAIGroup,103,,gameapi/ai/aisys/aisys.c
 0x004dc750,_DestroyAIGroup,20,,gameapi/ai/aisys/aisys.c
-0x004dc770,_AISysLoadPakFile,2765,,gameapi/ai/aisys/aisys.c
+0x004dc770,_AISysLoadPakFile,2753,,gameapi/ai/aisys/aisys.c
 0x004dd240,_AISysLoad,200,,gameapi/ai/aisys/aisys.c
 0x004dd310,_AISysProcess,879,,gameapi/ai/aisys/aisys.c
 0x004dd680,_AIAntinodeCreateSingleFrame,105,,gameapi/ai/aisys/aisys.c
@@ -342,12 +342,12 @@ address,symbol,size,ctype,unit
 0x004dfb00,gameapi/ai/aisys/aisys.c:_GetNextConnection,661,,
 0x004dfda0,gameapi/ai/aisys/aisys.c:_CalculateRightIntersection,749,,
 0x004e0090,gameapi/ai/aisys/aisys.c:_CalculateIntersection,628,,
-0x004e0310,gameapi/ai/aisys/aisys.c:_RowMoveWander,1338,,
+0x004e0310,gameapi/ai/aisys/aisys.c:_RowMoveWander,1346,,
 0x004e0860,gameapi/ai/aisys/aisys.c:_RowMoveTowards,1451,,
 0x004e0e10,gameapi/ai/aisys/aisys.c:_FormationMove,183,,
-0x004e0ed0,_AIMoveToDestination,3681,,gameapi/ai/aisys/aisys.c
+0x004e0ed0,_AIMoveToDestination,3708,,gameapi/ai/aisys/aisys.c
 0x004e1d60,_AIMoveToDestinationAvoidingCamera,61,,gameapi/ai/aisys/aisys.c
-0x004e1da0,gameapi/ai/aisys/aisys.c:_AIFollowPathAwayFromDestination,1934,,
+0x004e1da0,gameapi/ai/aisys/aisys.c:_AIFollowPathAwayFromDestination,1924,,
 0x004e2530,_AICircle,251,,gameapi/ai/aisys/aisys.c
 0x004e2630,_AIWander,1104,,gameapi/ai/aisys/aisys.c
 0x004e2a80,_AIMoveDirectlyToDestination,171,,gameapi/ai/aisys/aisys.c
@@ -781,6 +781,7 @@ address,symbol,size,ctype,unit
 0x00520460,gameapi/rtl/rtl.c:_edrtlProcBurn,,,
 0x00520680,_edrtlProc,121,,gameapi/rtl/rtl.c
 0x00520700,_EdFileSetMedia,,,
+0x00520710,_EdFileSetPakFile,,,
 0x00520720,_EdFileFillBuffer,54,,gameapi/edtools/edfile.c
 0x00520760,_EdFileOpen,287,,gameapi/edtools/edfile.c
 0x00520880,_EdFileFlushBuffer,60,,gameapi/edtools/edfile.c
@@ -2933,6 +2934,9 @@ address,symbol,size,ctype,unit
 0x005ec154,__real@3c888889,,,
 0x005ec300,__real@38c90fdb,,,
 0x005eca77,??_C@_00CNPNBAHC@?$AA@,,,
+0x005ed6d0,??_C@_0N@NLMLOBPK@levels?2?$CFs?2?$CFs?$AA@,,,
+0x005ed6e0,??_C@_06CFLNOMAI@?$CFs?4ai2?$AA@,,,
+0x005ed6e8,??_C@_0BE@DHCBGAOC@levels?2?$CFs?2?$CFs?2?$CFs?4ai2?$AA@,,,
 0x005ed6fc,??_C@_0BE@KIOHJHCK@levels?2?$CFs?2?$CFs?2ai?4pak?$AA@,,,
 0x005ed728,??_C@_04INKFDBMF@?4ghg?$AA@,,,
 0x005ed738,??_C@_04PMFCCKOA@?4bsa?$AA@,,,
@@ -4392,6 +4396,7 @@ address,symbol,size,ctype,unit
 0x0064e320,_CoinTab,,,
 0x0064e564,legoapi/ripples.cpp:_RippleEffectNames,32,,
 0x0064f77c,_default_path_heighttol,4,,gameapi/ai/aisys/aisys.c
+0x0064f780,_default_activate_difficulty,1,,gameapi/ai/aisys/aisys.c
 0x0064f78c,_ai_usepackfile,4,,gameapi/ai/aisys/aisys.c
 0x0064f790,_ai_moveradius,4,,gameapi/ai/aisys/aisys.c
 0x0064f798,_antinode_time,4,,gameapi/ai/aisys/aisys.c
@@ -4725,6 +4730,11 @@ address,symbol,size,ctype,unit
 0x0066b86c,_ShopDrawPanelFn,,,
 0x0066b8b4,_SHOPACTIVE,,,
 0x0066c6e8,_dynamic_antinodes,1408,,gameapi/ai/aisys/aisys.c
+0x0066cc68,_default_min_n_respawns,1,,gameapi/ai/aisys/aisys.c
+0x0066cc69,_default_max_n_respawns,1,,gameapi/ai/aisys/aisys.c
+0x0066cc6c,_default_min_t_respawn,4,,gameapi/ai/aisys/aisys.c
+0x0066cc70,_default_max_t_respawn,4,,gameapi/ai/aisys/aisys.c
+0x0066cc74,_default_stagger_start,4,,gameapi/ai/aisys/aisys.c
 0x0066cc84,_LevelCharacterTypeIDFn,4,,gameapi/ai/aisys/aisys.c
 0x0066cc88,_LevelCharacterNameFn,4,,gameapi/ai/aisys/aisys.c
 0x0066cc8c,_LevelCharacterGlobalIDFn,4,,gameapi/ai/aisys/aisys.c

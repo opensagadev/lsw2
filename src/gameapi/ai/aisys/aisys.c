@@ -15,7 +15,7 @@
 #include <string.h>
 #include <stdio.h>
 
-/* The AI system (PS2: gameapi/ai/aisys/aisys.c). */
+/* The AI system. */
 
 float default_path_heighttol = 0.2f;
 
@@ -285,9 +285,6 @@ static AIPATHSYS *AIPathSysLoad(int version, NUGSCN *scene, VARIPTR *buff, VARIP
                         cnx->routes = EdFileReadShort();
                         cnx->dist = EdFileReadFloat();
                         cnx->xzdist = EdFileReadFloat();
-                        if (cnx->xzdist == 0.0f) {
-                            cnx->xzdist = 0.00001f;
-                        }
                     }
                 }
                 if (version == 1) {
@@ -604,7 +601,7 @@ static void AISysCheckAntinode_Circle(APIOBJECT *apiobj, AIANTINODE *antinode, N
     }
 }
 
-/* |f| through a separate result (name ours). */
+/* |f| through a separate result. */
 static __inline float AIFabs(float f) {
     float result;
 
@@ -815,7 +812,7 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *apiobj, AIANTINODE *antinode
     }
 }
 
-/* Free the dynamic antinodes made for one frame (inline here; 0x4e0870 is its own copy). */
+/* Free the dynamic antinodes made for one frame. */
 __inline void AIAntinodeCullSingleFrame(void) {
     int i;
 
@@ -1009,7 +1006,7 @@ void LEGO_AISysCreatureInteraction2D(AISYS *aisys, int nobjs, APIOBJECT **apiobj
 }
 
 /* Advance the path's search checksum and clear the checksums of the connections of the
- * next node in turn (name ours). */
+ * next node in turn. */
 static void AIPathResetSearch(AIPATH *path) {
     AIPATHNODE *node;
     int i;
@@ -1026,31 +1023,6 @@ static void AIPathResetSearch(AIPATH *path) {
         node = &path->nodes[path->search_resetnode];
         for (i = 0; i < node->ncnx; i++) {
             node->cnxs[i]->last_checksum = 0;
-        }
-    }
-}
-
-/* Work out whether a locator sits on its path connection. */
-void AISysGetLocatorPathPos(AISYS *aisys, AILOCATOR *locator, int numchecks, int ground) {
-    NUVEC vec;
-    float rng1;
-    float rng2;
-    AIPATHCNX *cnx;
-
-    locator->pathinfo.onpathlast = locator->pathinfo.onpath;
-    locator->pathinfo.onpath = 0;
-    if (aisys != NULL && aisys->aipathsys != NULL && aisys->aipathsys->npaths != 0) {
-        if (locator->pathinfo.path == NULL) {
-            locator->pathinfo.nextcheck = 0;
-        }
-        AIPathResetSearch(locator->pathinfo.path);
-        cnx = locator->pathinfo.cnx;
-        if (cnx != NULL) {
-            rng1 = NuVecXZDist(&locator->pos, &locator->pathinfo.path->nodes[cnx->ix[0]].p, &vec);
-            rng2 = NuVecXZDist(&locator->pos, &locator->pathinfo.path->nodes[cnx->ix[1]].p, &vec);
-            if (rng1 < locator->pathinfo.path->nodes[cnx->ix[0]].r || rng2 < locator->pathinfo.path->nodes[cnx->ix[1]].r) {
-                locator->pathinfo.onpath = 1;
-            }
         }
     }
 }
@@ -1157,9 +1129,6 @@ float AIPathNodeDistanceToPathNode(AIPATH *path, int fromix, int toix, int srout
                 }
                 return FLT_MAX;
             }
-            /* The PS2 build warns here (NuWarning at 0x2af9f8), sets cnxix to 255 and joins the test below
-             * (0x2afb18), so this failure has no result-pointer block of its own; the original's slot order
-             * (dist below pdist, 0x4db353/0x4db357) counts one block fewer than a separate return gives. */
             if (sroute->remap_full2reduced[nodeix] < sroute->nnodes && sroute->remap_full2reduced[toix] < sroute->nnodes) {
                 cnxix = sroute->routes[sroute->remap_full2reduced[nodeix]][sroute->remap_full2reduced[toix]];
             } else {
@@ -1320,71 +1289,73 @@ void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
     NUVEC lastp;
     NUINSTANIM *instanim;
 
-    if (node1->on_platform) {
-        ix = (int)(node1 - path->nodes);
-        if (!(path->updatedpos[ix / 8] & (1 << (ix % 8)))) {
-            path->updatedpos[ix / 8] |= 1 << (ix % 8);
-            if (node1->flags & 4) {
-                if (!NuSpecialGetVisibilityFn(&node1->platform)) {
-                    return;
-                }
-                node1->flags &= ~4;
-                for (i = 0; i < node1->ncnx; i++) {
-                    cnx_2 = node1->cnxs[i];
-                    if (cnx_2->ix[0] == ix) {
-                        node2 = &path->nodes[cnx_2->ix[1]];
-                    } else {
-                        node2 = &path->nodes[cnx_2->ix[0]];
-                    }
-                    if (!(node2->flags & 4)) {
-                        cnx_2->flags[0] &= ~0x10000000;
-                        cnx_2->flags[1] &= ~0x10000000;
-                    }
-                }
+    if (!node1->on_platform) {
+        return;
+    }
+    ix = (int)(node1 - path->nodes);
+    if (path->updatedpos[ix / 8] & (1 << (ix % 8))) {
+        return;
+    }
+    path->updatedpos[ix / 8] |= 1 << (ix % 8);
+    if (node1->flags & 4) {
+        if (!NuSpecialGetVisibilityFn(&node1->platform)) {
+            return;
+        }
+        node1->flags &= ~4;
+        for (i = 0; i < node1->ncnx; i++) {
+            cnx_2 = node1->cnxs[i];
+            if (cnx_2->ix[0] == ix) {
+                node2 = &path->nodes[cnx_2->ix[1]];
             } else {
-                if (!NuSpecialGetVisibilityFn(&node1->platform) &&
-                    (FindAlternativeSpecialObjectFn == NULL || !FindAlternativeSpecialObjectFn(aisys, &node1->platform))) {
-                    node1->flags |= 4;
-                    for (i = 0; i < node1->ncnx; i++) {
-                        cnx_2 = node1->cnxs[i];
-                        cnx_2->flags[0] |= 0x10000000;
-                        cnx_2->flags[1] |= 0x10000000;
-                    }
-                    return;
-                }
+                node2 = &path->nodes[cnx_2->ix[0]];
             }
-            lastp = node1->p;
-            NuVecMtxTransform(&node1->p, &node1->spos, NuSpecialGetDrawMtx(&node1->platform));
-            node1->miny = node1->dminy + node1->p.y;
-            node1->maxy = node1->dmaxy + node1->p.y;
-            for (i = 0; i < node1->ncnx; i++) {
-                cnx_2 = node1->cnxs[i];
-                if (cnx_2->ix[0] == ix) {
-                    node2 = &path->nodes[cnx_2->ix[1]];
-                    cnx_2->xzdist = NuVecXZDist(&node2->p, &node1->p, &dp);
-                    cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
-                } else {
-                    node2 = &path->nodes[cnx_2->ix[0]];
-                    cnx_2->xzdist = NuVecXZDist(&node1->p, &node2->p, &dp);
-                    cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
-                }
-                if (cnx_2->max_xzdist != 0.0f) {
-                    if (node2->r + node1->r + cnx_2->max_xzdist < cnx_2->xzdist) {
-                        cnx_2->flags[0] |= 0x08000000;
-                        cnx_2->flags[1] |= 0x08000000;
-                    } else {
-                        cnx_2->flags[0] &= ~0x08000000;
-                        cnx_2->flags[1] &= ~0x08000000;
-                    }
-                }
-            }
-            if (node1->p.x == lastp.x && node1->p.y == lastp.y && node1->p.z == lastp.z &&
-                ((instanim = NuSpecialGetInstAnim(&node1->platform)) == NULL || !instanim->playing || instanim->tfactor == 0.0f)) {
-                node1->flags &= ~2;
-            } else {
-                node1->flags |= 2;
+            if (!(node2->flags & 4)) {
+                cnx_2->flags[0] &= ~0x10000000;
+                cnx_2->flags[1] &= ~0x10000000;
             }
         }
+    } else {
+        if (!NuSpecialGetVisibilityFn(&node1->platform) &&
+            (FindAlternativeSpecialObjectFn == NULL || !FindAlternativeSpecialObjectFn(aisys, &node1->platform))) {
+            node1->flags |= 4;
+            for (i = 0; i < node1->ncnx; i++) {
+                cnx_2 = node1->cnxs[i];
+                cnx_2->flags[0] |= 0x10000000;
+                cnx_2->flags[1] |= 0x10000000;
+            }
+            return;
+        }
+    }
+    lastp = node1->p;
+    NuVecMtxTransform(&node1->p, &node1->spos, NuSpecialGetDrawMtx(&node1->platform));
+    node1->miny = node1->dminy + node1->p.y;
+    node1->maxy = node1->dmaxy + node1->p.y;
+    for (i = 0; i < node1->ncnx; i++) {
+        cnx_2 = node1->cnxs[i];
+        if (cnx_2->ix[0] == ix) {
+            node2 = &path->nodes[cnx_2->ix[1]];
+            cnx_2->xzdist = NuVecXZDist(&node2->p, &node1->p, &dp);
+            cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
+        } else {
+            node2 = &path->nodes[cnx_2->ix[0]];
+            cnx_2->xzdist = NuVecXZDist(&node1->p, &node2->p, &dp);
+            cnx_2->roty = (int)(NuAtan2(dp.x, dp.z) * 10430.378f);
+        }
+        if (cnx_2->max_xzdist != 0.0f) {
+            if (node2->r + node1->r + cnx_2->max_xzdist < cnx_2->xzdist) {
+                cnx_2->flags[0] |= 0x08000000;
+                cnx_2->flags[1] |= 0x08000000;
+            } else {
+                cnx_2->flags[0] &= ~0x08000000;
+                cnx_2->flags[1] &= ~0x08000000;
+            }
+        }
+    }
+    if (node1->p.x == lastp.x && node1->p.y == lastp.y && node1->p.z == lastp.z &&
+        ((instanim = NuSpecialGetInstAnim(&node1->platform)) == NULL || !instanim->playing || instanim->tfactor == 0.0f)) {
+        node1->flags &= ~2;
+    } else {
+        node1->flags |= 2;
     }
 }
 
@@ -1403,8 +1374,8 @@ void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
 
 /* Test whether a point (with radius r) lies inside a connection, working in the
  * connection's own frame: the swept-circle between its two nodes. Fills in pathinfo. */
-__inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int ground, AIPATHCNX *current_cnx, int current_route,
-                              int objid, AIPATHINFO *pathinfo, float r, int check_checksum) {
+int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int ground, AIPATHCNX *current_cnx, int current_route, int objid,
+                     AIPATHINFO *pathinfo, float r, int check_checksum) {
     AIPATHNODE *node1;
     AIPATHNODE *node2;
     float miny;
@@ -1481,8 +1452,6 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
         vec.x = p->x - node1->p.x;
         vec.z = p->z - node1->p.z;
         result = vec.x * vec.x + vec.z * vec.z;
-        /* Each arm compares the squared radius as it comes off the x87 stack, never
-         * stored (0x4dbe20-0x4dbe2e; 0x4dbfc3 and 0x4dc02c-0x4dc037 jump into it). */
         if (!(r1 * r1 >= result)) {
             return 0;
         }
@@ -1558,167 +1527,8 @@ __inline int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *c
     }
 }
 
-/* The copy the original inlines into AISysGetPathPos (it also has the out-of-line one above). */
-static __forceinline int WithinConnectionInl(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int ground, AIPATHCNX *current_cnx,
-                                             int current_route, int objid, AIPATHINFO *pathinfo, float r, int check_checksum) {
-    AIPATHNODE *node1;
-    AIPATHNODE *node2;
-    float miny;
-    float maxy;
-    NUVEC rotdp;
-    NUVEC vec;
-    NUVEC rotdp2;
-    NUANG theta;
-    NUVEC dp;
-    float r1;
-    float r2;
-    int narrow_path;
-    float result;
-    float rng;
-    float maxz;
-
-    if (check_checksum) {
-        if (cnx->last_checksum == path->search_checksum) {
-            return 0;
-        }
-        cnx->last_checksum = path->search_checksum;
-    }
-    if (255 != current_route && current_cnx != NULL && !(cnx->routes & (1LL << current_route))) {
-        unsigned char shared = current_cnx->ix[0];
-
-        if (shared != cnx->ix[0] && shared != cnx->ix[1]) {
-            shared = current_cnx->ix[1];
-            if (shared != cnx->ix[0] && shared != cnx->ix[1]) {
-                return 0;
-            }
-        }
-        node1 = &path->nodes[shared];
-        if (node1 == NULL) {
-            return 0;
-        }
-        if (!(node1->routeaccess & (1LL << current_route))) {
-            return 0;
-        }
-    }
-    node1 = &path->nodes[cnx->ix[0]];
-    node2 = &path->nodes[cnx->ix[1]];
-    narrow_path = 0;
-    if (node1->r > pathtol + r) {
-        r1 = node1->r - r;
-    } else {
-        narrow_path = 1;
-        r1 = node1->r;
-    }
-    if (node2->r > pathtol + r) {
-        r2 = node2->r - r;
-    } else {
-        narrow_path = 1;
-        r2 = node2->r;
-    }
-    if (node1->on_platform && !(path->updatedpos[cnx->ix[0] / 8] & (1 << (cnx->ix[0] % 8)))) {
-        AIPathNodeUpdatePos(aisys, path, node1);
-    }
-    if (node2->on_platform && !(path->updatedpos[cnx->ix[1] / 8] & (1 << (cnx->ix[1] % 8)))) {
-        AIPathNodeUpdatePos(aisys, path, node2);
-    }
-    vec.x = p->x - node1->p.x;
-    vec.z = p->z - node1->p.z;
-    NuVecRotateY(&rotdp, &vec, -cnx->roty);
-    rng = r2 - r1;
-    if (cnx->xzdist < AIFabs(rng)) {
-        if (r2 > r1) {
-            node1 = node2;
-            r1 = r2;
-        }
-        if (p->y < node1->miny) {
-            return 0;
-        }
-        if (p->y > node1->maxy) {
-            return 0;
-        }
-        vec.x = p->x - node1->p.x;
-        vec.z = p->z - node1->p.z;
-        result = vec.x * vec.x + vec.z * vec.z;
-        if (r1 * r1 >= result) {
-            WC_FOUND();
-        }
-        return 0;
-    } else {
-        if (rotdp.x < 0.0f) {
-            float negx = -rotdp.x;
-
-            if (negx > r1 && negx > r2) {
-                return 0;
-            }
-        } else if (rotdp.x > r1 && rotdp.x > r2) {
-            return 0;
-        }
-        if (rotdp.z < -r1) {
-            return 0;
-        }
-        if (r2 + cnx->xzdist < rotdp.z) {
-            return 0;
-        }
-        theta = NuASin(rng / cnx->xzdist);
-        rotdp2 = rotdp;
-        if (rotdp2.x < 0.0f) {
-            rotdp2.x = -rotdp2.x;
-        }
-        NuVecRotateY(&rotdp2, &rotdp2, -theta);
-        if (rotdp2.z < 0.0f) {
-            if (p->y < node1->miny) {
-                return 0;
-            }
-            if (p->y > node1->maxy) {
-                return 0;
-            }
-            result = NuVecXZDistSqr(p, &node1->p, &dp);
-            if (r1 * r1 >= result) {
-                WC_FOUND();
-            }
-            return 0;
-        } else if (maxz = NU_COS_LUT(theta) * cnx->xzdist, rotdp2.z > maxz) {
-            if (p->y < node2->miny) {
-                return 0;
-            }
-            if (p->y > node2->maxy) {
-                return 0;
-            }
-            result = NuVecXZDistSqr(p, &node2->p, &dp);
-            if (r2 * r2 >= result) {
-                WC_FOUND();
-            }
-            return 0;
-        } else {
-            if (rotdp.z < r1) {
-                miny = node1->miny;
-                maxy = node1->maxy;
-            } else if (cnx->xzdist - r2 < rotdp.z) {
-                miny = node2->miny;
-                maxy = node2->maxy;
-            } else {
-                float t = (rotdp.z - r1) / (cnx->xzdist - (r2 + r1));
-
-                miny = (1.0f - t) * node1->miny + t * node2->miny;
-                maxy = (1.0f - t) * node1->maxy + t * node2->maxy;
-            }
-            if (p->y < miny) {
-                return 0;
-            }
-            if (p->y > maxy) {
-                return 0;
-            }
-            if (rotdp2.x < r1) {
-                WC_FOUND();
-            }
-            return 0;
-        }
-    }
-    return 0;
-}
-
 /* Pick the next special route that both the connection and the character allow
- * (name ours). */
+ *. */
 static void AISysFindRoute(AIPACKET *ai) {
     unsigned char nroutes;
     int route;
@@ -1791,69 +1601,8 @@ void AISysCharacterSetPathCnx(AIPACKET *ai, NUVEC *pos, AIPATHCNX *cnx, int dir)
     }
 }
 
-/* Work out which connection of a path a position is on, trying the current one, its
- * neighbours, then numchecks more nodes in turn. */
-void AISysGetPathPos(AISYS *aisys, NUVEC *pos, AIPATHINFO *pathinfo, AIPATH *aipath, int numchecks) {
-    int j;
-    int checks;
-    AIPATHNODE *node;
-    AIPATHCNX *cnx;
-
-    pathinfo->onpath = 0;
-    if (aisys == NULL) {
-        return;
-    }
-    if (aisys->aipathsys == NULL) {
-        return;
-    }
-    if (aisys->aipathsys->npaths == 0) {
-        return;
-    }
-    if (aipath == NULL) {
-        aipath = aisys->aipathsys->levelpath;
-    }
-    if (pathinfo->path != aipath) {
-        pathinfo->path = aipath;
-        pathinfo->cnx = NULL;
-        pathinfo->nextcheck = 0;
-    }
-    AIPathResetSearch(pathinfo->path);
-    cnx = pathinfo->cnx;
-    if (cnx != NULL) {
-        if (WithinConnectionInl(aisys, pos, aipath, cnx, 0, NULL, 255, 0, pathinfo, 0.0f, 1)) {
-            return;
-        }
-        node = &pathinfo->path->nodes[cnx->ix[pathinfo->dir]];
-        for (j = 0; j < node->ncnx; j++) {
-            if (node->cnxs[j] != cnx && WithinConnectionInl(aisys, pos, aipath, node->cnxs[j], 0, NULL, 255, 0, pathinfo, 0.0f, 1)) {
-                return;
-            }
-        }
-        node = &pathinfo->path->nodes[cnx->ix[pathinfo->dir == 0]];
-        for (j = 0; j < node->ncnx; j++) {
-            if (node->cnxs[j] != cnx && WithinConnectionInl(aisys, pos, aipath, node->cnxs[j], 0, NULL, 255, 0, pathinfo, 0.0f, 1)) {
-                return;
-            }
-        }
-    }
-    checks = numchecks;
-    if (numchecks > pathinfo->path->nnodes) {
-        checks = pathinfo->path->nnodes;
-    }
-    while (checks != 0) {
-        node = &pathinfo->path->nodes[pathinfo->nextcheck];
-        for (j = 0; j < node->ncnx; j++) {
-            if (WithinConnectionInl(aisys, pos, aipath, node->cnxs[j], 0, NULL, 255, 0, pathinfo, 0.0f, 1)) {
-                return;
-            }
-        }
-        pathinfo->nextcheck = (pathinfo->nextcheck + 1) % pathinfo->path->nnodes;
-        checks--;
-    }
-}
-
 /* The next connection to take from the end of the current one towards the goal node,
- * through the special route if the character is on one (name from the PS2). */
+ * through the special route if the character is on one. */
 static AIPATHCNX *GetNextConnection(AIPACKET *ai, int *dir) {
     AIPATHCNX *nextcnx = NULL;
     int fromix;
@@ -1926,7 +1675,7 @@ done:
 
 /* Where the right-hand edges of two connections meeting at node2 cross, rounding the
  * corner for a character of apiobj's size; 1 and *intersection if they do. */
-/* cnx3to2 is declared after node1 (the PS2 declares it third): the original passes it in ebx, and the
+/* cnx3to2 is declared after node1: the original passes it in ebx, and the
  * later-declared of two tied parameters takes the register (docs/matching.md, register parameters of a
  * static function). The stack parameters keep the original's order; no dead store of t is needed. */
 static int CalculateRightIntersection(APIOBJECT *apiobj, AIPATHCNX *cnx1to2, NUANG ang1to2, NUANG ang3to2, AIPATHNODE *node1,
@@ -2050,95 +1799,10 @@ static int CalculateIntersection(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, 
 
 typedef int AIFORMATIONMOVEFN(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *leader);
 
-/* Turn the group around at the end of a connection: every row about-faces and the
- * leader becomes the first living member from the other end (name ours). */
-static __forceinline void AIGroupReverse(AIGROUP *group) {
-    int i;
-    APIOBJECT *member;
-
-    for (i = 0; i < group->nrows; i++) {
-        group->rows[i].nextcnx = NULL;
-        group->rows[i].roty = NuAngAdd(group->rows[i].roty, 0x8000);
-        group->rows[i].pathinfo.dir = !group->rows[i].pathinfo.dir;
-    }
-    group->reversed = !group->reversed;
-    group->leader = NULL;
-    if (group->reversed) {
-        for (i = group->nmembers - 1; i >= 0; i--) {
-            member = group->members[i];
-            if (member != NULL && member->used && member->on && !member->dead) {
-                group->leader = group->members[i];
-                break;
-            }
-        }
-    } else {
-        for (i = 0; i < group->nmembers; i++) {
-            member = group->members[i];
-            if (member->objptr != NULL && member->used && member->on && !member->dead) {
-                group->leader = group->members[i];
-                break;
-            }
-        }
-    }
-}
-
-/* Swing a row's heading towards the way it is going and step it forward at the
- * leader's speed, in the caller's dp (name ours). */
-static __forceinline void AIRowStep(AIGROUP *group, AIROW *row, APIOBJECT *leader, NUVEC *dp) {
-    NUANG angto;
-    NUANG angdiff;
-
-    angto = row->pathinfo.cnx->roty;
-    if (row->pathinfo.dir != 0) {
-        angto = NuAngAdd(angto, 0x8000);
-    }
-    angdiff = NuAngSub(angto, row->roty);
-    if (angdiff > group->rotspeed) {
-        angdiff = group->rotspeed;
-    } else if (angdiff < -group->rotspeed) {
-        angdiff = -group->rotspeed;
-    }
-    row->roty = NuAngAdd(angdiff, row->roty);
-    dp->x = 0.0f;
-    dp->y = 0.0f;
-    dp->z = 0.0f;
-    if (GetCharacterGoalSpeedFn != NULL) {
-        dp->z = GetCharacterGoalSpeedFn(leader);
-    }
-    NuVecRotateY(dp, dp, row->roty);
-    NuVecAdd(&row->p, &row->p, dp);
-    row->p.y = leader->pos.y;
-}
-
-/* Work out which way a row turns from its connection onto the next one (name ours). */
-static __forceinline void AIRowSetTurn(AIROW *row) {
-    NUANG angfrom;
-    NUANG angto;
-    NUANG angdiff;
-
-    if (row->pathinfo.dir != 0) {
-        angfrom = NuAngAdd(0x8000, row->pathinfo.cnx->roty);
-    } else {
-        angfrom = row->pathinfo.cnx->roty;
-    }
-    if (row->pathinfo.cnx->ix[row->pathinfo.dir == 0] == row->nextcnx->ix[0]) {
-        row->nextdir = 0;
-        angto = row->nextcnx->roty;
-    } else {
-        row->nextdir = 1;
-        angto = NuAngAdd(0x8000, row->nextcnx->roty);
-    }
-    angdiff = NuAngSub(angto, angfrom);
-    if (angdiff < 0) {
-        row->clockwise = 1;
-    } else {
-        row->clockwise = 0;
-    }
-}
-
 /* Move a row of a wandering group along its path, choosing a random way on at each
  * node. 1 if the group turned round. */
 static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *leader) {
+    AIPATHCNX *cnx;
     int start;
     int i;
     int tonodeix;
@@ -2153,7 +1817,6 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
     NUANG goalang;
     NUANG angdiff;
     float distsq;
-    float gr;
 
     if (row->pathinfo.cnx == NULL) {
         return 0;
@@ -2184,8 +1847,32 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
                 row->nextcnx = row->pathinfo.cnx;
             }
         }
-        if (row->nextcnx != NULL && (dir = row->nextcnx->ix[0] != tonodeix, row->nextcnx->flags[dir] == 0)) {
-            AIRowSetTurn(row);
+        cnx = row->nextcnx;
+        if (cnx != NULL) {
+            dir = cnx->ix[0] != tonodeix;
+        }
+        if (cnx != NULL && cnx->flags[dir] == 0) {
+            NUANG angfrom;
+            NUANG angto;
+
+            if (row->pathinfo.dir != 0) {
+                angfrom = NuAngAdd(0x8000, row->pathinfo.cnx->roty);
+            } else {
+                angfrom = row->pathinfo.cnx->roty;
+            }
+            if (row->pathinfo.cnx->ix[row->pathinfo.dir == 0] == row->nextcnx->ix[0]) {
+                row->nextdir = 0;
+                angto = row->nextcnx->roty;
+            } else {
+                row->nextdir = 1;
+                angto = NuAngAdd(0x8000, row->nextcnx->roty);
+            }
+            angdiff = NuAngSub(angto, angfrom);
+            if (angdiff < 0) {
+                row->clockwise = 1;
+            } else {
+                row->clockwise = 0;
+            }
         }
     }
     if (row->nextcnx == NULL) {
@@ -2201,15 +1888,40 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
             n2 = &row->pathinfo.path->nodes[row->pathinfo.cnx->ix[row->pathinfo.dir == 0]];
             distsq = NuVecXZDistSqr(&row->p, &n2->p, &dp);
             if (distsq < n2->r2) {
-                AIGroupReverse(group);
+                int i;
+                APIOBJECT *member;
+
+                for (i = 0; i < group->nrows; i++) {
+                    group->rows[i].nextcnx = NULL;
+                    group->rows[i].roty = NuAngAdd(group->rows[i].roty, 0x8000);
+                    group->rows[i].pathinfo.dir = !group->rows[i].pathinfo.dir;
+                }
+                group->reversed = !group->reversed;
+                group->leader = NULL;
+                if (group->reversed) {
+                    for (i = group->nmembers - 1; i >= 0; i--) {
+                        member = group->members[i];
+                        if (member != NULL && member->used && member->on && !member->dead) {
+                            group->leader = group->members[i];
+                            break;
+                        }
+                    }
+                } else {
+                    for (i = 0; i < group->nmembers; i++) {
+                        member = group->members[i];
+                        if (member->objptr != NULL && member->used && member->on && !member->dead) {
+                            group->leader = group->members[i];
+                            break;
+                        }
+                    }
+                }
                 return 1;
             }
         } else {
             na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
             nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
             distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-            gr = group->r;
-            if (distsq <= gr * gr) {
+            if (distsq <= group->r * group->r) {
                 row->turning = 1;
             }
         }
@@ -2238,7 +1950,26 @@ static int RowMoveWander(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT *
     if (group->row_turning) {
         return 0;
     }
-    AIRowStep(group, row, leader, &dp);
+    goalang = row->pathinfo.cnx->roty;
+    if (row->pathinfo.dir != 0) {
+        goalang = NuAngAdd(goalang, 0x8000);
+    }
+    angdiff = NuAngSub(goalang, row->roty);
+    if (angdiff > group->rotspeed) {
+        angdiff = group->rotspeed;
+    } else if (angdiff < -group->rotspeed) {
+        angdiff = -group->rotspeed;
+    }
+    row->roty = NuAngAdd(angdiff, row->roty);
+    dp.x = 0.0f;
+    dp.y = 0.0f;
+    dp.z = 0.0f;
+    if (GetCharacterGoalSpeedFn != NULL) {
+        dp.z = GetCharacterGoalSpeedFn(leader);
+    }
+    NuVecRotateY(&dp, &dp, row->roty);
+    NuVecAdd(&row->p, &row->p, &dp);
+    row->p.y = leader->pos.y;
     return 0;
 }
 
@@ -2250,12 +1981,12 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
     NUVEC dp;
     int fromnodeix;
     int cnxix;
+    AIPATHCNX *cnx;
     int dir;
     AIPATHNODE *n2;
     AIPATHNODE *na;
     AIPATHNODE *nb;
     float distsq;
-    float gr;
     NUVEC pivot;
     NUVEC offset;
     NUANG angdiff;
@@ -2287,8 +2018,32 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
                 }
             }
         }
-        if (row->nextcnx != NULL && (dir = row->nextcnx->ix[0] != fromnodeix, row->nextcnx->flags[dir] == 0)) {
-            AIRowSetTurn(row);
+        cnx = row->nextcnx;
+        if (cnx != NULL) {
+            dir = cnx->ix[0] != fromnodeix;
+        }
+        if (cnx != NULL && cnx->flags[dir] == 0) {
+            NUANG angfrom;
+            NUANG angto;
+
+            if (row->pathinfo.dir != 0) {
+                angfrom = NuAngAdd(0x8000, row->pathinfo.cnx->roty);
+            } else {
+                angfrom = row->pathinfo.cnx->roty;
+            }
+            if (row->pathinfo.cnx->ix[row->pathinfo.dir == 0] == row->nextcnx->ix[0]) {
+                row->nextdir = 0;
+                angto = row->nextcnx->roty;
+            } else {
+                row->nextdir = 1;
+                angto = NuAngAdd(0x8000, row->nextcnx->roty);
+            }
+            angdiff = NuAngSub(angto, angfrom);
+            if (angdiff < 0) {
+                row->clockwise = 1;
+            } else {
+                row->clockwise = 0;
+            }
         }
     }
     if (row->nextcnx != NULL) {
@@ -2302,15 +2057,40 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
                 n2 = &row->pathinfo.path->nodes[row->pathinfo.cnx->ix[row->pathinfo.dir == 0]];
                 distsq = NuVecXZDistSqr(&row->p, &n2->p, &dp);
                 if (distsq < n2->r2) {
-                    AIGroupReverse(group);
+                    int i;
+                    APIOBJECT *member;
+
+                    for (i = 0; i < group->nrows; i++) {
+                        group->rows[i].nextcnx = NULL;
+                        group->rows[i].roty = NuAngAdd(group->rows[i].roty, 0x8000);
+                        group->rows[i].pathinfo.dir = !group->rows[i].pathinfo.dir;
+                    }
+                    group->reversed = !group->reversed;
+                    group->leader = NULL;
+                    if (group->reversed) {
+                        for (i = group->nmembers - 1; i >= 0; i--) {
+                            member = group->members[i];
+                            if (member != NULL && member->used && member->on && !member->dead) {
+                                group->leader = group->members[i];
+                                break;
+                            }
+                        }
+                    } else {
+                        for (i = 0; i < group->nmembers; i++) {
+                            member = group->members[i];
+                            if (member->objptr != NULL && member->used && member->on && !member->dead) {
+                                group->leader = group->members[i];
+                                break;
+                            }
+                        }
+                    }
                     return 1;
                 }
             } else {
                 na = &row->pathinfo.path->nodes[row->nextcnx->ix[0]];
                 nb = &row->pathinfo.path->nodes[row->nextcnx->ix[1]];
                 distsq = NuInfiniteLineToPointDistSqr(&na->p, &nb->p, &pivot);
-                gr = group->r;
-                if (distsq <= gr * gr) {
+                if (distsq <= group->r * group->r) {
                     row->turning = 1;
                 }
             }
@@ -2339,7 +2119,26 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
         if (group->row_turning) {
             return 0;
         }
-        AIRowStep(group, row, leader, &dp);
+        goalang = row->pathinfo.cnx->roty;
+        if (row->pathinfo.dir != 0) {
+            goalang = NuAngAdd(goalang, 0x8000);
+        }
+        angdiff = NuAngSub(goalang, row->roty);
+        if (angdiff > group->rotspeed) {
+            angdiff = group->rotspeed;
+        } else if (angdiff < -group->rotspeed) {
+            angdiff = -group->rotspeed;
+        }
+        row->roty = NuAngAdd(angdiff, row->roty);
+        dp.x = 0.0f;
+        dp.y = 0.0f;
+        dp.z = 0.0f;
+        if (GetCharacterGoalSpeedFn != NULL) {
+            dp.z = GetCharacterGoalSpeedFn(leader);
+        }
+        NuVecRotateY(&dp, &dp, row->roty);
+        NuVecAdd(&row->p, &row->p, &dp);
+        row->p.y = leader->pos.y;
         return 0;
     }
     if (row->pathinfo.dir != 0) {
@@ -2349,7 +2148,26 @@ static int RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *leadrow, APIOBJECT 
     } else if (row->pathinfo.dist > 1.0f) {
         return 1;
     }
-    AIRowStep(group, row, leader, &dp);
+    goalang = row->pathinfo.cnx->roty;
+    if (row->pathinfo.dir != 0) {
+        goalang = NuAngAdd(goalang, 0x8000);
+    }
+    angdiff = NuAngSub(goalang, row->roty);
+    if (angdiff > group->rotspeed) {
+        angdiff = group->rotspeed;
+    } else if (angdiff < -group->rotspeed) {
+        angdiff = -group->rotspeed;
+    }
+    row->roty = NuAngAdd(angdiff, row->roty);
+    dp.x = 0.0f;
+    dp.y = 0.0f;
+    dp.z = 0.0f;
+    if (GetCharacterGoalSpeedFn != NULL) {
+        dp.z = GetCharacterGoalSpeedFn(leader);
+    }
+    NuVecRotateY(&dp, &dp, row->roty);
+    NuVecAdd(&row->p, &row->p, &dp);
+    row->p.y = leader->pos.y;
     return 0;
 }
 
@@ -2687,28 +2505,29 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
         ai->goalr = 0.0f;
         return;
     }
-    used_intersection = CalculateIntersection(aisys, ai, apiobj, obj_cnx, nextcnx);
-    if (used_intersection) {
-        used_intersection = 0;
+    if (CalculateIntersection(aisys, ai, apiobj, obj_cnx, nextcnx)) {
         if (ai->intersection_right_valid) {
             NuVecSub(&dp_dest, &ai->intersection_right, objpos);
             ang1 = NuAtan2D(dp_dest.x, dp_dest.z);
             NuVecSub(&dp_dest, &tgtp, objpos);
             ang2 = NuAtan2D(dp_dest.x, dp_dest.z);
             if (NuAngSub(ang2, ang1) < 0) {
-                tgtp = ai->intersection_right;
-                used_intersection = 1;
+                ai->goalp = ai->intersection_right;
+                ai->goalr = 0.0f;
                 ai->no_min_speed = 1;
+                return;
             }
         }
-        if (!used_intersection && ai->intersection_left_valid) {
+        if (ai->intersection_left_valid) {
             NuVecSub(&dp_dest, &ai->intersection_left, objpos);
             ang1 = NuAtan2D(dp_dest.x, dp_dest.z);
             NuVecSub(&dp_dest, &tgtp, objpos);
             ang2 = NuAtan2D(dp_dest.x, dp_dest.z);
             if (NuAngSub(ang2, ang1) > 0) {
-                tgtp = ai->intersection_left;
+                ai->goalp = ai->intersection_left;
+                ai->goalr = 0.0f;
                 ai->no_min_speed = 1;
+                return;
             }
         }
     } else {
@@ -2718,7 +2537,7 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
     ai->goalr = 0.0f;
 }
 
-/* AIMoveToDestination, leaving the destination as it found it (name from the PS2). */
+/* AIMoveToDestination, leaving the destination as it found it. */
 void AIMoveToDestinationAvoidingCamera(AISYS *sys, AIPACKET *ai, APIOBJECT *apiobj, int ground) {
     NUVEC pos;
 
@@ -2746,6 +2565,7 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
     AIPATHNODE *tonode;
     AIPATHNODE *node;
     NUANG ang1;
+    NUANG ang2;
     AIPATH *path;
     int start;
 
@@ -2811,9 +2631,9 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
             }
             AISysCharacterSetPathCnx(ai, &apiobj->pos, ai->pathinfo.cnx, dir);
         }
-        /* goalix (the PS2's) keeps the goal node's index for the test after
-         * WithinConnection (0x4e0074); the next-connection test and the search
-         * re-read it into tonodeix (0x4dfe6a, 0x4dfe8f). */
+        /* goalix keeps the goal node's index for the test after
+         * WithinConnection; the next-connection test and the search
+         * re-read it into tonodeix. */
         goalix = ai->pathinfo.cnx->ix[ai->pathinfo.dir == 0];
         ai->goalnode = &path->nodes[goalix];
         if (ai->nextcnx != NULL) {
@@ -2842,7 +2662,10 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                 i = 0;
                 while (i < tonode->ncnx) {
                     ai->nextcnx = tonode->cnxs[i];
-                    if (ai->nextcnx != ai->pathinfo.cnx && ai->nextcnx->flags[ai->nextcnx->ix[0] != ix] == 0) {
+                    if (ai->nextcnx != ai->pathinfo.cnx) {
+                        dir = ai->nextcnx->ix[0] != ix;
+                    }
+                    if (ai->nextcnx != ai->pathinfo.cnx && ai->nextcnx->flags[dir] == 0) {
                         AISysCharacterSetPathCnx(ai, &apiobj->pos, ai->pathinfo.cnx, ai->pathinfo.dir == 0);
                         goalix = ai->pathinfo.cnx->ix[ai->pathinfo.dir == 0];
                         ai->goalnode = &path->nodes[goalix];
@@ -2867,7 +2690,7 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                 ai->goalr = 0.0f;
                 return;
             }
-            /* goalp, then goalr (0x4e00fe-0x4e012e, 0x4e0140). */
+            /* goalp, then goalr. */
             ai->goalp = ai->pathinfo.path->nodes[ai->nextcnx->ix[ai->nextdir == 0]].p;
             ai->goalr = 0.0f;
             used_intersection = CalculateIntersection(aisys, ai, apiobj, ai->pathinfo.cnx, ai->nextcnx);
@@ -2876,7 +2699,8 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                     NuVecSub(&dp, &ai->intersection_right, &apiobj->pos);
                     ang1 = NuAtan2D(dp.x, dp.z);
                     NuVecSub(&dp, &ai->goalp, &apiobj->pos);
-                    if (NuAngSub(NuAtan2D(dp.x, dp.z), ang1) < 0) {
+                    ang2 = NuAtan2D(dp.x, dp.z);
+                    if (NuAngSub(ang2, ang1) < 0) {
                         ai->goalp = ai->intersection_right;
                         return;
                     }
@@ -2885,15 +2709,16 @@ static void AIFollowPathAwayFromDestination(AISYS *aisys, AIPACKET *ai, APIOBJEC
                     NuVecSub(&dp, &ai->intersection_left, &apiobj->pos);
                     ang1 = NuAtan2D(dp.x, dp.z);
                     NuVecSub(&dp, &ai->goalp, &apiobj->pos);
-                    if (NuAngSub(NuAtan2D(dp.x, dp.z), ang1) > 0) {
+                    ang2 = NuAtan2D(dp.x, dp.z);
+                    if (NuAngSub(ang2, ang1) > 0) {
                         ai->goalp = ai->intersection_left;
                         return;
                     }
                 }
             }
         } else {
-            /* No way on (0x4e001d jumps here, 0x4e0241): head for the goal node. A
-             * CalculateIntersection of 0 returns with the next node's goal (0x4e0150). */
+            /* No way on: head for the goal node. A
+             * CalculateIntersection of 0 returns with the next node's goal. */
             ai->goalp = ai->goalnode->p;
             ai->goalr = 0.0f;
         }
@@ -3182,7 +3007,6 @@ AISYS *AISysLoadPakFile(void *pakfile, VARIPTR *buff, VARIPTR *endbuff, int buff
                         if (version > 14) {
                             locator->pathroty = EdFileReadInt();
                         }
-                        AISysGetLocatorPathPos(aisys, locator, 255, 0);
                     }
                 }
             }
@@ -3634,7 +3458,7 @@ static int AISysCharacterTestPathCnx(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *
             ai->pathinfo.dist = rotdp.z / cnx->xzdist;
             ai->pathinfo.width = rotdp.x;
             /* pathpos x, z, then y, then insidenodeix, as for node1
-             * (0x4e1f91-0x4e1fb5; 0x4e1fc5-0x4e202b). */
+             *. */
             if (dist <= r2) {
                 ai->pathpos.x = apiobj->pos.x;
                 ai->pathpos.z = apiobj->pos.z;
@@ -4116,78 +3940,78 @@ void AISysProcessCharacter(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, int gr
             ai->pre_special_move = 0;
             ai->mid_special_move = 0;
             ai->going_to_special_move_cnx = 0;
-            goto movep;
-        }
-        if (AIRespawnOnPathFn != NULL && AIRespawnOnPathFn(apiobj)) {
-            return;
-        }
-        NuSpecialClear(&apiobj->ignore_platforms_antinodes);
-        apiobj->interacting_with_antinode = 0;
-        if (aisys != NULL && ai->processor.aiscript != NULL) {
-            AIScriptProcess(aisys, apiobj, ai, &ai->processor, _FRAMETIME);
-        }
-        ai->stuck_cnx_flags = 0;
-        ai->special_route_cannot_reach_destination = 0;
-        ai->stuck_not_got_capability = 0;
-        ai->stuck_path_cnx_blocked = 0;
-        ai->stuck_dont_jump_now = 0;
-        ai->pre_special_move = 0;
-        ai->mid_special_move = 0;
-        ai->going_to_special_move_cnx = 0;
-        if (ai->move_range_returning) {
-            switch (ai->move_range_type) {
-                case 1:
-                    if (ai->creatdataix != 255) {
-                        aicreat = &aisys->creatures[ai->creatdataix];
-                        AIMoveInstruction(ai, &aicreat->pos, 0.0f, &aicreat->pathinfo, 1, 0.0f);
-                    }
-                    break;
-                case 2:
-                    if (ai->locator != NULL) {
-                        AIMoveInstruction(ai, &ai->locator->pos, 0.0f, &ai->locator->pathinfo, 1, 0.0f);
-                    }
-                    break;
-                default:
-                    ai->move_range_returning = 0;
-                    break;
+        } else {
+            if (AIRespawnOnPathFn != NULL && AIRespawnOnPathFn(apiobj)) {
+                return;
             }
-        }
-        AISysCharacterMovement(aisys, ai, apiobj, ground);
-        type = ai->move_range_type;
-        if (type != 0 && ai->jumptonode == NULL && ai->move_range > 0.0f && (apiobj->flags & 0x400)) {
-            switch (type) {
-                case 1:
-                    if (ai->creatdataix == 255) {
-                        goto movep;
-                    }
-                    p = &aisys->creatures[ai->creatdataix].pos;
-                    break;
-                case 2:
-                    if (ai->locator == NULL) {
-                        goto movep;
-                    }
-                    p = &ai->locator->pos;
-                    break;
-                default:
-                    goto movep;
+            NuSpecialClear(&apiobj->ignore_platforms_antinodes);
+            apiobj->interacting_with_antinode = 0;
+            if (aisys != NULL && ai->processor.aiscript != NULL) {
+                AIScriptProcess(aisys, apiobj, ai, &ai->processor, _FRAMETIME);
             }
-            if (p != NULL) {
-                dist = NuVecXZDistSqr(p, &apiobj->pos, &dp);
-                if (ai->move_range_returning) {
-                    if (dist < ai->move_range * ai->move_range) {
+            ai->stuck_cnx_flags = 0;
+            ai->special_route_cannot_reach_destination = 0;
+            ai->stuck_not_got_capability = 0;
+            ai->stuck_path_cnx_blocked = 0;
+            ai->stuck_dont_jump_now = 0;
+            ai->pre_special_move = 0;
+            ai->mid_special_move = 0;
+            ai->going_to_special_move_cnx = 0;
+            if (ai->move_range_returning) {
+                switch (ai->move_range_type) {
+                    case 1:
+                        if (ai->creatdataix != 255) {
+                            aicreat = &aisys->creatures[ai->creatdataix];
+                            AIMoveInstruction(ai, &aicreat->pos, 0.0f, &aicreat->pathinfo, 1, 0.0f);
+                        }
+                        break;
+                    case 2:
+                        if (ai->locator != NULL) {
+                            AIMoveInstruction(ai, &ai->locator->pos, 0.0f, &ai->locator->pathinfo, 1, 0.0f);
+                        }
+                        break;
+                    default:
                         ai->move_range_returning = 0;
-                    }
-                } else if (ai->move_range * ai->move_range < dist) {
-                    range = ai->move_range + 0.5f;
-                    if (range * range < dist) {
-                        ai->move_range_returning = 1;
-                    } else {
-                        vec.x = ai->goalp.x - apiobj->pos.x;
-                        vec.y = 0.0f;
-                        vec.z = ai->goalp.z - apiobj->pos.z;
-                        if (NuVecDot(&vec, &dp) < 0.0f) {
-                            ai->goalp = apiobj->pos;
-                            ai->goalr = 0.0f;
+                        break;
+                }
+            }
+            AISysCharacterMovement(aisys, ai, apiobj, ground);
+            type = ai->move_range_type;
+            if (type != 0 && ai->jumptonode == NULL && ai->move_range > 0.0f && (apiobj->flags & 0x400)) {
+                switch (type) {
+                    case 1:
+                        if (ai->creatdataix == 255) {
+                            goto movep;
+                        }
+                        p = &aisys->creatures[ai->creatdataix].pos;
+                        break;
+                    case 2:
+                        if (ai->locator == NULL) {
+                            goto movep;
+                        }
+                        p = &ai->locator->pos;
+                        break;
+                    default:
+                        goto movep;
+                }
+                if (p != NULL) {
+                    dist = NuVecXZDistSqr(p, &apiobj->pos, &dp);
+                    if (ai->move_range_returning) {
+                        if (dist < ai->move_range * ai->move_range) {
+                            ai->move_range_returning = 0;
+                        }
+                    } else if (ai->move_range * ai->move_range < dist) {
+                        range = ai->move_range + 0.5f;
+                        if (range * range < dist) {
+                            ai->move_range_returning = 1;
+                        } else {
+                            vec.x = ai->goalp.x - apiobj->pos.x;
+                            vec.y = 0.0f;
+                            vec.z = ai->goalp.z - apiobj->pos.z;
+                            if (NuVecDot(&vec, &dp) < 0.0f) {
+                                ai->goalp = apiobj->pos;
+                                ai->goalr = 0.0f;
+                            }
                         }
                     }
                 }
