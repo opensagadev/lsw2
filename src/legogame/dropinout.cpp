@@ -19,7 +19,6 @@ extern "C" {
     extern float JoinInTime;
     extern float DropBackInDelay;
     extern float g_unk0066a8a0;
-    extern unsigned char g_unk03713108[8];
     extern unsigned char g_unk03735f0c;
 
     extern int newgamecam;
@@ -31,6 +30,7 @@ extern "C" {
     void StartDropIn(GAMEOBJECT *object);
 }
 int GetMenuID(void);
+extern unsigned char g_unk03713108[8];
 
 #define ON_SCREEN(object)                                                                                                                  \
     ((object)->player.camera_screen_position.x > -0.85f && (object)->player.camera_screen_position.x < 0.85f &&                            \

@@ -241,7 +241,7 @@ extern "C" {
     static NUVEC buck_offset = {0.0f, 0.0f, 1.0f};
     static float buck_jump_factor = 1.0f;
     static float buck_jump_time_mul = 1.0f;
-    static float ALLOWJUMPTIME = 0.2f;
+    float ALLOWJUMPTIME = 0.2f;
     static i16 g_unk0064d2dc = 110;
     static i16 g_unk0064d2e0 = 80;
     static int g_unk0064d2e4 = 4;

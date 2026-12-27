@@ -11635,7 +11635,7 @@ address,symbol,size,ctype,unit
 0x0064d4b8,legogame/move.cpp:?myz@?1??TurnCodeCamSafe@@YAXPAUGameObject_s@@PAUnumtx_s@@@Z@4FA,2,,
 0x0064d4bc,legogame/move.cpp:?speederroll@?1??TurnCodeCamSafe@@YAXPAUGameObject_s@@PAUnumtx_s@@@Z@4HA,4,,
 0x0064d4c0,legogame/move.cpp:?TURNPITCH@?1??TurnCodeCamSafe@@YAXPAUGameObject_s@@PAUnumtx_s@@@Z@4HA,4,,
-0x0064d4d4,legogame/move.cpp:_ALLOWJUMPTIME,4,,
+0x0064d4d4,_ALLOWJUMPTIME,4,,legogame/move.cpp
 0x0064d4d8,legogame/move.cpp:_buck_xzrange,4,,
 0x0064d4dc,legogame/move.cpp:_buck_maxy,4,,
 0x0064d4e0,legogame/move.cpp:_buck_miny,4,,

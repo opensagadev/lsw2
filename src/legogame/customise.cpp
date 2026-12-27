@@ -50,7 +50,7 @@ extern "C" {
     extern char *g_unk036f7700[];
     extern int language;
     extern int customise_quit;
-    extern int g_unk037063c8;
+    extern int customise_changed;
     extern unsigned char g_unk03710b2e;
     extern int g_unk0064f714;
     /* The time and the count of the repeats of each direction, by player. */
@@ -1291,7 +1291,7 @@ extern "C" void Customise_MenuDrawPanel(void) {
             }
             back[i] = -1;
             if (g_unk00661f90[0] != CUSTOMISE_NAME_EDIT && g_unk00661f90[1] != CUSTOMISE_NAME_EDIT) {
-                back[i] = g_unk037063c8 ? 0x52 : 0x2c5;
+                back[i] = customise_changed ? 0x52 : 0x2c5;
             }
         }
     }

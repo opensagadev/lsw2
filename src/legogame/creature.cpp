@@ -118,7 +118,7 @@ extern "C" {
     extern struct nucamera_s *pNuCam;
     extern float FRAMETIME;
     extern float DEFAULTFPS;
-    extern float g_unk037519cc;
+    extern float EShadY;
     extern NUVEC ShadNorm;
     extern float TOGGLEHOLDTIME;
     extern float g_unk00641010;
@@ -151,7 +151,7 @@ extern "C" {
     extern int append;
     extern unsigned char (*LevelCharacterTypeIDFn)(char *name);
 
-    extern float g_unk0064d4d4;
+    extern float ALLOWJUMPTIME;
     extern float FORCEGLOWTIME;
     extern float g_unk0063c9c0;
     extern float g_unk0063c9c4;
@@ -166,22 +166,21 @@ extern "C" {
     extern float g_unk00640ff8;
     extern int newgamecam;
     extern unsigned char g_unk03735f0c;
-    extern float g_unk006457c4;
     extern float g_unk037063e0[2];
     extern u16 g_unk037063f4[2];
     extern int g_unk0066a384; /* a button lifts the player */
     extern int g_unk00661b8c;
     extern float g_unk00641000; /* the time between two changes while the button is held */
-    extern i16 g_unk006439a8[3];
+    extern i16 DemoCoinTriggerID[3];
     extern int DemoCoinTrigger;
     extern int Done_AnyToggle;
 
-    void ResetKillMode(GAMEOBJECT *obj, int, int);
+    void LoseHelmet(GAMEOBJECT *obj, int swapping, int silent);
     void DestroySnakeBody(GAMEOBJECT *obj);
     void GetTopBot(GAMEOBJECT *obj);
     void GameObjectDimensions(GAMEOBJECT *obj);
     void ResetForceLineOfSight(GAMEOBJECT *obj);
-    int FUN_00498850(GAMEOBJECT *obj, int);
+    int StartSlide(GAMEOBJECT *obj, int check_contact);
     void ResetCode(GAMEOBJECT *obj);
     float BuildItMul(GAMEOBJECT *obj);
     void AutoWeaponOnOff(GAMEOBJECT *obj);
@@ -257,6 +256,7 @@ extern "C" {
     void FUN_004baef0(int count, int, int, NUVEC *position, NUVEC *direction, float speed, int player, float scale, float height,
                       GAMEOBJECT *object, int, int);
 }
+extern float g_unk006457c4;
 
 int GetMenuID(void);
 
@@ -439,7 +439,7 @@ extern "C" void UpdateLocatorShadows(void) {
                         obj->player.shadows.shadows[count].position.y = ground;
                         if (ground != NO_TERRAIN) {
                             surface = EShadowInfo();
-                            height = g_unk037519cc;
+                            height = EShadY;
                             if (height != NO_TERRAIN && surface >= 0 && surface < 11 && (TerSurface[surface + 32].flags & 1) &&
                                 (ground < height || obj->player.locator_matrices[j]._31 + 0.075f < ground)) {
                                 obj->player.shadows.shadows[count].position.y = NO_TERRAIN;
@@ -3921,7 +3921,7 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     context = obj->player.character_context;
     lean = obj->player.movement_lean_angle;
     vehicle = obj->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
-    ResetKillMode(obj, 0, 1);
+    LoseHelmet(obj, 0, 1);
     DestroySnakeBody(obj);
     obj->id = id;
     obj->character_model = &apicharsys->models[apicharsys->playermodelids[id]];
@@ -3976,9 +3976,9 @@ extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
     if (!moved) {
         obj->velocity.y = velocity.y;
     } else {
-        obj->player.ground_contact_grace_timer = g_unk0064d4d4;
+        obj->player.ground_contact_grace_timer = ALLOWJUMPTIME;
     }
-    if (context == 0x34 && FUN_00498850(obj, 0)) {
+    if (context == 0x34 && StartSlide(obj, 0)) {
         obj->velocity.x = velocity.x;
         obj->velocity.z = velocity.z;
     }
@@ -4385,7 +4385,7 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
 
             i = 0;
             while (!found && i < 3) {
-                if (id == g_unk006439a8[i]) {
+                if (id == DemoCoinTriggerID[i]) {
                     found = 1;
                 } else {
                     i++;
