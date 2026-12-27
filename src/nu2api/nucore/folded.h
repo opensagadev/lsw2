@@ -18,6 +18,8 @@ int NuPadGetDeadzoneByPortPS();
 void NuPSFileInitDevices();
 void NuEmptyFolded();
 void FUN_00580210();
+void FUN_00581240();
+void FUN_00596f10();
 void FUN_0058a480();
 void NuPCEmptyFolded();
 void NuVideoSetSwapModePS();

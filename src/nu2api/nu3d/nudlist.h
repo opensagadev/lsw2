@@ -91,5 +91,6 @@ void NuDisplayListAddLightState(NUDISPLAYLISTITEM *item, NUMTL *mtl);
 void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local_state);
 
 void *DisplayListCreateGeomTransformPS(VARIPTR *buff, NUMTX *mtx, NUMTL *mtl, void *geom, void *item);
+void NuDisplaySceneRndr(NUDISPLAYSCENE *scene);
 
 #endif

@@ -505,7 +505,10 @@ struct nugscn_s {
     i16 ninstanimdata;
     int numinstanceixs;
     i16 *instanceixs;
-    char unknown_05c[0x6c - 0x5c];
+    int unknown_5c;
+    void **unknown_60;
+    int unknown_64;
+    void **unknown_68;
     i16 crossfade;
     i16 crossfaderate;
     int crossfadegobj;
@@ -557,6 +560,7 @@ void ReadInstAnimBlock(NUFILE fh, NUGSCN *gscene);
 int NuGScnNumSpecials(NUGSCN *gsc);
 void NuGScnGetSpecial(NUHSPECIAL *spec, NUGSCN *gsc, int i);
 
+void GammaCorrect(unsigned char *col);
 void NuGSceneProcessCrossFade(NUGSCN *sc);
 void NuGScnSetPCParams(float a, float b, int c);
 void NuGScnReleasePC(NUGSCN *scn);

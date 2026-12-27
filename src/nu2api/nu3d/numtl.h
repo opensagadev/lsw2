@@ -108,7 +108,7 @@ struct numtl_s {
     int unknown_34[2];
     NUDISPLAYLIST *dlist_mtl; /* the material's list in a dynamic scene */
     NUMTLATTRIB attrib;
-    unsigned char unknown_48[0x54 - 0x48];
+    NUCOLOUR3 ambient;
     NUCOLOUR3 diffuse;
     float power;
     int unknown_64;
@@ -136,16 +136,6 @@ struct numtl_s {
     int unknown_a4[(0xac - 0xa4) / 4];
     float uoffset;
     float voffset;
-    int unknown_b4; /* set when the material has a shader description */
-    /* 0xb8: the material's NUSHADERMTLDESC, kept as ints here because the struct's double
-     * would pad NUMTL past its 0x214 bytes */
-    int desc[(0x1b8 - 0xb8) / 4];
-    unsigned int shader_flags; /* the description's unknown_100; a forced material stands
-                                * in directly only if these agree */
-    int shader;                /* the description's unknown_104: the shader built from it (a PCSHADEROBJECT) */
-    int desc_1c0[(0x210 - 0x1c0) / 4];
-    void *unknown_210; /* looked up from shader_flags (0x214 bytes in all: NuQFntCreate
-                        * copies whole ones) */
 };
 
 typedef struct nushaderlayeranim_s {
@@ -256,6 +246,8 @@ void NuMtlDetachMtl(NUMTL *host);
 int NuMtlSetCurrentRenderPlane(int renderplane);
 void NuMtlSetAlphaTest(NUMTL *mtl);
 void NuMtlSetAlphaFail(NUMTL *mtl);
+void FUN_0056f810(float a, float b, NUMTL *mtl);
+void FUN_00563750(int tid, int l, int k);
 NUMTL *NuMtlCreateEx(int cnt, int renderplane);
 NUMTL *NuMtlCreate(int cnt);
 void NuMtlSetShaderDescPS(NUMTL *mtl, NUSHADERMTLDESC *desc);
