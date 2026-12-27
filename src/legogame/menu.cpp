@@ -120,6 +120,29 @@ extern "C" {
 extern int new_screen_y;
 extern int new_screen_x;
 
+extern "C" {
+    extern int g_unk03707748; /* set to stop a level that loads */
+    extern int g_unk0370e068; /* the players leave the level */
+    extern int hub_from_superstory;
+    extern int hub_from_mission;
+    extern int SuperStoryEpisode;
+}
+
+void NewLevelFromMenu(int level) {
+    if (g_unk0370e068 == 0) {
+        g_unk03707748 = 1;
+        g_unk0370e068 = 1;
+    }
+    Door_Reset();
+    new_level_from_menu = 1;
+    new_level = level;
+    if (SuperStory != 0 && WORLD->area_index != HUB_AREA) {
+        hub_from_superstory = SuperStoryEpisode;
+    } else if (MissionMode != 0 && CurrentMission != NULL && level == HUB_LEVEL && WORLD->area_index != HUB_AREA) {
+        hub_from_mission = CurrentMission->index;
+    }
+}
+
 void MenuDrawOptions(MENU *menu) {
     char text[256];
     int changed;
