@@ -82,15 +82,15 @@ extern "C" {
     extern NUMTL *g_unk037106f4;
     extern unsigned char g_unk03710b2e;
     extern unsigned int g_unk006620f4;
-    extern int g_unk0064bb5c;
+    extern int NewLData;
     extern int g_unk0066a24c;
     extern int g_unk0066a250;
-    extern int g_unk0066a39c;
+    extern int GAMEDEMO;
     extern int g_unk0066a3c4;
     extern int g_unk03706254;
     extern float g_unk0064e5f8;
     extern int g_unk006620ec;
-    extern int g_unk006620d0;
+    extern int Paused;
     extern unsigned char g_unk03735f0c;
     extern int g_unk03735c24;
     extern instNUGCUTSCENE *g_unk033abd4c;
@@ -105,7 +105,7 @@ extern "C" {
     extern int g_unk0066b3e0;
     extern int g_unk00661be0;
     extern int g_unk0066a37c;
-    extern int g_unk0370798c;
+    extern int waiting_for_level;
     extern int g_unk03710f0c;
     extern int g_unk006439cc;
     void instNuGCutSceneServiceLoad(void);
@@ -127,7 +127,7 @@ extern "C" {
     float SeekLinearF(float current, float target, float step);
     void DebrisSetRenderGroup(int group);
     void ResetPanelPositions(void);
-    void GameFog_Reset(void);
+    void ResetGameFog(void);
     void SetLevelLights(float scale);
     void ResetGameCamera(void *camera);
     void GameCameraMakeMiniCut(void *spline, float blend_in, float duration, float blend_out, float scale, int, int);
@@ -447,7 +447,7 @@ static int StartCutScene(CUTINFO *cut, int unused) {
         ACTIVECUTCOUNT = 1;
         CutBorderScale = 1.0f;
         cut_waiting_for_new_level = 0;
-        GameFog_Reset();
+        ResetGameFog();
         ResetCutTexAnims(cut);
     }
     return 1;
@@ -553,7 +553,7 @@ extern "C" void ResetCutScenes(void) {
 
 extern "C" i32 CutSkippable(CUTINFO *cut) {
     if (g_unk0064e5f8 == -0.1f && cut && (CutStopInfo != cut || !CutSceneWaiting || !cutaudiopaused)) {
-        if (g_unk0066a39c) {
+        if (GAMEDEMO) {
             return 0;
         }
     }
@@ -563,7 +563,7 @@ extern "C" i32 CutSkippable(CUTINFO *cut) {
 extern "C" void EndCutScenes(void) {
     int i;
 
-    if (CutScenePlayer && g_unk0064bb5c == LEVEL_MAP) {
+    if (CutScenePlayer && NewLData == LEVEL_MAP) {
         return;
     }
     if (CutInstEndCount > 0) {
@@ -607,7 +607,7 @@ extern "C" void DrawCutScenes(void) {
             CutReflectRange = WORLD->current_level->reflection_range;
         }
         CutReflectRange2 = CutReflectRange * CutReflectRange;
-        NuGCutSceneSysRender(g_unk006620d0);
+        NuGCutSceneSysRender(Paused);
         if (CUTDRAWWORLD && WORLD->current_gscn) {
             SetLevelLights(1.0f);
             NuGScnRndr3(WORLD->current_gscn);
@@ -1194,7 +1194,7 @@ void UpdateCutScenes(i32 paused) {
     }
     if (stop != -1) {
         cut = &WORLD->cutscenes[stop];
-        GameFog_Reset();
+        ResetGameFog();
         if (instNuGCutSceneIsFinished(cut->instance)) {
             ResetCutTexAnims(cut);
             level = cut->skip_level;
@@ -1205,11 +1205,11 @@ void UpdateCutScenes(i32 paused) {
                         RenderHubFromCutscenePlayer = 1;
                     } else if (WORLD->area && (WORLD->area->flags & 2)) {
                         if (g_unk0066a248) {
-                            g_unk0064bb5c = 0xb3;
+                            NewLData = 0xb3;
                             g_unk0066b3c0 = 1;
                             g_unk0066b3e0 = 1;
                         } else {
-                            g_unk0064bb5c = 0xb2;
+                            NewLData = 0xb2;
                             g_unk0066b3d8 = 1;
                             g_unk0066b3c0 = 1;
                             g_unk0066b3e0 = 1;
@@ -1224,16 +1224,16 @@ void UpdateCutScenes(i32 paused) {
                     NewLevelFromMenu(LEVEL_MAP);
                     RenderHubFromCutscenePlayer = 1;
                 } else {
-                    g_unk0064bb5c = level;
+                    NewLData = level;
                 }
-                if (g_unk0066a39c && g_unk0064bb5c != -1 && (LDataList[g_unk0064bb5c].flags & 0x40)) {
-                    g_unk0064bb5c = 0xb3;
+                if (GAMEDEMO && NewLData != -1 && (LDataList[NewLData].flags & 0x40)) {
+                    NewLData = 0xb3;
                 }
                 g_unk0066b3d8 = 1;
                 if (cut->flags & CUTINFO_SNAP_OUT) {
                     g_unk0066b3c4 = 1;
                 }
-                if (g_unk0370798c != -1) {
+                if (waiting_for_level != -1) {
                     cut_waiting_for_new_level = 1;
                     PauseGameCut();
                     NuSoundUpdate();

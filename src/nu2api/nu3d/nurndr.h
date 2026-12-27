@@ -225,6 +225,7 @@ void NuRndrTriLines3d(NUVEC *a, NUVEC *b, NUVEC *c, NUCOLOUR32 col);
 void NuRndrLine2di(int x1, int y1, int x2, int y2, NUCOLOUR32 col, NUMTL *mtl);
 void NuRndrRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl);
 void NuRndrRectUV2di(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl);
+void NuRndrGradRectUV2di(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 *col, NUMTL *mtl);
 void NuRndrLineRect2di(int x, int y, int w, int h, NUCOLOUR32 col, NUMTL *mtl);
 void NuRndrGradRect2di(int x, int y, int w, int h, NUCOLOUR32 *col, NUMTL *mtl);
 void NuRndrLineStrip2di(int *pts, float *uvs, int cnt, NUCOLOUR32 col, NUMTL *mtl);
@@ -252,6 +253,7 @@ void NuRndrQueueDrawScreen(void);
 void NuRndrStencilShadows(void);
 void NuRndrFlushPrims(void);
 void NuRndrFlush(int endflags);
+void NuRndrClear(int flags, unsigned int colour, float depth);
 
 /* Render target size in pixels (nurndr_gen.c). */
 extern int nurndr_pixel_width;
@@ -280,6 +282,9 @@ int NuRndrSetSpecularLight(NUVEC *dir, NUCOLOUR4 *intensity);
 extern NUGLOBALRNDRSTATE render_state;
 void RndrStateClear(NURNDRSTATE *state);
 int NuRndrSetAmbientLight(NUVEC *c0);
+int NuRndrSetAmbientLightSpecular(NUVEC4 *c0);
+void NuLightSpotFadeSet(unsigned int colour);
+void NuRndrGradClear(int flags, unsigned int top, unsigned int bottom, float depth);
 int NuRndrSetDirectionalLights(NUVEC *d0, NUCOLOUR3 *c0, NUVEC *d1, NUCOLOUR3 *c1, NUVEC *d2, NUCOLOUR3 *c2);
 int NuRndrStateUpdateCameraState(void);
 void NuRndrFogMode(int enable);

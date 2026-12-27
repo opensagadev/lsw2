@@ -511,4 +511,15 @@ typedef struct GameObject_s {
 
 typedef char check_GAMEOBJECT_size[sizeof(GAMEOBJECT) == 0xf68 ? 1 : -1];
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+    extern GAMEOBJECT *Obj;
+    extern int HIGHGAMEOBJECT;
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

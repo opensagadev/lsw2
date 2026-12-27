@@ -11,6 +11,8 @@ typedef struct nuangvec_s {
 
 /* Row r of a matrix as a vector (its first three elements). */
 extern NUMTX numtx_identity;
+
+void NuMtxSetScale(NUMTX *m, NUVEC *s);
 extern NUMTX numtx_zero;
 
 void NuMtxSetZero(NUMTX *m);

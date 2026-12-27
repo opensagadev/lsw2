@@ -82,10 +82,10 @@ typedef struct WORLDINFO_s {
     int special_sfx_event_count;                       /* 0x0868 */
     struct SPECIAL_RESOURCE_EVENT *special_sfx_events; /* 0x086c */
     unsigned char unknown_870[0x894 - 0x870];
-    int page_pp;   /* 0x0894 */
-    int page_part; /* 0x0898 */
-    int page_anim; /* 0x089c */
-    unsigned char unknown_8a0[4];
+    int page_pp;                            /* 0x0894 */
+    int page_part;                          /* 0x0898 */
+    int page_anim;                          /* 0x089c */
+    struct burnset_s *burnset;              /* 0x08a0 */
     struct GRABBER *grabber;                /* 0x08a4 */
     CUTINFO cutscenes[MAX_LEVEL_CUTSCENES]; /* 0x08a8 */
     int cutscene_count;                     /* 0x10a8 */

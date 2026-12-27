@@ -1,0 +1,26 @@
+// from saga-pc src/legoapi/utilities.cpp
+#ifndef UTILITIES_H
+#define UTILITIES_H
+
+#include "common.h"
+#include "nu2api/numath/numath.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+    extern NUVEC v000;
+
+    int qrand(void);
+    int RotDiff(u16 current, u16 target);
+    u16 SeekRot(u16 current, u16 target, float rate);
+    float SeekLinearF(float current, float target, float step);
+    u16 TurnRot(u16 current, u16 target, int speed);
+    void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate);
+    float SeekValF(float current, float target, float rate);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

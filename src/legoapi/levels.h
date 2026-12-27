@@ -28,7 +28,12 @@ typedef struct level_data_s {      // size 0x78
     u8 blob_shadow_fade_far;       // 0x033
     f32 near_clip;                 // 0x034
     i16 far_clip;                  // 0x038
-    unsigned char pad_03a[0x6];    // 0x03a
+    u8 bg_red_top;                 // 0x03a
+    u8 bg_red_bottom;              // 0x03b
+    u8 bg_green_top;               // 0x03c
+    u8 bg_green_bottom;            // 0x03d
+    u8 bg_blue_top;                // 0x03e
+    u8 bg_blue_bottom;             // 0x03f
     f32 farclip_hack;              // 0x040
     u8 cam_pos_seek;               // 0x044
     u8 cam_angle_seek;             // 0x045
@@ -52,3 +57,15 @@ typedef struct level_data_s {      // size 0x78
 } LEVELDATA;
 
 extern volatile LEVELDATA *levelconfig_ldata;
+
+/* The members of LEVELDATA from near_clip to bg_blue_bottom, as GameDisplaySettings takes them. */
+typedef struct LEVEL_DISPLAY {
+    float near_clip;
+    i16 far_clip;
+    u8 bg_red_top;
+    u8 bg_red_bottom;
+    u8 bg_green_top;
+    u8 bg_green_bottom;
+    u8 bg_blue_top;
+    u8 bg_blue_bottom;
+} LEVEL_DISPLAY;

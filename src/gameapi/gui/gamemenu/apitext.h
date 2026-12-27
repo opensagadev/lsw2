@@ -30,6 +30,9 @@ void SmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, fl
                  unsigned char g, unsigned char b, float maxwidth, int maxlines, MESSAGEBOX *messagebox, int dummy, int alpha);
 void SmartTextEx2(unsigned char *txt, float x, float y, float z, float scalex, float scaley, float scalez, int align, unsigned char r,
                   unsigned char g, unsigned char b, float maxwidth, int maxlines, MESSAGEBOX *messagebox, int dummy, int alpha);
+void Text3D(char *text, float x, float y, float z, float x_scale, float y_scale, float z_scale, unsigned int alignment, unsigned char red,
+            unsigned char green, unsigned char blue);
+void MessageBoxInitMtl(void);
 void SmartTextSetFont(void *font);
 void SetGameFont(void *font);
 void SetQFont2D(void);

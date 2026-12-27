@@ -60,6 +60,8 @@ extern float nucamera_farclip_hack;
 extern int prev_lock;
 extern int num_cameras_allocated;
 extern NUCAMERA global_camera;
+extern NUCAMERA *pNuCam;
+float NuCameraFocalLenToFOV(float focal_length);
 extern NUREFLECT global_reflect;
 extern float zx;
 extern float zy;
