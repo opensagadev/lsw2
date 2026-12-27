@@ -1628,7 +1628,7 @@
     {"name": "FUN_004891d0", "symbol": "?FUN_004891d0@@YAHH@Z", "address": "0x004891d0", "units": ["src/legogame/move.cpp"], "target_size": 37, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "VehicleTurnOrLoopOffset", "symbol": "_VehicleTurnOrLoopOffset", "address": "0x00489200", "units": ["src/legogame/move.cpp"], "target_size": 183, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetHoverPosY", "symbol": "_GetHoverPosY", "address": "0x004892c0", "units": ["src/legogame/move.cpp"], "target_size": 166, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "GetVehicleHoverHeight", "symbol": "_GetVehicleHoverHeight", "address": "0x00489370", "units": ["src/legogame/move.cpp"], "target_size": 716, "exact_match": false, "status": "different", "objdiff_percent": 100.0},
+    {"name": "GetVehicleHoverHeight", "symbol": "_GetVehicleHoverHeight", "address": "0x00489370", "units": ["src/legogame/move.cpp"], "target_size": 716, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UnderWater", "symbol": "_UnderWater", "address": "0x00489640", "units": ["src/legogame/move.cpp"], "target_size": 46, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "IntersectWater", "symbol": "_IntersectWater", "address": "0x00489670", "units": ["src/legogame/move.cpp"], "target_size": 65, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetCode", "symbol": "_ResetCode", "address": "0x004896c0", "units": ["src/legogame/move.cpp"], "target_size": 652, "exact_match": false, "status": "different", "objdiff_percent": 98.0},
@@ -2009,7 +2009,7 @@
     {"name": "PartDraw_Torp", "symbol": "?PartDraw_Torp@@YAHPAUPART_s@@@Z", "address": "0x004bac80", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 170, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PartStolen_Coin", "symbol": "?PartStolen_Coin@@YAXPAUPART_s@@@Z", "address": "0x004bad30", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 200, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PartStop_Coin", "symbol": "?PartStop_Coin@@YAXPAUPART_s@@@Z", "address": "0x004bae00", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 238, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "AddPickups", "symbol": "_AddPickups", "address": "0x004baef0", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 2076, "exact_match": false, "status": "different", "objdiff_percent": 96.7},
+    {"name": "AddPickups", "symbol": "_AddPickups", "address": "0x004baef0", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 2076, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PickupCollide", "symbol": "_PickupCollide", "address": "0x004bb710", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 532, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdatePickups", "symbol": "_UpdatePickups", "address": "0x004bb930", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 1003, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawPickups", "symbol": "_DrawPickups", "address": "0x004bbd20", "units": ["src/legogame/gizmopickup.cpp"], "target_size": 943, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1242598,
-    "exact_match_percent": 71.36196124532738,
-    "fuzzy_coverage_percent": 94.4159810045708,
+    "exact_match_bytes": 1245390,
+    "exact_match_percent": 71.52230481243191,
+    "fuzzy_coverage_percent": 94.41991539464787,
     "functions": 6201,
-    "exact_functions": 5573,
-    "different_functions": 412,
+    "exact_functions": 5575,
+    "different_functions": 410,
     "unwritten_functions": 216
   }
 }

@@ -518,7 +518,7 @@ extern "C" float GetVehicleHoverHeight(GAMEOBJECT *object, float *offset) {
     } else if (offset != NULL) {
         *offset = 0.0f;
     }
-    if (WORLD->level_idx == 68 && (TerSurface[object->ground_layer].flags & 1)) {
+    if (WORLD->level_idx == 68 && (TerSurface[object->ground_layer + 32].flags & 1)) {
         return 0.0f;
     }
     return height;

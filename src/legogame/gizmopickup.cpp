@@ -1351,7 +1351,7 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
         if (part) {
             part->yrot = qrand();
             part->id = 3;
-            part->draw_scale = AREATORPEDOSCALE * 4.0f * NuTrigTable[0x2000];
+            part->draw_scale = (AREATORPEDOSCALE * 4.0f) * NuTrigTable[0x2000];
         }
     }
 }
