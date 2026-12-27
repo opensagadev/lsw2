@@ -33,6 +33,11 @@ extern "C" {
 
     /* Later in this file. */
     void PcShutdown(void);
+    void PCShutdownRender(void);
+    void CpuDetectFeatures(void);
+    int NuStrICmp(char *a, char *b);
+    extern HINSTANCE pc_hinstance;
+    extern int pc_show_command;
 
     void PcRelaunchMediaCenter(void);
 
@@ -45,6 +50,9 @@ static void FUN_0059c2f0(const char *format, ...) {
 
 int FUN_005aa0b0(void);
 void FUN_005aa6c0(float *x, float *y);
+
+void FUN_005a7070(void);
+void FUN_0047b7f0(int argc, char **argv);
 
 extern const char *PcCompanyName;
 
@@ -1858,6 +1866,54 @@ char *ParseArgumentToken(char *cursor, char terminator, char **argument) {
     return cursor;
 }
 
+/* The command line's arguments: the path of the program, then the others. */
+static char g_unk0369cf70[MAX_PATH];
+char *g_unk0369cdc8[100];
+int g_unk0065dec0 = 1;
+
+static void FUN_0059ad70(char *command_line) {
+    char *cursor;
+    int i;
+
+    g_unk0065dec0 = 1;
+    GetModuleFileNameA(GetModuleHandleA(NULL), g_unk0369cf70, MAX_PATH);
+    g_unk0369cdc8[0] = g_unk0369cf70;
+    strcpy(PcExecutableFilename, g_unk0369cf70);
+    cursor = command_line;
+    while (*cursor != '\0') {
+        cursor = SkipArgumentSpaces(cursor);
+        if (*cursor == '"') {
+            cursor = ParseArgumentToken(cursor, '"', &g_unk0369cdc8[g_unk0065dec0]);
+        } else {
+            cursor = ParseArgumentToken(cursor, ' ', &g_unk0369cdc8[g_unk0065dec0]);
+        }
+        if (g_unk0369cdc8[g_unk0065dec0] != NULL) {
+            g_unk0065dec0++;
+        }
+    }
+    PcRelaunchMce = 0;
+    for (i = 0; i != g_unk0065dec0; i++) {
+        if (NuStrICmp(g_unk0369cdc8[i], "-RelaunchMCE") == 0) {
+            PcRelaunchMce = 1;
+        }
+    }
+}
+
+/* Whether this is Windows Vista (6.0) or later. */
+extern "C" BOOL PcIsVistaOrLater(void) {
+    OSVERSIONINFOEXA info;
+    DWORDLONG condition;
+
+    condition = 0;
+    memset(&info, 0, sizeof(info));
+    info.dwOSVersionInfoSize = sizeof(info);
+    info.dwMajorVersion = 6;
+    info.dwMinorVersion = 0;
+    condition = VerSetConditionMask(condition, VER_MAJORVERSION, VER_GREATER_EQUAL);
+    condition = VerSetConditionMask(condition, VER_MINORVERSION, VER_GREATER_EQUAL);
+    return VerifyVersionInfoA(&info, VER_MAJORVERSION | VER_MINORVERSION, condition);
+}
+
 char *PcWindowTitle = "TitleNotSet";
 
 int PcWindowWidth = 800;
@@ -1940,6 +1996,42 @@ extern "C" int CreateGameWindow(HINSTANCE instance, int show) {
     return 1;
 }
 
+/* Whether the screen saver was on when the game started. */
+BOOL g_unk0369cf6c;
+
+/* Closes the game down, and puts the settings of Windows back. */
+extern "C" void PcShutdown(void) {
+    PCShutdownRender();
+    FUN_005a7070();
+    CoUninitialize();
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, g_unk0369cf6c, NULL, SPIF_SENDCHANGE);
+    SetAccessibility(true);
+    PcRelaunchMediaCenter();
+}
+
+/* The program starts here: turns off what of Windows would disturb a full-screen game, then runs the game. */
+extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show) {
+    pc_hinstance = instance;
+    pc_show_command = show;
+    SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &PcStickyKeys, 0);
+    SystemParametersInfoA(SPI_GETTOGGLEKEYS, sizeof(TOGGLEKEYS), &PcToggleKeys, 0);
+    SystemParametersInfoA(SPI_GETFILTERKEYS, sizeof(FILTERKEYS), &PcFilterKeys, 0);
+    SetAccessibility(false);
+    SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &g_unk0369cf6c, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, NULL, SPIF_SENDCHANGE);
+    CpuDetectFeatures();
+    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    NuLanguageSet(1);
+    FUN_0059ad70(command_line);
+    if (!PcCheckGamePermissions(true)) {
+        PcShutdown();
+        return 0;
+    }
+    FUN_0047b7f0(g_unk0065dec0, g_unk0369cdc8);
+    PcShutdown();
+    return 0;
+}
+
 extern "C" int *PCGetConfigTable(void) {
     return pc_config_table;
 }
@@ -2011,6 +2103,56 @@ extern "C" FILE *PCBuildUserFilePath(const char *name, const char *directory, in
     }
     directory = pc_user_file_path; /* a dead store, in the original too */
     return fp;
+}
+
+extern "C" int g_unk0369cf5c;
+
+/* Whether DirectX is installed: always. */
+int FUN_0059bce0(const char *caption, const char *message) {
+    return 1;
+}
+
+/* Sets the window's title, and the names of the company and the game that the user's folder is under. */
+void FUN_0059bcf0(char *title) {
+    PcWindowTitle = title;
+}
+
+void FUN_0059bd00(const char *company, const char *title) {
+    PcCompanyName = company;
+    PcGameTitle = title;
+    g_unk0369cf5c = 1;
+}
+
+void (*g_unk0369cf64)(void);
+
+void FUN_0059bd20(int function) {
+    g_unk0369cf64 = (void (*)(void))function;
+}
+
+void FUN_0059bd30(void) {
+    if (g_unk0369cf64) {
+        g_unk0369cf64();
+    }
+}
+
+WNDCLASSEXA *FUN_0059bd50(void) {
+    return &PcWindowClass;
+}
+
+int g_unk0369cf68;
+
+void FUN_0059bd60(int value) {
+    g_unk0369cf68 = value;
+}
+
+void FUN_0059bd70(int inactive) {
+    pc_render_inactive = inactive;
+}
+
+extern "C" int g_unk0369d4fc[18];
+
+void FUN_0059bd80(void) {
+    memset(g_unk0369d4fc, 0, sizeof(g_unk0369d4fc));
 }
 
 /* Windows Vista's Game Explorer (gameux.h), as the parental controls check uses it. */

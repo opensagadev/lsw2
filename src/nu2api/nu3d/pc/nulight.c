@@ -43,6 +43,26 @@ int NuLgtArcLaserCnt;
 
 int NuLgtArcLaserOldCnt;
 
+void Unk_0056dcf0(void) {
+}
+
+void Unk_0056dd00(void) {
+}
+
+void Unk_0056dd10(void) {
+}
+
+void Unk_0056dd20(void) {
+}
+
+void Unk_0056dd30(void) {
+}
+
+void Unk_0056dd60(void) {
+    g_unk03387e48 = 0;
+    g_unk03387e44 = 0;
+}
+
 void NuLgtSetArcMatEx(int type, NUMTL *material, float u0, float v0, float u1, float v1) {
     if (type >= 4) {
         return;

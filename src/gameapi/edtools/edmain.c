@@ -60,6 +60,12 @@ static void edmainMainMenuRender(void) {
     }
 }
 
+extern i32 g_unk00684f80;
+
+i32 Unk_0053dd00(void) {
+    return g_unk00684f80;
+}
+
 void edmainRender(void) {
     if (ed_module_active && ed_curr != NULL) {
         if (ed_curr->Render != NULL) {

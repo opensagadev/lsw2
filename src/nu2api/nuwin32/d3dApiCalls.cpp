@@ -3,6 +3,44 @@
 #include "nu2api/nucore/pcdisplay.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 extern "C" {
+#include "nu2api/nucore/numem.h"
+#include "nu2api/nucore/nuapi.h"
+#include "nu2api/nucore/nupad.h"
+    void NuGScnSetPCParams(float a, float b, int c);
+    void NuFileInitLock(void);
+    void NuTimeInitPS(void);
+    void NuTimeBarInit(void);
+    void NuRndrInitDefaults(void);
+    void NuRndrInitBuffers(void);
+    void NuLightInit(void);
+    void NuTrigInit(void);
+    void NuVpInit(void);
+    void NuDisplayListInit(VARIPTR *buff, VARIPTR buffend);
+    void NuMtlInit(void);
+    void NuTexInit(void);
+    void NuRndrInitEx(int streambuffersize, VARIPTR *buff, VARIPTR buffend);
+    void NuLightMatInit(void);
+    void FUN_0057b7a0(void);
+    void Unk_00571a10(VARIPTR *buff, VARIPTR buffend);
+    void NuSoundSetRequestTable(i16 *tab, int shortcount);
+    void NuSoundUpdate(void);
+    void NuRndrSetCoordMode(int mode);
+    int NuQFntSetCoordinateSystem(int mode);
+    void NuRndrQueueInit(VARIPTR *buff, VARIPTR buffend);
+    void Set_global_RenderSetting(int feature, int on);
+    NUPAD *PCGetController(int port, int slot);
+    int CreateGameWindow(HINSTANCE instance, int show);
+    int PcReadRegistryLanguage(const char *subkey);
+    int PCGetConfigValue(int index);
+    void PCSetConfigValue(int index, int value);
+    int PCGetHwFeature(int feature);
+    int PCDeviceIsAbsent(void);
+    void exit(int code);
+    extern int nurndrq_max_vtx2d;
+    extern int nurndrq_max_vtx3d;
+    extern int nurndrq_cmd_size;
+    extern HINSTANCE pc_hinstance;
+    extern int pc_show_command;
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/nu3d/nutex.h"
@@ -25,6 +63,457 @@ extern "C" {
     void PCShutdownRender(void);
 }
 
+void FUN_00563f60(int count, VARIPTR *buff, VARIPTR buffend);
+void FUN_00571bf0(VARIPTR *buff, VARIPTR buffend);
+void FUN_005808f0(VARIPTR *buff, VARIPTR buffend);
+void FUN_00596490(void *sfxfileinfo, int sfxfilemax);
+void FUN_0059b560(void);
+int FUN_0059bce0(const char *caption, const char *message);
+void FUN_0059bcf0(char *title);
+void FUN_0059bd00(const char *company, const char *title);
+void FUN_0059bd20(int value);
+void FUN_0059bf40(void);
+static void FUN_005a59a0(const char *format, ...);
+
+extern CD3DInput nu_keyboard_owner;
+extern int pc_hw_feature_allowed[11];
+
+/* The hardware features to drop when the card lacks them: the flag that says it has the feature, the feature, and the
+ * config value that asks for it. */
+int g_unk0065df50[5] = {51, 50, 58, 60, 59};
+int g_unk0065df68[5] = {1, 0, 8, 10, 9};
+int g_unk0065df80[5] = {10, 11, 12, 13, 14};
+
+/* Starts the engine: reads the token list (a token, then its values; 0 ends it), sets up the file system, the window and
+ * the display, the hardware features from the config, then each subsystem in turn, allocating from *ptr up to *end (a
+ * 64 MB heap first if heap_size is set). */
+extern "C" int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...) {
+    VARIPTR block;
+    void *sfxfileinfo;
+    VARIPTR *mpb_free;
+    int ignored;
+    int screen_y;
+    int video_res_w;
+    int soundstream_ptrs[8];
+    int *tbhandle;
+    NUPAD **pad1;
+    int feature_arg;
+    int reboot_iop;
+    int reverbvol;
+    int token29_value_idx;
+    int unused2;
+    int flickerfix;
+    int unknown_34d7618;
+    int created_set;
+    NUDATHDR *dfs;
+    i16 *soundtable;
+    VARIPTR *mpb_base;
+    int maxtexid;
+    int filtermode;
+    int video_res_h;
+    int token28_num;
+    int host;
+    char *window_title;
+    int screen_width;
+    int glassrenderplane;
+    int soundstreams_cnt;
+    int maxmtl;
+    int zmode;
+    int cur_fs;
+    int sfxfilemax;
+    int *cddvdmode;
+    int streamchannels;
+    int tokid;
+    int rndrstreamsize;
+    int unused_1_name;
+    int soundstreams[8];
+    int windowed_val;
+    int disabled_feature_arg;
+    int soundtablesize;
+    int swapmode;
+    char *game_name_opt;
+    int multithreaded;
+    int i;
+    unsigned int *tbcols;
+    int eject_disc;
+    int screen_x;
+    char *regkey;
+    int sound_enabled;
+    int reverbtype;
+    NUPAD **pad0;
+    va_list args;
+    int mpb_size;
+    char *company_set;
+    int videomode;
+    int arg_token28_size;
+    int data_streams_set;
+    int screen_height;
+    static char *dfs_name = "";
+    static char *sfxdfs_name;
+
+    cur_fs = 0;
+    reboot_iop = 1;
+    rndrstreamsize = 0x200000;
+    tbcols = NULL;
+    tbhandle = NULL;
+    sfxfileinfo = NULL;
+    sfxfilemax = 0;
+    soundtable = NULL;
+    soundtablesize = 0;
+    sound_enabled = 0;
+    reverbtype = 0;
+    reverbvol = 0;
+    pad0 = NULL;
+    pad1 = NULL;
+    videomode = 0;
+    mpb_base = NULL;
+    mpb_size = 0;
+    mpb_free = NULL;
+    glassrenderplane = 1;
+    maxtexid = 0x400;
+    filtermode = -1;
+    token28_num = 4;
+    arg_token28_size = 0x1000;
+    token29_value_idx = 0;
+    eject_disc = 0;
+    unused_1_name = 0;
+    unused2 = 0;
+    cddvdmode = NULL;
+    flickerfix = 0;
+    screen_x = 0;
+    screen_y = 0;
+    video_res_w = 640;
+    video_res_h = 224;
+    soundstreams_cnt = 0;
+    maxmtl = 0x200;
+    zmode = 0x18;
+    streamchannels = 3;
+    data_streams_set = 0;
+    swapmode = 2;
+    regkey = "TTalesKey";
+    window_title = NULL;
+    company_set = NULL;
+    game_name_opt = NULL;
+    unknown_34d7618 = 0;
+    windowed_val = 1;
+    screen_width = 0;
+    screen_height = 0;
+    disabled_feature_arg = 0;
+    created_set = 0;
+    multithreaded = 0;
+    NuAPIInit();
+    if (heap_size != 0) {
+        block.voidptr = NuMemAllocFn(0x4000000, ".\\pcapi.cpp", 136);
+        *ptr = block;
+        end->intaddr = block.intaddr + 0x4000000;
+    }
+    for (i = 0; i < 11; i++) {
+        pc_hw_feature_allowed[i] = 1;
+    }
+    NuFileInitLock();
+    NuGScnSetPCParams(1.0f, 0.5f, 0);
+    va_start(args, heap_size);
+    do {
+        tokid = va_arg(args, int);
+        switch (tokid) {
+            case 0:
+                break;
+            case 6:
+                reboot_iop = va_arg(args, int);
+                break;
+            case 7:
+                eject_disc = va_arg(args, int);
+                break;
+            case 4:
+                cur_fs = va_arg(args, int);
+                break;
+            case 5:
+                cddvdmode = va_arg(args, int *);
+                break;
+            case 0x16:
+                dfs_name = va_arg(args, char *);
+                break;
+            case 0x17:
+                sfxdfs_name = va_arg(args, char *);
+                break;
+            case 8:
+                rndrstreamsize = va_arg(args, int);
+                break;
+            case 9:
+                tbhandle = va_arg(args, int *);
+                tbcols = va_arg(args, unsigned int *);
+                break;
+            case 0xa:
+                sound_enabled = 1;
+                sfxfileinfo = va_arg(args, void *);
+                sfxfilemax = va_arg(args, int);
+                soundtable = va_arg(args, i16 *);
+                soundtablesize = va_arg(args, int);
+                break;
+            case 0x1a:
+                sound_enabled = 0;
+                ignored = va_arg(args, int);
+                ignored = va_arg(args, int);
+                ignored = va_arg(args, int);
+                ignored = va_arg(args, int);
+                break;
+            case 0x21:
+                if (soundstreams_cnt == 8) {
+                    FUN_005a59a0("Too many soundstreams reserved maximum = %d", 8);
+                }
+                soundstreams[soundstreams_cnt] = va_arg(args, int);
+                soundstream_ptrs[soundstreams_cnt] = va_arg(args, int);
+                soundstreams_cnt++;
+                break;
+            case 0x22:
+                streamchannels = va_arg(args, int);
+                break;
+            case 0xb:
+                reverbtype = va_arg(args, int);
+                reverbvol = va_arg(args, int);
+                break;
+            case 0xe:
+                pad0 = va_arg(args, NUPAD **);
+                break;
+            case 0xf:
+                pad1 = va_arg(args, NUPAD **);
+                break;
+            case 0x12:
+                videomode = va_arg(args, int);
+                if (video_res_h == 224) {
+                    switch (videomode) {
+                        case 2:
+                        case 8:
+                            video_res_h = 256;
+                    }
+                }
+                break;
+            case 0x1f:
+                video_res_w = va_arg(args, int);
+                video_res_h = va_arg(args, int);
+                break;
+            case 0x20:
+                swapmode = va_arg(args, int);
+                break;
+            case 0x24:
+                zmode = va_arg(args, int);
+                break;
+            case 0x13:
+                mpb_base = va_arg(args, VARIPTR *);
+                mpb_size = va_arg(args, int);
+                mpb_free = va_arg(args, VARIPTR *);
+                break;
+            case 0x14:
+                screen_x = va_arg(args, int);
+                screen_y = va_arg(args, int);
+                break;
+            case 0x15:
+                glassrenderplane = va_arg(args, int);
+                break;
+            case 0x18:
+                maxtexid = va_arg(args, int);
+                break;
+            case 0x19:
+                filtermode = va_arg(args, int);
+                break;
+            case 0x1c:
+                token28_num = va_arg(args, int);
+                arg_token28_size = va_arg(args, int);
+                break;
+            case 0x1d:
+                token29_value_idx = va_arg(args, int);
+                break;
+            case 0x1e:
+                flickerfix = va_arg(args, int);
+                break;
+            case 0x23:
+                maxmtl = va_arg(args, int);
+                break;
+            case 0x28:
+                data_streams_set = va_arg(args, int);
+                break;
+            case 0x25:
+                data_streams_set = va_arg(args, int);
+                break;
+            case 0x26:
+                data_streams_set = va_arg(args, int);
+                break;
+            case 0x27:
+                data_streams_set = va_arg(args, int);
+                break;
+            case 0x2b:
+                regkey = va_arg(args, char *);
+                break;
+            case 0x2a:
+                window_title = va_arg(args, char *);
+                break;
+            case 0x2c:
+                company_set = va_arg(args, char *);
+                break;
+            case 0x2d:
+                game_name_opt = va_arg(args, char *);
+                break;
+            case 0x2e:
+                unknown_34d7618 = va_arg(args, int);
+                break;
+            case 0x2f:
+                windowed_val = va_arg(args, int);
+                break;
+            case 0x30:
+                screen_width = va_arg(args, int);
+                screen_height = va_arg(args, int);
+                break;
+            case 0x31:
+                disabled_feature_arg = va_arg(args, int);
+                if (disabled_feature_arg < 11) {
+                    pc_hw_feature_allowed[disabled_feature_arg] = 0;
+                }
+                break;
+            case 0x32:
+                created_set = va_arg(args, int);
+                pc_display.SetCreated(created_set);
+                break;
+            case 0x33:
+                nurndrq_max_vtx2d = va_arg(args, int);
+                break;
+            case 0x34:
+                nurndrq_max_vtx3d = va_arg(args, int);
+                break;
+            case 0x35:
+                nurndrq_cmd_size = va_arg(args, int);
+                break;
+            case 0x36:
+                multithreaded = va_arg(args, int);
+                break;
+            default:
+                FUN_005a59a0("Unknown token %d in NuInitHardware", tokid);
+                break;
+        }
+    } while (tokid != 0);
+    va_end(args);
+    host = NuFileInitEx(cur_fs, reboot_iop, eject_disc);
+    if (dfs_name != NULL && *dfs_name != '\0') {
+        dfs = NuDatOpen(dfs_name, NULL, NULL);
+        NuDatSet(dfs);
+    }
+    PcReadRegistryLanguage(regkey);
+    if (window_title != NULL) {
+        FUN_0059bcf0(window_title);
+    }
+    if (company_set != NULL && game_name_opt != NULL) {
+        FUN_0059bd00(company_set, game_name_opt);
+    }
+    if (unknown_34d7618 != 0) {
+        FUN_0059bd20(unknown_34d7618);
+    }
+    if (!FUN_0059bce0("DirectX 9.0c not installed", "This application requires DirectX 9.0c to run.")) {
+        exit(1);
+    }
+    if (screen_width != 0 && screen_height != 0) {
+        pc_display.SetRequestedMode(screen_width, screen_height, 0);
+    }
+    pc_display.SetRequestedWindowed(windowed_val);
+    pc_display.multithreaded = multithreaded;
+    FUN_0059b560();
+    if (!CreateGameWindow(pc_hinstance, pc_show_command)) {
+        exit(1);
+    }
+    NuRndrQueueInit(ptr, *end);
+    FUN_0059bf40();
+    Set_global_RenderSetting(1, PCGetConfigValue(0xa));
+    Set_global_RenderSetting(0, PCGetConfigValue(0xb));
+    Set_global_RenderSetting(8, PCGetConfigValue(0xc));
+    Set_global_RenderSetting(10, PCGetConfigValue(0xd));
+    Set_global_RenderSetting(9, PCGetConfigValue(0xe));
+    Set_global_RenderSetting(4, PCGetConfigValue(0xf));
+    for (feature_arg = 0; feature_arg < 5; feature_arg++) {
+        if (!PCGetHwFeature(g_unk0065df50[feature_arg])) {
+            PCSetConfigValue(g_unk0065df80[feature_arg], 0);
+            Set_global_RenderSetting(g_unk0065df68[feature_arg], 0);
+        }
+    }
+    SetCursor(NULL);
+    if (!PCDeviceIsAbsent()) {
+        d3dShowCursor(FALSE);
+    }
+    NuTimeInitPS();
+    NuTimeBarInit();
+    NuRndrInitDefaults();
+    NuRndrInitBuffers();
+    NuLightInit();
+    NuTrigInit();
+    NuVpInit();
+    NuDisplayListInit(ptr, *end);
+    NuMtlInit();
+    NuTexInit();
+    NuRndrInitEx(0x200000, ptr, *end);
+    NuLightMatInit();
+    FUN_0057b7a0();
+    Unk_00571a10(ptr, *end);
+    FUN_005808f0(ptr, *end);
+    FUN_00571bf0(ptr, *end);
+    FUN_00563f60(0x80, ptr, *end);
+    if (sound_enabled) {
+        FUN_00596490(sfxfileinfo, sfxfilemax);
+    }
+    if (sfxfileinfo != NULL && soundtable != NULL && soundtablesize != 0) {
+        NuSoundSetRequestTable(soundtable, soundtablesize);
+    }
+    NuSoundUpdate();
+    NuRndrSetCoordMode(0);
+    NuQFntSetCoordinateSystem(1); /* NUQFNT_CSMODE_PS2 */
+    if (pad0 != NULL) {
+        *pad0 = PCGetController(0, 0);
+    }
+    if (pad1 != NULL) {
+        *pad1 = PCGetController(1, 0);
+    }
+    return 1;
+}
+
+/* Printed a message in a debug build. */
+static void FUN_005a59a0(const char *format, ...) {
+}
+
+/* The time in milliseconds, and the time since a start. */
+int getsysticks(void) {
+    return GetTickCount();
+}
+
+extern "C" int getsysticks_c(void) {
+    return GetTickCount();
+}
+
+int getelapsedticks(int start) {
+    int now;
+
+    now = GetTickCount();
+    return now - start;
+}
+
+extern "C" int getelapsedticks_c(int start) {
+    int now;
+
+    now = GetTickCount();
+    return now - start;
+}
+
+/* Whether a pad is missing: 0 when it is there. */
+extern "C" int PCGetKeyFlag(int index) {
+    return nu_keyboard_owner.pad_status[index];
+}
+
+/* The critical section that the frame and the loaders share. */
+int pc_frame_section;
+
+extern "C" void PCFrameLock(void) {
+    NuThreadCriticalSectionBegin(pc_frame_section);
+}
+
+extern "C" void PCFrameUnlock(void) {
+    NuThreadCriticalSectionEnd(pc_frame_section);
+}
+
 /* Printed a message in a debug build. */
 static void FUN_005a5fd0(const char *format, ...) {
 }
@@ -33,10 +522,7 @@ static void FUN_005a5fd0(const char *format, ...) {
 static void FUN_005a5fe0(const char *format, ...) {
 }
 
-extern CD3DInput nu_keyboard_owner;
-
 void NudxInput_Clearflags(void);
-int pc_frame_section;
 D3DMATRIX pc_world_identity;
 
 extern "C" void PCSetWorldIdentity(void) {

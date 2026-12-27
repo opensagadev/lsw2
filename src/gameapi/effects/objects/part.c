@@ -93,6 +93,10 @@ void InitParts(int maxparts, VARIPTR *ptr, VARIPTR *endptr) {
 }
 
 /* Gives a part two random axes to spin about and their speeds. */
+
+void Unk_004ecce0(void) {
+}
+
 void NewPartRotation(PART *part) {
     int i;
 

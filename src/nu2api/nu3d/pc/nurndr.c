@@ -328,6 +328,27 @@ void NuRndrFxSet(float height, unsigned int colour) {
     g_unk03862ec0 = packed;
 }
 
+void Unk_00556f40(int value) {
+    nurndr_fx_enabled = value;
+}
+
+void Unk_005570a0(void) {
+}
+
+void Unk_005570b0(void) {
+}
+
+void Unk_005570c0(void) {
+}
+
+i32 Unk_005570d0(void) {
+    return 1;
+}
+
+i32 Unk_00557410(void) {
+    return 0;
+}
+
 void NuRndrCross3d(NUVEC *position, float size) {
     NUVTX_TC1 line[2];
     line[0].diffuse = 0xffffffff;

@@ -98,6 +98,13 @@ void MenuCallSystemOptions(int a) {
 }
 
 /* Whether a key index is a keyboard key. */
+
+extern i32 g_unk00684fd8;
+
+i32 Unk_0053e350(void) {
+    return g_unk00684fd8;
+}
+
 int NuInputIsKeyboardKey(unsigned int key) {
     if (key == 0xdd || key == 0xdb || key == 0xdc || key == 0x45 || key == 0x46 || key == 0xb7 || key == 0xc5 || key == 0x3a) {
         return 0;

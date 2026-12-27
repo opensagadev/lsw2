@@ -221,6 +221,9 @@ void NuRndr3dLine(float x0, float y0, float z0, float x1, float y1, float z1, un
     NuRndrAddVtx3d(x1, y1, z1);
 }
 
+void Unk_00550450(void) {
+}
+
 void NuRndrRectUV2diZ(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl, int z) {
     float fx;
     float fy;
