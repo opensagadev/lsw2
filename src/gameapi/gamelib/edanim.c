@@ -220,8 +220,8 @@ void edanimDetermineNearestAnim(float distance) {
         NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
         candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distance < 0.0f || candidate < distance) {
-            distance = candidate;
             edanim_nearest = i;
+            distance = candidate;
         }
     }
     if (edanim_nearest != -1) {
@@ -265,8 +265,8 @@ void edanimDetermineNearestParticle(float distance) {
         NuVecSub(&delta, &edanim_cam_pos, &world_position);
         candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distance < 0.0f || candidate < distance) {
-            distance = candidate;
             edanim_nearest_particle = particle;
+            distance = candidate;
         }
     }
 }
@@ -301,8 +301,8 @@ void edanimDetermineNearestSound(float distance) {
         NuVecSub(&delta, &edanim_cam_pos, &world_position);
         candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distance < 0.0f || candidate < distance) {
-            distance = candidate;
             edanim_nearest_sound = sound;
+            distance = candidate;
         }
     }
 }

@@ -2485,7 +2485,7 @@ address,symbol,size,ctype,unit
 0x004f5970,_HitWallSpline,1915,,gameapi/gamelib/newterr.c
 0x004f61d0,_HitTerrain,960,,gameapi/gamelib/newterr.c
 0x004f6590,_ScanWallSplineTerrain,2071,,gameapi/gamelib/newterr.c
-0x004f6db0,_ScanTerrain,5674,,gameapi/gamelib/newterr.c
+0x004f6db0,_ScanTerrain,7472,,gameapi/gamelib/newterr.c
 0x004f8ae0,_FullDeflect,79,,gameapi/gamelib/newterr.c
 0x004f8b40,_FullDeflectSmallY,85,,gameapi/gamelib/newterr.c
 0x004f8ba0,_FullDeflectTest,104,,gameapi/gamelib/newterr.c
@@ -2498,7 +2498,7 @@ address,symbol,size,ctype,unit
 0x004f9020,_TerrainImpact,2005,,gameapi/gamelib/newterr.c
 0x004f9800,_TerrainImpactPlatform,285,,gameapi/gamelib/newterr.c
 0x004f9920,_TerrainPlatformMoveCheck,636,,gameapi/gamelib/newterr.c
-0x004f9ba0,_TerrainPlatformEmbedded,5008,,gameapi/gamelib/newterr.c
+0x004f9ba0,_TerrainPlatformEmbedded,4412,,gameapi/gamelib/newterr.c
 0x004face0,_StorePlatImpact,404,,gameapi/gamelib/newterr.c
 0x004fae80,_ShadowInfo,18,,gameapi/gamelib/newterr.c
 0x004faea0,_EShadowInfo,18,,gameapi/gamelib/newterr.c
@@ -2789,7 +2789,7 @@ address,symbol,size,ctype,unit
 0x0050f130,gameapi/ai/aisys/socksys.c:_SockEdgeAnglesXY,101,,
 0x0050f1a0,_SockRailAngles,986,,gameapi/ai/aisys/socksys.c
 0x0050f580,_SockSysPointAlongSpline,77,,gameapi/ai/aisys/socksys.c
-0x0050f5d0,gameapi/ai/aisys/socksys.c:_FillSockPosition,584,,
+0x0050f5d0,gameapi/ai/aisys/socksys.c:_FillSockPosition,582,,
 0x0050f820,gameapi/ai/aisys/socksys.c:_SockSysPointAlongMID,109,,
 0x0050f890,gameapi/ai/aisys/socksys.c:_BestSockPosition,1136,,
 0x0050fd00,_MoveSockPosition,679,,gameapi/ai/aisys/socksys.c
@@ -2849,7 +2849,7 @@ address,symbol,size,ctype,unit
 0x00511a70,_SockOff,45,,gameapi/ai/aisys/socksys.c
 0x00511aa0,_SockSysGenerateData,1699,,gameapi/ai/aisys/socksys.c
 0x00512150,_ComplexSockPosition,690,,gameapi/ai/aisys/socksys.c
-0x00512410,_SockSysCamera,,,
+0x00512410,_SockSysCamera,4712,,gameapi/ai/aisys/socksys.c
 0x00513680,_MenuSmartTextEx,216,,gameapi/gui/gamemenu/apimenu.c
 0x00513760,_MenuText3DEx,176,,gameapi/gui/gamemenu/apimenu.c
 0x00513810,_MenuInitialiseEx,206,,gameapi/gui/gamemenu/apimenu.c
@@ -3053,7 +3053,7 @@ address,symbol,size,ctype,unit
 0x0051b6e0,gameapi/rtl/rtl.c:_FindNearestRTL,1528,,
 0x0051bce0,gameapi/rtl/rtl.c:_SelectNextRTL,239,,
 0x0051bdd0,gameapi/rtl/rtl.c:_SelectPrevRTL,235,,
-0x0051bec0,gameapi/rtl/rtl.c:_edrtlProcRTL,1755,,
+0x0051bec0,gameapi/rtl/rtl.c:_edrtlProcRTL,1759,,
 0x0051c5a0,gameapi/rtl/rtl.c:_FindNearestFog,1220,,
 0x0051ca70,gameapi/rtl/rtl.c:_SelectPrevFog,109,,
 0x0051cae0,gameapi/rtl/rtl.c:_SelectNextFog,108,,
@@ -5163,6 +5163,7 @@ address,symbol,size,ctype,unit
 0x00591c80,_NuVec4MtxTransformH,149,,nu2api/numath/pc/nuvu0_pc.c
 0x00591d20,_NuVec4MtxRotateVU0,91,,nu2api/numath/pc/nuvu0_pc.c
 0x00591d80,_NuMtxMulVU0,,,
+0x00591d90,_NuVec4MtxTransformVU0x3,,,
 0x00591e50,_NuMtxSetRotationXYVU0,,,
 0x00591f50,_NuVecToRGBA,100,,nu2api/numath/pc/nuvu0_pc.c
 0x00591fc0,_NuVecMtxTransform,94,,nu2api/numath/pc/nuvu0_pc.c
@@ -7854,6 +7855,7 @@ address,symbol,size,ctype,unit
 0x005eb4b0,__real@3ff0000000000000,,,
 0x005eb570,??_C@_02GFKOMOKH@?5?$CI?$AA@,,,
 0x005eb57c,??_C@_08EDHHFGEO@MenuBack?$AA@,,,
+0x005eb588,__real@3b23d70a,,,
 0x005eb590,__real@38000000,,,
 0x005eb5a0,??_C@_05PPJGDEGI@?$CFi?1?$CFi?$AA@,,,
 0x005eb5a8,??_C@_01MMEEDKFM@X?$AA@,,,
@@ -8093,6 +8095,7 @@ address,symbol,size,ctype,unit
 0x005ed1a4,??_C@_0BC@LKKKOILF@env_laser_gate_on?$AA@,,,
 0x005ed1b8,??_C@_0BD@HPFLCGKI@speederchase_outro?$AA@,,,
 0x005ed4dc,??_C@_01OGPIMHDM@?$DP?$AA@,,,
+0x005ed4ec,__real@3fa66666,,,
 0x005ed508,??_C@_0L@DKFGNPHL@J1?5HAT?5BAS?$AA@,,,
 0x005ed514,??_C@_0M@FHAHACCI@J1?5HAT?5HAUT?$AA@,,,
 0x005ed520,??_C@_0O@JPCJLPIN@J1?5HAT?5DROITE?$AA@,,,
@@ -8150,9 +8153,14 @@ address,symbol,size,ctype,unit
 0x005ed85c,??_C@_04PAGELMPD@?4ter?$AA@,,,
 0x005ed878,__real@c1000000,,,
 0x005ed8a8,__real@3b83126f,,,
+0x005ed8ac,__real@bc03126f,,,
+0x005ed8b0,__real@3cd4fdf4,,,
+0x005ed8b4,__real@3f68f5c3,,,
+0x005ed8b8,__real@3fdd70a4,,,
 0x005ed8bc,__real@be4ccccd,,,
 0x005ed8c0,__real@bf4ccccd,,,
 0x005ed8cc,__real@40accccd,,,
+0x005ed8d0,__real@4eb33333,,,
 0x005ed8d8,__real@3d888889,,,
 0x005ed8dc,__real@49000000,,,
 0x005ed8e8,??_C@_03OMEPOALK@?b?$JG?$KB?$AA@,,,
@@ -8361,6 +8369,7 @@ address,symbol,size,ctype,unit
 0x005ee960,??_C@_09DLJPJMA@Fran?C?$KHais?$AA@,,,
 0x005ee96c,??_C@_07NEKHPBCG@English?$AA@,,,
 0x005ee978,??_C@_04IBBNLEM@Game?$AA@,,,
+0x005ee980,??_C@_0P@NAHCBIFD@Menus?5used?3?5?$CFd?$AA@,,,
 0x005ee9a8,??_C@_0BB@CBCHIBBA@L1?9PREV?0?5R1?9NEXT?$AA@,,,
 0x005ee9c0,??_C@_0GH@OGBPIOIB@X?$DNADD?0?5TRI?$DNDEL?0L?9UP?$DNLOCK?0O?$DNADJUS@,,,
 0x005eea28,??_C@_0GI@LJIKOPDL@X?$DNADD?0?5TRI?$DNDEL?0L?9UP?$DNLOCK?0O?$DNADJUS@,,,
@@ -10879,7 +10888,9 @@ address,symbol,size,ctype,unit
 0x00651114,gameapi/rtl/rtl.c:_scale_rate,4,,
 0x00651118,gameapi/rtl/rtl.c:_camscale_factor,4,,
 0x0065111c,gameapi/rtl/rtl.c:_min_r,4,,
+0x00651120,gameapi/rtl/rtl.c:_def_fr,4,,
 0x00651130,gameapi/rtl/rtl.c:_help_txt,48,,
+0x00651160,gameapi/rtl/rtl.c:_dragundo,4,,
 0x00651164,gameapi/rtl/rtl.c:_lockflash_rate,4,,
 0x00651168,gameapi/rtl/rtl.c:_cursor_size,4,,
 0x0065116c,gameapi/rtl/rtl.c:_numsegs,4,,
@@ -11823,8 +11834,12 @@ address,symbol,size,ctype,unit
 0x00683a7c,gameapi/gamelib/newterr.c:_PlatCrush,4,,
 0x00683a80,gameapi/gamelib/newterr.c:_TerrShape,4,,
 0x00683a84,gameapi/gamelib/newterr.c:_TerI,4,,
+0x00683a8c,gameapi/gamelib/newterr.c:_tertempvec4,16,,
+0x00683aa0,gameapi/gamelib/newterr.c:_WallSplCount,4,,
+0x00683aac,gameapi/gamelib/newterr.c:_ScaleTerrain,4,,
 0x00683ab4,gameapi/gamelib/newterr.c:_PlatSkinMaxStore,4,,
 0x00683ab8,gameapi/gamelib/newterr.c:_PlatSkinMem,4,,
+0x00683abc,gameapi/gamelib/newterr.c:_WallSplList,4,,
 0x00683ac0,gameapi/gamelib/newterr.c:_NuTerrPlatsOff,2,,
 0x00683ac4,gameapi/gamelib/newterr.c:_plathitid,4,,
 0x00683ac8,gameapi/gamelib/newterr.c:_ShadPoly,4,,
@@ -11834,6 +11849,7 @@ address,symbol,size,ctype,unit
 0x00683ae0,gameapi/gamelib/newterr.c:_PlatImpactTer,100,,
 0x00683b44,gameapi/gamelib/newterr.c:_EShadPoly,4,,
 0x00683b48,gameapi/gamelib/newterr.c:_TerrPolyObj,4,,
+0x00683b50,gameapi/gamelib/newterr.c:_tertempmat,64,,
 0x00683b98,_TerrPolyInfo,,,
 0x00683bfc,gameapi/gamelib/newterr.c:_PlatSkinCnt,4,,
 0x00683c00,gameapi/gamelib/newterr.c:_TerrWallDeflectYScale,4,,
@@ -11853,6 +11869,9 @@ address,symbol,size,ctype,unit
 0x00683c54,gameapi/gamelib/newterr.c:_terraincnt,4,,
 0x00683c58,gameapi/gamelib/newterr.c:_SkinMemInfo,4,,
 0x00683c5c,_g_unk00683c5c,,,
+0x00683c60,gameapi/gamelib/newterr.c:_WallSplinesOnly,4,,
+0x00683c64,gameapi/gamelib/newterr.c:_ScaleTerrainT1,4,,
+0x00683c68,gameapi/gamelib/newterr.c:_ScaleTerrainT2,4,,
 0x00683c6c,gameapi/gamelib/newterr.c:_TerImpactData,4,,
 0x00683c70,gameapi/gamelib/debris.c:_debrisv1,4,,
 0x00683c74,gameapi/gamelib/debris.c:_debrisu1,4,,
@@ -11971,10 +11990,12 @@ address,symbol,size,ctype,unit
 0x00683e60,gameapi/rtl/rtl.c:_rt_hi_item,4,,
 0x00683e64,gameapi/rtl/rtl.c:_t_hi_item,4,,
 0x00683e68,gameapi/rtl/rtl.c:_hide_point_item,4,,
+0x00683e6c,gameapi/rtl/rtl.c:?drag_rtl@?1??edrtlProcRTL@@9@9,4,,
 0x00683e70,gameapi/rtl/rtl.c:_jonflicker_menu,4,,
 0x00683e74,gameapi/rtl/rtl.c:_load_confirm_menu,4,,
 0x00683e78,gameapi/rtl/rtl.c:?drag_fog@?1??edrtlProcFog@@9@9,4,,
 0x00683e7c,gameapi/rtl/rtl.c:_fogadjrng_item,4,,
+0x00683e80,gameapi/rtl/rtl.c:?dragstart@?1??edrtlProcRTL@@9@9,12,,
 0x00683e8c,gameapi/rtl/rtl.c:_jonflicker_item,4,,
 0x00683e90,gameapi/rtl/rtl.c:_rtl_locked_undo,4,,
 0x00683e94,gameapi/rtl/rtl.c:_fogendpsp_item,4,,
@@ -12012,6 +12033,7 @@ address,symbol,size,ctype,unit
 0x006840d0,gameapi/rtl/rtl.c:_clipboard_light,140,,
 0x0068415c,gameapi/rtl/rtl.c:_main_menu,4,,
 0x00684160,gameapi/rtl/rtl.c:_delete_menu,4,,
+0x00684164,gameapi/rtl/rtl.c:?dragoff@?1??edrtlProcRTL@@9@9,12,,
 0x00684170,gameapi/rtl/rtl.c:_ambient_item,4,,
 0x00684174,gameapi/rtl/rtl.c:_hide_antilight_item,4,,
 0x00684178,gameapi/rtl/rtl.c:_userid_menu,4,,
@@ -12022,6 +12044,7 @@ address,symbol,size,ctype,unit
 0x006841c8,gameapi/rtl/rtl.c:_paste_item,4,,
 0x006841cc,gameapi/rtl/rtl.c:_type_menu,4,,
 0x006841d0,gameapi/rtl/rtl.c:_curr_fog,4,,
+0x006841d4,gameapi/rtl/rtl.c:?dragstart@?1??edrtlProcFog@@9@9,12,,
 0x006841e0,gameapi/rtl/rtl.c:_base_rtl,4,,
 0x006841e4,gameapi/rtl/rtl.c:_excludeid_menu,4,,
 0x006841e8,gameapi/rtl/rtl.c:_hide_pointblend_item,4,,
@@ -12086,6 +12109,7 @@ address,symbol,size,ctype,unit
 0x00684394,gameapi/rtl/rtl.c:?initialised@?1??InitUI@@9@9,4,,
 0x00684398,_RTL_EditorActive,4,,gameapi/rtl/rtl.c
 0x0068439c,gameapi/rtl/rtl.c:_helpmode,4,,
+0x006843a0,gameapi/rtl/rtl.c:?dragging@?1??edrtlProcRTL@@9@9,4,,
 0x006843a4,gameapi/rtl/rtl.c:?dragging@?1??edrtlProcFog@@9@9,4,,
 0x006843a8,gameapi/rtl/rtl.c:_lockflash,4,,
 0x006843ac,gameapi/rtl/rtl.c:_rtl_debug,4,,

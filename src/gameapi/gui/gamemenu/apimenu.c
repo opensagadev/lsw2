@@ -465,8 +465,8 @@ void MenuSmartTextEx(unsigned char *txt, float x, float y, float z, float scalex
     float sy;
 
     if (MenuDrawDropShadows != 0) {
-        sx = scalex * 0.015f + x;
-        sy = y - scaley * 0.015f;
+        sx = (scalex * 0.015f) + x;
+        sy = y - (scaley * 0.015f);
         SmartTextEx2(txt, sx, sy, z, scalex, scaley, scalez, align, 0, 0, 0, maxwidth, maxlines, messagebox, dummy, alpha >> 2);
     }
     SmartTextEx(txt, x, y, z, scalex, scaley, scalez, align, r, g, b, maxwidth, maxlines, messagebox, dummy, alpha);
@@ -478,8 +478,8 @@ void MenuText3DEx(unsigned char *txt, float x, float y, float z, float scalex, f
     float sy;
 
     if (MenuDrawDropShadows != 0) {
-        sx = scalex * 0.015f + x;
-        sy = y - scaley * 0.015f;
+        sx = (scalex * 0.015f) + x;
+        sy = y - (scaley * 0.015f);
         Text3DEx2(txt, sx, sy, z, scalex, scaley, scalez, align, 0, 0, 0, (a >> 2) & 0x3f);
     }
     Text3DEx(txt, x, y, z, scalex, scaley, scalez, align, r, g, b, a);
@@ -499,9 +499,9 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, int menu_id_count, int language_cou
     MenusUsed = menu_id_count + 25;
     sprintf(txt, "Menus used: %d", MenusUsed);
     MenuLanguages = language_count;
-    header_r = MENUHEADERR;
     header_g = MENUHEADERG;
     MenuHeader[0] = 0;
+    header_r = MENUHEADERR;
     header_b = MENUHEADERB;
     if (draw_save_slots_info_fn != NULL) {
         drawslotinfofn = draw_save_slots_info_fn;
@@ -994,8 +994,8 @@ void DrawMenuEntryEx(MENU *menu, char *txt, unsigned char alpha) {
     if (menu->backdropVec != NULL) {
         tx = menu->draw_x;
         ty = menu->draw_y;
-        tx = menu->backdropVec->x * menu->backdropScale + tx;
-        ty = menu->backdropVec->y * menu->backdropScale + ty;
+        tx = (menu->backdropVec->x * menu->backdropScale) + tx;
+        ty = (menu->backdropVec->y * menu->backdropScale) + ty;
         Text3DEx2(txt, tx, ty, menu->draw_z, dme_sx * scale, scale, scale, dme_align, 0, 0, 0, alpha >> 2);
     }
     if (menu->draw_i >= menu->y_min && menu->draw_i <= menu->y_max) {
@@ -1045,12 +1045,12 @@ void DrawMenu(int paused) {
         if (menu->menu != -1) {
             menu->draw_i = menu->y_min;
             menu->draw_f = 1.0f;
+            menu->draw_dy = (float)(menu->y_max - menu->y_min) * MENUDY * 0.5f;
             menu->draw_z = 1.0f;
             menu->draw_dx = 0.0f;
             menu->draw_x = 0.0f;
             menu->paused = paused;
             MenuHeader[0] = 0;
-            menu->draw_dy = (float)(menu->y_max - menu->y_min) * MENUDY * 0.5f;
             menu->draw_y = -menu->draw_dy;
             if (predrawfn != NULL) {
                 predrawfn(menu);

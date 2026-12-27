@@ -2708,8 +2708,8 @@ void edpartClearPage(char pageid) {
         }
     }
     NuEmptyFolded();
-    NuEmptyFolded();
     (*NuThreadEnableThreadSwap)();
+    NuEmptyFolded();
     part_page_used[pageid] = 0;
 }
 

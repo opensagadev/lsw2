@@ -2570,6 +2570,7 @@ static void SelectPrevRTL(void) {
 /* The light editor's per-frame input: moving the cursor, placing, dragging, deleting and
  * selecting lights. Returns 1 to leave the editor. */
 static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
+    float distance;
     static NUVEC dragstart;
 
     static NUVEC dragoff;
@@ -2627,7 +2628,8 @@ static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
             olday = peay;
             oldax = peax;
             edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
+            camscale = camscale_factor * distance;
             result = 1.0f > camscale ? 1.0f : camscale;
             camscale = result;
             if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
@@ -2770,8 +2772,8 @@ static FOGSET *FindNearestFog(NUVEC *pos) {
                 (curr_set->fogs[n].pos.z - pos->z) * (curr_set->fogs[n].pos.z - pos->z) +
                 (curr_set->fogs[n].pos.x - pos->x) * (curr_set->fogs[n].pos.x - pos->x);
             if (d < curr_set->fogs[n].r * curr_set->fogs[n].r && d < neard) {
-                nearix = n;
                 neard = d;
+                nearix = n;
             }
         }
     }
@@ -2847,6 +2849,7 @@ static FOGSET *SelectNextFog(void) {
 
 /* The fog editor's per-frame input. */
 static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
+    float distance;
     static NUVEC dragstart;
 
     static NUVEC dragoff;
@@ -2889,7 +2892,8 @@ static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
         } else {
             edcamMoveEx(ctlpad, frametime);
             edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
+            camscale = camscale_factor * distance;
             result = 1.0f > camscale ? 1.0f : camscale;
             camscale = result;
             if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {

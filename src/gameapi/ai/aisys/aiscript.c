@@ -3651,6 +3651,7 @@ static int AIScriptCheckReferenceScripts(AISYS *aisys, APIOBJECT *apiobj, AIPACK
 }
 
 void AIScriptProcess(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AISCRIPTPROCESS *processor, float dt) {
+    NUVEC *action_pos;
     int i;
     AIREFSCRIPT *refscript;
     AICONDITION *aicondition;
@@ -3717,9 +3718,10 @@ void AIScriptProcess(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, AISCRIPTPROC
                     processor->action_data4 = 0.0f;
                     processor->action_data5 = 0.0f;
                     processor->action_timer = 0.0f;
-                    processor->action_pos.z = 0.0f;
-                    processor->action_pos.y = 0.0f;
-                    processor->action_pos.x = 0.0f;
+                    action_pos = &processor->action_pos;
+                    action_pos->z = 0.0f;
+                    action_pos->y = 0.0f;
+                    action_pos->x = 0.0f;
                     memset(&processor->action_pathinfo, 0, sizeof(AIPATHINFO));
                     if (ai != NULL) {
                         ai->speed = 0;
