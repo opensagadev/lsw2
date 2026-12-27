@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/game.cpp and src/legoapi/utilities.cpp
 #include "legogame/game.h"
+#include "legogame/grabber.h"
 
 extern "C" {
 #include "nu2api/nusound3/nusound.h"
@@ -108,7 +109,6 @@ extern "C" {
     extern i16 g_unk0064cf00[][8]; /* of each blade: ?, its object, its colour */
     void NewLanguage(int language);
     void StopPadMotors(void);
-    void Grabber_Reset(WORLDINFO *world);
     void RestoreSceneState(NUGSCN *scene, NUGSCN *secondary);
     extern float g_unk03706228;
     extern int SuperStoryEpisode; /* the episode of the super story */

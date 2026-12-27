@@ -38,7 +38,8 @@ typedef struct ANIMPACKET {
     unsigned char reversed_4c;   /* 0x4c */
     unsigned char reversed_4d;   /* 0x4d */
     unsigned char reversed_4e;   /* 0x4e */
-    unsigned char unknown_4f[3]; /* 0x4f */
+    unsigned char unknown_4f;    /* 0x4f */
+    i16 unknown_50;              /* 0x50 */
     i16 overlay_animation;       /* 0x52 */
 } ANIMPACKET;
 

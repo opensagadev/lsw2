@@ -9,9 +9,13 @@
 #include "legoapi/world.h"
 #include "legogame/hub.h"
 
+#ifdef __cplusplus
 extern "C" {
+#endif
 #include "nu2api/nu3d/nuspecial.h"
+#ifdef __cplusplus
 }
+#endif
 
 /* A chain of obstacles that counts as one goal of a room, with the message count on it. */
 typedef struct LEVCHAINCOUNTER {
@@ -38,7 +42,9 @@ typedef struct LEVVEHICLE {
 /* What the functions of the current level keep: every level uses them for its own things. */
 void ResetTrooperCannons(WORLDINFO *world, int trooper_id);
 
+#ifdef __cplusplus
 extern "C" {
+#endif
     extern OBSTACLE *LevGizObst[16];
     extern AIMESSAGE *LevAIMessage[8];
     extern GAMEOBJECT *LevGameObject[8];
@@ -84,7 +90,9 @@ extern "C" {
     GAMEOBJECT *NearestATST(struct minitrooperteam_s *team, float *distance);
     void setCollision_SlowDownMul(GAMEOBJECT *object);
     float getCollision_SlowDownMul(GAMEOBJECT *object);
+#ifdef __cplusplus
 }
+#endif
 
 void GenericForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off);
 int LevObstFinished(int first, int count, int unknown);

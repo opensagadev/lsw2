@@ -206,6 +206,7 @@ extern "C" {
     GIZFORCEBLOWUP *FindForceBlowUp(WORLDINFO *world, GIZFORCE *force, int *index, int *flagged_index);
     void BlowUpForceObject(GIZFORCE *force, int unknown_1, int unknown_2);
     void AddForcePickups(GIZFORCE *force, int unknown, NUVEC *position);
+    void AddBlowUpParts(GIZFORCEBLOWUP *blowup, NUVEC *position);
     void HitForceJudder(void);
     void InitForceOnScreenTab(void);
     void LoadForceFile(WORLDINFO *world);
@@ -217,7 +218,7 @@ extern "C" {
     void VehicleMiniKitDetector(WORLDINFO *world);
     void ReSpawnBlowUps(WORLDINFO *world);
     void DrawBlowUpStuff(WORLDINFO *world);
-    GIZFORCEBLOWUP *FindNearestBlowUp(WORLDINFO *world, NUVEC *position, float range_squared, int directed, NUVEC *direction);
+    GIZFORCEBLOWUP *FindNearestBlowUp(WORLDINFO *world, NUVEC *position, float range_squared, int directed, NUVEC *direction, int unused);
     void CompleteForceObjects(GIZFORCE *force);
     void UpdateForceScreenCoordinates(void);
     void DrawForceReflections(WORLDINFO *world);

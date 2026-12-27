@@ -3,8 +3,19 @@
 #include "nu2api/numath/nutrig.h"
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/edsplines.h"
+#include "legoapi/world.h"
+#include "legogame/game.h"
+#include "legogame/gamecam.h"
+#include "legogame/levels.h"
+#include "nu2api/numath/numtx.h"
 
 #include <string.h>
+
+/* The level with floors of different heights: only two of its socks reflect at the height of the level. */
+#define LEVEL_REFLECTION_BY_SOCK 0x28
+
+void PlatOnOff(int platform_index, int enabled);
+float NewShadowEx(NUVEC *position, float unused, float height_above, float roof_range, int mask);
 
 int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
     return (x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f;
@@ -577,6 +588,51 @@ void RotateGameMatrix(NUMTX *matrix, int order, unsigned short x, unsigned short
     }
 }
 
+int MatrixReflection(NUMTX *matrix, int axis, float plane, NUMTX *result) {
+    switch (axis) {
+        case 1:
+            *result = *matrix;
+            result->_00 = -result->_00;
+            result->_10 = -result->_10;
+            result->_20 = -result->_20;
+            result->_30 = plane - (result->_30 - plane);
+            return 1;
+        case 2:
+            if (WORLD->current_level->reflection_y != 2000000.0f &&
+                (WORLD->level_idx != LEVEL_REFLECTION_BY_SOCK || GameCam->sock == 0 || GameCam->sock == 3)) {
+                plane = WORLD->current_level->reflection_y;
+            }
+            *result = *matrix;
+            result->_01 = -result->_01;
+            result->_11 = -result->_11;
+            result->_21 = -result->_21;
+            result->_31 = plane - (result->_31 - plane);
+            return 1;
+        case 3:
+            *result = *matrix;
+            result->_02 = -result->_02;
+            result->_12 = -result->_12;
+            result->_22 = -result->_22;
+            result->_32 = plane - (result->_32 - plane);
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+int MatrixReflectionVU0_AXISY(NUMTX *matrix, float plane, NUMTX *result) {
+    if (WORLD->current_level->reflection_y != 2000000.0f &&
+        (WORLD->level_idx != LEVEL_REFLECTION_BY_SOCK || GameCam->sock == 0 || GameCam->sock == 3)) {
+        plane = WORLD->current_level->reflection_y;
+    }
+    NuMtxCopy(result, matrix);
+    result->_01 = -result->_01;
+    result->_11 = -result->_11;
+    result->_21 = -result->_21;
+    result->_31 = plane - (result->_31 - plane);
+    return 1;
+}
+
 void VecRotateAxis(NUVEC *vector, unsigned short angle, NUVEC *axis) {
     float cosine;
     float sine;
@@ -616,6 +672,37 @@ void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity, flo
     if (intercept != NULL) {
         *intercept = prediction;
     }
+}
+
+float GameShadow(GAMEOBJECT *object, NUVEC *position, float probe, int mask) {
+    int platforms[16];
+    int count = 0;
+    int i;
+    float height;
+
+    if (object != NULL) {
+        if (object->level_object_index != -1) {
+            platforms[count++] = object->level_object_index;
+        }
+        if (LevVehicleCount > 0 && VehicleArea == 0 && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            for (i = 0; i < LevVehicleCount; i++) {
+                if (LevVehicle[i].object != NULL) {
+                    platforms[count++] = LevVehicle[i].object->level_object_index;
+                }
+            }
+        }
+        for (i = 0; i < count; i++) {
+            PlatOnOff(platforms[i], 0);
+        }
+    }
+    height = NewShadowEx(position, 0.0f, probe, probe, mask);
+    if (object != NULL && object->level_object_index != -1) {
+        PlatOnOff(object->level_object_index, 1);
+    }
+    for (i = 0; i < count; i++) {
+        PlatOnOff(platforms[i], 1);
+    }
+    return height;
 }
 
 int OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC *edge_start, int inside) {

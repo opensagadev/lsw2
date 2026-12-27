@@ -25,6 +25,7 @@
 #include "legogame/game.h"
 #include "legogame/move.h"
 #include "legogame/game_obj.h"
+#include "legogame/grabber.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
 #include "legogame/gizbombgen.h"
@@ -92,7 +93,6 @@ extern "C" {
     void StoreProgressPushblocks(WORLDINFO *world);
     void FUN_004dade0(WORLDINFO *world);
     void BuildIts_StoreProgress(WORLDINFO *world);
-    void Grabber_StoreProgress(WORLDINFO *world);
 }
 
 extern int g_unk0066b3e4;
@@ -6231,7 +6231,7 @@ void ClearLevelProgress(int area, int restore) {
         for (part = 0; part < 8; part++) {
             memset(LevelProgressData[index].force_stacks[part].forces, -1, 0x10);
         }
-        LevelProgressData[index].unknown_3d4 = 2000000.0f;
+        LevelProgressData[index].grabber_position.y = 2000000.0f;
     }
     if (restore != 0 && area != -1) {
         Game.area_save[area] = g_unk03711140.area_save[area];

@@ -53,13 +53,11 @@ typedef struct level_progress_s {
         u16 rotation;
     } spinners[8]; /* 0x1c8 */
 
-    unsigned char buildits_built[0x40]; /* 0x208, how many pieces of each buildit are in place */
-    unsigned int push_blocks_stored;    /* 0x248, a bit for each push block that has a position here */
-    unsigned int push_blocks_hidden;    /* 0x24c */
-    NUVEC push_block_positions[32];     /* 0x250 */
-    unsigned char unknown_3d0[4];
-    float unknown_3d4; /* 0x3d4, 2000000 when nothing is remembered */
-    unsigned char unknown_3d8[4];
+    unsigned char buildits_built[0x40];         /* 0x208, how many pieces of each buildit are in place */
+    unsigned int push_blocks_stored;            /* 0x248, a bit for each push block that has a position here */
+    unsigned int push_blocks_hidden;            /* 0x24c */
+    NUVEC push_block_positions[32];             /* 0x250 */
+    NUVEC grabber_position;                     /* 0x3d0, y is 2000000 when nothing is remembered */
     unsigned int destroyed_trooper_cannon_mask; /* 0x3dc */
 } LEVELPROGRESS;
 

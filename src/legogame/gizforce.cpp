@@ -758,7 +758,8 @@ extern "C" GIZFORCEBLOWUP *FindForceBlowUp(WORLDINFO *world, GIZFORCE *force, in
     return NULL;
 }
 
-extern "C" GIZFORCEBLOWUP *FindNearestBlowUp(WORLDINFO *world, NUVEC *position, float range_squared, int directed, NUVEC *direction) {
+extern "C" GIZFORCEBLOWUP *FindNearestBlowUp(WORLDINFO *world, NUVEC *position, float range_squared, int directed, NUVEC *direction,
+                                             int unused) {
     GIZFORCEBLOWUP *best;
     GIZFORCEBLOWUP *blowup;
     NUVEC delta;
