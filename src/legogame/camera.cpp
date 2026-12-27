@@ -152,7 +152,7 @@ extern NUVEC g_unk037130c0[];
 int GetMenuID(void);
 
 static NUVEC *g_unk00660c54;
-static int g_unk00660c64;
+extern "C" int g_unk00660c64 = 0; /* the camera looks at both players, also at one that does not play */
 static int g_unk00660c68;
 static int g_unk00660c6c;
 static float camstopblend = 1.0f;

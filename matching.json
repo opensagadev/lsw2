@@ -32,7 +32,7 @@
     {"name": "GetBoltPoints", "symbol": "?GetBoltPoints@@YAXPAUbolt_s@@PAUnuvec_s@@@Z", "address": "0x004031b0", "units": ["src/legoapi/bolts.cpp"], "target_size": 128, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetBoltKillMode", "symbol": "?GetBoltKillMode@@YAHPAUbolt_s@@@Z", "address": "0x00403230", "units": ["src/legoapi/bolts.cpp"], "target_size": 37, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BoltReflect", "symbol": "_BoltReflect", "address": "0x00403260", "units": ["src/legoapi/bolts.cpp"], "target_size": 63, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "DrawBolts", "symbol": "_DrawBolts", "address": "0x004032a0", "units": ["src/legoapi/bolts.cpp"], "target_size": 47, "exact_match": false, "status": "different", "objdiff_percent": 7.6},
+    {"name": "DrawBolts", "symbol": "_DrawBolts", "address": "0x004032a0", "units": ["src/legoapi/bolts.cpp"], "target_size": 724, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FindIncomingBolt", "symbol": "_FindIncomingBolt", "address": "0x00403580", "units": ["src/legoapi/bolts.cpp"], "target_size": 374, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AddDeflectedBolt", "symbol": "_AddDeflectedBolt", "address": "0x00403700", "units": ["src/legoapi/bolts.cpp"], "target_size": 437, "exact_match": false, "status": "different", "objdiff_percent": 87.8},
     {"name": "BoltHitPlat", "symbol": "?BoltHitPlat@@YAHPAUbolt_s@@PAE@Z", "address": "0x004038c0", "units": ["src/legoapi/bolts.cpp"], "target_size": 872, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -101,7 +101,7 @@
     {"name": "FUN_0040ba70", "symbol": "_FUN_0040ba70", "address": "0x0040ba70", "units": ["src/legogame/camera.cpp"], "target_size": 419, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ViewCamSetActive", "symbol": "_ViewCamSetActive", "address": "0x0040bc20", "units": ["src/legogame/camera.cpp"], "target_size": 75, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ViewCamGetGamePad", "symbol": "_ViewCamGetGamePad", "address": "0x0040bc70", "units": ["src/legogame/camera.cpp"], "target_size": 6, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "PlayersCamLookPos", "symbol": "?PlayersCamLookPos@@YAXPAUnuvec_s@@0@Z", "address": "0x0040bc80", "units": ["src/legogame/camera.cpp"], "target_size": 123, "exact_match": false, "status": "different", "objdiff_percent": 100.0},
+    {"name": "PlayersCamLookPos", "symbol": "?PlayersCamLookPos@@YAXPAUnuvec_s@@0@Z", "address": "0x0040bc80", "units": ["src/legogame/camera.cpp"], "target_size": 123, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_0040bd00", "symbol": "_FUN_0040bd00", "address": "0x0040bd00", "units": ["src/legogame/camera.cpp"], "target_size": 598, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MoveGameCamera", "symbol": "_MoveGameCamera", "address": "0x0040bf60", "units": ["src/legogame/camera.cpp"], "target_size": 9748, "exact_match": false, "status": "different", "objdiff_percent": 78.6},
     {"name": "SetEnvMapMtx", "symbol": "_SetEnvMapMtx", "address": "0x0040e580", "units": ["src/legogame/camera.cpp"], "target_size": 127, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6205,13 +6205,13 @@
   ],
   "data": [],
   "progress": {
-    "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 851696,
-    "exact_match_percent": 49.000594890842706,
-    "fuzzy_coverage_percent": 71.64171013282056,
+    "mapped_code_bytes": 1738811,
+    "exact_match_bytes": 852543,
+    "exact_match_percent": 49.030228127151254,
+    "fuzzy_coverage_percent": 71.65524890284217,
     "functions": 6201,
-    "exact_functions": 4588,
-    "different_functions": 540,
+    "exact_functions": 4590,
+    "different_functions": 538,
     "unwritten_functions": 1073
   }
 }

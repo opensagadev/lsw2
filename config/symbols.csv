@@ -428,6 +428,7 @@ address,symbol,size,ctype,unit
 0x00426c20,_InitCredits,74,,legoapi/credits.cpp
 0x00426c70,_DrawCredits,469,,legoapi/credits.cpp
 0x00426e50,legogame/customise.cpp:?VuMtxInitRotZ@@YAXPAUnumtx_s@@H@Z,138,,
+0x00426ee0,legoapi/bolts.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426ee0,legogame/customise.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,184,,
 0x00426ee0,legogame/gizmopickup.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,184,,
 0x00426ee0,legogame/move.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
@@ -1560,6 +1561,7 @@ address,symbol,size,ctype,unit
 0x00488bc0,_MenuUpdateMissions,670,,legogame/missions.cpp
 0x00488e30,_MosEisley_BlownUpBlowUp,130,,legogame/episodeIV.cpp
 0x00488ec0,_MosEisleyC_PastBarrier,43,,legogame/episodeIV.cpp
+0x00488ef0,legoapi/bolts.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488ef0,legogame/move.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488ef0,legogame/shop.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,182,,
 0x00488fb0,_GetInputAngle,130,,legogame/move.cpp
@@ -10674,7 +10676,7 @@ address,symbol,size,ctype,unit
 0x00660c54,legogame/camera.cpp:_g_unk00660c54,4,,
 0x00660c5c,_g_unk00660c5c,,,
 0x00660c60,_g_unk00660c60,,,
-0x00660c64,_g_unk00660c64,,,
+0x00660c64,_g_unk00660c64,4,,legogame/camera.cpp
 0x00660c68,legogame/camera.cpp:_g_unk00660c68,4,,
 0x00660c6c,legogame/camera.cpp:_g_unk00660c6c,4,,
 0x00660c70,_disable_narrow_socks,,,
