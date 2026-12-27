@@ -213,7 +213,6 @@ typedef struct AISCRIPTPROCESS_s {
     u16 action_data7;
     float interrupt_timer;
     AISTATE *interrupt_state;
-    AISTATE *returnToState;
 } AISCRIPTPROCESS;
 
 /* aiscript.c: the parsed form of an AI script. */
@@ -483,19 +482,34 @@ struct AIPACKET_s {
     float time_off_path;
 };
 
-/* An object the AI moves around (one of the game's characters). */
+/* An object the AI moves around: the first part of every GAMEOBJECT. objptr points back at the object itself. */
 struct APIOBJECT_s {
-    int id;
-    char *name;
-    void *objptr;
-    AIPACKET *ai;
-    float RADIUS;
-    NUVEC pos;
-    NUVEC min;
-    NUVEC max;
-    NUHSPECIAL ignore_platforms_antinodes;
-    float stuck_time;
-    unsigned int flags;
+    void *objptr;                // 0x000
+    AIPACKET *ai;                // 0x004
+    unsigned char pad_008[0x58]; // 0x008
+    void *character_model;       // 0x060
+    void *character_data;        // 0x064
+    u16 yrot;                    // 0x068
+    u16 move_yrot;               // 0x06a
+    NUVEC pos;                   // 0x06c
+    NUVEC vel;                   // 0x078
+    NUVEC old_vel;               // 0x084
+    unsigned char pad_090[0x2c]; // 0x090
+    float RADIUS;                // 0x0bc
+    unsigned char pad_0c0[0xc8]; // 0x0c0
+    NUVEC min;                   // 0x188
+    NUVEC max;                   // 0x194
+    unsigned char pad_1a0[0x24]; // 0x1a0
+    NUVEC last_safe_pos;         // 0x1c4
+    NUVEC previous_pos;          // 0x1d0
+    NUVEC respawn_pos;           // 0x1dc
+    float stuck_time;            // 0x1e8
+    float bounds_radius;         // 0x1ec
+    float bounds_half_height;    // 0x1f0
+    unsigned char pad_1f4[4];    // 0x1f4
+    u64 collision_identity_mask; // 0x1f8
+    u64 collision_contact_mask;  // 0x200
+    unsigned int flags;          // 0x208
     unsigned int used : 1;
     unsigned int dontpush : 1;
     unsigned int stopped : 1;
@@ -516,22 +530,34 @@ struct APIOBJECT_s {
     unsigned int ignore_antinodes : 1;
     unsigned int interacting_with_antinode : 1;
     unsigned int full_path_search_off : 1;
-    float xz_vel;
-    float viewdistance;
-    float heardistance;
-    float maxviewheight;
-    float minviewheight;
-    u16 yrot;
-    i16 platform;
-    signed char player_id;
-    signed char ground;
-    signed char dead;
-    unsigned char objid;
-    u16 push_priority;
-    u16 priority_pushed_by;
-    APIOBJECT *no_collision_obj;
-    u64 no_collision_mask;
+    unsigned char pad_210[0xc];            // 0x210
+    NUHSPECIAL ignore_platforms_antinodes; // 0x21c
+    unsigned char pad_228[0x10];           // 0x228
+    float vel_mag;                         // 0x238
+    float xz_vel;                          // 0x23c
+    float viewdistance;                    // 0x240
+    float heardistance;                    // 0x244
+    float maxviewheight;                   // 0x248
+    float minviewheight;                   // 0x24c
+    float visibility_extension;            // 0x250
+    unsigned char pad_254[0x3a];           // 0x254
+    short platform;                        // 0x28e
+    signed char player_id;                 // 0x290
+    signed char ground;                    // 0x291
+    unsigned char pad_292[9];              // 0x292
+    signed char dead;                      // 0x29b
+    unsigned char pad_29c;                 // 0x29c
+    unsigned char objid;                   // 0x29d
+    unsigned char pad_29e[4];              // 0x29e
+    u16 push_priority;                     // 0x2a2
+    u16 priority_pushed_by;                // 0x2a4
+    APIOBJECT *no_collision_obj;           // 0x2a8
+    u64 no_collision_mask;                 // 0x2b0
+    u64 los_mask;                          // 0x2b8
+    unsigned int ai_area_mask[2];          // 0x2c0
 };
+
+typedef char OffsetCheckApiObj[sizeof(APIOBJECT) == 0x2c8 ? 1 : -1];
 
 /* A named value the scripts and the game pass to each other. */
 typedef struct AIMESSAGE_s {
@@ -585,6 +611,7 @@ typedef int GLOBALCHARACTERTYPEID();
 typedef char *GLOBALCHARACTERNAME();
 typedef void GLOBALCHARACTERRENDER();
 typedef void *GLOBALCHARACTERHGOBJ();
+typedef void CLEARAICREATURES();
 typedef float GETCHARACTERGOALSPEED();
 typedef float GETVIEWRANGEFN();
 typedef float GETHEARDISTANCEFN();
@@ -611,17 +638,17 @@ void InitFn_GlobalCharacterTypeID(GLOBALCHARACTERTYPEID *fn);
 void InitFn_GlobalCharacterName(GLOBALCHARACTERNAME *fn);
 void InitFn_GlobalCharacterRender(GLOBALCHARACTERRENDER *fn);
 void InitFn_GlobalCharacterHGobj(GLOBALCHARACTERHGOBJ *fn);
+void InitFn_ClearAICreatures(CLEARAICREATURES *fn);
+void InitFn_AIBigJumpToDestination(AIBIGJUMPTODESTINATION *fn);
 void InitFn_GetCharacterGoalSpeedFn(GETCHARACTERGOALSPEED *fn);
 void InitFn_FindAlternativeSpecialObjectFn(FINDALTERNATIVESPECIALOBJECT *fn);
 void InitFn_GameAILoad(GAMEAILOAD *fn);
-void InitFn_GameParamToFloat(GAMEPARAMTOFLOAT *fn);
 void InitFn_AIActionParseSpeed(AIACTIONPARSESPEED *fn);
 void InitFn_AIRespawnOnPath(AIRESPAWNONPATH *fn);
 void InitFn_GetViewRange(GETVIEWRANGEFN *fn);
 void InitFn_GetHearDistance(GETHEARDISTANCEFN *fn);
 void InitFn_GlobalGetMaxViewHeight(GETMAXVIEWHEIGHTFN *fn);
 void InitFn_GlobalGetMinViewHeight(GETMINVIEWHEIGHTFN *fn);
-void AISetPathHeightTol(float height);
 int AIScriptSetInterrupt(AISCRIPTPROCESS *pProcessor, unsigned char uPriority, unsigned char uID, char *pcStateName, float fTime);
 void AIScriptClearInterrupt(AISCRIPTPROCESS *pProcessor, char *pcStateName);
 void *AISysBufferAlloc(VARIPTR *buff, VARIPTR *endbuff, int size);
@@ -629,7 +656,10 @@ int AISysSetLevelPath(AISYS *aisys, char *pathname);
 AIGROUP *CreateAIGroup(AISYS *aisys, int nacross, float xspacing, float zspacing, float maxspeed);
 void DestroyAIGroup(AIGROUP *group);
 void AISysProcess(AISYS *aisys, APIOBJECT *player, APIOBJECT *player2);
-void AISysCreatureInteraction2D(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, int *dontpush, float _FRAMETIME);
+AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *p, float r);
+void AIAntinodeCullSingleFrame(void);
+void AISysFindRoute(AIPACKET *ai);
+void LEGO_AISysCreatureInteraction2D(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, int *dontpush, float _FRAMETIME);
 void AISysCreatureAntinodeInteraction(AISYS *aisys, int nobjs, APIOBJECT **apiobjs, int *dontpush);
 void AISysGetLocatorPathPos(AISYS *aisys, AILOCATOR *locator, int numchecks, int ground);
 void AISysCharacterSetPath(AIPACKET *ai, AIPATH *path);
