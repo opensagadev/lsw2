@@ -27,6 +27,7 @@ void FaceYDirStream();
 void NuDisplayListDebugToFile();
 void DisplayListSwapBuffersPS();
 void DisplayListCreatePS();
+void Unk_0056d8a0();
 void RndrStateUpdate();
 void RndrStateUpdateFx();
 void DisplayListUpdateSpecialTransformPS();

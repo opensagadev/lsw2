@@ -2,3 +2,4 @@
 # per line; tools/decomp.py retail reads them. `-0x...` is not a start.
 0x005cc283  # where the libraries start
 0x0056bef0  # NuTexAnimEnvDestroy
+0x005765f0  # after the jump table of 0x005765b0

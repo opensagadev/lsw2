@@ -1,6 +1,7 @@
 // from matohero src/nu2api/nu3d/nuanimbuffer.c
 #include "nu2api/nu3d/nuanimbuffer.h"
 
+#include "nu2api/nu3d/nuanim.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
@@ -94,10 +95,23 @@ void NuAnimBuffProceduralAnimation(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, int n
     }
 }
 
-/* The last joint of the subtree starting at start: joints follow their parents, so
- * the subtree ends before the next joint sharing start's parent. */
-
 void Unk_005696d0(void) {
+}
+
+/* Gives every joint of the buffer the same channels. */
+void Setbuffer(NUVEC *t, NUVEC *r, NUVEC *s, NUANIMBUFF *buff) {
+    NUANIMBUFF *anim_buff;
+    NUJOINT *jt;
+    int a;
+
+    anim_buff = buff != NULL ? buff : globalbuffer;
+    jt = anim_buff->joints;
+    for (a = 0; a < anim_buff->njoints; a++) {
+        jt->r = *r;
+        jt->s = *s;
+        jt->t = *t;
+        jt++;
+    }
 }
 
 void Unk_00569760(void) {
@@ -106,6 +120,8 @@ void Unk_00569760(void) {
 void Unk_00569770(void) {
 }
 
+/* The last joint of the subtree starting at start: joints follow their parents, so
+ * the subtree ends before the next joint sharing start's parent. */
 int findrange(NUHGOBJ *hgobj, int start) {
     int numjoints;
     int firstparent;
@@ -149,6 +165,260 @@ void NuAnimBuffAccumulate_3(NUANIMBUFF *anim_buff2, ANI3_ANIMHEADER *animdata, f
     } else {
         ANI_SimpleAni3PlayerV4Joint_Blend(animdata, time - 1.0f, anim_buff, blend, ed - start_joint, start_joint, trans1);
     }
+}
+
+/* Evaluates a version 2 animation into the buffer, for every joint or for start_joint's
+ * subtree; joints beyond the animation's nodes get no rotation or translation and scale 1. */
+void NuAnimBuffAccumulate_clear(NUANIMBUFF *anim_buff, NUANIMDATA2 *animdata, float time, float blend, int start_joint, NUHGOBJ *hgobj) {
+    NUANIMCURVE2 *animcurveset;
+    char *curveflags;
+    char curvesetflags;
+    int i;
+    int ed;
+    NUANIMTIME atime;
+    NUJOINT *ajoint;
+    NUVEC jr;
+    NUVEC js;
+    NUVEC jt;
+    int last;
+
+    NuAnimData2CalcTime(animdata, time, &atime);
+    if (start_joint != 0) {
+        last = findrange(hgobj, start_joint) + 1;
+    } else {
+        last = hgobj->num_joints;
+    }
+    ed = last;
+    if (ed > animdata->_nnodes) {
+        ed = animdata->_nnodes;
+    }
+    for (i = start_joint; i < ed; i++) {
+        animcurveset = &animdata->curves[i * animdata->ncurves];
+        curveflags = &animdata->curveflags[i * animdata->ncurves];
+        curvesetflags = animdata->curvesetflags[i];
+        ajoint = &anim_buff->joints[i];
+        if (curvesetflags & 1) {
+            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
+            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
+            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+        } else {
+            jr.x = 0.0f;
+            jr.y = 0.0f;
+            jr.z = 0.0f;
+        }
+        if (curvesetflags & 8) {
+            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
+            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
+            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+        } else {
+            js.x = 1.0f;
+            js.y = 1.0f;
+            js.z = 1.0f;
+        }
+        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
+        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
+        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
+        ajoint->s = js;
+        ajoint->t = jt;
+        ajoint->r = jr;
+    }
+    jr.x = 0.0f;
+    jr.y = 0.0f;
+    jr.z = 0.0f;
+    js.x = 1.0f;
+    js.y = 1.0f;
+    js.z = 1.0f;
+    jt.x = 0.0f;
+    jt.y = 0.0f;
+    jt.z = 0.0f;
+    for (i = ed; i < last; i++) {
+        ajoint = &anim_buff->joints[i];
+        ajoint->s = js;
+        ajoint->t = jt;
+        ajoint->r = jr;
+    }
+    anim_buff->njoints = hgobj->num_joints;
+}
+
+/* Blends a version 2 animation into the buffer, for every joint or for start_joint's subtree. */
+void NuAnimBuffAccumulate_merge(NUANIMBUFF *anim_buff, NUANIMDATA2 *animdata, float time, float blend, int start_joint, NUHGOBJ *hgobj) {
+    NUANIMCURVE2 *animcurveset;
+    char *curveflags;
+    char curvesetflags;
+    int i;
+    int ed;
+    NUANIMTIME atime;
+    NUJOINT *ajoint;
+    NUVEC jr;
+    NUVEC js;
+    NUVEC jt;
+    float iblend;
+    NUVEC br;
+
+    iblend = 1.0f - blend;
+    NuAnimData2CalcTime(animdata, time, &atime);
+    if (start_joint != 0) {
+        ed = findrange(hgobj, start_joint) + 1;
+    } else {
+        ed = hgobj->num_joints;
+    }
+    if (ed > animdata->_nnodes) {
+        ed = animdata->_nnodes;
+    }
+    for (i = start_joint; i < ed; i++) {
+        animcurveset = &animdata->curves[i * animdata->ncurves];
+        curveflags = &animdata->curveflags[i * animdata->ncurves];
+        curvesetflags = animdata->curvesetflags[i];
+        ajoint = &anim_buff->joints[i];
+        if (curvesetflags & 1) {
+            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
+            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
+            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+        } else {
+            jr.x = 0.0f;
+            jr.y = 0.0f;
+            jr.z = 0.0f;
+        }
+        if (curvesetflags & 8) {
+            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
+            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
+            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+        } else {
+            js.x = 1.0f;
+            js.y = 1.0f;
+            js.z = 1.0f;
+        }
+        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
+        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
+        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
+        ajoint->s.x += (js.x - ajoint->s.x) * blend;
+        ajoint->s.y += (js.y - ajoint->s.y) * blend;
+        ajoint->s.z += (js.z - ajoint->s.z) * blend;
+        ajoint->t.x += (jt.x - ajoint->t.x) * blend;
+        ajoint->t.y += (jt.y - ajoint->t.y) * blend;
+        ajoint->t.z += (jt.z - ajoint->t.z) * blend;
+        br = ajoint->r;
+        br.x -= (br.x - jr.x > 3.1415927f) * 6.2831855f;
+        jr.x -= (jr.x - br.x > 3.1415927f) * 6.2831855f;
+        br.y -= (br.y - jr.y > 3.1415927f) * 6.2831855f;
+        jr.y -= (jr.y - br.y > 3.1415927f) * 6.2831855f;
+        br.z -= (br.z - jr.z > 3.1415927f) * 6.2831855f;
+        jr.z -= (jr.z - br.z > 3.1415927f) * 6.2831855f;
+        ajoint->r.x = br.x * iblend + jr.x * blend;
+        ajoint->r.y = br.y * iblend + jr.y * blend;
+        ajoint->r.z = br.z * iblend + jr.z * blend;
+    }
+    anim_buff->njoints = hgobj->num_joints;
+}
+
+/* Evaluates an animation of any version into the buffer (the global one if anim_buff2 is
+ * NULL), replacing it or blending into it. */
+void NuAnimBuffAccumulate(NUANIMBUFF *anim_buff2, NUANIMDATA2 *animdata, float time, int clear, float blend, int start_joint,
+                          NUHGOBJ *hgobj) {
+    NUANIMBUFF *anim_buff;
+
+    if (animdata != NULL && *(int *)&animdata->_endframe >= 'ANI4' && *(int *)&animdata->_endframe <= 'ANI5') {
+        NuAnimBuffAccumulate_3(anim_buff2, (ANI3_ANIMHEADER *)animdata, time, clear, blend, start_joint, hgobj, NULL);
+        return;
+    }
+    anim_buff = anim_buff2;
+    if (anim_buff == NULL) {
+        anim_buff = globalbuffer;
+    }
+    if (clear) {
+        NuAnimBuffAccumulate_clear(anim_buff, animdata, time, blend, start_joint, hgobj);
+    } else {
+        NuAnimBuffAccumulate_merge(anim_buff, animdata, time, blend, start_joint, hgobj);
+    }
+}
+
+/* NuAnimBuffAccumulate_clear and _merge in one, for version 2 animations. */
+void NuAnimBuffAccumulate2(NUANIMBUFF *anim_buff2, NUANIMDATA2 *animdata, float time, int clear, float blend, int start_joint,
+                           NUHGOBJ *hgobj) {
+    NUANIMCURVE2 *animcurveset;
+    char *curveflags;
+    char curvesetflags;
+    int i;
+    int ed;
+    NUANIMTIME atime;
+    NUJOINT *ajoint;
+    NUVEC jr;
+    NUVEC js;
+    NUVEC jt;
+    float iblend;
+    NUVEC br;
+    NUANIMBUFF *anim_buff;
+
+    iblend = 1.0f - blend;
+    anim_buff = anim_buff2 != NULL ? anim_buff2 : globalbuffer;
+    NuAnimData2CalcTime(animdata, time, &atime);
+    if (start_joint != 0) {
+        ed = findrange(hgobj, start_joint) + 1;
+    } else {
+        ed = hgobj->num_joints;
+    }
+    for (i = start_joint; i < ed; i++) {
+        if (i >= animdata->_nnodes) {
+            jr.x = 0.0f;
+            jr.y = 0.0f;
+            jr.z = 0.0f;
+            js.x = 1.0f;
+            js.y = 1.0f;
+            js.z = 1.0f;
+            jt.x = 0.0f;
+            jt.y = 0.0f;
+            jt.z = 0.0f;
+        } else {
+            animcurveset = &animdata->curves[i * animdata->ncurves];
+            curveflags = &animdata->curveflags[i * animdata->ncurves];
+            curvesetflags = animdata->curvesetflags[i];
+            ajoint = &anim_buff->joints[i];
+            if (curvesetflags & 1) {
+                jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
+                jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
+                jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+            } else {
+                jr.x = 0.0f;
+                jr.y = 0.0f;
+                jr.z = 0.0f;
+            }
+            if (curvesetflags & 8) {
+                js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
+                js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
+                js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+            } else {
+                js.x = 1.0f;
+                js.y = 1.0f;
+                js.z = 1.0f;
+            }
+            jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
+            jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
+            jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
+        }
+        if (clear) {
+            ajoint->s = js;
+            ajoint->t = jt;
+            ajoint->r = jr;
+        } else {
+            ajoint->s.x += (js.x - ajoint->s.x) * blend;
+            ajoint->s.y += (js.y - ajoint->s.y) * blend;
+            ajoint->s.z += (js.z - ajoint->s.z) * blend;
+            ajoint->t.x += (jt.x - ajoint->t.x) * blend;
+            ajoint->t.y += (jt.y - ajoint->t.y) * blend;
+            ajoint->t.z += (jt.z - ajoint->t.z) * blend;
+            br = ajoint->r;
+            br.x -= (br.x - jr.x > 3.1415927f) * 6.2831855f;
+            jr.x -= (jr.x - br.x > 3.1415927f) * 6.2831855f;
+            br.y -= (br.y - jr.y > 3.1415927f) * 6.2831855f;
+            jr.y -= (jr.y - br.y > 3.1415927f) * 6.2831855f;
+            br.z -= (br.z - jr.z > 3.1415927f) * 6.2831855f;
+            jr.z -= (jr.z - br.z > 3.1415927f) * 6.2831855f;
+            ajoint->r.x = br.x * iblend + jr.x * blend;
+            ajoint->r.y = br.y * iblend + jr.y * blend;
+            ajoint->r.z = br.z * iblend + jr.z * blend;
+        }
+    }
+    anim_buff->njoints = hgobj->num_joints;
 }
 
 /* Carves a buffer for njoints joints out of buff. */
@@ -300,6 +570,123 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
     }
     for (; i < hgobj->num_joints; i++, WT++) {
         *WT = numtx_identity;
+    }
+}
+
+/* As NuAnimBuffEvaluate_3, but a flagged joint is moved around its locator offset, loc_off
+ * gets where the locator ends up, and the root callback the two translations and the blend. */
+void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3_ANIMHEADER *animdata1, ANI3_ANIMHEADER *animdata2,
+                  nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata, NUVEC *trans1, NUVEC *trans2, float blend) {
+    NUMTX *T;
+    NUMTX LOCAL_T;
+    int i;
+    NUJOINT *ajoint;
+    NUVEC *scale;
+    NUVEC *parentscale;
+    NUVEC lo;
+    NUVEC t;
+    NUVEC r;
+    NUVEC inv_scale;
+    NUANGVEC rf;
+    static NUVEC scale_array[256];
+    NUJOINTDATA *jointdata;
+    char curvesetflags;
+    char *pCurveSetFlags;
+    NUANIMBUFF *anim_buff;
+
+    anim_buff = anim_buff2 != NULL ? anim_buff2 : globalbuffer;
+    scale_array[255].x = 1.0f;
+    scale_array[255].y = 1.0f;
+    scale_array[255].z = 1.0f;
+    pCurveSetFlags = anim_buff->CurveSetFlags;
+    for (i = 0; i < hgobj->num_joints; i++) {
+        if (i >= animdata1->NumNodes) {
+            mtx_array[i] = numtx_identity;
+            continue;
+        }
+        T = &LOCAL_T;
+        ajoint = &anim_buff->joints[i];
+        jointdata = &hgobj->joints[i];
+        scale = &scale_array[i];
+        parentscale = &scale_array[jointdata->parent_ix];
+        curvesetflags = *pCurveSetFlags++;
+        if (curvesetflags & 1) {
+            r.x = ajoint->r.x;
+            r.y = ajoint->r.y;
+            r.z = ajoint->r.z;
+            rf.x = r.x * 10430.378f;
+            rf.y = r.y * 10430.378f;
+            rf.z = r.z * 10430.378f;
+            NuMtxSetRotateXYZVU0(T, &rf);
+        } else {
+            NuMtxSetIdentity(T);
+        }
+        if (curvesetflags & 0x20) {
+            NuMtxMulRVU0(T, T, &jointdata->orient);
+        }
+        if (curvesetflags & 8) {
+            scale->x = ajoint->s.x;
+            scale->y = ajoint->s.y;
+            scale->z = ajoint->s.z;
+            NuMtxPreScaleVU0(T, scale);
+            scale->x *= parentscale->x;
+            scale->y *= parentscale->y;
+            scale->z *= parentscale->z;
+        } else {
+            *scale = *parentscale;
+        }
+        if (curvesetflags & 0x10) {
+            if (parentscale->x == 0.0f || parentscale->y == 0.0f || parentscale->z == 0.0f) {
+                inv_scale.x = inv_scale.y = inv_scale.z = 0.0f;
+                scale->x = scale->y = scale->z = 0.0f;
+            } else {
+                inv_scale.x = 1.0f / parentscale->x;
+                inv_scale.y = 1.0f / parentscale->y;
+                inv_scale.z = 1.0f / parentscale->z;
+                scale->x *= inv_scale.x;
+                scale->y *= inv_scale.y;
+                scale->z *= inv_scale.z;
+            }
+            NuMtxScaleVU0(&mtx_array[i], &inv_scale);
+        }
+        t.x = ajoint->t.x;
+        t.y = ajoint->t.y;
+        t.z = ajoint->t.z;
+        NuMtxTranslate(T, &t);
+        if (jointdata->flags & 8) {
+            NuMtxPreTranslate(T, &jointdata->locator_offset);
+            lo.x = -jointdata->locator_offset.x;
+            lo.y = -jointdata->locator_offset.y;
+            lo.z = -jointdata->locator_offset.z;
+            NuMtxTranslate(T, &lo);
+            if (loc_off != NULL) {
+                NuVecMtxRotate(loc_off, &jointdata->locator_offset, T);
+                NuVecSub(loc_off, loc_off, &jointdata->locator_offset);
+                loc_off->z *= -1.0f;
+            }
+        }
+        T->_02 = -T->_02;
+        T->_12 = -T->_12;
+        T->_20 = -T->_20;
+        T->_21 = -T->_21;
+        T->_23 = -T->_23;
+        T->_32 = -T->_32;
+        if (rootfn != NULL) {
+            rootfn(T, rootdata, trans1, trans2, loc_off, blend);
+            trans2 = NULL;
+            trans1 = NULL;
+            rootfn = NULL;
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            if (curvesetflags & 0x40) {
+                scale->x = 1.0f;
+                scale->y = 1.0f;
+                scale->z = 1.0f;
+            }
+            mtx_array[i] = *T;
+        } else {
+            NuMtxMulVU0(&mtx_array[i], T, &mtx_array[hgobj->joints[i].parent_ix]);
+        }
     }
 }
 
@@ -505,6 +892,101 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     AnimBuffEvalJoint = NULL;
 }
 
+/* NuAnimBuffEvaluate_3 for an animation of any version; version 2 has its curve set flags
+ * in the animation. */
+void NuAnimBuffEvaluate(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, NUANIMDATA2 *animdata, nuhgobjevalanimblendrootfn *rootfn,
+                        NUVEC *loc_off, void *rootdata) {
+    NUMTX *WT;
+    NUMTX LOCAL_T;
+    int i;
+    NUJOINT *ajoint;
+    NUVEC trans1;
+    NUVEC *scale;
+    NUVEC *parentscale;
+    NUVEC t;
+    NUVEC r;
+    NUVEC inv_scale;
+    NUANGVEC rf;
+    static NUVEC scale_array[256];
+    NUJOINTDATA *jointdata;
+    char curvesetflags;
+    NUANIMBUFF *anim_buff;
+
+    if (*(int *)&animdata->_endframe >= 'ANI4' && *(int *)&animdata->_endframe <= 'ANI5') {
+        NuAnimBuffEvaluate_3(anim_buff2, hgobj, mtx_array, (ANI3_ANIMHEADER *)animdata, NULL, rootfn, loc_off, rootdata);
+        return;
+    }
+    anim_buff = anim_buff2 == NULL ? globalbuffer : anim_buff2;
+    for (i = 0; i < hgobj->num_joints; i++) {
+        WT = &mtx_array[i];
+        if (i >= animdata->_nnodes) {
+            *WT = numtx_identity;
+            continue;
+        }
+        jointdata = &hgobj->joints[i];
+        ajoint = &anim_buff->joints[i];
+        parentscale = &scale_array[jointdata->parent_ix];
+        scale = &scale_array[i];
+        if (loc_off != NULL) {
+            loc_off->x = loc_off->y = loc_off->z = 0.0f;
+        }
+        trans1.x = trans1.y = trans1.z = 0.0f;
+        curvesetflags = animdata->curvesetflags[i];
+        r.x = ajoint->r.x;
+        r.y = ajoint->r.y;
+        r.z = ajoint->r.z;
+        rf.x = r.x * 10430.378f;
+        rf.y = r.y * 10430.378f;
+        rf.z = r.z * 10430.378f;
+        NuMtxSetRotateXYZVU0(&LOCAL_T, &rf);
+        if (curvesetflags & 0x20) {
+            NuMtxMulRVU0(&LOCAL_T, &LOCAL_T, &jointdata->orient);
+        }
+        scale->x = ajoint->s.x;
+        scale->y = ajoint->s.y;
+        scale->z = ajoint->s.z;
+        NuMtxPreScaleVU0(&LOCAL_T, scale);
+        scale->x *= parentscale->x;
+        scale->y *= parentscale->y;
+        scale->z *= parentscale->z;
+        if (curvesetflags & 0x10) {
+            inv_scale.x = 1.0f / parentscale->x;
+            inv_scale.y = 1.0f / parentscale->y;
+            inv_scale.z = 1.0f / parentscale->z;
+            NuMtxScaleVU0(&LOCAL_T, &inv_scale);
+            scale->x *= inv_scale.x;
+            scale->y *= inv_scale.y;
+            scale->z *= inv_scale.z;
+        }
+        t.x = ajoint->t.x;
+        t.y = ajoint->t.y;
+        t.z = ajoint->t.z;
+        trans1.x = t.x;
+        trans1.y = t.y;
+        trans1.z = -t.z;
+        NuMtxTranslate(&LOCAL_T, &t);
+        LOCAL_T._02 = -LOCAL_T._02;
+        LOCAL_T._12 = -LOCAL_T._12;
+        LOCAL_T._20 = -LOCAL_T._20;
+        LOCAL_T._21 = -LOCAL_T._21;
+        LOCAL_T._23 = -LOCAL_T._23;
+        LOCAL_T._32 = -LOCAL_T._32;
+        if (i == 0 && rootfn != NULL) {
+            rootfn(&LOCAL_T, rootdata, &trans1, &trans1, loc_off, 0.0f);
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            if (curvesetflags & 0x40) {
+                scale_array[i].x = 1.0f;
+                scale_array[i].y = 1.0f;
+                scale_array[i].z = 1.0f;
+            }
+            *WT = LOCAL_T;
+        } else {
+            NuMtxMulVU0(WT, &LOCAL_T, &mtx_array[hgobj->joints[i].parent_ix]);
+        }
+    }
+}
+
 /* Builds Mat from node NodeNum of an animation at current_frame: 'ANI4'/'ANI5' data
  * through the buffer, version 1 data through its curve set. */
 void NuAnimData2CalcMatrix(NUANIMDATA *animdata, int NodeNum, float current_frame, NUMTX *Mat) {
@@ -518,4 +1000,19 @@ void NuAnimData2CalcMatrix(NUANIMDATA *animdata, int NodeNum, float current_fram
     NuAnimDataCalcTime(animdata, current_frame, &atime);
     chunk = animdata->chunks[atime.chunk];
     NuAnimCurveSetApplyToMatrix(chunk->animcurvesets[NodeNum * chunk->animcurvesets[0]->ncurves], &atime, Mat);
+}
+
+/* As NuHGobjEvalAnim2Root, by way of the animation buffer. */
+void NuHGobjEvalAnim2Root_buff(NUHGOBJ *hgobj, NUANIMDATA2 *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array,
+                               nuhgobjevalanimblendrootfn *rootfn, void *rootdata) {
+    NUVEC loc_off;
+
+    loc_off.x = 0.0f;
+    loc_off.y = 0.0f;
+    loc_off.z = 0.0f;
+    NuAnimBuffAccumulate(NULL, animdata, time, 1, 0.0f, 0, hgobj);
+    if (njanims != 0) {
+        NuAnimBuffProceduralAnimation(NULL, hgobj, njanims, janim);
+    }
+    NuAnimBuffEvaluate(NULL, hgobj, mtx_array, animdata, rootfn, &loc_off, rootdata);
 }

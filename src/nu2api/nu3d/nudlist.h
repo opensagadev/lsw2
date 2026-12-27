@@ -15,7 +15,9 @@ typedef struct nudisplaylistrenderscene_s {
 
 /* A scene's material animations, linked into the display lists' global list. */
 typedef struct numtlanimset_s {
-    int unknown_00[3];
+    NUDISPLAYSCENE *scene;
+    int nmtls;
+    int *mtls;
     struct numtlanimset_s *next;
 } NUMTLANIMSET;
 
@@ -106,5 +108,104 @@ void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local
 /* On PC the same code as the rigid-skin one, called with more arguments. */
 #define DLIST_CREATE_GEOM_TRANSFORM_PS ((void *(*)(VARIPTR *, NUMTX *, NUMTL *, void *, void *))DisplayListCreateRigidSkinTransformPS)
 void NuDisplaySceneRndr(NUDISPLAYSCENE *scene);
+
+/* Small helpers that the files with display lists take inline. */
+static NUDISPLAYLIST *FUN_005764b0(void) {
+    return &global_dlist_manager.dlist_2d;
+}
+
+static VARIPTR *FUN_0056d490(void) {
+    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+    return display_list_buffer;
+}
+
+static void FUN_0056d4b0(NUDISPLAYLISTITEM *item, void *next) {
+    item->next = next;
+}
+
+static void *FUN_005764f0(NUDISPLAYLISTITEM *item) {
+    return item->next;
+}
+
+static void FUN_0056d4c0(NUDISPLAYLISTITEM *item) {
+    item->id = 3;
+}
+
+static void FUN_0056d4d0(NUDISPLAYLISTITEM *item) {
+    item->id = 0;
+}
+
+static void FUN_0056d4e0(NUDISPLAYLISTITEM *item) {
+    item->id = 1;
+}
+
+static void FUN_0056d4f0(NUDISPLAYLISTITEM *item) {
+    item->id = 4;
+}
+
+static void FUN_0056d500(NUDISPLAYLISTITEM *item, unsigned char id) {
+    switch (id) {
+        case 3:
+            FUN_0056d4c0(item);
+            break;
+        case 0:
+            FUN_0056d4d0(item);
+            break;
+        case 1:
+            FUN_0056d4e0(item);
+            break;
+        case 4:
+            FUN_0056d4f0(item);
+            break;
+    }
+}
+
+/* Appends an item that calls (or uses) call_addr to a list's slots reserved by NuDisplayListLinkItems. */
+static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *dl, unsigned char type, void *call_addr) {
+    dl->add_item->type = type;
+    FUN_0056d4c0(dl->add_item);
+    FUN_0056d4b0(dl->add_item, call_addr);
+    dl->add_item++;
+    return dl->add_item - 1;
+}
+
+static void NuDisplayListSetItem(NUDISPLAYLISTITEM *item, unsigned char type, unsigned char id, void *next) {
+    item->type = type;
+    FUN_0056d4b0(item, next);
+    FUN_0056d500(item, id);
+}
+
+static void FUN_005765f0(NUDISPLAYLISTITEM *item, int tid) {
+    item->type = 0x87;
+    FUN_0056d4b0(item, NULL);
+    FUN_0056d4d0(item);
+}
+
+static void FUN_00576600(NUDISPLAYLISTITEM *item, int tid) {
+    item->type = 0x87;
+    FUN_0056d4b0(item, NULL);
+    FUN_0056d4d0(item);
+}
+
+static void FUN_00576610(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x80;
+    item->next = mtl;
+    item->id = 3;
+}
+
+static void FUN_00576620(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x87;
+    FUN_0056d4b0(item, NULL);
+    FUN_0056d4d0(item);
+}
+
+static void FUN_00576630(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x87;
+    FUN_0056d4b0(item, NULL);
+    FUN_0056d4d0(item);
+}
+
+/* nu3d/pc/numtl.c */
+void NuMtlSetUVOffsetPS(NUMTL *mtl, float u, float v);
 
 #endif

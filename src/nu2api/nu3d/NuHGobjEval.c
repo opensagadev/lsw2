@@ -712,3 +712,89 @@ void NuHGobjEvalAnimBlend2(NUHGOBJ *hgobj, NUANIMDATA2 *animdata1, float time1, 
                            int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {
     NuHGobjEvalAnimBlend2Root(hgobj, animdata1, time1, animdata2, time2, blend, njanims, janim, mtx_array, NULL, NULL);
 }
+
+/* The 'ANI4'/'ANI5' case of NuHGobjEvalAnimBlend2X, through the animation buffer. */
+void NuHGobjEvalAnimBlend2X_3(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUANIMDATA2 *animdata1, float time1,
+                              NUANIMDATA2 *animdata2, float time2, float blend, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,
+                              void *rootdata) {
+    NUVEC trans1;
+    NUVEC trans2;
+
+    NuAnimBuffAccumulate_3(NULL, (ANI3_ANIMHEADER *)animdata1, time1, 1, 0.0f, 0, hgobj, &trans1);
+    NuAnimBuffAccumulate_3(NULL, (ANI3_ANIMHEADER *)animdata2, time2, 0, blend, 0, hgobj, &trans2);
+    NuAnimBuffEvaluateX_3(NULL, hgobj, mtx_array, (ANI3_ANIMHEADER *)animdata1, (ANI3_ANIMHEADER *)animdata2, rootfn, NULL, rootdata, xmtx,
+                          xid, xcnt, &trans1, &trans2, blend);
+}
+
+/* As NuHGobjEvalAnimBlend2Root, with the matrices in xmtx applied to the joints listed in
+ * xid (and no procedural offsets). */
+void NuHGobjEvalAnimBlend2X(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUANIMDATA2 *animdata1, float time1,
+                            NUANIMDATA2 *animdata2, float time2, float blend, NUMTX *mtx_array, nuhgobjevalanimblendrootfn *rootfn,
+                            void *rootdata) {
+    unsigned char i;
+    NUMTX *WT;
+    NUMTX LOCAL_T;
+    NUANIMTIME atime1;
+    NUANIMTIME atime2;
+    NUMTX *xmtx_array[256];
+    NUVEC scale_array[256];
+    NUANIMCURVE2 *curves1;
+    char *curveflags1;
+    int curvesetflags1;
+    NUANIMCURVE2 *curves2;
+    char *curveflags2;
+    int curvesetflags2;
+
+    if (*(int *)&animdata1->_endframe >= 'ANI4' && *(int *)&animdata1->_endframe <= 'ANI5') {
+        NuHGobjEvalAnimBlend2X_3(hgobj, xmtx, xid, xcnt, animdata1, time1, animdata2, time2, blend, mtx_array, rootfn, rootdata);
+        return;
+    }
+    if (hgobj->num_joints > ddmaxjoints) {
+        ddmaxjoints = hgobj->num_joints;
+    }
+    scale_array[255].x = 1.0f;
+    scale_array[255].y = 1.0f;
+    scale_array[255].z = 1.0f;
+    NuAnimData2CalcTime(animdata1, time1, &atime1);
+    NuAnimData2CalcTime(animdata2, time2, &atime2);
+    if (xcnt) {
+        memset(xmtx_array, 0, hgobj->num_joints * sizeof(NUMTX *));
+        for (i = 0; i < xcnt; i++) {
+            if (xid[i] < hgobj->num_joint_ixs && hgobj->joint_ixs[xid[i]] != 0xff) {
+                xmtx_array[hgobj->joint_ixs[xid[i]]] = xmtx + i;
+            }
+        }
+    }
+    for (i = 0; i < hgobj->num_joints; i++) {
+        WT = mtx_array + i;
+        if (i >= animdata1->_nnodes || i >= animdata2->_nnodes) {
+            *WT = numtx_identity;
+            continue;
+        }
+        curves1 = animdata1->curves + animdata1->ncurves * i;
+        curveflags1 = animdata1->curveflags + animdata1->ncurves * i;
+        curvesetflags1 = animdata1->curvesetflags[i];
+        curves2 = animdata2->curves + animdata2->ncurves * i;
+        curveflags2 = animdata2->curveflags + animdata2->ncurves * i;
+        curvesetflags2 = animdata2->curvesetflags[i];
+        NuAnimCurve2SetApplyBlendToJoint2(curves1, curveflags1, curvesetflags1, &atime1, curves2, curveflags2, curvesetflags2, &atime2,
+                                          blend, hgobj->joints + i, scale_array + i, scale_array + hgobj->joints[i].parent_ix, &LOCAL_T,
+                                          NULL);
+        if (i == 0 && rootfn != NULL) {
+            rootfn(&LOCAL_T, rootdata, NULL, NULL, NULL, blend);
+        }
+        if (xmtx != NULL && xmtx_array[i] != NULL && xcnt != 0) {
+            NuMtxMulVU0(&LOCAL_T, xmtx_array[i], &LOCAL_T);
+        }
+        if (hgobj->joints[i].parent_ix == 0xff) {
+            if (curvesetflags1 & 0x40) {
+                scale_array[i].x = 1.0f;
+                scale_array[i].y = 1.0f;
+                scale_array[i].z = 1.0f;
+            }
+            *WT = LOCAL_T;
+        } else {
+            NuMtxMulVU0(WT, &LOCAL_T, mtx_array + hgobj->joints[i].parent_ix);
+        }
+    }
+}

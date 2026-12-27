@@ -5,6 +5,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/nucore/nutypes.h"
+#include "nu2api/numath/nuplane.h"
 
 NUVEC nuvec_zero;
 
@@ -239,6 +240,100 @@ void NuVecLerp(NUVEC *vt, NUVEC *v1, NUVEC *v0, float t) {
     vt->x = t * v1->x + it * v0->x;
     vt->y = it * v0->y + t * v1->y;
     vt->z = it * v0->z + t * v1->z;
+}
+
+/* Whether the line from start to end meets the box, grown by expansion on each side, that matrix
+ * places. intersection, if there is one, gets the point where the line enters it, in the box's space
+ * (zero if the line starts and ends inside). */
+int BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, NUVEC *start, NUVEC *end, float expansion, NUVEC *intersection) {
+    NUVEC a;
+    NUVEC b;
+    NUVEC direction;
+    NUVEC hit;
+    NUVEC lo;
+    NUVEC hi;
+    int ca;
+    int cb;
+
+    lo.x = minimum->x - expansion;
+    lo.y = minimum->y - expansion;
+    lo.z = minimum->z - expansion;
+    hi.x = maximum->x + expansion;
+    hi.y = maximum->y + expansion;
+    hi.z = maximum->z + expansion;
+    NuVecInvMtxTransform(&a, start, matrix);
+    ca = NuPointRelToBoundingBox(&a, &hi, &lo);
+    if (!ca && !intersection) {
+        return 1;
+    }
+    NuVecInvMtxTransform(&b, end, matrix);
+    cb = NuPointRelToBoundingBox(&b, &hi, &lo);
+    if (!cb && !intersection) {
+        return 1;
+    }
+    if (!ca && !cb) {
+        if (intersection) {
+            intersection->z = intersection->y = intersection->x = 0.0f;
+        }
+        return 1;
+    }
+    if (ca & cb) {
+        return 0;
+    }
+    NuVecSub(&direction, &b, &a);
+    NuVecNorm(&direction, &direction);
+    if (ca & 1) {
+        NuClipXPlane(&hit, &a, &direction, &hi.x);
+        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 8) {
+        NuClipXPlane(&hit, &a, &direction, &lo.x);
+        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    if (ca & 2) {
+        NuClipYPlane(&hit, &a, &direction, &hi.y);
+        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 16) {
+        NuClipYPlane(&hit, &a, &direction, &lo.y);
+        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    if (ca & 4) {
+        NuClipZPlane(&hit, &a, &direction, &hi.z);
+        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 32) {
+        NuClipZPlane(&hit, &a, &direction, &lo.z);
+        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 
 __inline float NuVecMag(NUVEC *v0) {

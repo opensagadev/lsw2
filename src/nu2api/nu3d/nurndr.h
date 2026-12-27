@@ -272,7 +272,7 @@ void WindShear(NUMTX *windmtx, NUMTX *instmtx, int wind_scale, int wind_speed);
 
 /* nudlist.c */
 void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec);
-void NuDisplayListBurstRndrSpecial(NUHSPECIAL *special, int ntransform, NUMTX *transform, int clipped);
+void NuDisplayListBurstRndrSpecial(NUHSPECIAL *handle, unsigned int count, NUMTX *mtxs, int clip);
 void NuGobjSetRenderPlane(NUGOBJ *gobj, int newplane);
 void NuGobjSetDestAlphTest(NUGOBJ *gobj, int date, int datm);
 int NuDisplayListRndrSpecial(NUHSPECIAL *special, NUMTX *mtx, int skinned, NUMTX *skin_mtx, DEFORMERWEIGHTSARRAY *blend_vals);

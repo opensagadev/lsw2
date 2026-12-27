@@ -786,7 +786,7 @@ void Unk_00560e30(void) {
 void Unk_00560e40(void) {
 }
 
-void Unk_00560e50(void) {
+void NuMtlSetUVOffsetPS(NUMTL *mtl, float u, float v) {
 }
 
 void NuMtlSetShaderDescPS(NUMTL *mtl, NUSHADERMTLDESC *desc) {
