@@ -292,7 +292,6 @@ extern "C" {
     void Spinners_Reset(WORLDINFO *world);
     void LevChatterSfx(char *name, NUVEC *position);
     extern int g_unk0064bb64;
-    extern unsigned int texanimbits;
     extern TUBE *g_unk03706590[3];
     extern float g_unk0066a25c;
     extern float g_unk00669c78;

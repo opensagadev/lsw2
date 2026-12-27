@@ -58,11 +58,6 @@ typedef struct ANIMREDIRECT_s {
     i16 action_id;
 } ANIMREDIRECT;
 
-typedef struct OBJTAB_s {
-    int kind;
-    char *name;
-} OBJTAB;
-
 typedef struct TERSURFACE_s {
     unsigned char unknown_00[6];
     unsigned char flags;
@@ -96,7 +91,6 @@ typedef struct UNK661918_s {
 extern "C" {
     extern CHARACTERDATA CDataList[MAX_CHARACTERS];
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
-    extern OBJTAB g_unk00643d38[];
     extern TERSURFACE TerSurface[];
     extern unsigned char g_unk00640fb8[5];
     extern unsigned char g_unk00640fc0[5];
@@ -273,7 +267,7 @@ extern "C" void LoadIconScenes(ICONLIST *list, int area) {
                 icon = CDataList[id].icon_model;
                 if (icon != -1) {
                     NuStrCpy(path, "stuff\\icons\\");
-                    NuStrCat(path, g_unk00643d38[icon].name);
+                    NuStrCat(path, ObjectTable[icon].name);
                     NuStrCat(path, ".gsc");
                     g_unk03713120[id] = NuGScnRead(&characterbuffer_ptr, characterbuffer_end, path);
                 }
@@ -1917,8 +1911,8 @@ static void LoadSingleCharacter(BGPROCINFO *proc) {
     scene = g_unk03713120[list[0].model_id];
     if (scene) {
         for (i = 0; i < 0x220; i++) {
-            if (g_unk00643d38[i].kind == 2 && !NuSpecialExistsFn(&WORLD->level_objects[i].special)) {
-                NuSpecialFind(g_unk03713120[list[0].model_id], &WORLD->level_objects[i].special, g_unk00643d38[i].name, 1);
+            if (ObjectTable[i].scene == 2 && !NuSpecialExistsFn(&WORLD->level_objects[i].special)) {
+                NuSpecialFind(g_unk03713120[list[0].model_id], &WORLD->level_objects[i].special, ObjectTable[i].name, 1);
             }
         }
     }

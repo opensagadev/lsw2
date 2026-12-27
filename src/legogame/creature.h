@@ -16,6 +16,7 @@ extern "C" {
     void ClearAICreatures(void);
     void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPATHINFO *pathinfo, int on_surface);
     void ResetPlayerMoves(GAMEOBJECT *obj);
+    void ResetPlayer(GAMEOBJECT *obj, int move, NUVEC *position, int unknown);
     void ClearPlayerContext(GAMEOBJECT *object, int unknown);
     void ResetPlayerPacket(PLAYERPACKET *packet, CHARACTERDATA *character);
     void ResetPlayerContexts(PLAYERPACKET *player);

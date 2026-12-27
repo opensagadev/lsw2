@@ -82,6 +82,12 @@ typedef struct ADAPTIVEDIFFICULTY {
     float unknown_8;
 } ADAPTIVEDIFFICULTY;
 
+/* An object that the game draws by its number. */
+typedef struct OBJECTTABLE {
+    int scene; /* the scene it is in: 0 the things, 1 the level, 2 the characters, 3 the level's or the vehicles', 4 the panel */
+    char *name;
+} OBJECTTABLE;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -117,6 +123,7 @@ extern "C" {
     extern int LevSafePlatID[2];
     extern int NextArea_FreePlay;
     extern int SuperStory;
+    extern unsigned int SuperStoryScore;
     extern int UsePlayerList;
     extern int Paused;
     extern int pause_i_pad;
@@ -129,6 +136,12 @@ extern "C" {
     /* The level to go to, -1 for none. */
     extern int new_level;
 
+    extern OBJECTTABLE ObjectTable[];
+    /* The signals that the level's texture animations wait for. */
+    extern unsigned int texanimbits;
+    extern struct numtl_s *g_unk037106f0;
+    extern struct numtl_s *g_unk037106f4;
+    extern struct numtl_s *g_unk03710f10;
     void NewGame(void);
     void NewGameMode(int mode);
     void ResumeGame(int resume_sfx);

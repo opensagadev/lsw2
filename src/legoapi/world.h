@@ -86,6 +86,15 @@ typedef struct LEVEL_OBJECT_RUNTIME {
     unsigned char unknown_0f;
 } LEVEL_OBJECT_RUNTIME;
 
+/* A portal of the level that a door opens and shuts. */
+typedef struct PORTALDOOR {
+    unsigned int portal : 8;
+    unsigned int open_at_end : 1; /* the animation ends with the door shut */
+    unsigned int open : 1;
+    unsigned int closed : 1;
+    NUHSPECIAL special; /* 0x4 */
+} PORTALDOOR;
+
 /* The scene of a character that is drawn without its model. */
 typedef struct CHARSCENE {
     NUGSCN *scene;      /* 0x0 */
@@ -229,7 +238,9 @@ typedef struct WORLDINFO_s {
     struct BOLTTYPE_s bolt_types[8];              /* 0x1644 */
     void *mini_trooper_packets;                   /* 0x1aa4 */
     struct minitrooperteam_s *mini_trooper_teams; /* 0x1aa8 */
-    unsigned char unknown_1aac[0x1ab8 - 0x1aac];
+    NUMTX *mini_trooper_matrices;                 /* 0x1aac */
+    struct PORTALDOOR *portal_doors;              /* 0x1ab0 */
+    i16 portal_door_count;                        /* 0x1ab4 */
 } WORLDINFO;
 
 typedef char check_WORLDINFO_size[sizeof(WORLDINFO) == 0x1ab8 ? 1 : -1];

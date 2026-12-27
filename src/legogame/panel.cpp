@@ -31,17 +31,10 @@ extern "C" {
 #include "legogame/panel.h"
 #include "legogame/players.h"
 
-/* What an object of the panel is called in the scene of the things. */
-typedef struct OBJTAB_s {
-    int kind;
-    char *name;
-} OBJTAB;
-
 extern NUGSCN *g_unk03713120[];
 extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 
 extern "C" {
-    extern OBJTAB g_unk00643d38[];
     extern NUGSCN *g_unk0066a3c4;
     extern unsigned char g_unk03735f0c;
     extern float Fade;
@@ -262,7 +255,7 @@ extern "C" void DrawPlayerIcon(int model, float x, float y, float z, float scale
     i_obj = frame;
     do {
         if (drawplayericon_find) {
-            NuSpecialFind(g_unk0066a3c4, &special, g_unk00643d38[i_obj].name, 1);
+            NuSpecialFind(g_unk0066a3c4, &special, ObjectTable[i_obj].name, 1);
         } else {
             special = WORLD->level_objects[i_obj].special;
         }
@@ -287,9 +280,9 @@ extern "C" void DrawPlayerIcon(int model, float x, float y, float z, float scale
         if (i_obj != -1) {
             if (drawplayericon_find) {
                 if (model != -1 && g_unk03713120[model]) {
-                    NuSpecialFind(g_unk03713120[model], &special, g_unk00643d38[i_obj].name, 1);
+                    NuSpecialFind(g_unk03713120[model], &special, ObjectTable[i_obj].name, 1);
                 } else {
-                    NuSpecialFind(g_unk0066a3c4, &special, g_unk00643d38[i_obj].name, 1);
+                    NuSpecialFind(g_unk0066a3c4, &special, ObjectTable[i_obj].name, 1);
                 }
             } else {
                 special = WORLD->level_objects[i_obj].special;

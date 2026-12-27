@@ -44,11 +44,6 @@ typedef struct configentry_s {
 #define LEVELOBJECT_REF_FIRST 0x38
 #define LEVELOBJECT_REF_END 0x59
 
-typedef struct OBJTAB_s {
-    char *name;
-    int kind;
-} OBJTAB;
-
 typedef struct AREASAVE_s {
     unsigned char unknown_00;
     unsigned char unknown_01;
@@ -62,13 +57,10 @@ extern struct nusound_filename_info_s *g_unk03700444;
 extern "C" {
     extern float FRAMETIME;
     extern float g_unk036f60b4;
-    extern OBJTAB g_unk00643c34[];
     extern CHARACTERDATA CDataList[];
     extern GameObject_s *Player[8];
     extern int g_unk03735dc8;
-    extern NUMTL *g_unk037106f4;
     extern unsigned char g_unk03710b2e;
-    extern unsigned int texanimbits;
     extern int g_unk0066a3c4;
     extern int MissionMode;
     extern float Fade;
@@ -292,7 +284,8 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
                     reflection._31 = height - (reflection._31 - height);
                     special = NULL;
                     for (i = LEVELOBJECT_REF_FIRST; special == NULL && i < LEVELOBJECT_REF_END;) {
-                        if (WORLD->level_objects[i].active && NuStrICmp(NuSpecialGetName(&irigid->special), g_unk00643c34[i].name) == 0) {
+                        if (WORLD->level_objects[i].active &&
+                            NuStrICmp(NuSpecialGetName(&irigid->special), ObjectTable[i - 0x21].name) == 0) {
                             special = &WORLD->level_objects[i].special;
                         } else {
                             i++;
