@@ -30,6 +30,7 @@ extern "C" {
 #include "legogame/move.h"
 #include "legogame/panel.h"
 #include "legogame/players.h"
+#include "legogame/torpedo.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/gamelib/apiobject.h"
 #include "legoapi/bolts.h"
@@ -104,6 +105,8 @@ extern "C" {
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
     void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders, int unknown);
+    extern PART *g_unk006620c4;    /* the part that hits a force object */
+    extern i16 g_unk0064cf00[][8]; /* of each blade: ?, its object, its colour */
     void NewLanguage(int language);
     void StopPadMotors(void);
     void Grabber_Reset(WORLDINFO *world);
@@ -824,6 +827,87 @@ extern "C" int MakeSaveHash(void) {
     return Game.completion_points;
 }
 
+/* Counts the completion points and the gold bricks of the save again. */
+extern "C" void ReCalculateCompletionPoints(void) {
+    int i;
+    unsigned char flags;
+
+    Game.completion_points = 0;
+    Game.gold_bricks = 0;
+    for (i = 0; i < MasterCollection.extra_count; i++) {
+        if (CompletionCharacter(&MasterCollection.items[i]) && Collected(MasterCollection.items[i].id)) {
+            Game.completion_points++;
+        }
+    }
+    for (i = 0; i < 29; i++) {
+        if (i == 0x1b) {
+            if (Game.area_save[0x1b].complete) {
+                Game.completion_points += 3;
+            }
+        } else {
+            flags = AData[i].flags;
+            if (flags & 4) {
+                if (Game.area_save[i].challenge_time < AData[i].challenge_trial_time) {
+                    Game.completion_points++;
+                    Game.gold_bricks++;
+                }
+            } else if (i != 0x1c && !(flags & 2)) {
+                if (Game.area_save[i].complete) {
+                    Game.completion_points += 6;
+                    if (!(flags & 0x40)) {
+                        Game.gold_bricks++;
+                    }
+                }
+                if ((flags & 0x50) == 0x10) {
+                    if (Game.area_save[i].minikit_complete) {
+                        Game.completion_points += 2;
+                        Game.gold_bricks++;
+                    }
+                    if (Game.area_save[i].buildup_done[0]) {
+                        Game.completion_points += 2;
+                        Game.gold_bricks++;
+                    }
+                    if (Game.area_save[i].buildup_done[1]) {
+                        Game.completion_points += 2;
+                        Game.gold_bricks++;
+                    }
+                    if (Game.area_save[i].red_brick_collected) {
+                        Game.completion_points++;
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        if (Game.missions_complete[i]) {
+            Game.completion_points += 2;
+            Game.gold_bricks++;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (Game.episode_save[i].superstory_complete) {
+            Game.completion_points += 3;
+            Game.gold_bricks++;
+        }
+    }
+    for (i = 0; i < 25; i++) {
+        if ((Game.extra_purchased_bits & (1 << i)) && i != 0) {
+            Game.completion_points++;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        if (Game.gold_brick_bits[(unsigned int)i >> 5] & ((u64)1 << (i & 0x1f))) {
+            Game.completion_points++;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (Game.unknown_31c & ((u64)1 << i)) {
+            Game.completion_points++;
+            Game.gold_bricks++;
+        }
+    }
+}
+
 extern "C" void SetBonusWinner(int winner) {
     BonusWinner = winner;
     GameCam_Blend(GameCam, 1.5f, 0, 1);
@@ -1135,6 +1219,170 @@ extern "C" void DeflectPart(PART *part, GAMEOBJECT *object, float speed, float g
             LightSabreDebris(object);
         }
     }
+}
+
+/* A part against every character: it hits them, or they pick it up. */
+static void PartCollidePC(PART *part, int three_dimensional) {
+    PICKUP pickup;
+    NUVEC direction;
+    NUVEC minimum;
+    NUVEC maximum;
+    GAMEOBJECT *object;
+    TORPEDOPACKET *torpedo;
+    float speed;
+    int slot;
+    u16 angle;
+    int count;
+    int i;
+
+    minimum.x = part->mtx._30 - part->collide_radius;
+    maximum.x = part->collide_radius + part->mtx._30;
+    minimum.y = part->mtx._31 - part->collide_radius;
+    maximum.y = part->collide_radius + part->mtx._31;
+    minimum.z = part->mtx._32 - part->collide_radius;
+    maximum.z = part->collide_radius + part->mtx._32;
+    slot = (unsigned int)((char *)part - (char *)Part) / sizeof(PART);
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+        if (!(object->flags_1fc_word & 1) || !(object->flags_1fc_word & 0x1000) || object->dead || (object->player.flags_e20 & 0x40)) {
+            continue;
+        }
+        if (part->id == 0 && !(object->character_data->game_character->flags & 0x40)) {
+            continue;
+        }
+        if (object->player.character_context == 0x3d || object->player.character_context == 0x3b ||
+            object->player.character_context == 0x3e) {
+            continue;
+        }
+        if ((part->flags & 0x4000) && part->ignoreId == object->id) {
+            continue;
+        }
+        if (!(part->flags & 0x8000) && part->owner == object) {
+            continue;
+        }
+        if ((part->flags & 4) && !object->player_controlled) {
+            continue;
+        }
+        if (minimum.x > object->collision_max.x || maximum.x < object->collision_min.x || minimum.z > object->collision_max.z ||
+            maximum.z < object->collision_min.z) {
+            continue;
+        }
+        if (three_dimensional) {
+            if ((object->character_data->model_flags & 0x2000) && (part->flags & 0x40)) {
+                goto collect;
+            }
+            if (minimum.y > object->collision_max.y || maximum.y < object->collision_min.y) {
+                continue;
+            }
+        }
+        if (!(part->flags & 0x40)) {
+            if (object->character_data->game_character->flags & 0x8000) {
+                continue;
+            }
+            if (!SphereSphereOverlapScaleY((NUVEC *)&part->mtx._30, part->collide_radius, part->collide_radius, &object->collision_position,
+                                           object->collision_radius, object->bounds_half_height)) {
+                continue;
+            }
+            if (!part->stopped || (part->flags & 0x1000008) != 0x1000008) {
+                KillPart(part, 1);
+            }
+            if ((part->flags & 8) && (!(part->flags & 0x1000000) || !part->stopped) &&
+                (object->player_controlled || !(part->flags & 0x800000))) {
+                if (object->player.character_context == 0xc || object->player.character_context == 0x19) {
+                    DeflectPart(part, object, GameDeflectPartSpeed, GameDeflectPartGravity, 0,
+                                object->player.blade_index != -1 ? g_unk0064cf00[object->player.blade_index][2] : -1);
+                } else {
+                    GameCam_Judder(GameCam, 0.2f, 0, NULL);
+                    ReleaseForce(object, 0);
+                    ReleaseBuildIt(object, 0);
+                    ReleasePush(object);
+                    if (object->player.shield_scale == 1.0f) {
+                        ObjHitShield((GAMEOBJECT *)part->owner, object, object->player.shield_hitpoints);
+                    } else if (CannotKill(object)) {
+                        NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+                        NewRumble(object->player.pad->bound_pad, 0.5f);
+                    } else if (ObjHitObj((part->flags & 0x10000) ? NULL : (GAMEOBJECT *)part->owner, object, part->damage,
+                                         part->owner_flags) == 2) {
+                        if (part->owner != NULL) {
+                            KillRumble((GAMEOBJECT *)part->owner);
+                        }
+                    } else if (part->owner != NULL) {
+                        NewRumble(((GAMEOBJECT *)part->owner)->player.pad->bound_pad, 0.5f);
+                    }
+                }
+            }
+            if (object->dead || (object->flags_1fc & 2)) {
+                continue;
+            }
+            if (!part->active) {
+                speed = object->character_data->game_character->run_speed;
+                if (object->scaled_radius > 1.0f) {
+                    speed /= object->scaled_radius;
+                }
+                NuVecNorm(&direction, &part->mom);
+                object->velocity.x += direction.x * speed;
+                object->velocity.z += direction.z * speed;
+            }
+            if ((part->flags & 0x2000000) && (!(part->flags & 0x4000000) || part->stopped)) {
+                angle = NuAtan2D(object->position.x - part->mtx._30, object->position.z - part->mtx._32);
+                object->movement_direction_x = NU_SIN_LUT(angle) * object->character_data->game_character->run_speed;
+                object->movement_direction_z = NU_COS_LUT(angle) * object->character_data->game_character->run_speed;
+            }
+        } else {
+        collect:
+            if (!part->stopped) {
+                if (part->i_obj != 0x1ed || !(part->life >= 0.5f) ||
+                    !VehicleArea && (object->current_hp <= 0 || object->current_hp >= object->max_hitpoints)) {
+                    if (part->i_obj == 0x1ed || !(part->life >= slot % 11 * 0.05f + 0.75f)) {
+                        continue;
+                    }
+                }
+            }
+            if (part->i_obj == 0x1ed) {
+                PickupHitPoint(object, (NUVEC *)&part->mtx._30);
+                KillPart(part, 2);
+            } else if (part->id == 3) {
+                if (!(object->character_data->model_flags & 0x2000)) {
+                    continue;
+                }
+                torpedo = object->player.torpedo;
+                if (torpedo == NULL) {
+                    continue;
+                }
+                if ((count = torpedo->count) < getMaxTorpedos(object)) {
+                    torpedo->pickup_positions[count] = *(NUVEC *)&part->mtx._30;
+                    object->player.torpedo->pickup_yaw[object->player.torpedo->count] = part->rotate_x;
+                    object->player.torpedo->pickup_pitch[object->player.torpedo->count] = part->rotate_y;
+                    object->player.torpedo->count++;
+                    object->player.torpedo->pickup_timer = 0.0f;
+                    KillPart(part, 2);
+                }
+            } else if (part->id == 4) {
+                if (!(object->character_data->game_character->flags & 0x8000)) {
+                    ObjHitObj(NULL, object, 1, 0);
+                    KillPart(part, 2);
+                    AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[69].effect, &object->position, 30, 0, 0);
+                }
+            } else {
+                SetCoinType(part->i_obj, &pickup);
+                pickup.position = *(NUVEC *)&part->mtx._30;
+                AddPickupEffects(&pickup, object, pickuptable[pickup.type].score);
+                KillPart(part, 2);
+            }
+        }
+    }
+    if (part->id != 0 && part->active && (part->player_id == 0 || part->player_id == 1) && Player[part->player_id]->player_controlled) {
+        g_unk006620c4 = part;
+        if (HitForce(Player[part->player_id], (NUVEC *)&part->mtx._30, 1, part->collide_radius, &part->min, &part->max, NULL, 1, NULL)) {
+            NewRumble(Player[part->player_id]->player.pad->bound_pad, 0.6f);
+            PlaySfx((char *)"BlastHit", (NUVEC *)&part->mtx._30);
+            KillPart(part, 1);
+        }
+    }
+}
+
+extern "C" void PartCollide_3D(PART *part) {
+    PartCollidePC(part, 1);
 }
 
 /* A part that a character held with the force is gone. */

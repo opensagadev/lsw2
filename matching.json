@@ -612,7 +612,7 @@
     {"name": "GameSetSoundVolume", "symbol": "_GameSetSoundVolume", "address": "0x00437680", "units": ["src/legogame/game.cpp"], "target_size": 71, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MakeSaveHash", "symbol": "_MakeSaveHash", "address": "0x004376d0", "units": ["src/legogame/game.cpp"], "target_size": 8, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "fun_004376e0", "symbol": "", "address": "0x004376e0", "units": [], "target_size": 2229, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00437fa0", "symbol": "", "address": "0x00437fa0", "units": [], "target_size": 1366, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "ReCalculateCompletionPoints", "symbol": "_ReCalculateCompletionPoints", "address": "0x00437fa0", "units": ["src/legogame/game.cpp"], "target_size": 1366, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetBonusWinner", "symbol": "_SetBonusWinner", "address": "0x00438500", "units": ["src/legogame/game.cpp"], "target_size": 32, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TurnCheatsOff", "symbol": "_TurnCheatsOff", "address": "0x00438520", "units": ["src/legogame/game.cpp"], "target_size": 69, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitGameMode", "symbol": "_InitGameMode", "address": "0x00438570", "units": ["src/legogame/game.cpp"], "target_size": 321, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -626,8 +626,8 @@
     {"name": "DrawParallax", "symbol": "_DrawParallax", "address": "0x00438b70", "units": ["src/legogame/game.cpp"], "target_size": 118, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MakePartVector", "symbol": "_MakePartVector", "address": "0x00438bf0", "units": ["src/legogame/game.cpp"], "target_size": 468, "exact_match": false, "status": "different", "objdiff_percent": 65.2},
     {"name": "DeflectPart", "symbol": "_DeflectPart", "address": "0x00438dd0", "units": ["src/legogame/game.cpp"], "target_size": 578, "exact_match": false, "status": "different", "objdiff_percent": 90.2},
-    {"name": "fun_00439020", "symbol": "", "address": "0x00439020", "units": [], "target_size": 1963, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004397d0", "symbol": "", "address": "0x004397d0", "units": [], "target_size": 17, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "PartCollidePC", "symbol": "?PartCollidePC@@YAXPAUPART_s@@H@Z", "address": "0x00439020", "units": ["src/legogame/game.cpp"], "target_size": 1963, "exact_match": false, "status": "different", "objdiff_percent": 91.9},
+    {"name": "PartCollide_3D", "symbol": "_PartCollide_3D", "address": "0x004397d0", "units": ["src/legogame/game.cpp"], "target_size": 17, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Game_KillPart", "symbol": "_Game_KillPart", "address": "0x004397f0", "units": ["src/legogame/game.cpp"], "target_size": 239, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004398e0", "symbol": "_FUN_004398e0", "address": "0x004398e0", "units": ["src/legogame/game.cpp"], "target_size": 188, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FindIncomingPart", "symbol": "_FindIncomingPart", "address": "0x004399a0", "units": ["src/legogame/game.cpp"], "target_size": 379, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 747808,
-    "exact_match_percent": 43.023610377565824,
-    "fuzzy_coverage_percent": 59.8865166897374,
+    "exact_match_bytes": 749191,
+    "exact_match_percent": 43.10317846610215,
+    "fuzzy_coverage_percent": 60.06987407184948,
     "functions": 6201,
-    "exact_functions": 4051,
-    "different_functions": 445,
-    "unwritten_functions": 1705
+    "exact_functions": 4053,
+    "different_functions": 446,
+    "unwritten_functions": 1702
   }
 }

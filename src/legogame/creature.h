@@ -14,6 +14,7 @@ extern "C" {
     void InitPlayerShadow(GAMEOBJECT *obj);
     int SetPlayerOnSurface(GAMEOBJECT *obj, int mode);
     void ClearAICreatures(void);
+    int CompletionCharacter(struct COLLECT_ITEM *item);
     void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPATHINFO *pathinfo, int on_surface);
     void ResetPlayerMoves(GAMEOBJECT *obj);
     void ResetPlayer(GAMEOBJECT *obj, int move, NUVEC *position, int unknown);

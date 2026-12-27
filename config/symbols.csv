@@ -511,7 +511,7 @@ address,symbol,size,ctype,unit
 0x00437620,_GameSetMusicVolume,96,,legogame/game.cpp
 0x00437680,_GameSetSoundVolume,71,,legogame/game.cpp
 0x004376d0,_MakeSaveHash,8,,legogame/game.cpp
-0x00437fa0,_ReCalculateCompletionPoints,,,
+0x00437fa0,_ReCalculateCompletionPoints,1366,,legogame/game.cpp
 0x00438500,_SetBonusWinner,32,,legogame/game.cpp
 0x00438520,_TurnCheatsOff,69,,legogame/game.cpp
 0x00438570,_InitGameMode,321,,legogame/game.cpp
@@ -525,7 +525,8 @@ address,symbol,size,ctype,unit
 0x00438b70,_DrawParallax,118,,legogame/game.cpp
 0x00438bf0,_MakePartVector,461,,legogame/game.cpp
 0x00438dd0,_DeflectPart,580,,legogame/game.cpp
-0x004397d0,_PartCollide_3D,,,
+0x00439020,legogame/game.cpp:?PartCollidePC@@YAXPAUPART_s@@H@Z,1961,,
+0x004397d0,_PartCollide_3D,17,,legogame/game.cpp
 0x004397f0,_Game_KillPart,239,,legogame/game.cpp
 0x004398e0,_FUN_004398e0,188,,legogame/game.cpp
 0x004399a0,_FindIncomingPart,379,,legogame/game.cpp
@@ -9701,6 +9702,7 @@ address,symbol,size,ctype,unit
 0x0066209c,_CutScenePlayer,4,,legoapi/cutscenes.cpp
 0x006620a0,_RenderHubFromCutscenePlayer,4,,legoapi/cutscenes.cpp
 0x006620a8,legoapi/explosions.cpp:_i_explosion,4,,
+0x006620c4,_g_unk006620c4,,,
 0x006620cc,_PLAYERCOUNT,,,
 0x006620d0,_Paused,,,
 0x006620d4,_v000,,,
