@@ -1,15 +1,21 @@
 // from matohero src/gameapi/gui/gamemenu/nuconfig.c
 #include "gameapi/gui/gamemenu/nuconfig.h"
 
-#include <stdio.h>
-#include <ctype.h>
-#include <string.h>
-#include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/folded.h"
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/nucore/numem.h"
-#include "nu2api/nucore/folded.h"
+#include "nu2api/nucore/nustring.h"
+#include <windows.h>
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
 
-void PCWriteNuConfig(void);
+/* nuconfig.txt's reader and writer (names ours). */
+FILE *PCBuildUserFilePath(const char *name, const char *directory, int flags, const char *mode);
+int *PCGetConfigTable(void);
+void GetMasterConfigData(void);
+
+void pc_saveconfig(void);
 
 FILE *PCBuildUserFilePath(const char *name, const char *directory, int flags, const char *mode);
 int *PCGetConfigTable(void);
@@ -100,6 +106,38 @@ int NuConfigFindChar(char *s, char *set) {
     return -1;
 }
 
+/* Reads setting `idx`'s number from the line into the table. */
+static void NuConfigParseSetting(char *line, int *table, int idx) {
+    char buf[256];
+    int pos;
+    int val;
+
+    if (table != 0) {
+        pos = NuConfigFindChar(line, "-0123456789");
+        if (pos >= 0) {
+            NuStrCpy(buf, line);
+            sscanf(buf + pos, "%d", &val);
+            if (idx == 3) {
+                menu_6c978c = (val >> 16) & 0x7fff;
+                val &= 0xffff;
+            }
+            table[idx] = val;
+        }
+    }
+}
+
+int NuConfigParseSettingLine(char *line, int *table) {
+    int i;
+
+    NuStrUpr(line, line);
+    for (i = 0; i < 19; i++) {
+        if (NuStrStr(line, NuConfigSettingNames[i]) != 0) {
+            NuConfigParseSetting(line, table, i);
+        }
+    }
+    return 0;
+}
+
 /* One line of the bindings: which device, then which controls it names (bit 0 if a key
  * from the first set is named, bit 1 for the second). */
 static unsigned int NuConfigParseLine(char *line, int defaults) {
@@ -133,6 +171,67 @@ static unsigned int NuConfigParseLine(char *line, int defaults) {
         }
     }
     return r;
+}
+
+/* Reads the settings from the game folder's nuconfig.txt. */
+int ConfigReadGameTable(int *table) {
+    char buf[256];
+    RECT rect;
+    FILE *fp;
+    int r;
+
+    buf[0] = 0;
+    fp = PCBuildUserFilePath("nuconfig.txt", "", 0, "rb");
+    if (fp == NULL) {
+        return -1;
+    }
+    r = NuConfigReadToken(buf, fp);
+    while (r != -1) {
+        if (r != 0) {
+            NuConfigParseSettingLine(buf, table);
+        }
+        r = NuConfigReadToken(buf, fp);
+    }
+    fclose(fp);
+    if (table != NULL) {
+        if (GetWindowRect(GetDesktopWindow(), &rect) > 0) {
+            table[0] = rect.right - rect.left;
+            table[1] = rect.bottom - rect.top;
+        }
+        if (table[18] < 0 || table[18] > 2) {
+            table[18] = 0;
+        }
+        NuConfigSettings = *(NUCONFIGOPTIONS *)table;
+        GetMasterConfigData();
+    }
+    return 0;
+}
+
+int ConfigReadUserTable(char *file, int *table) {
+    char buf[256];
+    FILE *fp;
+    int r;
+
+    fp = PCBuildUserFilePath(file, "", 1, "rb");
+    if (fp == NULL) {
+        return -1;
+    }
+    r = NuConfigReadToken(buf, fp);
+    while (r != -1) {
+        if (r != 0) {
+            NuConfigParseSettingLine(buf, table);
+        }
+        r = NuConfigReadToken(buf, fp);
+    }
+    fclose(fp);
+    if (table != NULL) {
+        if (table[18] < 0 || table[18] > 2) {
+            table[18] = 0;
+        }
+        NuConfigSettings = *(NUCONFIGOPTIONS *)table;
+        GetMasterConfigData();
+    }
+    return 0;
 }
 
 int ConfigReadUserSettings(char *file) {
@@ -173,4 +272,72 @@ int ConfigReadGameSettings(void) {
     }
     fclose(fp);
     return 1;
+}
+
+/* Writes the bindings and settings to a file in the user folder. */
+int NuConfigWrite(char *file, int *table) {
+    FILE *fp;
+    int dev;
+    int i;
+    int j;
+    char num[16];
+    char *s;
+    fp = PCBuildUserFilePath(file, "", 1, "wb");
+    for (dev = 0; dev < 6; dev++) {
+        fwrite(NuConfigNewline, 2, 1, fp);
+        fwrite(NuConfigNewline, 2, 1, fp);
+        if (dev == 0) {
+            fwrite(NuConfigDeviceNames[0], strlen(NuConfigDeviceNames[0]), 1, fp);
+        } else if (dev == 1) {
+            fwrite(NuConfigDeviceNames[1], strlen(NuConfigDeviceNames[1]), 1, fp);
+        } else if (dev == 2) {
+            fwrite(NuConfigDeviceNames[2], strlen(NuConfigDeviceNames[2]), 1, fp);
+        } else if (dev == 3) {
+            fwrite(NuConfigDeviceNames[3], strlen(NuConfigDeviceNames[3]), 1, fp);
+        } else if (dev == 4) {
+            fwrite(NuConfigDeviceNames[4], strlen(NuConfigDeviceNames[4]), 1, fp);
+        } else {
+            fwrite(NuConfigDeviceNames[5], strlen(NuConfigDeviceNames[5]), 1, fp);
+        }
+        fwrite(NuConfigNewline, 2, 1, fp);
+        fwrite(NuConfigNewline, 2, 1, fp);
+        for (i = 0; i < 24; i++) {
+            fwrite(NuConfigControlNames[i], strlen(NuConfigControlNames[i]), 1, fp);
+            fwrite("\t\t", 2, 1, fp);
+            if (PcInputMap[dev][i] == -1) {
+                fwrite(NuConfigUnboundName, strlen(NuConfigUnboundName), 1, fp);
+            } else {
+                fwrite(NuConfigKeyNames[PcInputMap[dev][i]], strlen(NuConfigKeyNames[PcInputMap[dev][i]]), 1, fp);
+            }
+            fwrite(NuConfigNewline, 2, 1, fp);
+        }
+    }
+    fwrite(NuConfigNewline, 2, 1, fp);
+    fwrite(NuConfigNewline, 2, 1, fp);
+    table[3] |= menu_6c978c << 16;
+    for (j = 0; j < 19; j++) {
+        s = NuConfigSettingNames[j];
+        fwrite(s, strlen(s), 1, fp);
+        fwrite("\t\t", 2, 1, fp);
+        sprintf(num, "%d", table[j]);
+        fwrite(num, strlen(num), 1, fp);
+        fwrite(NuConfigNewline, 2, 1, fp);
+    }
+    fclose(fp);
+    return 1;
+}
+
+/* Writes nuconfig.txt from the current settings. */
+static void NuConfigWriteFile(void) {
+    char olddir[512];
+
+    NuFileGetCurrentDirectory(olddir);
+    NuFileSetCurrentDirectory("");
+    NuEmptyFolded();
+    NuConfigWrite("nuconfig.txt", PCGetConfigTable());
+    NuFileSetCurrentDirectory(olddir);
+}
+
+void pc_saveconfig(void) {
+    NuConfigWriteFile();
 }

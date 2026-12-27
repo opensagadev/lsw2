@@ -5,6 +5,11 @@ typedef struct NUCONFIGSETTINGS_s {
     int v[24];
 } NUCONFIGSETTINGS;
 
+/* The settings nuconfig.txt holds after the bindings (name ours). */
+typedef struct NUCONFIGOPTIONS_s {
+    int v[19];
+} NUCONFIGOPTIONS;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -15,10 +20,10 @@ extern "C" {
     extern char *NuConfigDeviceNames[6];
     extern char *NuConfigKeyNames[0x139];
     extern char *NuConfigControlNames[24];
-    extern char *NuConfigSettingNames[24];
+    extern char *NuConfigSettingNames[19];
     extern char NuConfigNewline[4];
     extern char *NuConfigUnboundName;
-    extern NUCONFIGSETTINGS NuConfigSettings;
+    extern NUCONFIGOPTIONS NuConfigSettings;
     extern int menu_6c978c;
     extern char *PcNoKeyName;
     extern char **PcPadKeyNames;

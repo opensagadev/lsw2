@@ -1,18 +1,21 @@
-// from matohero src/gameapi/gui/gamemenu/apimenu.c
+// from matohero src/gameapi/gui/gamemenu/apiinput.cpp
+#include "gameapi/gui/gamemenu/nuconfig.h"
+
+#include <stdio.h>
+#include <string.h>
+
 #include "gameapi/gui/gamemenu/apimenu.h"
 
-extern int menu_6c9794;
-extern int menu_3546c24;
-extern int menu_6c9790;
-extern int menu_6c978c;
+#include "gameapi/gui/gamemenu/apilang.h"
 
-void MenuCallSystemOptions(int a) {
-    menu_6c9794 = a;
-    menu_3546c24 = 0;
-    menu_6c9790 = menu_6c978c;
-    NewMenu(0x3ff, 0, -1);
-}
+/* The control tables the menus show and the text for a control's key (game code
+ * between apimenu.c and edsubsys.cpp; no PS2 counterpart, so names are ours).
+ */
+extern char **TextInputKeyNames;
 
+/* A joystick's state (dinput's DIJOYSTATE: six axes, two sliders, the hats, the
+ * buttons) and the part of its capabilities the controls screen reads
+ * (DIDEVCAPS::dwAxes). */
 typedef struct PADSTATE_s {
     int axis[8];
     unsigned int pov[4];
@@ -25,6 +28,152 @@ typedef struct PADCAPS_s {
     int type;
     unsigned int axes;
 } PADCAPS;
+
+/* The pad state and capabilities calls (folded: they return 0 on this
+ * platform). */
+#include "nu2api/nucore/folded.h"
+#include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nulang.h"
+PADSTATE *FUN_0059a2d0(int pad);
+PADCAPS *FUN_0059a350(int pad);
+void FUN_0059a750(int *used, int count);
+void FUN_0059a3e0(NUCONFIGSETTINGS *table);
+const unsigned char *PcInput_GetMouseSample(void);
+int PcInput_GetKeyboardOverride(void);
+int NuInputIsKeyboardKey(unsigned int key);
+
+/* The controls screen's state (names ours). */
+NUCONFIGSETTINGS *PcCtlTable1;
+NUCONFIGSETTINGS *PcCtlTable2;
+char *PcCtlLabel;
+char PcCtlBlank2[36] = "                                ";
+int PcCtlPlayer;
+int PcCtlWaiting;
+int PcCtlRow[24];
+int PcCtlMouseKeyA;
+int PcCtlMouseKeyB;
+const unsigned char *PcCtlMouse;
+PADSTATE *PcCtlPad1;
+PADSTATE *PcCtlPad2;
+PADCAPS *PcCtlCaps1;
+PADCAPS *PcCtlCaps2;
+unsigned int PcCtlPadMask1;
+unsigned int PcCtlPadMask2;
+char *PcCtlOffText;
+char *PcCtlOnText;
+char **PcCtlPlayerNames;
+char *PcCtlAntialiasText;
+char *PcCtlEnterText;
+char **PcCtlNames1;
+char **PcCtlNames2;
+char **PcCtlText2;
+extern int PcMousePlayer;
+extern char *PcMouseKeyNamesFrench[];
+char PcCtlName1[36];
+char PcCtlNameBuf2[24][128];
+char *PcCtlNamePtrs1[24];
+char PcCtlNameBuf1[24][128];
+char *PcCtlNamePtrs2[24];
+int PcCtlReady;
+extern int menu_6c9794;
+extern int menu_3546c24;
+extern int menu_6c9790;
+extern int menu_6c978c;
+
+/* A string copy as the original's inlined loop. */
+static __inline void StrCopy(char *dst, char *src) {
+    char c;
+
+    do {
+        c = *src++;
+        *dst++ = c;
+    } while (c != '\0');
+}
+
+void MenuCallSystemOptions(int a) {
+    menu_6c9794 = a;
+    menu_3546c24 = 0;
+    menu_6c9790 = menu_6c978c;
+    NewMenu(0x3ff, 0, -1);
+}
+
+/* Whether a key index is a keyboard key. */
+int NuInputIsKeyboardKey(unsigned int key) {
+    if (key == 0xdd || key == 0xdb || key == 0xdc || key == 0x45 || key == 0x46 || key == 0xb7 || key == 0xc5 || key == 0x3a) {
+        return 0;
+    }
+    if (key >= 2 && key <= 0x3a) {
+        return 1;
+    }
+    if (key >= 0x45 && key <= 0x56) {
+        return 1;
+    }
+    if (key >= 0x9c && key <= 0x9d) {
+        return 1;
+    }
+    if (key >= 0xb3 && key <= 0xdd) {
+        return 1;
+    }
+    return 0;
+}
+
+/* The name of a key index: the keyboard's, then the pad's and the mouse's. */
+static char *NuInputKeyName(int key) {
+    if (key == 0) {
+        return PcNoKeyName;
+    }
+    if (key < 0xee) {
+        if (key == 0x56) {
+            key = 0x2b;
+        }
+        return TextInputKeyNames[key];
+    }
+    if (key < 0xf6) {
+        return PcPadKeyNames[key - 0xf0];
+    }
+    if (key < 0x117) {
+        return PcMouseKeyNames[key - 0xf7];
+    }
+    return PcMouseKeyNames[key - 0xf8];
+}
+
+/* Whether a mouse key of the given kind (1: 0xf6-0x117, else 0x117-0x138) is
+ * bound to one of the controls in use for a player. */
+int PcCtlMouseKeyUsed(int player, int which) {
+    int result;
+    int lo;
+    int hi;
+    int *used;
+    int *cur;
+    int n;
+    int i;
+    int off;
+
+    result = 0;
+    if (which == 1) {
+        lo = 0xf6;
+        hi = 0x117;
+    } else {
+        lo = 0x117;
+        hi = 0x138;
+    }
+    off = player == 1 ? 24 : 0;
+    cur = &PcInputCur1.v[off];
+    used = &PcControlUsed[off];
+    for (n = 0; n < 4; n++) {
+        for (i = 0; i < 6; i++) {
+            if (*used == 0) {
+                break;
+            }
+            if (*cur > lo && *cur < hi) {
+                result = 1;
+            }
+            used++;
+            cur++;
+        }
+    }
+    return result;
+}
 
 unsigned int PcPadMask(PADSTATE *state, PADCAPS *caps) {
     unsigned int mask;
@@ -102,9 +251,6 @@ unsigned int PcPadMask(PADSTATE *state, PADCAPS *caps) {
     return mask;
 }
 
-extern int *PcControlUsed;
-extern int PcInputMap[6][24];
-
 int NuInputPadBound(int dev) {
     int i;
 
@@ -114,6 +260,261 @@ int NuInputPadBound(int dev) {
         }
     }
     return 0;
+}
+
+/* Unbinds whichever other controls (of either table) are bound to the same key
+ * as control `index`. */
+int PcCtlClearDuplicates(int index) {
+    int key;
+    int i;
+    int none;
+    int used;
+
+    key = (&PcInputCur1.v[0])[index];
+    none = 0;
+    for (i = 0; i < 48; i++) {
+        if (i < 24) {
+            used = PcControlUsed[i];
+        } else {
+            used = PcControlUsed[i - 24];
+        }
+        if (used != none && index != i && (&PcInputCur1.v[0])[i] == key) {
+            (&PcInputCur1.v[0])[i] = none;
+        }
+    }
+    return -1;
+}
+
+/* The bindings a player's device uses: its pad's when no key flag is set and the
+ * pad has a control bound, else the keyboard's. */
+NUCONFIGSETTINGS *PcCtlPickTable(int player, int flag0, int flag1) {
+    int flag;
+
+    flag = flag0;
+    if (player != 0) {
+        flag = flag1;
+    }
+    if (flag == 0 && NuInputPadBound(player) == 1) {
+        return (NUCONFIGSETTINGS *)PcInputMap[player];
+    }
+    return (NUCONFIGSETTINGS *)PcInputMap[player + 2];
+}
+
+void PcCtlInitText(char **names1, char **names2, char **padnames) {
+    int used[32];
+    int i;
+    int n;
+
+    if (padnames != NULL) {
+        if (padnames[0] != NULL) {
+            StrCopy(PcCtlName1, padnames[0]);
+        }
+        if (padnames[1] != NULL) {
+            StrCopy(PcCtlBlank1, padnames[1]);
+        }
+    }
+    switch (NuLanguageGet()) {
+        case 2:
+            PcMouseKeyNames = PcMouseKeyNamesFrench;
+            break;
+    }
+    names1 = PcCtlNames1;
+    names2 = PcCtlNames2;
+    memset(used, 0, sizeof(used));
+    if (names1 != NULL) {
+        for (i = 0; i < 24; i++) {
+            if (NuLanguageGet() == 8 && i == 9) {
+                strcpy(PcCtlNameBuf1[9], "Special");
+                PcCtlNamePtrs1[9] = PcCtlNameBuf1[9];
+                used[9] = 1;
+            } else if (NuLanguageGet() == 8 && i == 10) {
+                strcpy(PcCtlNameBuf1[10], "Hop");
+                PcCtlNamePtrs1[10] = PcCtlNameBuf1[10];
+                used[10] = 1;
+            } else if (names1[i] != NULL) {
+                StrCopy(PcCtlNameBuf1[i], names1[i]);
+                PcCtlNamePtrs1[i] = PcCtlNameBuf1[i];
+                used[i] = 1;
+            } else {
+                strcpy(PcCtlNameBuf1[i], "xx");
+                PcCtlNamePtrs1[i] = NULL;
+                used[i] = 0;
+            }
+            if (names2 != NULL) {
+                if (i == 2 || i == 3) {
+                    strcpy(PcCtlNameBuf2[i], " ");
+                    PcCtlNamePtrs2[i] = PcCtlNameBuf2[i];
+                } else if (NuLanguageGet() == 8 && i == 9) {
+                    strcpy(PcCtlNameBuf2[9], "Special");
+                    PcCtlNamePtrs2[9] = PcCtlNameBuf2[9];
+                } else if (NuLanguageGet() == 8 && i == 10) {
+                    strcpy(PcCtlNameBuf2[10], "Hop");
+                    PcCtlNamePtrs2[10] = PcCtlNameBuf2[10];
+                } else if (names2[i] != NULL) {
+                    StrCopy(PcCtlNameBuf2[i], names2[i]);
+                    PcCtlNamePtrs2[i] = PcCtlNameBuf2[i];
+                } else {
+                    strcpy(PcCtlNameBuf2[i], "xx");
+                    PcCtlNamePtrs2[i] = NULL;
+                }
+            }
+        }
+    }
+    FUN_0059a750(used, 24);
+    PcCtlText2 = names2 != NULL ? PcCtlNamePtrs2 : NULL;
+    PcControlUsed = (int *)PcCtlNamePtrs1;
+    n = 0;
+    for (i = 0; i < 24; i++) {
+        PcCtlRow[n] = i;
+        if (PcCtlNamePtrs1[i] != NULL) {
+            n++;
+        } else if (names1 != NULL) {
+            PcInputMap[5][i] = 0;
+            PcInputMap[4][i] = 0;
+            PcInputMap[3][i] = 0;
+            PcInputMap[2][i] = 0;
+            PcInputMap[1][i] = 0;
+            PcInputMap[0][i] = 0;
+            PcInputDefaults[5][i] = 0;
+            PcInputDefaults[4][i] = 0;
+            PcInputDefaults[3][i] = 0;
+            PcInputDefaults[2][i] = 0;
+            PcInputDefaults[1][i] = 0;
+            PcInputDefaults[0][i] = 0;
+        }
+    }
+    PcCtlCount = n;
+    PcCtlReady = 1;
+}
+
+/* A line of the controls screen: DrawMenuEntryEx's text at an x offset from the
+ * menu's, which leaves the menu's row and the overrides alone; the colour is
+ * the entry colour (the flash colours for the selected row) or, when `entry` is
+ * 0, the plain menu colour. */
+void MenuDrawControlText(MENU *menu, char *txt, unsigned char alpha, float xoff, int entry) {
+    unsigned char r;
+    unsigned char g;
+    unsigned char b;
+    float scale;
+    float x;
+    float y;
+
+    alpha = alpha > 0x80 ? 0x80 : alpha;
+    scale = (menu->scale == 0.0f ? MENUTEXTSCALE : menu->scale) * dme_sy;
+    if (menu->backdropVec != NULL) {
+        x = xoff + menu->draw_x;
+        y = menu->draw_y;
+        x = menu->backdropVec->x * menu->backdropScale + x;
+        y = menu->backdropVec->y * menu->backdropScale + y;
+        Text3DEx2((unsigned char *)txt, x, y, menu->draw_z, dme_sx * scale, scale, scale, 0, 0, 0, 0, alpha >> 2);
+    }
+    if ((unsigned int)menu->draw_i >= (unsigned int)menu->y_min && (unsigned int)menu->draw_i <= (unsigned int)menu->y_max) {
+        if (menu->draw_i == menu->y) {
+            if (menu_flash != 0) {
+                r = MENUFLASH0R;
+                g = MENUFLASH0G;
+                b = MENUFLASH0B;
+            } else {
+                r = MENUFLASH1R;
+                g = MENUFLASH1G;
+                b = MENUFLASH1B;
+            }
+        } else {
+            if (dme_rgb != 0) {
+                r = dme_r;
+                g = dme_g;
+                b = dme_b;
+            } else {
+                r = MENUENTRYR;
+                g = MENUENTRYG;
+                b = MENUENTRYB;
+            }
+        }
+        if (entry == 0) {
+            r = MENUENTRYR;
+            g = MENUENTRYG;
+            b = MENUENTRYB;
+            alpha = 0x20;
+        }
+        if (menu->backdropVec != NULL) {
+            Text3DEx((unsigned char *)txt, xoff + menu->draw_x, menu->draw_y, menu->draw_z, dme_sx * scale, scale, scale, 0, r, g, b,
+                     alpha);
+        } else {
+            MenuText3DEx((unsigned char *)txt, xoff + menu->draw_x, menu->draw_y, menu->draw_z, dme_sx * scale, scale, scale, 0, r, g, b,
+                         alpha);
+        }
+    }
+}
+
+/* Binds a key to a row of the controls screen, for a player. */
+void PcCtlBind(int player, int row, int key) {
+    int index;
+
+    index = PcCtlRow[row] + player * 24;
+    (&PcInputCur1.v[0])[index] = key;
+    PcCtlClearDuplicates(index);
+    FUN_0059a3e0(&PcInputCur1);
+    PcCtlWaiting = 0;
+}
+
+/* Reads the two pads' states for the controls screen. */
+void PcCtlReadPads(void) {
+    PcCtlPad1 = FUN_0059a2d0(0);
+    PcCtlPad2 = FUN_0059a2d0(1);
+    PcCtlPadMask1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
+    PcCtlPadMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
+}
+
+void FUN_0053f4a0(char **names1, char **names2, char **padnames) {
+    PcCtlInitText(names1, names2, padnames);
+}
+
+/* Opens the controls screen on the control tables of the devices in use. */
+void api_pc_runconfigmenu(void) {
+    NUCONFIGSETTINGS *table;
+
+    PcCtlPlayer = 0;
+    PcCtlWaiting = 0;
+    PcCtlCaps1 = FUN_0059a350(0);
+    PcCtlCaps2 = FUN_0059a350(1);
+    PcInputSrc1 = PcCtlPickTable(0, PCGetKeyFlag(0), PCGetKeyFlag(1));
+    table = PcCtlPickTable(1, PCGetKeyFlag(0), PCGetKeyFlag(1));
+    PcInputCur1 = *PcInputSrc1;
+    PcInputSrc2 = table;
+    PcInputCur2 = *table;
+    PcCtlTable1 = &PcInputCur1;
+    PcCtlTable2 = &PcInputCur2;
+    sprintf(PcCtlBlank2, "(%s)", PcCtlLabel);
+    NewMenu(0x3fe, 0, -1);
+}
+
+/* The text for a control's key: the first table's if only one player is wanted
+ * (b is NULL), the second's if neither is, else "<key> (1)/ <key> (2)". */
+char *GetButtonIconString(int button, char *a, char *b) {
+    NUCONFIGSETTINGS *table;
+
+    PcInputSrc1 = PcCtlPickTable(0, PCGetKeyFlag(0), PCGetKeyFlag(1));
+    table = PcCtlPickTable(1, PCGetKeyFlag(0), PCGetKeyFlag(1));
+    PcInputCur1 = *PcInputSrc1;
+    PcInputSrc2 = table;
+    PcInputCur2 = *table;
+    if (a != NULL) {
+        if (b != NULL) {
+            strcpy(PcButtonText, NuInputKeyName(PcInputCur1.v[button]));
+            strcat(PcButtonText, " (");
+            strcat(PcButtonText, "1");
+            strcat(PcButtonText, ")/ ");
+            strcat(PcButtonText, NuInputKeyName(PcInputCur2.v[button]));
+            strcat(PcButtonText, " (");
+            strcat(PcButtonText, "2");
+            strcat(PcButtonText, ")");
+            return PcButtonText;
+        }
+        strcpy(PcButtonText, NuInputKeyName(PcInputCur1.v[button]));
+        return PcButtonText;
+    }
+    strcpy(PcButtonText, NuInputKeyName(PcInputCur2.v[button]));
+    return PcButtonText;
 }
 
 int PcPadFirstInput(PADSTATE *state, PADCAPS *caps, unsigned int ignore) {
@@ -189,4 +590,71 @@ int PcPadFirstInput(PADSTATE *state, PADCAPS *caps, unsigned int ignore) {
         }
     }
     return -1;
+}
+
+/* The key (or mouse/pad input) the player pressed on the controls screen, as
+ * the number the bindings hold (-1 if none). */
+int PcCtlPollKey(void) {
+    int key;
+    int flags;
+    int player;
+    int f0;
+    int f1;
+    const unsigned char *mouse;
+    int sum;
+
+    key = -1;
+    if (PcInput_GetKeyboardOverride() != 0) {
+        int k = PcInput_GetKeyboardOverride();
+        if (NuInputIsKeyboardKey(k) == 1) {
+            key = k;
+        }
+        return key;
+    }
+    if (PcCtlMouseKeyA != -1) {
+        f1 = PCGetKeyFlag(1);
+        f0 = PCGetKeyFlag(0);
+        flags = 0;
+        if (f0 != 0) {
+            flags = 1;
+        }
+        if (f1 != 0) {
+            flags += 2;
+        }
+        player = PcCtlPlayer;
+        if ((flags & NuInputPadBound(player)) == 0) {
+            if (PcCtlMouseKeyUsed(player, 2) == 0 && PcCtlMouseKeyUsed(player ^ 1, 1) == 0) {
+                key = PcCtlMouseKeyA + 0xf7;
+            }
+            return key;
+        }
+    }
+    if (PcCtlMouseKeyB != -1) {
+        f1 = PCGetKeyFlag(1);
+        f0 = PCGetKeyFlag(0);
+        flags = 0;
+        if (f0 != 0) {
+            flags = 1;
+        }
+        if (f1 != 0) {
+            flags += 2;
+        }
+        player = PcCtlPlayer;
+        if ((flags & NuInputPadBound(player)) == 0) {
+            if (PcCtlMouseKeyUsed(player, 1) == 0 && PcCtlMouseKeyUsed(player ^ 1, 2) == 0) {
+                key = PcCtlMouseKeyB + 0x118;
+            }
+            return key;
+        }
+    }
+    mouse = PcCtlMouse;
+    sum = mouse[0xc] + mouse[0xd] + mouse[0xe];
+    if (sum != 0 && PcMousePlayer == PcCtlPlayer + 1) {
+        if (mouse[0xc] != 0) {
+            key = 0xf3;
+        } else {
+            key = mouse[0xd] != 0 ? 0xf4 : 0xf5;
+        }
+    }
+    return key;
 }
