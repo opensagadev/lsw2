@@ -63,6 +63,35 @@ void NuPortalInit(void) {
     fstack_limit.s8 = fstackmem + sizeof(fstackmem);
 }
 
+void NuPortalSetActive(NUGSCN *gsc, int id, int active) {
+    NUPORTALINFO *info = &gsc->portalinfo;
+    unsigned int i;
+
+    for (i = 0; i < info->nportals; i++) {
+        if (info->portals[i].id == id) {
+            if (active) {
+                info->portals[i].flags |= 1;
+            } else {
+                info->portals[i].flags &= 0;
+            }
+        }
+    }
+}
+
+void NuPortalResetActive(NUGSCN *gsc) {
+    NUPORTALINFO *info = &gsc->portalinfo;
+    unsigned int i;
+
+    for (i = 0; i < info->nportals; i++) {
+        info->portals[i].flags |= 2;
+        if (info->portals[i].flags) {
+            info->portals[i].flags |= 1;
+        } else {
+            info->portals[i].flags = 0;
+        }
+    }
+}
+
 static NUFRUSTRUM *copyFrustrum(NUFRUSTRUM *from) {
     NUFRUSTRUM *to;
     int i;

@@ -2,7 +2,7 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nuvec.h"
-#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nurndr2d.h"
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -138,6 +138,8 @@ static int nurndr_burst_clips[128];
 int nurndr_burst_max = 128;
 
 static int *nurndr_burst_clip;
+
+static int *g_unk02c49d48;
 
 extern NURNDRITEM nurndr_items[1];
 
@@ -305,6 +307,27 @@ void Unk_00556ef0(void) {
     g_unk0330a0ec = 1;
 }
 
+float nurndr_fx_value;
+
+float nurndr_fx_cur = -10000.0f;
+
+float nurndr_fx_saved = -10000.0f;
+
+int nurndr_fx_enabled = 1;
+
+unsigned int g_unk03862ec0;
+
+void NuRndrFxSet(float height, unsigned int colour) {
+    unsigned int swapped = colour >> 24;
+    int packed;
+
+    nurndr_fx_cur = height;
+    swapped = (swapped << 8) + (colour & 0xff);
+    swapped = (swapped << 8) + ((colour >> 8) & 0xff);
+    packed = (swapped << 8) + ((colour >> 16) & 0xff);
+    g_unk03862ec0 = packed;
+}
+
 void NuRndrCross3d(NUVEC *position, float size) {
     NUVTX_TC1 line[2];
     line[0].diffuse = 0xffffffff;
@@ -336,7 +359,9 @@ typedef struct PC_SHADOW_QUEUE_RECORD {
     NUVEC position;
     float radius;
     unsigned short opacity;
-    unsigned char unknown_12[6];
+    short xrot;
+    short yrot;
+    short zrot;
 } PC_SHADOW_QUEUE_RECORD;
 extern struct PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128];
 
@@ -427,6 +452,18 @@ void Unk_005583c0(void) {
 void Unk_005583d0(void) {
 }
 
+void NuRndrAddShadow(NUVEC *position, float radius, int opacity, int xrot, int yrot, int zrot) {
+    if (NuCameraClipTestPoints(position, 1, NULL) == 0 && NuRndrShadowCnt < 128) {
+        NuRndrShadPolDat[NuRndrShadowCnt].position = *position;
+        NuRndrShadPolDat[NuRndrShadowCnt].radius = radius;
+        NuRndrShadPolDat[NuRndrShadowCnt].opacity = opacity;
+        NuRndrShadPolDat[NuRndrShadowCnt].xrot = xrot;
+        NuRndrShadPolDat[NuRndrShadowCnt].yrot = yrot;
+        NuRndrShadPolDat[NuRndrShadowCnt].zrot = zrot;
+        NuRndrShadowCnt++;
+    }
+}
+
 void Unk_00558510(void) {
 }
 
@@ -463,6 +500,12 @@ i32 Unk_005585b0(void) {
 }
 
 void Unk_005585c0(void) {
+}
+
+extern NUMTL *g_unk0330a114;
+
+void NuRndrRectUVStream(void *stream, int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, int z) {
+    NuRndrRectUV2diZ(x, y, w, h, u0, v0, u1, v1, col, g_unk0330a114, z);
 }
 
 void Unk_00558630(void) {
@@ -784,15 +827,25 @@ DEFORMERWEIGHTSARRAY **NuRndrCreateBlendShapeDWAPointers(int nlayers) {
     return &nurndr_dwaptr_pool[nurndr_dwaptr_free];
 }
 
-float nurndr_fx_value;
+void RendererClearAdd(NUVEC *position, float start_radius, float end_radius, int duration, unsigned int colour, int extra) {
+    int i;
 
-float nurndr_fx_cur = -10000.0f;
-
-float nurndr_fx_saved = -10000.0f;
-
-int nurndr_fx_enabled = 1;
-
-unsigned int g_unk03862ec0;
+    for (i = 0; i < 32; i++) {
+        if (RendererClearRecords[i].active == 0) {
+            position->y += 0.01f;
+            RendererClearRecords[i].position = *position;
+            RendererClearRecords[i].start_radius = start_radius;
+            RendererClearRecords[i].radius = start_radius;
+            RendererClearRecords[i].end_radius = end_radius;
+            RendererClearRecords[i].colour = colour;
+            RendererClearRecords[i].active = duration;
+            RendererClearRecords[i].duration = duration;
+            RendererClearRecords[i].current_colour = 0;
+            RendererClearRecords[i].extra_bytes = extra * 4;
+            return;
+        }
+    }
+}
 
 void NuRndrFxUpdate(int restore) {
     if (nurndr_fx_value != 0.0f) {
@@ -824,6 +877,19 @@ int NuRndrBurstObjBegin(NUGOBJ *gobj, nurndrburst_fn *fn) {
     nurndr_burst_fn = fn;
     nurndr_burst_count = 0;
     nurndr_burst_clip = nurndr_burst_clips;
+    return 1;
+}
+
+int NuRndrBurstObjBeginEx(NUGOBJ *gobj, nurndrburst_fn *fn, NUMTX *mtxs, int *clips) {
+    nurndr_burst_gobj = gobj;
+    nurndr_burst_fn = fn;
+    nurndr_burst_count = 0;
+    nurndr_burst_mtx = mtxs;
+    nurndr_burst_mtx_base = mtxs;
+    nurndr_burst_alpha = NULL;
+    nurndr_burst_alpha_base = NULL;
+    nurndr_burst_clip = clips;
+    g_unk02c49d48 = clips;
     return 1;
 }
 
@@ -871,6 +937,21 @@ void NuRndrInitPC(void) {
         rec++;
     } while ((int)rec < (int)&g_unk03830760[32]);
     nurndr_alpha = -1.0f;
+}
+
+#define D3DRS_FOGTABLEMODE 35
+
+void PCFogSetMode(int enable, int mode) {
+    NuRndrFogEnable(enable);
+    if (enable) {
+        if (mode == 1) {
+            d3dSetRenderState(D3DRS_FOGTABLEMODE, 1);
+        } else {
+            d3dSetRenderState(D3DRS_FOGTABLEMODE, 3);
+        }
+    } else {
+        d3dSetRenderState(D3DRS_FOGTABLEMODE, 0);
+    }
 }
 
 extern int g_unk0369d500;

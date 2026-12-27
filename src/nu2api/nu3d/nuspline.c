@@ -1,7 +1,10 @@
 // from matohero src/nu2api/nu3d/nuspline.c
 #include "nu2api/nu3d/nuspline.h"
 
+#include <stdlib.h>
+
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/numath/nuvec.h"
 
 NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name) {
     NUGSPLINE *sp;
@@ -58,4 +61,14 @@ int NuSplineFindAllBeg(NUGSCN *scene, char *name, NUGSPLINE **tab, int maxcount)
         }
     }
     return count;
+}
+
+void NuSplineGetRandomPoint(NUGSPLINE *spline, NUVEC *point) {
+    int index = rand() % spline->len;
+    int next = (index + 1) % spline->len;
+    NUVEC *start = &((NUVEC *)spline->pts)[index * spline->ptsize];
+    NUVEC *end = &((NUVEC *)spline->pts)[next * spline->ptsize];
+    float t = (rand() & 0x7fff) * (1.0f / 32768.0f);
+
+    NuVecLerp(point, start, end, t);
 }

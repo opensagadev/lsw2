@@ -30,6 +30,11 @@ static __inline float GCutFabs(float f) {
 /* Streaming cutscenes share this many load buffers (2: each gets one of its own). */
 int NumCommonStreamingBuffers = 2;
 
+/* The cutscene whose next part is loading. */
+instNUGCUTSCENE *g_unk033abd4c;
+
+int g_unk033abd94;
+
 /* The curves NuGCutLocatorIsVisble_3 extracts: the visibility curve of a 4-curve
  * (sound) locator, or the rate and visibility curves of a full one. */
 signed char CurveFilterSFX[2] = {3, -1};
@@ -127,6 +132,28 @@ void NuGCutSceneSysInit(NUGCUTLOCFNDATA *l_locatorfns) {
     locatorfns = l_locatorfns;
 }
 
+void NuGCutSceneRemapFocusIdToLocaterNum(NUGCUTSCENE *cutscene, VARIPTR *buff) {
+    char txt[256];
+    int a;
+    short *LocatorList;
+    NUGCUTLOCATORTYPE *loctype;
+    NUGCUTLOCATOR *locator;
+
+    if ((cutscene->version & 0xff) >= 5 && cutscene->cameras != NULL && cutscene->cameras->camfocuschanges != NULL) {
+        locator = cutscene->locators->locators;
+        buff->intaddr = (buff->intaddr + 1) & ~1;
+        LocatorList = buff->s16;
+        cutscene->FocusRemapTable = LocatorList;
+        for (a = 0; a < cutscene->locators->nlocators; locator++, a++) {
+            loctype = &cutscene->locators->locator_types[locator->locator_type];
+            if (loctype->flags & CUTLOCATOR_LOOKAT) {
+                LocatorList = buff->s16++;
+                *LocatorList = a;
+            }
+        }
+    }
+}
+
 /* Moves the instances that finished loading in the background to the active list. */
 void NuGCutSceneSysPostBackgroundLoad(void) {
     instNUGCUTSCENE *icutscene;
@@ -152,6 +179,23 @@ void instNuGCutScenePause(instNUGCUTSCENE *icutscene, int pause) {
 }
 
 /* Gives the camera back if the cutscene had it (inline). */
+int instNuGCutSceneSwapBuffers(instNUGCUTSCENE *icutscene, int force) {
+    if (icutscene->load_in_progress && !force) {
+        return 0;
+    }
+    if (icutscene->load_buffer.voidptr != NULL) {
+        return 0;
+    }
+    if (icutscene->doublebuff) {
+        icutscene->doublebuff = 0;
+        icutscene->load_buffer = icutscene->streambuff[1];
+    } else {
+        icutscene->doublebuff = 1;
+        icutscene->load_buffer = icutscene->streambuff[0];
+    }
+    return 1;
+}
+
 static __inline void instNuGCutSceneResetCamLock(instNUGCUTSCENE *icutscene) {
     if (icutscene->icameras != NULL && icutscene->icameras->current_camera >= 0) {
         CutSceneCameraCTRL = 0;
@@ -250,6 +294,80 @@ void instNuGCutSceneEndButNotSystems(instNUGCUTSCENE *icutscene) {
     icutscene->is_finished = 1;
     icutscene->wait_at_end = 0;
     instNuGCutSceneResetCamLock(icutscene);
+}
+
+void NewCopyAnims(instNUGCUTSCENE *icutscene) {
+    NUGCUTSCENE *cutscene;
+    NUGCUTSCENE *first;
+    NUGCUTLOCATORSYS *locatorsys;
+    NUGCUTLOCATORSYS *firstlocatorsys;
+    NUGCUTRIGIDSYS *rigidsys;
+    NUGCUTRIGIDSYS *firstrigidsys;
+    NUGCUTCHARSYS *charsys;
+    NUGCUTCHARSYS *firstcharsys;
+    NUGCUTTRIGGERSYS *triggersys;
+    NUGCUTTRIGGER *trigger;
+    NUGCUTTRIGGER *firsttrigger;
+    int i;
+
+    first = icutscene->Firstcutscene;
+    cutscene = icutscene->streambuff[icutscene->doublebuff & 1].voidptr;
+    icutscene->cutscene = cutscene;
+    cutscene->filename = first->filename;
+    cutscene->streambuff[0] = first->streambuff[0];
+    cutscene->streambuff[1] = first->streambuff[1];
+    cutscene->doublebuff = first->doublebuff;
+    firstlocatorsys = first->locators;
+    locatorsys = cutscene->locators;
+    if (locatorsys != NULL) {
+        for (i = 0; i < locatorsys->nlocators; i++) {
+            NUANIMDATA2 *anim = locatorsys->locators[i].anim;
+            locatorsys->locators[i] = firstlocatorsys->locators[i];
+            locatorsys->locators[i].anim = anim;
+        }
+        locatorsys->locator_types = firstlocatorsys->locator_types;
+    }
+    firstrigidsys = first->rigids;
+    rigidsys = cutscene->rigids;
+    if (rigidsys != NULL && rigidsys->rigids != NULL) {
+        for (i = 0; i < rigidsys->nrigids; i++) {
+            NUANIMDATA2 *anim = rigidsys->rigids[i].anim;
+            NUSTATEANIM *stateanim = rigidsys->rigids[i].visibiltyanim;
+            rigidsys->rigids[i] = firstrigidsys->rigids[i];
+            rigidsys->rigids[i].anim = anim;
+            rigidsys->rigids[i].visibiltyanim = stateanim;
+            if (rigidsys->rigids[i].locators != NULL && rigidsys->rigids[i].nlocators != 0 && rigidsys->rigids[i].first_locator != 0xff) {
+                rigidsys->rigids[i].locators = &cutscene->locators->locators[rigidsys->rigids[i].first_locator];
+            }
+        }
+    }
+    firstcharsys = first->chars;
+    charsys = cutscene->chars;
+    if (charsys != NULL) {
+        for (i = 0; i < charsys->nchars; i++) {
+            NUANIMDATA2 *anim = charsys->chars[i].char_anim;
+            NUANIMDATA2 *anim2 = charsys->chars[i].joint_anim;
+            NUANIMDATA2 *anim3 = charsys->chars[i].face_anim;
+            NUGCUTLOCATOR *locators = charsys->chars[i].locators;
+            charsys->chars[i] = firstcharsys->chars[i];
+            charsys->chars[i].char_anim = anim;
+            charsys->chars[i].joint_anim = anim2;
+            charsys->chars[i].face_anim = anim3;
+            if (locators != NULL && charsys->chars[i].nlocators != 0 && charsys->chars[i].first_locator != 0xff) {
+                charsys->chars[i].locators = &cutscene->locators->locators[charsys->chars[i].first_locator];
+            }
+        }
+    }
+    triggersys = cutscene->triggersys;
+    if (triggersys != NULL) {
+        firsttrigger = first->triggersys->triggers;
+        trigger = triggersys->triggers;
+        for (i = 0; i < triggersys->ntriggers; i++) {
+            NUSTATEANIM *enableanim = trigger[i].enableflag1anim;
+            trigger[i] = firsttrigger[i];
+            trigger[i].enableflag1anim = enableanim;
+        }
+    }
 }
 
 /* Visible unless too far from the camera or its bounding box is off screen (name as
@@ -725,6 +843,29 @@ void EvaluateJointOrientationMtx(NUHGOBJ *hgobj, int JointNum, NUMTX *Mtx) {
     }
     GCUT_FLIPMTX(Mtx);
     NuMtxTransposeR(Mtx, Mtx);
+}
+
+static void NuGCutRigidFixUpExtra(NUGCUTSCENE *cutscene, NUGSCN *gscene) {
+    NUGCUTRIGIDSYS *rigidsys = cutscene->rigids;
+    NUHSPECIAL special;
+    int i;
+
+    if (gscene != NULL) {
+        for (i = 0; i < rigidsys->nrigids; i++) {
+            NUGCUTRIGID *rigid = &rigidsys->rigids[i];
+            if ((rigid->flags & CUTRIGID_IS_SOURCED) == 0) {
+                if (NuSpecialFind(gscene, &special, rigid->name, 1)) {
+                    rigid->flags |= CUTRIGID_IS_SOURCED;
+                    rigid->special.scene = special.scene;
+                    if (special.special_obj != NULL) {
+                        rigid->special.special = special.special_obj;
+                    } else {
+                        rigid->special.special = special.special;
+                    }
+                }
+            }
+        }
+    }
 }
 
 /* Emits a debris locator's effect while it is visible: once for finite debris, as a
@@ -1502,6 +1643,12 @@ void NuGCutSceneFixUp(NUGCUTSCENE *cutscene, NUGSCN *scene, NUTRIGGERSYS *trigge
     }
 }
 
+void NuGCutSceneFixUpExtra(NUGCUTSCENE *cutscene, NUGSCN *gscene) {
+    if (cutscene != NULL && cutscene->rigids != NULL) {
+        NuGCutRigidFixUpExtra(cutscene, gscene);
+    }
+}
+
 static void instNuGCutSceneInit(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, NUGSCN *gscene, struct instNUTRIGGERSYS_s *itriggersys,
                                 char *name, VARIPTR *buff) {
     if (cutscene != NULL) {
@@ -1649,23 +1796,6 @@ void instNuGCutSceneStart(instNUGCUTSCENE *icutscene) {
     }
 }
 
-static __inline int instNuGCutSceneSwapBuffers(instNUGCUTSCENE *icutscene) {
-    if (icutscene->load_in_progress) {
-        return 0;
-    }
-    if (icutscene->load_buffer.voidptr != NULL) {
-        return 0;
-    }
-    if (icutscene->doublebuff) {
-        icutscene->doublebuff = 0;
-        icutscene->load_buffer = icutscene->streambuff[1];
-    } else {
-        icutscene->doublebuff = 1;
-        icutscene->load_buffer = icutscene->streambuff[0];
-    }
-    return 1;
-}
-
 /* Skips a streamed cutscene: jumps to its last chunk if that is next, or asks for the
  * last chunk to be loaded. */
 static void quitStreamingCutscene(instNUGCUTSCENE *icutscene, float _FRAMETIME) {
@@ -1677,7 +1807,7 @@ static void quitStreamingCutscene(instNUGCUTSCENE *icutscene, float _FRAMETIME) 
         return;
     }
     if (icutscene->chain_index == icutscene->Firstcutscene->nchunks - 1) {
-        instNuGCutSceneSwapBuffers(icutscene);
+        instNuGCutSceneSwapBuffers(icutscene, 0);
         if (NumCommonStreamingBuffers < 2) {
             copyAnims(icutscene->cutscene, icutscene->streambuff[icutscene->doublebuff & 1].voidptr);
         } else {
@@ -2496,6 +2626,52 @@ void instNuGCutSceneEndFirstFrame(instNUGCUTSCENE *icutscene) {
     instNuGCutSceneResetCamLock(icutscene);
 }
 
+void instNuGCutSceneServiceLoad(void) {
+    char path[256];
+    char extension[8];
+    char *dot;
+    int tens;
+    int units;
+    VARIPTR buff;
+    VARIPTR endbuff;
+
+    if (g_unk033abd4c == NULL || g_unk033abd94 != 0 || g_unk033abd4c->cutscene == NULL) {
+        return;
+    }
+    NuStrCpy(path, g_unk033abd4c->cutscene->filename);
+    dot = NuStrStr(path, ".");
+    NuStrCpy(extension, dot);
+    tens = (g_unk033abd4c->chain_index + 1) / 10;
+    units = (g_unk033abd4c->chain_index + 1) % 10;
+    if (tens != 0) {
+        *dot++ = '0' + tens;
+    }
+    *dot++ = '0' + units;
+    NuStrCpy(dot, extension);
+    buff = g_unk033abd4c->load_buffer;
+    g_unk033abd4c->load_buffer.voidptr = NULL;
+    if (buff.voidptr != NULL) {
+        g_unk033abd4c->load_in_progress = 1;
+        endbuff.intaddr = buff.intaddr + g_unk033abd4c->cutscene->buffer_size;
+        NuGCutSceneLoad(path, &buff, &endbuff, 1);
+        g_unk033abd4c->next_loaded = 1;
+        if (g_unk033abd4c->chain_index == 0 && g_unk033abd4c->cutscene->preload) {
+            instNuGCutSceneSwapBuffers(g_unk033abd4c, 1);
+            if (NumCommonStreamingBuffers < 2) {
+                copyAnims(g_unk033abd4c->cutscene, (NUGCUTSCENE *)g_unk033abd4c->cutscene->streambuff[1]);
+            } else {
+                g_unk033abd4c->doublebuff = 1;
+                NewCopyAnims(g_unk033abd4c);
+            }
+            g_unk033abd4c->cutscene->preload = 0;
+            g_unk033abd4c->next_loaded = 0;
+            g_unk033abd4c->chain_index = 1;
+        }
+        g_unk033abd4c->load_in_progress = 0;
+        g_unk033abd4c = NULL;
+    }
+}
+
 /* Ends the instance if it is playing and takes it off the active list. */
 void instNuGCutSceneDestroy(instNUGCUTSCENE *icutscene) {
     icutscene->cutscene = icutscene->Firstcutscene;
@@ -2646,7 +2822,7 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE *icutscene, int paused, int qu
                             }
                             icutscene->chain_index++;
                             icutscene->gframe = icutscene->cutscene->nframes + icutscene->gframe;
-                            if (instNuGCutSceneSwapBuffers(icutscene) == 0) {
+                            if (instNuGCutSceneSwapBuffers(icutscene, 0) == 0) {
                                 icutscene->cframe = icutscene->cutscene->nframes - 1.0f;
                                 icutscene->chain_index--;
                             } else {

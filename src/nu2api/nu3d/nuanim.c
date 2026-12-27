@@ -2,11 +2,15 @@
 #include "nu2api/nu3d/nuanim.h"
 
 #include "nu2api/nucore/nufile.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nucore/nuptrblock.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
+
+#include <float.h>
+#include <string.h>
 
 static float nu2api_paused;
 
@@ -37,6 +41,76 @@ void buildBitCountTable(void) {
         }
     }
     isBitCountTable = 1;
+}
+
+NUANIMDATACHUNK *NuAnimDataChunkCreate(int numnodes) {
+    NUANIMDATACHUNK *chunk;
+    int size;
+
+    chunk = NuMemAllocFn(sizeof(NUANIMDATACHUNK), ".\\nuanim.c", 827);
+    memset(chunk, 0, sizeof(NUANIMDATACHUNK));
+    chunk->numnodes = numnodes;
+    size = numnodes * sizeof(NUANIMCURVESET *);
+    chunk->animcurvesets = NuMemAllocFn(size, ".\\nuanim.c", 831);
+    memset(chunk->animcurvesets, 0, size);
+    return chunk;
+}
+
+/* The data and the table of its chunks behind it. */
+NUANIMDATA *NuAnimDataCreate(int nchunks) {
+    NUANIMDATA *animdata;
+    int size;
+
+    size = sizeof(NUANIMDATA) + nchunks * sizeof(NUANIMDATACHUNK *);
+    animdata = NuMemAllocFn(size, ".\\nuanim.c", 847);
+    memset(animdata, 0, size);
+    animdata->chunks = (NUANIMDATACHUNK **)(animdata + 1);
+    animdata->nchunks = nchunks;
+    return animdata;
+}
+
+#define NUANIM_FIXPTR(type, p) ((p) != NULL ? (type)((int)(p) + address_offset) : NULL)
+
+NUANIMDATA *NuAnimDataFixPtrs(NUANIMDATA *animdata, int address_offset) {
+    int i;
+    int j;
+    int k;
+
+    if (!isBitCountTable) {
+        buildBitCountTable();
+    }
+    animdata = NUANIM_FIXPTR(NUANIMDATA *, animdata);
+    animdata->node_name = NUANIM_FIXPTR(char *, animdata->node_name);
+    animdata->chunks = NUANIM_FIXPTR(NUANIMDATACHUNK **, animdata->chunks);
+    if (animdata->chunks != NULL) {
+        for (i = 0; i < animdata->nchunks; i++) {
+            animdata->chunks[i] = NUANIM_FIXPTR(NUANIMDATACHUNK *, animdata->chunks[i]);
+            if (animdata->chunks[i] != NULL) {
+                NUANIMDATACHUNK *chunk = animdata->chunks[i];
+                chunk->animcurvesets = NUANIM_FIXPTR(NUANIMCURVESET **, chunk->animcurvesets);
+                if (chunk->animcurvesets != NULL) {
+                    for (j = 0; j < chunk->numnodes; j++) {
+                        chunk->animcurvesets[j] = NUANIM_FIXPTR(NUANIMCURVESET *, chunk->animcurvesets[j]);
+                        if (chunk->animcurvesets[j] != NULL) {
+                            NUANIMCURVESET *set = chunk->animcurvesets[j];
+                            set->constants = NUANIM_FIXPTR(float *, set->constants);
+                            set->set = NUANIM_FIXPTR(NUANIMCURVE **, set->set);
+                            if (set->set != NULL) {
+                                for (k = 0; k < set->ncurves; k++) {
+                                    set->set[k] = NUANIM_FIXPTR(NUANIMCURVE *, set->set[k]);
+                                    if (set->set[k] != NULL) {
+                                        NUANIMCURVE *curve = set->set[k];
+                                        curve->animkeys = NUANIM_FIXPTR(NUANIMKEY *, curve->animkeys);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return animdata;
 }
 
 /* Relocates version 2 data by address_offset (its curves, flags and each flagged
@@ -155,6 +229,59 @@ void NuAnimData2CalcTime(NUANIMDATA2 *animdata, float time, NUANIMTIME *atime) {
     atime->chunk_frame = frame;
     atime->time_byte = (unsigned char)(frame / 8);
     atime->time_mask = (unsigned char)((1 << (frame % 8 + 1)) - 1);
+}
+
+void NuAnimKeyWrite(NUFILE fh, NUANIMKEY *key) {
+    if (key != NULL) {
+        NuFileWriteFloat(fh, key->time);
+        NuFileWriteFloat(fh, key->dtime);
+        NuFileWriteFloat(fh, key->c);
+        NuFileWriteFloat(fh, key->d);
+    }
+}
+
+int NuAnimKeyRead(NUFILE fh, NUANIMKEY *key) {
+    key->time = NuFileReadFloat(fh);
+    key->dtime = NuFileReadFloat(fh);
+    key->c = NuFileReadFloat(fh);
+    key->d = NuFileReadFloat(fh);
+    return 1;
+}
+
+void NuAnimCurveWrite(NUFILE fh, NUANIMCURVE *curve) {
+    unsigned int i;
+
+    if (curve != NULL) {
+        NuFileWriteInt(fh, 1);
+        NuFileWriteInt(fh, curve->numkeys);
+        NuFileWriteInt(fh, curve->mask);
+        for (i = 0; i < curve->numkeys; i++) {
+            NuAnimKeyWrite(fh, &curve->animkeys[i]);
+        }
+        NuFileWriteInt(fh, curve->flags);
+    } else {
+        NuFileWriteInt(fh, 0);
+    }
+}
+
+NUANIMCURVE *NuAnimCurveCreate(int numkeys) {
+    NUANIMCURVE *curve;
+    int size;
+
+    curve = NuMemAllocFn(sizeof(NUANIMCURVE), ".\\nuanim.c", 1477);
+    memset(curve, 0, sizeof(NUANIMCURVE));
+    curve->numkeys = numkeys;
+    size = numkeys * sizeof(NUANIMKEY);
+    curve->animkeys = NuMemAllocFn(size, ".\\nuanim.c", 1481);
+    memset(curve->animkeys, 0, size);
+    return curve;
+}
+
+void NuAnimCurveDestroy(NUANIMCURVE *curve) {
+    if (curve->animkeys != NULL) {
+        NuMemFreeFn(curve->animkeys, ".\\nuanim.c", 1491);
+    }
+    NuMemFreeFn(curve, ".\\nuanim.c", 1492);
 }
 
 /* A curve's value at a time. The keys up to the time are counted from the curve's mask
@@ -368,6 +495,233 @@ float NuAnimCurve2CalcValEx(NUANIMCURVE2 *animcurve, NUANIMTIME *atime, NUANIMKE
             break;
     }
     return 0.0f;
+}
+
+void FUN_00564f80(NUANIMCURVE *curve, float scale, float offset) {
+    unsigned int i;
+
+    for (i = 0; i < curve->numkeys; i++) {
+        curve->animkeys[i].time = curve->animkeys[i].time * scale + offset;
+        curve->animkeys[i].dtime *= 1.0f / scale;
+        curve->animkeys[i].c *= 1.0f / scale;
+    }
+}
+
+void NuAnimCurveSetWrite(NUFILE fh, NUANIMCURVESET *set) {
+    int i;
+
+    if (set != NULL) {
+        NuFileWriteInt(fh, 1);
+        NuFileWriteInt(fh, set->flags);
+        for (i = 0; i < 9; i++) {
+            NuFileWriteFloat(fh, set->constants[i]);
+        }
+        for (i = 0; i < 9; i++) {
+            NuAnimCurveWrite(fh, set->set[i]);
+        }
+    } else {
+        NuFileWriteInt(fh, 0);
+    }
+}
+
+NUANIMCURVESET *NuAnimCurveSetCreate(int ncurves) {
+    NUANIMCURVESET *set = NULL;
+    int size;
+
+    if (ncurves != 0) {
+        set = NuMemAllocFn(sizeof(NUANIMCURVESET), ".\\nuanim.c", 1839);
+        memset(set, 0, sizeof(NUANIMCURVESET));
+        set->ncurves = ncurves;
+        size = ncurves * sizeof(NUANIMCURVE *);
+        set->set = NuMemAllocFn(size, ".\\nuanim.c", 1846);
+        memset(set->set, 0, size);
+        set->constants = NuMemAllocFn(size, ".\\nuanim.c", 1851);
+        memset(set->constants, 0, size);
+    }
+    return set;
+}
+
+void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
+    int i;
+
+    if (set == NULL) {
+        return;
+    }
+    if (set->set != NULL) {
+        if (destroy_curves) {
+            for (i = 0; i < set->ncurves; i++) {
+                if (set->set[i] != NULL) {
+                    NuAnimCurveDestroy(set->set[i]);
+                }
+            }
+        }
+        NuMemFreeFn(set->set, ".\\nuanim.c", 1874);
+    }
+    if (set->constants != NULL) {
+        NuMemFreeFn(set->constants, ".\\nuanim.c", 1878);
+    }
+    NuMemFreeFn(set, ".\\nuanim.c", 1880);
+}
+
+void NuAnimCurveSetApplyBlendToJoint2(NUANIMCURVESET *first, NUANIMTIME *first_time, NUANIMCURVESET *second, NUANIMTIME *second_time,
+                                      float blend, NUJOINTDATA *jointdata, NUVEC *scale, NUVEC *parentscale, NUMTX *T,
+                                      NUJOINTANIM *offset) {
+    float inverse_blend = 1.0f - blend;
+    unsigned char flags = offset != NULL ? offset->flags : 0;
+    NUANGVEC angles;
+    float r[3];
+    float r0[3];
+    float r1[3];
+    float s0[3];
+    float s1[3];
+    NUVEC translation;
+    NUVEC negative_pivot;
+    int component;
+    if ((first->flags & 1) || (second->flags & 1) || (flags & NUJOINTANIM_ROTATE)) {
+        for (component = 3; component <= 5; ++component) {
+            if (first->set[component] != NULL) {
+                r0[component - 3] = NuAnimCurveCalcVal2(first->set[component], first_time);
+            } else {
+                r0[component - 3] = first->constants[component];
+            }
+            if (second->set[component] != NULL) {
+                r1[component - 3] = NuAnimCurveCalcVal2(second->set[component], second_time);
+            } else {
+                r1[component - 3] = second->constants[component];
+            }
+        }
+        r0[0] -= (r0[0] - r1[0] > 3.1415927f) * 6.2831855f;
+        r1[0] -= (r1[0] - r0[0] > 3.1415927f) * 6.2831855f;
+        r0[1] -= (r0[1] - r1[1] > 3.1415927f) * 6.2831855f;
+        r1[1] -= (r1[1] - r0[1] > 3.1415927f) * 6.2831855f;
+        r0[2] -= (r0[2] - r1[2] > 3.1415927f) * 6.2831855f;
+        r1[2] -= (r1[2] - r0[2] > 3.1415927f) * 6.2831855f;
+        r[0] = r0[0] * inverse_blend + r1[0] * blend;
+        r[1] = r0[1] * inverse_blend + r1[1] * blend;
+        r[2] = r0[2] * inverse_blend + r1[2] * blend;
+        if (flags & NUJOINTANIM_ROTATE) {
+            r[0] += offset->rx;
+            r[1] += offset->ry;
+            r[2] += offset->rz;
+            angles.x = (int)(r[0] * 10430.378f);
+            angles.y = (int)(r[1] * 10430.378f);
+            angles.z = (int)(r[2] * 10430.378f);
+            if (flags & NUJOINTANIM_APPLY_X_ROTATE_LIMITS) {
+                angles.x &= 0xffff;
+                if (angles.x >= 32768) {
+                    angles.x -= 65536;
+                }
+                if (angles.x > offset->max_rx) {
+                    angles.x = offset->max_rx;
+                } else if (angles.x < offset->min_rx) {
+                    angles.x = offset->min_rx;
+                }
+            }
+            if (flags & NUJOINTANIM_APPLY_Y_ROTATE_LIMITS) {
+                angles.y &= 0xffff;
+                if (angles.y >= 32768) {
+                    angles.y -= 65536;
+                }
+                if (angles.y > offset->max_ry) {
+                    angles.y = offset->max_ry;
+                } else if (angles.y < offset->min_ry) {
+                    angles.y = offset->min_ry;
+                }
+            }
+            if (flags & NUJOINTANIM_APPLY_Z_ROTATE_LIMITS) {
+                angles.z &= 0xffff;
+                if (angles.z >= 32768) {
+                    angles.z -= 65536;
+                }
+                if (angles.z > offset->max_rz) {
+                    angles.z = offset->max_rz;
+                } else if (angles.z < offset->min_rz) {
+                    angles.z = offset->min_rz;
+                }
+            }
+        } else {
+            angles.x = (int)(r[0] * 10430.378f);
+            angles.y = (int)(r[1] * 10430.378f);
+            angles.z = (int)(r[2] * 10430.378f);
+        }
+        NuMtxSetRotateXYZVU0(T, &angles);
+    } else {
+        NuMtxSetIdentity(T);
+    }
+    if ((first->flags & 0x20) || (second->flags & 0x20)) {
+        NuMtxMulRVU0(T, T, &jointdata->orient);
+    }
+    if ((first->flags & 8) || (second->flags & 8) || (flags & NUJOINTANIM_SCALE)) {
+        for (component = 6; component <= 8; ++component) {
+            if (first->set[component] != NULL) {
+                s0[component - 6] = NuAnimCurveCalcVal2(first->set[component], first_time);
+            } else {
+                s0[component - 6] = first->constants[component];
+            }
+            if (second->set[component] != NULL) {
+                s1[component - 6] = NuAnimCurveCalcVal2(second->set[component], second_time);
+            } else {
+                s1[component - 6] = second->constants[component];
+            }
+        }
+        scale->x = blend * s0[0] + inverse_blend * s1[0];
+        scale->y = blend * s0[1] + inverse_blend * s1[1];
+        scale->z = blend * s0[2] + inverse_blend * s1[2];
+        if (flags & NUJOINTANIM_SCALE) {
+            scale->x += offset->sx;
+            scale->y += offset->sy;
+            scale->z += offset->sz;
+        }
+        NuMtxPreScaleVU0(T, scale);
+        scale->x *= parentscale->x;
+        scale->y *= parentscale->y;
+        scale->z *= parentscale->z;
+    } else {
+        *scale = *parentscale;
+    }
+    if ((first->flags | second->flags) & 0x10) {
+        NUVEC inverse_scale;
+
+        if (parentscale->x != 0.0f && parentscale->y != 0.0f && parentscale->z != 0.0f) {
+            inverse_scale.x = 1.0f / parentscale->x;
+            inverse_scale.y = 1.0f / parentscale->y;
+            inverse_scale.z = 1.0f / parentscale->z;
+        } else {
+            inverse_scale.x = 0.0f;
+            inverse_scale.y = 0.0f;
+            inverse_scale.z = 0.0f;
+        }
+        NuMtxScaleVU0(T, &inverse_scale);
+        scale->x *= inverse_scale.x;
+        scale->y *= inverse_scale.y;
+        scale->z *= inverse_scale.z;
+    }
+    for (component = 0; component <= 2; ++component) {
+        if (first->set[component] != NULL) {
+            (&translation.x)[component] = NuAnimCurveCalcVal2(first->set[component], first_time) * inverse_blend;
+        } else {
+            (&translation.x)[component] = first->constants[component] * inverse_blend;
+        }
+        if (second->set[component] != NULL) {
+            (&translation.x)[component] += NuAnimCurveCalcVal2(second->set[component], second_time) * blend;
+        } else {
+            (&translation.x)[component] += second->constants[component] * blend;
+        }
+    }
+    if (flags & NUJOINTANIM_TRANSLATE) {
+        translation.x += offset->tx;
+        translation.y += offset->ty;
+        translation.z += offset->tz;
+    }
+    NuMtxTranslate(T, &translation);
+    if (jointdata->flags & 8) {
+        NuMtxPreTranslate(T, &jointdata->locator_offset);
+        negative_pivot.x = -jointdata->locator_offset.x;
+        negative_pivot.y = -jointdata->locator_offset.y;
+        negative_pivot.z = -jointdata->locator_offset.z;
+        NuMtxTranslate(T, &negative_pivot);
+    }
+    NuMtxFlipZ(T);
 }
 
 /* Builds a joint's matrix T from packed curves plus the procedural offset: rotation
@@ -685,6 +1039,118 @@ void Unk_005671a0(i32 value) {
     g_unk00655770 = value;
 }
 
+NUANIMDATA *NuAnimDataRead(NUFILE fh) {
+    char *name;
+    int size;
+    float time;
+    NUANIMDATA *animdata;
+    int i;
+
+    if (!isBitCountTable) {
+        buildBitCountTable();
+    }
+    size = NuFileReadInt(fh);
+    if (size != 0) {
+        name = NuMemAllocFn(size, ".\\nuanim.c", 585);
+        NuFileRead(fh, name, size);
+    } else {
+        name = NULL;
+    }
+    time = NuFileReadFloat(fh);
+    animdata = NuAnimDataCreate(NuFileReadInt(fh));
+    animdata->time = time;
+    animdata->node_name = name;
+    for (i = 0; i < animdata->nchunks; i++) {
+        int numnodes = NuFileReadInt(fh);
+        NUANIMDATACHUNK *chunk;
+        int count;
+        int j;
+        int k;
+        NUANIMCURVE *curves;
+        NUANIMKEY *keys;
+
+        animdata->chunks[i] = NuAnimDataChunkCreate(numnodes);
+        chunk = animdata->chunks[i];
+        chunk->numnodes = numnodes;
+        count = NuFileReadInt(fh);
+        if (count != 0) {
+            chunk->keys = NuMemAllocFn(count * sizeof(NUANIMKEY), ".\\nuanim.c", 611);
+            NuFileRead(fh, chunk->keys, count * sizeof(NUANIMKEY));
+        } else {
+            chunk->keys = NULL;
+        }
+        keys = chunk->keys;
+        count = NuFileReadInt(fh);
+        if (count != 0) {
+            chunk->curves = NuMemAllocFn(count * sizeof(NUANIMCURVE), ".\\nuanim.c", 624);
+            NuFileRead(fh, chunk->curves, count * sizeof(NUANIMCURVE));
+        } else {
+            chunk->curves = NULL;
+        }
+        for (j = 0; j < numnodes; j++) {
+            int ncurves = NuFileReadChar(fh);
+            if (ncurves != 0) {
+                chunk->animcurvesets[j] = NuAnimCurveSetCreate(ncurves);
+                chunk->animcurvesets[j]->flags = NuFileReadInt(fh);
+                for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
+                    chunk->animcurvesets[j]->constants[k] = NuFileReadFloat(fh);
+                }
+            }
+        }
+        curves = chunk->curves;
+        for (j = 0; j < chunk->numnodes; j++) {
+            if (chunk->animcurvesets[j] == NULL) {
+                continue;
+            }
+            for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
+                NUANIMCURVESET *set = chunk->animcurvesets[j];
+                if (set->constants[k] == FLT_MAX) {
+                    set->set[k] = curves;
+                    chunk->num_valid_animcurvesets++;
+                    curves->animkeys = keys;
+                    keys += curves->numkeys;
+                    curves++;
+                }
+            }
+        }
+    }
+    return animdata;
+}
+
+void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
+    int destroy_curves = chunk->curves == NULL;
+    int i;
+
+    for (i = 0; i < chunk->numnodes; i++) {
+        if (chunk->animcurvesets[i] != NULL) {
+            NuAnimCurveSetDestroy(chunk->animcurvesets[i], destroy_curves);
+        }
+    }
+    if (chunk->keys != NULL) {
+        NuMemFreeFn(chunk->keys, ".\\nuanim.c", 896);
+    }
+    if (chunk->curves != NULL) {
+        NuMemFreeFn(chunk->curves, ".\\nuanim.c", 898);
+    }
+    if (chunk->animcurvesets != NULL) {
+        NuMemFreeFn(chunk->animcurvesets, ".\\nuanim.c", 901);
+    }
+    NuMemFreeFn(chunk, ".\\nuanim.c", 903);
+}
+
+NUANIMDATA *NuAnimDataLoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {
+    int fsize;
+    NUANIMDATAHDR *animhdr;
+
+    buff->intaddr = (buff->intaddr + 15) & ~15;
+    fsize = NuFileLoadBuffer(file, buff->voidptr, (int)(endbuff->intaddr - buff->intaddr));
+    animhdr = buff->voidptr;
+    buff->intaddr += fsize;
+    animhdr->address_offset = (int)animhdr - animhdr->address_offset;
+    animhdr->animdata = NuAnimDataFixPtrs(animhdr->animdata, animhdr->address_offset);
+    return animhdr->animdata;
+}
+
 NUANIMDATA2 *NuAnimData2Fixup(int fsize, NUANIMDATAHDR **animhdr) {
     NUANIMDATAHDR *hdr;
     int Version;
@@ -704,6 +1170,33 @@ NUANIMDATA2 *NuAnimData2Fixup(int fsize, NUANIMDATAHDR **animhdr) {
     (*animhdr)->animdata = NuAnimData2FixPtrs((*animhdr)->animdata, offset, 0);
     (*animhdr)->address_offset = (int)*animhdr;
     return (*animhdr)->animdata;
+}
+
+NUANIMCURVE *NuAnimCurveRead(NUFILE fh) {
+    NUANIMCURVE *curve = NULL;
+    unsigned int i;
+
+    if (NuFileReadInt(fh) != 0) {
+        curve = NuAnimCurveCreate(NuFileReadInt(fh));
+        curve->mask = NuFileReadInt(fh);
+        for (i = 0; i < curve->numkeys; i++) {
+            NuAnimKeyRead(fh, &curve->animkeys[i]);
+        }
+        curve->flags = NuFileReadInt(fh);
+    }
+    return curve;
+}
+
+void NuAnimDataDestroy(NUANIMDATA *animdata) {
+    int i;
+
+    for (i = 0; i < animdata->nchunks; i++) {
+        NuAnimDataChunkDestroy(animdata->chunks[i]);
+    }
+    if (animdata->node_name != NULL) {
+        NuMemFreeFn(animdata->node_name, ".\\nuanim.c", 867);
+    }
+    NuMemFreeFn(animdata, ".\\nuanim.c", 869);
 }
 
 /* Loads an animation file into buff (16-byte aligned) and fixes it up. */
@@ -728,6 +1221,24 @@ NUANIMDATA2 *NuAnimData2LoadBuffEx(char *file, VARIPTR *buff, VARIPTR *endbuff, 
         return (NUANIMDATA2 *)*animhdr;
     }
     return NuAnimData2Fixup(fsize, animhdr);
+}
+
+NUANIMDATA2 *NuAnimData2LoadBuffFromPAK(void *data, int size) {
+    int use_autoptr_load = 0;
+    NUANIMDATAHDR *animhdr;
+
+    if (size == 0) {
+        return NULL;
+    }
+    if (((NUANIMDATAHDR *)data)->address_offset == 'ANI5') {
+        use_autoptr_load = 1;
+        data = NuPtrBlockFix(data);
+    }
+    animhdr = data;
+    if (!use_autoptr_load) {
+        return NuAnimData2Fixup(size, &animhdr);
+    }
+    return data;
 }
 
 NUANIMDATA2 *NuAnimData2LoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {

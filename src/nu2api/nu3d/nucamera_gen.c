@@ -905,6 +905,75 @@ void NuCameraSetEx(NUCAMERA *camera, int fast) {
     NuRndrStateUpdateCameraState();
 }
 
+void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
+    NUVEC world_up = {0.0f, 1.0f, 0.0f};
+    NUVEC right;
+    NUVEC up;
+    NUVEC forward;
+    NUVEC camera_position;
+
+    NuMtxGetTranslation(NuCameraGetMtx(), &camera_position);
+    NuVecSub(&forward, &camera_position, v);
+    NuVecCross(&right, &world_up, &forward);
+    NuVecNorm(&right, &right);
+    NuVecCross(&up, &world_up, &right);
+    NuVecNorm(&up, &up);
+
+    m->_00 = right.x;
+    m->_10 = world_up.x;
+    m->_20 = up.x;
+    m->_01 = right.y;
+    m->_11 = world_up.y;
+    m->_21 = up.y;
+    m->_02 = right.z;
+    m->_12 = world_up.z;
+    m->_22 = up.z;
+    m->_23 = 0.0f;
+    m->_13 = 0.0f;
+    m->_03 = 0.0f;
+    m->_33 = 1.0f;
+    m->_30 = v->x;
+    m->_31 = v->y;
+    m->_32 = v->z;
+}
+
+void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v) {
+    NUVEC world_up = {0.0f, 1.0f, 0.0f};
+    NUVEC right;
+    NUVEC up;
+    NUVEC forward;
+    NUVEC camera_position;
+    f32 projection;
+
+    NuMtxGetTranslation(NuCameraGetMtx(), &camera_position);
+    NuVecSub(&forward, &camera_position, v);
+    NuVecNorm(&forward, &forward);
+
+    projection = NuVecDot(&world_up, &forward);
+    up.x = world_up.x - forward.x * projection;
+    up.y = world_up.y - forward.y * projection;
+    up.z = world_up.z - forward.z * projection;
+    NuVecNorm(&up, &up);
+    NuVecCross(&right, &up, &forward);
+
+    m->_00 = right.x;
+    m->_10 = up.x;
+    m->_20 = forward.x;
+    m->_01 = right.y;
+    m->_11 = up.y;
+    m->_21 = forward.y;
+    m->_02 = right.z;
+    m->_12 = up.z;
+    m->_22 = forward.z;
+    m->_23 = 0.0f;
+    m->_13 = 0.0f;
+    m->_03 = 0.0f;
+    m->_33 = 1.0f;
+    m->_30 = v->x;
+    m->_31 = v->y;
+    m->_32 = v->z;
+}
+
 void NuMtxCalcCheapFaceOn(NUMTX *mtx, NUVEC *pos) {
     NUMTX *viewmtx = &vmtx;
 

@@ -95,7 +95,6 @@ void NuCameraGet(NUCAMERA *camera);
 NUCAMERA *NuCameraGetCam(void);
 NUMTX *NuCameraGetMtx(void);
 NUMTX *NuCameraGetViewMtx(void);
-NUMTX *NuCameraGetViewMtxPC(NUMTX *mtx);
 NUMTX *NuCameraGetProjectionMtx(void);
 NUMTX *NuCameraGetVPCSMtx(void);
 NUMTX *NuCameraGetVPCMtx(void);
@@ -113,5 +112,16 @@ void NuCameraUnlock(void);
 void NuMtxCalcCheapFaceOn(NUMTX *mtx, NUVEC *pos);
 void NuMtxCalcDebrisFaceOn(NUMTX *mtx);
 void NuCameraRelock(void);
+int NuCameraClipTestPoints(NUVEC *points, int count, NUMTX *world_matrix);
+void NuCameraLookAt(NUMTX *camera, NUVEC *target);
+void NuCameraSet2(NUMTX *mtx, float fov, float aspect, float nearclip, float farclip, float portalnearclip);
+void NuCameraGet2(NUMTX *mtx, float *fov, float *aspect, float *nearclip, float *farclip, float *portalnearclip);
+void NuCameraInitPushPopStack(void);
+void NuCameraPush(void);
+void NuCameraPop(void);
+NUMTX *NuCameraGetCamMtx(NUMTX *mtx);
+NUMTX *NuCameraGetProjMtx(NUMTX *mtx);
+void NuMtxCalcFaceY(NUMTX *m, NUVEC *v);
+void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v);
 
 #endif

@@ -430,7 +430,7 @@ void NuRndrQueueDrawScreen(void) {
         d3dSetRenderState(171, 1); /* D3DRS_BLENDOP, D3DBLENDOP_ADD */
         d3dSetRenderState(19, 5);  /* D3DRS_SRCBLEND, D3DBLEND_SRCALPHA */
         d3dSetRenderState(20, 6);  /* D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA */
-        view = *NuCameraGetViewMtxPC(&tmp);
+        view = *NuCameraGetCamMtx(&tmp);
         d3dSetTransform(2, &numtx_identity); /* D3DTS_VIEW */
         d3dSetTransform(0x100, &numtx_identity);
         NuRndrQueueDrawList(&nurndrq_head2d, nurndrq_tail2d, 0);
