@@ -287,7 +287,10 @@ address,symbol,size,ctype,unit
 0x00422ac0,_GetCharacterName,121,,legogame/creature.cpp
 0x00422b40,_ResetPlayerMoves,270,,legogame/creature.cpp
 0x00422c50,_InitPlayerAI,810,,legogame/creature.cpp
-0x004238a0,_ResetAICreature,,,
+0x004233e0,_NewPlayerCharacter,1214,,legogame/creature.cpp
+0x004238a0,_ResetAICreature,1317,,legogame/creature.cpp
+0x00423dd0,_ResetAICreatures,409,,legogame/creature.cpp
+0x00423f70,_AddCreature,930,,legogame/creature.cpp
 0x00426070,_ActivateCharacter,,,
 0x00426c70,_DrawCredits,,,
 0x004287e0,_Customiser_GetActiveWeirdoIndex,85,,legogame/customise.c
@@ -385,8 +388,11 @@ address,symbol,size,ctype,unit
 0x0043e430,_AddFootSteps,,,
 0x0043e750,_BuildRippleMtx,63,,legogame/game_deb.cpp
 0x0043e890,_Tag_ResetTransfers,21,,legoapi/tagging.c
+0x0043f410,_FUN_0043f410,,,
 0x0043f4e0,_RemoveGameObject,,,
+0x0043f690,_GameObjectDimensions,,,
 0x0043f740,_ScaleGameObject,71,,legogame/game_obj.cpp
+0x0043f790,_GetTopBot,,,
 0x0043f8d0,_SetToLastSafePos,82,,legogame/game_obj.cpp
 0x0043f930,_NoLayerKill,32,,legogame/game_obj.cpp
 0x0043ffd0,_DropOut,,,
@@ -866,6 +872,7 @@ address,symbol,size,ctype,unit
 0x00489370,_GetVehicleHoverHeight,,,
 0x00489640,_UnderWater,,,
 0x00489670,_IntersectWater,,,
+0x004896c0,_ResetCode,,,
 0x00489e60,_ReleaseSpecialAttack,,,
 0x0048c7a0,_StartLaunch,,,
 0x0048e150,_ReleaseEat,,,
@@ -6254,6 +6261,7 @@ address,symbol,size,ctype,unit
 0x00640fe8,_g_unk00640fe8,,,
 0x00640fec,_g_unk00640fec,,,
 0x00640ff0,_g_unk00640ff0,,,
+0x00640ff8,_g_unk00640ff8,,,
 0x00640ffc,_g_unk00640ffc,,,
 0x00641010,_g_unk00641010,,,
 0x00641014,_g_unk00641014,,,
@@ -6849,6 +6857,7 @@ address,symbol,size,ctype,unit
 0x00661b80,_UsePlayerList,,,
 0x00661b84,_g_unk00661b84,,,
 0x00661b84,_makeplayerlist_freeplay,,,
+0x00661b88,?g_unk00661b88@@3HA,4,,legogame/creature.cpp
 0x00661ba8,_g_unk00661ba8,,,
 0x00661be0,_g_unk00661be0,,,
 0x00662024,legoapi/cutscenes.cpp:_CutBlobShadowAlpha,1,,
@@ -8091,7 +8100,7 @@ address,symbol,size,ctype,unit
 0x03713550,?g_unk03713550@@3PAUICONLIST_s@@A,12,,legogame/creature.cpp
 0x03713560,?g_unk03713560@@3PAEA,8,,legogame/creature.cpp
 0x03713560,_PlayerActive,,,
-0x037135a0,_plr_lastpos,,,
+0x037135a0,_plr_lastpos,12,,legogame/creature.cpp
 0x037135b0,?g_unk037135b0@@3PAEA,8,,legogame/creature.cpp
 0x037135b8,?g_unk037135b8@@3HA,4,,legogame/creature.cpp
 0x037135c0,?g_unk037135c0@@3PAUPLAYERCHARACTERCONFIG@@A,68160,,legogame/creature.cpp

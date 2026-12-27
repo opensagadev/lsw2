@@ -113,7 +113,7 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     f32 slam_jump_speed;               // 0x04c
     f32 double_jump_speed;             // 0x050
     f32 jump_hold_duration;            // 0x054
-    unsigned char pad_058[0x4];        // 0x058
+    f32 unknown_058;                   // 0x058
     f32 head_yaw_limit;                // 0x05c
     f32 head_pitch_limit;              // 0x060
     f32 head_turn_rate;                // 0x064

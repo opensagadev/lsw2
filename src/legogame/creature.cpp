@@ -3,6 +3,7 @@
 #include "legoapi/gameobject.h"
 #include "legoapi/edsplines.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/lighting.h"
 #include "legoapi/text.h"
 #include "legoapi/timing.h"
 #include "legoapi/utilities.h"
@@ -10,6 +11,7 @@
 #include "legogame/collection.h"
 #include "legogame/game.h"
 #include "legogame/torpedo.h"
+#include "legogame/players.h"
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
@@ -155,6 +157,19 @@ extern "C" {
     extern int append;
     extern unsigned char (*LevelCharacterTypeIDFn)(char *name);
 
+    extern GAMEPAD GamePad[];
+    extern float g_unk0064d4d4;
+    extern float g_unk00640ff8;
+
+    void ResetKillMode(GAMEOBJECT *obj, int, int);
+    void DestroySnakeBody(GAMEOBJECT *obj);
+    void GetTopBot(GAMEOBJECT *obj);
+    void GameObjectDimensions(GAMEOBJECT *obj);
+    void FUN_00431b00(GAMEOBJECT *obj);
+    int FUN_00498850(GAMEOBJECT *obj, int);
+    void ResetCode(GAMEOBJECT *obj);
+    GAMEOBJECT *FUN_0043f410(void);
+    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     float FUN_00407d60(GAMEOBJECT *obj);
     void FUN_0048fbe0(GAMEOBJECT *obj);
     void AddFootSteps(GAMEOBJECT *obj);
@@ -204,7 +219,7 @@ extern "C" {
 
 NUGSCN *g_unk03713120[MAX_CHARACTERS];
 PLAYERCHARACTERCONFIG g_unk037135c0[MAX_CHARACTERS];
-NUVEC g_unk037135a0;
+NUVEC plr_lastpos;
 int g_unk03713500[MAX_PLAYERS];
 unsigned char g_unk03713520[MAX_PLAYERS];
 i16 g_unk03713530[MAX_PLAYERS];
@@ -215,6 +230,7 @@ unsigned char g_unk03713108[MAX_PLAYERS];
 unsigned char g_unk037135b0[MAX_PLAYERS];
 unsigned char g_unk036f6050[MAX_PLAYERS];
 int g_unk037135b8;
+int g_unk00661b88;
 int g_unk037134e0;
 ICONLIST g_unk03713550[3];
 ICONPOSITION g_unk03724000[MAX_COLLECTED];
@@ -930,7 +946,7 @@ extern "C" void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPA
     obj->movement_facing_angle = obj->facing_angle = obj->movement_angle = yrot;
     obj->initial_position = obj->position;
     obj->collision_position = obj->position;
-    g_unk037135a0 = obj->collision_position;
+    plr_lastpos = obj->collision_position;
     obj->start_position = obj->collision_position;
     obj->respawn_position = obj->position;
     obj->last_safe_position = obj->position;
@@ -1696,7 +1712,13 @@ extern "C" int CollectIndex(COLLECT *collect, int id) {
 }
 
 extern "C" int AddToCollection(int id) {
-    if (g_unk037135c0[id].collect_index == -1 || Collected(id) || g_unk037135b8 == MAX_COLLECTED) {
+    if (g_unk037135c0[id].collect_index == -1) {
+        return 0;
+    }
+    if (Collected(id)) {
+        return 0;
+    }
+    if (g_unk037135b8 == MAX_COLLECTED) {
         return 0;
     }
     g_unk00641a88[g_unk037135b8] = id;
@@ -2181,15 +2203,354 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     ResetPlayerAI(obj);
 }
 
-/* Stands in for the function at 0x004233e0, which picks what a citizen looks like. */
-extern "C" void Unk_InlineUser_004233e0(GAMEOBJECT *obj) {
-    if (obj->character_data->game_character->variant == 1) {
-        MOSEISLEYCITIZEN_Set(obj);
-    } else if (obj->character_data->game_character->variant == 2) {
-        CANTINAALIEN_Set(obj);
+extern "C" int NewPlayerCharacter(GAMEOBJECT *obj, int id, int old_id) {
+    AIPATHINFO pathinfo;
+    NUVEC velocity;
+    AILOCATOR *escape_locator;
+    int stuck_cnx_flags;
+    int route_frame_state;
+    int context;
+    int vehicle;
+    int lean;
+    int hitpoints;
+    int max_hitpoints;
+    unsigned int flag;
+    unsigned int keep;
+    unsigned char current_route;
+    unsigned char next_route;
+    int moved;
+
+    if (id == old_id || id < 0 || id >= MAX_CHARACTERS || apicharsys->playermodelids[id] == -1) {
+        return 0;
+    }
+    if (!g_unk0370b0c0) {
+        AddGameDebris(WORLD->game_debris_sys, 0x59, &obj->collision_position);
+    }
+    context = obj->player.character_context;
+    lean = obj->player.movement_lean_angle;
+    vehicle = obj->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
+    ResetKillMode(obj, 0, 1);
+    DestroySnakeBody(obj);
+    obj->id = id;
+    obj->character_model = &apicharsys->models[apicharsys->playermodelids[id]];
+    obj->character_data = &apicharsys->char_data[id];
+    velocity = obj->velocity;
+    hitpoints = obj->current_hp;
+    escape_locator = obj->doomed_escape_locator;
+    max_hitpoints = obj->max_hitpoints;
+    flag = obj->flags_1fc_bit_13;
+    keep = obj->flags_ef0_bit_18;
+    current_route = obj->ai_packet.current_route;
+    next_route = obj->ai_packet.next_route;
+    pathinfo = obj->ai_packet.pathinfo;
+    route_frame_state = obj->route_frame_state;
+    stuck_cnx_flags = obj->ai_packet.stuck_cnx_flags;
+    InitPlayerAI(obj);
+    obj->flags_ef0_bit_18 = keep;
+    obj->doomed_escape_locator = escape_locator;
+    obj->ai_packet.current_route = current_route;
+    obj->ai_packet.next_route = next_route;
+    obj->ai_packet.pathinfo = pathinfo;
+    obj->route_frame_state = route_frame_state;
+    obj->ai_packet.stuck_cnx_flags = stuck_cnx_flags;
+    obj->collision_scale = 1.0f;
+    obj->layer_mask = obj->character_data->game_character->layer_mask;
+    obj->player.shield_hitpoints = obj->character_data->game_character->shield_hitpoints;
+    obj->player.saved_hitpoints = 4;
+    ClearPlayerContext(obj, 1);
+    ResetPlayerMoves(obj);
+    SetGameObjectCharacterData(obj);
+    ResetAnimPacket(&obj->anim_packet, -1);
+    ResetPlayerContexts(&obj->player);
+    GetTopBot(obj);
+    GameObjectDimensions(obj);
+    obj->player.hud_icon_timer = 2.0f;
+    obj->player.input_toggle_hold_time = g_unk00640ffc;
+    obj->flags_ef0 |= 0x10;
+    InitPlayerShadow(obj);
+    moved = SetPlayerOnSurface(obj, id == 0x5 || id == 0xde ? 2 : 1);
+    FUN_00431b00(obj);
+    obj->flags_ef0 &= ~0x10000;
+    obj->current_hp = hitpoints;
+    obj->max_hitpoints = max_hitpoints;
+    obj->flags_1fc_bit_13 = flag;
+    obj->unknown_dc0[2] = 0.0f;
+    if (obj->player.flags_e20 & 0x80000) {
+        obj->player.weapon_scale = 1.0f;
     } else {
+        obj->player.weapon_scale = 0.0f;
+    }
+    obj->player.weapon_draw_state = 0;
+    if (!moved) {
+        obj->velocity.y = velocity.y;
+    } else {
+        obj->player.ground_contact_grace_timer = g_unk0064d4d4;
+    }
+    if (context == 0x34 && FUN_00498850(obj, 0)) {
+        obj->velocity.x = velocity.x;
+        obj->velocity.z = velocity.z;
+    }
+    if (obj->velocity.y == 0.0f) {
+        obj->velocity.y = -0.1f;
+    }
+    if (vehicle && (obj->character_data->model_flags & CHARACTER_MODEL_VEHICLE)) {
+        obj->player.movement_lean_angle = lean;
+    }
+    obj->view_distance = apicharsys->char_data[obj->id].game_character->viewdistance;
+    obj->hear_distance = apicharsys->char_data[obj->id].game_character->heardistance;
+    obj->max_view_height = apicharsys->char_data[obj->id].game_character->maxviewheight;
+    obj->min_view_height = apicharsys->char_data[obj->id].game_character->minviewheight;
+    obj->flags_ef4_bit_8 = obj->character_data->game_character->flags >> 17;
+    if (obj->id == 0xa4) {
+        MOSEISLEYCITIZEN_Set(obj);
+    } else if (obj->id == 0xc5) {
+        CANTINAALIEN_Set(obj);
+    } else if (obj->id == 0xe8) {
         CLOUDCITYCITIZEN_Set(obj);
     }
+    SetTransparentFlag(obj);
+    return 1;
+}
+
+extern "C" void ResetAICreature(GAMEOBJECT *obj, AISYS *aisys) {
+    AICREATURE *creature;
+    AIPATHINFO *pathinfo;
+    AIROW *row;
+    NUVEC offset;
+    int yrot;
+
+    if (!obj) {
+        return;
+    }
+    ResetCode(obj);
+    if (!aisys) {
+        return;
+    }
+    InitPlayerAI(obj);
+    ResetPlayerMoves(obj);
+    ClearPlayerContext(obj, 1);
+    ResetPlayerContexts(&obj->player);
+    obj->current_hp = obj->max_hitpoints = obj->character_data->game_character->hitpoints;
+    obj->player.shield_hitpoints = obj->character_data->game_character->shield_hitpoints;
+    obj->player.saved_hitpoints = 4;
+    creature = &aisys->creatures[obj->ai_packet.creatdataix];
+    obj->creature_set = creature->set;
+    if (creature->flags & 1) {
+        obj->ai_packet.flags |= 0x80;
+    } else {
+        obj->ai_packet.flags &= ~0x80;
+    }
+    obj->ai_packet.flags &= ~0x40000;
+    obj->view_distance = creature->viewdistance;
+    obj->hear_distance = creature->heardistance;
+    obj->max_view_height = creature->maxviewheight;
+    obj->min_view_height = creature->minviewheight;
+    offset.x = (obj->ai_packet.column + 1) / 2 * creature->xspacing;
+    if (obj->ai_packet.column & 1) {
+        offset.x = -offset.x;
+    }
+    offset.y = 0.0f;
+    offset.z = -(obj->ai_packet.row * creature->zspacing);
+    if (obj->ai_packet.n_times_spawned && obj->ai_packet.respawn_locator) {
+        yrot = obj->ai_packet.respawn_locator->roty;
+        NuVecRotateY(&offset, &offset, yrot);
+        NuVecAdd(&obj->position, &offset, &obj->ai_packet.respawn_locator->pos);
+        pathinfo = &obj->ai_packet.respawn_locator->pathinfo;
+        obj->ai_packet.respawn_locator = NULL;
+    } else {
+        yrot = creature->roty;
+        NuVecRotateY(&offset, &offset, yrot);
+        NuVecAdd(&obj->position, &offset, &creature->pos);
+        pathinfo = &creature->pathinfo;
+    }
+    obj->initial_position = obj->position;
+    obj->collision_position = obj->position;
+    plr_lastpos = obj->collision_position;
+    obj->start_position = obj->collision_position;
+    obj->velocity = v000;
+    InitPlayerShadow(obj);
+    SetPlayerOnSurface(obj, 0);
+    obj->movement_facing_angle = obj->facing_angle = obj->movement_angle = yrot;
+    NuVecRotateYValZ(&obj->facing_direction, 1.0f, (u16)yrot);
+    AISysCharacterSetPath(&obj->ai_packet, pathinfo->path);
+    AISysCharacterSetPathCnx(&obj->ai_packet, &obj->position, pathinfo->cnx, pathinfo->dir);
+    obj->dead = 0;
+    AIScriptProcessorInit(WORLD->ai_sys, &obj->ai_packet, &obj->ai_packet.processor, creature, creature->scriptname, NULL, 1, NULL, NULL);
+    obj->ai_packet.insidenodeix = -1;
+    obj->ai_packet.current_route = 0xff;
+    obj->ai_packet.next_route = 0;
+    AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)obj, &obj->ai_packet, 0xff, (signed char)obj->ground_flags);
+    ResetAnimPacket(&obj->anim_packet, 1);
+    SetAnimTimeRandom(obj->character_model, &obj->anim_packet);
+    obj->ai_packet.goalp = obj->position;
+    obj->ai_packet.goalr = 0.0f;
+    obj->ai_packet.jumptonode = NULL;
+    obj->helper_type = 0;
+    obj->helper_wait = 0;
+    obj->special_move_timer = 0.0f;
+    obj->ai_packet.commander = 0;
+    PortalCreature(obj, 1, 1, -1);
+    obj->flags_1fc_word |= 0x1000;
+    obj->ai_packet.n_times_spawned++;
+    obj->ai_packet.state = 2;
+    if (obj->ai_packet.group) {
+        obj->ai_packet.group->alive |= (u64)1 << obj->ai_packet.groupix;
+        row = &obj->ai_packet.group->rows[obj->ai_packet.row];
+        row->alive |= (u64)1 << (obj->ai_packet.groupix - creature->nacross * obj->ai_packet.row);
+        if (obj->ai_packet.column == 0) {
+            row->p = obj->position;
+            row->pathinfo = obj->ai_packet.pathinfo;
+            row->roty = obj->movement_angle;
+            row->turning = 0;
+            row->nextcnx = NULL;
+        }
+    }
+    obj->last_safe_position = obj->position;
+    obj->ai_update_position = obj->position;
+    if ((obj->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) && obj->character_model->action_animations[0x43]) {
+        obj->player.character_context = 0x18;
+        obj->player.context_animation = 0x43;
+        obj->player.context_timer = 1000000000.0f;
+        ResetAnimPacket(&obj->anim_packet, 0x43);
+    }
+}
+
+extern "C" void ResetAICreatures(AISYS *aisys) {
+    AICREATURE *creature;
+    GAMEOBJECT *obj;
+    int i;
+
+    if (aisys && !aisys->done_reset) {
+        aisys->done_reset = 1;
+        obj = Obj;
+        for (i = 0; i < HIGHGAMEOBJECT; i++, obj++) {
+            if ((obj->flags_1fc_word & 1) && (obj->flags_1f8 & 0x400)) {
+                obj->flags_1fc_word &= ~0x1000;
+                if (WORLD->level_progress && (WORLD->level_progress->disabled_ai_objects & ((u64)1 << i))) {
+                    obj->dead = 1;
+                } else {
+                    creature = &aisys->creatures[obj->ai_packet.creatdataix];
+                    obj->ai_packet.n_times_spawned = 0;
+                    obj->ai_packet.state = 0;
+                    AIScriptProcessorInit(WORLD->ai_sys, &obj->ai_packet, &obj->ai_packet.processor, creature, creature->scriptname,
+                                          "InActive", 1, NULL, NULL);
+                    if (obj->ai_packet.processor.aistate && obj->ai_packet.processor.aistate->name &&
+                        NuStrICmp(obj->ai_packet.processor.aistate->name, "InActive") == 0) {
+                        creature->activate_type = 2;
+                    }
+                    if (creature->activate_type != 0) {
+                        continue;
+                    }
+                    if (Game.save_version >= creature->activate_difficulty) {
+                        if (creature->ngroup > 1 && creature->stagger_start > 0.0f && obj->ai_packet.groupix) {
+                            obj->ai_packet.spawn_timer = obj->ai_packet.groupix * creature->stagger_start;
+                            obj->ai_packet.state = 1;
+                        } else {
+                            ResetAICreature(obj, aisys);
+                        }
+                        continue;
+                    }
+                }
+                obj->ai_packet.state = 4;
+            }
+        }
+    }
+}
+
+extern "C" GAMEOBJECT *AddCreature(int id, int takeover) {
+    GAMEOBJECT *obj;
+    NUVEC position;
+    float mover;
+    int i;
+
+    g_unk00661b88 = 0;
+    if (id < 0) {
+        return NULL;
+    }
+    if (id >= MAX_CHARACTERS) {
+        return NULL;
+    }
+    if (apicharsys->playermodelids[id] == -1) {
+        return NULL;
+    }
+    obj = FUN_0043f410();
+    if (!obj) {
+        return NULL;
+    }
+    obj->character_data = &apicharsys->char_data[id];
+    obj->layer_mask = obj->character_data->game_character->layer_mask;
+    obj->flags_1f8 = 0;
+    obj->level_object_index = -1;
+    memset(&obj->player, 0, sizeof(obj->player));
+    obj->player_index = -1;
+    position = *PlayerStartPos(obj);
+    obj->flags_1f8 |= 2;
+    if (takeover) {
+        obj->flags_1f8 |= 0x4000;
+    }
+    obj->flags_1f8 |= 0x40;
+    obj->player.pad = NULL;
+    for (i = 0; i < 64; i++) {
+        if (!(GamePad[i].runtime_flags & 1)) {
+            obj->player.pad = &GamePad[i];
+            GamePad[i].runtime_flags |= 1;
+            break;
+        }
+    }
+    obj->player.pad->input_mode = 1;
+    if (WORLD->level_idx == 0xb0 && !obj->character_data->game_character->hitpoints) {
+        obj->max_hitpoints = 1;
+    } else {
+        obj->max_hitpoints = obj->character_data->game_character->hitpoints;
+    }
+    obj->current_hp = obj->max_hitpoints;
+    ResetPlayerPacket(&obj->player, obj->character_data);
+    obj->movement_direction = v000;
+    obj->player.shield_hitpoints = obj->character_data->game_character->shield_hitpoints;
+    obj->player.saved_hitpoints = 4;
+    obj->id = id;
+    obj->character_model = &apicharsys->models[apicharsys->playermodelids[id]];
+    obj->ai_packet.creatdataix = 0xff;
+    SetGameObjectCharacterData(obj);
+    obj->position = position;
+    obj->collision_position = obj->initial_position = obj->start_position = position;
+    obj->death_delay = 0.5f;
+    GetTopBot(obj);
+    GameObjectDimensions(obj);
+    obj->anim_packet.animation_index = 1;
+    if (obj->character_model && !obj->character_model->action_animations[1]) {
+        for (i = 0; i < MAX_CHARACTER_ANIMS; i++) {
+            if (obj->character_model->action_animations[i]) {
+                break;
+            }
+        }
+        if (i < MAX_CHARACTER_ANIMS) {
+            obj->anim_packet.animation_index = i;
+        }
+    }
+    ResetAnimPacket(&obj->anim_packet, obj->anim_packet.animation_index);
+    ResetCharacterIdle(obj, 2, GetDefaultIdle(obj));
+    ResetLights(&obj->position, &obj->lighting_packet);
+    mover = g_unk00640ff8;
+    if (id == 0x3c) {
+        mover += obj->character_data->game_character->unknown_058;
+    } else {
+        mover += obj->bounds_radius;
+    }
+    obj->ai_packet.mover = mover;
+    GameObjectOrigin(obj);
+    obj->last_safe_position = obj->position;
+    obj->ai_update_position = obj->position;
+    obj->flags_ef4_bit_8 = obj->character_data->game_character->flags >> 17;
+    if (obj->id == 0xa4) {
+        MOSEISLEYCITIZEN_Set(obj);
+    } else if (obj->id == 0xc5) {
+        CANTINAALIEN_Set(obj);
+    } else if (obj->id == 0xe8) {
+        CLOUDCITYCITIZEN_Set(obj);
+    }
+    SetTransparentFlag(obj);
+    return obj;
 }
 
 /* The characters the player owns, ended by -1. */

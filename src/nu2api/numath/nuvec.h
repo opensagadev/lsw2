@@ -15,6 +15,7 @@ void NuVecInvMtxTransform(NUVEC *v, NUVEC *v0, NUMTX *m0);
 void NuVecInvMtxRotate(NUVEC *v, NUVEC *v0, NUMTX *m0);
 void NuVecRotateX(NUVEC *v, NUVEC *v0, NUANG a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, NUANG a);
+void NuVecRotateYValZ(NUVEC *out, float magnitude, NUANG angle);
 void NuVecRotateZ(NUVEC *v, NUVEC *v0, NUANG a);
 void NuVecAdd(NUVEC *v, NUVEC *v0, NUVEC *v1);
 void NuVecSub(NUVEC *v, NUVEC *v0, NUVEC *v1);

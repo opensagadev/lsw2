@@ -264,9 +264,10 @@ typedef struct PLAYERPACKET {
     signed char tag_player_index;          /* 0x6a4 */
     unsigned char unknown_6a5[2];          /* 0x6a5 */
     signed char blade_index;               /* 0x6a7 */
+    unsigned int unknown_6a8;              /* 0x6a8 */
 } PLAYERPACKET;
 
-typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6a8 ? 1 : -1];
+typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6ac ? 1 : -1];
 
 /* The character context PLAYERPACKET.character_context without one. */
 #define HELMET_STORMTROOPER 5 /* opens stormtrooper panels, the baddies forget the party */
@@ -440,7 +441,6 @@ typedef struct GameObject_s {
     NUVEC movement_spline_offset;          /* 0x6cc */
     float movement_spline_lateral_speed;   /* 0x6d8 */
     PLAYERPACKET player;                   /* 0x6dc */
-    unsigned int unknown_d84;              /* 0xd84 */
 
     union { /* 0xd88 */
         struct GameObject_s *aim_target;
@@ -523,7 +523,9 @@ typedef struct GameObject_s {
             unsigned int : 3;
             unsigned int walk_backwards : 1;
             unsigned int head_turn_restricted : 1;
-            unsigned int : 6;
+            unsigned int : 4;
+            unsigned int flags_ef0_bit_18 : 1;
+            unsigned int : 1;
             unsigned int can_pull_levers : 1;
             unsigned int not_with_party : 1;
             unsigned int : 5;

@@ -396,7 +396,7 @@
     {"name": "CollectIDUnlocked", "symbol": "_CollectIDUnlocked", "address": "0x00421cf0", "units": ["src/legogame/creature.cpp"], "target_size": 212, "exact_match": false, "status": "different", "objdiff_percent": 63.2},
     {"name": "Collected", "symbol": "_Collected", "address": "0x00421dd0", "units": ["src/legogame/creature.cpp"], "target_size": 205, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CollectIndex", "symbol": "_CollectIndex", "address": "0x00421ea0", "units": ["src/legogame/creature.cpp"], "target_size": 48, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "AddToCollection", "symbol": "_AddToCollection", "address": "0x00421ed0", "units": ["src/legogame/creature.cpp"], "target_size": 132, "exact_match": false, "status": "different", "objdiff_percent": 61.9},
+    {"name": "AddToCollection", "symbol": "_AddToCollection", "address": "0x00421ed0", "units": ["src/legogame/creature.cpp"], "target_size": 132, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetCollectionFromGameState", "symbol": "_SetCollectionFromGameState", "address": "0x00421f60", "units": ["src/legogame/creature.cpp"], "target_size": 105, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetCollectionGrid", "symbol": "_SetCollectionGrid", "address": "0x00421fd0", "units": ["src/legogame/creature.cpp"], "target_size": 73, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawCollection", "symbol": "_DrawCollection", "address": "0x00422020", "units": ["src/legogame/creature.cpp"], "target_size": 737, "exact_match": false, "status": "different", "objdiff_percent": 81.2},
@@ -415,10 +415,10 @@
     {"name": "ResetPlayerMoves", "symbol": "_ResetPlayerMoves", "address": "0x00422b40", "units": ["src/legogame/creature.cpp"], "target_size": 270, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitPlayerAI", "symbol": "_InitPlayerAI", "address": "0x00422c50", "units": ["src/legogame/creature.cpp"], "target_size": 808, "exact_match": false, "status": "different", "objdiff_percent": 97.0},
     {"name": "fun_00422f80", "symbol": "", "address": "0x00422f80", "units": [], "target_size": 1113, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004233e0", "symbol": "", "address": "0x004233e0", "units": [], "target_size": 1215, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004238a0", "symbol": "", "address": "0x004238a0", "units": [], "target_size": 1317, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00423dd0", "symbol": "", "address": "0x00423dd0", "units": [], "target_size": 409, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_00423f70", "symbol": "", "address": "0x00423f70", "units": [], "target_size": 930, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "NewPlayerCharacter", "symbol": "_NewPlayerCharacter", "address": "0x004233e0", "units": ["src/legogame/creature.cpp"], "target_size": 1215, "exact_match": false, "status": "different", "objdiff_percent": 86.7},
+    {"name": "ResetAICreature", "symbol": "_ResetAICreature", "address": "0x004238a0", "units": ["src/legogame/creature.cpp"], "target_size": 1317, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "ResetAICreatures", "symbol": "_ResetAICreatures", "address": "0x00423dd0", "units": ["src/legogame/creature.cpp"], "target_size": 409, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "AddCreature", "symbol": "_AddCreature", "address": "0x00423f70", "units": ["src/legogame/creature.cpp"], "target_size": 930, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "fun_00424320", "symbol": "", "address": "0x00424320", "units": [], "target_size": 1330, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_00424860", "symbol": "", "address": "0x00424860", "units": [], "target_size": 1374, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_00424dc0", "symbol": "", "address": "0x00424dc0", "units": [], "target_size": 1736, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
@@ -6207,12 +6207,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1733750,
-    "exact_match_bytes": 515785,
-    "exact_match_percent": 29.749675558759915,
-    "fuzzy_coverage_percent": 38.91478869502523,
+    "exact_match_bytes": 518573,
+    "exact_match_percent": 29.910483056957464,
+    "fuzzy_coverage_percent": 39.13164216294159,
     "functions": 6202,
-    "exact_functions": 3097,
+    "exact_functions": 3101,
     "different_functions": 281,
-    "unwritten_functions": 2824
+    "unwritten_functions": 2820
   }
 }
