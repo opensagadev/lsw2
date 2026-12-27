@@ -1931,10 +1931,10 @@
     {"name": "AddFancyMessage", "symbol": "_AddFancyMessage", "address": "0x004b2250", "units": ["src/legoapi/gamemessages.cpp"], "target_size": 263, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateStats", "symbol": "_UpdateStats", "address": "0x004b2360", "units": ["src/legogame/panel.cpp"], "target_size": 1573, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawPlayerIcon", "symbol": "_DrawPlayerIcon", "address": "0x004b2990", "units": ["src/legogame/panel.cpp"], "target_size": 543, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004b2bb0", "symbol": "", "address": "0x004b2bb0", "units": [], "target_size": 1608, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "DrawPlayerIconPrompts", "symbol": "_DrawPlayerIconPrompts", "address": "0x004b2bb0", "units": ["src/legogame/panel.cpp"], "target_size": 1608, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CoinTotal_Draw", "symbol": "_CoinTotal_Draw", "address": "0x004b3200", "units": ["src/legogame/panel.cpp"], "target_size": 422, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawSuperStoryTime", "symbol": "_DrawSuperStoryTime", "address": "0x004b33b0", "units": ["src/legogame/panel.cpp"], "target_size": 372, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004b3530", "symbol": "", "address": "0x004b3530", "units": [], "target_size": 474, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "DrawCoinTotal", "symbol": "?DrawCoinTotal@@YAXH@Z", "address": "0x004b3530", "units": ["src/legogame/panel.cpp"], "target_size": 474, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawBuildUpBar", "symbol": "_DrawBuildUpBar", "address": "0x004b3710", "units": ["src/legogame/panel.cpp"], "target_size": 380, "exact_match": false, "status": "different", "objdiff_percent": 93.4},
     {"name": "DrawHitPoints", "symbol": "?DrawHitPoints@@YAXPAUGameObject_s@@MMMMHMH@Z", "address": "0x004b3890", "units": ["src/legogame/panel.cpp"], "target_size": 909, "exact_match": false, "status": "different", "objdiff_percent": 85.0},
     {"name": "DrawBonusScore", "symbol": "_DrawBonusScore", "address": "0x004b3c20", "units": ["src/legogame/panel.cpp"], "target_size": 313, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -1958,7 +1958,7 @@
     {"name": "ExpandHintMessage", "symbol": "_ExpandHintMessage", "address": "0x004b6e30", "units": ["src/legoapi/hint.cpp"], "target_size": 268, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SpeederChase_DrawMeleeTargets", "symbol": "_SpeederChase_DrawMeleeTargets", "address": "0x004b6f40", "units": ["src/legoapi/hint.cpp"], "target_size": 483, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawHint", "symbol": "_DrawHint", "address": "0x004b7130", "units": ["src/legoapi/hint.cpp"], "target_size": 1002, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004b7520", "symbol": "", "address": "0x004b7520", "units": [], "target_size": 2438, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "DrawPanel", "symbol": "_DrawPanel", "address": "0x004b7520", "units": ["src/legogame/panel.cpp"], "target_size": 2438, "exact_match": false, "status": "different", "objdiff_percent": 93.4},
     {"name": "fun_004b7eb0", "symbol": "", "address": "0x004b7eb0", "units": [], "target_size": 81, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_004b7f10", "symbol": "", "address": "0x004b7f10", "units": [], "target_size": 575, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "WorldInfo_StreamLevel", "symbol": "_WorldInfo_StreamLevel", "address": "0x004b8150", "units": ["src/legogame/pcstarwars.cpp"], "target_size": 148, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 819462,
-    "exact_match_percent": 47.146077345014824,
-    "fuzzy_coverage_percent": 66.88436449663831,
+    "exact_match_bytes": 821544,
+    "exact_match_percent": 47.265860975045655,
+    "fuzzy_coverage_percent": 67.13515597761734,
     "functions": 6201,
-    "exact_functions": 4474,
-    "different_functions": 511,
-    "unwritten_functions": 1216
+    "exact_functions": 4476,
+    "different_functions": 512,
+    "unwritten_functions": 1213
   }
 }

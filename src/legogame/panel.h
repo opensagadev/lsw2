@@ -54,6 +54,7 @@ extern "C" {
     void DrawMeleeTargetsRows(i16 *models, int unused, float *alphas, int count);
     void DrawMeleeTargetsNumber(i16 *models, char *counts, int number, char reset);
     void InitPanel(int mode);
+    void DrawPanel(void);
 #ifdef __cplusplus
 }
 #endif

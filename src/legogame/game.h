@@ -34,7 +34,7 @@ typedef struct AREA_SAVE {
 typedef struct EPISODESAVE {
     unsigned int unknown_0;
     float superstory_time_limit;
-    int superstory_score_target;
+    unsigned int superstory_score_target;
     unsigned char superstory_complete;
     unsigned char pad_d[3];
 } EPISODESAVE;

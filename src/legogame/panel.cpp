@@ -10,6 +10,8 @@ extern "C" {
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/gamelib/debris.h"
+#include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numath.h"
@@ -18,6 +20,8 @@ extern "C" {
 }
 #include "legoapi/areas.h"
 #include "legoapi/characters.h"
+#include "legoapi/gamepads.h"
+#include "legoapi/levels.h"
 #include "legoapi/gamemessages.h"
 #include "legoapi/screen.h"
 #include "legoapi/text.h"
@@ -28,9 +32,15 @@ extern "C" {
 #include "legogame/game.h"
 #include "legogame/gizmopickup.h"
 #include "legogame/hub.h"
+#include "legogame/gamecam.h"
+#include "legogame/hint.h"
+#include "legogame/missions.h"
+#include "legogame/pcstarwars.h"
 #include "legogame/panel.h"
 #include "legogame/players.h"
 
+extern NUVEC g_unk037130a0[];
+extern NUVEC g_unk037130c0[];
 extern NUGSCN *g_unk03713120[];
 extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 
@@ -38,10 +48,8 @@ extern "C" {
     extern NUGSCN *g_unk0066a3c4;
     extern unsigned char g_unk03735f0c;
     extern float Fade;
-    extern int CUTSTOPGAME;
     extern int newgamecam;
     extern int AreaRedBrick;
-    extern int MissionMode;
     extern int DoubleScore;
     extern float DoubleScoreTime;
     extern float JoinInTime;
@@ -54,6 +62,27 @@ extern "C" {
     extern unsigned int SuperStoryScore;
     extern unsigned int BonusCoinTotal;
     extern int BonusScore[2];
+    int MenuInCriticalMemoryCard(void);
+    extern GAMECAMERA *g_unk0063c07c;
+    extern float g_unk00641d1c;
+    extern float g_unk0064d600;
+    extern int g_unk0064f714;
+    extern int g_unk0066a390;
+    extern int g_unk0066a398;
+    extern int g_unk0066ac58;
+    extern int g_unk0066bed4;
+    extern float g_unk036f60c8;
+    extern TIMER g_unk036f6070;
+    int bgGetProcActive(void);
+    extern int g_unk03706518;
+    extern int g_unk03707748;
+    extern TIMER g_unk037078e0;
+    extern unsigned int BonusCoinTarget;
+    extern TIMER BonusTimer;
+    extern int CUTSTOPGAME;
+    extern int customise_quit;
+    extern int shop_quit;
+    extern int waiting_for_level;
 
     float DoubleScoreAlpha(void);
     void DrawInDoubleScoreZone(float time);
@@ -88,6 +117,7 @@ float STATSPOSY = 0.745f;
 float STATSPOS2Y = 1.255f;
 float ICONSIZE = 0.16f;
 float ICONX = 0.775f;
+float g_unk0064d660 = 0.055f;
 float REDBRICKPOSX = 0.0f;
 float REDBRICKPOS2Y = 0.0f;
 float REDBRICKPOSY = -0.5f;
@@ -95,6 +125,13 @@ float REDBRICKPOS2X = 1.25f;
 float ICONZ = 1.0f;
 float ICONFRAMEZ = 1.001f;
 int drawplayericon_i_panel = -1;
+int HubPromptOffColour[3] = {0xff, 0xff, 0xff};
+int HubPromptOnColour[3] = {0xdf, 0xdf, 0xdf};
+float HubPromptX = 0.67f;
+float HubPromptSpacing = -0.07f;
+float HubPromptLabelOffset = -0.04f;
+float g_unk0064d69c = 0.61f;
+float HubPromptMaxWidth = 0.275f;
 float COINTOTAL_SCORESIZE = 0.5f;
 float COINTOTAL_COINSIZE = 0.5f;
 float COINTOTAL_COINDX = 0.05f;
@@ -296,6 +333,136 @@ extern "C" void DrawPlayerIcon(int model, float x, float y, float z, float scale
     drawplayericon_i_panel = -1;
 }
 
+static void GetHubPromptColour(int *r, int *g, int *b) {
+    *r = menu_flash ? HubPromptOnColour[0] : HubPromptOffColour[0];
+    *g = menu_flash ? HubPromptOnColour[1] : HubPromptOffColour[1];
+    *b = menu_flash ? HubPromptOnColour[2] : HubPromptOffColour[2];
+}
+
+extern "C" void DrawPlayerIconPrompts(int active0, int select0, float alpha0, int other0, int back0, int alternate0, int active1,
+                                      int select1, float alpha1, int other1, int back1, int alternate1) {
+    char text[256];
+    int player;
+    int menu;
+    int count;
+    int align;
+    int r;
+    int g;
+    int b;
+    float x;
+    float y;
+    float spacing;
+    float max_width;
+    if (Fade == -0.1f) {
+        int active[2] = {active0, active1};
+        int select[2] = {select0, select1};
+        int other[2] = {other0, other1};
+        int back[2] = {back0, back1};
+        int alternate[2] = {alternate0, alternate1};
+        float alpha[2] = {alpha0, alpha1};
+
+        menu = GetMenuID();
+        max_width = menu == 10 ? g_unk00641d1c : HubPromptMaxWidth;
+        spacing = HubPromptSpacing;
+        for (player = 0; player < 2; ++player) {
+            y = 0.6f;
+            count = 0;
+            if (select[player] != -1) {
+                count++;
+            }
+            if (other[player] != -1) {
+                count++;
+            }
+            if (back[player] != -1) {
+                count++;
+            }
+            if (alternate[player] != -1) {
+                count++;
+            }
+            if (count == 4) {
+                y = spacing * 2.5f + 0.6f;
+            } else if (count == 3) {
+                y = spacing * 1.5f + 0.6f;
+            } else if (count == 2) {
+                y = spacing * 0.5f + 0.6f;
+            }
+            if (player == 0) {
+                x = -HubPromptX;
+                align = 2;
+            } else {
+                x = HubPromptX;
+                align = 8;
+            }
+            if (active[player]) {
+                y += spacing;
+                if (select[player] != -1) {
+                    y -= spacing;
+                    if (menu == 10) {
+                        GetHubPromptColour(&r, &g, &b);
+                    } else {
+                        r = 0;
+                        g = menu_flash ? 0xbf : 0xff;
+                        b = 0;
+                    }
+                    if (!g_unk0064f714) {
+                        ExpandButtonString("[O]", text);
+                    } else {
+                        ExpandButtonString("[X]", text);
+                    }
+                    SmartText(text, x, y, 1.0f, 0.2f, 0.2f, 0.2f, align, 0xff, 0xff, 0xff, 0.6f, 2);
+                    y -= HubPromptLabelOffset;
+                    SmartTextEx((unsigned char *)TTab[select[player]], x, y, 1.0f, 0.4f, 0.25f, 0.4f, align, r, g, b, max_width, 1, NULL, 0,
+                                (int)(alpha[player] * 128.0f));
+                }
+                if (alternate[player] != -1) {
+                    y -= spacing;
+                    GetHubPromptColour(&r, &g, &b);
+                    if (!g_unk0064f714) {
+                        ExpandButtonString("[T]", text);
+                    } else {
+                        ExpandButtonString("[O]", text);
+                    }
+                    SmartText(text, x, y, 1.0f, 0.2f, 0.2f, 0.2f, align, 0xff, 0xff, 0xff, 0.6f, 2);
+                    y -= HubPromptLabelOffset;
+                    SmartTextEx((unsigned char *)TTab[alternate[player]], x, y, 1.0f, 0.4f, 0.25f, 0.4f, align, r, g, b, max_width, 1, NULL,
+                                0, 0x80);
+                }
+                if (other[player] != -1) {
+                    y -= spacing;
+                    if (menu == 10) {
+                        GetHubPromptColour(&r, &g, &b);
+                    } else {
+                        r = menu_flash ? 0xc0 : 0xff;
+                        g = menu_flash ? 0x8f : 0xbf;
+                        b = 0;
+                    }
+                    ExpandButtonString("[S]", text);
+                    SmartText(text, x, y, 1.0f, 0.2f, 0.2f, 0.2f, align, 0xff, 0xff, 0xff, 0.6f, 2);
+                    y -= HubPromptLabelOffset;
+                    SmartTextEx((unsigned char *)TTab[other[player]], x, y, 1.0f, 0.4f, 0.25f, 0.4f, align, r, g, b, max_width, 1, NULL, 0,
+                                (int)(alpha[player] * 128.0f));
+                }
+                if (back[player] != -1) {
+                    y -= spacing;
+                    r = menu_flash ? 0xbf : 0xff;
+                    if (!g_unk0064f714) {
+                        ExpandButtonString("[X]", text);
+                    } else {
+                        ExpandButtonString("[T]", text);
+                    }
+                    SmartText(text, x, y, 1.0f, 0.2f, 0.2f, 0.2f, align, 0xff, 0xff, 0xff, 0.6f, 2);
+                    y -= HubPromptLabelOffset;
+                    SmartTextEx((unsigned char *)TTab[back[player]], x, y, 1.0f, 0.4f, 0.25f, 0.4f, align, r, 0, 0, max_width, 1, NULL, 0,
+                                0x80);
+                }
+            }
+            if (active[player]) {
+                break;
+            }
+        }
+    }
+}
+
 extern "C" void CoinTotal_Draw(unsigned int total, float y, float scale, int remember_x, float phase, int r, int g, int b) {
     char text[32];
     float size;
@@ -348,7 +515,8 @@ static void DrawCoinTotal(int source) {
     int g;
     int b;
     if (Fade == -0.1f && (WORLD->current_level->flags & 0x42)) {
-        y = (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F((source == 2 ? statstime : cointotaltime) * 16384.0f) + STATSPOS2Y + COINTOTAL_SCOREDY;
+        y = (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F((source == 2 ? statstime : cointotaltime) * 16384.0f) + STATSPOS2Y;
+        y += COINTOTAL_SCOREDY;
         r = 0xff;
         g = 0xbf;
         b = 0;
@@ -903,4 +1071,170 @@ extern "C" void InitPanel(int mode) {
     PANEL3DMULX = 640.0f / (ratio * DIVPANEL3DX);
     ratio = 224.0f / height;
     PANEL3DMULY = 224.0f / (ratio * DIVPANEL3DY);
+}
+
+extern "C" void DrawPanel(void) {
+    char score[128];
+    char text[512];
+    GAMEOBJECT *target;
+    int menu;
+    int paused;
+    int pad;
+    int level;
+    unsigned char r;
+    unsigned char g;
+    float pulse;
+    float y;
+    float time;
+    float distance;
+    float distance2;
+    menu = GetMenuID();
+    SetQFont2D();
+    if (g_unk0066ac58 && WORLD->level_objects[6].active) {
+        DrawPanel3DObject(NU_SIN_LUT_F(65536.0f * (NuFmod(g_unk036f6070.time_elapsed, 1.1f) / 1.1f)) * 0.01f,
+                          NU_COS_LUT_F(65536.0f * (NuFmod(g_unk036f6070.time_elapsed, 0.77f) / 0.77f)) * 0.01f - 0.05f, 1.0f, g_unk0064d600,
+                          g_unk0064d600, g_unk0064d600, 0, 0, 0, &WORLD->level_objects[6].special, 0, 1.0f);
+    }
+    g_unk0066ac58 = 0;
+    if (!CUTSTOPGAME) {
+        TransformGameMessages();
+    }
+    if (WORLD->level_idx == 0xb0) {
+        NuCameraTransformScreenClip(&g_unk037130a0[0], &g_unk037130c0[0], 1, NULL);
+        NuCameraTransformScreenClip(&g_unk037130a0[1], &g_unk037130c0[1], 1, NULL);
+    }
+    paused = g_unk03706518;
+    if (!screendump) {
+        paused = Paused;
+    }
+    if (g_unk0066a390 && !paused && (WORLD->current_level->flags & 2)) {
+        return;
+    }
+    level = waiting_for_level;
+    if (level != -1 && g_unk0066a398 && bgGetProcActive()) {
+        if (g_unk03707748) {
+            sprintf(score, "Aborting ''%s''", LDataList[level].name);
+            r = 0xff;
+            g = 0;
+        } else {
+            sprintf(score, "Loading ''%s''", LDataList[level].name);
+            r = 0;
+            g = 0xff;
+        }
+        Text3D(score, NU_SIN_LUT_F(65536.0f * (NuFmod(g_unk037078e0.time_elapsed, 0.479f) / 0.479f)) * 0.035f,
+               NU_SIN_LUT_F(65536.0f * (NuFmod(g_unk037078e0.time_elapsed, 0.43f) / 0.43f)) * 0.035f - (STATSPOSY + g_unk0064d660), 1.0f,
+               0.3f, 0.3f, 0.3f, 0, r, g, 0);
+    }
+    if (!gone_through_door_to_new_level) {
+        pad = -1;
+        pulse = NU_SIN_LUT_F(g_unk036f60c8 * 65536.0f) * 0.25f;
+        if (Player[0] && Player[0]->player_controlled && NoPad(0, 1) && (!WORLD->current_level || !(WORLD->current_level->flags & 0x20)) &&
+            !MenuInCriticalMemoryCard()) {
+            pad = 0;
+            SmartTextEx((unsigned char *)TTab[750], 0.0f, 0.5f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 0x3f, 0x7f, 0xff, 1.5f, 4, NULL, 0,
+                        (int)((pulse + 0.75f) * 128.0f));
+        }
+        if (Player[1] && Player[1]->player_controlled && NoPad(1, 1) && (!WORLD->current_level || !(WORLD->current_level->flags & 0x20)) &&
+            !MenuInCriticalMemoryCard()) {
+            pad = 1;
+            SmartTextEx((unsigned char *)TTab[818], 0.0f, -0.5f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 0, 0xff, 0, 1.5f, 4, NULL, 0,
+                        (int)((0.75f - pulse) * 128.0f));
+        }
+        if (pad == -1) {
+            if (!editor_active) {
+                DrawMenu(paused);
+            }
+            if (WORLD->level_idx == 0xb3 || (WORLD->current_level->flags & 0x40)) {
+                goto messages;
+            }
+            if (BonusWinner != -1) {
+                goto end;
+            }
+            if (menu != 13 && menu != 14 && menu != 15 && !CUTSTOPGAME) {
+                if (menu == 10) {
+                    if (customise_quit) {
+                        DrawPlayerHud(paused);
+                    }
+                } else if (menu == 11) {
+                    if (shop_quit) {
+                        DrawPlayerHud(paused);
+                    }
+                } else if (menu != 12 && menu != 9) {
+                    DrawPlayerHud(paused);
+                }
+                if (WORLD->area_index == 0x1c) {
+                    DrawCoinTotal(0);
+                } else if (SuperStory && (WORLD->current_level->flags & 0x200)) {
+                    DrawCoinTotal(1);
+                } else if (BonusArea) {
+                    if (WORLD->area_index == 0x1b) {
+                        DrawCoinTotal(2);
+                        if (DrawCoinTotalY != 2000000.0f) {
+                            Text_MakeScore(BonusCoinTarget, score);
+                            NuStrCpy(text, "(");
+                            NuStrCat(text, score);
+                            NuStrCat(text, ")");
+                            Text3DEx((unsigned char *)text, 0.0f, SUPERSTORYDY + DrawCoinTotalY, 1.0f, 0.35f, 0.35f, 0.35f, 0, 0xff, 0xff,
+                                     0xff, 0x30);
+                        }
+                    }
+                    if (Fade == -0.1f && (WORLD->current_level->flags & 2)) {
+                        DrawSuperStoryTime(-((STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(statstime * 16384.0f) + STATSPOS2Y),
+                                           BonusTimer.time_elapsed, Game.area_save[WORLD->area_index].challenge_time, 0, 1);
+                    }
+                } else if (MissionMode) {
+                    y = (STATSPOSY - STATSPOS2Y) * NU_SIN_LUT_F(statstime * 16384.0f);
+                    y += STATSPOS2Y;
+                    time = Mission[CurrentMission->index].time - MissionTimer.time_elapsed;
+                    if (time < 0.0f) {
+                        time = 0.0f;
+                    }
+                    Text_MakeTime(time, 0, 1, 1, text);
+                    Text3D(text, 0.0f, y, 1.0f, 0.6f, 0.6f, 0.6f, 0, 0xff, 0xbf, 0);
+                    if (!paused) {
+                        target = FindMissionTarget(NULL);
+                        if (target && player) {
+                            pulse = NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f)) * 0.2f + 0.8f;
+                            distance = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
+                            if (player2) {
+                                distance2 = NuVecDistSqr(&player2->collision_position, &target->collision_position, NULL);
+                                if (distance2 < distance) {
+                                    distance = distance2;
+                                }
+                            }
+                            distance = NuFsqrt(distance);
+                            if (distance > 10.0f) {
+                                distance = 10.0f;
+                            }
+                            pulse = (1.0f - distance * 0.1f) * pulse;
+                            DrawPlayerIcon(Mission[CurrentMission->index].find_character, 0.0f, 0.055f - y, 0.0f, 0.25f, 0x1c9, pulse,
+                                           pulse, 1);
+                        }
+                    }
+                }
+            }
+        }
+        if (menu != 13 && menu != 14 && menu != 15) {
+            if (g_unk0066bed4) {
+                sprintf(text, "fps: %d", (int)(1.0f / FRAMETIME));
+                Text3D(text, 0.85f, -0.85f, 1.0f, 0.4f, 0.4f, 0.4f, 0xc, 0xff, 0xff, 0xff);
+            }
+            if (!CUTSTOPGAME && (WORLD->current_level->flags & 2)) {
+                DebrisDraw(paused, 4);
+                if (pad == -1 && WORLD->current_level->draw_panel) {
+                    WORLD->current_level->draw_panel(WORLD);
+                }
+                if (!paused) {
+                    DrawHint(-1);
+                messages:
+                    DrawGameMessages();
+                }
+            }
+        }
+    }
+end:
+    if (g_unk0063c07c) {
+        pNuCam->mtx = g_unk0063c07c->render_mtx;
+    }
+    NuCameraSet(pNuCam);
 }

@@ -111,8 +111,8 @@ extern "C" {
     void Grabber_Reset(WORLDINFO *world);
     void RestoreSceneState(NUGSCN *scene, NUGSCN *secondary);
     extern float g_unk03706228;
-    extern int g_unk00646408;   /* the episode of the super story */
-    extern TIMER g_unk036f60f0; /* and how long it takes */
+    extern int SuperStoryEpisode; /* the episode of the super story */
+    extern TIMER SuperStoryTimer; /* and how long it takes */
     extern float DEFAULTFPS;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
@@ -1648,8 +1648,8 @@ extern "C" void InitSuperStory(int episode) {
     int i;
 
     SuperStory = 1;
-    g_unk00646408 = episode;
-    ResetTimer(&g_unk036f60f0, 0.0f);
+    SuperStoryEpisode = episode;
+    ResetTimer(&SuperStoryTimer, 0.0f);
     SuperStoryScore = 0;
     NextArea_FreePlay = 0;
     FreePlay = 0;

@@ -1772,9 +1772,10 @@ address,symbol,size,ctype,unit
 0x004b2250,_AddFancyMessage,263,,legoapi/gamemessages.cpp
 0x004b2360,_UpdateStats,1573,,legogame/panel.cpp
 0x004b2990,_DrawPlayerIcon,543,,legogame/panel.cpp
-0x004b2bb0,_DrawPlayerIconPrompts,,,
+0x004b2bb0,_DrawPlayerIconPrompts,1608,,legogame/panel.cpp
 0x004b3200,_CoinTotal_Draw,422,,legogame/panel.cpp
 0x004b33b0,_DrawSuperStoryTime,372,,legogame/panel.cpp
+0x004b3530,legogame/panel.cpp:?DrawCoinTotal@@YAXH@Z,474,,
 0x004b3710,_DrawBuildUpBar,380,,legogame/panel.cpp
 0x004b3890,legogame/panel.cpp:?DrawHitPoints@@YAXPAUGameObject_s@@MMMMHMH@Z,900,,
 0x004b3c20,_DrawBonusScore,313,,legogame/panel.cpp
@@ -1797,6 +1798,7 @@ address,symbol,size,ctype,unit
 0x004b6e30,_ExpandHintMessage,268,,legoapi/hint.cpp
 0x004b6f40,_SpeederChase_DrawMeleeTargets,483,,legoapi/hint.cpp
 0x004b7130,_DrawHint,1002,,legoapi/hint.cpp
+0x004b7520,_DrawPanel,2438,,legogame/panel.cpp
 0x004b8150,_WorldInfo_StreamLevel,148,,legogame/pcstarwars.cpp
 0x004b81f0,_ExpandButtonString,423,,legogame/pcstarwars.cpp
 0x004b83a0,_process_shadowmap_casting,106,,legogame/pcstarwars.cpp
@@ -9510,6 +9512,7 @@ address,symbol,size,ctype,unit
 0x00641cac,?g_unk00641cac@@3MA,,,
 0x00641cdc,_g_unk00641cdc,,,
 0x00641cf4,?CustomiseLetter@@3PADA,,,
+0x00641d1c,_g_unk00641d1c,,,
 0x00643600,?g_unk00643600@@3PAUCUSTOMISECATEGORY@@A,,,
 0x0064366c,?g_unk0064366c@@3MA,,,
 0x00643670,?g_unk00643670@@3MA,,,
@@ -9567,7 +9570,7 @@ address,symbol,size,ctype,unit
 0x006463b9,legogame/levels.cpp:_g_unk006463b9,1,,
 0x006463bc,legogame/levels.cpp:_g_unk006463bc,4,,
 0x006463c8,_CharCategory,,,
-0x00646408,_g_unk00646408,,,
+0x00646408,_SuperStoryEpisode,,,
 0x00646424,_g_unk00646424,,,
 0x0064643c,_g_unk0064643c,,,
 0x00646448,_g_unk00646448,,,
@@ -9699,6 +9702,7 @@ address,symbol,size,ctype,unit
 0x0064d5f0,?TAGNAMESPACE@@3MA,4,,legogame/panel.cpp
 0x0064d5f8,?TAGNAMEXOFFSET@@3MA,4,,legogame/panel.cpp
 0x0064d5fc,?TAGNAMEYOFFSET@@3MA,4,,legogame/panel.cpp
+0x0064d600,_g_unk0064d600,,,
 0x0064d604,_gamemsg_i_obj,4,,legoapi/gamemessages.cpp
 0x0064d608,_gamemsg_i_player,4,,legoapi/gamemessages.cpp
 0x0064d60c,?TGM_MUL@@3MA,4,,legoapi/gamemessages.cpp
@@ -9720,16 +9724,26 @@ address,symbol,size,ctype,unit
 0x0064d654,?STATSPOS2Y@@3MA,4,,legogame/panel.cpp
 0x0064d658,_ICONSIZE,4,,legogame/panel.cpp
 0x0064d65c,_ICONX,4,,legogame/panel.cpp
+0x0064d660,?g_unk0064d660@@3MA,4,,legogame/panel.cpp
 0x0064d664,_REDBRICKPOSY,4,,legogame/panel.cpp
 0x0064d668,?REDBRICKPOS2X@@3MA,4,,legogame/panel.cpp
 0x0064d66c,?ICONZ@@3MA,4,,legogame/panel.cpp
 0x0064d670,?ICONFRAMEZ@@3MA,4,,legogame/panel.cpp
 0x0064d674,_drawplayericon_i_panel,4,,legogame/panel.cpp
+0x0064d678,?HubPromptOffColour@@3PAHA,12,,legogame/panel.cpp
+0x0064d684,?HubPromptOnColour@@3PAHA,12,,legogame/panel.cpp
+0x0064d690,?HubPromptX@@3MA,4,,legogame/panel.cpp
+0x0064d694,?HubPromptSpacing@@3MA,4,,legogame/panel.cpp
+0x0064d698,?HubPromptLabelOffset@@3MA,4,,legogame/panel.cpp
+0x0064d69c,?g_unk0064d69c@@3MA,4,,legogame/panel.cpp
+0x0064d6a0,?HubPromptMaxWidth@@3MA,4,,legogame/panel.cpp
 0x0064d6a4,?COINTOTAL_SCORESIZE@@3MA,4,,legogame/panel.cpp
 0x0064d6a8,_COINTOTAL_COINSIZE,4,,legogame/panel.cpp
 0x0064d6ac,?COINTOTAL_COINDX@@3MA,4,,legogame/panel.cpp
+0x0064d6b0,?COINTOTAL_SCOREDY@@3MA,4,,legogame/panel.cpp
 0x0064d6b4,_cointotal_i_obj,8,,legogame/panel.cpp
 0x0064d6bc,?SUPERSTORYDY@@3MA,4,,legogame/panel.cpp
+0x0064d6c0,?DrawCoinTotalY@@3MA,4,,legogame/panel.cpp
 0x0064d6c4,?BUILDUPCOINCOUNT@@3HA,4,,legogame/panel.cpp
 0x0064d6c8,?BUILDUPCOINDX@@3MA,4,,legogame/panel.cpp
 0x0064d6cc,?BUILDUPCOINSCALE@@3MA,4,,legogame/panel.cpp
@@ -10556,7 +10570,9 @@ address,symbol,size,ctype,unit
 0x0066a358,_screendump,,,
 0x0066a37c,_g_unk0066a37c,,,
 0x0066a380,_g_unk0066a380,,,
+0x0066a390,_g_unk0066a390,,,
 0x0066a394,_g_unk0066a394,,,
+0x0066a398,_g_unk0066a398,,,
 0x0066a39c,_GAMEDEMO,,,
 0x0066a3b4,_gizaimessagesys,,,
 0x0066a3c0,_g_unk0066a3c0,,,
@@ -10760,6 +10776,7 @@ address,symbol,size,ctype,unit
 0x0066bc7c,_g_unk0066bc7c,,,
 0x0066bce2,_g_unk0066bce2,,,
 0x0066bcfc,_g_unk0066bcfc,,,
+0x0066bed4,_g_unk0066bed4,,,
 0x0066bedc,_g_unk0066bedc,,,
 0x0066bee0,?TorpedoPackets@@3PAUTORPEDOPACKET@@A,2048,,legogame/torpedo.cpp
 0x0066c6e0,legogame/zipup.cpp:_ROPELEN,4,,
@@ -11865,7 +11882,7 @@ address,symbol,size,ctype,unit
 0x036f60d0,_g_unk036f60d0,,,
 0x036f60e0,_GameTimer,,,
 0x036f60ec,_g_unk036f60ec,,,
-0x036f60f0,_g_unk036f60f0,,,
+0x036f60f0,_SuperStoryTimer,,,
 0x036f6120,_TTab,,,
 0x036f7b04,_set_speedermode,,,
 0x036f7b08,_speeder_hitpoints_lost,,,
@@ -12027,6 +12044,7 @@ address,symbol,size,ctype,unit
 0x03706400,_map_jabbaawake,,,
 0x03706420,_MapPacket,,,
 0x03706500,_MainRenderTime,,,
+0x03706518,_g_unk03706518,,,
 0x03706520,_g_unk03706520,,,
 0x03706580,_g_unk03706580,,,
 0x03706590,_g_unk03706590,,,
@@ -12052,6 +12070,7 @@ address,symbol,size,ctype,unit
 0x037075e0,_g_unk037075e0,,,
 0x037076c0,_g_unk037076c0,,,
 0x03707744,_nasteroids,,,
+0x03707748,_g_unk03707748,,,
 0x0370774c,_LevPathCnxDir,,,
 0x03707750,_EpRedBrickCount,,,
 0x03707758,_g_unk03707758,,,
@@ -12070,6 +12089,7 @@ address,symbol,size,ctype,unit
 0x03707840,_makefreeplaymodellist,,,
 0x03707850,_LevTime,,,
 0x03707860,_LevPickup,,,
+0x037078e0,_g_unk037078e0,,,
 0x037078e8,_g_unk037078e8,,,
 0x03707900,_LevPathCnx,,,
 0x03707940,_LevFlag,,,
