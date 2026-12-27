@@ -60,7 +60,7 @@ extern "C" {
     void RegisterTakeOverObject(GAMEOBJECT *object);
     void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
     float GameShadow(void *unknown, NUVEC *position, float height, int unknown_1);
-    void FUN_004695e0(int pickup);
+    void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
     void AddMiscPickups(NUVEC *position, int unknown, int value, int torpedoes);
     GAMEOBJECT *AddDynamicCreature(int model, NUVEC *position, int unknown_1, char *script, void *unknown_2, void *unknown_3, int unknown_4,
@@ -3496,7 +3496,7 @@ int Action_PullLever(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet
             if (name != NULL) {
                 obstacle = Obstacle_Find(WORLD, name + 5);
                 processor->action_data3 = obstacle;
-                if (obstacle != NULL && obstacle->lever != NULL && FUN_004abcb0(obstacle) == 0) {
+                if (obstacle != NULL && obstacle->lever != NULL && Obstacle_Finished(obstacle) == 0) {
                     points = (NUVEC *)obstacle->lever->pts;
                     direction.x = points[0].x - points[1].x;
                     direction.y = 0.0f;
@@ -3908,7 +3908,7 @@ int Action_EnablePickup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
             pickup = (int)AIParamToFloat(processor, params[index]);
         }
         if (pickup > -1) {
-            FUN_004695e0(pickup);
+            SetLevPickupFlag(pickup);
         }
     }
     return 1;

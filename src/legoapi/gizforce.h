@@ -17,12 +17,20 @@ typedef struct gizforce_s {
     unsigned char unknown_08[4];
     NUHSPECIAL special; /* 0x0c */
     unsigned char unknown_18[0x20 - 0x18];
-    unsigned char finished : 1; /* 0x20 */
-    unsigned char unknown_20_1 : 7;
-    unsigned char complete : 1; /* 0x21 */
-    unsigned char unknown_21_1 : 3;
-    unsigned char being_used : 1;
-    unsigned char unknown_21_5 : 3;
+
+    union { /* 0x20 */
+        u16 flags;
+
+        struct {
+            unsigned char finished : 1; /* 0x20 */
+            unsigned char unknown_20_1 : 7;
+            unsigned char complete : 1; /* 0x21 */
+            unsigned char unknown_21_1 : 3;
+            unsigned char being_used : 1;
+            unsigned char unknown_21_5 : 3;
+        };
+    };
+
     unsigned char unknown_22[0x40 - 0x22];
     GIZFORCE_CONFIG *config; /* 0x40 */
     unsigned char unknown_44[0x60 - 0x44];

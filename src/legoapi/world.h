@@ -26,6 +26,7 @@ typedef struct level_progress_s {
     unsigned int flags; /* 0x0 */
     unsigned int unknown_04;
     u64 disabled_ai_objects; /* 0x8, a bit for each game object that is switched off */
+    u64 activated_creatures; /* 0x10, by AIPACKET.creatdataix */
 } LEVELPROGRESS;
 
 /* An object of the game in the level's scene. */
@@ -69,7 +70,8 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_1b0[0x1c0 - 0x1b0];
     struct DOOR_s *doors; /* 0x01c0 */
     int door_count;       /* 0x01c4 */
-    unsigned char unknown_1c8[0x254 - 0x1c8];
+    unsigned char unknown_1c8[8];
+    unsigned char chain_phase[0x84];            /* 0x01d0, how far each chain of obstacles is */
     struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
     int equivalent_group_count;                 /* 0x0258 */
     unsigned char unknown_25c[4];

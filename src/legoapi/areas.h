@@ -5,10 +5,14 @@
 
 /* What a level pack ("area") is made of. */
 typedef struct area_data_s {
-    unsigned char unknown_00[0x28]; /* 0x00 */
-    i16 name_id;                    /* 0x28 */
-    u16 flags;                      /* 0x2a */
-    unsigned char unknown_2c[0x40]; /* 0x2c */
+    i16 *levels; /* 0x00 */
+    unsigned char unknown_04[0x24];
+    i16 name_id; /* 0x28 */
+    u16 flags;   /* 0x2a */
+    unsigned char unknown_2c[0x37 - 0x2c];
+    u8 level_count;   /* 0x37 */
+    i8 episode_index; /* 0x38 */
+    unsigned char unknown_39[0x6c - 0x39];
 } AREA_DATA;
 
 typedef char check_AREA_DATA_size[sizeof(AREA_DATA) == 0x6c ? 1 : -1];

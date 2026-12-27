@@ -113,7 +113,7 @@ extern "C" {
     i32 ConfigureCutScenes(struct WORLDINFO_s *world, char *text);
     void StartCutScenePlayer(CUTSCENEPLAYERCLIP *clip);
     i32 CanStartCutScenePlayer(CUTSCENEPLAYERCLIP *clip);
-    CUTINFO *NewCutScene(CUTINFO *cut, struct WORLDINFO_s *world, char *name, i32 unused_4);
+    CUTINFO *NewCutScene(CUTINFO *cut, struct WORLDINFO_s *world, char *name);
 #ifdef __cplusplus
 }
 

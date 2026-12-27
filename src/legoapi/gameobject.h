@@ -485,7 +485,7 @@ typedef struct GameObject_s {
             unsigned int tag_disabled : 1;
             unsigned int catch_up_forbidden : 1;
             unsigned int cannot_drop_in : 1;
-            unsigned int : 1;
+            unsigned int unknown_dcc_24 : 1;
             unsigned int can_shoot_obstructions : 1;
             unsigned int : 1;
             unsigned int prefers_players : 1;

@@ -1093,7 +1093,7 @@ extern "C" i32 CanStartCutScenePlayer(CUTSCENEPLAYERCLIP *clip) {
     return g_unk03710c9c[area].unknown_01 != 0;
 }
 
-extern "C" CUTINFO *NewCutScene(CUTINFO *cut, WORLDINFO *world, char *name, i32 unused_4) {
+extern "C" CUTINFO *NewCutScene(CUTINFO *cut, WORLDINFO *world, char *name) {
     if (cut == NULL) {
         if (world == NULL || name == NULL) {
             return NULL;
@@ -1240,7 +1240,7 @@ void UpdateCutScenes(i32 paused) {
                     g_unk00643688 = 1;
                 }
             } else {
-                next = NewCutScene(NULL, WORLD, cut->next_cutscene, 0);
+                next = NewCutScene(NULL, WORLD, cut->next_cutscene);
                 if (CutScenePlayer && next == NULL) {
                     NewLevelFromMenu(LEVEL_MAP);
                     RenderHubFromCutscenePlayer = 1;
