@@ -274,7 +274,7 @@ unsigned char g_unk037135b0[MAX_PLAYERS];
 unsigned char g_unk036f6050[MAX_PLAYERS];
 int g_unk037135b8;
 int g_unk00661b88;
-int g_unk037134e0;
+float g_unk037134e0;
 ICONLIST g_unk03713550[3];
 ICONPOSITION g_unk03724000[MAX_COLLECTED];
 
@@ -3544,7 +3544,7 @@ extern "C" void UpdateCharacterLoad(void) {
             }
             if (count > 0) {
                 g_unk00641be8 = ids[count > 1 ? RANDOM(count) : 0];
-                g_unk037134e0 = 0;
+                g_unk037134e0 = 0.0f;
                 bgPostRequest(LoadSingleCharacter, NULL, NULL, NULL);
             }
         }

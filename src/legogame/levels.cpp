@@ -6849,10 +6849,15 @@ void CheckDoors(GAMEOBJECT *object) {
             intersection.x = previous.x + (current.x - previous.x) * ratio;
             intersection.y = previous.y + (current.y - previous.y) * ratio;
             intersection.z = previous.z + (current.z - previous.z) * ratio;
-            if (NuVecDistSqr(&intersection, &door->center, NULL) < door->radius * door->radius) {
+            float radius = door->radius;
+            float distance = NuVecDistSqr(&intersection, &door->center, NULL);
+            if (distance < radius * radius) {
                 if (object->player_controlled) {
                     GoThroughDoor(door, 1);
-                } else if (NuFabs(door->normal.y) < NuTrigTable[0xaaa]) {
+                    return;
+                }
+                ratio = NuFabs(door->normal.y);
+                if (ratio < NuTrigTable[0xaaa]) {
                     object->position = object->start_position;
                     object->movement_direction_x -= door->normal.x * g_unk0064c7bc;
                     object->movement_direction_z -= door->normal.z * g_unk0064c7bc;
@@ -7733,7 +7738,8 @@ static void StoreRoomVisibility(NUGSCN *scene) {
         room = scene->portalinfo.rooms;
         visible = RoomVisible;
         for (count = scene->portalinfo.nrooms; count != 0; count--) {
-            *visible++ = (room++)->is_visible;
+            *visible = (room++)->is_visible;
+            visible++;
         }
     }
 }

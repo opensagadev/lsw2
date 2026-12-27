@@ -11,6 +11,7 @@ extern "C" {
 
 #include "legoapi/doors.h"
 #include "legoapi/areas.h"
+#include "legoapi/audio.h"
 #include "legoapi/cheats.h"
 #include "legoapi/characters.h"
 #include "legoapi/gameobject.h"
@@ -124,6 +125,73 @@ extern "C" {
     extern int hub_from_superstory;
     extern int hub_from_mission;
     extern int SuperStoryEpisode;
+    extern int apisave_609eb8;  /* what a new game needs on the disc, in blocks */
+    extern int apisave_617170;  /* and what is free */
+    extern float g_unk0064ca2c; /* between the save games of a row */
+    extern float g_unk0066a95c;
+    extern float opts_sfx_wait;
+    extern int opts_sfx_i;
+    extern OPTIONSSAVE g_unk03710b24; /* Game.options_save */
+    extern int g_unk033ac2d8;
+    void DrawGameState(float x, float y, int highlight, int slot);
+    void DrawSaveSlots(MENU *menu, float y);
+}
+
+void DrawGameState(float x, float y, int highlight, int slot) {
+    char text[256];
+    char percent[32];
+    float dy = MENUDY * 0.75f;
+    float scale = MENUTEXTSCALE * 0.75f;
+    unsigned char r;
+    unsigned char g;
+    int points;
+    if (slot == -1) {
+        NuStrCpy(text, TTab[743]);
+    } else {
+        sprintf(text, "%s %i", TTab[700], slot + 1);
+    }
+    if (highlight && menu_flash) {
+        r = 0;
+        g = 255;
+    } else {
+        r = 255;
+        g = 0;
+    }
+    Text3DEx((unsigned char *)text, x, y - (dy * 1.5f), 1.0f, scale, scale, scale, 0, r, g, 255, MenuA);
+    if (slot != -1 && !saveload_slotused[slot]) {
+        if (apisave_617170 >= apisave_609eb8) {
+            SmartTextEx((unsigned char *)TTab[753], x, dy * 0.5f + y, 1.0f, scale, scale, scale, 0, 0, 255, 0, 0.45f, 2, NULL, 0, MenuA);
+            return;
+        } else {
+            SmartTextEx((unsigned char *)TTab[847], x, dy * 0.5f + y, 1.0f, scale, scale, scale, 0, 255, 0, 0, 0.45f, 2, NULL, 0, MenuA);
+            return;
+        }
+    }
+    points = slot == -1 ? Game.completion_points : saveload_slotcode[slot];
+    sprintf(percent, "%.1f%%", (float)(points * 100) / COMPLETIONPOINTS);
+    scale *= 1.5f;
+    Text3DEx((unsigned char *)percent, x, dy * 0.5f + y, 1.0f, scale, scale, scale, 0, 255, 191, 0, MenuA);
+}
+
+static void DrawSaveSlotsImpl(MENU *menu, float y) {
+    float dx = g_unk0064ca2c;
+    float x = -g_unk0064ca2c;
+    float dy = g_unk0066a95c;
+    int i;
+    y += 0.3f;
+    for (i = 0; i < 6; i++) {
+        if (i == 3) {
+            x = -dx;
+            y -= 0.35f;
+        }
+        DrawGameState(x, y, menu->y == menu->y_min && menu->x == i, i);
+        x += dx;
+        y += dy;
+    }
+}
+
+void DrawSaveSlots(MENU *menu, float y) {
+    DrawSaveSlotsImpl(menu, y);
 }
 
 void NewLevelFromMenu(int level) {
@@ -138,6 +206,60 @@ void NewLevelFromMenu(int level) {
         hub_from_superstory = SuperStoryEpisode;
     } else if (MissionMode != 0 && CurrentMission != NULL && level == HUB_LEVEL && WORLD->area_index != HUB_AREA) {
         hub_from_mission = CurrentMission->index;
+    }
+}
+
+/* The music volume the options give: silent when music is off. */
+static __inline void TitlesSetMusicVolume(OPTIONSSAVE *options) {
+    float volume;
+    if (options->music_enabled == 0) {
+        volume = 0.0f;
+    } else {
+        volume = GameGetMusicVolume(&TempOptions);
+    }
+    SetMusicVolume(volume);
+}
+
+void MenuUpdateOptions(MENU *menu) {
+    int sound;
+    GameSetSoundVolume(&TempOptions);
+    if (WORLD->level_idx == TITLES_LEVEL) {
+        TitlesSetMusicVolume(&TempOptions);
+    } else {
+        GameSetMusicVolume(&TempOptions);
+    }
+    opts_sfx_wait -= FRAMETIME;
+    if (opts_sfx_wait <= 0.0f) {
+        opts_sfx_wait += 1.5f;
+        opts_sfx_i++;
+        if (opts_sfx_i == 1) {
+            opts_sfx_i = 0;
+        }
+    }
+    if (menu->CANCEL) {
+        BackupMenu();
+        menu->sfx = GetSfxId("MenuBack");
+    } else if (menu->i == 0) {
+        menu->j = TempOptions.master_volume;
+        if (menu->LEFT && TempOptions.master_volume > 0) {
+            TempOptions.master_volume--;
+        } else if (menu->RIGHT && TempOptions.master_volume < 10) {
+            TempOptions.master_volume++;
+        }
+    } else if (menu->i == 1) {
+        if (menu->SELECT) {
+            TempOptions.music_enabled = TempOptions.music_enabled == 0;
+            menu->sfx = GetSfxId("MenuSelect");
+        }
+    } else if (menu->i == 2) {
+        if (menu->SELECT) {
+            sound = GetSfxId(memcmp(&TempOptions, &g_unk03710b24, sizeof(TempOptions)) != 0 ? (char *)"MenuSelect" : (char *)"MenuBack");
+            g_unk03710b24 = TempOptions;
+            g_unk033ac2d8 = (&TempOptions.rumble_1)[pause_i_pad] == 0;
+            BackupMenu();
+            SfxCheckMusicOnOff();
+            menu->sfx = sound;
+        }
     }
 }
 
@@ -378,17 +500,6 @@ void MenuEnterNewGame(MENU *menu) {
     if (MenuLoadOccurred == 0 && startnewgame_initiated == 0 && startnewgame == 0) {
         saveload_autosave = -1;
     }
-}
-
-/* The music volume the options give: silent when music is off. */
-static __inline void TitlesSetMusicVolume(OPTIONSSAVE *options) {
-    float volume;
-    if (options->music_enabled == 0) {
-        volume = 0.0f;
-    } else {
-        volume = GameGetMusicVolume(&TempOptions);
-    }
-    SetMusicVolume(volume);
 }
 
 void MenuUpdateNewGame(MENU *menu) {
@@ -1372,12 +1483,12 @@ void MenuDrawBonusMode(MENU *menu) {
 }
 
 void MenuUpdateFreePlay(MENU *menu) {
-    Map_UpdateFreePlay();
+    Map_UpdateFreePlaySelect();
 }
 
 void MenuDrawFreePlay(MENU *menu) {
     if (!MenuStopDraw) {
-        Map_DrawFreePlay();
+        Map_DrawFreePlaySelect();
     }
 }
 

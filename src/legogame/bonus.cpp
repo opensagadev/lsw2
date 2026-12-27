@@ -28,7 +28,6 @@ extern "C" {
     extern void *bonus_savecharacterbufferptr;
     extern VARIPTR characterbuffer_ptr;
     extern VARIPTR characterbuffer_end;
-    extern char MiniKitDirectionNames[6][5];
 
     int APICharacterLoaded(int id);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);

@@ -67,7 +67,7 @@ int FUN_005aa0b0(void);
 void FUN_005aa6c0(float *x, float *y);
 
 void FUN_005a7070(void);
-void FUN_0047b7f0(int argc, char **argv);
+extern "C" int NuMain(int argc, char **argv);
 
 extern const char *PcCompanyName;
 
@@ -2050,7 +2050,7 @@ extern "C" int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR comm
         PcShutdown();
         return 0;
     }
-    FUN_0047b7f0(g_unk0065dec0, g_unk0369cdc8);
+    NuMain(g_unk0065dec0, g_unk0369cdc8);
     PcShutdown();
     return 0;
 }

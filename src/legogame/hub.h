@@ -17,10 +17,12 @@ extern "C" {
     void Map_UpdateSelectMode(void);
     void Map_DrawSelectMode(void);
     void Map_InitBonusMode(void);
+    void Map_InitFreePlaySelect(int area, int first_model, int second_model);
+    void Map_DrawAreaStats(float alpha, int area_index, int mode);
     void Map_UpdateBonusMode(void);
     void Map_DrawBonusMode(void);
-    void Map_UpdateFreePlay(void);
-    void Map_DrawFreePlay(void);
+    void Map_UpdateFreePlaySelect(void);
+    void Map_DrawFreePlaySelect(void);
     void Map_UpdateKit(void);
     void Map_ClearStats(void);
     void Map_DrawImportantBrick(int special, float x, float y, float alpha, int a5, int a6);

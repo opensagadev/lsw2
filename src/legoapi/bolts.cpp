@@ -546,14 +546,14 @@ static int BoltHitMiniKits(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *max
             if ((bolt->flags & BOLT_SINGLE_POINT) && j != 1) {
                 continue;
             }
-            if (SphereSphereOverlapScaleY(&stand->position, stand->radius, stand->radius * stand->y_scale, &points[j], radius, radius)) {
+            if (SphereSphereOverlapScaleY(&stand->centre, stand->radius, stand->radius * stand->y_scale, &points[j], radius, radius)) {
                 BoltDebris(bolt, points, j, NULL);
                 PlaySfx("BlastRic", &bolt->position);
                 if (attacker && (attacker->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                     AlertSurroundingCreatures(attacker, &bolt->position);
                     NewRumble(attacker->player.pad->bound_pad, 0.5f);
                 }
-                yrot = NuAtan2D(bolt->position.x - stand->position.x, bolt->position.z - stand->position.z);
+                yrot = NuAtan2D(bolt->position.x - stand->centre.x, bolt->position.z - stand->centre.z);
                 yrot += 16384.0f * (qrand() * (1.0f / 65535.0f)) - 5461.0f;
                 xrot = -1820.0f - 6371.0f * (qrand() * (1.0f / 65535.0f));
                 MtxSetRotationXY(&mtx, xrot, yrot);

@@ -25,7 +25,6 @@ extern "C" {
     extern CHARACTERDATA CDataList[];
     extern void *bonus_savecharacterbufferptr;
     extern void *characterbuffer_ptr;
-    extern char MiniKitDirectionNames[6][5];
     extern float PANEL_MINIKITY;
     extern float PANEL_MINIKITSCALE;
     extern float PANEL_MINIKITCOUNTSCALE;
