@@ -38,5 +38,6 @@ void SmartTextSetFont(void *font);
 void SetGameFont(void *font);
 void SetQFont2D(void);
 void SmartTextSetWidescreen(int enabled);
+void SmartTextSetFWNMode(int mode);
 
 #endif

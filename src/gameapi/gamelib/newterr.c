@@ -4462,6 +4462,10 @@ int ShadowInfo(void) {
     return ShadPoly != NULL ? ShadPoly->material[0] : -1;
 }
 
+int EShadowInfo(void) {
+    return EShadPoly != NULL ? EShadPoly->material[1] : -1;
+}
+
 int ShadowRoofInfo(void) {
     return ShadRoofPoly != NULL ? ShadRoofPoly->material[0] : -1;
 }
@@ -4707,10 +4711,6 @@ void PlatOnOff(int platform_index, int enabled) {
             CurrentTerrain->groups[CurrentTerrain->platforms[platform_index].terrain_group_index].chunk_type = -1;
         }
     }
-}
-
-int EShadowInfo(void) {
-    return EShadPoly != NULL ? EShadPoly->material[0] : -1;
 }
 
 int DeletePlatinst(int platform_index) {

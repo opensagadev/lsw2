@@ -135,6 +135,25 @@ int numspherecolldata;
 
 int numtoruscolldata;
 
+static NUVEC debris_collide_pt;
+static int debris_sort_this_stack;
+static int debris_update_this_stack;
+static int debris_sort_delay = 6;
+static int debris_update_delay = 3;
+
+uv1deb *GenDebDummy(debkeydatatype *key, debinftype *effect, float time);
+void SortDebrisRenderStack(void);
+void UpdateDebrisRenderStackPriority(void);
+void DebrisSetRenderGroup(int group);
+int DebrisFindAllOfType(int effect_index, NUVEC *positions, int *handles, int capacity, int skip, int active_only);
+int DebrisSingleTorusCollisionCheckScaleYFlag(int key_index, NUVEC *position, float radius, float y_scale, u8 flags);
+int DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, float radius, float y_scale, u8 flags);
+int DebrisTorusCollisionCheckScaleY(NUVEC *position, float radius, float y_scale);
+int DebrisSingleCollisionCheckScaleYFlag(int key_index, NUVEC *position, float radius, float y_scale, u8 flags);
+int DebrisCollisionCheckScaleYFlag(NUVEC *position, float radius, float y_scale, u8 flags);
+int DebrisCollisionCheckScaleY(NUVEC *position, float radius, float y_scale);
+int DebrisPreCheckCollisions(NUVEC *position, float radius);
+
 int Debris_Init;
 
 int debrisstackoverride = -1;
@@ -648,6 +667,10 @@ uv1deb *GenDebIndexRadialStar(debkeydatatype *current_deb_key, debinftype *debin
     return deb;
 }
 
+uv1deb *GenDebDummy(debkeydatatype *key, debinftype *effect, float time) {
+    return GenDebIndex(key, effect, time);
+}
+
 /* Outward in x and z at twice the offset. */
 static void GenCodeOutward2(debkeydatatype *current_deb_key, debinftype *debinfo, uv1deb *deb) {
     deb->mx = deb->x * 2.0f;
@@ -828,6 +851,81 @@ __inline void RemoveChunkFromRenderStack(particlechunkrendertype *chunk, particl
     }
     chunk->prev = NULL;
     chunk->next = NULL;
+}
+
+void SortDebrisRenderStack(void) {
+    int start;
+    particlechunkrendertype *chunk;
+    if (--debris_sort_delay > 0) {
+        return;
+    }
+    debris_sort_delay = 6;
+    start = debris_sort_this_stack;
+    if (ParticleChunkRenderStack[debris_sort_this_stack] == NULL) {
+        do {
+            if (++debris_sort_this_stack >= 5) {
+                debris_sort_this_stack = 0;
+            }
+            if (debris_sort_this_stack == start) {
+                break;
+            }
+        } while (ParticleChunkRenderStack[debris_sort_this_stack] == NULL);
+    }
+    chunk = ParticleChunkRenderStack[debris_sort_this_stack];
+    while (chunk != NULL) {
+        particlechunkrendertype *next = chunk->next;
+        if (next == NULL) {
+            return;
+        }
+        if (chunk->priority < next->priority || (chunk->priority == next->priority && chunk->debinfo->mat > next->debinfo->mat)) {
+            break;
+        }
+        chunk = chunk->next;
+    }
+    if (chunk != NULL) {
+        chunk = chunk->next;
+        if (chunk != NULL) {
+            RemoveChunkFromRenderStack(chunk, &ParticleChunkRenderStack[debris_sort_this_stack]);
+            AddChunkToRenderStack(chunk, &ParticleChunkRenderStack[debris_sort_this_stack]);
+        }
+    }
+}
+
+void UpdateDebrisRenderStackPriority(void) {
+    int start;
+    particlechunkrendertype *chunk;
+    if (--debris_update_delay > 0) {
+        return;
+    }
+    debris_update_delay = 6;
+    start = debris_update_this_stack;
+    if (ParticleChunkRenderStack[debris_update_this_stack] == NULL) {
+        do {
+            if (++debris_update_this_stack >= 5) {
+                debris_update_this_stack = 0;
+            }
+            if (debris_update_this_stack == start) {
+                break;
+            }
+        } while (ParticleChunkRenderStack[debris_update_this_stack] == NULL);
+        if (ParticleChunkRenderStack[debris_update_this_stack] == NULL) {
+            return;
+        }
+    }
+    for (chunk = ParticleChunkRenderStack[debris_sort_this_stack]; chunk != NULL; chunk = chunk->next) {
+        debkeydatatype *key = chunk->debdata;
+        if (key != NULL) {
+            if (key->dynamic_priority != 0) {
+                float priority = key->camdist * 500.0f;
+                float base = (float)key->priority;
+                priority = base + priority;
+                if (priority > 65535.0f) {
+                    priority = 65535.0f;
+                }
+                chunk->priority = (u16)(int)priority;
+            }
+        }
+    }
 }
 
 /* Takes a free key and clears it. */
@@ -1974,6 +2072,201 @@ __inline float CameraEmitterDistance(NUVEC *pos) {
         return 0.0f;
     }
     return NuVecDist(pos, CutoffCameraVec, NULL);
+}
+
+int DebrisFindAllOfType(int effect_index, NUVEC *positions, int *handles, int capacity, int skip, int active_only) {
+    int count = 0;
+    int i;
+    for (i = 0; i < maxdebkeys; ++i) {
+        if (debkeydata[i].type == effect_index && (active_only == 0 || debkeydata[i].count != 0)) {
+            if (count - skip >= 0 && count - skip < capacity) {
+                if (positions != NULL) {
+                    positions[count - skip].x = debkeydata[i].x;
+                    positions[count - skip].y = debkeydata[i].y;
+                    positions[count - skip].z = debkeydata[i].z;
+                }
+                if (handles != NULL) {
+                    handles[count - skip] = i;
+                }
+            }
+            ++count;
+        }
+    }
+    return count - skip;
+}
+
+int DebrisSingleTorusCollisionCheckScaleYFlag(int key_index, NUVEC *position, float radius, float y_scale, u8 flags) {
+    int segment;
+    float denominator;
+    float numerator;
+    float age;
+    float time;
+    float ring_radius;
+    float horizontal_radius;
+    float vertical_radius;
+    float dx;
+    float dy;
+    float dz;
+    debinftype *effect;
+    debinftype *collision;
+    if (debkeydata[key_index].type == 0 || debkeydata[key_index].type == -1) {
+        return 0;
+    }
+    effect = debtab[debkeydata[key_index].type];
+    if (effect == NULL || (effect->damageflags & flags) == 0) {
+        return 0;
+    }
+    collision = effect;
+    if (collision->toruslife == 0.0f) {
+        return 0;
+    }
+    ring_radius = 0.0f;
+    horizontal_radius = 0.0f;
+    vertical_radius = 0.0f;
+    age = globaltime > debkeydata[key_index].ontime ? globaltime - debkeydata[key_index].ontime
+                                                    : globaltime - debkeydata[key_index].prev_ontime;
+    if (!(age > 0.0f && age < collision->toruslife)) {
+        return 0;
+    }
+    time = age / collision->toruslife;
+    for (segment = 0; segment < 7; ++segment) {
+        if (collision->torusradius1slot[segment].t <= time && collision->torusradius1slot[segment + 1].t >= time) {
+            denominator = collision->torusradius1slot[segment + 1].t - collision->torusradius1slot[segment].t;
+            numerator = time - collision->torusradius1slot[segment].t;
+            ring_radius = collision->torusradius1slot[segment].r +
+                          (numerator / denominator) * (collision->torusradius1slot[segment + 1].r - collision->torusradius1slot[segment].r);
+            break;
+        }
+    }
+    for (segment = 0; segment < 7; ++segment) {
+        if (collision->torusradius2slot[segment].t <= time && collision->torusradius2slot[segment + 1].t >= time) {
+            denominator = collision->torusradius2slot[segment + 1].t - collision->torusradius2slot[segment].t;
+            numerator = time - collision->torusradius2slot[segment].t;
+            horizontal_radius =
+                collision->torusradius2slot[segment].r +
+                (numerator / denominator) * (collision->torusradius2slot[segment + 1].r - collision->torusradius2slot[segment].r);
+            break;
+        }
+    }
+    for (segment = 0; segment < 7; ++segment) {
+        if (collision->torusradius3slot[segment].t <= time && collision->torusradius3slot[segment + 1].t >= time) {
+            denominator = collision->torusradius3slot[segment + 1].t - collision->torusradius3slot[segment].t;
+            numerator = time - collision->torusradius3slot[segment].t;
+            vertical_radius =
+                collision->torusradius3slot[segment].r +
+                (numerator / denominator) * (collision->torusradius3slot[segment + 1].r - collision->torusradius3slot[segment].r);
+            break;
+        }
+    }
+    ring_radius *= collision->torusbaseradius1;
+    horizontal_radius *= collision->torusbaseradius2;
+    vertical_radius *= collision->torusbaseradius2;
+    debris_collide_pt.x = position->x - debkeydata[key_index].x;
+    debris_collide_pt.y = 0.0f;
+    debris_collide_pt.z = position->z - debkeydata[key_index].z;
+    NuVecNorm(&debris_collide_pt, &debris_collide_pt);
+    NuVecScale(&debris_collide_pt, &debris_collide_pt, ring_radius);
+    debris_collide_pt.x += debkeydata[key_index].x;
+    debris_collide_pt.y += debkeydata[key_index].y;
+    debris_collide_pt.z += debkeydata[key_index].z;
+    dx = position->x - debris_collide_pt.x;
+    dy = position->y - debris_collide_pt.y;
+    dz = position->z - debris_collide_pt.z;
+    if (y_scale != 1.0f || horizontal_radius != vertical_radius) {
+        dy *= (radius + horizontal_radius) / (radius * y_scale + vertical_radius);
+    }
+    return dx * dx + dy * dy + dz * dz < (radius + horizontal_radius) * (radius + horizontal_radius);
+}
+
+int DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, float radius, float y_scale, u8 flags) {
+    int i;
+    for (i = 0; i < numtoruscolldata; ++i) {
+        if ((toruscolldata[i].flags & flags) != 0 &&
+            DebrisSingleTorusCollisionCheckScaleYFlag(toruscolldata[i].key, position, radius, y_scale, flags) != 0) {
+            return toruscolldata[i].key;
+        }
+    }
+    return -1;
+}
+
+int DebrisTorusCollisionCheckScaleY(NUVEC *position, float radius, float y_scale) {
+    return DebrisTorusCollisionCheckScaleYFlag(position, radius, y_scale, 3);
+}
+
+int DebrisSingleCollisionCheckScaleYFlag(int key_index, NUVEC *position, float radius, float y_scale, u8 flags) {
+    int i;
+    debinftype *effect;
+    debinftype *collision;
+    if (debkeydata[key_index].type != 0 && debkeydata[key_index].type != -1) {
+        effect = debtab[debkeydata[key_index].type];
+        if (effect != NULL && (effect->damageflags & flags) != 0 && effect->numspheres != 0) {
+            collision = effect;
+            for (i = 0; i < effect->numspheres; ++i) {
+                debrissphere *sphere = &debkeydata[key_index].spheres[i];
+                float age = globaltime - sphere->t;
+                float time;
+                float effect_radius;
+                float dx;
+                float dy;
+                float dz;
+                if (!(age >= 0.0f && age <= effect->etime)) {
+                    continue;
+                }
+                debris_collide_pt.x = sphere->mom.x * age;
+                debris_collide_pt.y = sphere->mom.y * age;
+                debris_collide_pt.z = sphere->mom.z * age;
+                debris_collide_pt.y = effect->grav * (age * age) + debris_collide_pt.y;
+                debris_collide_pt.x += sphere->pos.x;
+                debris_collide_pt.y += sphere->pos.y;
+                debris_collide_pt.z += sphere->pos.z;
+                time = age / effect->etime;
+                {
+                    int segment;
+                    float numerator;
+                    float denominator;
+                    effect_radius = 0.0f;
+                    for (segment = 0; segment < 7; ++segment) {
+                        if (collision->sphereslot[segment].t <= time && collision->sphereslot[segment + 1].t >= time) {
+                            denominator = collision->sphereslot[segment + 1].t - collision->sphereslot[segment].t;
+                            numerator = time - collision->sphereslot[segment].t;
+                            effect_radius =
+                                collision->sphereslot[segment].r +
+                                (numerator / denominator) * (collision->sphereslot[segment + 1].r - collision->sphereslot[segment].r);
+                            break;
+                        }
+                    }
+                }
+                if (effect_radius <= 0.0f) {
+                    continue;
+                }
+                dx = position->x - debris_collide_pt.x;
+                dy = position->y - debris_collide_pt.y;
+                dz = position->z - debris_collide_pt.z;
+                if (y_scale != 1.0f) {
+                    dy *= (radius + effect_radius) / (radius * y_scale + effect_radius);
+                }
+                if (dx * dx + dy * dy + dz * dz < (radius + effect_radius) * (radius + effect_radius)) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+int DebrisCollisionCheckScaleYFlag(NUVEC *position, float radius, float y_scale, u8 flags) {
+    int i;
+    for (i = 0; i < numspherecolldata; ++i) {
+        if ((spherecolldata[i].flags & flags) != 0 &&
+            DebrisSingleCollisionCheckScaleYFlag(spherecolldata[i].key, position, radius, y_scale, flags) != 0) {
+            return spherecolldata[i].key;
+        }
+    }
+    return -1;
+}
+
+int DebrisCollisionCheckScaleY(NUVEC *position, float radius, float y_scale) {
+    return DebrisCollisionCheckScaleYFlag(position, radius, y_scale, 3);
 }
 
 /* Works out the glass texture's UV extent in its power-of-two surface and makes the
@@ -3458,6 +3751,33 @@ void Debris(int pause) {
     }
 }
 
+int DebrisPreCheckCollisions(NUVEC *position, float radius) {
+    debkeydatatype *key = debris_keystack;
+    numspherecolldata = 0;
+    numtoruscolldata = 0;
+    while (key != NULL) {
+        int effect_index = key->type;
+        int key_index = key->index;
+        debkeydatatype *previous = key->next;
+        if (debtab[effect_index] == NULL) {
+            DebFreeInstantly(&key_index);
+            key->index = -1;
+        }
+        if (key->active != 0) {
+            if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius, 1.0f, 3) != 0) {
+                spherecolldata[numspherecolldata].key = key_index;
+                spherecolldata[numspherecolldata++].flags = debtab[effect_index]->damageflags;
+            }
+            if (DebrisSingleTorusCollisionCheckScaleYFlag(key_index, position, radius, 1.0f, 3) != 0) {
+                toruscolldata[numtoruscolldata].key = key_index;
+                toruscolldata[numtoruscolldata++].flags = debtab[effect_index]->damageflags;
+            }
+        }
+        key = previous;
+    }
+    return numspherecolldata + numtoruscolldata;
+}
+
 void DebrisRenderToTarget(void) {
     int reserve;
 
@@ -3560,4 +3880,8 @@ void AddFiniteShotDebrisEffect2(int *key, int type, NUVEC *pos, NUVEC *emitmom, 
 
 void AddFiniteShotDebrisEffect(int *key, int type, NUVEC *pos, int repeats) {
     AddFiniteShotDebrisEffect2(key, type, pos, NULL, NULL, repeats);
+}
+
+void DebrisSetRenderGroup(int group) {
+    debris_render_group = group;
 }

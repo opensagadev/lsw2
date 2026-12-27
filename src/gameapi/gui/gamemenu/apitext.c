@@ -760,3 +760,9 @@ void SmartText(char *text, float x, float y, float z, float sx, float sy, float 
                float max_width, int center) {
     SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128);
 }
+
+void SmartTextSetFWNMode(int mode) {
+    if (mode >= 0 && mode <= 2) {
+        smarttext_fwn = mode;
+    }
+}
