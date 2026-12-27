@@ -1,19 +1,19 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.531%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 61.201%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,178 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 88.570%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 61.240%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,179 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,065,460 of 1,740,924 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,066,137 of 1,740,924 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 5,178 of 6,201 game functions. Statically linked libraries are
+- **Functions matched**: by count, 5,179 of 6,201 game functions. Statically linked libraries are
   not counted.
 - 511 more are written but not exact, 11 are not written but have a name, and
-  501 have no name yet.
+  500 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

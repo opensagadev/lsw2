@@ -1506,7 +1506,7 @@
     {"name": "UpdateIconWibble", "symbol": "?UpdateIconWibble@@YAXXZ", "address": "0x0047d090", "units": ["src/legogame/hub.cpp"], "target_size": 175, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Map_UpdateFreePlaySelect", "symbol": "_Map_UpdateFreePlaySelect", "address": "0x0047d140", "units": ["src/legogame/hub.cpp"], "target_size": 2236, "exact_match": false, "status": "different", "objdiff_percent": 90.3},
     {"name": "Map_DrawIconCursors", "symbol": "?Map_DrawIconCursors@@YAXPAUCOLLECT@@HMM@Z", "address": "0x0047da00", "units": ["src/legogame/hub.cpp"], "target_size": 492, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_0047dbf0", "symbol": "", "address": "0x0047dbf0", "units": [], "target_size": 677, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "Map_FixUpMiniKits", "symbol": "_Map_FixUpMiniKits", "address": "0x0047dbf0", "units": ["src/legogame/hub.cpp"], "target_size": 677, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Map_InitMiniKits", "symbol": "?Map_InitMiniKits@@YAXXZ", "address": "0x0047dea0", "units": ["src/legogame/hub.cpp"], "target_size": 475, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_0047e080", "symbol": "?FUN_0047e080@@YAHH@Z", "address": "0x0047e080", "units": ["src/legogame/hub.cpp"], "target_size": 395, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Map_UpdateMiniKits", "symbol": "?Map_UpdateMiniKits@@YAXXZ", "address": "0x0047e210", "units": ["src/legogame/hub.cpp"], "target_size": 1681, "exact_match": false, "status": "different", "objdiff_percent": 92.1},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1740924,
-    "exact_match_bytes": 1065460,
-    "exact_match_percent": 61.200833580328606,
-    "fuzzy_coverage_percent": 88.53086303595099,
+    "exact_match_bytes": 1066137,
+    "exact_match_percent": 61.2397209757577,
+    "fuzzy_coverage_percent": 88.56975043138007,
     "functions": 6201,
-    "exact_functions": 5178,
+    "exact_functions": 5179,
     "different_functions": 511,
-    "unwritten_functions": 512
+    "unwritten_functions": 511
   }
 }

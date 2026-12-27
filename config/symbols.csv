@@ -1533,7 +1533,7 @@ address,symbol,size,ctype,unit
 0x0047d090,legogame/hub.cpp:?UpdateIconWibble@@YAXXZ,175,,
 0x0047d140,_Map_UpdateFreePlaySelect,2236,,legogame/hub.cpp
 0x0047da00,legogame/hub.cpp:?Map_DrawIconCursors@@YAXPAUCOLLECT@@HMM@Z,492,,
-0x0047dbf0,_Map_FixUpMiniKits,,,
+0x0047dbf0,_Map_FixUpMiniKits,677,,legogame/hub.cpp
 0x0047dea0,?Map_InitMiniKits@@YAXXZ,475,,legogame/hub.cpp
 0x0047e080,legogame/hub.cpp:?FUN_0047e080@@YAHH@Z,395,,
 0x0047e210,?Map_UpdateMiniKits@@YAXXZ,1681,,legogame/hub.cpp
