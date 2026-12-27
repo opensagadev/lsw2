@@ -68,10 +68,10 @@ typedef struct obstacle_s {
     unsigned char unknown_8b_6 : 1;
     unsigned char has_free_play_objects : 1; /* objects that free play hides */
     float activation_time;                   /* 0x8c */
-    unsigned char unknown_90[4];
-    unsigned char machine; /* 0x94, 0 hats, 5 helmets, 6 bounties */
-    unsigned char helmet;  /* 0x95, the kind of helmet that its panel asks for */
-    unsigned char unknown_96;
+    float shake_timer;                       /* 0x90, the lever shakes */
+    unsigned char machine;                   /* 0x94, 0 hats, 5 helmets, 6 bounties */
+    unsigned char helmet;                    /* 0x95, the kind of helmet that its panel asks for */
+    unsigned char previous_helmet;           /* 0x96 */
     unsigned char level_pickup; /* 0x97, what the level does with the next phase, or 0x20 and the pickup of the level without which the
                                    camera shows it */
 } OBSTACLE;
@@ -129,6 +129,7 @@ extern "C" {
     void Obstacles_StoreProgress(WORLDINFO *world);
     void ObstacleChains_Reset(WORLDINFO *world);
     void Obstacles_OpenAllDoors(void);
+    void Obstacles_Update(WORLDINFO *world);
     void Obstacles_Draw(WORLDINFO *world);
 
 #ifdef __cplusplus

@@ -126,7 +126,7 @@ extern "C" {
     void ManageGameObjects(void);
     void PlayerRumble(GAMEOBJECT *obj);
     void ShoveObjectSysReset(void);
-    void FUN_004ae950(WORLDINFO *world);
+    void Obstacles_Update(WORLDINFO *world);
     void UpdateTubes(WORLDINFO *world);
     void UpdateZipUps(WORLDINFO *world);
     void UpdateExplosions(void);
@@ -412,7 +412,7 @@ void NuMainUpdateFrame(int *moved) {
             if (ExtrasCheats[25].on == 0) {
                 adaptivedifficulty.accumulator = 0.0f;
             }
-            FUN_004ae950(WORLD);
+            Obstacles_Update(WORLD);
             UpdateTubes(WORLD);
             UpdateZipUps(WORLD);
             UpdateTeleportsAfterGameObjects(WORLD);

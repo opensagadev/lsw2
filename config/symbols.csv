@@ -1949,7 +1949,7 @@ address,symbol,size,ctype,unit
 0x004ae1d0,_ObstacleChains_FindPhase,107,,legoapi/obstacles.cpp
 0x004ae240,legoapi/obstacles.cpp:?Obstacle_ChainBackwards@@YAHPAUWORLDINFO_s@@PAUobstacle_s@@@Z,336,,
 0x004ae390,_ObstacleChains_Update,1463,,legoapi/obstacles.cpp
-0x004ae950,_FUN_004ae950,,,
+0x004ae950,_Obstacles_Update,5040,,legoapi/obstacles.cpp
 0x004afd00,_FUN_004afd00,,,
 0x004afd00,_Obstacles_Draw,3387,,legoapi/obstacles.cpp
 0x004b0a40,_ObstacleChains_Reset,51,,legoapi/obstacles.cpp
@@ -8285,6 +8285,7 @@ address,symbol,size,ctype,unit
 0x005ec03c,__real@3d7424ce,,,
 0x005ec040,??_C@_08PCHGEGNN@JgRocket?$AA@,,,
 0x005ec04c,??_C@_09COOCNODM@DDekaFold?$AA@,,,
+0x005ec058,??_C@_09HDFLGFHG@DDekaRoll?$AA@,,,
 0x005ec064,??_C@_09NLNBOOEE@DDekaShOn?$AA@,,,
 0x005ec070,??_C@_0O@MPBJCNBH@Char_Slide_Lp?$AA@,,,
 0x005ec080,__real@c622f983,,,
@@ -8336,7 +8337,12 @@ address,symbol,size,ctype,unit
 0x005ec3b4,??_C@_0M@CCALGMOA@GeonWingsLp?$AA@,,,
 0x005ec3c0,??_C@_0M@NJIGCOCF@Jawa_Mutter?$AA@,,,
 0x005ec3cc,??_C@_0BB@FIDMOBLG@ctr_ewok_chatter?$AA@,,,
+0x005ec798,??_C@_0BB@BGLKIOIG@NegC_MagnetCoilH?$AA@,,,
+0x005ec7ac,__real@3dfae147,,,
+0x005ec7b0,??_C@_0BA@KOEGAKHN@NegC_MagnetCoil?$AA@,,,
+0x005ec7c0,??_C@_09GNCHPHON@DPanelDis?$AA@,,,
 0x005ec7cc,??_C@_06NNBDCBAP@SwPPad?$AA@,,,
+0x005ec7d4,??_C@_09BICPBEMO@DPanelAct?$AA@,,,
 0x005ec7e0,__real@3fb6db6e,,,
 0x005ec7e8,??_C@_07IKJEKJLO@Counter?$AA@,,,
 0x005ec7fc,??_C@_03KDFIBLLA@?$FLS?$FN?$AA@,,,
@@ -11095,6 +11101,8 @@ address,symbol,size,ctype,unit
 0x0064d59c,_testlaser_sizewab,,,
 0x0064d5a0,_testlaser_endw,,,
 0x0064d5b4,_g_unk0064d5b4,,,
+0x0064d5b8,_g_unk0064d5b8,,,
+0x0064d5bc,_g_unk0064d5bc,,,
 0x0064d5c0,_g_unk0064d5c0,,,
 0x0064d5c4,_g_unk0064d5c4,,,
 0x0064d5c8,_g_unk0064d5c8,,,
@@ -12270,6 +12278,7 @@ address,symbol,size,ctype,unit
 0x0066ac00,_do_player_tag,,,
 0x0066ac04,_g_unk0066ac04,,,
 0x0066ac10,_testlaser_type,,,
+0x0066ac14,_g_unk0066ac14,,,
 0x0066ac18,_g_unk0066ac18,,,
 0x0066ac1c,legogame/panel.cpp:_meleeTarg_maxCount,4,,
 0x0066ac20,legogame/panel.cpp:_meleeTarg_alpha,16,,

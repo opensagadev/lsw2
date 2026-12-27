@@ -3,19 +3,23 @@
 
 #include <string.h>
 
+#include "legoapi/areas.h"
 #include "legoapi/gameanim.h"
 #include "legoapi/gizforce.h"
 #include "legoapi/gizmo.h"
 #include "legogame/players.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/minikits.h"
 #include "legoapi/pushblocks.h"
 #include "legoapi/spinners.h"
 #include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "legogame/game_obj.h"
 #include "legogame/gamecam.h"
 #include "legogame/gizbombgen.h"
+#include "legogame/grabber.h"
 #include "legogame/levels.h"
 #include "legogame/torpedo.h"
 
@@ -33,7 +37,22 @@ extern "C" {
 #include "nu2api/numath/vumtx.h"
 #include "nu2api/nu3d/nurndr.h"
 
+    extern int g_unk0066ac14; /* a player opens an obstacle */
     extern int g_unk0066ac58;
+    extern int g_unk037060b0; /* a player is near a panel for stormtroopers */
+    extern int g_unk037060b4; /* for droids */
+    extern int g_unk037060bc; /* for bounty hunters */
+    extern int Done_AnyDroidPanel;
+    extern int Done_AnyStormTrooperPanel;
+    extern int Done_AnyBountyHunterPanel;
+    extern GAMEOBJECT *CarWashHack;
+    extern unsigned char g_unk03735f0c;
+    extern int g_unk0064d5b8;
+    extern float g_unk0064d5bc;
+    int ActivePlayerInRange(NUVEC *position, float range, float *distance);
+    void AddShoveObject(NUHSPECIAL *special, u16 platform);
+    void Move_BEAST(GAMEOBJECT *object);
+    void PlaySfx(char *name, NUVEC *pos);
     extern NUMTX g_unk03735d98;
     extern NUVEC g_unk03735dfc;
     extern float g_unk0064d5b4;
@@ -72,6 +91,12 @@ extern "C" {
     int ResetObjectAnim(NUHSPECIAL *special);
 }
 void EvalAnim2(NUHSPECIAL *special, float frame);
+
+static __inline float ObstacleFabs(float value) {
+    float result;
+    *(int *)&result = *(int *)&value & 0x7fffffff;
+    return result;
+}
 
 extern "C" void Obstacle_SetBit(OBSTACLE *obstacle, int bit) {
     obstacle->bits[bit / 32] |= 1 << (bit & 31);
@@ -1509,6 +1534,510 @@ extern "C" void ObstacleChains_Update(WORLDINFO *world) {
 /* With a next chain, the chain must be in the phase that the obstacle leads to. */
 #define OBSTACLE_IN_PHASE(world, obstacle)                                                                                                 \
     ((obstacle)->next_chain == -1 || (world)->chain_phase[(obstacle)->next_chain] == (obstacle)->next_chain_phase)
+
+extern "C" void Obstacles_Update(WORLDINFO *world) {
+    OBSTACLE *obstacle;
+    GAMEOBJECT *character;
+    GAMEOBJECT *found;
+    GAMEANIMOBJ *object;
+    PUSH_BLOCK *block;
+    NUMTX *source;
+    NUMTX *matrix;
+    NUVEC *target;
+    NUVEC *point;
+    float nearest;
+    float distance;
+    float position;
+    float dx;
+    float dz;
+    float scale;
+    int blocked;
+    int in_range;
+    int playing;
+    int standing;
+    int done;
+    int platform;
+    u16 angle;
+    int i;
+    int j;
+    int k;
+
+    g_unk037060b4 = 0;
+    g_unk037060b0 = 0;
+    g_unk037060bc = 0;
+    g_unk0066ac14 = 0;
+    for (i = 0; i < world->obstacle_count; i++) {
+        obstacle = world->obstacles[i];
+        obstacle->opened_by = NULL;
+        if (obstacle->invisible || obstacle->disabled) {
+            continue;
+        }
+        if (obstacle->anim_state && OBSTACLE_IN_PHASE(world, obstacle) && (!obstacle->buildit || obstacle->buildit->complete == 2)) {
+            if (!Done_AnyDroidPanel && (obstacle->flags & 0x600)) {
+                if (!g_unk037060b4 && (!obstacle->needed_for || obstacle->needed_for->locked) &&
+                    ActivePlayerInRange(&obstacle->position, 1.0f, NULL)) {
+                    g_unk037060b4 = 1;
+                }
+            } else if (!Done_AnyStormTrooperPanel && (obstacle->flags & 0x1000000)) {
+                if (!g_unk037060b0 && (!obstacle->needed_for || obstacle->needed_for->locked) &&
+                    ActivePlayerInRange(&obstacle->position, 1.0f, NULL)) {
+                    g_unk037060b0 = 1;
+                }
+            } else if (!Done_AnyBountyHunterPanel && (obstacle->flags & 0x2000000)) {
+                if (!g_unk037060bc && (!obstacle->needed_for || obstacle->needed_for->locked) &&
+                    ActivePlayerInRange(&obstacle->position, 1.0f, NULL)) {
+                    g_unk037060bc = 1;
+                }
+            }
+        }
+        if (FreePlay && obstacle->anim_set && obstacle->has_free_play_objects && obstacle->unknown_8b_6) {
+            /* The objects that free play hides follow the first of the others. */
+            playing = 0;
+            position = 0.0f;
+            object = obstacle->anim_set->objects;
+            done = 0;
+            j = 0;
+            while (!done && j < obstacle->anim_set->num_objects) {
+                if (!(((OBSTACLEOBJECT *)object->data)->flags & OBSTACLEOBJECT_NOT_FREE_PLAY)) {
+                    playing = object->instanim->playing;
+                    position = GameAnimSet_GetAnimPos(obstacle->anim_set, j);
+                    done = 1;
+                } else {
+                    j++;
+                    object++;
+                }
+            }
+            object = obstacle->anim_set->objects;
+            for (j = 0; j < obstacle->anim_set->num_objects; j++, object++) {
+                if (((OBSTACLEOBJECT *)object->data)->flags & OBSTACLEOBJECT_NOT_FREE_PLAY) {
+                    object->instanim->playing = playing;
+                    GameAnimSet_SetAnimPos(obstacle->anim_set, j, position);
+                }
+            }
+        }
+        obstacle->anim_state = GameAnimSet_GetState(obstacle->anim_set);
+        if ((obstacle->flags & 0x11) == 0x10 && obstacle->anim_state == 2) {
+            Obstacle_Reset(world, obstacle, NULL, 0);
+        }
+        if (obstacle->flags & OBSTACLE_TORPEDO_MACHINE) {
+            if (obstacle->activation_time < 0.5f) {
+                obstacle->activation_time += FRAMETIME;
+                if (obstacle->activation_time > 0.5f) {
+                    obstacle->activation_time = 0.5f;
+                }
+            }
+        } else if (obstacle->flags & 0x11000) {
+            if (obstacle->activation_time >= 0.0f) {
+                obstacle->activation_time -= FRAMETIME;
+            }
+        }
+        if ((obstacle->flags & OBSTACLE_HELMET) && !obstacle->helmet) {
+            obstacle->activation_time = g_unk0064d5b4;
+            if (obstacle->machine == 5) {
+                obstacle->helmet = 5;
+            } else if (obstacle->machine == 6) {
+                obstacle->helmet = 6;
+            } else {
+                j = qrand() / 0x4000 + 1;
+                obstacle->previous_helmet = obstacle->helmet = (obstacle->previous_helmet + j) % 5;
+            }
+        }
+        if ((obstacle->flags & OBSTACLE_LEVER) && obstacle->lever) {
+            if (OBSTACLE_IN_PHASE(world, obstacle) && obstacle->anim_state == 0) {
+                if (obstacle->shake_timer > 0.0f) {
+                    obstacle->shake_timer -= FRAMETIME;
+                    if (obstacle->shake_timer < 0.0f) {
+                        obstacle->shake_timer = 0.0f;
+                    }
+                    if (obstacle->anim_set) {
+                        object = obstacle->anim_set->objects;
+                        for (k = 0; k < obstacle->anim_set->num_objects; k++, object++) {
+                            if ((((OBSTACLEOBJECT *)object->data)->flags & 0x10) && object->anim) {
+                                source = NuSpecialGetInstanceMtx(&object->special);
+                                matrix = NuSpecialGetDrawMtx(&object->special);
+                                *matrix = *source;
+                                NuMtxPreRotateX(
+                                    matrix, (int)(g_unk0064d5b8 * NU_SIN_LUT((int)((obstacle->shake_timer * 32768.0f) / g_unk0064d5bc))));
+                                NuSpecialUpdate(&object->special);
+                            }
+                        }
+                    }
+                } else if (qrand() < 0x800) {
+                    obstacle->shake_timer = g_unk0064d5bc;
+                }
+            } else {
+                obstacle->shake_timer = 0.0f;
+            }
+            if (obstacle->anim_set && qrand() < 0x800 && !OBSTACLE_IN_PHASE(world, obstacle)) {
+                object = obstacle->anim_set->objects;
+                for (j = 0; j < obstacle->anim_set->num_objects; j++, object++) {
+                    if ((((OBSTACLEOBJECT *)object->data)->flags & 0x110) == 0x10) {
+                        AddGameDebris(world->game_debris_sys, 0x54, NuSpecialGetDrawPos(&object->special));
+                        AddGameDebris(world->game_debris_sys, 0x55, NuSpecialGetDrawPos(&object->special));
+                    }
+                }
+            }
+        }
+        blocked = 0;
+        switch (world->level_idx) {
+            case 0x6b:
+                if (obstacle == LevGizObst[0] && LevGizObst[1] && LevGizObst[1]->anim_state == 2) {
+                    blocked = 1;
+                }
+                break;
+            case 0xb0:
+                if (obstacle == LevGizObst[1]) {
+                    if (!Game.area_save[EDataList[1].areas[0]].unlocked) {
+                        blocked = 1;
+                    }
+                } else if (obstacle == LevGizObst[2]) {
+                    if (!Game.area_save[EDataList[2].areas[0]].unlocked) {
+                        blocked = 1;
+                    }
+                } else if (obstacle == LevGizObst[3]) {
+                    if (!GotAllBountyHunters()) {
+                        blocked = 1;
+                    }
+                }
+                break;
+        }
+        switch (obstacle->trigger_type) {
+            case 3:
+                if (!blocked && !(obstacle->range_squared <= 0.0f) && !obstacle->locked &&
+                    (obstacle->anim_state == 0 || obstacle->anim_state == 2) && (obstacle->anim_state != 2 || obstacle->finish_type)) {
+                    target = NULL;
+                    nearest = 1000000.0f;
+                    if (g_unk03735f0c != 0xff && !(obstacle->flags & 0x9e01c2)) {
+                        distance = NuVecDistSqr(&g_unk03735dfc, &obstacle->position, NULL);
+                        if (distance < nearest) {
+                            nearest = distance;
+                            target = &g_unk03735dfc;
+                        }
+                    }
+                    found = NULL;
+                    if (obstacle->flags & 0x100000) {
+                        if (world->grabber) {
+                            distance = NuVecDistSqr(&world->grabber->grab_position, &obstacle->position, NULL);
+                            if (distance < nearest) {
+                                nearest = distance;
+                                target = &world->grabber->grab_position;
+                            }
+                        }
+                    } else {
+                        character = Obj;
+                        for (j = 0; j < HIGHGAMEOBJECT; j++, character++) {
+                            if (!character->flags_1fc_bit_0 || !character->character || character->dead ||
+                                character->player.character_context == 0x2c || !(character->flags_1044 & 1) ||
+                                (character->player.flags_e20 & 0x40)) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x40) && character->player_index == -1) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x100) && character->player_index != 0 && character->player_index != 1) {
+                                continue;
+                            }
+                            if (obstacle->flags & 0x80) {
+                                if (!character->player_controlled) {
+                                    continue;
+                                }
+                                if (obstacle->level_pickup && WORLD->level_idx == 0x23 && character->id != 11 && character->id != 67) {
+                                    continue;
+                                }
+                            }
+                            if ((obstacle->flags & 0x40000) && character->character_data->game_character->variant != 9) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x800000) && character->character_data->move_fn != Move_BEAST) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x10000000) && character->player.takeover_source) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x8000000) && !character->player.takeover_source) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 0x80000) && !(character->character_data->model_flags & 0x2000)) {
+                                continue;
+                            }
+                            if ((obstacle->flags & 2) && !character->ground_flags && character->player.jump_variant_state != 1) {
+                                /* It must stand on one of the objects. */
+                                standing = 0;
+                                if (obstacle->anim_set) {
+                                    object = obstacle->anim_set->objects;
+                                    for (k = 0; k < obstacle->anim_set->num_objects; k++, object++) {
+                                        if (((OBSTACLEOBJECT *)object->data)->platform != -1 &&
+                                            character->supporting_platform_id == ((OBSTACLEOBJECT *)object->data)->platform) {
+                                            standing = 1;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (!standing) {
+                                    continue;
+                                }
+                            }
+                            distance = NuVecDistSqr(&obstacle->position, &character->lower_position, NULL);
+                            if (distance < nearest) {
+                                nearest = distance;
+                                target = &character->lower_position;
+                                found = character;
+                            }
+                        }
+                        if (!(obstacle->flags & 0x20000)) {
+                            for (j = 0; j < world->push_block_count; j++) {
+                                block = &world->push_blocks[j];
+                                if (!block->force || !(block->force->config->flags & 0x2000)) {
+                                    distance = NuVecDistSqr(&obstacle->position, block->position, NULL);
+                                    if (distance < nearest) {
+                                        nearest = distance;
+                                        target = block->force->origin;
+                                        found = NULL;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    in_range = 0;
+                    if (target) {
+                        if (obstacle->flags & 0x20000) {
+                            if (nearest > obstacle->range_squared) {
+                                in_range = 1;
+                            }
+                        } else if (nearest <= obstacle->range_squared) {
+                            in_range = 1;
+                        }
+                    }
+                    if (found && target && in_range) {
+                        obstacle->opened_by = found;
+                        if (player == found || player2 == found) {
+                            g_unk0066ac14 = 1;
+                        }
+                    }
+                    if (obstacle->anim_state == 0) {
+                        if (in_range) {
+                            Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                            if (obstacle->flags & 0x3000600) {
+                                PlaySfx("DPanelAct", &obstacle->position);
+                            } else if (obstacle->flags & 0x80000000) {
+                                PlaySfx("SwPPad", &obstacle->position);
+                            }
+                            obstacle->door_close_timer = obstacle->door_close_delay;
+                            if (obstacle->level_pickup == 1 && (WORLD->level_idx == 0x28 || WORLD->level_idx == 0x2a) && found &&
+                                !found->player.takeover_source) {
+                                obstacle->door_close_timer = 0.5f;
+                            }
+                        }
+                    } else if (!in_range) {
+                        if (obstacle->door_close_timer > 0.0f) {
+                            if (obstacle->anim_state == 2) {
+                                obstacle->door_close_timer -= FRAMETIME;
+                            }
+                        } else {
+                            Obstacle_PlayBackwards(NULL, obstacle);
+                            if (obstacle->flags & 0x3000600) {
+                                PlaySfx("DPanelDis", &obstacle->position);
+                            }
+                        }
+                    }
+                }
+                break;
+            case 1:
+                if (!blocked && obstacle->anim_state == 0) {
+                    Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                }
+                break;
+            case 2:
+                if (!blocked && obstacle->anim_state == 0) {
+                    for (j = 0; j < 8; j++) {
+                        character = Player[j];
+                        if (character && character->player_controlled && character->sock_index == obstacle->trigger_sock &&
+                            character->sock_position.distance >= obstacle->sock_position) {
+                            Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                        }
+                    }
+                }
+                break;
+            case 4:
+                if (!blocked && obstacle->anim_state == 0) {
+                    for (j = 0; j < 8; j++) {
+                        character = Player[j];
+                        if (character && !character->dead && character->player.character_context != 0x2c &&
+                            ((character->contact_count && (signed char)character->contact_material[0] == obstacle->terrain_type) ||
+                             (character->floor_height != 2000000.0f &&
+                              (signed char)character->player.raw_surface == obstacle->terrain_type &&
+                              (character->ground_flags || GameObjectNearFloor(character, NULL))))) {
+                            if (obstacle->range_squared > 0.0f) {
+                                dx = obstacle->position.x - character->collision_position.x;
+                                dz = obstacle->position.z - character->collision_position.z;
+                                distance = dx * dx + dz * dz;
+                                if (obstacle->flags & 0x20000) {
+                                    if (!(distance >= obstacle->range_squared)) {
+                                        break;
+                                    }
+                                } else if (!(distance < obstacle->range_squared)) {
+                                    break;
+                                }
+                            }
+                            Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                            break;
+                        }
+                    }
+                }
+                break;
+            case 8:
+                if (obstacle->anim_set && obstacle->anim_state == 0) {
+                    done = 0;
+                    for (j = 0; !done && j < 2; j++) {
+                        character = Player[j];
+                        if (character && !character->dead && character->player.character_context != 0x2c && character->player_controlled &&
+                            character->supporting_platform_id != -1) {
+                            object = obstacle->anim_set->objects;
+                            k = 0;
+                            while (!done && k < obstacle->anim_set->num_objects) {
+                                platform = ((OBSTACLEOBJECT *)object->data)->platform;
+                                if (platform != -1 && character->supporting_platform_id == platform) {
+                                    done = 1;
+                                } else {
+                                    k++;
+                                    object++;
+                                }
+                            }
+                        }
+                    }
+                    if (done) {
+                        Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                    }
+                }
+                break;
+            case 5:
+                if (blocked) {
+                    break;
+                }
+                if (obstacle->finish_type == 1) {
+                    if (!GameAnimSet_Playing(obstacle->anim_set)) {
+                        if (Obstacle_TriggersFinished(obstacle)) {
+                            Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                        }
+                    } else if (GameAnimSet_IsAnimationReset(obstacle->trigger_set)) {
+                        Obstacle_Stop(NULL, obstacle);
+                    }
+                } else if (obstacle->anim_state == 0 && Obstacle_TriggersFinished(obstacle)) {
+                    if (world->level_idx == 0x15 && obstacle == LevGizObst[0] && !CarWashHack) {
+                        break;
+                    }
+                    if (obstacle->level_pickup == 1 && obstacle->anim_set) {
+                        if (world->level_idx == 0x93) {
+                            if (!GameAnimSet_GetVisibility(obstacle->anim_set)) {
+                                break;
+                            }
+                        } else if (world->level_idx == 0x8c) {
+                            if (GameAnimSet_GetVisibility(obstacle->anim_set) != 2) {
+                                break;
+                            }
+                        }
+                    }
+                    Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                }
+                break;
+            case 6:
+                if (blocked) {
+                    break;
+                }
+                if (obstacle->being_used) {
+                    Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                    obstacle->door_close_timer = obstacle->door_close_delay;
+                    obstacle->being_used = 0;
+                } else if (obstacle->anim_state == 0) {
+                    obstacle->door_close_timer = obstacle->door_close_delay;
+                } else if (obstacle->anim_state == 2) {
+                    if (obstacle->door_close_timer > 0.0f) {
+                        obstacle->door_close_timer -= FRAMETIME;
+                        if (obstacle->door_close_timer <= 0.0f) {
+                            if (obstacle->flags & 0x10) {
+                                Obstacle_Reset(world, obstacle, NULL, 0);
+                            } else {
+                                Obstacle_PlayBackwards(NULL, obstacle);
+                            }
+                        }
+                    } else if (obstacle->flags & 0x10) {
+                        Obstacle_Reset(world, obstacle, NULL, 0);
+                    }
+                }
+                break;
+            case 7:
+                if (blocked) {
+                    break;
+                }
+                done = 0;
+                j = 0;
+                while (!done && j < 6) {
+                    if (obstacle->trigger_chains[j].chain != -1 &&
+                        world->chain_phase[obstacle->trigger_chains[j].chain] != obstacle->trigger_chains[j].phase) {
+                        done = 1;
+                    } else {
+                        j++;
+                    }
+                }
+                if (!done && obstacle->anim_state == 0) {
+                    if (obstacle->level_pickup == 10 && GameTimer.time_elapsed == 0.0f) {
+                        Obstacle_PlayForwards(NULL, obstacle, 0, 0);
+                    } else {
+                        Obstacle_PlayForwards(NULL, obstacle, 1, 0);
+                    }
+                }
+                break;
+        }
+        if (obstacle->magnet_spline && obstacle->anim_state && obstacle->anim_state != 2) {
+            PlaySfx("NegC_MagnetCoil", &obstacle->position);
+            character = Obj;
+            for (j = 0; j < HIGHGAMEOBJECT; j++, character++) {
+                if (!character->flags_1fc_bit_0 || !character->character || character->dead || character->id == 60 ||
+                    !(character->character_data->model_flags & 0x10)) {
+                    continue;
+                }
+                point = &((NUVEC *)obstacle->magnet_spline->pts)[1];
+                if (obstacle->magnet_spline->len >= 3 &&
+                    (character->collision_min.y > ((NUVEC *)obstacle->magnet_spline->pts)[2].y || character->collision_max.y < point->y)) {
+                    continue;
+                }
+                dx = point->x - character->collision_position.x;
+                dz = point->z - character->collision_position.z;
+                distance = dx * dx + dz * dz;
+                if (distance < obstacle->range_squared) {
+                    angle = NuAtan2D(dx, dz);
+                    character->movement_direction_x = NU_SIN_LUT(angle);
+                    character->movement_direction_z = NU_COS_LUT(angle);
+                    character->context_target_position = point;
+                    if (!Obstacle_BitSet(obstacle, character->object_id) && character->contact_count && distance < 0.35f * 0.35f &&
+                        ObstacleFabs(character->contact_normal.y) < NU_COS_LUT(80 * 65536 / 360)) {
+                        scale = 1.0f / NuFsqrt(distance);
+                        dx *= scale;
+                        dz *= scale;
+                        if (dx * character->contact_normal.x + dz * character->contact_normal.z < -NU_COS_LUT(10 * 65536 / 360)) {
+                            PlaySfx("NegC_MagnetCoilH", &character->collision_position);
+                            Obstacle_SetBit(obstacle, character->object_id);
+                        }
+                    }
+                }
+            }
+        }
+        if (obstacle->anim_set && obstacle->anim_set->playing) {
+            object = obstacle->anim_set->objects;
+            for (j = 0; j < obstacle->anim_set->num_objects; j++, object++) {
+                if (((OBSTACLEOBJECT *)object->data)->platform != -1 && (((OBSTACLEOBJECT *)object->data)->flags & 8)) {
+                    AddShoveObject(&object->special, ((OBSTACLEOBJECT *)object->data)->platform);
+                } else if (((OBSTACLEOBJECT *)object->data)->flags & 0x200) {
+                    if (GameAnimSet_GetAnimPos(obstacle->anim_set, j) >= 1.0f) {
+                        NuSpecialSetVisibility(&object->special, 0);
+                    } else {
+                        NuSpecialSetVisibility(&object->special, 1);
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern "C" void Obstacles_Draw(WORLDINFO *world) {
     NUVEC position;

@@ -524,8 +524,13 @@ extern "C" int UnderWater(GAMEOBJECT *object) {
 }
 
 extern "C" int IntersectWater(GAMEOBJECT *object) {
-    if ((object->ground_layer != 1 && object->ground_layer != 9) || object->collision_max.y < object->water_height ||
-        object->collision_min.y > object->water_height) {
+    if (object->ground_layer != 1 && object->ground_layer != 9) {
+        return 0;
+    }
+    if (object->collision_max.y < object->water_height) {
+        return 0;
+    }
+    if (object->collision_min.y > object->water_height) {
         return 0;
     }
     return 1;
@@ -680,7 +685,7 @@ static int StepBackFromTarget(GAMEOBJECT *object) {
 
 static int Pushing(GAMEOBJECT *object, u16 *angle, int *material) {
     if (object->player_controlled && object->player.pad->input_magnitude > 0.0f && object->contact_count &&
-        NuFabs(object->contact_normal.y) < NU_COS_LUT(g_unk0064d2e0 * 65536 / 360)) {
+        MoveFabs(object->contact_normal.y) < NU_COS_LUT(g_unk0064d2e0 * 65536 / 360)) {
         int input_angle = GetInputAngle(object, object->player.pad);
         int contact_angle = NuAtan2D(object->contact_normal.x, object->contact_normal.z);
         int difference = RotDiff(input_angle, contact_angle);
@@ -6545,7 +6550,7 @@ static void UnRoll(GAMEOBJECT *object) {
 
 static void FUN_004984e0(GAMEOBJECT *object) {
     if (object->player.character_context == 51) {
-        if (object->player.pad->input_magnitude >= object->character_data->game_character->run_speed - 0.1f) {
+        if (object->player.pad->input_magnitude >= (object->character_data->game_character->run_speed - 0.1f)) {
             object->player.character_context = 50;
             object->player.context_animation = 3;
         } else {
@@ -8201,7 +8206,7 @@ extern "C" void ShoveObjectSysReset(void) {
     shovesys.count = 0;
 }
 
-extern "C" void AddShoveObject(NUHSPECIAL *special, int platform) {
+extern "C" void AddShoveObject(NUHSPECIAL *special, u16 platform) {
     NUMTX *matrix;
     if (shovesys.count < 16) {
         shovesys.objects[shovesys.count].special = special;

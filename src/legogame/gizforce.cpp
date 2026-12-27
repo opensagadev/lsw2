@@ -72,7 +72,7 @@ extern "C" {
     void NewBuzz(void *pad, float duration);
     int SphereSphereOverlap(NUVEC *a, float radius_a, NUVEC *b, float radius_b);
     void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position);
-    void AddShoveObject(NUHSPECIAL *special, int platform);
+    void AddShoveObject(NUHSPECIAL *special, u16 platform);
     int UnderPlayerControl(GAMEOBJECT *object);
     extern int Done_AnyForce;
     extern PART *g_unk006620c4; /* the part that hits a force object */
@@ -3145,7 +3145,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         }
         if (force->platform != -1 && NuSpecialGetVisibilityFn(&force->special) && NuSpecialGetInstAnim(&force->special) != NULL &&
             NuSpecialGetInstAnim(&force->special)->playing && (config->flags & 0x400) == 0) {
-            AddShoveObject(&force->special, (u16)force->platform);
+            AddShoveObject(&force->special, force->platform);
         }
         if (Player[0] != NULL && Player[0]->player.gizforce_los_info != NULL) {
             Player[0]->player.gizforce_los_info->times[i] += FRAMETIME;
