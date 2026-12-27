@@ -29,7 +29,7 @@ typedef struct area_data_s {
     i16 minikit_id;           /* 0x28, a character of the list */
     u8 flags;                 /* 0x2a */
     unsigned char unknown_2b;
-    int buildup_target[2];             /* 0x2c, coins that fill the bar, in the story and in free play */
+    unsigned int buildup_target[2];    /* 0x2c, coins that fill the bar, in the story and in free play */
     u16 challenge_trial_time;          /* 0x34, seconds */
     i8 cheat_index;                    /* 0x36, in Cheat, what the red brick gives; -1 for none */
     u8 level_count;                    /* 0x37 */
