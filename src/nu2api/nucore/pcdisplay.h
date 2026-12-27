@@ -100,7 +100,7 @@ struct PCDISPLAY {
 
 extern PCDISPLAY pc_display;
 
-/* One compiled effect slot (the exe has ten, pc_effects, 0x2f0 bytes each); see
+/* One compiled effect slot (the exe has 92, pc_effects, 0x2f0 bytes each); see
  * PCCreateEffects. Only the fields found so far. */
 struct ID3DXEffect;
 struct nurndritem_s;
@@ -186,6 +186,7 @@ enum {
     PCFX_KSPECULAR = 72,
     PCFX_KCOSPOWER = 73,
     PCFX_AMBIENTCOLOUR = 74,
+    PCFX_INCANDESCENTCOLOUR = 75,
     PCFX_GAUSSIAN0 = 76,
     PCFX_GAUSSIAN1 = 77,
     PCFX_HIPASS = 78,
@@ -215,14 +216,21 @@ struct PCEFFECT {
     void Release(void);
     void SetVector(int index, const void *vector);
     int Create(const void *data, UINT size, int type, void *pool, const PCEFFECTINFO *info);
-    int ReturnOne(struct nurndritem_s *item, void *arg);
+    int FUN_005ac0a0(int type, void *pool, const PCEFFECTINFO *info);
+    void FUN_005acae0(struct nurndritem_s *item);
+    int FUN_005adf90(struct nurndritem_s *item, void *arg);
+    int FUN_005ae000(struct nurndritem_s *item, void *arg);
     int Begin(struct nurndritem_s *item, void *arg);
     int End(struct nurndritem_s *item, void *arg);
+    void FUN_005aefa0(struct nurndritem_s *item);
+    void FUN_005af170(struct nurndritem_s *item);
     void OnLostDevice(void);
     void OnResetDevice(void);
+    PCEFFECTINFO *FUN_005af370(int current);
+    void FUN_005af3a0(void);
 };
 
-extern PCEFFECT pc_effects[10];
+extern PCEFFECT pc_effects[92];
 
 extern "C" int pc_intel_extreme_graphics; /* pcapi.cpp: Intel chips get a simpler bloom */
 extern IDirect3DTexture9 *pc_white_texture;

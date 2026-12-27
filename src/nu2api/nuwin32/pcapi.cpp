@@ -98,6 +98,70 @@ extern "C" int PCGetHwFeature(int feature) {
     }
 }
 
+/* Turns a feature on or off, if the card supports it; -1 leaves it as it is. */
+extern "C" void Set_global_RenderSetting(int feature, int value) {
+    if (value == -1) {
+        return;
+    }
+    switch (feature) {
+        case 0:
+            if (pc_feature_3513e1c) {
+                g_unk0369d550 = value;
+            }
+            break;
+        case 1:
+            if (pc_hw_feature_1_supported) {
+                pc_hw_feature_1 = value;
+            }
+            break;
+        case 2:
+            if (pc_shadow_map_supported) {
+                pc_shadow_map_enabled = value;
+            }
+            break;
+        case 3:
+            if (pc_extra_targets_supported) {
+                pc_extra_targets_enabled = value;
+            }
+            break;
+        case 4:
+            if (pc_hw_feature_4_supported) {
+                pc_hw_feature_4 = value;
+            }
+            break;
+        case 5:
+            if (pc_hw_feature_5_supported) {
+                pc_hw_feature_5 = value;
+            }
+            break;
+        case 6:
+            if (pc_depth_texture_supported) {
+                pc_depth_texture_enabled = value;
+            }
+            break;
+        case 7:
+            if (pc_hw_feature_7_supported) {
+                pc_hw_feature_7 = value;
+            }
+            break;
+        case 8:
+            if (pc_hw_feature_8_supported) {
+                pc_hw_feature_8 = value;
+            }
+            break;
+        case 9:
+            if (pc_feature_3513e3c) {
+                pc_feature_3513dd0 = value;
+            }
+            break;
+        case 10:
+            if (pc_hw_feature_10_supported) {
+                pc_hw_feature_10 = value;
+            }
+            break;
+    }
+}
+
 /* Sets a feature's support and state together. Case 2 sets feature 9's flags (in the
  * original too). */
 extern "C" void PCSetHwFeature(int feature, int value) {
@@ -146,4 +210,10 @@ extern "C" void PCSetHwFeature(int feature, int value) {
             pc_hw_feature_10_supported = value;
             pc_hw_feature_10 = value;
     }
+}
+
+extern int pc_unknown_618af4;
+
+int FUN_0059ece0(void) {
+    return pc_unknown_618af4;
 }

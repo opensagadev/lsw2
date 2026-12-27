@@ -141,6 +141,8 @@ typedef struct nugeomvbset_s {
 /* The int the morph's draw reads past the set (cl: at 0x2c + 4n, as the original reads it). */
 #define NUGEOMVBSET_COUNT(vbset, n) (*(int *)((char *)(vbset) + 0x2c + (n) * 4))
 
+#define NUGEOM_VB_MAX 8
+
 typedef struct nugeom_s {
     struct nugeom_s *next;
     NUMTL *mtl;
@@ -156,10 +158,24 @@ typedef struct nugeom_s {
     unsigned int ib;      /* the index buffer's id, then the buffer */
     unsigned int pcflags; /* bit 0: fixed up by FixDisplayGeomCall */
     unsigned int nvb;
-    unsigned int vb[1]; /* nvb of them */
+    unsigned int vb[NUGEOM_VB_MAX]; /* nvb of them */
+    int vtxtype;                    /* 0x68, a NUVT */
+    int tangent_type;               /* 0x6c, what the second stream holds: 0x400, 0x480, 0xc00 or 0xc80 */
 } NUGEOM;
 
-#define NUGEOM_VB_MAX 8
+/* The vertex types (names from the messages about those that have no effect). */
+enum NUVT {
+    NUVT_OFFSET = 0x01,
+    NUVT_BLENDOFFSETS = 0x03,
+    NUVT_PS = 0x11,
+    NUVT_DEBRIS = 0x4b,
+    NUVT_LC1 = 0x51,
+    NUVT_TLTC1 = 0x53,
+    NUVT_TC1 = 0x59,
+    NUVT_SK3TC1 = 0x5d,
+    NUVT_TC2 = 0xd9,
+    NUVT_SK3TC2 = 0xdd,
+};
 
 typedef struct nugeomprim_s {
     struct nugeomprim_s *next;

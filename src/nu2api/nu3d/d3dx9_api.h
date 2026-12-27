@@ -190,7 +190,7 @@ struct ID3DXEffect {
     virtual void __stdcall Slot27(void) = 0;
     virtual void __stdcall Slot28(void) = 0;
     virtual void __stdcall Slot29(void) = 0;
-    virtual void __stdcall Slot30(void) = 0;
+    virtual HRESULT __stdcall SetFloat(const char *hParameter, float f) = 0;
     virtual void __stdcall Slot31(void) = 0;
     virtual HRESULT __stdcall SetFloatArray(const char *hParameter, const float *pf, UINT count) = 0;
     virtual void __stdcall Slot33(void) = 0;
@@ -206,7 +206,7 @@ struct ID3DXEffect {
     virtual void __stdcall Slot43(void) = 0;
     virtual HRESULT __stdcall SetMatrixTranspose(const char *hParameter, const D3DMATRIX *pMatrix) = 0;
     virtual void __stdcall Slot45(void) = 0;
-    virtual void __stdcall Slot46(void) = 0;
+    virtual HRESULT __stdcall SetMatrixTransposeArray(const char *hParameter, const D3DMATRIX *pMatrix, UINT count) = 0;
     virtual void __stdcall Slot47(void) = 0;
     virtual void __stdcall Slot48(void) = 0;
     virtual void __stdcall Slot49(void) = 0;

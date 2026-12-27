@@ -143,9 +143,9 @@ static int g_unk0338244c;
 
 static int g_unk00655064 = 1;
 
-static int numtl_shadowblend[4];
+int numtl_shadowblend[4];
 
-static float numtl_shadowblend_params[4];
+float numtl_shadowblend_params[4];
 
 static NUMTL *g_unk037fd4f0;
 

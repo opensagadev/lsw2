@@ -6,6 +6,7 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include <shlobj.h>
 #include <wbemidl.h>
+#include <float.h>
 #include <stdio.h>
 extern "C" {
 #include "nu2api/nucore/nulang.h"
@@ -27,7 +28,21 @@ extern "C" {
 
     extern int pc_render_inactive;
 
-    extern int pc_config_table[24];
+    extern int pc_config_table[19];
+    extern int shader_model;
+    int NuAToI(char *string);
+    void NuFileGetCurrentDirectory(char *path);
+    void NuFileGetCurrentPath(char *path);
+    void NuFileSetCurrentDirectory(char *path);
+    int ConfigReadUserSettings(char *file);
+    int ConfigReadUserTable(char *file, int *table);
+    int ConfigReadGameSettings(void);
+    int ConfigReadGameTable(int *table);
+    void ConfigRestoreDefaults(void);
+    void api_pc_initialise(char **names1, char **names2, char **padnames);
+    int PCCreateVertexDeclarations(void);
+    void PCInitPlatform(HWND hwnd, HINSTANCE instance);
+    extern int g_unk0065d164;
 
     bool PcCheckGamePermissions(bool report);
 
@@ -1707,6 +1722,14 @@ TOGGLEKEYS PcToggleKeys = {sizeof(TOGGLEKEYS), 0};
 
 FILTERKEYS PcFilterKeys = {sizeof(FILTERKEYS), 0};
 
+/* Lets the floating-point errors of the mask raise exceptions. */
+extern "C" void PCUnmaskFloatExceptions(unsigned int mask) {
+    unsigned int old = _controlfp(0, 0);
+    unsigned int value = old & ~mask;
+
+    _controlfp(value, _MCW_EM);
+}
+
 /* Restores the sticky, toggle and filter keys settings (restore true), or turns off their
  * hotkeys where the feature itself is off, so they can't interrupt the game: Microsoft's
  * sample from "Disabling Shortcut Keys in Games". */
@@ -2056,6 +2079,66 @@ extern "C" int PCProcessMessages(void) {
     return 1;
 }
 
+/* Loads the configuration: defaults from the window size, then nuconfig.txt from the user folder, else the game folder;
+ * then applies the multisample, mode, window and quality settings. */
+extern "C" void PCLoadNuConfig(void) {
+    char olddir[160];
+    int read_settings;
+    char curpath[160];
+    int values;
+
+    memset(pc_config_table, -1, sizeof(pc_config_table));
+    pc_config_table[4] = 10;
+    pc_config_table[3] = 32;
+    pc_config_table[1] = PcWindowHeight;
+    pc_config_table[0] = PcWindowWidth;
+    pc_config_table[2] = 60;
+    pc_config_table[6] = 7;
+    pc_config_table[5] = 7;
+    pc_config_table[4] = 7;
+    pc_config_table[7] = 0;
+    pc_config_table[9] = 0;
+    pc_config_table[17] = 0;
+    pc_config_table[16] = 1;
+    pc_config_table[18] = 0;
+    read_settings = ConfigReadUserSettings("nuconfig.txt");
+    values = ConfigReadUserTable("nuconfig.txt", pc_config_table);
+    NuFileGetCurrentDirectory(olddir);
+    NuFileGetCurrentPath(curpath);
+    NuFileSetCurrentDirectory("");
+    ConfigReadGameSettings();
+    if (values == -1) {
+        ConfigReadGameTable(pc_config_table);
+    }
+    if (read_settings == -1) {
+        ConfigRestoreDefaults();
+    }
+    NuFileSetCurrentDirectory(olddir);
+    if (pc_config_table[9] == -1) {
+        pc_config_table[9] = 0;
+    }
+    pc_display.SetMultisampleChecked(pc_config_table[9]);
+    pc_display.SetRequestedMode(pc_config_table[0], pc_config_table[1], 0);
+    pc_display.SetRequestedWindowed(pc_display.requested_windowed);
+    PcMousePlayer = pc_config_table[7];
+    if (pc_config_table[8] == -1) {
+        PCSetQualityLevel(20);
+    } else {
+        PCSetQualityLevel(pc_config_table[8]);
+    }
+    api_pc_initialise(NULL, NULL, NULL);
+}
+
+static char g_unk0369d078[MAX_PATH];
+
+/* The folder for application data that all users share. */
+static char *FUN_0059b730(void) {
+    if (SHGetFolderPathA(NULL, CSIDL_COMMON_APPDATA, NULL, 0, g_unk0369d078) >= 0) {
+        return g_unk0369d078;
+    }
+    return NULL;
+}
+
 static char pc_user_folder[MAX_PATH];
 
 extern "C" char *PcGetUserFolder(void) {
@@ -2063,6 +2146,90 @@ extern "C" char *PcGetUserFolder(void) {
         return pc_user_folder;
     }
     return NULL;
+}
+
+/* Reads size bytes of the file name in directory: under the user's "<company>\<title>\" folder if flags is 1. */
+int FUN_0059b790(const char *name, const char *directory, int flags, void *data, int size) {
+    char path[256];
+    FILE *fp;
+
+    if (flags == 1) {
+        strcpy(path, PcGetUserFolder());
+        strcat(path, "\\");
+        strcat(path, PcCompanyName);
+        strcat(path, "\\");
+        strcat(path, PcGameTitle);
+        strcat(path, "\\");
+        strcat(path, directory);
+    } else {
+        strcpy(path, directory);
+    }
+    strcat(path, name);
+    fp = fopen(path, "rb");
+    if (fp == NULL) {
+        return 0;
+    }
+    fread(data, size, 1, fp);
+    fclose(fp);
+    return 1;
+}
+
+/* Writes size bytes to the file name in directory, as above. */
+int FUN_0059b8c0(const char *name, const char *directory, int flags, void *data, int size) {
+    char path[256];
+    FILE *fp;
+
+    if (flags == 1) {
+        strcpy(path, PcGetUserFolder());
+        strcat(path, "\\");
+        strcat(path, PcCompanyName);
+        strcat(path, "\\");
+        strcat(path, PcGameTitle);
+        strcat(path, "\\");
+        strcat(path, directory);
+    } else {
+        strcpy(path, directory);
+    }
+    strcat(path, name);
+    fp = fopen(path, "wb");
+    if (fp == NULL) {
+        return 0;
+    }
+    fwrite(data, size, 1, fp);
+    fclose(fp);
+    return 1;
+}
+
+/* Writes the game's folder under the shared application data to path, and makes it if it is missing. */
+void FUN_0059b9f0(char *path) {
+    DWORD attributes;
+
+    strcpy(path, FUN_0059b730());
+    strcat(path, "\\");
+    strcat(path, PcCompanyName);
+    strcat(path, "\\");
+    strcat(path, PcGameTitle);
+    attributes = GetFileAttributesA(path);
+    strcat(path, "\\");
+    if (attributes == INVALID_FILE_ATTRIBUTES) {
+        SHCreateDirectoryExA(NULL, path, NULL);
+    }
+}
+
+/* The same under the user's application data: where the saves go. */
+extern "C" void FUN_0059ba90(char *path) {
+    DWORD attributes;
+
+    strcpy(path, PcGetUserFolder());
+    strcat(path, "\\");
+    strcat(path, PcCompanyName);
+    strcat(path, "\\");
+    strcat(path, PcGameTitle);
+    attributes = GetFileAttributesA(path);
+    strcat(path, "\\");
+    if (attributes == INVALID_FILE_ATTRIBUTES) {
+        SHCreateDirectoryExA(NULL, path, NULL);
+    }
 }
 
 char pc_user_file_dir[256];
@@ -2226,6 +2393,8 @@ extern "C" bool PcCheckGamePermissions(bool report) {
 
 int pc_unknown_618af4 = -1;
 
+extern int pc_hw_feature_5;
+
 extern int pc_feature_3513e1c;
 
 extern int pc_feature_3513dd0;
@@ -2239,35 +2408,6 @@ extern int pc_hw_feature_1_supported;
 extern "C" int PCGetHwFeature(int feature);
 
 extern "C" void PCSetHwFeature(int feature, int value);
-
-/* Checks the device each frame: a device that can be reset is reset; a driver error or
- * anything unexpected closes the game. */
-extern "C" void PCCheckDevice(void) {
-    HRESULT result;
-
-    if (pc_app_active == 0 && pc_render_inactive == 0) {
-        return;
-    }
-    result = PCDeviceTestCooperativeLevel();
-    if (result < 0) {
-        switch (result) {
-            case D3DERR_DEVICELOST:
-                break;
-            case D3DERR_DEVICENOTRESET:
-                pc_display.CreateOrResetDevice();
-                break;
-            case D3DERR_DRIVERINTERNALERROR:
-
-                FUN_0059c2f0("Internal driver error. Aplication will now shut down. Please restart");
-                SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
-                break;
-            default:
-                FUN_0059c2f0("Unknown Error. Aplication will now shut down. Please restart");
-                SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
-                break;
-        }
-    }
-}
 
 int pc_hw_feature_allowed[11];
 
@@ -2324,4 +2464,164 @@ extern "C" void PCDetectHardwareFeatures(void) {
     if (PCGetHwFeature(53) || PCGetHwFeature(52)) {
         pc_display.SetCreated(0);
     }
+}
+
+/* Picks the shader model that the card has. A card without pixel shaders 1.1 gets software vertex processing if it has 1.0
+ * or is an Intel chip, else a message in the game's language. Then the hardware features that each model allows, the
+ * input, the effects and the vertex declarations. memset clears the block of features from pc_hw_feature_5 on. */
+extern "C" int PCInitGraphicsCaps(void) {
+    HRESULT hr;
+    D3DADAPTER_IDENTIFIER9 adapter;
+
+    // NOLINTNEXTLINE(clang-diagnostic-fortify-source): the game clears the variables after this one with it
+    memset(&pc_hw_feature_5, 0, 0x98);
+    pc_display.InitializeFactory();
+    PCDetectGpuVendor();
+    if (pc_display.caps.VertexShaderVersion >= D3DVS_VERSION(1, 1) && pc_display.caps.PixelShaderVersion >= D3DPS_VERSION(1, 1)) {
+        shader_model = 1;
+    }
+    if (pc_display.caps.VertexShaderVersion >= D3DVS_VERSION(2, 0) && pc_display.caps.PixelShaderVersion >= D3DPS_VERSION(2, 0)) {
+        shader_model = 2;
+    }
+    if (pc_display.caps.VertexShaderVersion > D3DVS_VERSION(2, 0) && pc_display.caps.PixelShaderVersion > D3DPS_VERSION(2, 0)) {
+        shader_model = 3;
+    }
+    if (pc_display.caps.VertexShaderVersion >= D3DVS_VERSION(3, 0) && pc_display.caps.PixelShaderVersion >= D3DPS_VERSION(3, 0)) {
+        shader_model = 4;
+    }
+    if (shader_model == 0) {
+        if (pc_display.caps.PixelShaderVersion >= D3DPS_VERSION(1, 0)) {
+            pc_display.force_software = 1;
+            shader_model = 1;
+        } else {
+            hr = pc_display.d3d->GetAdapterIdentifier(0, 0, &adapter);
+            if (hr == 0 && adapter.VendorId == 0x8086) {
+                pc_display.force_software = 1;
+                shader_model = 1;
+            }
+        }
+    }
+    if (shader_model == 0) {
+        switch (NuLanguageGet()) {
+            case 2: /* French */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Impossible de lancer ce jeu sur votre ordinateur.\nUne carte graphique compatible avec Pixel "
+                                          "Shaders v.1.1 est n\351cessaire.\nLe jeu va maintenant \352tre ferm\351.");
+                break;
+            case 4: /* German */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Das Spiel kann auf diesem System leider nicht ausgef\374hrt werden.\nDu brauchst eine Pixel "
+                                          "Shader v1.1-kompatible Grafikkarte.\nDas Spiel wird nun beendet.");
+                break;
+            case 5: /* Italian */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Purtroppo, il tuo sistema non \350 in grado di eseguire il gioco.\n\310 necessaria una scheda "
+                                          "video che supporti Pixel Shaders v1.1.\nIl gioco verr\340 chiuso.");
+                break;
+            case 3: /* Spanish */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Lo sentimos, pero tu ordenador no puede ejecutar este juego.\nSe necesita una tarjeta "
+                                          "gr\341fica compatible con Pixel Shaders v1.1.\nEl juego finalizar\341 ahora.");
+                break;
+            case 8: /* Danish */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Beklager, men din maskine kan ikke k\370re dette spil.\nDen skal have et grafikkort der "
+                                          "underst\370tter Pixel Shaders v1.1.\nSpillet vil nu blive lukket.");
+                break;
+            case 6: /* Dutch */
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Helaas is je pc niet geschikt voor dit spel.\nJe hebt een grafische kaart met Pixel Shaders "
+                                          "v1.1-ondersteuning nodig.\nHet spel wordt nu afgesloten.");
+                break;
+            default:
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Sorry, but your machine is unable to run this game.\nIt requires a graphics card which supports "
+                                          "Pixel Shaders v1.1.\nThe game will now exit.");
+                break;
+        }
+    }
+    PCSetHwFeature(10, 1);
+    PCSetHwFeature(8, 1);
+    if (shader_model >= 2) {
+        PCSetHwFeature(0, 1);
+        PCSetHwFeature(5, 1);
+        PCSetHwFeature(1, 1);
+        PCSetHwFeature(6, 1);
+        PCSetHwFeature(4, 1);
+    }
+    if (shader_model >= 3) {
+        PCSetHwFeature(3, 1);
+    }
+    if (pc_display.caps.NumSimultaneousRTs > 0 && shader_model >= 3) {
+        PCSetHwFeature(2, 1);
+    }
+    PCDetectHardwareFeatures();
+    PCInitPlatform(pc_hwnd, pc_hinstance);
+    PCCreateEffects();
+    PCCreateVertexDeclarations();
+    SetCursor(NULL);
+    d3dShowCursor(FALSE);
+    d3dSetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    return 1;
+}
+
+/* Whether two or more NVIDIA cards draw together. */
+int FUN_0059c230(void) {
+    return pc_nv_driver_ok;
+}
+
+/* Checks the device each frame: a device that can be reset is reset; a driver error or
+ * anything unexpected closes the game. */
+extern "C" void PCCheckDevice(void) {
+    HRESULT result;
+
+    if (pc_app_active == 0 && pc_render_inactive == 0) {
+        return;
+    }
+    result = PCDeviceTestCooperativeLevel();
+    if (result < 0) {
+        switch (result) {
+            case D3DERR_DEVICELOST:
+                break;
+            case D3DERR_DEVICENOTRESET:
+                pc_display.CreateOrResetDevice();
+                break;
+            case D3DERR_DRIVERINTERNALERROR:
+
+                FUN_0059c2f0("Internal driver error. Aplication will now shut down. Please restart");
+                SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
+                break;
+            default:
+                FUN_0059c2f0("Unknown Error. Aplication will now shut down. Please restart");
+                SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
+                break;
+        }
+    }
+}
+
+/* Takes one argument of the command line; 0 if it isn't one of the platform's. */
+int FUN_0059c300(int argc, char **argv) {
+    if (NuStrICmp(*argv, "FULLSCREEN") == 0) {
+        pc_display.SetRequestedWindowed(0);
+    } else if (NuStrICmp(*argv, "RES") == 0) {
+        argv++;
+        argc--;
+        PcWindowWidth = NuAToI(*argv);
+        argv++;
+        argc--;
+        PcWindowHeight = NuAToI(*argv);
+    } else if (NuStrICmp(*argv, "SKIPDEBUGMSG") == 0) {
+        PCNativeWarningDebugState.SetDebugEnabled(0);
+    } else if (NuStrICmp(*argv, "NONUAUDIO") == 0) {
+        g_unk0065d164 = 0;
+    } else if (NuStrICmp(*argv, "DEBUGVS") == 0) {
+        pc_display.force_software = 1;
+    } else if (NuStrICmp(*argv, "DEBUGPS") == 0) {
+        pc_display.force_ref = 1;
+    } else if (NuStrICmp(*argv, "WIREFRAME") == 0) {
+        pc_display.fill_mode = 2;
+    } else {
+        return 0;
+    }
+    return 1;
 }

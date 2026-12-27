@@ -67,12 +67,12 @@ void FUN_00563f60(int count, VARIPTR *buff, VARIPTR buffend);
 void FUN_00571bf0(VARIPTR *buff, VARIPTR buffend);
 void FUN_005808f0(VARIPTR *buff, VARIPTR buffend);
 void FUN_00596490(void *sfxfileinfo, int sfxfilemax);
-void FUN_0059b560(void);
+extern "C" void PCLoadNuConfig(void);
 int FUN_0059bce0(const char *caption, const char *message);
 void FUN_0059bcf0(char *title);
 void FUN_0059bd00(const char *company, const char *title);
 void FUN_0059bd20(int value);
-void FUN_0059bf40(void);
+extern "C" int PCInitGraphicsCaps(void);
 static void FUN_005a59a0(const char *format, ...);
 
 extern CD3DInput nu_keyboard_owner;
@@ -414,12 +414,12 @@ extern "C" int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...) {
     }
     pc_display.SetRequestedWindowed(windowed_val);
     pc_display.multithreaded = multithreaded;
-    FUN_0059b560();
+    PCLoadNuConfig();
     if (!CreateGameWindow(pc_hinstance, pc_show_command)) {
         exit(1);
     }
     NuRndrQueueInit(ptr, *end);
-    FUN_0059bf40();
+    PCInitGraphicsCaps();
     Set_global_RenderSetting(1, PCGetConfigValue(0xa));
     Set_global_RenderSetting(0, PCGetConfigValue(0xb));
     Set_global_RenderSetting(8, PCGetConfigValue(0xc));

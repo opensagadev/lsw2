@@ -43,6 +43,7 @@ typedef struct PC_NATIVE_DEBUG_STATE {
     PC_NATIVE_DEBUG_STATE(void);
     ~PC_NATIVE_DEBUG_STATE(void);
     void Shutdown(void);
+    void SetDebugEnabled(unsigned char value);
     void Initialize(void);
     void InitializeHeader(void);
     void UpdateGeometry(void);
@@ -51,6 +52,11 @@ typedef struct PC_NATIVE_DEBUG_STATE {
 extern "C" {
     extern PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
     void PCNativeErrorPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
+    void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
+    void PCNativeMessagePrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
+    void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, int x, int y, unsigned int colour, const char *format, ...);
+    void PCNativeDebugFormat(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
+    void PCNativeD3DWarningPrint(PC_NATIVE_DEBUG_STATE *state, HRESULT result, const char *format, ...);
     void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
 }
 

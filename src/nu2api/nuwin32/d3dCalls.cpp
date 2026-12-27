@@ -1222,8 +1222,8 @@ void NuPCVideoScreenDump(char *fname, int unused, float x, float y, int number, 
     d3dRelease((IUnknown **)&dst);
 }
 
-/* The ten effect slots. */
-PCEFFECT pc_effects[10];
+/* The effect slots. */
+PCEFFECT pc_effects[92];
 float pc_quality_float = 20.0f;
 
 int pc_feature_3513e1c;

@@ -19,11 +19,18 @@ char PCNativeDebugOutputBuffer[2048];
 
 char PCNativeDebugFormatBuffer[2048];
 
-/* The vertices' constructor, which the constructor's vector constructor iterator calls. */
-// PC_NATIVE_DEBUG_VERTEX::PC_NATIVE_DEBUG_VERTEX
+PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE(void) {
+    enabled = 1;
+    write_log = 0;
+    unknown_004 = 0;
+    unknown_008 = 0;
+    unknown_00c = 0;
+    log_file = 0;
+}
 
-/* The compiler's own helper, not project code: a library entry, left out of the count. */
-// `vector constructor iterator'
+PC_NATIVE_DEBUG_STATE::~PC_NATIVE_DEBUG_STATE(void) {
+    Shutdown();
+}
 
 void PC_NATIVE_DEBUG_STATE::Shutdown(void) {
     if (!initialised) {
@@ -65,6 +72,10 @@ void PC_NATIVE_DEBUG_STATE::Initialize(void) {
     }
 }
 
+void PC_NATIVE_DEBUG_STATE::SetDebugEnabled(unsigned char value) {
+    enabled = value;
+}
+
 void PC_NATIVE_DEBUG_STATE::InitializeHeader(void) {
     header.third = header.first = header.second = -1;
     header.font_size = 12;
@@ -74,6 +85,21 @@ void PC_NATIVE_DEBUG_STATE::InitializeHeader(void) {
     header.high_colour = 0xff889180;
     header.low_colour = 0xff2d3128;
     header.inner_colour = 0xff3e4637;
+}
+
+/* Sends the message to the debugger. */
+extern "C" void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
+    va_list args;
+
+    if (format != NULL) {
+        va_start(args, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, args);
+        va_end(args);
+    }
+    sprintf(PCNativeDebugOutputBuffer, "NUDEBUG: %s", PCNativeDebugFormatBuffer);
+    if (state->enabled) {
+        OutputDebugStringA(PCNativeDebugOutputBuffer);
+    }
 }
 
 /* Shows the message in a box and quits. */
@@ -91,6 +117,19 @@ extern "C" void PCGraphicsFatalDiagnostic(PC_NATIVE_DEBUG_STATE *state, const ch
     MessageBoxA(pc_hwnd, PCNativeDebugOutputBuffer, "Fatal Error!", MB_ICONERROR);
     raise(SIGABRT);
     _exit(3);
+}
+
+/* Shows the message in a box. */
+extern "C" void PCNativeMessagePrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
+    va_list args;
+
+    if (format != NULL) {
+        va_start(args, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, args);
+        va_end(args);
+    }
+    sprintf(PCNativeDebugOutputBuffer, "\n%s\n", PCNativeDebugFormatBuffer);
+    MessageBoxA(pc_hwnd, PCNativeDebugOutputBuffer, "", MB_ICONWARNING);
 }
 
 /* Shows the message with Abort (quit), Retry (break into the debugger) and Ignore, then
@@ -134,6 +173,47 @@ extern "C" void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *f
     }
 
     sprintf(PCNativeDebugOutputBuffer, "NUWARNING: %s\r\n", PCNativeDebugFormatBuffer);
+    OutputDebugStringA(PCNativeDebugOutputBuffer);
+    if (state->write_log && state->log_file != 0) {
+        NuFileWriteString(state->log_file, PCNativeDebugOutputBuffer);
+    }
+}
+
+/* These two only format the message: the drawing is missing. */
+extern "C" void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, int x, int y, unsigned int colour, const char *format, ...) {
+    va_list args;
+
+    if (format != NULL) {
+        va_start(args, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, args);
+        va_end(args);
+    }
+}
+
+extern "C" void PCNativeDebugFormat(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
+    va_list args;
+
+    if (format != NULL) {
+        va_start(args, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, args);
+        va_end(args);
+    }
+}
+
+extern "C" const char *WINAPI DXGetErrorString9A(HRESULT result);
+extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT result);
+
+/* Sends the message with what the Direct3D result means to the debugger and the log. */
+extern "C" void PCNativeD3DWarningPrint(PC_NATIVE_DEBUG_STATE *state, HRESULT result, const char *format, ...) {
+    va_list args;
+
+    if (format != NULL) {
+        va_start(args, format);
+        vsprintf(PCNativeDebugFormatBuffer, format, args);
+        va_end(args);
+    }
+    sprintf(PCNativeDebugOutputBuffer, "NUD3DWARNING: %s, DirectDescription: %s, %s\r\n", PCNativeDebugFormatBuffer,
+            DXGetErrorString9A(result), DXGetErrorDescription9A(result));
     OutputDebugStringA(PCNativeDebugOutputBuffer);
     if (state->write_log && state->log_file != 0) {
         NuFileWriteString(state->log_file, PCNativeDebugOutputBuffer);
