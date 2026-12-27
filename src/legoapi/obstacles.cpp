@@ -5,10 +5,15 @@
 
 #include "legoapi/gameanim.h"
 #include "legoapi/gizforce.h"
+#include "legoapi/gamepads.h"
+#include "legoapi/pushblocks.h"
+#include "legoapi/spinners.h"
+#include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
 #include "legogame/gamecam.h"
+#include "legogame/levels.h"
 #include "legogame/torpedo.h"
 
 extern "C" {
@@ -20,6 +25,11 @@ extern "C" {
 
     extern int FreePlay;
     extern int g_unk0066ac58;
+    extern OBSTACLE *LevGizObst[];
+    int BuildIt_AtStart(struct GIZBUILDIT *buildit);
+    int BuildIt_AtEnd(struct GIZBUILDIT *buildit);
+    void HitForceJudder(void);
+    void NuSpecialUpdate(NUHSPECIAL *special);
     extern unsigned char LevPickup[];
     void BuildIt_TurnOff(struct GIZBUILDIT *buildit);
     void BuildIt_SetToStart(struct GIZBUILDIT *buildit, int a, int b);
@@ -353,6 +363,98 @@ extern "C" void Obstacle_SetRepeating(OBSTACLE *obstacle, int repeating) {
     }
 }
 
+extern "C" void Obstacles_Init(WORLDINFO *world) {
+    OBSTACLE *obstacle;
+    OBSTACLE *other;
+    OBSTACLE *nearest;
+    GAMEANIMOBJ *object;
+    NUVEC position;
+    NUVEC min;
+    NUVEC max;
+    float distance;
+    float nearest_distance;
+    int i;
+    int j;
+
+    memset(world->chain_phase_count, 0, sizeof(world->chain_phase_count));
+    memset(world->chain_phase, 0, sizeof(world->chain_phase));
+    for (i = 0; i < world->obstacle_count; i++) {
+        obstacle = world->obstacles[i];
+        if (obstacle->lever != NULL) {
+            position = *(NUVEC *)obstacle->lever->pts;
+            min.x = position.x - 0.6f;
+            min.y = position.y - 0.6f;
+            min.z = position.z - 0.6f;
+            max.x = position.x + 0.6f;
+            max.y = position.y + 0.6f;
+            max.z = position.z + 0.6f;
+            nearest_distance = 1.0f;
+            nearest = NULL;
+            for (j = 0; j < world->obstacle_count; j++) {
+                other = world->obstacles[j];
+                if (j != i && other->anim_set != NULL && other->anim_set->num_objects == 2 && other->trigger_set == NULL &&
+                    other->unknown_77 == 3 && other->finish_type == 2 && other->position.x >= min.x && other->position.x <= max.x &&
+                    other->position.y >= min.y && other->position.y <= max.y && other->position.z >= min.z && other->position.z <= max.z) {
+                    distance = NuVecDistSqr(&other->position, &position, NULL);
+                    if (distance < nearest_distance) {
+                        nearest_distance = distance;
+                        nearest = other;
+                    }
+                }
+            }
+            if (nearest != NULL) {
+                if (obstacle->flags & 4) {
+                    nearest->flags |= 0x200;
+                    if (nearest->unknown_87 == -1) {
+                        nearest->needed_for = obstacle;
+                    }
+                } else if (obstacle->flags & OBSTACLE_NEEDS_PULLER) {
+                    nearest->flags |= 0x400;
+                    if (nearest->unknown_87 == -1) {
+                        nearest->needed_for = obstacle;
+                    }
+                } else if (obstacle->flags & 0x1000) {
+                    nearest->flags |= 0x1000000;
+                    if (nearest->unknown_87 == -1) {
+                        nearest->needed_for = obstacle;
+                    }
+                } else if (obstacle->flags & 0x10000) {
+                    nearest->flags |= 0x2000000;
+                    if (nearest->unknown_87 == -1) {
+                        nearest->needed_for = obstacle;
+                    }
+                }
+            }
+        }
+        if (obstacle->chain_phase + 1 > world->chain_phase_count[obstacle->chain]) {
+            world->chain_phase_count[obstacle->chain] = obstacle->chain_phase + 1;
+        }
+        obstacle->unknown_8b_6 = 0;
+        obstacle->has_free_play_objects = 0;
+        if (obstacle->anim_set != NULL) {
+            GameAnimSet_Reset(obstacle->anim_set);
+            object = obstacle->anim_set->objects;
+            for (j = 0; j < obstacle->anim_set->num_objects; j++, object++) {
+                if (object->instanim != NULL) {
+                    ((OBSTACLEOBJECT *)object->data)->position = *(NUVEC *)&object->instanim->mtx._30;
+                } else {
+                    ((OBSTACLEOBJECT *)object->data)->position = *NuSpecialGetPos(&object->special);
+                }
+                if (object->instanim != NULL && object->anim != NULL) {
+                    if (((OBSTACLEOBJECT *)object->data)->flags & OBSTACLEOBJECT_NOT_FREE_PLAY) {
+                        obstacle->has_free_play_objects = 1;
+                    } else {
+                        obstacle->unknown_8b_6 = 1;
+                    }
+                }
+            }
+        }
+        if (obstacle->finish_type == 1) {
+            GameAnimSet_SetRepeating(obstacle->anim_set, 1);
+        }
+    }
+}
+
 extern "C" void Obstacles_FixUp(WORLDINFO *world) {
     OBSTACLE *obstacle;
     GAMEANIMOBJ *object;
@@ -551,6 +653,192 @@ extern "C" OBSTACLE *ObstacleChains_FindPhase(WORLDINFO *world, int chain, int p
         *count = found;
     }
     return first;
+}
+
+static int Obstacle_ChainBackwards(WORLDINFO *world, OBSTACLE *obstacle) {
+    int phase = obstacle->chain_phase - 1;
+    OBSTACLE *previous = ObstacleChains_FindPhase(world, obstacle->chain, phase, NULL);
+
+    if (previous != NULL) {
+        Obstacle_SetVisibility(obstacle, 0);
+        Obstacle_Reset(world, obstacle, NULL, 0);
+        if (obstacle->buildit != NULL) {
+            BuildIt_SetToStart(obstacle->buildit, 0, 0);
+        }
+        Obstacle_SetVisibility(previous, 1);
+        Obstacle_ResetForce(world, previous);
+        if (previous->buildit != NULL) {
+            BuildIt_SetToStart(previous->buildit, 0, 0);
+        }
+        previous->unknown_5c = previous->unknown_60;
+        GameAnimSet_JumpToAnimPos(previous->anim_set, 1.0f);
+        GameAnimSet_EvalAnim(previous->anim_set);
+        GameAnimSet_SetTFactor(previous->anim_set, -1.0f);
+        GameAnimSet_Play(previous->anim_set);
+        world->chain_phase[obstacle->chain] = phase;
+        return 1;
+    }
+    return 0;
+}
+
+static GIZSPINNER *Spinner_FindFromObstacle(WORLDINFO *world, OBSTACLE *obstacle) {
+    int i;
+
+    for (i = 0; i < world->spinner_count; i++) {
+        if (world->spinners[i].obstacle == obstacle) {
+            return &world->spinners[i];
+        }
+    }
+    return NULL;
+}
+
+static int PushBlock_HasObstacle(OBSTACLE **obstacles, OBSTACLE *obstacle) {
+    int i;
+
+    if (obstacles != NULL) {
+        for (i = 0; i < 6; i++, obstacles++) {
+            if (*obstacles != NULL && *obstacles == obstacle) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" void ObstacleChains_Update(WORLDINFO *world) {
+    OBSTACLE *obstacle;
+    OBSTACLE *found;
+    PUSH_BLOCK *block;
+    NUMTX *matrix;
+    GAMEANIMOBJ *object;
+    GIZSPINNER *spinner;
+    float amount;
+    int ready;
+    int next;
+    int i;
+    int j;
+
+    for (i = 0; i < world->obstacle_count; i++) {
+        obstacle = world->obstacles[i];
+        if (obstacle->chain == -1 || obstacle->invisible || obstacle->disabled) {
+            continue;
+        }
+        ready = 0;
+        if (obstacle->flags & 0x4000) {
+            obstacle->flags &= ~0x4000;
+            ready = 1;
+        } else {
+            if (FreePlay && obstacle->anim_set != NULL && obstacle->has_free_play_objects) {
+                object = obstacle->anim_set->objects;
+                for (j = 0; j < obstacle->anim_set->num_objects; j++, object++) {
+                    if (((OBSTACLEOBJECT *)object->data)->flags & OBSTACLEOBJECT_NOT_FREE_PLAY) {
+                        object->instanim->playing = 0;
+                        object->instanim->ltime = object->end_frame;
+                    }
+                }
+            }
+            if (obstacle->anim_set != NULL && GameAnimSet_IsAnimationFinished(obstacle->anim_set, obstacle->flags & 0x200000)) {
+                if (obstacle->has_spinner) {
+                    spinner = Spinner_FindFromObstacle(WORLD, obstacle);
+                    if (spinner != NULL && spinner->flags & SPINNER_RESETS) {
+                        Spinner_SetToStart(spinner);
+                        spinner->flags &= ~SPINNER_RESETS;
+                        ready = 1;
+                    }
+                } else if (obstacle->buildit == NULL || BuildIt_AtEnd(obstacle->buildit)) {
+                    ready = 1;
+                }
+            } else if ((obstacle->anim_set == NULL || obstacle->anim_set->num_animated == 0) && obstacle->buildit != NULL &&
+                       BuildIt_AtEnd(obstacle->buildit)) {
+                ready = 1;
+            }
+        }
+        if (ready) {
+            if (obstacle->flags & 0x8000) {
+                for (j = 0; j < world->push_block_count; j++) {
+                    block = &world->push_blocks[j];
+                    if (PushBlock_HasObstacle(block->snap_obstacles, obstacle)) {
+                        SetAnimFrame(&block->force->special, 1.0f);
+                        matrix = NuSpecialGetInstanceMtx(&block->force->special);
+                        matrix->_30 = block->snap_positions->x;
+                        matrix->_31 = block->snap_positions->y;
+                        matrix->_32 = block->snap_positions->z;
+                        matrix = NuSpecialGetDrawMtx(&block->force->special);
+                        matrix->_30 = block->snap_positions->x;
+                        matrix->_31 = block->snap_positions->y;
+                        matrix->_32 = block->snap_positions->z;
+                        NuSpecialUpdate(&block->force->special);
+                        block->snapped = 0;
+                        ResetSinglePushBlock(world, block, -1);
+                        ResetSinglePushBlockHeight(world, block, j);
+                    }
+                }
+            }
+            next = obstacle->next_phase;
+            if (next == -1) {
+                next = obstacle->chain_phase + 1;
+                if (obstacle->level_pickup != 0) {
+                    switch (world->level_idx) {
+                        case 0x71:
+                            HitForceJudder();
+                            GameCam_NewShake(GameCam, 0.75f, 0.75f, 1.0f);
+                            NewRumbleAllPlayers(0.75f, 0.0f, 2);
+                            break;
+                        case 0x58:
+                            NewRumbleAllPlayers(1.0f, 0.2f, 0);
+                            amount = qrand() < 0x8000 ? -1.0f : 1.0f;
+                            GameCam_Judder(GameCam, amount, 2, NULL);
+                            break;
+                        case 0x4f:
+                            if (obstacle->level_pickup == 1 && next == 2 && qrand() < 0x5555) {
+                                next = 4;
+                            }
+                            break;
+                    }
+                }
+            }
+            found = ObstacleChains_FindPhase(world, obstacle->chain, next, NULL);
+            if (found != NULL) {
+                Obstacle_SetVisibility(obstacle, 0);
+                Obstacle_Reset(world, obstacle, NULL, 1);
+                if (obstacle->buildit != NULL) {
+                    BuildIt_TurnOff(obstacle->buildit);
+                }
+                Obstacle_SetVisibility(found, 1);
+                Obstacle_ResetForce(world, found);
+                if (found->buildit != NULL) {
+                    BuildIt_SetToStart(found->buildit, 0, 0);
+                }
+                found->unknown_5c = found->unknown_60;
+                world->chain_phase[obstacle->chain] = next;
+                if (next == 0 && world->level_idx == 0x93 && obstacle->chain == 9) {
+                    Obstacle_Reset(world, LevGizObst[1], NULL, 0);
+                }
+            } else if (GameAnimSet_GetVisibility(obstacle->anim_set) && obstacle->unknown_5c > 0.0f) {
+                obstacle->unknown_5c -= FRAMETIME;
+                if (obstacle->unknown_5c <= 0.0f) {
+                    Obstacle_ChainBackwards(world, obstacle);
+                }
+            } else if (UpdateLevChainChar(obstacle->chain)) {
+                Obstacle_SetVisibility(obstacle, 0);
+            }
+        } else {
+            if (obstacle->anim_set != NULL && GameAnimSet_IsAnimationReset(obstacle->anim_set)) {
+                if (obstacle->buildit != NULL && !BuildIt_AtEnd(obstacle->buildit)) {
+                    continue;
+                }
+            } else if ((obstacle->anim_set != NULL && obstacle->anim_set->num_animated != 0) || obstacle->buildit == NULL ||
+                       !BuildIt_AtStart(obstacle->buildit)) {
+                continue;
+            }
+            if (obstacle->unknown_5c > 0.0f) {
+                obstacle->unknown_5c -= FRAMETIME;
+                if (obstacle->unknown_5c <= 0.0f) {
+                    Obstacle_ChainBackwards(world, obstacle);
+                }
+            }
+        }
+    }
 }
 
 extern "C" void ObstacleChains_Reset(WORLDINFO *world) {

@@ -21,6 +21,7 @@ struct WORLDINFO_s;
 #define SPINNER_PASSIVE 0x8  /* no character can push it */
 #define SPINNER_UNKNOWN_10 0x10
 #define SPINNER_OVER_PLATFORM 0x800
+#define SPINNER_RESETS 0x2000 /* it goes back once its obstacle is open */
 #define SPINNER_ONLY_FORWARDS 0x4000
 #define SPINNER_ONLY_BACKWARDS 0x8000
 
@@ -47,8 +48,8 @@ typedef struct GIZSPINNER_s {
     unsigned char unknown_32[2];
     float timer; /* 0x34 */
     unsigned char unknown_38[0x44 - 0x38];
-    float floor_height; /* 0x44 */
-    unsigned char unknown_48[4];
+    float floor_height;          /* 0x44 */
+    struct obstacle_s *obstacle; /* 0x48, what it opens */
 } GIZSPINNER;
 
 typedef char check_GIZSPINNER_size[sizeof(GIZSPINNER) == 0x4c ? 1 : -1];
@@ -59,6 +60,7 @@ extern "C" {
     void Spinners_Reset(struct WORLDINFO_s *world);
     GIZSPINNER *Spinner_Find(struct WORLDINFO_s *world, NUVEC *position, int passive);
     GIZSPINNER *Spinner_FindBySpecialName(struct WORLDINFO_s *world, char *name);
+    void Spinner_SetToStart(GIZSPINNER *spinner);
     int Spinner_Spin(GIZSPINNER *spinner, int direction);
 #ifdef __cplusplus
 }

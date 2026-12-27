@@ -1887,7 +1887,7 @@
     {"name": "Obstacle_Find", "symbol": "_Obstacle_Find", "address": "0x004ab880", "units": ["src/legoapi/obstacles.cpp"], "target_size": 80, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_FindTorpedoMachine", "symbol": "_Obstacle_FindTorpedoMachine", "address": "0x004ab8d0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 162, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_FindFromHSpecial", "symbol": "_Obstacle_FindFromHSpecial", "address": "0x004ab980", "units": ["src/legoapi/obstacles.cpp"], "target_size": 134, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004aba10", "symbol": "", "address": "0x004aba10", "units": [], "target_size": 167, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "Obstacle_ResetForce", "symbol": "?Obstacle_ResetForce@@YAXPAUWORLDINFO_s@@PAUobstacle_s@@@Z", "address": "0x004aba10", "units": ["src/legoapi/obstacles.cpp"], "target_size": 167, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_Reset", "symbol": "_Obstacle_Reset", "address": "0x004abac0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 453, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_AtStart", "symbol": "_Obstacle_AtStart", "address": "0x004abc90", "units": ["src/legoapi/obstacles.cpp"], "target_size": 24, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_Finished", "symbol": "_Obstacle_Finished", "address": "0x004abcb0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 46, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -1902,7 +1902,7 @@
     {"name": "Obstacle_SetToStart", "symbol": "_Obstacle_SetToStart", "address": "0x004abf80", "units": ["src/legoapi/obstacles.cpp"], "target_size": 34, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_SetRepeating", "symbol": "_Obstacle_SetRepeating", "address": "0x004abfb0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "fun_004abfd0", "symbol": "", "address": "0x004abfd0", "units": [], "target_size": 6299, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004ad870", "symbol": "", "address": "0x004ad870", "units": [], "target_size": 773, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "Obstacles_Init", "symbol": "_Obstacles_Init", "address": "0x004ad870", "units": ["src/legoapi/obstacles.cpp"], "target_size": 773, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacles_FixUp", "symbol": "_Obstacles_FixUp", "address": "0x004adb80", "units": ["src/legoapi/obstacles.cpp"], "target_size": 131, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacle_TriggersFinished", "symbol": "_Obstacle_TriggersFinished", "address": "0x004adc10", "units": ["src/legoapi/obstacles.cpp"], "target_size": 144, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Obstacles_Reset", "symbol": "_Obstacles_Reset", "address": "0x004adca0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 396, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -1911,8 +1911,8 @@
     {"name": "ObstacleChain_GetPhase", "symbol": "_ObstacleChain_GetPhase", "address": "0x004adfb0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 17, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ObstacleChain_SetPhase", "symbol": "_ObstacleChain_SetPhase", "address": "0x004adfd0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 498, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ObstacleChains_FindPhase", "symbol": "_ObstacleChains_FindPhase", "address": "0x004ae1d0", "units": ["src/legoapi/obstacles.cpp"], "target_size": 107, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_004ae240", "symbol": "", "address": "0x004ae240", "units": [], "target_size": 336, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004ae390", "symbol": "", "address": "0x004ae390", "units": [], "target_size": 1463, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "Obstacle_ChainBackwards", "symbol": "?Obstacle_ChainBackwards@@YAHPAUWORLDINFO_s@@PAUobstacle_s@@@Z", "address": "0x004ae240", "units": ["src/legoapi/obstacles.cpp"], "target_size": 336, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "ObstacleChains_Update", "symbol": "_ObstacleChains_Update", "address": "0x004ae390", "units": ["src/legoapi/obstacles.cpp"], "target_size": 1463, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "fun_004ae950", "symbol": "", "address": "0x004ae950", "units": [], "target_size": 5040, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_004afd00", "symbol": "", "address": "0x004afd00", "units": [], "target_size": 3387, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "ObstacleChains_Reset", "symbol": "_ObstacleChains_Reset", "address": "0x004b0a40", "units": ["src/legoapi/obstacles.cpp"], "target_size": 51, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6207,12 +6207,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738210,
-    "exact_match_bytes": 712075,
-    "exact_match_percent": 40.96599375219335,
-    "fuzzy_coverage_percent": 55.78799385574818,
+    "exact_match_bytes": 714814,
+    "exact_match_percent": 41.123569649236856,
+    "fuzzy_coverage_percent": 55.94556975279169,
     "functions": 6202,
-    "exact_functions": 3941,
+    "exact_functions": 3945,
     "different_functions": 391,
-    "unwritten_functions": 1870
+    "unwritten_functions": 1866
   }
 }

@@ -484,6 +484,7 @@ address,symbol,size,ctype,unit
 0x0042f550,_NumberForceObjects,,,
 0x00430460,_FindForceBlowUp,,,
 0x00430680,_FUN_00430680,,,
+0x00430f00,_HitForceJudder,,,
 0x00431200,_ReleaseForce,,,
 0x00431b00,_ResetForceLineOfSight,,,
 0x004325f0,_BlowUpForceObject,,,
@@ -1457,6 +1458,7 @@ address,symbol,size,ctype,unit
 0x004ab880,_Obstacle_Find,80,,legoapi/obstacles.cpp
 0x004ab8d0,_Obstacle_FindTorpedoMachine,162,,legoapi/obstacles.cpp
 0x004ab980,_Obstacle_FindFromHSpecial,134,,legoapi/obstacles.cpp
+0x004aba10,legoapi/obstacles.cpp:?Obstacle_ResetForce@@YAXPAUWORLDINFO_s@@PAUobstacle_s@@@Z,167,,
 0x004abac0,_Obstacle_Reset,453,,legoapi/obstacles.cpp
 0x004abc90,_Obstacle_AtStart,24,,legoapi/obstacles.cpp
 0x004abcb0,_Obstacle_Finished,46,,legoapi/obstacles.cpp
@@ -1470,6 +1472,7 @@ address,symbol,size,ctype,unit
 0x004abf60,_Obstacle_SetToEnd,28,,legoapi/obstacles.cpp
 0x004abf80,_Obstacle_SetToStart,34,,legoapi/obstacles.cpp
 0x004abfb0,_Obstacle_SetRepeating,21,,legoapi/obstacles.cpp
+0x004ad870,_Obstacles_Init,773,,legoapi/obstacles.cpp
 0x004adb80,_Obstacles_FixUp,131,,legoapi/obstacles.cpp
 0x004adc10,_Obstacle_TriggersFinished,144,,legoapi/obstacles.cpp
 0x004adca0,_Obstacles_Reset,396,,legoapi/obstacles.cpp
@@ -1478,6 +1481,8 @@ address,symbol,size,ctype,unit
 0x004adfb0,_ObstacleChain_GetPhase,17,,legoapi/obstacles.cpp
 0x004adfd0,_ObstacleChain_SetPhase,498,,legoapi/obstacles.cpp
 0x004ae1d0,_ObstacleChains_FindPhase,107,,legoapi/obstacles.cpp
+0x004ae240,legoapi/obstacles.cpp:?Obstacle_ChainBackwards@@YAHPAUWORLDINFO_s@@PAUobstacle_s@@@Z,336,,
+0x004ae390,_ObstacleChains_Update,1463,,legoapi/obstacles.cpp
 0x004b0a40,_ObstacleChains_Reset,51,,legoapi/obstacles.cpp
 0x004b0a80,_Obstacles_OpenAllDoors,11,,legoapi/obstacles.cpp
 0x004b0a90,_DrawPanel3DObject,271,,legoapi/gamemessages.cpp
@@ -1700,6 +1705,7 @@ address,symbol,size,ctype,unit
 0x004ccb90,_ObjIsTargetSpeeder,62,,legogame/speederchase.cpp
 0x004ccbd0,_SpeedersDroppedBack,44,,legogame/speederchase.cpp
 0x004cd500,_SpeederChaseATATInOutMul,70,,legogame/speederchase.cpp
+0x004cdc10,_Spinner_SetToStart,,,
 0x004cdd40,_Spinners_Reset,327,,legoapi/spinners.cpp
 0x004cde90,_Spinner_Find,149,,legoapi/spinners.cpp
 0x004cdf30,_Spinner_FindBySpecialName,103,,legoapi/spinners.cpp
