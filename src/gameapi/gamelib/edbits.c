@@ -119,6 +119,10 @@ void edbitsDrawDiagonalCross(float cx, float cy, float cz, float d, unsigned int
     }
 }
 
+int edbitsLookupSoundFX(char *name) {
+    return -1;
+}
+
 void edbitsDrawOvalTilted(NUVEC *pos, float rx, float rz, unsigned int color, NUMTL *mtl, int rotz, int roty) {
     NUVEC p[2];
     int i;

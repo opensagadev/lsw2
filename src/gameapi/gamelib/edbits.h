@@ -44,6 +44,9 @@ void edbitsDrawOvalTilted(NUVEC *pos, float rx, float rz, unsigned int color, NU
 void edbitsDrawCircleTilted(NUVEC *pos, float rad, unsigned int color, NUMTL *mtl, int rotz, int roty);
 void edbitsDrawTorus(NUVEC *pos, float r1, float r2, float r3, unsigned int color, NUMTL *mtl);
 void edbitsDrawSphere(NUVEC *pos, float r, unsigned int colour, NUMTL *mtl);
+int edbitsLookupSoundFX(char *name);
+void edbitsSoundPlay(NUVEC *position, int sound_id);
+char *edbitsGetSoundName(int index);
 int edbitsLookupInstance(char *name, NUGSCN *base_scene);
 
 #endif

@@ -146,7 +146,6 @@ int PcCtlMouseKeyUsed(int player, int which) {
     int *used;
     int *cur;
     int n;
-    int i;
     int off;
 
     result = 0;
@@ -160,11 +159,8 @@ int PcCtlMouseKeyUsed(int player, int which) {
     off = player == 1 ? 24 : 0;
     cur = &PcInputCur1.v[off];
     used = &PcControlUsed[off];
-    for (n = 0; n < 4; n++) {
-        for (i = 0; i < 6; i++) {
-            if (*used == 0) {
-                break;
-            }
+    for (n = 0; n < 24; n++) {
+        if (*used != 0) {
             if (*cur > lo && *cur < hi) {
                 result = 1;
             }
