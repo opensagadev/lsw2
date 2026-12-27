@@ -664,7 +664,7 @@ extern "C" void AddPickupEffects(PICKUP *pickup, GAMEOBJECT *object, int score) 
             gamemsg_score = score;
             message = AddGameMessage(NULL, &pickup->position, AreaPickupScale, &position, scale, 0, 0, 0, 0x12d, COINMSGTIME);
             if (message && (WORLD->area_index == 0x1c || WORLD->area_index == 0x1b)) {
-                message->type = 5;
+                message->id = 5;
             }
         }
     }
@@ -867,7 +867,7 @@ extern "C" void MiniKitDetector(NUVEC *position) {
     gamemsg_align = 4;
     message = AddGameMessage("\xc2\xa4", position, 0.6f, NULL, 0.0f, 0xff, 0xff, 0xff, 0x83, 0.0f);
     if (message) {
-        message->type = 7;
+        message->id = 7;
     }
 }
 
@@ -1236,7 +1236,7 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
                             gamemsg_delay = AddCoinDelay[player];
                             message = AddGameMessage(NULL, position, 1.0f, &to, message_scale, 0, 0, 0, 0x12d, COINMSGTIME);
                             if (message && WORLD->area_index == 0x1b) {
-                                message->type = 5;
+                                message->id = 5;
                             }
                         }
                     }

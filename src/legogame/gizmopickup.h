@@ -65,6 +65,7 @@ typedef struct pickup_s {
 typedef struct player_coin_packet_s {
     unsigned int coins; /* 0x00 */
     float scale;        /* 0x04 */
+    i16 i_obj;          /* 0x08, the coin that is drawn at the counter */
 } PLAYER_COIN_PACKET;
 
 #ifdef __cplusplus

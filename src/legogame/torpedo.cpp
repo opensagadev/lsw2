@@ -397,7 +397,7 @@ extern "C" {
             FUN_00496390(object->player.torpedo->target, 0, &target_position, &target_radius);
             message = AddGameMessage("X", &target_position, g_unk0064f754 * g_unk037007d0, NULL, 0.0f, 255, 0, 255, 0x10c7, 0.0f);
             if (message != NULL) {
-                message->type = 8;
+                message->id = 8;
                 message->alpha = (object->player.glow_alpha * 4.0f) * 128.0f;
             }
         }

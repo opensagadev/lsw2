@@ -40,8 +40,6 @@ extern "C" {
     void SetHint(int hint, int a);
     int Collected(int character);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
-    void DrawPanel3DObjectNoAlpha(float x, float y, float z, float x_scale, float y_scale, float z_scale, int x_rotation, int y_rotation,
-                                  int z_rotation, NUHSPECIAL *special, int layer);
 }
 
 extern "C" int AllMiniKitsDone(void) {
