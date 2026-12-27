@@ -785,7 +785,7 @@ void Unk_00560e40(void) {
 void Unk_00560e50(void) {
 }
 
-void Unk_00560e60(void) {
+void NuMtlSetShaderDescPS(NUMTL *mtl, NUSHADERMTLDESC *desc) {
 }
 
 NUMTL *NuMtlCreate(int cnt) {

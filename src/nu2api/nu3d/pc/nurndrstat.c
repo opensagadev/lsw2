@@ -5,6 +5,8 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/numtx.h"
 
+#include <string.h>
+
 extern int render_buffer_current;
 extern unsigned int render_buffer_a;
 extern unsigned int render_buffer_size;
@@ -83,6 +85,46 @@ void Unk_00573a90(void) {
 }
 
 void Unk_00573aa0(void) {
+}
+
+int NuRndrSetAmbientLight(NUVEC *intensity) {
+    render_state.ambient_intensity = *(NUCOLOUR3 *)intensity;
+    render_state.light_state = NULL;
+    render_state.state.global_id++;
+    render_state.state.lights_id++;
+    return 1;
+}
+
+int NuRndrSetAmbientLightSpecular(NUVEC4 *intensity) {
+    render_state.global_specular = intensity->w;
+    render_state.ambient_intensity.r = intensity->x;
+    render_state.ambient_intensity.g = intensity->y;
+    render_state.ambient_intensity.b = intensity->z;
+    render_state.light_state = NULL;
+    render_state.state.global_id++;
+    render_state.state.lights_id++;
+    return 0;
+}
+
+int NuRndrSetDirectionalLights(NUVEC *dir0, NUCOLOUR3 *intensity0, NUVEC *dir1, NUCOLOUR3 *intensity1, NUVEC *dir2, NUCOLOUR3 *intensity2) {
+    render_state.light_direction[0] = *dir0;
+    render_state.light_direction[1] = *dir1;
+    render_state.light_direction[2] = *dir2;
+    render_state.light_intensity[0] = *intensity0;
+    render_state.light_intensity[1] = *intensity1;
+    render_state.light_intensity[2] = *intensity2;
+    render_state.light_state = NULL;
+    render_state.state.global_id++;
+    render_state.state.lights_id++;
+    return 1;
+}
+
+void NuRndrStateSetSpecularLight(NUMTX *mtx, NUVEC *intensity) {
+    render_state.specular_mtx = *mtx;
+    render_state.specular_intensity = *intensity;
+    render_state.light_state = NULL;
+    render_state.state.global_id++;
+    render_state.state.lights_id++;
 }
 
 int NuRndrStateUpdateCameraState(void) {
@@ -164,6 +206,14 @@ i32 Unk_00573f10(void) {
     return 0;
 }
 
+void RndrStateCopyGlobalState(NUGLOBALRNDRSTATE *state) {
+    *state = render_state;
+    state->fog_state = NULL;
+    state->camera_state = NULL;
+    state->light_state = NULL;
+    state->konst_state = NULL;
+}
+
 __inline void RndrStateResetGlobalState(NUGLOBALRNDRSTATE *state) {
     state->const_alpha_enabled = 0;
     state->const_tint_enabled = 0;
@@ -205,6 +255,13 @@ static __inline void *RndrStateBuildFogState(NUGLOBALRNDRSTATE *local_state) {
 
 void *Unk_00574000(void) {
     return (void *)&render_state;
+}
+
+void NuRndrStateInit(void) {
+    memset(&render_state, 0, sizeof(render_state));
+    NuMtxSetIdentity(&specular_mtx);
+    NuMtxSetIdentity(&specular_mtx_scaled);
+    specular_power = 1.0f;
 }
 
 void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local_state) {

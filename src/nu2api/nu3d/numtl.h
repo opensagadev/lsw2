@@ -32,7 +32,8 @@ typedef struct numtlattrib_s {
     unsigned int stencil_shadows : 2;
     unsigned int sticky : 1;
     unsigned int mtl_layers : 8;
-    unsigned int pad : 10;
+    unsigned int unknown_54 : 1;
+    unsigned int pad : 9;
 } NUMTLATTRIB;
 
 typedef struct numtlgeomref_s {

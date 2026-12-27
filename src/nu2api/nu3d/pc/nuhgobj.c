@@ -19,6 +19,9 @@
 NUHGOBJ *NuGHGLoad(char *fname, VARIPTR *opbuff, VARIPTR end);
 
 void d3dCreateIndexBuffer(int length, int usage, int format, int pool, void **ib, void *unknown);
+NUGEOM *FUN_0057af30(NUGEOM *src);
+NUGOBJ *NuGobjCreate(void);
+NUGEOM *FUN_0057b270(void *src);
 void d3dCreateTextureFromMemory(void *data, int size, void **tex);
 
 void PCFrameLock(void);
@@ -29,6 +32,17 @@ int num_hgobjs;
 void d3dCreateCubeTextureFromMemory(void *data, int size, void **tex);
 
 int nughg_version = 0x3032554e; /* "NU20" */
+
+NUHGOBJ *NuHGobjCreate(void) {
+    NUHGOBJ *hgobj = NuMemAllocFn(sizeof(NUHGOBJ), ".\\pc\\nuhgobj.c", 163);
+    memset(hgobj, 0, sizeof(NUHGOBJ));
+    hgobj->loadtype = 0;
+    hgobj->d3d_textures = NULL;
+    hgobj->vertex_buffers = NULL;
+    num_hgobjs++;
+    hgobj->tbrdist = 1.0f;
+    return hgobj;
+}
 
 static void NuHGobjDestroyLoaded(NUHGOBJ *hgobj) {
     MEMORYSTATUS ms;
@@ -92,6 +106,59 @@ void NuHGobjDestroy(NUHGOBJ *hgobj) {
     }
     memset(hgobj, 0, sizeof(NUHGOBJ));
     PCFrameUnlock();
+}
+
+void NuHGobjPOIMtx(NUHGOBJ *hgobj, unsigned char poi_ix, NUMTX *world_mtx, NUMTX *mtx_array, NUMTX *mtx) {
+    NUPOINTOFINTEREST *poi = &hgobj->points_of_interest[hgobj->poi_ixs[poi_ix]];
+    NuMtxMulVU0(mtx, &poi->offset, &mtx_array[poi->parent_joint_ix]);
+    NuMtxMulVU0(mtx, mtx, world_mtx);
+}
+
+void NuHGobjPOIMtxFromIX(NUHGOBJ *hgobj, unsigned char poi_ix, NUMTX *world_mtx, NUMTX *mtx_array, NUMTX *mtx) {
+    NUPOINTOFINTEREST *poi = &hgobj->points_of_interest[poi_ix];
+    if (poi->parent_joint_ix == 0xff) {
+        NuMtxMulVU0(mtx, &poi->offset, world_mtx);
+        return;
+    }
+    NuMtxMulVU0(mtx, &poi->offset, &mtx_array[poi->parent_joint_ix]);
+    NuMtxMulVU0(mtx, mtx, world_mtx);
+}
+
+NUPOINTOFINTEREST *NuHGobjGetPOI(NUHGOBJ *hgobj, unsigned char poi_ix) {
+    if (poi_ix < hgobj->num_poi_ixs) {
+        poi_ix = hgobj->poi_ixs[poi_ix];
+        if (poi_ix != 0xff) {
+            return &hgobj->points_of_interest[poi_ix];
+        }
+    }
+    return NULL;
+}
+
+void NuHGobjJointMtx(NUHGOBJ *hgobj, unsigned char joint_ix, NUMTX *world_mtx, NUMTX *mtx_array, NUMTX *mtx) {
+    NuMtxMulVU0(mtx, &mtx_array[hgobj->joint_ixs[joint_ix]], world_mtx);
+}
+
+NUGOBJ *NuGobjCopy(NUGOBJ *src) {
+    NUGOBJ *gobj = NuGobjCreate();
+    gobj->type = src->type;
+    gobj->r = src->r;
+    gobj->r2 = src->r2;
+    gobj->min = src->min;
+    gobj->max = src->max;
+    gobj->cntr = src->cntr;
+    gobj->cntr_r = src->cntr_r;
+    gobj->cntr_r2 = src->cntr_r2;
+    gobj->flags = src->flags;
+    gobj->exdata.origin = src->exdata.origin;
+    gobj->colourref_size = src->colourref_size;
+    gobj->focolourref_size = src->focolourref_size;
+    if (src->geom != NULL) {
+        gobj->geom = FUN_0057af30(src->geom);
+    }
+    if (src->faceon_geom != NULL) {
+        gobj->geom = FUN_0057b270(src->geom);
+    }
+    return gobj;
 }
 
 /* A point of interest's matrix in the object's space: its offset, times the matrix of
@@ -620,6 +687,21 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
         FixDisplayScene((NUDISPLAYSCENE *)hgo->display_scene_pc, hgo->mtls, NULL, NULL);
     }
     ptr->intaddr = (ptr->intaddr + 0xf) & ~0xf;
+    return hgo;
+}
+
+NUHGOBJ *NuGHGLoad(char *fname, VARIPTR *opbuff, VARIPTR end) {
+    NUHGOBJ *hgo = NULL;
+    VARIPTR ptr;
+    VARIPTR start;
+
+    ptr.intaddr = (opbuff->intaddr + 3) & ~3;
+    if (NuFileLoadBuffer(fname, ptr.voidptr, end.intaddr) > 0) {
+        start = ptr;
+        ptr.intaddr += *start.s32;
+        hgo = NuGHGFixup(start, &ptr, end);
+        *opbuff = ptr;
+    }
     return hgo;
 }
 

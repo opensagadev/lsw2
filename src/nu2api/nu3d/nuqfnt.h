@@ -78,7 +78,7 @@ typedef struct vufnt_s {
     VARIPTR header;
     NUMTL *mtl;
     unsigned int *abgr;
-    void *psdata;
+    struct vufnt_pc_s *psdata;
 } VUFNT;
 
 typedef struct vufnt_pc_s {
@@ -90,6 +90,16 @@ typedef struct vufnt_pc_s {
     float scale_x;
     float scale_y;
 } VUFNT_PC;
+
+/* Print modes. */
+#define NUQFNT_MODE_2D 0x2
+#define NUQFNT_MODE_3D 0x4
+
+/* Flags of a font that is created. */
+#define NUQFNT_OPAQUE 0x2
+#define NUQFNT_3D 0x8
+#define NUQFNT_Z_READ_ONLY 0x20
+#define NUQFNT_Z_BUFFERED 0x40
 
 extern float qfnt_rezscale_w;
 extern float qfnt_rezscale_h;
@@ -107,34 +117,34 @@ extern int NuQFntModeStackIndex;
 extern NUQFNT_CSMODE NuQFntCSModeStack[16];
 extern NUQFNT_PRINTMODE NuQFntModeStack[16];
 
-void NuQFntPushPrintMode(NUQFNT_PRINTMODE newmode);
+void NuQFntPushPrintMode(NUQFNT_PRINTMODE mode);
 void NuQFntPopPrintMode(void);
-void NuQFntSetICGap(NUQFNT *fv, float icgap);
+void NuQFntSetICGap(NUQFNT *font, float ic_gap);
 void NuQFntSetSpaceWidth(NUQFNT *fv, float width);
-NUQFNT_CSMODE NuQFntSetCoordinateSystem(NUQFNT_CSMODE mode);
-void NuQFntPushCoordinateSystem(NUQFNT_CSMODE newmode);
+int NuQFntSetCoordinateSystem(int mode);
+void NuQFntPushCoordinateSystem(int mode);
 void NuQFntPopCoordinateSystem(void);
-NUWCHAR UnicodeToIndexFast(VUCHARIDX *idxtab, int tablesize, NUWCHAR unicode);
-NUWCHAR NuQFntEncodeUnicodeChar(NUQFNT *fv, NUWCHAR c);
-void NuQFntEncodeUnicodeString(NUQFNT *fv, NUWCHAR *txt);
-void NuQFntUTF8toQCode(NUQFNT *fv, char *txtin, NUWCHAR *txtout);
+u16 UnicodeToIndexFast(VUCHARIDX *map, int count, u16 unicode);
+NUWCHAR NuQFntEncodeUnicodeChar(NUQFNT *font, NUWCHAR character);
+void NuQFntEncodeUnicodeString(VUFNT *font, u16 *text);
+void NuQFntUTF8toQCode(NUQFNT *font, char *text, NUWCHAR *encoded);
 float NuQFntPrintLenW(NUQFNT *fv, NUWCHAR *txt);
-float NuQFntPrintLenU(NUQFNT *fv, char *txt);
-float NuQFntHeight(NUQFNT *fv);
-float NuQFntBaseline(NUQFNT *fv);
-void NuQFntSet(NUQFNT *fv);
-void NuQFntSetScale(NUQFNT *fv, float xs, float ys);
-void NuQFntSetColour(NUQFNT *fv, unsigned int abgr);
-void NuQFntDestroy(NUQFNT *fv);
-VUFNT *NuQFntCreate(NUFNT *fnt, int flags, int renderplane, VARIPTR *ptr, VARIPTR buffend);
-int NuQFntReadPS(VUFNT *fv, int tid, int flags, int renderplane, VARIPTR *ptr, VARIPTR buffend);
-NUQFNT *NuQFntRead(char *fname, VARIPTR *ptr, VARIPTR buffend);
-NUQFNT *NuQFntLoadPtr(char *name, char *texname, int unknown3, int unknown4, VARIPTR *ptr, VARIPTR *end);
-void NuQFntInit(VARIPTR *buff, VARIPTR buffend);
-void NuQFntMove(NUQFNT *fv, float x, float y, float z);
-void NuQFntPrintW(NUQFNT *fv, NUWCHAR *txt);
-void NuQFntPrintU(NUQFNT *fv, char *txt);
-void NuQFntPrintEx(NUQFNT *fnt, int x, int y, int origin, char *fmt, ...);
+float NuQFntPrintLenU(VUFNT *font, char *text);
+float NuQFntHeight(NUQFNT *font);
+float NuQFntBaseline(NUQFNT *font);
+void NuQFntSet(VUFNT *font);
+void NuQFntSetScale(NUQFNT *font, float xs, float ys);
+void NuQFntSetColour(NUQFNT *font, unsigned int abgr);
+void NuQFntDestroy(VUFNT *font);
+VUFNT *NuQFntCreate(NUFNT *font, int flags, int options, VARIPTR *buffer, VARIPTR end);
+int NuQFntReadPS(VUFNT *font, int tid, int flags, int renderplane, VARIPTR *buffer, VARIPTR end);
+NUQFNT *NuQFntRead(char *path, VARIPTR *buffer, VARIPTR end);
+NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, int flags, int plane, VARIPTR *buffer, VARIPTR *end);
+void NuQFntInit(VARIPTR *buffer, VARIPTR end);
+void NuQFntMove(VUFNT *font, float x, float y, float z);
+void NuQFntPrintW(NUQFNT *font, NUWCHAR *text);
+void NuQFntPrintU(VUFNT *font, char *text);
+void NuQFntPrintEx(VUFNT *font, int x, int y, int alignment, char *format, ...);
 
 void NuQFntPrintCharW(NUQFNT *fv, NUWCHAR *txt, NUQFNT_PRINTMODE mode);
 

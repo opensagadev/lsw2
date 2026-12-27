@@ -91,3 +91,15 @@ void NuGScnGetSpecial(NUHSPECIAL *spec, NUGSCN *gsc, int i) {
         spec->special_obj = NULL;
     }
 }
+
+int NuGScnFixupTID(NUGSCN *gsc, int tid) {
+    if (tid == -1) {
+        return 0;
+    }
+    return gsc->tids[tid];
+}
+
+unsigned char NuGScnMtlLayerMask(NUGSCN *gsc, unsigned char mask) {
+    gsc->display_list->mtl_layer_mask = mask;
+    return gsc->display_list->mtl_layer_mask;
+}
