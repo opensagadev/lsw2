@@ -67,8 +67,8 @@ extern float PANEL_SCORESCALE;
 extern "C" {
     extern float g_unk00641bbc;
     extern float g_unk00641bd4;
-    extern int g_unk0064c9dc; /* the colour of the texts */
-    extern int g_unk0064c9e0;
+    extern int HubEpisodeRed; /* the colour of the texts */
+    extern int HubEpisodeGreen;
     extern int HubEpisodeBlue;
     void DrawCollection(COLLECT *collect, float x, float y, float size, struct APICHARACTERMODELLIST_s *list, float alpha, int not_loaded);
     extern int hub_from_superstory;
@@ -1245,7 +1245,7 @@ extern "C" void DrawStatusPacket(void) {
                         }
                         DrawPlayerIcon(id, x, scale, 0.0f, size, 0x1c9, slide, slide, 1);
                         SmartTextEx((unsigned char *)TTab[CDataList[id].name_id], 0.0f, g_unk0064f5c8, 1.0f, g_unk0064f5cc, g_unk0064f5cc,
-                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, value * 128.0f);
+                                    g_unk0064f5cc, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, value * 128.0f);
                     }
                 } else {
                     float from = -((1.0f - NuFabs(g_unk00641bbc)) + 1.0f);
@@ -1285,30 +1285,30 @@ extern "C" void DrawStatusPacket(void) {
                             sprintf(text, "%s: %s", TTab[EDataList[packet->episode_id].name_id],
                                     TTab[EDataList[packet->episode_id].text_id]);
                             value = g_unk0064f644 * 0.75f;
-                            SmartTextEx((unsigned char *)text, 0.0f, g_unk0064f63c, 1.0f, value, value, value, 0, g_unk0064c9dc,
-                                        g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                            SmartTextEx((unsigned char *)text, 0.0f, g_unk0064f63c, 1.0f, value, value, value, 0, HubEpisodeRed,
+                                        HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x4a], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == STATUS_STAGE_AREA_COMPLETE) {
                             SmartTextEx((unsigned char *)TTab[0x45], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x46], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == 7) {
                             SmartTextEx((unsigned char *)TTab[0x33c], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644,
-                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064f644, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x33d], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644,
-                                        g_unk0064f644, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        g_unk0064f644, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == 8) {
                             SmartTextEx((unsigned char *)TTab[0x3d], 0.0f, 0.0f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                        g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         } else if (stage == STATUS_STAGE_MISSION) {
                             if (packet->mission_state == MISSION_STATE_COMPLETE) {
                                 red = green = blue = 255;
                                 id = 0x31;
                             } else {
-                                red = g_unk0064c9dc;
-                                green = g_unk0064c9e0;
+                                red = HubEpisodeRed;
+                                green = HubEpisodeGreen;
                                 blue = HubEpisodeBlue;
                                 id = 0x36;
                             }
@@ -1318,10 +1318,10 @@ extern "C" void DrawStatusPacket(void) {
                             SmartTextEx((unsigned char *)(stage == STATUS_STAGE_EPISODE1_COMPLETE   ? TTab[0x1fe]
                                                           : stage == STATUS_STAGE_EPISODE2_COMPLETE ? TTab[0x212]
                                                                                                     : TTab[0x226]),
-                                        0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, g_unk0064c9dc,
-                                        g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0, HubEpisodeRed,
+                                        HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                             SmartTextEx((unsigned char *)TTab[0x47], 0.0f, g_unk0064f640, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644,
-                                        0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
+                                        0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, text_alpha);
                         }
                     }
                 }
@@ -1384,7 +1384,7 @@ extern "C" void DrawStatusPacket(void) {
                     }
                     if (t > 0.0f) {
                         SmartTextEx((unsigned char *)TTab[0x45], 0.0f, g_unk0064f63c, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                    g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, t * 128.0f);
+                                    HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, t * 128.0f);
                     }
                 }
                 if (packet->step == 0) {
@@ -1413,7 +1413,7 @@ extern "C" void DrawStatusPacket(void) {
                         }
                     }
                     SmartTextEx((unsigned char *)TTab[0x4f], 0.0f, 0.05f, 1.0f, g_unk0064f644, g_unk0064f644, g_unk0064f644, 0,
-                                g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, ratio * 128.0f);
+                                HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, ratio * 128.0f);
                     rotation = 65536.0f * (NuFmod(GlobalTimer.time_elapsed, 4.0f) / 4.0f);
                     DrawPanel3DObjectNoAlpha(0.0f, ratio - 1.5f, 1.0f, 1.0f, 1.0f, 1.0f, NU_SIN_LUT(rotation * 2) * 1820.0f, rotation, 0,
                                              &WORLD->level_objects[0x1f2].special, 2);
@@ -1526,11 +1526,11 @@ extern "C" void DrawStatusPacket(void) {
                         }
                         DrawPlayerIcon(6, 0.0f, y + 0.225f, 0.0f, 0.4f, 0x1c9, slide, slide, 1);
                         SmartTextEx((unsigned char *)TTab[CDataList[6].name_id], 0.0f, -0.1f, 1.0f, g_unk0064f5cc, g_unk0064f5cc,
-                                    g_unk0064f5cc, 0, g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, 1.7f, 1, NULL, 0, slide * 128.0f);
+                                    g_unk0064f5cc, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, slide * 128.0f);
                     }
                     if (value > 0.0f) {
                         Text3DEx((unsigned char *)TTab[0x4b], 0.0f, 0.225f, 1.0f, g_unk0064f648, g_unk0064f648, g_unk0064f648, 0,
-                                 g_unk0064c9dc, g_unk0064c9e0, HubEpisodeBlue, value * 128.0f);
+                                 HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, value * 128.0f);
                     }
                 }
                 break;

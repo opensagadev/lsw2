@@ -2206,7 +2206,7 @@
     {"name": "AddStatusMiniKitParts", "symbol": "?AddStatusMiniKitParts@@YAXXZ", "address": "0x004d1560", "units": ["src/legogame/status.cpp"], "target_size": 833, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Status_DrawPromptMenu", "symbol": "_Status_DrawPromptMenu", "address": "0x004d18b0", "units": ["src/legogame/status.cpp"], "target_size": 731, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DrawBonusTime", "symbol": "?DrawBonusTime@@YAXPAUSTATUSPACKET@@MH@Z", "address": "0x004d1b90", "units": ["src/legogame/status.cpp"], "target_size": 460, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "DrawStatusPacket", "symbol": "_DrawStatusPacket", "address": "0x004d1d60", "units": ["src/legogame/status.cpp"], "target_size": 12621, "exact_match": false, "status": "different", "objdiff_percent": 94.3},
+    {"name": "DrawStatusPacket", "symbol": "_DrawStatusPacket", "address": "0x004d1d60", "units": ["src/legogame/status.cpp"], "target_size": 12621, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FinishStatusPacket", "symbol": "_FinishStatusPacket", "address": "0x004d4eb0", "units": ["src/legogame/status.cpp"], "target_size": 380, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateAchievements", "symbol": "_UpdateAchievements", "address": "0x004d5030", "units": ["src/legogame/status.cpp"], "target_size": 26, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateStatusPacket", "symbol": "_UpdateStatusPacket", "address": "0x004d5050", "units": ["src/legogame/status.cpp"], "target_size": 9184, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1229162,
-    "exact_match_percent": 70.59033654345902,
-    "fuzzy_coverage_percent": 94.32786113052549,
+    "exact_match_bytes": 1241783,
+    "exact_match_percent": 71.31515608515897,
+    "fuzzy_coverage_percent": 94.36917584440238,
     "functions": 6201,
-    "exact_functions": 5563,
-    "different_functions": 413,
+    "exact_functions": 5564,
+    "different_functions": 412,
     "unwritten_functions": 225
   }
 }
