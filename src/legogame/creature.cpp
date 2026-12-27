@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/creature.cpp
 #include "legoapi/areas.h"
+#include "legogame/game_deb.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/edsplines.h"
@@ -117,7 +118,6 @@ extern "C" {
     extern VARIPTR characterbuffer_end;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
-    extern int FreePlay;
     extern int MissionMode;
     extern int HIGHGAMEOBJECT;
     extern GAMEOBJECT *Obj;
@@ -133,7 +133,6 @@ extern "C" {
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
     extern NUVEC ShadNorm;
-    extern NUVEC v000;
     extern float animduration_blendouttime;
     extern float TOGGLEHOLDTIME;
     extern float g_unk00641010;
@@ -141,7 +140,6 @@ extern "C" {
     extern float g_unk00641018;
     extern float g_unk0064101c;
     extern float g_unk00641030;
-    extern int VehicleArea;
     extern int g_unk036f60ec;
     extern float g_unk036f60c8;
     extern APICHARACTERMODELLIST *g_unk0066a334;
@@ -169,18 +167,15 @@ extern "C" {
     extern int append;
     extern unsigned char (*LevelCharacterTypeIDFn)(char *name);
 
-    extern GAMEPAD GamePad[];
     extern float g_unk0064d4d4;
     extern float g_unk0064d534;
     extern float g_unk0063c9c0;
     extern float g_unk0063c9c4;
-    extern int Paused;
     extern int drawcharactermodel_locatorsupdated;
     extern int PLAYERCOUNT;
     extern i16 g_unk03706680[];
     extern int g_unk0066a380;
     extern int g_unk0370fed8[2];
-    extern int UsePlayerList;
     extern int Area;
     extern int g_unk03707784;
     extern int netclient;
@@ -195,7 +190,6 @@ extern "C" {
     void ResetCode(GAMEOBJECT *obj);
     float BuildItMul(GAMEOBJECT *obj);
     void AutoWeaponOnOff(GAMEOBJECT *obj);
-    void AddFootSteps(GAMEOBJECT *obj);
     void APIObjectVelocities(GAMEOBJECT *obj);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *obj);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
@@ -203,21 +197,14 @@ extern "C" {
     void ComplexSockPosition(struct socksys_s *sys, NUVEC *position, int, int, SOCKPOSITION *sock);
     int AllMiniKitsDone(void);
     int bgGetProcActive(void);
-    void ReCalculateCompletionPoints(void);
     void DrawPlayerIcon(int id, float x, float y, float z, float size, int frame, float, float, int);
     CHARACTER_MODEL_LAYERS *APICharacterLoaded(int id);
     void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet);
     void ResetCoinPacket(PLAYERCOINPACKET *packet);
 
-    int qrand(void);
     int ShadowInfo(void);
     int EShadowInfo(void);
     void NuRndrAddShadow(NUVEC *position, float radius, int alpha, int xrot, int yrot, int zrot);
-    void ReleaseSpecialAttack(GAMEOBJECT *obj);
-    void ReleaseForce(GAMEOBJECT *obj, int);
-    void ReleaseEat(GAMEOBJECT *obj);
-    void ReleaseBuildIt(GAMEOBJECT *obj, int);
-    void ReleasePush(GAMEOBJECT *obj);
     void ResetForceGlow(PLAYERPACKET *packet);
     void NewTerrPlatformsOff(void);
     void GetSurfaceInfo(GAMEOBJECT *obj, int, float height);
@@ -1177,7 +1164,7 @@ extern "C" void NewBuzz(void *pad, float duration) {
     }
 }
 
-extern "C" void NewBuzzFrames(void *pad, int frames, int ignored) {
+extern "C" void NewBuzzFrames(void *pad, int frames) {
     if (pad != NULL) {
         NuSound3AddRumble(pad, (float)frames / DEFAULTFPS, 0, 0.0f, 0.0f);
     }

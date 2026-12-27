@@ -244,6 +244,7 @@ extern "C" {
 
     void UpdateLevel(WORLDINFO *world);
     void DrawLevel(WORLDINFO *world);
+    extern int Level; /* the level that the game is in */
     void ClearLevelProgress(int area, int restore);
     void StoreLevelProgress(WORLDINFO *world);
 

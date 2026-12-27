@@ -111,7 +111,12 @@ struct numtl_s {
     NUCOLOUR3 ambient;
     NUCOLOUR3 diffuse;
     float power;
-    int unknown_64;
+
+    union {
+        int unknown_64;
+        float unknown_64f;
+    };
+
     float unknown_68; /* scaled for "misc/things.nup" (NuGScnLoadFix) */
     float unknown_6c;
     void **anim_textures;

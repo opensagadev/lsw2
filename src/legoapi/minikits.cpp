@@ -8,6 +8,7 @@ extern "C" {
 }
 
 #include "legoapi/areas.h"
+#include "gameapi/gamelib/apiobject.h"
 #include "legoapi/characters.h"
 #include "legoapi/gamemessages.h"
 #include "legoapi/minikits.h"
@@ -36,7 +37,6 @@ extern "C" {
     extern float pickup_hint_wait;
 
     int Collected(int character);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
 }
 
 extern "C" int AllMiniKitsDone(void) {

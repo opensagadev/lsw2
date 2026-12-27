@@ -90,7 +90,7 @@ typedef char check_BOLT_size[sizeof(BOLT) == 0x124 ? 1 : -1];
 extern "C" {
 #endif
     extern BOLTTYPE g_unk0063b060[GLOBAL_BOLT_TYPES];
-    extern BOLT g_unk03737360[MAX_BOLTS];
+    extern BOLT Bolt[MAX_BOLTS];
 
     void InitBoltTypes(struct WORLDINFO_s *world);
     void ResetBoltTypes(struct WORLDINFO_s *world);

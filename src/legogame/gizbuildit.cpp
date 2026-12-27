@@ -1,5 +1,7 @@
 // from saga-pc src/legoapi/gizbuildit.cpp
 #include "legoapi/audio.h"
+#include "legogame/move.h"
+#include "gameapi/gamelib/apiobject.h"
 #include "legoapi/cheats.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/gizmo.h"
@@ -40,22 +42,17 @@ typedef struct EPISODEAREAS {
 } EPISODEAREAS;
 
 extern "C" {
-    extern NUVEC v001;
-    extern NUVEC v010;
     extern ADDPART Default_ADDPART;
-    extern float g_unk038a7460;
     extern EPISODEAREAS g_unk0064c7c0[3];
     extern int g_unk03706058;
     extern NUHSPECIAL LevHSpecial[];
 
-    int qrand(void);
     void PlaySfx(char *name, NUVEC *position);
     void DeactivateCharacter(char *name);
     GAMEOBJECT *ActivateCharacter(char *name, NUVEC *position, int);
     float FindReflectionNoPlatforms(NUVEC *position);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
     int MatrixReflectionVU0_AXISY(NUMTX *mtx, float height, NUMTX *reflection);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void SetHeadTarget(GAMEOBJECT *object, NUVEC *target, int priority, float unknown_1, float unknown_2, float unknown_3);
     void SetKillPartMom(NUVEC *momentum);
     int ReleaseHearts(void);
@@ -65,12 +62,10 @@ extern "C" {
     void NuMtxGetXAxis(NUMTX *mtx, NUVEC *axis);
     void NuMtxGetYAxis(NUMTX *mtx, NUVEC *axis);
     void NuMtxGetZAxis(NUMTX *mtx, NUVEC *axis);
-    void NewBuzzFrames(void *pad, int frames);
     int GetSettingI(char *text, char *name, int *value);
     int GetSettingF(char *text, char *name, float *value);
     int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes);
     int ExtractMultipleStrings(char *text, char **values, int length, int max, char **end);
-    void ReleaseBuildIt(GAMEOBJECT *object, int finished);
     void BuildIt_Finish(GIZBUILDIT *buildit);
 }
 

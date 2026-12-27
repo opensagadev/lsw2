@@ -124,6 +124,9 @@ extern "C" {
     void ResetForceObjectSingle(GIZFORCE *force, int unknown);
     void BlowUpForceObject(GIZFORCE *force, int unknown_1, int unknown_2);
     void AddForcePickups(GIZFORCE *force, int unknown, NUVEC *position);
+    void HitForceJudder(void);
+    int HitForce(struct GameObject_s *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, struct bolt_s *bolt,
+                 int how, unsigned char *hit_flags);
 
 #ifdef __cplusplus
 }

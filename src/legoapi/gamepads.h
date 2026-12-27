@@ -77,6 +77,7 @@ extern "C" {
     void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
     void NewRumble(void *pad, float amount);
     void NewBuzz(void *pad, float duration);
+    void NewBuzzFrames(void *pad, int frames);
     void NewRumbleAllPlayers(float strength, float duration, int frames);
 #ifdef __cplusplus
 }

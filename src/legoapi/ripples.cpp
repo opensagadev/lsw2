@@ -1,13 +1,13 @@
 // from saga-pc src/legoapi/ripples.cpp
 extern "C" {
 #include "legoapi/ripples.h"
+#include "legoapi/utilities.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nu3d/nurndr.h"
 }
 
 extern "C" {
     extern float FRAMETIME;
-    extern NUVEC v000;
 }
 
 static char RippleEffectNames[2][16] = {"WATEREFFECT", "FORCEFIELD"};

@@ -23,6 +23,9 @@ extern "C" {
 }
 
 #include "legoapi/areas.h"
+#include "legogame/game_deb.h"
+#include "legoapi/levels.h"
+#include "legoapi/explosions.h"
 #include "legoapi/audio.h"
 #include "legoapi/gizmo.h"
 #include "legoapi/cheats.h"
@@ -133,13 +136,11 @@ typedef struct SHOVESYS {
 } SHOVESYS;
 
 extern "C" {
-    extern LEVELDATA LDataList[];
     extern SHOVESYS shovesys;
     extern float shove_extra;
     extern float shovemom;
     extern float shovemax;
     extern int disorientAxis;
-    extern NURAND GAMERAND;
     extern int testlaser_type;
     extern float testlaser_sizew;
     extern float testlaser_sizel;
@@ -188,8 +189,6 @@ extern "C" {
     GAMEOBJECT *GetOtherActivePlayer(GAMEOBJECT *object);
     int GoingForwardsAlongNarrowSock(GAMEOBJECT *object);
     void RememberPlayerIDs(int unknown, int first, int second);
-    void NewTransfer(GAMEOBJECT *from, GAMEOBJECT *to);
-    extern int Level;
     extern float FORCEBLENDTIME;
     extern float ATATJUMPOUTHEIGHTMUL;
     extern float ATATJUMPOUTTIMEMUL;
@@ -202,22 +201,17 @@ extern "C" {
     extern float EShadY;
     extern float FORCEGLOWSPRITESCALE;
     extern int dagobah_training;
-    extern int FreePlay;
     extern float rocket_speed;
     extern float JUMPENDTIME;
     extern float MINFALLTIME;
     extern float map_jabbaawake;
     int GetDefaultIdle(GAMEOBJECT *object);
     void UpdateCharacterIdle(GAMEOBJECT *object);
-    int AddGameDebrisRot(APIDEBRISSYS *system, int type, NUVEC *position, int count, u16 z_rotation, u16 y_rotation);
     void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
-    int ParticlesPerSecond(float per_second, float elapsed);
     float SpeederChaseATATInOutMul(NUVEC *from, NUVEC *to);
     void AICreatureResumeScript(GAMEOBJECT *object);
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);
     int ParticlesPerFrame(float per_second, float elapsed);
-    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
-    void AddExplosion(NUVEC *position, float size, float unknown, GAMEOBJECT *owner, int player, int flags);
     extern OBSTACLE *LevGizObst[];
     extern CHARACTER_CONTEXT_INFO *CInfo;
     extern i16 g_unk0064cf00[][8];
@@ -230,13 +224,11 @@ extern "C" {
     extern NUVEC buck_offset;
     extern float buck_jump_factor;
     extern float buck_jump_time_mul;
-    extern int disable_narrow_socks;
     extern float ALLOWJUMPTIME;
     extern i16 g_unk0064d2dc;
     extern i16 g_unk0064d2e0;
     extern int g_unk0064d2e4;
     extern TURNANIM g_unk0064d2e8[];
-    extern NUVEC v001;
 
     extern i16 NarrowSockException;
     extern float g_unk0063c13c;
@@ -260,11 +252,8 @@ extern "C" {
 
     void ClearPlayerContext(GAMEOBJECT *object, int release_takeover);
     void ResetPlayerContexts(PLAYERPACKET *packet);
-    void NewBuzzFrames(void *pad, int frames);
     void PlayJumpSfx(GAMEOBJECT *object, int type);
     void PlayLandSfx(GAMEOBJECT *object, int type);
-    void AddExplosion(NUVEC *position, float radius, float duration, GAMEOBJECT *object, int player_index, int type);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void AICreatureResumeScript(GAMEOBJECT *object);
     void ResetForceLineOfSight(GAMEOBJECT *object);
     float AnimListFrame(CHARACTER_MODEL_LAYERS *model, int animation, int index);

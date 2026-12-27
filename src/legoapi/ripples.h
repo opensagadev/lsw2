@@ -47,6 +47,17 @@ typedef struct ripple_set_s {
     RIPPLE_NODE *oldest;
 } RIPPLE_SET;
 
+/* How the ripples of one kind look, from the level's file. */
+typedef struct ripple_effect_s {
+    unsigned int start_color; /* 0x00 */
+    unsigned int end_color;   /* 0x04 */
+    float lifetime;           /* 0x08 */
+    float initial_size;       /* 0x0c */
+    float end_size;           /* 0x10 */
+    unsigned char unknown_14[0x28 - 0x14];
+    NUMTL *material; /* 0x28 */
+} RIPPLE_EFFECT;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

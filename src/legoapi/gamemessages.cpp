@@ -5,6 +5,7 @@ extern "C" {
 #include "gameapi/gui/gamemenu/apimenu.h"
 #include "gameapi/gui/gamemenu/apitext.h"
 #include "legoapi/gameobject.h"
+#include "gameapi/gamelib/apiobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/utilities.h"
 #include "nu2api/nu3d/nucamera.h"
@@ -29,9 +30,6 @@ extern "C" {
 #include "legogame/players.h"
 
 extern "C" {
-    extern NUVEC v001;
-    extern int BonusArea;
-    extern int VehicleArea;
     extern int AreaRedBrick;
     extern int BonusWinFlag;
     extern unsigned int BonusCoinTotal;
@@ -43,7 +41,6 @@ extern "C" {
     void NuVecNeg(NUVEC *out, NUVEC *vector);
     void SetBonusWinner(int player);
     void NewStatusRumbleBuzz(int player, int a2, int a3, int a4);
-    int AddGameDebris(APIDEBRISSYS *system, int type, NUVEC *position);
     void RotateGameMatrix(NUMTX *matrix, int order, u16 x, u16 y, u16 z);
 }
 

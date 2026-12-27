@@ -4,6 +4,7 @@ extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/bolts.h"
+#include "legogame/game.h"
 #include "legoapi/cheats.h"
 #include "legoapi/gamemessages.h"
 #include "legoapi/gamepads.h"
@@ -19,11 +20,9 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
 
-    extern NUVEC v010;
     extern float g_unk0064e53c;
     extern float TorpedoGrabRange2;
     extern float g_unk0064f754;
-    extern float g_unk037007d0;
     void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *position, float *radius);
     extern float FRAMETIME;
     void FUN_004baef0(int a, int b, int count, NUVEC *position, NUVEC *direction, float speed, int c, float scale, float lifetime, int d,

@@ -27,6 +27,7 @@ extern "C" {
     void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
     void GetRotationAngles(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
     float SeekLinearF(float current, float target, float step);
+    void VecRotateAxis(NUVEC *vector, u16 angle, NUVEC *axis);
     u16 TurnRot(u16 current, u16 target, int speed);
     void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, float rate);
     int GetObjShadowName(char *shadow_name, char *name, char *suffix);
@@ -35,6 +36,7 @@ extern "C" {
     void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
     float SeekValF(float current, float target, float rate);
 
+    int SphereSphereOverlapScaleY(NUVEC *position_a, float radius_a, float y_radius_a, NUVEC *position_b, float radius_b, float y_radius_b);
     int LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared, float *distance_squared);
 #ifdef __cplusplus
 }

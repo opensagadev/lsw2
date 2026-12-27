@@ -226,6 +226,11 @@ extern "C" {
     void APIObjectCollisions(int count, struct APIOBJECT_s **objects, NUVEC *minimums, NUVEC *maximums,
                              int (*collide)(struct APIOBJECT_s *, struct APIOBJECT_s *));
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
+    int AddGameDebrisXYZ(struct APIDEBRISSYS *system, int type, float x, float y, float z);
+    APIDEBRISSYS *InitGameDebris(VARIPTR *cursor, VARIPTR *end, int count, int named_count, char **names, int page);
+    int AddGameDebrisRot(struct APIDEBRISSYS *system, int type, NUVEC *position, int count, u16 z_rotation, u16 y_rotation);
+    int AddGameDebrisMomentum(struct APIDEBRISSYS *system, int type, NUVEC *position, NUVEC *emitter_momentum, NUVEC *particle_momentum);
+    int ParticlesPerSecond(float rate, float frame_time);
     void APIObjectRegisterAnimRedirect(int (*callback)(CHARACTERANIM_CONFIG *, char *));
     void APILoadCharacterModels(APICHARACTERMODELLIST *list, int area_animation, VARIPTR *buffer, VARIPTR buffer_end, int area_models);
     void APIDumpCharacterModels(int mode);

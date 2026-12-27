@@ -1,5 +1,8 @@
 // from saga-pc src/legogame/levels.cpp
 #include "legogame/levels.h"
+#include "legoapi/world.h"
+#include "legoapi/levels.h"
+#include "gameapi/gamelib/apiobject.h"
 
 #include "legoapi/bolts.h"
 #include "legoapi/cheats.h"
@@ -47,7 +50,6 @@ extern "C" {
     extern int grab_screen_image;
     extern int waiting_for_level;
     extern int waiting_for_new_level;
-    extern LEVELDATA LDataList[];
     extern CHARACTERDATA CDataList[];
 
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
@@ -62,11 +64,9 @@ extern "C" {
     extern u16 g_unk03707530[8];    /* the angle of each player at the start */
     extern NUVEC *g_unk037079a0[8]; /* the position of each player at the start */
     extern float DoubleScoreTime;
-    extern int g_unk0066a2b8; /* set once an extra of the menu has been on */
     extern int g_unk0066a2b0;
     extern int g_unk0066b3c4;
     extern int g_unk006439cc;
-    extern int Level;
     extern int drawn_minipieces;
     extern int g_unk0066a32c; /* every area of the episodes is complete */
     extern i16 g_unk0064c830[22];
@@ -197,7 +197,6 @@ extern "C" {
     extern BONUS_MINIKIT_SAVE g_unk03711030[22];
     extern GAMESAVE Old_Game;
 
-    int qrand(void);
     int Collected(int character);
     void CollectDemoCharacters(void);
     void Move_DEFAULT(GAMEOBJECT *object);
@@ -231,7 +230,6 @@ extern "C" {
     extern float VehicleLoopTime;
     extern NARROWSOCK g_unk0063c138;
     void BuildIt_Finish(GIZBUILDIT *buildit);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
     int FindPlatInst(int instance);
@@ -259,7 +257,6 @@ extern "C" {
     extern float g_unk00646698;
     extern float g_unk00669db0;
     void KillBossPlayCutScene(int character, int lock, float time, char *cutscene);
-    extern NURAND GAMERAND;
     extern int g_unk00660c44;
     extern u64 g_unk037078e8;
     extern u64 g_unk03707758;
@@ -295,9 +292,7 @@ extern "C" {
     void Spinners_Reset(WORLDINFO *world);
     void LevChatterSfx(char *name, NUVEC *position);
     extern int g_unk0064bb64;
-    extern AIMESSAGESYS *gizaimessagesys;
     extern unsigned int texanimbits;
-    extern NUVEC v000;
     extern TUBE *g_unk03706590[3];
     extern float g_unk0066a25c;
     extern float g_unk00669c78;

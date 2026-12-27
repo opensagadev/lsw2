@@ -3,6 +3,7 @@ extern "C" {
 #include <stdio.h>
 #include <string.h>
 #include "legoapi/world.h"
+#include "legogame/game.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nucore/nutypes.h"
@@ -11,7 +12,6 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvu0.h"
 
-    extern int SHOPACTIVE;
     extern void (*ShopDrawPanelFn)(void);
 }
 #include "legogame/shop.h"

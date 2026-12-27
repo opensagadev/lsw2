@@ -41,7 +41,6 @@ extern "C" {
     extern float MissionsAlpha;
     extern int map_mission;
     extern float MenuAlpha;
-    extern int new_level;
     extern GAMEOBJECT *player;
 
     void TurnCheatsOff(int a);

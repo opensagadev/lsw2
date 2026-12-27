@@ -90,7 +90,6 @@ extern "C" {
     extern float CreditsEndTime;
     extern void *CreditList;
     extern int BonusWinFlag;
-    extern int SHOPACTIVE;
     extern float ShopNameAlpha;
     extern int makeplayerlist_freeplay;
     extern int makefreeplaymodellist;

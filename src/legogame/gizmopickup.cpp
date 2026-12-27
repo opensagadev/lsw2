@@ -5,6 +5,7 @@ extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/gizmo.h"
+#include "legoapi/world.h"
 #include "legogame/game_obj.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
@@ -41,9 +42,7 @@ extern "C" {
     extern int MissionMode;
     extern float Fade;
     extern unsigned char LevPickup[128];
-    extern int VehicleArea;
     extern int BlowUpMiniKitArea;
-    extern int Level;
     extern unsigned char *RoomVisible;
     extern NUGSCN *vehicle_scene;
     extern int AreaRedBrick;
@@ -65,10 +64,6 @@ extern "C" {
     extern float cointotal_x[2];
     extern signed char (*adtab)[4];
 
-    int AddGameDebris(APIDEBRISSYS *system, int type, NUVEC *position);
-    int ParticlesPerSecond(float rate, float time);
-    void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
-    int SphereSphereOverlapScaleY(NUVEC *position_a, float radius_a, float y_radius_a, NUVEC *position_b, float radius_b, float y_radius_b);
     int CountOpenEpisodeAreas(int episode, int area);
     void MakePartVector(NUVEC *result, NUVEC *momentum, float scale);
     void PartCollide_3D(PART *part);

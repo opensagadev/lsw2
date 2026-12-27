@@ -7,6 +7,7 @@
 #include "legoapi/cheats.h"
 #include "legoapi/characters.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/gizforce.h"
 #include "legoapi/parts.h"
 #include "legoapi/surfaces.h"
 #include "legoapi/timing.h"
@@ -36,23 +37,15 @@ extern "C" {
 struct GIZSPINNER_s;
 
 extern "C" {
-    extern int Paused;
     extern NUVEC ShadNorm;
     extern int g_unk00683c5c;
     extern int g_unk0370fe04;
     extern u16 g_unk0370fe0c;
 
-    int qrand(void);
     void PlaySfx(char *name, NUVEC *position);
-    void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation);
-    int LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared, float *distance_squared);
     int LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared);
-    int SphereSphereOverlapScaleY(NUVEC *position_a, float radius_a, float y_radius_a, NUVEC *position_b, float radius_b, float y_radius_b);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void ThermalDetonate(NUVEC *position);
     int TerrainPlatId(void);
-    int FUN_00434c10(GAMEOBJECT *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, int how,
-                     unsigned char *hit_flags);
     int MatrixReflectionVU0_AXISY(NUMTX *mtx, float height, NUMTX *reflection);
 }
 
@@ -107,7 +100,7 @@ extern "C" void ResetBoltTypes(WORLDINFO *world) {
 }
 
 extern "C" void ResetBolts(void) {
-    memset(g_unk03737360, 0, sizeof(g_unk03737360));
+    memset(Bolt, 0, sizeof(Bolt));
     g_unk00660c40 = 0;
 }
 
@@ -126,7 +119,7 @@ extern "C" void AddBoltType(BOLTTYPE *type, WORLDINFO *world) {
 }
 
 extern "C" BOLT *FindBolt(int type_id, NUVEC *position, GAMEOBJECT *owner) {
-    BOLT *bolt = g_unk03737360;
+    BOLT *bolt = Bolt;
     BOLT *best = NULL;
     float best_distance = 1000000.0f;
     float distance;
@@ -271,9 +264,9 @@ static int BoltHitForce(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximu
         count = 3;
     }
     if (bolt->type_id == 0xe) {
-        hit = FUN_00434c10(bolt->owner, hit_points, count, radius, minimum, maximum, bolt, 5, hit_flags);
+        hit = HitForce(bolt->owner, hit_points, count, radius, minimum, maximum, bolt, 5, hit_flags);
     } else {
-        hit = FUN_00434c10(bolt->owner, hit_points, count, radius, minimum, maximum, bolt, 1, hit_flags);
+        hit = HitForce(bolt->owner, hit_points, count, radius, minimum, maximum, bolt, 1, hit_flags);
     }
     if (hit) {
         BoltDebris(bolt, points, -1, NULL);
@@ -439,7 +432,7 @@ extern "C" void DrawBolts(void) {
     int object_drawn;
     int i;
 
-    bolt = g_unk03737360;
+    bolt = Bolt;
     for (i = 0; i < MAX_BOLTS; i++, bolt++) {
         if (!bolt->active) {
             continue;
@@ -504,7 +497,7 @@ extern "C" BOLT *FindIncomingBolt(GAMEOBJECT *object, int others_only, int mark_
 
     radius = object->bounds_half_height > object->bounds_radius ? object->bounds_half_height : object->bounds_radius;
     radius = radius * radius;
-    bolt = g_unk03737360;
+    bolt = Bolt;
     best = NULL;
     best_distance = 1.0e8f;
     for (i = 0; i < MAX_BOLTS; i++, bolt++) {

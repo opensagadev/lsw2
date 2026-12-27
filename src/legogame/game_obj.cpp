@@ -2,9 +2,11 @@
 #include "legoapi/gameobject.h"
 #include "legoapi/world.h"
 #include "legoapi/areas.h"
+#include "legoapi/audio.h"
 #include "legoapi/bolts.h"
 #include "legoapi/minikits.h"
 #include "legoapi/edsplines.h"
+#include "legoapi/explosions.h"
 #include "legoapi/fx.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/levels.h"
@@ -22,6 +24,7 @@
 #include "legogame/panel.h"
 #include "legogame/speederchase.h"
 #include "legogame/game.h"
+#include "legogame/game_deb.h"
 #include "legogame/game_obj.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
@@ -41,6 +44,8 @@ extern "C" {
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nurand.h"
+
+    void NuSoundClearLoopHold(NUVEC *position, int unknown);
 }
 
 float g_unk00645788 = 0.0f;
@@ -1605,6 +1610,350 @@ void ClearLastSafeTakeOver(GAMEOBJECT *object) {
             candidate->player.takeover_owner = NULL;
         }
     }
+}
+
+int KillGameObject(GAMEOBJECT *object, int reason) {
+    NUVEC momentum;
+    NUVEC position;
+    int debris[4];
+    int part_debris;
+    int terminal_kill;
+    GAMEOBJECT *rider;
+    GAMEOBJECT *candidate;
+    AIGROUP *group;
+    AIROW *row;
+    AIMESSAGE *message;
+    PART *part;
+    BOLT *bolt;
+    int i;
+
+    terminal_kill = 0;
+    if (object->player_controlled) {
+        g_unk0066a2b8++;
+        g_unk0066a2c0++;
+    }
+    NuSoundClearLoopHold(&object->upper_position, 0);
+    NuSoundClearLoopHold(&object->collision_position, 0);
+    NuSoundClearLoopHold(&object->lower_position, 0);
+    part_debris = -1;
+    debris[0] = -1;
+    debris[1] = -1;
+    debris[2] = -1;
+    debris[3] = -1;
+    if (reason != KILL_REASON_REMOVED) {
+        if (object->character_data->model_flags & 0x4000000) {
+            debris[0] = 0x46;
+            debris[1] = 0x47;
+            debris[2] = 0x48;
+        } else if (object->character_data->move_fn == Move_CANNON) {
+            debris[0] = 0x48;
+            debris[1] = 0x72;
+        } else {
+            switch (object->id) {
+                case 0xe:
+                    debris[0] = 0x24;
+                    part_debris = 0;
+                    break;
+                case 0xd:
+                case 0xe1:
+                    debris[1] = 0x7f;
+                    debris[2] = 0x82;
+                    debris[3] = 0x81;
+                    /* fall through */
+                case 0xa0:
+                    debris[0] = 0x2a;
+                    break;
+                case 0x2a:
+                    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+                    NewRumbleAllPlayers(0.7f, 0.0f, 0);
+                    break;
+                case 6:
+                case 0x1b:
+                case 0x1f:
+                case 0x20:
+                case 0x21:
+                case 0x22:
+                case 0x7b:
+                case 0xb1:
+                case 0xc1:
+                case 0xcc:
+                    debris[0] = 0x20;
+                    if (WORLD->level_idx == 0x24 && object->player_index == -1) {
+                        GameCam_Judder(GameCam, qrand() < 0x8000 ? -0.75f : 0.75f, 2, NULL);
+                        NewRumbleAllPlayers(1.0f, 0.1f, 0);
+                    }
+                    break;
+                case 0x1a:
+                    debris[0] = 0x20;
+                    break;
+                case 0x27:
+                    debris[0] = 0x43;
+                    part_debris = 1;
+                    break;
+                case 0x31:
+                    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+                    NewRumbleAllPlayers(1.0f, 0.1f, 0);
+                    AddExplosion(&object->collision_position, g_unk037007d0 * 0.6f, 0.5f, NULL, -1,
+                                 EXPLOSION_HITS_CHARACTERS | EXPLOSION_HITS_BLOWUPS | EXPLOSION_HITS_PARTS | EXPLOSION_KILLS_NON_BOSS |
+                                     0x80);
+                    if (ExtrasCheats[6].on) {
+                        debris[0] = 0x7a;
+                        debris[1] = 0x7b;
+                        PlaySfx((char *)"exp_thermalDet", &object->collision_position);
+                    } else {
+                        debris[0] = 0x4f;
+                        debris[1] = 0x50;
+                        debris[2] = 0x51;
+                        part_debris = 3;
+                        PlaySfx((char *)"exp_thermalDet", &object->collision_position);
+                    }
+                    break;
+                case 0x29:
+                    part_debris = 5;
+                    break;
+                case 0xa1:
+                    debris[0] = 0x7f;
+                    debris[1] = 0x82;
+                    break;
+            }
+        }
+        if (object->player.character_context != 0x2c) {
+            PlayDieSfx(object);
+        }
+        if (object->player_controlled) {
+            NewRumble(object->player.pad->bound_pad, 1.0f);
+            NewBuzz(object->player.pad->bound_pad, 0.5f);
+        }
+        if (object->character_data->model_flags & 0x2000) {
+            momentum.x = object->velocity.x * 0.5f;
+            momentum.y = object->velocity.y * 0.5f;
+            momentum.z = object->velocity.z * 0.5f;
+        } else {
+            momentum = v000;
+        }
+        for (i = 0; i < 4; i++) {
+            if (debris[i] != -1) {
+                if (object->character_data->model_flags & 0x2000) {
+                    AddGameDebrisMomentum(WORLD->game_debris_sys, debris[i], &object->collision_position, &momentum, &momentum);
+                } else {
+                    AddGameDebris(WORLD->game_debris_sys, debris[i], &object->collision_position);
+                }
+            }
+        }
+        if (part_debris != -1) {
+            AddPartDebris(WORLD->part_debris_sys, part_debris, &object->collision_position);
+        }
+        BlowUpSnakeBody(object);
+    } else {
+        DestroySnakeBody(object);
+    }
+    if (object->player.character_context == 0x2c) {
+        object->player.character_context = -1;
+    }
+    if (reason == KILL_REASON_REMOVED) {
+        reason = KILL_REASON_KILLED;
+        terminal_kill = 1;
+    } else if (WORLD->level_idx == 0x8c && object->creature_set == 2) {
+        message = CheckAIMessage(gizaimessagesys, (char *)"SpeedersKilled", NULL);
+        if (message != NULL) {
+            message->val += 1.0f;
+        }
+        g_unk036f7b08++;
+    }
+    if (!(object->character_data->model_flags & 0x2000)) {
+        object->velocity.x = 0.0f;
+        object->velocity.z = 0.0f;
+    } else {
+        object->velocity.x *= 0.5f;
+        object->velocity.y *= 0.5f;
+        object->velocity.z *= 0.5f;
+    }
+    if (reason == 3) {
+        reason = KILL_REASON_KILLED;
+    }
+    object->dead = reason;
+    object->current_hp = 0;
+    if (object->player.character_context == 7 || object->player.weapon_draw_state == 1) {
+        object->player.flags_e20 |= 0x80000;
+    } else if (object->player.character_context == 6 || object->player.weapon_draw_state == 2) {
+        object->player.flags_e20 &= ~0x80000;
+    }
+    if (object->helmet) {
+        LoseHelmet(object, 1, 0);
+    }
+    rider = object->player.takeover_source;
+    ClearPlayerContext(object, 1);
+    if (rider != NULL && terminal_kill) {
+        KillGameObject(rider, KILL_REASON_REMOVED);
+    }
+    ResetPlayerContexts(&object->player);
+    if (object->player_controlled) {
+        if (object->player.torpedo != NULL) {
+            object->player.torpedo->count = 0;
+        }
+        if (!object->dead || !object->player_controlled || !(object->character_data->model_flags & 0x2000) ||
+            WORLD->level_idx == 0x8c && !disable_narrow_socks) {
+            GameCam_Blend(GameCam, 1.0f, 0, 1);
+        }
+        if (object->player.takeover_owner != NULL && (object->player.takeover_owner->player.takeover_source == NULL ||
+                                                      object->player.takeover_owner->player.takeover_source == object)) {
+            GetTakeOverPos(object->player.takeover_owner, &position);
+            object->start_position = position;
+            object->position = position;
+            object->ai_update_position = position;
+        } else {
+            object->start_position = object->last_safe_position;
+            object->position = object->last_safe_position;
+            object->ai_update_position = object->last_safe_position;
+        }
+        GameObjectOrigin(object);
+        AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+    }
+    object->death_timer = 0.0f;
+    if (object->dead != 2) {
+        object->dead = 1;
+    }
+    if (object->dead != 2) {
+        object->dead = 1;
+    }
+    if (object->dead == 1) {
+        object->start_position = object->position;
+    }
+    switch ((signed char)object->dead) {
+        case 2:
+            object->death_delay = 0.0f;
+            break;
+        default:
+            object->death_delay = 0.5f;
+            break;
+    }
+    if (object->death_delay <= 0.0f) {
+        object->player.movement_lean_angle = 0;
+    }
+    if (!terminal_kill && AIScriptSetBaseScriptStateByName(&object->ai_packet.processor, (char *)"BeenKilled")) {
+        AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, &object->ai_packet.processor, FRAMETIME);
+    }
+    group = object->ai_packet.group;
+    if (group != NULL) {
+        group->alive &= ~((u64)1 << object->ai_packet.groupix);
+        row = &object->ai_packet.group->rows[object->ai_packet.row];
+        row->alive &= ~((u64)1 << (object->ai_packet.groupix - object->ai_packet.row * object->ai_packet.group->nacross));
+        if (object->ai_packet.group->leader == (APIOBJECT *)object) {
+            object->ai_packet.group->leader = NULL;
+            if (object->ai_packet.group->reversed) {
+                for (i = object->ai_packet.group->nmembers - 1; i >= 0; i--) {
+                    if (object->ai_packet.group->members[i] != NULL) {
+                        candidate = (GAMEOBJECT *)object->ai_packet.group->members[i]->objptr;
+                        if (object != candidate && candidate->flags_1fc_word & 1 && candidate->flags_1fc_word & 0x1000 &&
+                            !candidate->dead) {
+                            object->ai_packet.group->leader = (APIOBJECT *)candidate;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                for (i = 0; i < object->ai_packet.group->nmembers; i++) {
+                    if (object->ai_packet.group->members[i] != NULL) {
+                        candidate = (GAMEOBJECT *)object->ai_packet.group->members[i]->objptr;
+                        if (object != candidate && candidate->flags_1fc_word & 1 && candidate->flags_1fc_word & 0x1000 &&
+                            !candidate->dead) {
+                            object->ai_packet.group->leader = (APIOBJECT *)candidate;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    object->ai_packet.nearest_opponent = NULL;
+    object->ai_packet.working_nearest_opponent = NULL;
+    object->ai_packet.working_opponent = NULL;
+    object->ai_packet.working_nearest_opponent_range = 1000000000.0f;
+    object->ai_packet.working_opponent_rng = 1000000000.0f;
+    object->ai_packet.knows_about = 0;
+    object->seen_opponents = 0;
+    object->opponent = NULL;
+    object->ai_packet.opponent = NULL;
+    object->ai_packet.flags &= ~0x5000;
+    object->alert_target = NULL;
+    object->alert_timer = 0.0f;
+    if (object->reciprocal_target != NULL) {
+        object->reciprocal_target->reciprocal_target = NULL;
+        object->reciprocal_target = NULL;
+    }
+    if (object->player.attached_zipup != NULL) {
+        object->player.attached_zipup->flags &= ~2;
+        object->player.attached_zipup = NULL;
+    }
+    ReleaseSpecialAttack(object);
+    ReleaseEat(object);
+    ReleaseBuildIt(object, 0);
+    ReleasePush(object);
+    candidate = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
+        if (candidate->flags_1fc_word & 1 && candidate->flags_1fc_word & 0x1000 && candidate != object) {
+            if (candidate->player.character_context == 0x1c && candidate->player.force_target == object) {
+                ReleaseForce(candidate, 0);
+            }
+            if (candidate->player.force_target == object) {
+                candidate->player.force_target = NULL;
+            }
+            if (candidate->player.airborne_collision_target == object) {
+                candidate->player.airborne_collision_target = NULL;
+            }
+        }
+    }
+    ReleaseForce(object, 0);
+    if (object->player_index == -1) {
+        bolt = Bolt;
+        for (i = 0; i < 32; i++, bolt++) {
+            if (bolt->active && bolt->owner == object) {
+                bolt->owner = NULL;
+            }
+        }
+        part = Part;
+        for (i = 0; i < MAXPARTS; i++, part++) {
+            if (part->active && part->owner == object) {
+                part->owner = NULL;
+            }
+        }
+        if (Explosions[0].time < Explosions[0].duration && Explosions[0].owner == object) {
+            Explosions[0].owner = NULL;
+        }
+        if (Explosions[1].time < Explosions[1].duration && Explosions[1].owner == object) {
+            Explosions[1].owner = NULL;
+        }
+        if (Explosions[2].time < Explosions[2].duration && Explosions[2].owner == object) {
+            Explosions[2].owner = NULL;
+        }
+        if (Explosions[3].time < Explosions[3].duration && Explosions[3].owner == object) {
+            Explosions[3].owner = NULL;
+        }
+        if (Explosions[4].time < Explosions[4].duration && Explosions[4].owner == object) {
+            Explosions[4].owner = NULL;
+        }
+        if (Explosions[5].time < Explosions[5].duration && Explosions[5].owner == object) {
+            Explosions[5].owner = NULL;
+        }
+        if (Explosions[6].time < Explosions[6].duration && Explosions[6].owner == object) {
+            Explosions[6].owner = NULL;
+        }
+        if (Explosions[7].time < Explosions[7].duration && Explosions[7].owner == object) {
+            Explosions[7].owner = NULL;
+        }
+    }
+    if (terminal_kill) {
+        object->character = 0;
+        object->ai_packet.state = 4;
+    }
+    if (object->player.torpedo != NULL && object->player_index == -1) {
+        FreeTorpedoPacket(object->player.torpedo);
+        object->player.torpedo = NULL;
+    }
+    if (VehicleArea && (object->player_index == 0 || object->player_index == 1)) {
+        DebFreeInstantly(&FalconDebKey[object->player_index]);
+    }
+    return 1;
 }
 
 int KillPlayer(GAMEOBJECT *object, int reason, int ignore_protection, int unused) {

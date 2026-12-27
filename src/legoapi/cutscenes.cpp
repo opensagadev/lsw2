@@ -1,5 +1,6 @@
 // from saga-pc src/legoapi/cutscenes.cpp
 #include "legogame/gamecam.h"
+#include "legogame/game.h"
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
@@ -68,21 +69,14 @@ extern "C" {
     extern NUMTL *g_unk037106f4;
     extern unsigned char g_unk03710b2e;
     extern unsigned int texanimbits;
-    extern int new_level;
-    extern int FreePlay;
-    extern int NextArea_FreePlay;
-    extern int GAMEDEMO;
     extern int g_unk0066a3c4;
     extern int MissionMode;
     extern float Fade;
-    extern int reset_restart;
-    extern int Paused;
     extern unsigned char g_unk03735f0c;
     extern int g_unk03735c24;
     extern instNUGCUTSCENE *g_unk033abd4c;
     extern int nuvideo_global_vbcnt;
     extern AREASAVE g_unk03710c9c[];
-    extern int SuperStory;
     extern float g_unk0066b3b8;
     extern int g_unk0066b3c0;
     extern int g_unk0066b3c4;
@@ -107,14 +101,12 @@ extern "C" {
     int IntFromString(char *text, int *value);
     int FloatFromString(char *text, float *value);
     int GetMusicIndex(char *name, struct nusound_filename_info_s *music, int count);
-    float SeekLinearF(float current, float target, float step);
     void DebrisSetRenderGroup(int group);
     void ResetPanelPositions(void);
     void ResetGameFog(void);
     void SetLevelLights(float scale);
     void GameCameraMakeMiniCut(void *spline, float blend_in, float duration, float blend_out, float scale, int, int);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
-    void NewLevelFromMenu(int level);
     void CheckOverflow(WORLDINFO *world);
     void NuGCutSceneFixUpExtra(NUGCUTSCENE *cutscene, int);
     void NuSetCutSceneRigidPostRenderFn(NUCUTSCENERIGIDPOSTRENDER *fn);

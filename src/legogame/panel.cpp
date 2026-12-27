@@ -49,7 +49,6 @@ extern "C" {
     extern int newgamecam;
     extern int AreaRedBrick;
     extern int MissionMode;
-    extern int BonusArea;
     extern int DoubleScore;
     extern float DoubleScoreTime;
     extern float JoinInTime;

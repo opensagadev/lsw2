@@ -10,8 +10,6 @@ extern "C" {
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nuvec.h"
 
-    extern int FreePlay;
-    extern int g_unk0066b91c;
     extern unsigned char LevSfxFlag[12];
     int GoingForwardsAlongNarrowSock(GAMEOBJECT *object);
 }

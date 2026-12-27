@@ -1,5 +1,6 @@
 // from saga-pc src/legoapi/credits.cpp
 #include "legoapi/text.h"
+#include "legoapi/levels.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
 
@@ -33,7 +34,6 @@ extern "C" {
     extern float CreditsEndTime;
     extern int COMPLETIONPOINTS;
     extern unsigned char LevFlag[];
-    extern int LastLData;
     void ResetStarFieldColours(void);
 }
 

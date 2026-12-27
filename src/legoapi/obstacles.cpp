@@ -26,9 +26,7 @@ extern "C" {
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
 
-    extern int FreePlay;
     extern int g_unk0066ac58;
-    extern NUVEC v000;
     void CheckOverflow(WORLDINFO *world);
     int GetSettingI(char *text, char *name, int *value);
     int GetSettingF(char *text, char *name, float *value);
@@ -39,11 +37,9 @@ extern "C" {
     extern OBSTACLE *LevGizObst[];
     int BuildIt_AtStart(struct GIZBUILDIT *buildit);
     int BuildIt_AtEnd(struct GIZBUILDIT *buildit);
-    void HitForceJudder(void);
     void NuSpecialUpdate(NUHSPECIAL *special);
     extern unsigned char LevPickup[];
     void BuildIt_TurnOff(struct GIZBUILDIT *buildit);
-    void BuildIt_SetToStart(struct GIZBUILDIT *buildit, int a, int b);
     void BuildIt_SetToEnd(struct GIZBUILDIT *buildit);
     void GameCameraMakeMiniCut(NUGSPLINE *spline, float start, float end, float blend_in, float blend_out, int borders, int unknown);
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,

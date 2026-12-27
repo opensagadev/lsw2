@@ -46,7 +46,6 @@ extern "C" {
     extern int RepeatSfxQueueHead;
     extern u16 g_unk0066b450[];
     extern unsigned char g_unk00643a36;
-    extern int VehicleArea;
     extern float nusound_fade_start;
     extern float nusound_fade_end;
     extern signed char AutoLoadGame;

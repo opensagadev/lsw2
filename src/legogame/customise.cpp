@@ -49,7 +49,6 @@ extern "C" {
     extern VARIPTR g_unk0066a3ec;
     extern VARIPTR g_unk0066a3f0;
 
-    int qrand(void);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
     void SetKillPartMom(NUVEC *momentum);
     void PartStop_Flickerer(struct PART_s *part);

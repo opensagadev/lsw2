@@ -5,6 +5,7 @@ extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
 #include "gameapi/gamelib/audio.h"
 #include "legoapi/gameanim.h"
+#include "legoapi/world.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/pushblocks.h"
@@ -21,7 +22,6 @@ extern "C" {
 
 extern "C" {
     extern float FRAMETIME;
-    extern int Level;
     extern int g_unk03706090;
     void NuSpecialUpdate(NUHSPECIAL *special);
     void AddShoveObject(NUHSPECIAL *special, u16 platform);

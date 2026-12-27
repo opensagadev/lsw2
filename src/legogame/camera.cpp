@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/camera.cpp
 #include "legogame/gamecam.h"
+#include "legoapi/levels.h"
 #include "legoapi/audio.h"
 #include "legoapi/characters.h"
 #include "legoapi/gamepads.h"
@@ -58,14 +59,10 @@ typedef struct VIEWCAM {
 } VIEWCAM;
 
 extern "C" {
-    extern int GAMEDEMO;
-    extern int VehicleArea;
     extern float CutBorderScale;
-    extern NUGSPLINE *ObstacleCamSpl;
     extern float ObstacleCamTime;
     extern float ObstacleCamEnd;
     extern float ObstacleCamBlendOutTime;
-    extern int MiniCutCam;
     extern float Fade;
     extern float PANEL3DMULX;
     extern float PANEL3DMULY;
@@ -76,8 +73,6 @@ extern "C" {
     extern NUGSPLINE g_unk03735f30;
     extern NUVEC g_unk03735fa0[2];
 
-    int qrand(void);
-    int RotDiff(u16 from, u16 to);
     int ObstacleChain_GetPhase(WORLDINFO *world, int chain);
     void SetEnvMapMtx(void);
 }

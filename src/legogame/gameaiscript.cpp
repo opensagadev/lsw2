@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/gameaiscript.cpp
 #include "legoapi/gameobject.h"
+#include "gameapi/gamelib/apiobject.h"
 #include "legogame/game_obj.h"
 #include "legoapi/world.h"
 #include "legoapi/fx.h"
@@ -45,7 +46,6 @@ extern "C" {
 
     extern LEVELCHARACTERTYPEID *LevelCharacterTypeIDFn;
     extern LEVELCHARACTERGLOBALID *LevelCharacterGlobalIDFn;
-    void ResetAnimPacket(ANIMPACKET *packet, int animation);
     void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet);
     void ClearPlayerContext(GAMEOBJECT *object, int unknown);
     void ResetPlayerContexts(PLAYERPACKET *player);

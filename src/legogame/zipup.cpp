@@ -1,6 +1,7 @@
 // from saga-pc src/legogame/zipup.cpp
 extern "C" {
 #include "legoapi/cheats.h"
+#include "legogame/game.h"
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/zipup.h"
@@ -12,7 +13,6 @@ extern "C" {
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
-    extern int VehicleArea;
 }
 
 #include "nu2api/numath/vumtx.h"

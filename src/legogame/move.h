@@ -11,6 +11,13 @@ extern "C" {
     int ZapTarget(GAMEOBJECT *object);
     void EatVictim(GAMEOBJECT *object);
     void ReleaseEat(GAMEOBJECT *);
+    int ReleaseSpecialAttack(GAMEOBJECT *object);
+    void FindSlamOrigin(GAMEOBJECT *object, NUVEC *origin, NUVEC *end);
+    void ReleasePush(GAMEOBJECT *object);
+    void ReleaseBuildIt(GAMEOBJECT *object, int finished);
+    void ReleaseForce(GAMEOBJECT *object, int unknown);
+    void GetTakeOverPos(GAMEOBJECT *object, NUVEC *position);
+    void Move_CANNON(GAMEOBJECT *object);
     int NewBlockAction(GAMEOBJECT *object);
     void ReleaseTakeOver(GAMEOBJECT *object);
     void StartDropOut(GAMEOBJECT *object);
