@@ -1961,7 +1961,7 @@
     {"name": "fun_004b7520", "symbol": "", "address": "0x004b7520", "units": [], "target_size": 2438, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_004b7eb0", "symbol": "", "address": "0x004b7eb0", "units": [], "target_size": 81, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "fun_004b7f10", "symbol": "", "address": "0x004b7f10", "units": [], "target_size": 575, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_004b8150", "symbol": "", "address": "0x004b8150", "units": [], "target_size": 148, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "WorldInfo_StreamLevel", "symbol": "_WorldInfo_StreamLevel", "address": "0x004b8150", "units": ["src/legogame/pcstarwars.cpp"], "target_size": 148, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ExpandButtonString", "symbol": "_ExpandButtonString", "address": "0x004b81f0", "units": ["src/legogame/pcstarwars.cpp"], "target_size": 423, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "process_shadowmap_casting", "symbol": "_process_shadowmap_casting", "address": "0x004b83a0", "units": ["src/legogame/pcstarwars.cpp"], "target_size": 106, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004b8410", "symbol": "_FUN_004b8410", "address": "0x004b8410", "units": ["src/legogame/pcstarwars.cpp"], "target_size": 51, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 721128,
-    "exact_match_percent": 41.488630911080506,
-    "fuzzy_coverage_percent": 57.00529107652232,
+    "exact_match_bytes": 721276,
+    "exact_match_percent": 41.4971457896802,
+    "fuzzy_coverage_percent": 57.01380595512201,
     "functions": 6201,
-    "exact_functions": 3970,
+    "exact_functions": 3971,
     "different_functions": 411,
-    "unwritten_functions": 1820
+    "unwritten_functions": 1819
   }
 }

@@ -1571,7 +1571,7 @@ address,symbol,size,ctype,unit
 0x004b6e30,_ExpandHintMessage,268,,legoapi/hint.cpp
 0x004b6f40,_SpeederChase_DrawMeleeTargets,483,,legoapi/hint.cpp
 0x004b7130,_DrawHint,1002,,legoapi/hint.cpp
-0x004b8150,_WorldInfo_StreamLevel,,,
+0x004b8150,_WorldInfo_StreamLevel,148,,legogame/pcstarwars.cpp
 0x004b81f0,_ExpandButtonString,423,,legogame/pcstarwars.cpp
 0x004b83a0,_process_shadowmap_casting,106,,legogame/pcstarwars.cpp
 0x004b8410,_FUN_004b8410,51,,legogame/pcstarwars.cpp
@@ -10289,6 +10289,7 @@ address,symbol,size,ctype,unit
 0x03707a90,_LevSfxId,,,
 0x03707aa0,_BlowUpMiniKitArea,,,
 0x03707ac0,_g_unk03707ac0,,,
+0x03707ae0,_WorldInfo,,,
 0x0370b060,_trenchrun,,,
 0x0370b080,_LevVehicle,,,
 0x0370b0c0,_VehicleArea,,,
