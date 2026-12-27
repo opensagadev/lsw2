@@ -1788,8 +1788,8 @@
     {"name": "FUN_00498c60", "symbol": "?FUN_00498c60@@YAXPAUGameObject_s@@@Z", "address": "0x00498c60", "units": ["src/legogame/move.cpp"], "target_size": 1165, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004990f0", "symbol": "?FUN_004990f0@@YAXPAUGameObject_s@@@Z", "address": "0x004990f0", "units": ["src/legogame/move.cpp"], "target_size": 1243, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004995d0", "symbol": "?FUN_004995d0@@YAXPAUGameObject_s@@@Z", "address": "0x004995d0", "units": ["src/legogame/move.cpp"], "target_size": 1247, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "CloakMovement", "symbol": "?CloakMovement@@YAXPAUGameObject_s@@@Z", "address": "0x00499ab0", "units": ["src/legogame/move.cpp"], "target_size": 492, "exact_match": false, "status": "different", "objdiff_percent": 98.4},
-    {"name": "HairMovement", "symbol": "?HairMovement@@YAXPAUGameObject_s@@@Z", "address": "0x00499ca0", "units": ["src/legogame/move.cpp"], "target_size": 421, "exact_match": false, "status": "different", "objdiff_percent": 98.0},
+    {"name": "CloakMovement", "symbol": "?CloakMovement@@YAXPAUGameObject_s@@@Z", "address": "0x00499ab0", "units": ["src/legogame/move.cpp"], "target_size": 492, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "HairMovement", "symbol": "?HairMovement@@YAXPAUGameObject_s@@@Z", "address": "0x00499ca0", "units": ["src/legogame/move.cpp"], "target_size": 421, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DefaultAnim", "symbol": "?DefaultAnim@@YAXPAUGameObject_s@@@Z", "address": "0x00499e50", "units": ["src/legogame/move.cpp"], "target_size": 180, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FallLandCode", "symbol": "?FallLandCode@@YAXPAUGameObject_s@@@Z", "address": "0x00499f10", "units": ["src/legogame/move.cpp"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_00499fb0", "symbol": "?FUN_00499fb0@@YAXPAUGameObject_s@@H@Z", "address": "0x00499fb0", "units": ["src/legogame/move.cpp"], "target_size": 966, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1246220,
-    "exact_match_percent": 71.56997141726599,
-    "fuzzy_coverage_percent": 94.42319175585965,
+    "exact_match_bytes": 1247133,
+    "exact_match_percent": 71.62240468258348,
+    "fuzzy_coverage_percent": 94.42412739962585,
     "functions": 6201,
-    "exact_functions": 5577,
-    "different_functions": 408,
+    "exact_functions": 5579,
+    "different_functions": 406,
     "unwritten_functions": 216
   }
 }

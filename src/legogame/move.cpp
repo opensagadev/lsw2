@@ -6956,12 +6956,12 @@ static void CloakMovement(GAMEOBJECT *object) {
     amount = NuFsqrt(amount);
     if ((object->anim_packet.blending && object->anim_packet.blend_target_animation == 5) ||
         (!object->anim_packet.blending && object->anim_packet.animation_index == 5)) {
-        amount += g_unk0064d564 * FRAMETIME;
+        amount += FRAMETIME * g_unk0064d564;
         if (amount > 1.0f) {
             amount = 1.0f;
         }
     } else {
-        amount -= g_unk0064d568 * FRAMETIME;
+        amount -= FRAMETIME * g_unk0064d568;
         if (amount < 0.0f) {
             amount = 0.0f;
         }
@@ -6998,12 +6998,12 @@ static void HairMovement(GAMEOBJECT *object) {
     amount = NuFsqrt(amount);
     if ((object->anim_packet.blending && object->anim_packet.blend_target_animation == 5) ||
         (!object->anim_packet.blending && object->anim_packet.animation_index == 5)) {
-        amount += g_unk0064d570 * FRAMETIME;
+        amount += FRAMETIME * g_unk0064d570;
         if (amount > 1.0f) {
             amount = 1.0f;
         }
     } else {
-        amount -= g_unk0064d574 * FRAMETIME;
+        amount -= FRAMETIME * g_unk0064d574;
         if (amount < 0.0f) {
             amount = 0.0f;
         }
