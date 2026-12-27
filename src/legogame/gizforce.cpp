@@ -67,6 +67,7 @@ extern "C" {
     void EndForce(GAMEOBJECT *object, int unknown);
     void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *centre, float *radius);
     void MosEisley_BlownUpBlowUp(BLOWNUP *blown_up);
+    void Map_BlownUpBlowUp(BLOWNUP *blown_up); /* the same code */
     void FUN_00466b40(GAMEOBJECT *object);
     int FindPlayerID(GAMEOBJECT *object);
     void NewBuzz(void *pad, float duration);
@@ -423,10 +424,11 @@ extern "C" int AngleToForce(NUVEC *position, GIZFORCE *force) {
     NUMTX *matrix = (NUMTX *)NuSpecialGetInstAnim(&force->special);
     NUVEC *force_position;
 
-    if (matrix == NULL) {
-        matrix = NuSpecialGetInstanceMtx(&force->special);
+    if (matrix != NULL) {
+        force_position = (NUVEC *)&matrix->_30;
+    } else {
+        force_position = (NUVEC *)&NuSpecialGetInstanceMtx(&force->special)->_30;
     }
-    force_position = (NUVEC *)&matrix->_30;
     return NuAtan2D(force_position->x - position->x, force_position->z - position->z);
 }
 
@@ -1688,7 +1690,7 @@ extern "C" void InitForce(WORLDINFO *world) {
 extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
     GIZFORCEBLOWUP *blowup;
     NUMTX *decal;
-    NUVEC *position;
+    NUMTX *origin;
     u64 *done;
     u64 bit;
     int already_done;
@@ -1719,17 +1721,17 @@ extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
                 NuSpecialSetVisibility(&force->shadow_special, 0);
             }
             decal = NuSpecialGetInstanceMtx(&force->decal_special);
-            position = (NUVEC *)&NuSpecialGetInstanceMtx(&force->special)->_30;
-            decal->_30 = position->x;
-            decal->_32 = position->z;
-            decal->_31 = GameShadow(NULL, position, 5.0f, -1) + 0.005f;
+            origin = NuSpecialGetInstanceMtx(&force->special);
+            decal->_30 = origin->_30;
+            decal->_32 = origin->_32;
+            decal->_31 = GameShadow(NULL, (NUVEC *)&origin->_30, 5.0f, -1) + 0.005f;
         }
     }
     blowup = FindForceBlowUp(WORLD, force, NULL, &flagged);
     if (blowup != NULL) {
         for (i = 0; i < blowup->part_count; i++) {
             if ((blowup->parts[i].flags & 0xc) == 0 && (blowup->parts[i].flags & 3) != 0 && NuSpecialExistsFn(&blowup->parts[i].special)) {
-                NuSpecialSetVisibility(&blowup->parts[i].special, !blowup->parts[i].unknown_0);
+                NuSpecialSetVisibility(&blowup->parts[i].special, ~blowup->parts[i].flags & 1);
             }
         }
         if (effects) {
@@ -1741,7 +1743,7 @@ extern "C" void BlowUpForceObject(GIZFORCE *force, int effects, int player) {
                     Tatooine_BlownUpBlowUp((BLOWNUP *)blowup);
                     break;
                 case 0x1c:
-                    MosEisley_BlownUpBlowUp((BLOWNUP *)blowup);
+                    Map_BlownUpBlowUp((BLOWNUP *)blowup);
                     break;
                 case 0x17:
                     if (WORLD->level_idx == 0x9c || WORLD->level_idx == 0x9d || WORLD->level_idx == 0x9e) {

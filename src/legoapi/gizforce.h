@@ -190,8 +190,8 @@ typedef struct GIZFORCEBLOWUP {
         unsigned int flags; /* 8: it hides a minikit piece */
 
         struct {
-            unsigned int unknown_0 : 1; /* adds 0x401 to the flags of the parts */
-            unsigned int unknown_1 : 31;
+            unsigned char unknown_0 : 1; /* adds 0x401 to the flags of the parts */
+            unsigned char unknown_1 : 7;
         };
     };
 

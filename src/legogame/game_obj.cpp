@@ -1232,6 +1232,9 @@ void SetKillPartMom(NUVEC *momentum) {
     NuVecRotateX(momentum, momentum, qrand());
 }
 
+/* The same code as TiePart_Impact. */
+void TiePart_Kill(PART *part, int reason);
+
 void KillParts_TIEFIGHTER(ADDPART *params, int index, int variant, GAMEOBJECT *object, int mode, u16 y_rotation, u16 x_rotation,
                           NUVEC *velocity) {
     NUVEC spin;
@@ -1270,7 +1273,7 @@ void KillParts_TIEFIGHTER(ADDPART *params, int index, int variant, GAMEOBJECT *o
                 NuVecRotateY(&spin, &spin, y_rotation);
                 params->MoveFn = TieSpinZPart_Move;
             }
-            params->KillFn = (PartFn_Kill *)TiePart_Impact;
+            params->KillFn = TiePart_Kill;
             params->ImpactFn = TiePart_Impact;
             params->lifeleft = 2.0f;
             params->mom = &spin;
@@ -1278,7 +1281,7 @@ void KillParts_TIEFIGHTER(ADDPART *params, int index, int variant, GAMEOBJECT *o
             break;
         default:
             params->flags = 0x91;
-            params->KillFn = (PartFn_Kill *)TiePart_Impact;
+            params->KillFn = TiePart_Kill;
             params->DrawFn = PartDraw_Flickerer;
             params->ImpactFn = TiePart_Impact;
             params->bounce = 0.5f;
@@ -1483,8 +1486,8 @@ void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage) {
         attacker->player.character_context != 0x3b) {
         damage = 0;
     }
-    if (hitter != NULL && hitter->player_controlled) {
-        AlertSurroundingCreatures(hitter, &hitter->collision_position);
+    if (hitter != NULL && attacker->player_controlled) {
+        AlertSurroundingCreatures(hitter, &attacker->collision_position);
     }
     if (attacker != NULL && attacker->id == 0x3b) {
         PlaySfx("Grv_GuardImpact", &target->collision_position);
