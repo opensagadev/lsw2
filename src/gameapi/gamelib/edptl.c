@@ -1,29 +1,20 @@
 // from matohero src/gameapi/gamelib/edptl.c
+#include "gameapi/edtools/edcam.h"
+#include "gameapi/edtools/edfile.h"
+#include "gameapi/gamelib/audio.h"
 #include "gameapi/gamelib/edptl.h"
+#include "nu2api/nu3d/nuqfnt.h"
+#include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
-#include "nu2api/nu3d/nurndr.h"
-#include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include <string.h>
-#include "gameapi/edtools/edcam.h"
-#include "gameapi/gamelib/audio.h"
-#include "gameapi/edtools/edfile.h"
 
-void edptlcbCancelGroupMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edptlcbCancelPageMenu(EDUIMENU *menu, EDUIMENU *parent);
-void cbPtlCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void cbPtlCancelQuickDeleteMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edptlcbCancelGhostMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edptlcbCancelStarMenu(EDUIMENU *menu, EDUIMENU *parent);
-void FileLoadSingleEffectType(debinftype *effect, int version, char list);
-void cbPtlCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent);
-void cbPtlCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
-void cbPtlCancelGSortMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edptlcbStartPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
-void edptlcbStopPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
-void edptlcbClearPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
+/* The particle-effect editor: places effect instances in the level, edits the
+ * effect types (gameapi/gamelib/edptl.c on the PS2). */
+
+/* .data */
 
 int edpp_create_type = -1;
 
@@ -36,6 +27,8 @@ int edptl_repeatboxxzlock = 1;
 static int superscale = 1;
 
 int edptl_clipboard_entry = -1;
+
+/* Zero-initialised globals (commons). */
 
 int edpp_types_used;
 
@@ -252,6 +245,20 @@ EDUIMENU *ptljibmenu;
 NUMTL *edpp_mtl;
 
 int edpp_page_on[8];
+
+void edptlcbCancelGroupMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edptlcbCancelPageMenu(EDUIMENU *menu, EDUIMENU *parent);
+void cbPtlCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void cbPtlCancelQuickDeleteMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edptlcbCancelGhostMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edptlcbCancelStarMenu(EDUIMENU *menu, EDUIMENU *parent);
+void FileLoadSingleEffectType(debinftype *effect, int version, char list);
+void cbPtlCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent);
+void cbPtlCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
+void cbPtlCancelGSortMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edptlcbStartPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
+void edptlcbStopPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
+void edptlcbClearPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
 
 /* Frees an instance's effect and its slot. */
 __inline void edppPtlDestroy(int ix) {
@@ -1012,6 +1019,10 @@ void edppRender(void) {
 
 /* The effect type of the current instance. */
 #define CURR_DEBINFO debtab[debkeydata[edpp_ptls[edpp_curr].handle].type]
+
+/* The editor's callbacks below are static on the PS2; they are not referenced
+ * from this part of the file, so they stay external until the menus that use
+ * them are in. */
 
 /* Writes the colour and alpha gradients into the current effect type. */
 void cbPtlApplyGrad(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
@@ -1915,6 +1926,11 @@ void edptlcbChangeCSDisable(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     }
 }
 
+void edptlcbCancelGroupMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edptl_group_menu);
+    edptl_group_menu = NULL;
+}
+
 void edptlcbSetDebrisThinning(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     debris_thinning_level = ((EDUIITEM_SLIDER *)item)->actval;
 }
@@ -2002,6 +2018,11 @@ void edptlcbDetailMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edptlcbCancelPageMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edptl_page_menu);
+    edptl_page_menu = NULL;
+}
+
 void edptlcbSetDpadMode(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edpp_dpad_mode = (int)item->uval;
 }
@@ -2067,6 +2088,16 @@ void edptlcbOrphanListMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons)
         edptl_orphanlist_menu->x = menu->x + 10;
         edptl_orphanlist_menu->y = menu->y + 40;
     }
+}
+
+void cbPtlCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(ptltypemenu);
+    ptltypemenu = NULL;
+}
+
+void cbPtlCancelQuickDeleteMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edptl_quickdel_menu);
+    edptl_quickdel_menu = NULL;
 }
 
 /* Lists the effect types of the current list, to delete one. */
@@ -2229,6 +2260,16 @@ void edptlcbBounceMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
             edptl_bounce_menu->y = menu->y + 40;
         }
     }
+}
+
+void edptlcbCancelGhostMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edptl_ghost_menu);
+    edptl_ghost_menu = NULL;
+}
+
+void edptlcbCancelStarMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edptl_star_menu);
+    edptl_star_menu = NULL;
 }
 
 /* The star effect's number of points and radius ratio. */
@@ -4022,6 +4063,313 @@ void cbFileSaveEffects(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+/* Reads one effect type from the file, filling in what older file versions
+ * lack. */
+void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
+    int j;
+    char tstr[16];
+    int numsounds;
+    short temp;
+    float t;
+
+    EdFileRead(effect, 16);
+    effect->listid = list;
+    temp = EdFileReadShort();
+    if (version < 28) {
+        if (temp > 0) {
+            temp = temp * 60;
+            effect->partspersec = temp;
+        } else if (temp < 0) {
+            temp = (short)(-60 / temp);
+            effect->partspersec = temp;
+        } else {
+            effect->partspersec = 0;
+        }
+    } else {
+        effect->partspersec = temp;
+    }
+    effect->debnum = EdFileReadShort();
+    if (version < 28) {
+        effect->ival_offset = (float)EdFileReadShort() / 60.0f;
+        effect->ival_on = (float)EdFileReadShort() / 60.0f;
+        effect->ival_on_ran = (float)EdFileReadShort() / 60.0f;
+        effect->ival_off = (float)EdFileReadShort() / 60.0f;
+        effect->ival_off_ran = (float)EdFileReadShort() / 60.0f;
+    } else {
+        effect->ival_offset = EdFileReadFloat();
+        effect->ival_on = EdFileReadFloat();
+        effect->ival_on_ran = EdFileReadFloat();
+        effect->ival_off = EdFileReadFloat();
+        effect->ival_off_ran = EdFileReadFloat();
+    }
+    t = 1.0f / (float)effect->partspersec;
+    if (effect->ival_on < t) {
+        effect->ival_on = t;
+    }
+    effect->gensort = EdFileReadChar();
+    effect->gencode = EdFileReadChar();
+    if (version < 35) {
+        effect->csdisable = 0;
+    } else {
+        effect->csdisable = EdFileReadChar();
+    }
+    effect->disposallock = 0;
+    effect->mat = EdFileReadChar();
+    effect->efftab = EdFileReadChar();
+    effect->radius = EdFileReadFloat();
+    if (version < 6) {
+        effect->cuton = 0.0f;
+        effect->cutoff = 25.0f;
+    } else {
+        effect->cuton = EdFileReadFloat();
+        effect->cutoff = EdFileReadFloat();
+    }
+    if (version < 10) {
+        effect->drawcutoff = 0.0f;
+    } else {
+        effect->drawcutoff = EdFileReadFloat();
+    }
+    if (version < 23) {
+        effect->soundcutoff = 0.0f;
+    } else {
+        effect->soundcutoff = EdFileReadFloat();
+    }
+    if (version >= 24) {
+        effect->camcutoff = EdFileReadFloat();
+    } else {
+        effect->camcutoff = 0.5f;
+    }
+    if (version < 7) {
+        EdFileReadInt();
+        EdFileReadInt();
+    }
+    effect->emitmag = EdFileReadFloat();
+    effect->variable_emit.x = EdFileReadFloat();
+    effect->variable_emit.y = EdFileReadFloat();
+    effect->variable_emit.z = EdFileReadFloat();
+    if (version < 18) {
+        EdFileReadFloat();
+        EdFileReadFloat();
+        EdFileReadFloat();
+    }
+    effect->variable_start.x = EdFileReadFloat();
+    effect->variable_start.y = EdFileReadFloat();
+    effect->variable_start.z = EdFileReadFloat();
+    if (version < 18) {
+        EdFileReadFloat();
+        EdFileReadFloat();
+        EdFileReadFloat();
+    }
+    if ((version == 18 || version == 19) && effect->gensort == 6) {
+        effect->variable_emit.z += effect->variable_emit.z;
+        effect->variable_start.z += effect->variable_start.z;
+    }
+    if (version >= 29) {
+        effect->start_velocity.x = EdFileReadFloat();
+        effect->start_velocity.y = EdFileReadFloat();
+        effect->start_velocity.z = EdFileReadFloat();
+    } else {
+        effect->start_velocity.x = effect->start_velocity.y = effect->start_velocity.z = 0.0f;
+    }
+    effect->rsx = EdFileReadFloat();
+    effect->rsy = EdFileReadFloat();
+    effect->rsz = EdFileReadFloat();
+    effect->osx = EdFileReadFloat();
+    effect->osy = EdFileReadFloat();
+    effect->osz = EdFileReadFloat();
+    effect->rvx = EdFileReadFloat();
+    effect->rvy = EdFileReadFloat();
+    effect->rvz = EdFileReadFloat();
+    effect->ovx = EdFileReadFloat();
+    effect->ovy = EdFileReadFloat();
+    effect->ovz = EdFileReadFloat();
+    effect->grav = EdFileReadFloat();
+    effect->etime = EdFileReadFloat();
+    effect->uw = EdFileReadShort();
+    effect->frames = EdFileReadChar();
+    effect->rate = EdFileReadChar();
+    effect->uvanim = EdFileReadFloat();
+    effect->jibxfreq = EdFileReadFloat();
+    effect->jibxamp = EdFileReadFloat();
+    effect->jibyfreq = EdFileReadFloat();
+    effect->jibyamp = EdFileReadFloat();
+    if (version >= 33) {
+        for (j = 0; j < 8; j++) {
+            effect->colslot[j].t = EdFileReadFloat();
+            effect->colslot[j].r = EdFileReadChar();
+            effect->colslot[j].g = EdFileReadChar();
+            effect->colslot[j].b = EdFileReadChar();
+            effect->colslot[j].pad = EdFileReadChar();
+        }
+    } else {
+        for (j = 0; j < 8; j++) {
+            effect->colslot[j].t = EdFileReadFloat();
+            effect->colslot[j].r = (unsigned char)(int)EdFileReadFloat();
+            effect->colslot[j].g = (unsigned char)(int)EdFileReadFloat();
+            effect->colslot[j].b = (unsigned char)(int)EdFileReadFloat();
+        }
+    }
+    for (j = 0; j < 8; j++) {
+        effect->alpslot[j].t = EdFileReadFloat();
+        effect->alpslot[j].a = EdFileReadFloat();
+    }
+    if (version < 21) {
+        effect->distortx = 0.125f;
+        effect->distorty = 0.125f;
+    } else {
+        effect->distortx = EdFileReadFloat();
+        effect->distorty = EdFileReadFloat();
+    }
+    effect->minsize = EdFileReadFloat();
+    effect->maxsize = EdFileReadFloat();
+    for (j = 0; j < 8; j++) {
+        effect->wslot[j].t = EdFileReadFloat();
+        effect->wslot[j].w = EdFileReadFloat();
+    }
+    for (j = 0; j < 8; j++) {
+        effect->hslot[j].t = EdFileReadFloat();
+        effect->hslot[j].h = EdFileReadFloat();
+    }
+    effect->minrot = EdFileReadFloat();
+    effect->maxrot = EdFileReadFloat();
+    for (j = 0; j < 8; j++) {
+        effect->rotslot[j].t = EdFileReadFloat();
+        effect->rotslot[j].r = EdFileReadFloat();
+    }
+    for (j = 0; j < 8; j++) {
+        effect->jibxslot[j].t = EdFileReadFloat();
+        effect->jibxslot[j].x = EdFileReadFloat();
+    }
+    for (j = 0; j < 8; j++) {
+        effect->jibyslot[j].t = EdFileReadFloat();
+        effect->jibyslot[j].y = EdFileReadFloat();
+    }
+    effect->u1 = EdFileReadFloat();
+    effect->v1 = EdFileReadFloat();
+    effect->u2 = EdFileReadFloat();
+    effect->v2 = EdFileReadFloat();
+    if (version >= 3) {
+        for (j = 0; j < 8; j++) {
+            effect->sphereslot[j].t = EdFileReadFloat();
+            effect->sphereslot[j].r = EdFileReadFloat();
+        }
+        effect->numspheres = EdFileReadChar();
+    } else {
+        effect->numspheres = 0;
+    }
+    if (version >= 17) {
+        effect->drawflag = EdFileReadChar();
+    } else {
+        effect->drawflag = 0;
+    }
+    if (effect->mat == 7) {
+        effect->drawflag = 2;
+    }
+    if (version >= 31) {
+        effect->damageflags = EdFileReadChar();
+    } else {
+        effect->damageflags = 3;
+    }
+    if (version >= 32) {
+        effect->repeatflag = EdFileReadChar();
+        effect->repeatbox.x = EdFileReadFloat();
+        effect->repeatbox.y = EdFileReadFloat();
+        effect->repeatbox.z = EdFileReadFloat();
+    } else {
+        effect->repeatflag = 0;
+        effect->repeatbox.x = 1.0f;
+        effect->repeatbox.y = 1.0f;
+        effect->repeatbox.z = 1.0f;
+    }
+    if (version >= 36) {
+        effect->maxthin = EdFileReadFloat();
+        if (version == 36 && effect->maxthin < 4.0f) {
+            effect->maxthin = 4.0f;
+        }
+    } else {
+        effect->maxthin = 4.0f;
+    }
+    if (version >= 30) {
+        effect->torusbaseradius1 = EdFileReadFloat();
+        effect->torusbaseradius2 = EdFileReadFloat();
+        effect->toruslife = EdFileReadFloat();
+        for (j = 0; j < 8; j++) {
+            effect->torusradius1slot[j].t = EdFileReadFloat();
+            effect->torusradius1slot[j].r = EdFileReadFloat();
+        }
+        for (j = 0; j < 8; j++) {
+            effect->torusradius2slot[j].t = EdFileReadFloat();
+            effect->torusradius2slot[j].r = EdFileReadFloat();
+        }
+        for (j = 0; j < 8; j++) {
+            effect->torusradius3slot[j].t = EdFileReadFloat();
+            effect->torusradius3slot[j].r = EdFileReadFloat();
+        }
+    } else {
+        effect->torusbaseradius1 = 1.0f;
+        effect->torusbaseradius2 = 0.1f;
+        effect->toruslife = 0.0f;
+        effect->torusradius1slot[0].t = 0.0f;
+        effect->torusradius1slot[0].r = 0.0f;
+        effect->torusradius1slot[1].t = 1.0f;
+        effect->torusradius1slot[1].r = 1.0f;
+        effect->torusradius2slot[0].t = 0.0f;
+        effect->torusradius2slot[0].r = 0.0f;
+        effect->torusradius2slot[1].t = 1.0f;
+        effect->torusradius2slot[1].r = 1.0f;
+        effect->torusradius3slot[0].t = 0.0f;
+        effect->torusradius3slot[0].r = 0.0f;
+        effect->torusradius3slot[1].t = 1.0f;
+        effect->torusradius3slot[1].r = 1.0f;
+    }
+    for (j = 0; j < 8; j++) {
+        effect->variable_key[j] = -1;
+    }
+    if (version >= 23) {
+        numsounds = EdFileReadInt();
+        for (j = 0; j < numsounds; j++) {
+            EdFileRead(tstr, 16);
+            effect->sounds[j].id = GetSfxIdN(tstr, 16);
+            effect->sounds[j].type = EdFileReadInt();
+            effect->sounds[j].delay = EdFileReadInt();
+        }
+        for (j = numsounds; j < 4; j++) {
+            effect->sounds[j].id = -1;
+        }
+    } else {
+        for (j = 0; j < 4; j++) {
+            if (version >= 11) {
+                effect->sounds[j].id = EdFileReadInt();
+                effect->sounds[j].type = EdFileReadInt();
+                effect->sounds[j].delay = EdFileReadInt();
+            } else {
+                effect->sounds[j].id = -1;
+                effect->sounds[j].type = 0;
+                effect->sounds[j].delay = 0;
+            }
+        }
+    }
+    if (version >= 16) {
+        effect->numghosts = EdFileReadInt();
+        effect->ghosttime = EdFileReadFloat();
+    } else {
+        effect->numghosts = 0;
+        effect->ghosttime = 0.0f;
+    }
+    if (version >= 25) {
+        effect->starpoints = EdFileReadInt();
+        effect->starratio = EdFileReadFloat();
+    } else {
+        effect->starpoints = 5;
+        effect->starratio = 0.5f;
+    }
+    if (version >= 26) {
+        effect->ramptime = EdFileReadFloat();
+    } else {
+        effect->ramptime = 0.0f;
+    }
+}
+
 /* Loads one page of effect types (and, for level lists, its placed instances) from a file.
  * Returns the page, or -1. */
 int edppLoadPage(char *file, char list, NUGSCN *base_scene) {
@@ -4413,6 +4761,21 @@ void cbPtlReadoutMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     eduiMenuAttach(menu, ptlreadoutmenu);
     ptlreadoutmenu->x = menu->x + 10;
     ptlreadoutmenu->y = menu->y + 40;
+}
+
+void cbPtlCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(ptldatamenu);
+    ptldatamenu = NULL;
+}
+
+void cbPtlCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(ptlemitmenu);
+    ptlemitmenu = NULL;
+}
+
+void cbPtlCancelGSortMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(ptlgsortmenu);
+    ptlgsortmenu = NULL;
 }
 
 /* The generator sort types. */
@@ -4869,6 +5232,18 @@ void edptlcbGroupMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
         edptl_group_menu->x = menu->x + 10;
         edptl_group_menu->y = menu->y + 40;
     }
+}
+
+void edptlcbStartPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edppStartPage(item->uval);
+}
+
+void edptlcbStopPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edppStopPage(item->uval);
+}
+
+void edptlcbClearPage(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edppClearPage(item->uval);
 }
 
 /* Starts, stops or clears pages 1 and 2. */

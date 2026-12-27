@@ -212,6 +212,77 @@ void CreateColourPicker(void) {
     }
 }
 
+/* Draws the segment p[0]..p[1], moved by mtx (if any); the PC build's line is an empty function. */
+static void RndrDebugLine(NUMTX *mtx, NUVTX_TC1 *p) {
+    _VUVEC p1;
+    _VUVEC p2;
+    _VUMTX *pm0;
+    _VUMTX vmtx;
+
+    p1.v = p[0].pnt;
+    p2.v = p[1].pnt;
+    if (mtx) {
+        pm0 = (_VUMTX *)mtx;
+        if ((unsigned int)pm0 & 15) {
+            vmtx = *pm0;
+            pm0 = &vmtx;
+        }
+        NuVecMtxTransform(&p1.v, &p1.v, &pm0->m);
+        NuVecMtxTransform(&p2.v, &p2.v, &pm0->m);
+    }
+    NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
+}
+
+/* A circle of radius r around pos in the camera's plane, in segs segments. */
+void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl) {
+    NUMTX mtx;
+    NUVTX_TC1 p[2];
+    int n;
+
+    mtx = global_camera.mtx;
+    mtx._30 = pos->x;
+    mtx._31 = pos->y;
+    mtx._32 = pos->z;
+    p[0].diffuse = col;
+    p[1].diffuse = col;
+    p[0].pnt.x = r;
+    p[0].pnt.y = 0.0f;
+    p[0].pnt.z = 0.0f;
+    NuVecRotateZ(&p[1].pnt, &p[0].pnt, 0x10000 / segs);
+    for (n = segs; n > 0; n--) {
+        RndrDebugLine(&mtx, p);
+        p[0].pnt = p[1].pnt;
+        NuVecRotateZ(&p[1].pnt, &p[1].pnt, 0x10000 / segs);
+    }
+}
+
+/* A square of half-width r around pos in the camera's plane. */
+void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl) {
+    float scale[8];
+    NUMTX mtx;
+    NUVTX_TC1 p[2];
+    int n;
+
+    scale[6] = scale[3] = scale[1] = scale[0] = -1.0f;
+    scale[7] = scale[5] = scale[4] = scale[2] = 1.0f;
+
+    mtx = global_camera.mtx;
+    mtx._30 = pos->x;
+    mtx._31 = pos->y;
+    mtx._32 = pos->z;
+    p[0].pnt.z = 0.0f;
+    p[1].pnt.z = 0.0f;
+    p[0].diffuse = col;
+    p[1].diffuse = col;
+    for (n = 0; n < 4; n++) {
+        p[0].pnt.x = r * scale[(n & 3) * 2];
+        p[0].pnt.y = r * scale[(n * 2 + 1) & 7];
+        p[1].pnt.x = r * scale[(n * 2 + 2) & 7];
+        p[1].pnt.y = r * scale[(n * 2 + 3) & 7];
+        RndrDebugLine(&mtx, p);
+    }
+}
+
 /* The camera's view plane (its z axis and distance), kept for the debug drawing. */
 float ed_camera_plane[4];
 

@@ -43,6 +43,7 @@ void do_Pad_flymode_camera(EDCAM *ed_cam, float _FRAMETIME, NUPAD *pad);
 void do_Pad_Standard_camera(EDCAM *ed_cam, float _FRAMETIME, NUPAD *pad);
 void edcamMoveEx(NUPAD *pad, float frametime);
 void edcamMove(NUPAD *pad);
+void edcamSetDist(float dist);
 void edcamSetPos(NUVEC *pos);
 void edcamSetAng(int ax, int ay);
 void edcamSetPosAng(NUVEC *pos, int ax, int ay);

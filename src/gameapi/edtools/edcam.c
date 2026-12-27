@@ -193,6 +193,10 @@ float edcamGetDist(void) {
     return ed_cam->dist;
 }
 
+void edcamSetDist(float dist) {
+    ed_cam->dist = dist;
+}
+
 /* Hand the camera's view matrix to the editor. */
 void edcamSet(void) {
     NUMTX mtx;

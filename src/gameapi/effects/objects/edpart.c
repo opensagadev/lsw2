@@ -1,64 +1,32 @@
 // from matohero src/gameapi/effects/objects/edpart.c
-#include "gameapi/effects/objects/part.h"
-#include "nu2api/gamelib/debris.h"
-#include "nu2api/numath/numtx.h"
-#include "nu2api/nu3d/nucamera.h"
-#include "nu2api/nu3d/nuspecial.h"
-#include "nu2api/nucore/nustring.h"
-#include "nu2api/nucore/nuthread.h"
-#include "nu2api/nucore/folded.h"
 #include "gameapi/edtools/edcam.h"
-#include "nu2api/nu3d/numtl.h"
-#include "gameapi/gamelib/edptl.h"
-#include "gameapi/gamelib/edbits.h"
-#include "gameapi/gamelib/audio.h"
 #include "gameapi/edtools/edfile.h"
 #include "gameapi/edtools/edui.h"
-#include <stdio.h>
-#include "nu2api/numath/nufloat.h"
-#include "nu2api/nu3d/nurndr.h"
+#include "gameapi/effects/objects/part.h"
+#include "gameapi/gamelib/audio.h"
+#include "gameapi/gamelib/edbits.h"
+#include "gameapi/gamelib/edptl.h"
+#include "nu2api/gamelib/debris.h"
+#include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nuqfnt.h"
+#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nuspecial.h"
+#include "nu2api/nucore/folded.h"
+#include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuthread.h"
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
+#include <stdio.h>
 #include <string.h>
 
-void edpartCancelChangeNameMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelEmitRateMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelMaxLifeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelTintMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelMessageMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSwitchTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSwitchMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelGeneralTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelLevelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelWorldInstanceMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelThingsInstanceMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSoundIDMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSoundControlMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSoundXMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelSoundsMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelCutOffMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelVarEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelInstanceOrientMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelVarStartMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelScaleEffectMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelEmitTimeMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelEmitVelMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelGravMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelInstanceFlagsMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelDebrisIndexMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelPartIndexMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelInstanceSettingsMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelTrail1DebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelTrail2DebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelEmitterDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelImpactDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelImpactPartMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelDieDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelDebrisSettingsMenu(EDUIMENU *menu, EDUIMENU *parent);
-void edpartCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
+/* The part (moving 3D object) effects editor (gameapi/effects/objects/edpart.c
+ * on the PS2; names are the PS2's). The editor's menus, page loading and
+ * saving, cursor input and registration, and the cursor's drawing. */
 
+/* The editor's state (PS2 names where known; the emitters are part_emits, which
+ * the editor runs over 512 entries, as its debris-editor ancestor did). */
 #define EDPART_MAX_INSTANCES 512
 
 void edpartDrawCursor(void);
@@ -137,7 +105,9 @@ EDUIMENU *edpart_worldinstance_menu;
 
 EDUIMENU *edpart_thingsinstance_menu;
 
-static EDUIITEM *edpart_nullobject_highlight;
+static EDUIITEM *edpart_nullobject_highlight; // original: not extern-visible,
+                                              // store scheduled after the
+                                              // listid load (0x507d59-0x507d6d)
 
 EDUIMENU *edpart_instance_menu;
 
@@ -179,6 +149,8 @@ int edpart_part_list;
 
 int edpart_dpad_mode;
 
+EDUIMENU *edpart_opt_menu;
+
 EDUIMENU *edpart_instancesettings_menu;
 
 EDUIMENU *edpart_emit_menu;
@@ -205,60 +177,70 @@ int edpart_rotz;
 
 int edpart_roty;
 
+float edpart_offset;
+
 int edpart_refrotz;
 
 int edpart_refroty;
 
+int edpart_count;
+
 NUMTL *edpart_boxmtl;
+
+int edpart_nearest;
+
+int edpart_snap_enabled;
+
+int edpart_cam_ax;
+
+int edpart_cam_ay;
+
+/* Where the editor was entered from. */
+NUVEC edpart_entry_position;
+
+int edpart_first_time_this_level;
 
 int edpart_curr;
 
-/* The index of the special called `name` in the scene (9999 for "NULL instance", -1 when not
- * found). */
-int edpartLookupObjectInScene(char *name, NUGSCN *scene) {
-    int i;
-    int n;
-    NUHSPECIAL spec;
-    char *specname;
+void edpartCancelChangeNameMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelEmitRateMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelMaxLifeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelTintMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelMessageMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSwitchTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSwitchMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelGeneralTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelLevelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelWorldInstanceMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelThingsInstanceMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSoundIDMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSoundControlMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSoundXMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelSoundsMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelCutOffMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelVarEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelInstanceOrientMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelVarStartMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelScaleEffectMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelEmitTimeMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelEmitVelMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelGravMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelInstanceFlagsMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelDebrisIndexMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelPartIndexMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelInstanceSettingsMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelTrail1DebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelTrail2DebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelEmitterDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelImpactDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelImpactPartMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelDieDebrisMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelDebrisSettingsMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent);
 
-    if (name[0] == '\0') {
-        return -1;
-    }
-
-    if (NuStrNCmp(name, "NULL instance", 16) == 0) {
-        return 9999;
-    }
-    if (scene == NULL) {
-        return -1;
-    }
-    n = NuGScnNumSpecials(scene);
-    for (i = 0; i < n; i++) {
-        NuGScnGetSpecial(&spec, scene, i);
-        if (NuSpecialExistsFn(&spec) != 0) {
-            specname = NuSpecialGetName(&spec);
-            if (NuStrNCmp(name, specname, 16) == 0) {
-                return i;
-            }
-        }
-    }
-    return -1;
-}
-
-/* Switches a page on: its emitters start again. */
-void edpartStartPage(char pageid) {
-    int i;
-
-    for (i = 0; i < MAX_PART_EMITS; i++) {
-        if (part_emits[i].type != -1 && part_emits[i].pageid == pageid) {
-            part_emits[i].camdist = 9999.9f;
-        }
-    }
-    part_page_on[pageid] = 1;
-}
-
-void edpartStopPage(char pageid) {
-    part_page_on[pageid] = 0;
-}
+static EDUIITEM *edpart_nullobject_highlight;
 
 /* Frees an emitter's slot. */
 __inline void edpartDestroy(int sel) {
@@ -835,6 +817,11 @@ void edpartChangeName(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelChangeNameMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_changename_menu);
+    edpart_changename_menu = NULL;
+}
+
 /* A menu with one text box: the name of the type being created. */
 void edpartChangeNameMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     PART_TYPEDESC *pt;
@@ -964,6 +951,11 @@ void edpartChangeEmitRate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) 
     }
 }
 
+void edpartCancelEmitRateMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_emitrate_menu);
+    edpart_emitrate_menu = NULL;
+}
+
 /* A menu with one slider: how many times a second the type emits. */
 void edpartEmitRateMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -989,6 +981,11 @@ void edpartChangeRanMaxLife(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     if (edpart_nearest_type != NULL) {
         edpart_nearest_type->ranmaxlife = ((EDUIITEM_SLIDER *)item)->actval;
     }
+}
+
+void edpartCancelMaxLifeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_maxlife_menu);
+    edpart_maxlife_menu = NULL;
 }
 
 /* Two sliders: how long a part lives, and a random addition to that. */
@@ -1028,6 +1025,11 @@ void edpartChangeTintB(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelTintMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_tint_menu);
+    edpart_tint_menu = NULL;
+}
+
 /* Three sliders: the tint the type's parts are drawn with. */
 void edpartTintMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -1057,6 +1059,11 @@ void edpartSelType(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edpart_effect_list = part_types[edpart_create_type].listid;
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
+}
+
+void edpartCancelMessageMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_message_menu);
+    edpart_message_menu = NULL;
 }
 
 static void edpartMessageMenu(int flag, EDUIMENU *parent, char *message) {
@@ -1096,6 +1103,11 @@ void edpartSetSwitchId(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelSwitchTypeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_switchtype_menu);
+    edpart_switchtype_menu = NULL;
+}
+
 /* Picks what kind of switch triggers the current emitter. */
 void edpartSwitchTypeMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edpart_switchtype_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edpartCancelSwitchTypeMenu, "Switch Type");
@@ -1108,6 +1120,11 @@ void edpartSwitchTypeMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) 
         edpart_switchtype_menu->x = menu->x + 10;
         edpart_switchtype_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelSwitchMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_switch_menu);
+    edpart_switch_menu = NULL;
 }
 
 /* The emitter's switch: type and id. */
@@ -1162,6 +1179,11 @@ void edpartAddGeneralType(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) 
     if (menu->OnCancel != NULL) {
         menu->OnCancel(menu, parent);
     }
+}
+
+void edpartCancelGeneralTypeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_generaltype_menu);
+    edpart_generaltype_menu = NULL;
 }
 
 /* The types of the general list, and "Add Type". */
@@ -1233,6 +1255,11 @@ void edpartAddLevelType(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelLevelTypeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_leveltype_menu);
+    edpart_leveltype_menu = NULL;
+}
+
 /* The types of the level list, and "Add Type". */
 void edpartLevelTypeMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     int i;
@@ -1258,6 +1285,11 @@ void edpartLevelTypeMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
         edpart_leveltype_menu->x = menu->x + 10;
         edpart_leveltype_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelTypeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_type_menu);
+    edpart_type_menu = NULL;
 }
 
 /* Which list of types to pick from. */
@@ -1315,6 +1347,11 @@ void edpartSetInstanceType(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons)
             }
         }
     }
+}
+
+void edpartCancelWorldInstanceMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_worldinstance_menu);
+    edpart_worldinstance_menu = NULL;
 }
 
 /* The specials of the world scene, to toggle in the type's object list. */
@@ -1376,6 +1413,11 @@ void edpartWorldInstanceMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int button
         edpart_worldinstance_menu->x = menu->x + 10;
         edpart_worldinstance_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelThingsInstanceMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_thingsinstance_menu);
+    edpart_thingsinstance_menu = NULL;
 }
 
 /* The specials of the things scene, to toggle in the type's object list. */
@@ -1548,6 +1590,11 @@ void edpartSetSoundControl(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons)
     eduiMenuDestroy(menu);
 }
 
+void edpartCancelSoundIDMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_soundid_menu);
+    edpart_soundid_menu = NULL;
+}
+
 /* Lists the sounds a sound slot can play. */
 void edpartSoundIDMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     int i;
@@ -1574,6 +1621,11 @@ void edpartSoundIDMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
             edpart_soundid_menu->y = menu->y + 40;
         }
     }
+}
+
+void edpartCancelSoundControlMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_soundcontrol_menu);
+    edpart_soundcontrol_menu = NULL;
 }
 
 /* How the sound slot is triggered. */
@@ -1619,6 +1671,11 @@ void edpartSoundControlMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     }
 }
 
+void edpartCancelSoundXMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_soundx_menu);
+    edpart_soundx_menu = NULL;
+}
+
 /* One sound slot's sound and control. */
 void edpartSoundXMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     char title[16];
@@ -1634,6 +1691,11 @@ void edpartSoundXMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
             edpart_soundx_menu->y = menu->y + 40;
         }
     }
+}
+
+void edpartCancelSoundsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_sounds_menu);
+    edpart_sounds_menu = NULL;
 }
 
 /* The four sound slots of the current type. */
@@ -1653,6 +1715,11 @@ void edpartSoundsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
             edpart_sounds_menu->y = menu->y + 40;
         }
     }
+}
+
+void edpartCancelCutOffMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_cutoff_menu);
+    edpart_cutoff_menu = NULL;
 }
 
 /* One slider: the radius within which the type's parts are drawn. */
@@ -1679,6 +1746,11 @@ void edpartChangeVarEmit(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
             edpart_nearest_type->varemit.z = ((EDUIITEM_SLIDER *)item)->actval;
         }
     }
+}
+
+void edpartCancelVarEmitMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_varemit_menu);
+    edpart_varemit_menu = NULL;
 }
 
 /* Three sliders: the random variation of where parts are emitted. */
@@ -1721,6 +1793,11 @@ void edpartApplyInstanceVarRot(EDUIMENU *menu, EDUIITEM *item, unsigned int butt
             edpart_nearest_type->instancevarrotz = (int)(((EDUIITEM_SLIDER *)item)->actval * 182.04445f);
         }
     }
+}
+
+void edpartCancelInstanceOrientMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_instorient_menu);
+    edpart_instorient_menu = NULL;
 }
 
 /* Six sliders: the base rotation of an instance and its random variation, in degrees. */
@@ -1791,6 +1868,11 @@ void edpartChangeVarStart(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) 
     }
 }
 
+void edpartCancelVarStartMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_varstart_menu);
+    edpart_varstart_menu = NULL;
+}
+
 /* Three sliders: the random variation of where parts start. */
 void edpartVarStartMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -1811,6 +1893,11 @@ void edpartVarStartMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 
 void edpartSetSuperScale(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edpart_superscale = (int)((EDUIITEM_SLIDER *)item)->actval;
+}
+
+void edpartCancelScaleEffectMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_scaleeffect_menu);
+    edpart_scaleeffect_menu = NULL;
 }
 
 /* One slider: the scale the other menus' sliders work at. */
@@ -1859,6 +1946,11 @@ void edpartChangeRandomOffTime(EDUIMENU *menu, EDUIITEM *item, unsigned int butt
     }
 }
 
+void edpartCancelEmitTimeMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_emittime_menu);
+    edpart_emittime_menu = NULL;
+}
+
 /* The emitter's on and off times. */
 void edpartEmitTimeMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -1890,6 +1982,11 @@ void edpartChangeEmitVel(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelEmitVelMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_emitvel_menu);
+    edpart_emitvel_menu = NULL;
+}
+
 /* One slider: the speed parts leave the emitter at. */
 void edpartEmitVelMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -1915,6 +2012,11 @@ void edpartChangeBounce(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
         edpart_nearest_type->bounce = ((EDUIITEM_SLIDER *)item)->actval;
     }
+}
+
+void edpartCancelGravMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_grav_menu);
+    edpart_grav_menu = NULL;
 }
 
 /* Two sliders: gravity and bounce. */
@@ -2237,6 +2339,37 @@ void edpartFileSaveEffectsLevel(EDUIMENU *menu, EDUIITEM *item, unsigned int but
     }
 }
 
+/* The index of the special called `name` in the scene (9999 for "NULL instance", -1 when not
+ * found). */
+int edpartLookupObjectInScene(char *name, NUGSCN *scene) {
+    int i;
+    int n;
+    NUHSPECIAL spec;
+    char *specname;
+
+    if (name[0] == '\0') {
+        return -1;
+    }
+
+    if (NuStrNCmp(name, "NULL instance", 16) == 0) {
+        return 9999;
+    }
+    if (scene == NULL) {
+        return -1;
+    }
+    n = NuGScnNumSpecials(scene);
+    for (i = 0; i < n; i++) {
+        NuGScnGetSpecial(&spec, scene, i);
+        if (NuSpecialExistsFn(&spec) != 0) {
+            specname = NuSpecialGetName(&spec);
+            if (NuStrNCmp(name, specname, 16) == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
 /* Reads one type from the file, filling in what older file versions lack. */
 void edpartLoadSingleType(PART_TYPEDESC *pt, int version, NUGSCN *base_scene) {
     int j;
@@ -2534,6 +2667,52 @@ int edpartLoadPage(char *file, char list, NUGSCN *base_scene) {
     return -1;
 }
 
+/* Switches a page on: its emitters start again. */
+void edpartStartPage(char pageid) {
+    int i;
+
+    for (i = 0; i < MAX_PART_EMITS; i++) {
+        if (part_emits[i].type != -1 && part_emits[i].pageid == pageid) {
+            part_emits[i].camdist = 9999.9f;
+        }
+    }
+    part_page_on[pageid] = 1;
+}
+
+/* Switches a page off (name ours). */
+void edpartStopPage(char pageid) {
+    part_page_on[pageid] = 0;
+}
+
+/* Removes a page's types and emitters. */
+void edpartClearPage(char pageid) {
+    int i;
+
+    (*NuThreadDisableThreadSwap)();
+    NuEmptyFolded();
+    NuEmptyFolded();
+    if (part_page_on[pageid] != 0) {
+        part_page_on[pageid] = 0;
+    }
+    for (i = 0; i < MAX_PART_TYPES; i++) {
+        if (part_types[i].pageid == pageid && part_types[i].id[0] != '\0') {
+            part_types[i].id[0] = '\0';
+            part_types[i].object[0] = -1;
+            part_types_used--;
+        }
+    }
+    for (i = 0; i < MAX_PART_EMITS; i++) {
+        if (part_emits[i].pageid == pageid && part_emits[i].type != -1) {
+            part_emits[i].type = -1;
+            part_emits_used--;
+        }
+    }
+    NuEmptyFolded();
+    NuEmptyFolded();
+    (*NuThreadEnableThreadSwap)();
+    part_page_used[pageid] = 0;
+}
+
 /* Clears every type, emitter and page, then loads the general and level lists from their files. */
 void edpartFileLoadEffects(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     char dir_a[256];
@@ -2635,6 +2814,11 @@ void edpartSwitchList(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelDataMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_data_menu);
+    edpart_data_menu = NULL;
+}
+
 /* Edit the name, copy, delete or move the current type; save and load the lists. */
 void edpartDataMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     edpart_data_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelDataMenu, "Data Menu");
@@ -2677,6 +2861,11 @@ void edpartDataMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
         edpart_data_menu->x = menu->x + 10;
         edpart_data_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelInstanceFlagsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_instanceflags_menu);
+    edpart_instanceflags_menu = NULL;
 }
 
 /* A toggle for each of the type's flag bits. */
@@ -2771,6 +2960,11 @@ void edpartSetDebris(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelDebrisIndexMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_debrisindex_menu);
+    edpart_debrisindex_menu = NULL;
+}
+
 /* The debris types of one list, to pick the slot's debris from. */
 static void edpartDebrisIndexMenu(EDUIMENU *menu) {
     int i;
@@ -2831,6 +3025,11 @@ void edpartSetPart(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     }
 }
 
+void edpartCancelPartIndexMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_partindex_menu);
+    edpart_partindex_menu = NULL;
+}
+
 /* The part types of one list, to pick the impact part from. */
 static void edpartPartIndexMenu(EDUIMENU *menu) {
     int i;
@@ -2887,6 +3086,11 @@ void edpartChangeTrailPerSec(EDUIMENU *menu, EDUIITEM *item, unsigned int button
     }
 }
 
+void edpartCancelInstanceSettingsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_instancesettings_menu);
+    edpart_instancesettings_menu = NULL;
+}
+
 /* Entries for the instance's life, orientation, flags and tint. */
 void edpartInstanceSettingsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -2909,6 +3113,11 @@ void edpartInstanceSettingsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int but
         edpart_instancesettings_menu->x = menu->x + 10;
         edpart_instancesettings_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelTrail1DebrisMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_trail1debris_menu);
+    edpart_trail1debris_menu = NULL;
 }
 
 void edpartTrail1DebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
@@ -2935,6 +3144,11 @@ void edpartTrail1DebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     }
 }
 
+void edpartCancelTrail2DebrisMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_trail2debris_menu);
+    edpart_trail2debris_menu = NULL;
+}
+
 void edpartTrail2DebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
         edpart_set_debris = 1;
@@ -2959,6 +3173,11 @@ void edpartTrail2DebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     }
 }
 
+void edpartCancelEmitterDebrisMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_emitterdebris_menu);
+    edpart_emitterdebris_menu = NULL;
+}
+
 void edpartEmitterDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
         edpart_set_debris = 2;
@@ -2976,6 +3195,11 @@ void edpartEmitterDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int button
         edpart_emitterdebris_menu->x = menu->x + 10;
         edpart_emitterdebris_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelImpactDebrisMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_impactdebris_menu);
+    edpart_impactdebris_menu = NULL;
 }
 
 void edpartImpactDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
@@ -2997,6 +3221,11 @@ void edpartImpactDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons
     }
 }
 
+void edpartCancelImpactPartMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_impactpart_menu);
+    edpart_impactpart_menu = NULL;
+}
+
 void edpartImpactPartMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
         edpart_set_debris = 5;
@@ -3016,6 +3245,11 @@ void edpartImpactPartMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) 
     }
 }
 
+void edpartCancelDieDebrisMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_diedebris_menu);
+    edpart_diedebris_menu = NULL;
+}
+
 void edpartDieDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
         edpart_set_debris = 4;
@@ -3033,6 +3267,11 @@ void edpartDieDebrisMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
         edpart_diedebris_menu->x = menu->x + 10;
         edpart_diedebris_menu->y = menu->y + 40;
     }
+}
+
+void edpartCancelDebrisSettingsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_debrissettings_menu);
+    edpart_debrissettings_menu = NULL;
 }
 
 /* Entries for the type's debris slots and part. */
@@ -3070,6 +3309,11 @@ void edpartDebrisSettingsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int butto
     }
 }
 
+void edpartCancelEmitMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    eduiMenuDestroy(edpart_emit_menu);
+    edpart_emit_menu = NULL;
+}
+
 /* Entries for the emitter's velocity, gravity, randomness, rate, timing and radii. */
 void edpartEmitMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     if (edpart_nearest_type != NULL) {
@@ -3102,8 +3346,10 @@ void edpartChangeFilterString(EDUIMENU *menu, EDUIITEM *item, unsigned int butto
     NuStrNCpy(edpart_filter_string, ((EDUIITEM_TEXTPICK *)item)->buff, 16);
 }
 
-extern EDUIMENU *edpart_opt_menu;
-void edpartCancelOptMenu(EDUIMENU *menu, EDUIMENU *parent);
+void edpartCancelOptMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    edpart_active_menu = NULL;
+    edpart_opt_menu = NULL;
+}
 
 void edpartOptMenu(void) {
     edpart_opt_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelOptMenu, "PART Editor");
@@ -3140,9 +3386,6 @@ void edpartOptMenu(void) {
     }
 }
 
-extern int edpart_first_time_this_level;
-extern int edpart_nearest;
-
 void edpartInit(void) {
     edpart_first_time_this_level = 1;
     edpart_mtl = NuMtlCreate(1);
@@ -3172,8 +3415,10 @@ void edpartInit(void) {
     edpart_emitrotx = 0;
 }
 
-#include "nu2api/numath/numath.h"
-extern NUVEC edpart_entry_position;
+/* Leaving the editor (name ours): closes its main menu. */
+static void edpartClose(void) {
+    eduiMenuDestroy(edpart_opt_menu);
+}
 
 void edpartEnter(void) {
     NUVEC zero;
@@ -3196,3 +3441,189 @@ void edpartEnter(void) {
     }
     edpart_curr = -1;
 }
+
+/* The cursor's pad input: picks and moves emitters, places, creates and
+ * destroys them, and adjusts the rotation or offset with the d-pad. */
+void edpartDoInput(NUPAD *pad) {
+    int n;
+
+    if ((pad->paddata & 0x100) == 0) {
+        edcamMove(pad);
+    }
+    if (pad->paddata & 0x100) {
+        if (pad->paddata_db & 0x20) {
+            if (edpart_copy_mode != 0) {
+                edpart_copy_mode = 0;
+            } else {
+                edpart_copy_mode = 1;
+                edpart_copy_source_count = 0;
+            }
+        }
+        if (edpart_curr != -1) {
+            n = edpart_curr;
+            if (pad->paddata_db & 0x8) {
+                do {
+                    n++;
+                    if (n == MAX_PART_EMITS) {
+                        n = 0;
+                    }
+                } while (part_emits[n].type == -1);
+                edpart_curr = n;
+            }
+            if (pad->paddata_db & 0x2) {
+                do {
+                    n--;
+                    if (n == -1) {
+                        n = MAX_PART_EMITS - 1;
+                    }
+                } while (part_emits[n].type == -1);
+                edpart_curr = n;
+            }
+        } else {
+            edpartDetermineNearest(-1.0f);
+            n = edpart_curr;
+        }
+        if (n != -1) {
+            edcamSetPos(&part_emits[edpart_curr].pos);
+            edpart_rotz = part_emits[edpart_curr].rotz;
+            edpart_roty = part_emits[edpart_curr].roty;
+            edpart_emitrotz = part_emits[edpart_curr].emitrotz;
+            edpart_emitroty = part_emits[edpart_curr].emitroty;
+            edpart_emitrotx = part_emits[edpart_curr].emitrotx;
+            edpart_offset = part_emits[edpart_curr].offset;
+            edpart_create_type = part_emits[edpart_curr].type;
+            edpart_effect_list = part_types[edpart_create_type].listid;
+            edpart_nearest_emit = &part_emits[edpart_curr];
+            if (edpart_nearest_emit->type != -1) {
+                edpart_nearest_type = &part_types[edpart_nearest_emit->type];
+            }
+        }
+    }
+    if (edpart_snap_enabled != 0) {
+        edcamGetPosAngSnap(&edpart_cam_pos, &edpart_cam_ax, &edpart_cam_ay);
+    } else {
+        edcamGetPosAng(&edpart_cam_pos, &edpart_cam_ax, &edpart_cam_ay);
+    }
+    if ((pad->paddata & 0x100) == 0) {
+        if (pad->paddata_db & 0x80) {
+            edpartOptMenu();
+            edpart_active_menu = edpart_opt_menu;
+        }
+        if (pad->paddata_db & 0x40) {
+            if (edpart_copy_mode != 0) {
+                edpartMultipleCopyPaste();
+            } else if (edpart_create_type != -1) {
+                AddPARTEffect(edpart_create_type, &edpart_cam_pos);
+            }
+        }
+        if (pad->paddata & 0x20) {
+            if (edpart_copy_mode != 0) {
+                edpartMultipleCopyCopy();
+            } else if (edpart_curr != -1) {
+                edpartPlace(edpart_curr, &edpart_cam_pos);
+            }
+        }
+        if ((pad->paddata & 0x400) && edpart_copy_mode == 0 && edpart_curr != -1) {
+            edpartPlace(edpart_curr, &edpart_cam_pos);
+        }
+        if (pad->paddata_db & 0x10) {
+            if (edpart_copy_mode != 0) {
+                edpart_copy_source_count = 0;
+                edpart_copyroty = 0;
+            } else {
+                if (edpart_curr != -1) {
+                    edpartDestroy(edpart_curr);
+                }
+                edpart_curr = -1;
+            }
+        }
+    }
+    if (edpart_copy_mode != 0) {
+        edpart_copy_size += (float)pad->l_algpad_u / 5000.0f;
+        edpart_copy_size -= (float)pad->l_algpad_d / 5000.0f;
+        if (edpart_copy_size < 0.05f) {
+            edpart_copy_size = 0.05f;
+        }
+        if (edpart_copy_size > 2.0f) {
+            edpart_copy_size = 2.0f;
+        }
+        edpart_copyroty += pad->l_algpad_r;
+        edpart_copyroty -= pad->l_algpad_l;
+        return;
+    }
+    if (edpart_dpad_mode == 1) {
+        if (pad->paddata & 0x200) {
+            edpart_rotz = 0;
+            edpart_roty = 0;
+        }
+        edpart_roty += pad->l_algpad_r;
+        edpart_roty -= pad->l_algpad_l;
+        edpart_rotz += pad->l_algpad_u;
+        if (edpart_rotz > 0) {
+            edpart_rotz = 0;
+        }
+        edpart_rotz -= pad->l_algpad_d;
+        if (edpart_rotz < -32768) {
+            edpart_rotz = -32768;
+        }
+    } else if (edpart_dpad_mode == 0) {
+        if (pad->paddata & 0x200) {
+            edpart_emitrotz = 0;
+            edpart_emitroty = 0;
+            edpart_emitrotx = 0;
+        }
+        if (pad->paddata & 0x400) {
+            edpart_emitrotx += pad->l_algpad_r;
+            edpart_emitrotx -= pad->l_algpad_l;
+        } else {
+            edpart_emitroty += pad->l_algpad_r;
+            edpart_emitroty -= pad->l_algpad_l;
+            edpart_emitrotz += pad->l_algpad_u;
+            if (edpart_emitrotz > 32768) {
+                edpart_emitrotz = 32768;
+            }
+            edpart_emitrotz -= pad->l_algpad_d;
+            if (edpart_emitrotz < -32768) {
+                edpart_emitrotz = -32768;
+            }
+        }
+    } else if (edpart_dpad_mode == 3) {
+        edpart_refroty += pad->l_algpad_r;
+        edpart_refroty -= pad->l_algpad_l;
+        edpart_refrotz += pad->l_algpad_u;
+        if (edpart_refrotz > 0) {
+            edpart_refrotz = 0;
+        }
+        edpart_refrotz -= pad->l_algpad_d;
+        if (edpart_refrotz < -32768) {
+            edpart_refrotz = -32768;
+        }
+    } else if (edpart_dpad_mode == 2) {
+        if (pad->l_algpad_u == 0xff || (pad->paddata_db & 0x1000)) {
+            edpart_offset += 0.01f;
+        }
+        if (pad->l_algpad_d == 0xff || (pad->paddata_db & 0x4000)) {
+            edpart_offset -= 0.01f;
+        }
+        if (edpart_offset < 0.0f) {
+            edpart_offset = 0.0f;
+        }
+    }
+}
+
+/* The editor's per-frame process: its menu if one is open, else the cursor.
+ * Returns whether to leave. */
+static int edpartProc(float frametime, NUPAD *ctlpad) {
+    edpart_count = edpart_count + 5;
+    if (edpart_active_menu != NULL) {
+        eduiMenuProcess(edpart_active_menu, frametime, ctlpad);
+        return 0;
+    }
+    edpartDoInput(ctlpad);
+    edpartDetermineNearest(1.0f);
+    return (ctlpad->paddata_db >> 11) & 1;
+}
+
+/* The editor's registration. */
+EDREG edpartdesc = {NULL,          NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
+                    NuEmptyFolded, NULL, NULL,          0x74726170, edpartProc,  edpartRender, 0};

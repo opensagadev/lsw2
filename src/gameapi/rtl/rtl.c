@@ -1,35 +1,38 @@
 // from matohero src/gameapi/rtl/rtl.c
 #include "gameapi/rtl/rtl.h"
 
-#include "nu2api/numath/nuvec.h"
-#include "nu2api/nucore/nufile.h"
-#include "gameapi/edtools/edfile.h"
-#include "nu2api/nucore/numem.h"
-#include "nu2api/nu3d/numtl.h"
-#include "nu2api/nu3d/nucamera.h"
-#include "nu2api/nu3d/nucamera.h"
-#include "nu2api/numath/nufloat.h"
-#include "nu2api/numath/nutrig.h"
-#include "nu2api/numath/nurand.h"
-#include "nu2api/nu3d/nutimebar.h"
-#include "nu2api/nu3d/nuqfnt.h"
-#include "gameapi/edtools/edui.h"
 #include "gameapi/edtools/edcam.h"
+#include "gameapi/edtools/edfile.h"
+#include "gameapi/edtools/edui.h"
 #include "gameapi/gamelib/edptl.h"
+#include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nuqfnt.h"
+#include "nu2api/nu3d/nutimebar.h"
+#include "nu2api/nucore/nufile.h"
+#include "nu2api/nucore/numem.h"
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/nurand.h"
+#include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
 
 #include <float.h>
 #include <stdio.h>
 #include <string.h>
 
-void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end);
-void edrtlDrawRTLInfo(void);
+/* gameapi/rtl/rtl.c: the real-time lighting module (RTL light sets, dynamic
+ * lights, burnout sets and the in-game light editor). Names are the originals
+ * from the PS2 prototype's debug info.
+ *
+ * This file matches best with /Op (float consistency: intermediates go through
+ * memory) in the gameapi flags in tools/build.py. The statics (InsertLight,
+ * rtlAntiLight, rtlCalcLights, rtlNextLight, rtlApplySetScaleLoop, ...) are
+ * emitted because their callers are written; rtlNextLight is __inline and the
+ * compiler inlines it at some of its call sites only, as the original does. */
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(v, lo, hi) (MIN(hi, v) < (lo) ? (lo) : ((hi) < (v) ? (hi) : (v)))
-
-static void NuError(char *msg) {
-}
 
 /* The pool of dynamic lights, its size and the number in use. */
 static NULSTHDR *rtl_dynamic_pool;
@@ -44,19 +47,8 @@ static int rtl_dynamic_lights_enabled = 1;
 
 static int curr_version = 5;
 
-/* The values the modifier slots of a light's modifier chain scale by. */
-static float default_modifiers[1] = {1.0f};
-
-/* Names of the modifier slots (a light's modifier_id picks one). */
-static char *default_modifier_names[1] = {"default"};
-
-static float *modifiers = default_modifiers;
-
-static char **modifier_names = default_modifier_names;
-
-static int modifier_cnt = 1;
-
-/* Shadow blend speed (per second) and the amount a flickering light's shadow jitters. */
+/* Shadow blend speed (per second) and the amount a flickering light's shadow
+ * jitters. */
 static float rtl_shadow_blend_rate = 2.0f;
 
 static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
@@ -74,10 +66,22 @@ static RTLINDEX *dbg_rtlindex;
 /* How far the specular direction wobbles, and the wobble's time base. */
 float rtlwob = 0.05f;
 
-int rtltimer1;
+u16 rtltimer1;
 
 /* The light editor. */
 float edrtl_text_scale = 1.0f;
+
+/* The values the modifier slots of a light's modifier chain scale by. */
+static float default_modifiers[1] = {1.0f};
+
+/* Names of the modifier slots (a light's modifier_id picks one). */
+static char *default_modifier_names[1] = {"default"};
+
+static float *modifiers = default_modifiers;
+
+static char **modifier_names = default_modifier_names;
+
+static int modifier_cnt = 1;
 
 static int curFogLoc = -1;
 
@@ -86,6 +90,8 @@ static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "
 
 static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                  "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+
+float rtltimer1adv = 2500.0f;
 
 static int ctl[2][8] = {{0x80, 0x10, 0x40, 0x1000, 0x100, 0x20, 0x8000, 0x2000}, {0x40, 0x10, 0x20, 0x1000, 0x80, 0x100, 0x4, 0x8}};
 
@@ -108,6 +114,7 @@ static char *help_txt[2][6] = {
      "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
      "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE", "L1-PREV, R1-NEXT"}};
 
+/* Zero-initialised editor state. */
 static RTL *curr_rtl;
 
 static RTL *base_rtl;
@@ -152,6 +159,9 @@ static float game_nearclip;
 
 static int rtled_menu_active;
 
+/* External, as the PS2 lists it: edrtlProcRTL loads delete_menu->items after
+ * storing it (0x4f1684-0x4f168e); static, MSVC hoists the load above the store.
+ */
 int delete_menu_active;
 
 /* The burnout editor's state. */
@@ -245,6 +255,88 @@ static EDUIITEM *hazecol_item;
 static EDUIITEM *hazedensity_item;
 static EDUIITEM *blurdensity_item;
 
+void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end);
+void edrtlDrawRTLInfo(void);
+
+/* The stded colour picker and sub-menu callbacks (gameapi/stded/stded.c). */
+void AddColourPick(EDUIMENU *menu, EDUIITEM *item, float *r, float *g, float *b, unsigned int *rgba);
+void CreateColourPicker(void);
+void cbTriggerSubMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
+void cbCancelSubMenu(EDUIMENU *menu, EDUIMENU *parent);
+void cbNearClipAtCursor(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
+char *rtlGetEnvPath(void);
+char *rtlGetEnvSceneName(void);
+
+/* edtools/edfile.c, the editor's save paths and the engine's near and far clip.
+ */
+extern EDUIATTR edgrey;
+extern char edbits_level_save_directory[256];
+extern char edbits_level_save_name[256];
+extern char edbits_level_save_extension[256];
+void *rtlGetEnvSet(void);
+
+/* The editor's drawing functions (the info screens are not decompiled yet;
+ * stubs). */
+void edrtlDrawRTLInfo(void);
+void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl);
+void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl);
+void edmainExtCamera(NUCAMERA *cam);
+
+/* The stded rendering helpers use these numbers of segments; the materials the
+ * editor draws its lights with (the zoff one is used when "No Z Buffer" is
+ * set). */
+static int numsegs = 16;
+
+static float cursor_size = 1.0f;
+
+static float lockflash_rate = 0.7f;
+
+static float lockflash;
+
+static int help_line = 190;
+
+static NUMTL *mtls[3];
+
+/* Whether the light editor lists the first ten lights' ids and links on screen.
+ */
+static int rtl_debug;
+
+static NUCAMERA *usr_cam;
+
+static int rtl_near_clip_at_cursor;
+
+static int ed_just_entered;
+
+static int menu_cancelled;
+
+int RTL_EditorActive;
+
+static int helpmode;
+
+static int edrtl_mode;
+
+static int fogmode;
+
+int fog_editor_active;
+
+static int peay;
+
+static int peax;
+
+static int dragundo = 1;
+
+/* The line the editor draws with: the engine's 3d line, folded into the empty
+ * function (it takes the two ends and a colour). */
+typedef void EDLINEFN(float x0, float y0, float z0, float x1, float y1, float z1, unsigned int colour);
+#define EDLINE ((EDLINEFN *)NuEmptyFolded)
+
+/* Empty in the PC build. */
+static void NuError(char *msg) {
+}
+
+static void NuDebugMsg(char *msg) {
+}
+
 /* Puts a burnout set back to its defaults (no burns placed). */
 void edrtlInitBurnset(BURNSET *set) {
     int i;
@@ -291,6 +383,67 @@ int rtlFindByUserId(void *set, int uid) {
     return -1;
 }
 
+int rtlGetDirection(RTLSET *set, int index, NUVEC **out) {
+    if (set == NULL || out == NULL || index < 0 || index > 128) {
+        return 0;
+    }
+    *out = &set->rtls[index].dir;
+    return 1;
+}
+
+/* Takes a light from the dynamic pool, initialised as an enabled white point
+ * light with a unique id; returns its handle, or -1. */
+int rtlDynamicAlloc(void) {
+    RTL *rtl;
+    NUVEC *v;
+
+    if (rtl_dynamic_pool == NULL) {
+        return -1;
+    }
+    rtl = (RTL *)NuLstAllocTail(rtl_dynamic_pool);
+    if (rtl != NULL) {
+        v = &rtl->dir;
+        rtl->r = 1.0f;
+        rtl->hicol.r = 1.0f;
+        rtl->hicol.g = 1.0f;
+        rtl->hicol.b = 1.0f;
+        rtl->locol.r = 0.5f;
+        rtl->locol.g = 0.5f;
+        rtl->locol.b = 0.5f;
+        rtl->dir.z = 1.0f;
+        rtl->multiplier = 1.0f;
+        rtl->pos.x = rtl->pos.y = rtl->pos.z = 0.0f;
+        rtl->fr = 2.0f;
+        rtl->type = RTL_POINT;
+        rtl->disable_flag = 0;
+        rtl->assoc_id = 0;
+        rtl->exclude_id = 0;
+        rtl->t_hi = 0.1f;
+        rtl->rt_hi = 0.1f;
+        rtl->t_low = 0.1f;
+        rtl->rt_low = 0.1f;
+        rtl->timer = 0.0f;
+        rtl->ax = 0;
+        rtl->ay = 0;
+        v->x = 0.0f;
+        rtl->dir.y = 0.0f;
+        rtl->targtime = 0.0f;
+        rtl->prev_id = -1;
+        rtl->next_id = -1;
+        rtl->modifier_id = 0;
+        rtl->owner_array = NULL;
+        NuVecRotateX(v, v, 0);
+        NuVecRotateY(v, v, rtl->ay);
+        rtl->uid = rtl_uid++;
+        if (rtl_uid == 0) {
+            rtl_uid = 1;
+        }
+        rtl_dynamic_cnt++;
+        return ((NULNKHDR *)rtl)[-1].id;
+    }
+    return -1;
+}
+
 /* Gives a dynamic light back to the pool. */
 void rtlDynamicFree(int handle) {
     RTL *rtl;
@@ -323,6 +476,22 @@ int rtlDynamicAllocTemplate(void *set, int uid) {
     return -1;
 }
 
+int rtlDynamicSetType(int id, int type) {
+    RTL *light;
+
+    if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+        return 0;
+    }
+    if (type > 0 && type < 9) {
+        light = (RTL *)NuLstGetByIdx(rtl_dynamic_pool, id);
+        if (light != NULL) {
+            light->type = type;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Moves a dynamic light; returns 0 if the handle is bad. */
 int rtlDynamicSetPos(int handle, NUVEC *pos) {
     RTL *rtl;
@@ -351,6 +520,25 @@ int rtlDynamicSetRadii(int id, float inner, float outer) {
     return 0;
 }
 
+int rtlDynamicSetColours(int id, NUCOLOUR3 *hicol, NUCOLOUR3 *locol) {
+    RTL *light;
+
+    if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+        return 0;
+    }
+    light = (RTL *)NuLstGetByIdx(rtl_dynamic_pool, id);
+    if (light == NULL || (hicol == NULL && locol == NULL)) {
+        return 0;
+    }
+    if (hicol != NULL) {
+        light->hicol = *hicol;
+    }
+    if (locol != NULL) {
+        light->locol = *locol;
+    }
+    return 1;
+}
+
 int rtlDynamicEnable(int id, int enabled) {
     RTL *light;
     int previous;
@@ -364,6 +552,14 @@ int rtlDynamicEnable(int id, int enabled) {
         return previous;
     }
     return 0;
+}
+
+int rtlDynamicMasterEnable(int enabled) {
+    int old;
+
+    old = rtl_dynamic_lights_enabled;
+    rtl_dynamic_lights_enabled = enabled;
+    return old;
 }
 
 /* Frees every dynamic light; returns the pool's capacity. */
@@ -389,6 +585,124 @@ int rtlInitDynamic(VARIPTR *ptr, VARIPTR end, int maxcnt) {
     rtl_dynamic_max = maxcnt;
     rtl_dynamic_cnt = 0;
     return maxcnt;
+}
+
+void rtlSwapSetEndianess(RTLSET *set) {
+    int i;
+    int nrtls;
+    unsigned char *bits;
+    unsigned char old;
+    unsigned char b;
+    RTL *rtl;
+
+    rtl = set->rtls;
+    nrtls = 0;
+    switch (set->version) {
+        case 1:
+            break;
+        case 2:
+        case 3:
+            nrtls = 64;
+            break;
+        default:
+            nrtls = 128;
+            break;
+    }
+    for (i = 0; i < nrtls; i++, rtl++) {
+        bits = &rtl->type + 1;
+        old = *bits;
+        b = old & 1;
+        b = (b << 1) | ((old >> 1) & 1);
+        b = (b << 1) | ((old >> 2) & 1);
+        b = (b << 1) | ((old >> 3) & 1);
+        b = (b << 1) | ((old >> 4) & 1);
+        b = (b << 1) | ((old >> 5) & 1);
+        b = (b << 1) | ((old >> 6) & 1);
+        b = (b << 1) | ((old >> 7) & 1);
+        *bits = b;
+    }
+}
+
+/* Builds the spatial index for a light set in the buffer: a grid of at most 16
+ * cells along the longer side, each cell a byte list (count, then the indices)
+ * of the lights that reach it. */
+void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
+    int x;
+    RTL *rtl;
+    float min_x;
+    float max_x;
+    float min_z;
+    float max_z;
+    float rng_x;
+    float rng_z;
+    int cnt;
+    char *bucket;
+    int z;
+    int rtl_ix;
+    VARIPTR start;
+    RTLINDEX *index;
+
+    start = *ptr;
+    ptr->u8 += sizeof(RTLINDEX);
+    index = (RTLINDEX *)start.voidptr;
+    memset(index, 0, sizeof(RTLINDEX));
+    min_x = FLT_MAX;
+    max_x = -FLT_MAX;
+    min_z = FLT_MAX;
+    max_z = -FLT_MAX;
+    for (rtl = set->rtls; rtl->type != RTL_INVALID; rtl++) {
+        min_x = MIN(min_x, rtl->pos.x - rtl->fr);
+        max_x = MAX(max_x, rtl->pos.x + rtl->fr);
+        min_z = MIN(min_z, rtl->pos.z - rtl->fr);
+        max_z = MAX(max_z, rtl->pos.z + rtl->fr);
+    }
+    if (min_x > max_x || min_z > max_z) {
+        return;
+    }
+    index->offset_x = -min_x;
+    index->offset_z = -min_z;
+    rng_x = max_x - min_x;
+    rng_z = max_z - min_z;
+    if (rng_x <= 0.0f || rng_z <= 0.0f) {
+        return;
+    }
+    if (rng_x > rng_z) {
+        index->cnt_x = 16;
+        cnt = (int)(rng_z * 16.0f / rng_x) + 1;
+        index->cnt_z = cnt > 16 ? 16 : cnt;
+        index->scale = 16.0f / rng_x;
+    } else {
+        index->cnt_z = 16;
+        cnt = (int)(rng_x * 16.0f / rng_z) + 1;
+        index->cnt_x = cnt > 16 ? 16 : cnt;
+        index->scale = 16.0f / rng_z;
+    }
+    index->buckets = (unsigned char **)((ptr->intaddr + 3) & ~3);
+    ptr->intaddr = (ptr->intaddr + 3) & ~3;
+    ptr->u32 += index->cnt_x * index->cnt_z;
+    for (z = 0; z < index->cnt_z; z++) {
+        min_z = (float)z / index->scale - index->offset_z;
+        max_z = (float)(z + 1) / index->scale - index->offset_z;
+        for (x = 0; x < index->cnt_x; x++) {
+            index->buckets[z * index->cnt_x + x] = ptr->u8;
+            ptr->u8++;
+            bucket = (char *)index->buckets[index->cnt_x * z + x];
+            *bucket = 0;
+            min_x = (float)x / index->scale - index->offset_x;
+            max_x = (float)(x + 1) / index->scale - index->offset_x;
+            rtl_ix = 0;
+            for (rtl = set->rtls; rtl->type != RTL_INVALID; rtl++, rtl_ix++) {
+                if (rtl->type == RTL_CAMDIR || !(rtl->pos.x + rtl->fr < min_x || rtl->pos.x - rtl->fr > max_x ||
+                                                 rtl->pos.z + rtl->fr < min_z || rtl->pos.z - rtl->fr > max_z)) {
+                    bucket[0]++;
+                    bucket[bucket[0]] = rtl_ix;
+                    ptr->u8++;
+                }
+            }
+        }
+    }
+    index->valid = 1;
+    NuDebugMsg("RTL index size %d bytes");
 }
 
 /* Loads a light set file into the buffer, upgrading older file versions to the current
@@ -536,6 +850,12 @@ void rtlSetLights(RTLDATA *rd) {
     NuRndrSetAmbientLight((NUVEC *)&rd->amb);
 }
 
+void rtlSetSpecularLight(RTLDATA *data) {
+    if (data->specular_intensity > 0.0f) {
+        NuRndrSetSpecularLight(&data->specular_dir, NULL);
+    }
+}
+
 /* Works out the block's three light colours and directions (pos is the lit point, rmtx
  * rotates the directions) and its ambient colour from the lights chosen for it, scaled. */
 static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
@@ -644,6 +964,19 @@ static __inline RTL *rtlNextLight(RTL *rtl, RTLSET *set, char *bucket, int *buck
         next = (RTL *)NuLstGetNext(rtl_dynamic_pool, (NULNKHDR *)rtl);
     }
     return next;
+}
+
+float rtlSpecularValue(RTLIDATA *data) {
+    if (data != NULL) {
+        return data->specular_intensity;
+    }
+    return 0.0f;
+}
+
+void rtlSetSpecularValue(RTLDATA *data, float value) {
+    if (data != NULL) {
+        data->specular_intensity = value;
+    }
 }
 
 /* Walks a light set (or the dynamic pool if set is NULL) and picks the strongest lights
@@ -857,8 +1190,7 @@ static void rtlCalcShadow(RTLIDATA *l) {
             l->old_shadow_i = l->shadow_intensity;
             l->shadow_blend = 0.999f;
         }
-        // NOLINTNEXTLINE(bugprone-chained-comparison): the original compares the result of each comparison with the next value
-        if (l->old_shadow_d.x == l->old_shadow_d.y == l->old_shadow_d.z == 0.0f) {
+        if (l->old_shadow_d.x == 0.0f && l->old_shadow_d.y == 0.0f && l->old_shadow_d.z == 0.0f) {
             l->shadow_dir = l->shadow_d;
         } else {
             NuVecLerp(&l->shadow_dir, &l->old_shadow_d, &l->shadow_d, l->shadow_blend);
@@ -871,13 +1203,6 @@ static void rtlCalcShadow(RTLIDATA *l) {
         l->shadow_dir = l->shadow_d;
         l->shadow_intensity = l->shadow_i;
     }
-}
-
-float rtlSpecularValue(RTLIDATA *data) {
-    if (data != NULL) {
-        return data->specular_intensity;
-    }
-    return 0.0f;
 }
 
 /* Works out a block's lighting at pos from a light set plus the dynamic lights (rd is
@@ -981,13 +1306,7 @@ static void rtlProcessLight(RTL *rtl, float frametime) {
             }
             break;
         case RTL_POINTBLEND:
-            if (rtl->targtime == 0.0f) {
-                rtl->col.r = rtl->hicol.r;
-                rtl->col.g = rtl->hicol.g;
-                rtl->col.b = rtl->hicol.b;
-                return;
-            }
-            if (rtl->targtime > 0.0f) {
+            if (rtl->targtime >= 0.0f) {
                 rtl->timer += frametime;
                 t = MIN(1.0f, MAX(0.0f, rtl->timer / rtl->targtime));
                 rtl->col.r = (1.0f - t) * rtl->locol.r + t * rtl->hicol.r;
@@ -1010,9 +1329,9 @@ static void rtlProcessLight(RTL *rtl, float frametime) {
             }
             break;
         case RTL_JONFLICKER:
-            rtl->col.r = (1.0f - rtl->flicker_val) * rtl->hicol.r + rtl->locol.r * rtl->flicker_val;
-            rtl->col.g = (1.0f - rtl->flicker_val) * rtl->hicol.g + rtl->locol.g * rtl->flicker_val;
-            rtl->col.b = (1.0f - rtl->flicker_val) * rtl->hicol.b + rtl->locol.b * rtl->flicker_val;
+            rtl->col.r = rtl->locol.r * rtl->flicker_val + (1.0f - rtl->flicker_val) * rtl->hicol.r;
+            rtl->col.g = rtl->locol.g * rtl->flicker_val + (1.0f - rtl->flicker_val) * rtl->hicol.g;
+            rtl->col.b = rtl->locol.b * rtl->flicker_val + (1.0f - rtl->flicker_val) * rtl->hicol.b;
             rtl->flicker_val += frametime * rtl->flicker_rate;
             rtl->flicker_val = MAX(0.0f, MIN(1.0f, rtl->flicker_val));
             rtl->timer -= frametime;
@@ -1178,6 +1497,40 @@ void fogFree(FOGSET *fog) {
     fog[-1].type = 0;
 }
 
+/* Returns the index of the smallest fog in the set whose radius contains pos,
+ * or NULL for none. */
+FOGSET *rtlGetFogSet(void *set, NUVEC *pos) {
+    int n;
+    int bestix;
+    float d;
+
+    bestix = -1;
+    if (set != NULL) {
+        for (n = 0; n < 32; n++) {
+            if (((RTLSET *)set)->fogs[n].type != 0) {
+                /* The terms' parentheses steer MSVC's regrouping of the sum in its
+                 * eight unrolled copies: (dx2 + dz2) + dy2 in copy 0
+                 * (0x4ee2ee-0x4ee30a) and (dx2 + dy2) + dz2 in copies 1-7, as the
+                 * original's; unparenthesised, copies 0 and 5 group otherwise. */
+                d = (((pos->x - ((RTLSET *)set)->fogs[n].pos.x) * (pos->x - ((RTLSET *)set)->fogs[n].pos.x))) +
+                    ((pos->y - ((RTLSET *)set)->fogs[n].pos.y) * (pos->y - ((RTLSET *)set)->fogs[n].pos.y)) +
+                    ((pos->z - ((RTLSET *)set)->fogs[n].pos.z) * (pos->z - ((RTLSET *)set)->fogs[n].pos.z));
+                if (d < ((RTLSET *)set)->fogs[n].r * ((RTLSET *)set)->fogs[n].r) {
+                    if (bestix == -1) {
+                        bestix = n;
+                    } else if (((RTLSET *)set)->fogs[n].r < ((RTLSET *)set)->fogs[bestix].r) {
+                        bestix = n;
+                    }
+                }
+            }
+        }
+        if (bestix != -1) {
+            return &((RTLSET *)set)->fogs[bestix];
+        }
+    }
+    return NULL;
+}
+
 /* Menu callbacks: closing the editor's menus. */
 static void cbCancelMenu(EDUIMENU *menu, EDUIMENU *parent) {
     rtled_menu_active = 0;
@@ -1323,15 +1676,6 @@ static void RefreshUI(void) {
     NuQFntPopCoordinateSystem();
 }
 
-/* The stded colour picker and sub-menu callbacks (gameapi/stded/stded.c). */
-void AddColourPick(EDUIMENU *menu, EDUIITEM *item, float *r, float *g, float *b, unsigned int *rgba);
-void CreateColourPicker(void);
-void cbTriggerSubMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
-void cbCancelSubMenu(EDUIMENU *menu, EDUIMENU *parent);
-void cbNearClipAtCursor(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons);
-char *rtlGetEnvPath(void);
-char *rtlGetEnvSceneName(void);
-
 /* Loads the level's light set file over the one being edited. */
 static void cbLoad(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     VARIPTR ptr;
@@ -1353,7 +1697,6 @@ static void cbLoad(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     RefreshUI();
 }
 
-/* Writes the light set to the level's light set file. */
 static void cbSave(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
     NUFILE fh;
     char fname[256];
@@ -1361,11 +1704,13 @@ static void cbSave(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 
     sprintf(fname, "%s%s.rtl", rtlGetEnvPath(), rtlGetEnvSceneName());
     set = curr_set;
+    rtlSwapSetEndianess(set);
     fh = NuFileOpen(fname, NUFILE_WRITE);
     if (fh != 0) {
         NuFileWrite(fh, set, sizeof(RTLSET));
         NuFileClose(fh);
     }
+    rtlSwapSetEndianess(set);
 }
 
 /* Slider and toggle callbacks for the selected light's properties. */
@@ -1766,6 +2111,1488 @@ static void cbScaleAllMultipliersDown(EDUIMENU *menu, EDUIITEM *item, unsigned i
     RefreshUI();
 }
 
+/* Writes a burnout set to a file; returns whether it was written. */
+int edrtlBurnoutSave(char *file, BURNSET *set) {
+    int numburns;
+    int i;
+
+    numburns = 0;
+    if (set != NULL) {
+        for (i = 0; i < 32; i++) {
+            if (set->burn[i].active) {
+                numburns++;
+            }
+        }
+        EdFileSetMedia(1);
+        if (EdFileOpen(file, NUFILE_WRITE)) {
+            EdFileWriteInt(4);
+            EdFileWriteInt(numburns);
+            EdFileWriteFloat(set->DefaultThreshold);
+            EdFileWriteFloat(set->DefaultIntensity);
+            EdFileWriteFloat(set->DefaultFlare);
+            EdFileWriteFloat(set->NormalRate);
+            EdFileWriteFloat(set->OvershootRate);
+            EdFileWriteFloat(set->OvershootCutin);
+            EdFileWriteFloat(set->OvershootAmount);
+            EdFileWriteFloat(set->OverbrightCap);
+            EdFileWriteFloat(set->OverdarkCap);
+            for (i = 0; i < 32; i++) {
+                if (set->burn[i].active) {
+                    EdFileWrite(&set->burn[i].pos, sizeof(NUVEC));
+                    EdFileWriteFloat(set->burn[i].threshold);
+                    EdFileWriteFloat(set->burn[i].intensity);
+                    EdFileWriteFloat(set->burn[i].flare);
+                    EdFileWriteFloat(set->burn[i].radius);
+                    EdFileWriteFloat(set->burn[i].falloff);
+                }
+            }
+            EdFileClose();
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Adds a burn at pos with the set's defaults; returns its index, or -1 if full. */
+int edrtlAddBurnout(NUVEC *pos) {
+    int ix;
+
+    ix = 0;
+    if (edrtl_edit_burnset->burns_used < 32) {
+        while (edrtl_edit_burnset->burn[ix].active) {
+            ix++;
+        }
+        edrtl_edit_burnset->burn[ix].active = 1;
+        edrtl_edit_burnset->burn[ix].pos = *pos;
+        edrtl_edit_burnset->burn[ix].radius = edrtl_edit_burnset->burn_radius;
+        edrtl_edit_burnset->burn[ix].falloff = edrtl_edit_burnset->burn_falloff;
+        edrtl_edit_burnset->burn[ix].threshold = edrtl_edit_burnset->DefaultThreshold;
+        edrtl_edit_burnset->burn[ix].intensity = edrtl_edit_burnset->DefaultIntensity;
+        edrtl_edit_burnset->burn[ix].flare = edrtl_edit_burnset->DefaultFlare;
+        edrtl_edit_burnset->burns_used++;
+        return ix;
+    }
+    return -1;
+}
+
+__inline void edrtlResetBurnset(BURNSET *set) {
+    int i;
+
+    if (set != NULL) {
+        for (i = 0; i < 32; i++) {
+            set->burn[i].active = 0;
+        }
+        set->burns_used = 0;
+        set->nearest_burn = -1;
+    }
+}
+
+void edrtlRemoveBurnout(int ix) {
+    if (edrtl_edit_burnset->burn[ix].active) {
+        edrtl_edit_burnset->burn[ix].active = 0;
+        edrtl_edit_burnset->burns_used--;
+        edrtl_edit_burnset->nearest_burn = -1;
+    }
+}
+
+void edrtlPlaceBurnout(int ix, NUVEC *pos) {
+    if (edrtl_edit_burnset->burn[ix].active) {
+        edrtl_edit_burnset->burn[ix].pos = *pos;
+    }
+}
+
+static void edrtlSetBurnoutThreshold(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->DefaultThreshold = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutIntensity(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->DefaultIntensity = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutFlare(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->DefaultFlare = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlCancelBurnDefaultsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    if (edrtl_burn_defaults_menu != NULL) {
+        eduiMenuDestroy(edrtl_burn_defaults_menu);
+        edrtl_burn_defaults_menu = NULL;
+    }
+}
+
+/* The burnout set's default threshold, intensity and flare. */
+void edrtlBurnDefaultsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_burn_defaults_menu =
+
+        eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnDefaultsMenu, "Level Defaults");
+    if (edrtl_burn_defaults_menu != NULL) {
+        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutThreshold, 0.0f, 2.0f,
+
+                                                                       edrtl_edit_burnset->DefaultThreshold, "Threshold"));
+        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutIntensity, 0.0f, 2.0f,
+
+                                                                       edrtl_edit_burnset->DefaultIntensity, "Intensity"));
+        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutFlare, 0.0f, 2.0f,
+
+                                                                       edrtl_edit_burnset->DefaultFlare, "Flare"));
+        eduiMenuAttach(menu, edrtl_burn_defaults_menu);
+        edrtl_burn_defaults_menu->x = menu->x + 10;
+        edrtl_burn_defaults_menu->y = menu->y + 40;
+    }
+}
+
+static void edrtlSetBurnoutNormalRate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->NormalRate = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutOvershootRate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->OvershootRate = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutOvershootCutin(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->OvershootCutin = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutOvershootAmount(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->OvershootAmount = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutOverbrightCap(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->OverbrightCap = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnoutOverdarkCap(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->OverdarkCap = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlCancelBurnTransitionsMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    if (edrtl_burn_transitions_menu != NULL) {
+        eduiMenuDestroy(edrtl_burn_transitions_menu);
+        edrtl_burn_transitions_menu = NULL;
+    }
+}
+
+/* How fast the burnout reacts, and its overshoot. */
+void edrtlBurnTransitionsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_burn_transitions_menu =
+
+        eduiMenuCreate(70, 70, 250, 300, ed_fnt, edrtlCancelBurnTransitionsMenu, "Transitions");
+    if (edrtl_burn_transitions_menu != NULL) {
+        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutNormalRate, 0.01f, 4.99f,
+
+                                                                          edrtl_edit_burnset->NormalRate, "Normal Rate"));
+        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootRate, 0.01f, 4.99f,
+
+                                                                          edrtl_edit_burnset->OvershootRate, "Overshoot Rate"));
+        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootCutin, 0.0f, 2.0f,
+
+                                                                          edrtl_edit_burnset->OvershootCutin, "Overshoot Cutin"));
+        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootAmount, 0.0f, 2.0f,
+
+                                                                          edrtl_edit_burnset->OvershootAmount, "Overshoot Amount"));
+        eduiMenuAddItem(edrtl_burn_transitions_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOverbrightCap, 0.0f, 2.0f, edrtl_edit_burnset->OverbrightCap,
+
+                                             "edrtl_edit_burnset->Overbright Cap"));
+        eduiMenuAddItem(edrtl_burn_transitions_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOverdarkCap, 0.0f, 2.0f,
+
+                                             edrtl_edit_burnset->OverdarkCap, "edrtl_edit_burnset->Overdark Cap"));
+        eduiMenuAttach(menu, edrtl_burn_transitions_menu);
+        edrtl_burn_transitions_menu->x = menu->x + 10;
+        edrtl_burn_transitions_menu->y = menu->y + 40;
+    }
+}
+
+static void edrtlSetBurnRadius(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn_radius = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnFalloff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn_falloff = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlCancelBurnRadiusMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    if (edrtl_burn_radius_menu != NULL) {
+        eduiMenuDestroy(edrtl_burn_radius_menu);
+        edrtl_burn_radius_menu = NULL;
+    }
+}
+
+/* The radius and falloff new burns get. */
+void edrtlBurnRadiusMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_burn_radius_menu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnRadiusMenu, "Radius Defaults");
+    if (edrtl_burn_radius_menu != NULL) {
+        eduiMenuAddItem(edrtl_burn_radius_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnRadius, 0.2f, 19.8f,
+
+                                                                     edrtl_edit_burnset->burn_radius, "Radius"));
+        eduiMenuAddItem(edrtl_burn_radius_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnFalloff, 0.0f, 10.0f,
+
+                                                                     edrtl_edit_burnset->burn_falloff, "Falloff"));
+        eduiMenuAttach(menu, edrtl_burn_radius_menu);
+        edrtl_burn_radius_menu->x = menu->x + 10;
+        edrtl_burn_radius_menu->y = menu->y + 40;
+    }
+}
+
+static void edrtlSetBurnsetThreshold(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].threshold = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnsetIntensity(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].intensity = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnsetFlare(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].flare = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnsetRadius(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].radius = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlSetBurnsetFalloff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].falloff = ((EDUIITEM_SLIDER *)item)->actval;
+}
+
+static void edrtlCancelBurnSetMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    if (edrtl_burn_set_menu != NULL) {
+        eduiMenuDestroy(edrtl_burn_set_menu);
+        edrtl_burn_set_menu = NULL;
+    }
+}
+
+/* The properties of the nearest burn. */
+void edrtlBurnSetMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    edrtl_burn_set_menu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnSetMenu, "Burnset Properties");
+    if (edrtl_burn_set_menu != NULL) {
+        eduiMenuAddItem(edrtl_burn_set_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetThreshold, 0.0f, 2.0f,
+                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].threshold, "Threshold"));
+        eduiMenuAddItem(edrtl_burn_set_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetIntensity, 0.0f, 2.0f,
+                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].intensity, "Intensity"));
+        eduiMenuAddItem(edrtl_burn_set_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetFlare, 0.0f, 2.0f,
+                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].flare, "Flare"));
+        eduiMenuAddItem(edrtl_burn_set_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetRadius, 0.2f, 19.8f,
+                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].radius, "Radius"));
+        eduiMenuAddItem(edrtl_burn_set_menu,
+                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetFalloff, 0.0f, 10.0f,
+                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].falloff, "Falloff"));
+        eduiMenuAttach(menu, edrtl_burn_set_menu);
+        edrtl_burn_set_menu->x = menu->x + 10;
+        edrtl_burn_set_menu->y = menu->y + 40;
+    }
+}
+
+/* Saves the burnout set under the editor's save path and says whether that worked. */
+void edrtlBurnoutFileSave(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
+    char fullname[256];
+    char level_save_directory[256];
+    char level_save_name[256];
+    char level_save_extension[256];
+
+    if (edbits_level_save_directory[0] == '\0') {
+        sprintf(level_save_directory, ".");
+    } else {
+        strcpy(level_save_directory, edbits_level_save_directory);
+    }
+    if (edbits_level_save_name[0] == '\0') {
+        sprintf(level_save_name, "burnout");
+    } else {
+        strcpy(level_save_name, edbits_level_save_name);
+    }
+    if (edbits_level_save_extension[0] == '\0') {
+        sprintf(level_save_extension, "bur");
+    } else {
+        strcpy(level_save_extension, edbits_level_save_extension);
+    }
+    sprintf(fullname, "%s\\%s.%s", level_save_directory, level_save_name, level_save_extension);
+    if (edrtlBurnoutSave(fullname, edrtl_edit_burnset)) {
+        eduiCreateMessageMenu(menu, "Saved OK", 1);
+    } else {
+        eduiCreateMessageMenu(menu, "File Save Error", 0);
+    }
+}
+
+static void edrtlCancelBurnMainMenu(EDUIMENU *menu, EDUIMENU *parent) {
+    edrtl_active_menu = NULL;
+    if (edrtl_burn_main_menu != NULL) {
+        eduiMenuDestroy(edrtl_burn_main_menu);
+        edrtl_burn_main_menu = NULL;
+    }
+}
+
+void edrtlEnter(void) {
+    RTL_EditorActive = 1;
+    ed_just_entered = 1;
+    edmainExtCamera(usr_cam);
+    curr_set = (RTLSET *)rtlGetEnvSet();
+    *(int *)((char *)curr_set + sizeof(RTLSET)) = 0;
+    rtl_locked = NULL;
+    rtled_menu_active = 0;
+    delete_menu_active = 0;
+    curr_fog = NULL;
+    curr_rtl = NULL;
+    base_rtl = NULL;
+    game_nearclip = global_camera.nearclip;
+    game_farclip = global_camera.farclip;
+    if (fogadjfar_item != NULL) {
+        ((EDUIITEM_SLIDER *)fogadjfar_item)->start = game_nearclip;
+        ((EDUIITEM_SLIDER *)fogadjfar_item)->rng = game_farclip + game_farclip;
+        eduiItemSliderSetValEx(fogadjfar_item, game_farclip, 0, 0);
+    }
+    if (fogadjnear_item != NULL) {
+        ((EDUIITEM_SLIDER *)fogadjnear_item)->rng = game_farclip - ((EDUIITEM_SLIDER *)fogadjnear_item)->start;
+        eduiItemSliderSetValEx(fogadjnear_item, game_nearclip, 0, 0);
+    }
+    undo_item->disabled = 1;
+    redo_item->disabled = 1;
+    rtl_undo_cnt = 0;
+    rtl_undo_maxcnt = 0;
+    rtl_undo_ix = 0;
+}
+
+void edrtlLeave(void) {
+    edmainExtCamera(NULL);
+    RTL_EditorActive = 0;
+}
+
+/* Returns the light nearest pos (within its radius unless nobound), among the lights
+ * being shown. */
+static RTL *FindNearestRTL(NUVEC *pos, int nobound) {
+    int n;
+    float neard;
+    int nearix;
+    float d;
+
+    nearix = -1;
+    neard = FLT_MAX;
+    if (base_rtl != NULL) {
+        n = base_rtl->next_id;
+        if (n == -1) {
+            return NULL;
+        }
+        do {
+            d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
+                 (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
+                (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
+            if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
+                neard = d;
+                nearix = n;
+            }
+            n = curr_set->rtls[n].next_id;
+        } while (n != -1);
+    } else {
+        for (n = 0; n < 128; n++) {
+            if (hide_types[curr_set->rtls[n].type] == 0 && curr_set->rtls[n].prev_id == -1) {
+                d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
+                     (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
+                    (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
+                if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
+                    neard = d;
+                    nearix = n;
+                }
+            }
+        }
+    }
+    if (nearix != -1) {
+        return &curr_set->rtls[nearix];
+    }
+    return NULL;
+}
+
+/* Selects the next light (or, in a chain, the next link). */
+static void SelectNextRTL(void) {
+    RTL *next;
+    int cnt;
+
+    if (base_rtl != NULL) {
+        if (curr_rtl->next_id != -1) {
+            curr_rtl = &curr_set->rtls[curr_rtl->next_id];
+            return;
+        }
+        next = curr_rtl;
+        if (next->prev_id != -1) {
+            do {
+                curr_rtl = next;
+                next = &curr_set->rtls[next->prev_id];
+            } while (next->prev_id != -1);
+        }
+    } else {
+        for (cnt = 0; cnt < 128; cnt++) {
+            curr_rtl++;
+            if (curr_rtl >= &curr_set->rtls[128]) {
+                curr_rtl = curr_set->rtls;
+            }
+            if (curr_rtl->type != 0 && curr_rtl->prev_id == -1) {
+                break;
+            }
+        }
+    }
+}
+
+static void SelectPrevRTL(void) {
+    RTL *next;
+    int cnt;
+    char ix;
+
+    if (base_rtl != NULL) {
+        next = &curr_set->rtls[curr_rtl->prev_id];
+        if (next->prev_id == -1) {
+            ix = curr_rtl->next_id;
+            if (ix == -1) {
+                return;
+            }
+            do {
+                curr_rtl = &curr_set->rtls[ix];
+                ix = curr_rtl->next_id;
+            } while (ix != -1);
+            return;
+        }
+    } else {
+        next = curr_rtl;
+        for (cnt = 0; cnt < 128; cnt++) {
+            next = next - 1;
+            if (next < curr_set->rtls) {
+                next = &curr_set->rtls[127];
+            }
+            if (next->type != 0 && next->prev_id == -1) {
+                break;
+            }
+        }
+    }
+    curr_rtl = next;
+}
+
+/* The light editor's per-frame input: moving the cursor, placing, dragging, deleting and
+ * selecting lights. Returns 1 to leave the editor. */
+static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
+    static NUVEC dragstart;
+
+    static NUVEC dragoff;
+
+    static RTL *drag_rtl;
+
+    static int dragging;
+    short olday;
+    short oldax;
+    float camscale;
+    float result;
+    NUVEC oldpos;
+    RTL tmp_rtl;
+    int n;
+
+    helpmode = 0;
+    if (delete_menu_active != 0) {
+        eduiMenuProcess(delete_menu, frametime, ctlpad);
+        return 0;
+    }
+    if (rtled_menu_active) {
+        eduiMenuProcess(main_menu, frametime, ctlpad);
+        if (rtled_menu_active == 0) {
+            menu_cancelled = 1;
+            dragging = 0;
+            return 0;
+        }
+    } else {
+        if (ctlpad->paddata_db & ctl[ctl_ix][4]) {
+            rtled_menu_active = 1;
+            RefreshUI();
+            return 0;
+        }
+        if (ctlpad->paddata & ctl[ctl_ix][5]) {
+            helpmode = 5;
+            edcamGetPosAng(&pcpos, &peax, &peay);
+            if (curr_rtl != NULL) {
+                edcamSetPos(&curr_rtl->pos);
+                if (ctlpad->paddata_db & ctl[ctl_ix][7]) {
+                    SelectNextRTL();
+                } else if (ctl[ctl_ix][6] & ctlpad->paddata_db) {
+                    SelectPrevRTL();
+                }
+            } else {
+                curr_rtl = FindNearestRTL(&pcpos, 1);
+            }
+            if (rtl_locked != NULL) {
+                rtl_locked = curr_rtl;
+                return 0;
+            }
+        } else {
+            edcamGetPosAng(&oldpos, NULL, NULL);
+            edcamGetDist();
+            edcamMoveEx(ctlpad, frametime);
+            olday = peay;
+            oldax = peax;
+            edcamGetPosAng(&pcpos, &peax, &peay);
+            camscale = camscale_factor * NuFabs(edcamGetDist());
+            result = 1.0f > camscale ? 1.0f : camscale;
+            camscale = result;
+            if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
+                ed_just_entered = 0;
+                if (ctlpad->paddata_db & 0x800) {
+                    return 1;
+                }
+                helpmode = 1;
+                if (dragging != 0) {
+                    helpmode = 2;
+                    if ((ctlpad->paddata & ctl[ctl_ix][2]) == 0) {
+                        dragging = 0;
+                        return 0;
+                    }
+                    tmp_rtl = *drag_rtl;
+                    NuVecSub(&dragoff, &pcpos, &dragstart);
+                    NuVecAdd(&tmp_rtl.pos, &tmp_rtl.pos, &dragoff);
+                    dragstart = pcpos;
+                    tmp_rtl.ax += (short)peax - oldax;
+                    tmp_rtl.ay += (short)peay - olday;
+                    edcamSetAng(oldax, olday);
+                    peax = oldax;
+                    peay = olday;
+                    tmp_rtl.dir.x = 0.0f;
+                    tmp_rtl.dir.y = 0.0f;
+                    tmp_rtl.dir.z = 1.0f;
+                    NuVecRotateX(&tmp_rtl.dir, &tmp_rtl.dir, tmp_rtl.ax);
+                    NuVecRotateY(&tmp_rtl.dir, &tmp_rtl.dir, tmp_rtl.ay);
+                    tmp_rtl.r = (float)(ctlpad->l_algpad_r - ctlpad->l_algpad_l) * scale_rate * camscale * frametime + tmp_rtl.r;
+                    tmp_rtl.fr = (float)(ctlpad->l_algpad_u - ctlpad->l_algpad_d) * scale_rate * camscale * frametime + tmp_rtl.fr;
+                    if (min_r > tmp_rtl.r) {
+                        tmp_rtl.r = min_r;
+                    }
+                    if (tmp_rtl.r > tmp_rtl.fr) {
+                        tmp_rtl.fr = tmp_rtl.r;
+                    }
+                    if (dragundo != 0 && rtlCmp(&tmp_rtl, drag_rtl)) {
+                        edrtlSaveUndo();
+                        dragundo = 0;
+                    }
+                    *drag_rtl = tmp_rtl;
+                    return 0;
+                }
+                curr_rtl = rtl_locked == NULL ? FindNearestRTL(&pcpos, 0) : rtl_locked;
+                if (base_rtl == NULL || (ctlpad->paddata_db & 0x8000) == 0) {
+                    if (ctl[ctl_ix][0] & ctlpad->paddata_db) {
+                        edrtlSaveUndo();
+                        curr_rtl = rtlAlloc();
+                        if (curr_rtl != NULL) {
+                            curr_rtl->pos = pcpos;
+                            curr_rtl->r = min_r;
+                            curr_rtl->locol.r = 0.5f;
+                            curr_rtl->locol.g = 0.5f;
+                            curr_rtl->locol.b = 0.5f;
+                            curr_rtl->t_hi = 0.1f;
+                            curr_rtl->rt_hi = 0.1f;
+                            curr_rtl->t_low = 0.1f;
+                            curr_rtl->rt_low = 0.1f;
+                            curr_rtl->fr = def_fr;
+                            rtl_locked = NULL;
+                            curr_rtl->hicol.r = 1.0f;
+                            curr_rtl->hicol.g = 1.0f;
+                            curr_rtl->hicol.b = 1.0f;
+                            curr_rtl->type = RTL_POINT;
+                            curr_rtl->disable_flag = 0;
+                            curr_rtl->assoc_id = 0;
+                            curr_rtl->exclude_id = 0;
+                            curr_rtl->timer = 0.0f;
+                            curr_rtl->ax = 0;
+                            curr_rtl->ay = 0;
+                            curr_rtl->dir.x = 0.0f;
+                            curr_rtl->dir.y = 0.0f;
+                            curr_rtl->dir.z = 1.0f;
+                            curr_rtl->targtime = 0.0f;
+                            NuVecRotateX(&curr_rtl->dir, &curr_rtl->dir, 0);
+                            NuVecRotateY(&curr_rtl->dir, &curr_rtl->dir, curr_rtl->ay);
+                            curr_rtl->owner_array = curr_set->rtls;
+                            curr_rtl->next_id = -1;
+                            curr_rtl->prev_id = -1;
+                            curr_rtl->modifier_id = 0;
+                            if (base_rtl != NULL) {
+                                *curr_rtl = *base_rtl;
+                                curr_rtl->next_id = base_rtl->next_id;
+                                if (curr_rtl->next_id != -1) {
+                                    curr_set->rtls[curr_rtl->next_id].prev_id = curr_rtl - curr_set->rtls;
+                                }
+                                curr_rtl->prev_id = base_rtl - curr_set->rtls;
+                                base_rtl->next_id = curr_rtl - curr_set->rtls;
+                            }
+                        }
+                    } else {
+                        if (curr_rtl != NULL) {
+                            helpmode = (curr_rtl->prev_id != -1) + 3;
+                            if (ctl[ctl_ix][2] & ctlpad->paddata_db) {
+                                dragging = 1;
+                                dragundo = 1;
+                                dragstart = pcpos;
+                                drag_rtl = curr_rtl;
+                            } else if (ctl[ctl_ix][1] & ctlpad->paddata_db) {
+                                delete_menu_active = 1;
+                                delete_menu->curr = delete_menu->items;
+                            } else if (ctl[ctl_ix][3] & ctlpad->paddata_db) {
+                                rtl_locked = (RTL *)(((rtl_locked != NULL) - 1) & (unsigned int)curr_rtl);
+                            } else if (ctlpad->paddata_db & 0x8000) {
+                                if (base_rtl == NULL) {
+                                    base_rtl = curr_rtl;
+                                }
+                                rtl_locked = NULL;
+                            }
+                        }
+                    }
+                } else {
+                    edcamSetPos(&base_rtl->pos);
+                    base_rtl = NULL;
+                    rtl_locked = NULL;
+                }
+                if (ctlpad->paddata_db & 0x4000) {
+                    curr_fog = NULL;
+                    edrtl_mode = 2;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* Returns the fog nearest pos whose radius contains it (and remembers its index in
+ * curFogLoc), or NULL. */
+static FOGSET *FindNearestFog(NUVEC *pos) {
+    int n;
+    int nearix;
+    float neard;
+    float d;
+
+    nearix = -1;
+    neard = FLT_MAX;
+    for (n = 0; n < 32; n++) {
+        if (hide_types[curr_set->rtls[n].type] == 0) {
+            d = (curr_set->fogs[n].pos.y - pos->y) * (curr_set->fogs[n].pos.y - pos->y) +
+                (curr_set->fogs[n].pos.z - pos->z) * (curr_set->fogs[n].pos.z - pos->z) +
+                (curr_set->fogs[n].pos.x - pos->x) * (curr_set->fogs[n].pos.x - pos->x);
+            if (d < curr_set->fogs[n].r * curr_set->fogs[n].r && d < neard) {
+                nearix = n;
+                neard = d;
+            }
+        }
+    }
+    if (nearix != -1) {
+        curFogLoc = nearix;
+        return &curr_set->fogs[nearix];
+    }
+    return NULL;
+}
+
+/* The fog being edited: the selected one, or the nearest while hovering. */
+FOGSET *edrtlGetFogSet(void) {
+    if (fogmode == 0) {
+        return curr_fog;
+    }
+    return FindNearestFog((NUVEC *)&global_camera.mtx._30);
+}
+
+static FOGSET *SelectPrevFog(void) {
+    int ix;
+    int cnt;
+
+    ix = curFogLoc - 1;
+    cnt = 0;
+    if (ix < 0) {
+        ix = 32;
+    }
+    if (curr_set != NULL) {
+        for (; ix != curFogLoc; ix--) {
+            if (curr_set->fogs[ix].type != 0) {
+                curFogLoc = ix;
+                return &curr_set->fogs[ix];
+            }
+            if (ix == 0) {
+                ix = 32;
+            }
+            cnt++;
+            if (cnt >= 32) {
+                return NULL;
+            }
+        }
+    }
+    return NULL;
+}
+
+static FOGSET *SelectNextFog(void) {
+    int ix;
+    int cnt;
+
+    cnt = 0;
+    if (curFogLoc == -1 || curFogLoc == 31) {
+        ix = 0;
+    } else {
+        ix = curFogLoc + 1;
+    }
+    if (curr_set != NULL) {
+        for (; ix != curFogLoc; ix++) {
+            if (curr_set->fogs[ix].type != 0) {
+                curFogLoc = ix;
+                return &curr_set->fogs[ix];
+            }
+            if (ix >= 32) {
+                ix = -1;
+            }
+            cnt++;
+            if (cnt >= 32) {
+                return NULL;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* The fog editor's per-frame input. */
+static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
+    static NUVEC dragstart;
+
+    static NUVEC dragoff;
+
+    static FOGSET *drag_fog;
+
+    static int dragging;
+    float camscale;
+    float result;
+
+    fog_editor_active = 1;
+    if (ctlpad->paddata_db & ctl[ctl_ix][4]) {
+        rtled_menu_active = 1;
+        RefreshUI();
+    }
+    if (rtled_menu_active) {
+        eduiMenuProcess(fog_main_menu, frametime, ctlpad);
+        if (rtled_menu_active == 0) {
+            menu_cancelled = 1;
+            dragging = 0;
+            return 0;
+        }
+    } else {
+        if (ctlpad->paddata & ctl[ctl_ix][5]) {
+            if (curr_fog != NULL) {
+                edcamSetPos(&curr_fog->pos);
+            }
+            if (ctl[ctl_ix][7] & ctlpad->paddata_db) {
+                curr_fog = SelectNextFog();
+                if (curr_fog != NULL) {
+                    edcamSetPos(&curr_fog->pos);
+                    return 0;
+                }
+            } else if (ctl[ctl_ix][6] & ctlpad->paddata_db) {
+                curr_fog = SelectPrevFog();
+                if (curr_fog != NULL) {
+                    edcamSetPos(&curr_fog->pos);
+                }
+            }
+        } else {
+            edcamMoveEx(ctlpad, frametime);
+            edcamGetPosAng(&pcpos, &peax, &peay);
+            camscale = camscale_factor * NuFabs(edcamGetDist());
+            result = 1.0f > camscale ? 1.0f : camscale;
+            camscale = result;
+            if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
+                ed_just_entered = 0;
+                if (ctlpad->paddata_db & 0x800) {
+                    return 1;
+                }
+                if (dragging != 0) {
+                    if ((ctlpad->paddata & ctl[ctl_ix][2]) == 0) {
+                        dragging = 0;
+                        return 0;
+                    }
+                    NuVecSub(&dragoff, &pcpos, &dragstart);
+                    NuVecAdd(&drag_fog->pos, &drag_fog->pos, &dragoff);
+                    dragstart = pcpos;
+                    curr_fog->r = (float)(ctlpad->l_algpad_r - ctlpad->l_algpad_l) * scale_rate * camscale * frametime + curr_fog->r;
+                    curr_fog->r = min_r > curr_fog->r ? min_r : curr_fog->r;
+                    return 0;
+                }
+                curr_fog = FindNearestFog(&pcpos);
+                if (ctl[ctl_ix][0] & ctlpad->paddata_db) {
+                    curr_fog = fogAlloc();
+                    if (curr_fog != NULL) {
+                        curr_fog->type = 1;
+                        curr_fog->pos = pcpos;
+                        curr_fog->r = min_r;
+                        curr_fog->start = 10.0f;
+                        curr_fog->end = 100.0f;
+                        curr_fog->psp_start = 10.0f;
+                        curr_fog->psp_end = 100.0f;
+                        curr_fog->colour = 0x80808080;
+                        curr_fog->blur = 0;
+                        curr_fog->haze = 0;
+                        curr_fog->fog_density = 0.0f;
+                        curr_fog->dof_fstop = 1;
+                    }
+                } else {
+                    if (curr_fog != NULL) {
+                        if (ctl[ctl_ix][2] & ctlpad->paddata_db) {
+                            dragging = 1;
+                            dragstart = pcpos;
+                            drag_fog = curr_fog;
+                        } else {
+                            if ((ctl[ctl_ix][1] & ctlpad->paddata_db) != 0) {
+                                fogFree(curr_fog);
+                            }
+                        }
+                    }
+                }
+                if (ctlpad->paddata_db & 0x4000) {
+                    edrtl_mode = 1;
+                }
+                if (ctlpad->paddata_db & 0x1000) {
+                    fogmode = 1 - fogmode;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* Moves the nearest-burn marker onto the closest burn that is not already it, or
+ * keeps it if the position hasn't changed. */
+void edrtlDetermineNearestBurn(float ndist, BURNSET *set) {
+    NUVEC v;
+    float d;
+    int n;
+
+    if (set->nearest_burn == -1 ||
+        (NuVecSub(&v, &pcpos, &set->burn[set->nearest_burn].pos), d = v.x * v.x + v.y * v.y + v.z * v.z, d != 0.0f)) {
+        set->nearest_burn = -1;
+        for (n = 0; n < 32; n++) {
+            if (set->burn[n].active) {
+                NuVecSub(&v, &pcpos, &set->burn[n].pos);
+                d = v.x * v.x + v.y * v.y + v.z * v.z;
+                if (ndist < 0.0f || d < ndist) {
+                    set->nearest_burn = n;
+                    ndist = d;
+                }
+            }
+        }
+    }
+}
+
+/* Works out the burnout threshold/intensity/flare at pos from the nearest
+ * active burn source, easing the current values toward them. */
+void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, float *flare, NUVEC *pos, float frametime) {
+    float target_intensity;
+    float target_flare;
+    float dist;
+    int i;
+    int nearest;
+    float ndist;
+    float target_threshold;
+    float change;
+    float new_target;
+
+    ndist = -1.0f;
+    nearest = -1;
+    if (set == NULL) {
+        set = edrtl_edit_burnset;
+        if (NULL == set) {
+            *threshold = 0.0f;
+            *intensity = 0.0f;
+            *flare = 0.0f;
+            return;
+        }
+    }
+    for (i = 0; 32 > i; i++) {
+        if (!set->burn[i].active) {
+            continue;
+        }
+        dist = NuVecDist(pos, &set->burn[i].pos, NULL);
+        if (!(dist < set->burn[i].radius + set->burn[i].falloff && (ndist < 0.0f || dist < ndist))) {
+            continue;
+        }
+        nearest = i;
+        ndist = dist;
+    }
+    if (nearest != -1) {
+        if (ndist > set->burn[nearest].radius) {
+            ndist = (ndist - set->burn[nearest].radius) / set->burn[nearest].falloff;
+            change = 1.0f - ndist;
+            target_threshold = set->burn[nearest].threshold * change + ndist * set->DefaultThreshold;
+            target_intensity = change * set->burn[nearest].intensity + ndist * set->DefaultIntensity;
+            target_flare = ndist * set->DefaultFlare + change * set->burn[nearest].flare;
+        } else {
+            target_threshold = set->burn[nearest].threshold;
+            target_intensity = set->burn[nearest].intensity;
+            target_flare = set->burn[nearest].flare;
+        }
+    } else {
+        target_threshold = set->DefaultThreshold;
+        target_intensity = set->DefaultIntensity;
+        target_flare = set->DefaultFlare;
+    }
+    if (set->FirstFrame) {
+        set->CurrentThreshold = target_threshold;
+        *threshold = target_threshold;
+        set->CurrentIntensity = target_intensity;
+        *intensity = target_intensity;
+        set->CurrentFlare = target_flare;
+        *flare = target_flare;
+        set->FirstFrame = 0;
+        return;
+    }
+    change = frametime * set->NormalRate;
+    if (target_threshold > set->CurrentThreshold) {
+        new_target = change + set->CurrentThreshold;
+        if (!(target_threshold < new_target)) {
+            target_threshold = new_target;
+        }
+        set->CurrentThreshold = target_threshold;
+    } else if (target_threshold < set->CurrentThreshold) {
+        new_target = set->CurrentThreshold - change;
+        if (!(target_threshold > new_target)) {
+            target_threshold = new_target;
+        }
+        set->CurrentThreshold = target_threshold;
+    }
+    if (target_flare > set->CurrentFlare) {
+        new_target = change + set->CurrentFlare;
+        if (!(target_flare > new_target)) {
+            target_flare = new_target;
+        }
+        set->CurrentFlare = target_flare;
+    } else if (target_flare < set->CurrentFlare) {
+        new_target = set->CurrentFlare - change;
+        if (!(target_flare < new_target)) {
+            target_flare = new_target;
+        }
+        set->CurrentFlare = target_flare;
+    }
+    if (set->Settling == 0 && set->Overbright == 0 && set->Overdark == 0) {
+        if (set->CurrentIntensity + set->OvershootCutin <= target_intensity) {
+            set->Overbright = 1;
+        } else if (set->CurrentIntensity - set->OvershootCutin >= target_intensity) {
+            set->Overdark = 1;
+        }
+    }
+    if (set->Overbright || set->Overdark) {
+        change = frametime * set->OvershootRate;
+        if (set->Overbright) {
+            new_target = target_intensity + set->OvershootAmount;
+            if (new_target > set->OverbrightCap) {
+                new_target = target_intensity > set->OverbrightCap ? target_intensity : set->OverbrightCap;
+            }
+        } else {
+            new_target = target_intensity - set->OvershootAmount;
+            if (new_target < set->OverdarkCap) {
+                new_target = target_intensity < set->OverdarkCap ? target_intensity : set->OverdarkCap;
+            }
+        }
+        target_intensity = new_target;
+    }
+    if (target_intensity > set->CurrentIntensity) {
+        new_target = change + set->CurrentIntensity;
+        set->CurrentIntensity = !(target_intensity < new_target) ? new_target : target_intensity;
+    } else if (target_intensity < set->CurrentIntensity) {
+        new_target = set->CurrentIntensity - change;
+        set->CurrentIntensity = target_intensity > new_target ? target_intensity : new_target;
+    }
+    if (set->Settling && target_intensity == set->CurrentIntensity) {
+        set->Settling = 0;
+    }
+    if ((set->Overbright || set->Overdark) && target_intensity == set->CurrentIntensity) {
+        set->Overbright = 0;
+        set->Overdark = 0;
+        set->Settling = 1;
+    }
+    *threshold = set->CurrentThreshold;
+    *intensity = set->CurrentIntensity;
+    *flare = set->CurrentFlare;
+}
+
+/* RndrDebugLine's body (stded.c), inlined here with the editor's line. */
+static __inline void EdDebugLine(NUMTX *mtx, NUVTX_TC1 *p) {
+    _VUVEC p1;
+    _VUVEC p2;
+    _VUMTX *pm0;
+    _VUMTX vmtx;
+
+    p1.v = p[0].pnt;
+    p2.v = p[1].pnt;
+    if (mtx) {
+        pm0 = (_VUMTX *)mtx;
+        if ((unsigned int)pm0 & 15) {
+            vmtx = *pm0;
+            pm0 = &vmtx;
+        }
+        NuVecMtxTransform(&p1.v, &p1.v, &pm0->m);
+        NuVecMtxTransform(&p2.v, &p2.v, &pm0->m);
+    }
+    NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
+}
+
+/* A white cross at the cursor. */
+static void edrtlDrawCursor(void) {
+    NUVTX_TC1 p[3];
+
+    p[0].pnt.x = pcpos.x - cursor_size;
+    p[0].pnt.y = pcpos.y;
+    p[0].pnt.z = pcpos.z;
+    p[1].pnt.x = cursor_size + pcpos.x;
+    p[1].pnt.y = pcpos.y;
+    p[1].pnt.z = pcpos.z;
+    p[0].diffuse = 0xffffffff;
+    p[1].diffuse = 0xffffffff;
+    EdDebugLine(NULL, p);
+    p[0].pnt.x = pcpos.x;
+    p[0].pnt.y = pcpos.y - cursor_size;
+    p[0].pnt.z = pcpos.z;
+    p[1].pnt.x = pcpos.x;
+    p[1].pnt.y = cursor_size + pcpos.y;
+    p[1].pnt.z = pcpos.z;
+    EdDebugLine(NULL, p);
+    p[0].pnt.x = pcpos.x;
+    p[0].pnt.y = pcpos.y;
+    p[0].pnt.z = pcpos.z - cursor_size;
+    p[1].pnt.x = pcpos.x;
+    p[1].pnt.y = pcpos.y;
+    p[1].pnt.z = cursor_size + pcpos.z;
+    EdDebugLine(NULL, p);
+}
+
+/* Draws one light: a sphere for its radius (and falloff radius), with a line for the
+ * direction of a spot or directional light and a box round the selected one. */
+static void edrtlDrawLight(int n) {
+    unsigned int col;
+    NUVTX_TC1 p[2];
+
+    col = (((((char)0x80 << 8) | ((int)(curr_set->rtls[n].hicol.b * 255.0f) & 0xff)) << 8 |
+            ((int)(curr_set->rtls[n].hicol.g * 255.0f) & 0xff))
+           << 8) |
+          ((int)(curr_set->rtls[n].hicol.r * 255.0f) & 0xff);
+    switch (curr_set->rtls[n].type) {
+        default:
+            return;
+        case 4:
+            p[0].pnt = curr_set->rtls[n].pos;
+            p[1].diffuse = col;
+            p[0].diffuse = col;
+            NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, curr_set->rtls[n].fr);
+            NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
+            {
+                _VUVEC p1;
+                _VUVEC p2;
+                NUMTX *mtx = NULL;
+                p1.v = p[0].pnt;
+                p2.v = p[1].pnt;
+                if (mtx) {
+                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
+                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
+                }
+                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
+            }
+            RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
+            break;
+        case 5:
+            p[0].pnt = curr_set->rtls[n].pos;
+            p[1].diffuse = col;
+            p[0].diffuse = col;
+            NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, 2.0f);
+            NuVecMtxRotate(&p[1].pnt, &p[1].pnt, &global_camera.mtx);
+            NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
+            {
+                _VUVEC p1;
+                _VUVEC p2;
+                NUMTX *mtx = NULL;
+                p1.v = p[0].pnt;
+                p2.v = p[1].pnt;
+                if (mtx) {
+                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
+                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
+                }
+                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
+            }
+            RndrOSphere(&curr_set->rtls[n].pos, 2.0f, col, numsegs, mtls[rtl_zoff != 0]);
+            if (&curr_set->rtls[n] == curr_rtl) {
+                RndrOSquare(&curr_set->rtls[n].pos, 2.0f, 0xffffffff, mtls[rtl_zoff != 0]);
+            }
+            return;
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+        case 7:
+        case 8:
+            RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
+            break;
+    }
+    if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
+        RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
+    }
+    if (&curr_set->rtls[n] == curr_rtl) {
+        RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
+    }
+}
+
+/* Draws the shown lights: every chain head, or just the chain being edited. */
+static void edrtlDrawLights(void) {
+    int n;
+
+    if (base_rtl != NULL) {
+        n = base_rtl->next_id;
+        while (n != -1) {
+            edrtlDrawLight(n);
+            n = curr_set->rtls[n].next_id;
+        }
+    } else {
+        for (n = 0; n < 128; n++) {
+            if (hide_types[curr_set->rtls[n].type] == 0 && curr_set->rtls[n].prev_id == -1) {
+                edrtlDrawLight(n);
+            }
+        }
+    }
+}
+
+/* Draws every fog as a sphere, with a box round the selected one. */
+static void edrtlDrawFogs(void) {
+    int n;
+
+    for (n = 0; n < 32; n++) {
+        switch (curr_set->fogs[n].type) {
+            case 1:
+                RndrOSphere(&curr_set->fogs[n].pos, curr_set->fogs[n].r, (curr_set->fogs[n].colour & 0xffffff) | 0x80000000, numsegs, NULL);
+                if (&curr_set->fogs[n] == curr_fog) {
+                    RndrOSquare(&curr_set->fogs[n].pos, curr_set->fogs[n].r, 0xffffffff, NULL);
+                }
+                break;
+        }
+    }
+}
+
+/* Draws every burn's radius (and falloff) as spheres; the nearest one brighter and finer. */
+static void edrtlDrawBurnouts(void) {
+    int n;
+    unsigned int col;
+    int segs;
+
+    for (n = 0; n < 32; n++) {
+        if (n == edrtl_edit_burnset->nearest_burn) {
+            col = 0xf0f0f0f0;
+            segs = 48;
+        } else {
+            col = 0x60606060;
+            segs = 16;
+        }
+        if (edrtl_edit_burnset->burn[n].active) {
+            RndrOSphere(&edrtl_edit_burnset->burn[n].pos, edrtl_edit_burnset->burn[n].radius, col, segs, NULL);
+            if (edrtl_edit_burnset->burn[n].falloff > 0.0f) {
+                RndrOSphere(&edrtl_edit_burnset->burn[n].pos, edrtl_edit_burnset->burn[n].radius + edrtl_edit_burnset->burn[n].falloff, col,
+                            segs, NULL);
+            }
+        }
+    }
+}
+
+/* Prints the help text for the current controls and mode, line by line. */
+void edrtlDrawHelp(void) {
+    char buff[512];
+    char *txt;
+    char *d;
+    int y;
+
+    NuQFntSet(system_qfont);
+    NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
+    NuQFntSetColour(system_qfont, 0x80ffffff);
+    txt = help_txt[ctl_ix][helpmode];
+    y = help_line << 4;
+    if (txt != NULL) {
+        while (*txt != '\0') {
+            d = buff;
+            while (*txt != '\0' && *txt != '\n') {
+                *d = *txt;
+                d++;
+                txt++;
+            }
+            if (*txt != '\0') {
+                txt++;
+            }
+            *d = '\0';
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, buff);
+            y += (int)NuQFntHeight(system_qfont);
+        }
+    }
+}
+
+/* Prints the light editor's info screen: the light list (when debugging), the
+ * modifier table, then the selected light's (or the cursor's) position and
+ * settings, one per line. */
+void edrtlDrawRTLInfo(void) {
+    char *type_names[10];
+    int h;
+    int y;
+    int n;
+    int alt_cnt;
+    int alt_ix;
+    RTL *t;
+
+    type_names[0] = "INVALID";
+    type_names[1] = "AMBIENT";
+    type_names[2] = "POINT";
+    type_names[3] = "POINT FLICKER";
+    type_names[4] = "DIRECTIONAL";
+    type_names[5] = "CAMDIR";
+    type_names[6] = "POINT BLEND";
+    type_names[7] = "ANTILIGHT";
+    type_names[8] = "JON FLICKER";
+    type_names[9] = "ALSO INVALID";
+    NuQFntSet(system_qfont);
+    NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
+    NuQFntSetColour(system_qfont, 0x80ffffff);
+    h = (int)NuQFntHeight(system_qfont);
+    if (rtl_debug) {
+        NuQFntPrintEx(system_qfont, 0x1540, 0x200, 0, "ix - ty - nx : pr");
+        y = h + 0x200;
+        for (n = 0; n < 10; n++) {
+            NuQFntSet(system_qfont);
+            NuQFntPrintEx(system_qfont, 0x1540, y, 0, "%02d - %02d - %02d : %02d", n, curr_set->rtls[n].type, curr_set->rtls[n].next_id,
+                          curr_set->rtls[n].prev_id);
+            y += h;
+        }
+    }
+    if (base_rtl != NULL) {
+        y = 0x200;
+        NuQFntSet(system_qfont);
+        for (n = 0; n < modifier_cnt; n++) {
+            NuQFntPrintEx(system_qfont, 0x2580, y, 1, "%s = %.2f", modifier_names[n], (double)modifiers[n]);
+            y += h;
+        }
+    }
+    if (curr_rtl != NULL) {
+        y = 8;
+        if (curr_rtl->user_id != 0) {
+            y = 9;
+        }
+        if (curr_rtl->type == 5 && curr_rtl->assoc_id != 0) {
+            y++;
+        }
+        if (curr_rtl->exclude_id != 0) {
+            y++;
+        }
+        if (curr_rtl->group_id != 0) {
+            y++;
+        }
+        if (rtl_locked != NULL) {
+            y++;
+        }
+        NuRndrRect2di(0x80, 0x200 - h, 0x1040, ((y + 1) * h * 2) >> 1, 0x20404040, mtls[2]);
+        NuQFntSet(system_qfont);
+        if (base_rtl != NULL) {
+            NuQFntPrintEx(system_qfont, 0x280, 0x200, 0, "RTL Editor %d/%d (Parent %d)", curr_rtl - curr_set->rtls, 128,
+                          base_rtl - curr_set->rtls);
+        } else {
+            NuQFntPrintEx(system_qfont, 0x280, 0x200, 0, "RTL Editor %d/%d", curr_rtl - curr_set->rtls, 128);
+        }
+        y = h + 0x200;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, base_rtl != NULL ? "MODE: Alternate Set (DPAD Left to exit)" : "MODE: Normal");
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", curr_rtl->pos.x, curr_rtl->pos.y, curr_rtl->pos.z);
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "TYPE: %s", type_names[CLAMP(curr_rtl->type, 0, 9)]);
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "RADIUS: %.03f", curr_rtl->r);
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "FALL OFF: %.03f", curr_rtl->fr);
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "MULTIPLIER: %.0f", curr_rtl->multiplier);
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "CAST SHADOW: %s", curr_rtl->cast_shadow ? "YES" : "NO");
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "SPECULAR: %s", curr_rtl->has_specular ? "YES" : "NO");
+        y += h;
+        if (curr_rtl->user_id != 0) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "USER ID: (%d)%s", curr_rtl->user_id, userid_names[curr_rtl->user_id]);
+            y += h;
+        }
+        if (curr_rtl->prev_id != -1 || curr_rtl->next_id == -1) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "MODIFIER: %s", modifier_names[CLAMP(curr_rtl->modifier_id, 0, modifier_cnt - 1)]);
+            y += h;
+        }
+        if (curr_rtl->type == 5 && curr_rtl->assoc_id != 0) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "[HAS ASSOCS]");
+            y += h;
+        }
+        if (curr_rtl->exclude_id != 0) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "[HAS EXCLUSIONS]");
+            y += h;
+        }
+        if (curr_rtl->group_id != 0) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "GROUP ID: (%d)", curr_rtl->group_id);
+            y += h;
+        }
+        if (curr_rtl->next_id != -1 && curr_rtl->prev_id == -1) {
+            alt_cnt = 0;
+            t = curr_rtl;
+            do {
+                t = &t->owner_array[t->next_id];
+                alt_cnt++;
+            } while (t->next_id != -1);
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "[HAS %d ALTERNATE SETTINGS]", alt_cnt);
+            y += h;
+        }
+        if (curr_rtl->prev_id != -1) {
+            alt_ix = 0;
+            t = curr_rtl;
+            do {
+                t = &curr_set->rtls[t->prev_id];
+                alt_ix++;
+            } while (t->prev_id != -1);
+            alt_cnt = 0;
+            while (t->next_id != -1) {
+                t = &curr_set->rtls[t->next_id];
+                alt_cnt++;
+            }
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "[ALTERNATE SETTING %d/%d]", alt_ix, alt_cnt);
+            /* The next line, **LOCKED**, goes below it (0x4f3253; the PS2's move $20
+             * after the call). */
+            y += h;
+        }
+        if (rtl_locked != NULL && lockflash_rate * 0.5f < lockflash) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "**LOCKED**");
+        }
+    } else {
+        NuRndrRect2di(0x80, 0x200 - h, 0x1040, (h * 4) / 2, 0x20404040, mtls[2]);
+        NuQFntSet(system_qfont);
+        NuQFntPrintEx(system_qfont, 0x280, 0x200, 0, "RTL Editor");
+        y = h + 0x200;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, base_rtl != NULL ? "MODE: Alternate Set (DPAD Left to exit)" : "MODE: Normal");
+        y += h;
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", pcpos.x, pcpos.y, pcpos.z);
+    }
+    if (maxundo != 0) {
+        NuQFntPrintEx(system_qfont, nurndr_pixel_width << 4, 0x200, 0, "UNDO %d/%d/%d", rtl_undo_cnt, rtl_undo_maxcnt, maxundo);
+    }
+    edrtlDrawHelp();
+}
+
+/* Prints the fog editor's mode and the selected fog's (or the cursor's) position, type and radius. */
+static void edrtlDrawFogInfo(void) {
+    char *type_names[3];
+
+    int y = 0x200;
+    int h;
+
+    type_names[0] = "INVALID";
+
+    type_names[1] = "SPHERICAL";
+
+    type_names[2] = "ALSO INVALID";
+    NuQFntSet(system_qfont);
+    NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
+    NuQFntSetColour(system_qfont, 0x80ffffff);
+    h = (int)NuQFntHeight(system_qfont);
+    if (curr_fog != NULL) {
+        NuRndrRect2di(0x80, y - h, 0x12c0, 0x5a0, 0x20000080, mtls[2]);
+        NuQFntSet(system_qfont);
+
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "Fog Editor");
+        y += h;
+        if (fogmode == 0) {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: SELECTION");
+        } else {
+            NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: CAMERA POS");
+        }
+        y += h;
+
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", curr_fog->pos.x, curr_fog->pos.y, curr_fog->pos.z);
+        y += h;
+
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "TYPE: %s", type_names[curr_fog->type]);
+        y += h;
+
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "RADIUS: %.03f", curr_fog->r);
+        return;
+    }
+    NuRndrRect2di(0x80, y - h, 0x12c0, (h * 5) / 2, 0x20000080, mtls[2]);
+    NuQFntSet(system_qfont);
+    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Fog Editor");
+    y += h;
+    if (fogmode == 0) {
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: SELECTION");
+    } else {
+        NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: CAMERA POS");
+    }
+    y += h;
+    NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", pcpos.x, pcpos.y, pcpos.z);
+}
+
+/* Prints the burnout editor's counts and current values. */
+void edrtlDrawBurnInfo(void) {
+    int h;
+    int y;
+
+    NuQFntSet(system_qfont);
+    NuQFntSetScale(system_qfont, 1.2f, 1.2f);
+    NuQFntSetColour(system_qfont, 0x80ffffff);
+    h = (int)NuQFntHeight(system_qfont);
+    NuRndrRect2di(0x80, 0x200 - h, 0x12c0, 0x5a0, 0x20000080, mtls[2]);
+    NuQFntSet(system_qfont);
+    NuQFntSetScale(system_qfont, 1.2f, 1.2f);
+
+    NuQFntPrintEx(system_qfont, 0x280, 0x200, 0, "Burnout Editor");
+    y = h + 0x200;
+
+    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Used: %d / %d", edrtl_edit_burnset->burns_used, 32);
+    y += h;
+
+    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Default Radius: %0.2f", edrtl_edit_burnset->burn_radius);
+    y += h;
+
+    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Default Falloff: %0.2f", edrtl_edit_burnset->burn_falloff);
+
+    NuQFntPrintEx(system_qfont, 0x280, y + 2 * h, 0, "Current Intensity: %0.2f", edrtl_edit_burnset->CurrentIntensity);
+}
+
+/* Draws the editor: the 3d overlay and info for the current mode, then its menus. */
+void edrtlRender(void) {
+    NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
+    NuQFntPushPrintMode(2);
+    if (rtl_near_clip_at_cursor) {
+        usr_cam->nearclip = NuVecDist(&pcpos, (NUVEC *)&usr_cam->mtx._30, NULL) - 1.0f;
+    } else {
+        usr_cam->nearclip = game_nearclip;
+    }
+    usr_cam->farclip = game_farclip;
+    edcamSet();
+    if (edrtl_mode == 0) {
+        edrtlDrawLights();
+        edrtlDrawCursor();
+        edrtlDrawRTLInfo();
+        if (rtled_menu_active) {
+            NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
+            eduiMenuRender(main_menu);
+        }
+        if (delete_menu_active) {
+            eduiMenuRender(delete_menu);
+        }
+    } else if (edrtl_mode == 2) {
+        edrtlDrawFogs();
+        edrtlDrawCursor();
+        edrtlDrawFogInfo();
+        if (rtled_menu_active) {
+            eduiMenuRender(fog_main_menu);
+        }
+    } else if (edrtl_mode == 1) {
+        edrtlDrawCursor();
+        edrtlDrawBurnInfo();
+        edrtlDrawBurnouts();
+        if (edrtl_active_menu != NULL) {
+            eduiMenuRender(edrtl_active_menu);
+        }
+    }
+    NuQFntPopCoordinateSystem();
+    NuQFntPopPrintMode();
+}
+
+void rtlFrameUpdate(float frametime) {
+    rtltimer1 = (int)(rtltimer1adv * frametime + rtltimer1);
+    NuTimeBarSlotReset(0, 6);
+}
+
 /* Steps back through the undo ring, saving the current state for redo first. */
 static void edrtlUndo(void) {
     if (maxundo != 0 && curr_set != NULL && rtl_undo_cnt != 0) {
@@ -2111,350 +3938,6 @@ void InitUI(void) {
     }
 }
 
-/* edtools/edfile.c, the editor's save paths and the engine's near and far clip. */
-extern EDUIATTR edgrey;
-extern char edbits_level_save_directory[256];
-extern char edbits_level_save_name[256];
-extern char edbits_level_save_extension[256];
-void *rtlGetEnvSet(void);
-
-/* Writes a burnout set to a file; returns whether it was written. */
-int edrtlBurnoutSave(char *file, BURNSET *set) {
-    int numburns;
-    int i;
-
-    numburns = 0;
-    if (set != NULL) {
-        for (i = 0; i < 32; i++) {
-            if (set->burn[i].active) {
-                numburns++;
-            }
-        }
-        EdFileSetMedia(1);
-        if (EdFileOpen(file, NUFILE_WRITE)) {
-            EdFileWriteInt(4);
-            EdFileWriteInt(numburns);
-            EdFileWriteFloat(set->DefaultThreshold);
-            EdFileWriteFloat(set->DefaultIntensity);
-            EdFileWriteFloat(set->DefaultFlare);
-            EdFileWriteFloat(set->NormalRate);
-            EdFileWriteFloat(set->OvershootRate);
-            EdFileWriteFloat(set->OvershootCutin);
-            EdFileWriteFloat(set->OvershootAmount);
-            EdFileWriteFloat(set->OverbrightCap);
-            EdFileWriteFloat(set->OverdarkCap);
-            for (i = 0; i < 32; i++) {
-                if (set->burn[i].active) {
-                    EdFileWrite(&set->burn[i].pos, sizeof(NUVEC));
-                    EdFileWriteFloat(set->burn[i].threshold);
-                    EdFileWriteFloat(set->burn[i].intensity);
-                    EdFileWriteFloat(set->burn[i].flare);
-                    EdFileWriteFloat(set->burn[i].radius);
-                    EdFileWriteFloat(set->burn[i].falloff);
-                }
-            }
-            EdFileClose();
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Adds a burn at pos with the set's defaults; returns its index, or -1 if full. */
-int edrtlAddBurnout(NUVEC *pos) {
-    int ix;
-
-    ix = 0;
-    if (edrtl_edit_burnset->burns_used < 32) {
-        while (edrtl_edit_burnset->burn[ix].active) {
-            ix++;
-        }
-        edrtl_edit_burnset->burn[ix].active = 1;
-        edrtl_edit_burnset->burn[ix].pos = *pos;
-        edrtl_edit_burnset->burn[ix].radius = edrtl_edit_burnset->burn_radius;
-        edrtl_edit_burnset->burn[ix].falloff = edrtl_edit_burnset->burn_falloff;
-        edrtl_edit_burnset->burn[ix].threshold = edrtl_edit_burnset->DefaultThreshold;
-        edrtl_edit_burnset->burn[ix].intensity = edrtl_edit_burnset->DefaultIntensity;
-        edrtl_edit_burnset->burn[ix].flare = edrtl_edit_burnset->DefaultFlare;
-        edrtl_edit_burnset->burns_used++;
-        return ix;
-    }
-    return -1;
-}
-
-__inline void edrtlResetBurnset(BURNSET *set) {
-    int i;
-
-    if (set != NULL) {
-        for (i = 0; i < 32; i++) {
-            set->burn[i].active = 0;
-        }
-        set->burns_used = 0;
-        set->nearest_burn = -1;
-    }
-}
-
-void edrtlRemoveBurnout(int ix) {
-    if (edrtl_edit_burnset->burn[ix].active) {
-        edrtl_edit_burnset->burn[ix].active = 0;
-        edrtl_edit_burnset->burns_used--;
-        edrtl_edit_burnset->nearest_burn = -1;
-    }
-}
-
-void edrtlPlaceBurnout(int ix, NUVEC *pos) {
-    if (edrtl_edit_burnset->burn[ix].active) {
-        edrtl_edit_burnset->burn[ix].pos = *pos;
-    }
-}
-
-static void edrtlSetBurnoutThreshold(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->DefaultThreshold = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutIntensity(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->DefaultIntensity = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutFlare(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->DefaultFlare = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlCancelBurnDefaultsMenu(EDUIMENU *menu, EDUIMENU *parent) {
-    if (edrtl_burn_defaults_menu != NULL) {
-        eduiMenuDestroy(edrtl_burn_defaults_menu);
-        edrtl_burn_defaults_menu = NULL;
-    }
-}
-
-/* The burnout set's default threshold, intensity and flare. */
-void edrtlBurnDefaultsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_burn_defaults_menu =
-
-        eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnDefaultsMenu, "Level Defaults");
-    if (edrtl_burn_defaults_menu != NULL) {
-        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutThreshold, 0.0f, 2.0f,
-
-                                                                       edrtl_edit_burnset->DefaultThreshold, "Threshold"));
-        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutIntensity, 0.0f, 2.0f,
-
-                                                                       edrtl_edit_burnset->DefaultIntensity, "Intensity"));
-        eduiMenuAddItem(edrtl_burn_defaults_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutFlare, 0.0f, 2.0f,
-
-                                                                       edrtl_edit_burnset->DefaultFlare, "Flare"));
-        eduiMenuAttach(menu, edrtl_burn_defaults_menu);
-        edrtl_burn_defaults_menu->x = menu->x + 10;
-        edrtl_burn_defaults_menu->y = menu->y + 40;
-    }
-}
-
-static void edrtlSetBurnoutNormalRate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->NormalRate = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutOvershootRate(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->OvershootRate = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutOvershootCutin(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->OvershootCutin = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutOvershootAmount(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->OvershootAmount = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutOverbrightCap(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->OverbrightCap = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnoutOverdarkCap(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->OverdarkCap = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlCancelBurnTransitionsMenu(EDUIMENU *menu, EDUIMENU *parent) {
-    if (edrtl_burn_transitions_menu != NULL) {
-        eduiMenuDestroy(edrtl_burn_transitions_menu);
-        edrtl_burn_transitions_menu = NULL;
-    }
-}
-
-/* How fast the burnout reacts, and its overshoot. */
-void edrtlBurnTransitionsMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_burn_transitions_menu =
-
-        eduiMenuCreate(70, 70, 250, 300, ed_fnt, edrtlCancelBurnTransitionsMenu, "Transitions");
-    if (edrtl_burn_transitions_menu != NULL) {
-        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutNormalRate, 0.01f, 4.99f,
-
-                                                                          edrtl_edit_burnset->NormalRate, "Normal Rate"));
-        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootRate, 0.01f, 4.99f,
-
-                                                                          edrtl_edit_burnset->OvershootRate, "Overshoot Rate"));
-        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootCutin, 0.0f, 2.0f,
-
-                                                                          edrtl_edit_burnset->OvershootCutin, "Overshoot Cutin"));
-        eduiMenuAddItem(edrtl_burn_transitions_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOvershootAmount, 0.0f, 2.0f,
-
-                                                                          edrtl_edit_burnset->OvershootAmount, "Overshoot Amount"));
-        eduiMenuAddItem(edrtl_burn_transitions_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOverbrightCap, 0.0f, 2.0f, edrtl_edit_burnset->OverbrightCap,
-
-                                             "edrtl_edit_burnset->Overbright Cap"));
-        eduiMenuAddItem(edrtl_burn_transitions_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnoutOverdarkCap, 0.0f, 2.0f,
-
-                                             edrtl_edit_burnset->OverdarkCap, "edrtl_edit_burnset->Overdark Cap"));
-        eduiMenuAttach(menu, edrtl_burn_transitions_menu);
-        edrtl_burn_transitions_menu->x = menu->x + 10;
-        edrtl_burn_transitions_menu->y = menu->y + 40;
-    }
-}
-
-static void edrtlSetBurnRadius(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn_radius = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnFalloff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn_falloff = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlCancelBurnRadiusMenu(EDUIMENU *menu, EDUIMENU *parent) {
-    if (edrtl_burn_radius_menu != NULL) {
-        eduiMenuDestroy(edrtl_burn_radius_menu);
-        edrtl_burn_radius_menu = NULL;
-    }
-}
-
-/* The radius and falloff new burns get. */
-void edrtlBurnRadiusMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_burn_radius_menu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnRadiusMenu, "Radius Defaults");
-    if (edrtl_burn_radius_menu != NULL) {
-        eduiMenuAddItem(edrtl_burn_radius_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnRadius, 0.2f, 19.8f,
-
-                                                                     edrtl_edit_burnset->burn_radius, "Radius"));
-        eduiMenuAddItem(edrtl_burn_radius_menu, eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnFalloff, 0.0f, 10.0f,
-
-                                                                     edrtl_edit_burnset->burn_falloff, "Falloff"));
-        eduiMenuAttach(menu, edrtl_burn_radius_menu);
-        edrtl_burn_radius_menu->x = menu->x + 10;
-        edrtl_burn_radius_menu->y = menu->y + 40;
-    }
-}
-
-static void edrtlSetBurnsetThreshold(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].threshold = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnsetIntensity(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].intensity = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnsetFlare(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].flare = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnsetRadius(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].radius = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlSetBurnsetFalloff(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].falloff = ((EDUIITEM_SLIDER *)item)->actval;
-}
-
-static void edrtlCancelBurnSetMenu(EDUIMENU *menu, EDUIMENU *parent) {
-    if (edrtl_burn_set_menu != NULL) {
-        eduiMenuDestroy(edrtl_burn_set_menu);
-        edrtl_burn_set_menu = NULL;
-    }
-}
-
-/* The properties of the nearest burn. */
-void edrtlBurnSetMenu(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    edrtl_burn_set_menu = eduiMenuCreate(70, 70, 220, 300, ed_fnt, edrtlCancelBurnSetMenu, "Burnset Properties");
-    if (edrtl_burn_set_menu != NULL) {
-        eduiMenuAddItem(edrtl_burn_set_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetThreshold, 0.0f, 2.0f,
-                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].threshold, "Threshold"));
-        eduiMenuAddItem(edrtl_burn_set_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetIntensity, 0.0f, 2.0f,
-                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].intensity, "Intensity"));
-        eduiMenuAddItem(edrtl_burn_set_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetFlare, 0.0f, 2.0f,
-                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].flare, "Flare"));
-        eduiMenuAddItem(edrtl_burn_set_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetRadius, 0.2f, 19.8f,
-                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].radius, "Radius"));
-        eduiMenuAddItem(edrtl_burn_set_menu,
-                        eduiItemSliderCreate(0, &edblack, 0, edrtlSetBurnsetFalloff, 0.0f, 10.0f,
-                                             edrtl_edit_burnset->burn[edrtl_edit_burnset->nearest_burn].falloff, "Falloff"));
-        eduiMenuAttach(menu, edrtl_burn_set_menu);
-        edrtl_burn_set_menu->x = menu->x + 10;
-        edrtl_burn_set_menu->y = menu->y + 40;
-    }
-}
-
-/* Saves the burnout set under the editor's save path and says whether that worked. */
-void edrtlBurnoutFileSave(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
-    char fullname[256];
-    char level_save_directory[256];
-    char level_save_name[256];
-    char level_save_extension[256];
-
-    if (edbits_level_save_directory[0] == '\0') {
-        sprintf(level_save_directory, ".");
-    } else {
-        strcpy(level_save_directory, edbits_level_save_directory);
-    }
-    if (edbits_level_save_name[0] == '\0') {
-        sprintf(level_save_name, "burnout");
-    } else {
-        strcpy(level_save_name, edbits_level_save_name);
-    }
-    if (edbits_level_save_extension[0] == '\0') {
-        sprintf(level_save_extension, "bur");
-    } else {
-        strcpy(level_save_extension, edbits_level_save_extension);
-    }
-    sprintf(fullname, "%s\\%s.%s", level_save_directory, level_save_name, level_save_extension);
-    if (edrtlBurnoutSave(fullname, edrtl_edit_burnset)) {
-        eduiCreateMessageMenu(menu, "Saved OK", 1);
-    } else {
-        eduiCreateMessageMenu(menu, "File Save Error", 0);
-    }
-}
-
-static void edrtlCancelBurnMainMenu(EDUIMENU *menu, EDUIMENU *parent) {
-    edrtl_active_menu = NULL;
-    if (edrtl_burn_main_menu != NULL) {
-        eduiMenuDestroy(edrtl_burn_main_menu);
-        edrtl_burn_main_menu = NULL;
-    }
-}
-
-/* Moves the nearest-burn marker onto the closest burn that is not already it, or
- * keeps it if the position hasn't changed. */
-void edrtlDetermineNearestBurn(float ndist, BURNSET *set) {
-    NUVEC v;
-    float d;
-    int n;
-
-    if (set->nearest_burn == -1 ||
-        (NuVecSub(&v, &pcpos, &set->burn[set->nearest_burn].pos), d = v.x * v.x + v.y * v.y + v.z * v.z, d != 0.0f)) {
-        set->nearest_burn = -1;
-        for (n = 0; n < 32; n++) {
-            if (set->burn[n].active) {
-                NuVecSub(&v, &pcpos, &set->burn[n].pos);
-                d = v.x * v.x + v.y * v.y + v.z * v.z;
-                if (ndist < 0.0f || d < ndist) {
-                    set->nearest_burn = n;
-                    ndist = d;
-                }
-            }
-        }
-    }
-}
-
 /* Reads a burnout set from a file (versions up to 4), adding its burns to the set. */
 int edrtlBurnoutLoadSet(char *file, BURNSET *set) {
     int i;
@@ -2535,531 +4018,6 @@ BURNSET *edrtlBurnoutLoad(char *file, VARIPTR *ptr, VARIPTR end) {
     edrtl_edit_burnset = set;
     ptr->intaddr += sizeof(BURNSET);
     return set;
-}
-
-void RndrOSphere(NUVEC *pos, float r, unsigned int col, int segs, NUMTL *mtl);
-void RndrOSquare(NUVEC *pos, float r, unsigned int col, NUMTL *mtl);
-void edmainExtCamera(NUCAMERA *cam);
-
-/* The stded rendering helpers use these numbers of segments; the materials the editor draws
- * its lights with (the zoff one is used when "No Z Buffer" is set). */
-static int numsegs = 16;
-
-static float cursor_size = 1.0f;
-
-static float lockflash_rate = 0.7f;
-
-static float lockflash;
-
-static int help_line = 190;
-
-static NUMTL *mtls[3];
-
-static NUCAMERA *usr_cam;
-
-static int rtl_near_clip_at_cursor;
-
-static int ed_just_entered;
-
-static int menu_cancelled;
-
-int RTL_EditorActive;
-
-static int helpmode;
-
-static int edrtl_mode;
-
-static int fogmode;
-
-int fog_editor_active;
-
-static int peay;
-
-static int peax;
-
-static int dragundo = 1;
-
-/* Returns the light nearest pos (within its radius unless nobound), among the lights
- * being shown. */
-static RTL *FindNearestRTL(NUVEC *pos, int nobound) {
-    int n;
-    float neard;
-    int nearix;
-    float d;
-
-    nearix = -1;
-    neard = FLT_MAX;
-    if (base_rtl != NULL) {
-        n = base_rtl->next_id;
-        if (n == -1) {
-            return NULL;
-        }
-        do {
-            d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
-                 (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
-                (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
-            if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
-                neard = d;
-                nearix = n;
-            }
-            n = curr_set->rtls[n].next_id;
-        } while (n != -1);
-    } else {
-        for (n = 0; n < 128; n++) {
-            if (hide_types[curr_set->rtls[n].type] == 0 && curr_set->rtls[n].prev_id == -1) {
-                d = ((curr_set->rtls[n].pos.x - pos->x) * (curr_set->rtls[n].pos.x - pos->x) +
-                     (curr_set->rtls[n].pos.y - pos->y) * (curr_set->rtls[n].pos.y - pos->y)) +
-                    (curr_set->rtls[n].pos.z - pos->z) * (curr_set->rtls[n].pos.z - pos->z);
-                if ((nobound != 0 || d < curr_set->rtls[n].fr * curr_set->rtls[n].fr) && d < neard) {
-                    neard = d;
-                    nearix = n;
-                }
-            }
-        }
-    }
-    if (nearix != -1) {
-        return &curr_set->rtls[nearix];
-    }
-    return NULL;
-}
-
-/* Selects the next light (or, in a chain, the next link). */
-static void SelectNextRTL(void) {
-    RTL *next;
-    int cnt;
-
-    if (base_rtl != NULL) {
-        if (curr_rtl->next_id != -1) {
-            curr_rtl = &curr_set->rtls[curr_rtl->next_id];
-            return;
-        }
-        next = curr_rtl;
-        if (next->prev_id != -1) {
-            do {
-                curr_rtl = next;
-                next = &curr_set->rtls[next->prev_id];
-            } while (next->prev_id != -1);
-        }
-    } else {
-        for (cnt = 0; cnt < 128; cnt++) {
-            curr_rtl++;
-            if (curr_rtl >= &curr_set->rtls[128]) {
-                curr_rtl = curr_set->rtls;
-            }
-            if (curr_rtl->type != 0 && curr_rtl->prev_id == -1) {
-                break;
-            }
-        }
-    }
-}
-
-static void SelectPrevRTL(void) {
-    RTL *next;
-    int cnt;
-    char ix;
-
-    if (base_rtl != NULL) {
-        next = &curr_set->rtls[curr_rtl->prev_id];
-        if (next->prev_id == -1) {
-            ix = curr_rtl->next_id;
-            if (ix == -1) {
-                return;
-            }
-            do {
-                curr_rtl = &curr_set->rtls[ix];
-                ix = curr_rtl->next_id;
-            } while (ix != -1);
-            return;
-        }
-    } else {
-        next = curr_rtl;
-        for (cnt = 0; cnt < 128; cnt++) {
-            next = next - 1;
-            if (next < curr_set->rtls) {
-                next = &curr_set->rtls[127];
-            }
-            if (next->type != 0 && next->prev_id == -1) {
-                break;
-            }
-        }
-    }
-    curr_rtl = next;
-}
-
-/* The light editor's per-frame input: moving the cursor, placing, dragging, deleting and
- * selecting lights. Returns 1 to leave the editor. */
-static int edrtlProcRTL(float frametime, NUPAD *ctlpad) {
-    static NUVEC dragstart;
-
-    static NUVEC dragoff;
-
-    static RTL *drag_rtl;
-
-    static int dragging;
-    short olday;
-    short oldax;
-    float camscale;
-    float result;
-    NUVEC oldpos;
-    RTL tmp_rtl;
-    int n;
-
-    helpmode = 0;
-    if (delete_menu_active != 0) {
-        eduiMenuProcess(delete_menu, frametime, ctlpad);
-        return 0;
-    }
-    if (rtled_menu_active) {
-        eduiMenuProcess(main_menu, frametime, ctlpad);
-        if (rtled_menu_active == 0) {
-            menu_cancelled = 1;
-            dragging = 0;
-            return 0;
-        }
-    } else {
-        if (ctlpad->paddata_db & ctl[ctl_ix][4]) {
-            rtled_menu_active = 1;
-            RefreshUI();
-            return 0;
-        }
-        if (ctlpad->paddata & ctl[ctl_ix][5]) {
-            helpmode = 5;
-            edcamGetPosAng(&pcpos, &peax, &peay);
-            if (curr_rtl != NULL) {
-                edcamSetPos(&curr_rtl->pos);
-                if (ctlpad->paddata_db & ctl[ctl_ix][7]) {
-                    SelectNextRTL();
-                } else if (ctl[ctl_ix][6] & ctlpad->paddata_db) {
-                    SelectPrevRTL();
-                }
-            } else {
-                curr_rtl = FindNearestRTL(&pcpos, 1);
-            }
-            if (rtl_locked != NULL) {
-                rtl_locked = curr_rtl;
-                return 0;
-            }
-        } else {
-            edcamGetPosAng(&oldpos, NULL, NULL);
-            edcamGetDist();
-            edcamMoveEx(ctlpad, frametime);
-            olday = peay;
-            oldax = peax;
-            edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
-            result = 1.0f > camscale ? 1.0f : camscale;
-            camscale = result;
-            if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
-                ed_just_entered = 0;
-                if (ctlpad->paddata_db & 0x800) {
-                    return 1;
-                }
-                helpmode = 1;
-                if (dragging != 0) {
-                    helpmode = 2;
-                    if ((ctlpad->paddata & ctl[ctl_ix][2]) == 0) {
-                        dragging = 0;
-                        return 0;
-                    }
-                    tmp_rtl = *drag_rtl;
-                    NuVecSub(&dragoff, &pcpos, &dragstart);
-                    NuVecAdd(&tmp_rtl.pos, &tmp_rtl.pos, &dragoff);
-                    dragstart = pcpos;
-                    tmp_rtl.ax += (short)peax - oldax;
-                    tmp_rtl.ay += (short)peay - olday;
-                    edcamSetAng(oldax, olday);
-                    peax = oldax;
-                    peay = olday;
-                    tmp_rtl.dir.x = 0.0f;
-                    tmp_rtl.dir.y = 0.0f;
-                    tmp_rtl.dir.z = 1.0f;
-                    NuVecRotateX(&tmp_rtl.dir, &tmp_rtl.dir, tmp_rtl.ax);
-                    NuVecRotateY(&tmp_rtl.dir, &tmp_rtl.dir, tmp_rtl.ay);
-                    tmp_rtl.r = (float)(ctlpad->l_algpad_r - ctlpad->l_algpad_l) * scale_rate * camscale * frametime + tmp_rtl.r;
-                    tmp_rtl.fr = (float)(ctlpad->l_algpad_u - ctlpad->l_algpad_d) * scale_rate * camscale * frametime + tmp_rtl.fr;
-                    if (min_r > tmp_rtl.r) {
-                        tmp_rtl.r = min_r;
-                    }
-                    if (tmp_rtl.r > tmp_rtl.fr) {
-                        tmp_rtl.fr = tmp_rtl.r;
-                    }
-                    if (dragundo != 0 && rtlCmp(&tmp_rtl, drag_rtl)) {
-                        edrtlSaveUndo();
-                        dragundo = 0;
-                    }
-                    *drag_rtl = tmp_rtl;
-                    return 0;
-                }
-                curr_rtl = rtl_locked == NULL ? FindNearestRTL(&pcpos, 0) : rtl_locked;
-                if (base_rtl == NULL || (ctlpad->paddata_db & 0x8000) == 0) {
-                    if (ctl[ctl_ix][0] & ctlpad->paddata_db) {
-                        edrtlSaveUndo();
-                        curr_rtl = rtlAlloc();
-                        if (curr_rtl != NULL) {
-                            curr_rtl->pos = pcpos;
-                            curr_rtl->r = min_r;
-                            curr_rtl->locol.r = 0.5f;
-                            curr_rtl->locol.g = 0.5f;
-                            curr_rtl->locol.b = 0.5f;
-                            curr_rtl->t_hi = 0.1f;
-                            curr_rtl->rt_hi = 0.1f;
-                            curr_rtl->t_low = 0.1f;
-                            curr_rtl->rt_low = 0.1f;
-                            curr_rtl->fr = def_fr;
-                            rtl_locked = NULL;
-                            curr_rtl->hicol.r = 1.0f;
-                            curr_rtl->hicol.g = 1.0f;
-                            curr_rtl->hicol.b = 1.0f;
-                            curr_rtl->type = RTL_POINT;
-                            curr_rtl->disable_flag = 0;
-                            curr_rtl->assoc_id = 0;
-                            curr_rtl->exclude_id = 0;
-                            curr_rtl->timer = 0.0f;
-                            curr_rtl->ax = 0;
-                            curr_rtl->ay = 0;
-                            curr_rtl->dir.x = 0.0f;
-                            curr_rtl->dir.y = 0.0f;
-                            curr_rtl->dir.z = 1.0f;
-                            curr_rtl->targtime = 0.0f;
-                            NuVecRotateX(&curr_rtl->dir, &curr_rtl->dir, 0);
-                            NuVecRotateY(&curr_rtl->dir, &curr_rtl->dir, curr_rtl->ay);
-                            curr_rtl->owner_array = curr_set->rtls;
-                            curr_rtl->next_id = -1;
-                            curr_rtl->prev_id = -1;
-                            curr_rtl->modifier_id = 0;
-                            if (base_rtl != NULL) {
-                                *curr_rtl = *base_rtl;
-                                curr_rtl->next_id = base_rtl->next_id;
-                                if (curr_rtl->next_id != -1) {
-                                    curr_set->rtls[curr_rtl->next_id].prev_id = curr_rtl - curr_set->rtls;
-                                }
-                                curr_rtl->prev_id = base_rtl - curr_set->rtls;
-                                base_rtl->next_id = curr_rtl - curr_set->rtls;
-                            }
-                        }
-                    } else {
-                        if (curr_rtl != NULL) {
-                            helpmode = (curr_rtl->prev_id != -1) + 3;
-                            if (ctl[ctl_ix][2] & ctlpad->paddata_db) {
-                                dragging = 1;
-                                dragundo = 1;
-                                dragstart = pcpos;
-                                drag_rtl = curr_rtl;
-                            } else if (ctl[ctl_ix][1] & ctlpad->paddata_db) {
-                                delete_menu_active = 1;
-                                delete_menu->curr = delete_menu->items;
-                            } else if (ctl[ctl_ix][3] & ctlpad->paddata_db) {
-                                rtl_locked = (RTL *)(((rtl_locked != NULL) - 1) & (unsigned int)curr_rtl);
-                            } else if (ctlpad->paddata_db & 0x8000) {
-                                if (base_rtl == NULL) {
-                                    base_rtl = curr_rtl;
-                                }
-                                rtl_locked = NULL;
-                            }
-                        }
-                    }
-                } else {
-                    edcamSetPos(&base_rtl->pos);
-                    base_rtl = NULL;
-                    rtl_locked = NULL;
-                }
-                if (ctlpad->paddata_db & 0x4000) {
-                    curr_fog = NULL;
-                    edrtl_mode = 2;
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-/* Returns the fog nearest pos whose radius contains it (and remembers its index in
- * curFogLoc), or NULL. */
-static FOGSET *FindNearestFog(NUVEC *pos) {
-    int n;
-    int nearix;
-    float neard;
-    float d;
-
-    nearix = -1;
-    neard = FLT_MAX;
-    for (n = 0; n < 32; n++) {
-        if (hide_types[curr_set->rtls[n].type] == 0) {
-            d = (curr_set->fogs[n].pos.y - pos->y) * (curr_set->fogs[n].pos.y - pos->y) +
-                (curr_set->fogs[n].pos.z - pos->z) * (curr_set->fogs[n].pos.z - pos->z) +
-                (curr_set->fogs[n].pos.x - pos->x) * (curr_set->fogs[n].pos.x - pos->x);
-            if (d < curr_set->fogs[n].r * curr_set->fogs[n].r && d < neard) {
-                nearix = n;
-                neard = d;
-            }
-        }
-    }
-    if (nearix != -1) {
-        curFogLoc = nearix;
-        return &curr_set->fogs[nearix];
-    }
-    return NULL;
-}
-
-static FOGSET *SelectPrevFog(void) {
-    int ix;
-    int cnt;
-
-    ix = curFogLoc - 1;
-    cnt = 0;
-    if (ix < 0) {
-        ix = 32;
-    }
-    if (curr_set != NULL) {
-        for (; ix != curFogLoc; ix--) {
-            if (curr_set->fogs[ix].type != 0) {
-                curFogLoc = ix;
-                return &curr_set->fogs[ix];
-            }
-            if (ix == 0) {
-                ix = 32;
-            }
-            cnt++;
-            if (cnt >= 32) {
-                return NULL;
-            }
-        }
-    }
-    return NULL;
-}
-
-static FOGSET *SelectNextFog(void) {
-    int ix;
-    int cnt;
-
-    cnt = 0;
-    if (curFogLoc == -1 || curFogLoc == 31) {
-        ix = 0;
-    } else {
-        ix = curFogLoc + 1;
-    }
-    if (curr_set != NULL) {
-        for (; ix != curFogLoc; ix++) {
-            if (curr_set->fogs[ix].type != 0) {
-                curFogLoc = ix;
-                return &curr_set->fogs[ix];
-            }
-            if (ix >= 32) {
-                ix = -1;
-            }
-            cnt++;
-            if (cnt >= 32) {
-                return NULL;
-            }
-        }
-    }
-    return NULL;
-}
-
-/* The fog editor's per-frame input. */
-static int edrtlProcFog(float frametime, NUPAD *ctlpad) {
-    static NUVEC dragstart;
-
-    static NUVEC dragoff;
-
-    static FOGSET *drag_fog;
-
-    static int dragging;
-    float camscale;
-    float result;
-
-    fog_editor_active = 1;
-    if (ctlpad->paddata_db & ctl[ctl_ix][4]) {
-        rtled_menu_active = 1;
-        RefreshUI();
-    }
-    if (rtled_menu_active) {
-        eduiMenuProcess(fog_main_menu, frametime, ctlpad);
-        if (rtled_menu_active == 0) {
-            menu_cancelled = 1;
-            dragging = 0;
-            return 0;
-        }
-    } else {
-        if (ctlpad->paddata & ctl[ctl_ix][5]) {
-            if (curr_fog != NULL) {
-                edcamSetPos(&curr_fog->pos);
-            }
-            if (ctl[ctl_ix][7] & ctlpad->paddata_db) {
-                curr_fog = SelectNextFog();
-                if (curr_fog != NULL) {
-                    edcamSetPos(&curr_fog->pos);
-                    return 0;
-                }
-            } else if (ctl[ctl_ix][6] & ctlpad->paddata_db) {
-                curr_fog = SelectPrevFog();
-                if (curr_fog != NULL) {
-                    edcamSetPos(&curr_fog->pos);
-                }
-            }
-        } else {
-            edcamMoveEx(ctlpad, frametime);
-            edcamGetPosAng(&pcpos, &peax, &peay);
-            camscale = camscale_factor * NuFabs(edcamGetDist());
-            result = 1.0f > camscale ? 1.0f : camscale;
-            camscale = result;
-            if ((menu_cancelled == 0 || ctlpad->paddata == 0) && (menu_cancelled = 0, ed_just_entered == 0 || ctlpad->paddata == 0)) {
-                ed_just_entered = 0;
-                if (ctlpad->paddata_db & 0x800) {
-                    return 1;
-                }
-                if (dragging != 0) {
-                    if ((ctlpad->paddata & ctl[ctl_ix][2]) == 0) {
-                        dragging = 0;
-                        return 0;
-                    }
-                    NuVecSub(&dragoff, &pcpos, &dragstart);
-                    NuVecAdd(&drag_fog->pos, &drag_fog->pos, &dragoff);
-                    dragstart = pcpos;
-                    curr_fog->r = (float)(ctlpad->l_algpad_r - ctlpad->l_algpad_l) * scale_rate * camscale * frametime + curr_fog->r;
-                    curr_fog->r = min_r > curr_fog->r ? min_r : curr_fog->r;
-                    return 0;
-                }
-                curr_fog = FindNearestFog(&pcpos);
-                if (ctl[ctl_ix][0] & ctlpad->paddata_db) {
-                    curr_fog = fogAlloc();
-                    if (curr_fog != NULL) {
-                        curr_fog->type = 1;
-                        curr_fog->pos = pcpos;
-                        curr_fog->r = min_r;
-                        curr_fog->start = 10.0f;
-                        curr_fog->end = 100.0f;
-                        curr_fog->psp_start = 10.0f;
-                        curr_fog->psp_end = 100.0f;
-                        curr_fog->colour = 0x80808080;
-                        curr_fog->blur = 0;
-                        curr_fog->haze = 0;
-                        curr_fog->fog_density = 0.0f;
-                        curr_fog->dof_fstop = 1;
-                    }
-                } else {
-                    if (curr_fog != NULL) {
-                        if (ctl[ctl_ix][2] & ctlpad->paddata_db) {
-                            dragging = 1;
-                            dragstart = pcpos;
-                            drag_fog = curr_fog;
-                        } else {
-                            if ((ctl[ctl_ix][1] & ctlpad->paddata_db) != 0) {
-                                fogFree(curr_fog);
-                            }
-                        }
-                    }
-                }
-                if (ctlpad->paddata_db & 0x4000) {
-                    edrtl_mode = 1;
-                }
-                if (ctlpad->paddata_db & 0x1000) {
-                    fogmode = 1 - fogmode;
-                }
-            }
-        }
-    }
-    return 0;
 }
 
 /* Loads the burnout set from the editor's save path (clearing its burns first). */
@@ -3149,7 +4107,7 @@ void edrtlInit(void) {
 /* The burnout editor's per-frame input. */
 static int edrtlProcBurn(float frametime, NUPAD *ctlpad) {
     if (edrtl_edit_burnset == NULL) {
-        edrtl_edit_burnset = (BURNSET *)NuMemAllocFn(sizeof(BURNSET), ".\\rtl\\rtl.c", 5184);
+        edrtl_edit_burnset = (BURNSET *)NuMemAllocFn(sizeof(BURNSET), ".\\rtl\\rtl.c", 5197);
         edrtlInitBurnset(edrtl_edit_burnset);
     }
     if (edrtl_active_menu != NULL) {
@@ -3225,374 +4183,4 @@ int edrtlProc(float frametime, NUPAD *ctlpad) {
         return edrtlProcBurn(frametime, ctlpad);
     }
     return 1;
-}
-
-void edrtlEnter(void) {
-    RTL_EditorActive = 1;
-    ed_just_entered = 1;
-    edmainExtCamera(usr_cam);
-    curr_set = (RTLSET *)rtlGetEnvSet();
-    *(int *)((char *)curr_set + sizeof(RTLSET)) = 0;
-    rtl_locked = NULL;
-    rtled_menu_active = 0;
-    delete_menu_active = 0;
-    curr_fog = NULL;
-    curr_rtl = NULL;
-    base_rtl = NULL;
-    game_nearclip = global_camera.nearclip;
-    game_farclip = global_camera.farclip;
-    if (fogadjfar_item != NULL) {
-        ((EDUIITEM_SLIDER *)fogadjfar_item)->start = game_nearclip;
-        ((EDUIITEM_SLIDER *)fogadjfar_item)->rng = game_farclip + game_farclip;
-        eduiItemSliderSetValEx(fogadjfar_item, game_farclip, 0, 0);
-    }
-    if (fogadjnear_item != NULL) {
-        ((EDUIITEM_SLIDER *)fogadjnear_item)->rng = game_farclip - ((EDUIITEM_SLIDER *)fogadjnear_item)->start;
-        eduiItemSliderSetValEx(fogadjnear_item, game_nearclip, 0, 0);
-    }
-    undo_item->disabled = 1;
-    redo_item->disabled = 1;
-    rtl_undo_cnt = 0;
-    rtl_undo_maxcnt = 0;
-    rtl_undo_ix = 0;
-}
-
-void edrtlLeave(void) {
-    edmainExtCamera(NULL);
-    RTL_EditorActive = 0;
-}
-
-/* The line the editor draws with: the engine's 3d line, folded into the empty function (it
- * takes the two ends and a colour). */
-
-/* RndrDebugLine's body (stded.c), inlined here with the editor's line. */
-static __inline void EdDebugLine(NUMTX *mtx, NUVTX_TC1 *p) {
-    _VUVEC p1;
-    _VUVEC p2;
-    _VUMTX *pm0;
-    _VUMTX vmtx;
-
-    p1.v = p[0].pnt;
-    p2.v = p[1].pnt;
-    if (mtx) {
-        pm0 = (_VUMTX *)mtx;
-        if ((unsigned int)pm0 & 15) {
-            vmtx = *pm0;
-            pm0 = &vmtx;
-        }
-        NuVecMtxTransform(&p1.v, &p1.v, &pm0->m);
-        NuVecMtxTransform(&p2.v, &p2.v, &pm0->m);
-    }
-    NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
-}
-
-/* A white cross at the cursor. */
-static void edrtlDrawCursor(void) {
-    NUVTX_TC1 p[3];
-
-    p[0].pnt.x = pcpos.x - cursor_size;
-    p[0].pnt.y = pcpos.y;
-    p[0].pnt.z = pcpos.z;
-    p[1].pnt.x = cursor_size + pcpos.x;
-    p[1].pnt.y = pcpos.y;
-    p[1].pnt.z = pcpos.z;
-    p[0].diffuse = 0xffffffff;
-    p[1].diffuse = 0xffffffff;
-    EdDebugLine(NULL, p);
-    p[0].pnt.x = pcpos.x;
-    p[0].pnt.y = pcpos.y - cursor_size;
-    p[0].pnt.z = pcpos.z;
-    p[1].pnt.x = pcpos.x;
-    p[1].pnt.y = cursor_size + pcpos.y;
-    p[1].pnt.z = pcpos.z;
-    EdDebugLine(NULL, p);
-    p[0].pnt.x = pcpos.x;
-    p[0].pnt.y = pcpos.y;
-    p[0].pnt.z = pcpos.z - cursor_size;
-    p[1].pnt.x = pcpos.x;
-    p[1].pnt.y = pcpos.y;
-    p[1].pnt.z = cursor_size + pcpos.z;
-    EdDebugLine(NULL, p);
-}
-
-/* Draws one light: a sphere for its radius (and falloff radius), with a line for the
- * direction of a spot or directional light and a box round the selected one. */
-static void edrtlDrawLight(int n) {
-    unsigned int col;
-    NUVTX_TC1 p[2];
-
-    col = (((((char)0x80 << 8) | ((int)(curr_set->rtls[n].hicol.b * 255.0f) & 0xff)) << 8 |
-            ((int)(curr_set->rtls[n].hicol.g * 255.0f) & 0xff))
-           << 8) |
-          ((int)(curr_set->rtls[n].hicol.r * 255.0f) & 0xff);
-    switch (curr_set->rtls[n].type) {
-        default:
-            return;
-        case 4:
-            p[0].pnt = curr_set->rtls[n].pos;
-            p[1].diffuse = col;
-            p[0].diffuse = col;
-            NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, curr_set->rtls[n].fr);
-            NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
-            {
-                _VUVEC p1;
-                _VUVEC p2;
-                NUMTX *mtx = NULL;
-                p1.v = p[0].pnt;
-                p2.v = p[1].pnt;
-                if (mtx) {
-                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
-                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
-                }
-                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
-            }
-            RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
-            break;
-        case 5:
-            p[0].pnt = curr_set->rtls[n].pos;
-            p[1].diffuse = col;
-            p[0].diffuse = col;
-            NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, 2.0f);
-            NuVecMtxRotate(&p[1].pnt, &p[1].pnt, &global_camera.mtx);
-            NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
-            {
-                _VUVEC p1;
-                _VUVEC p2;
-                NUMTX *mtx = NULL;
-                p1.v = p[0].pnt;
-                p2.v = p[1].pnt;
-                if (mtx) {
-                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
-                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
-                }
-                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
-            }
-            RndrOSphere(&curr_set->rtls[n].pos, 2.0f, col, numsegs, mtls[rtl_zoff != 0]);
-            if (&curr_set->rtls[n] == curr_rtl) {
-                RndrOSquare(&curr_set->rtls[n].pos, 2.0f, 0xffffffff, mtls[rtl_zoff != 0]);
-            }
-            return;
-        case 1:
-        case 2:
-        case 3:
-        case 6:
-        case 7:
-        case 8:
-            RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
-            break;
-    }
-    if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
-        RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
-    }
-    if (&curr_set->rtls[n] == curr_rtl) {
-        RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
-    }
-}
-
-/* Draws the shown lights: every chain head, or just the chain being edited. */
-static void edrtlDrawLights(void) {
-    int n;
-
-    if (base_rtl != NULL) {
-        n = base_rtl->next_id;
-        while (n != -1) {
-            edrtlDrawLight(n);
-            n = curr_set->rtls[n].next_id;
-        }
-    } else {
-        for (n = 0; n < 128; n++) {
-            if (hide_types[curr_set->rtls[n].type] == 0 && curr_set->rtls[n].prev_id == -1) {
-                edrtlDrawLight(n);
-            }
-        }
-    }
-}
-
-/* Draws every fog as a sphere, with a box round the selected one. */
-static void edrtlDrawFogs(void) {
-    int n;
-
-    for (n = 0; n < 32; n++) {
-        switch (curr_set->fogs[n].type) {
-            case 1:
-                RndrOSphere(&curr_set->fogs[n].pos, curr_set->fogs[n].r, (curr_set->fogs[n].colour & 0xffffff) | 0x80000000, numsegs, NULL);
-                if (&curr_set->fogs[n] == curr_fog) {
-                    RndrOSquare(&curr_set->fogs[n].pos, curr_set->fogs[n].r, 0xffffffff, NULL);
-                }
-                break;
-        }
-    }
-}
-
-/* Draws every burn's radius (and falloff) as spheres; the nearest one brighter and finer. */
-static void edrtlDrawBurnouts(void) {
-    int n;
-    unsigned int col;
-    int segs;
-
-    for (n = 0; n < 32; n++) {
-        if (n == edrtl_edit_burnset->nearest_burn) {
-            col = 0xf0f0f0f0;
-            segs = 48;
-        } else {
-            col = 0x60606060;
-            segs = 16;
-        }
-        if (edrtl_edit_burnset->burn[n].active) {
-            RndrOSphere(&edrtl_edit_burnset->burn[n].pos, edrtl_edit_burnset->burn[n].radius, col, segs, NULL);
-            if (edrtl_edit_burnset->burn[n].falloff > 0.0f) {
-                RndrOSphere(&edrtl_edit_burnset->burn[n].pos, edrtl_edit_burnset->burn[n].radius + edrtl_edit_burnset->burn[n].falloff, col,
-                            segs, NULL);
-            }
-        }
-    }
-}
-
-/* Prints the fog editor's mode and the selected fog's (or the cursor's) position, type and radius. */
-static void edrtlDrawFogInfo(void) {
-    char *type_names[3];
-
-    int y = 0x200;
-    int h;
-
-    type_names[0] = "INVALID";
-
-    type_names[1] = "SPHERICAL";
-
-    type_names[2] = "ALSO INVALID";
-    NuQFntSet(system_qfont);
-    NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
-    NuQFntSetColour(system_qfont, 0x80ffffff);
-    h = (int)NuQFntHeight(system_qfont);
-    if (curr_fog != NULL) {
-        NuRndrRect2di(0x80, y - h, 0x12c0, 0x5a0, 0x20000080, mtls[2]);
-        NuQFntSet(system_qfont);
-
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "Fog Editor");
-        y += h;
-        if (fogmode == 0) {
-            NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: SELECTION");
-        } else {
-            NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: CAMERA POS");
-        }
-        y += h;
-
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", curr_fog->pos.x, curr_fog->pos.y, curr_fog->pos.z);
-        y += h;
-
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "TYPE: %s", type_names[curr_fog->type]);
-        y += h;
-
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "RADIUS: %.03f", curr_fog->r);
-        return;
-    }
-    NuRndrRect2di(0x80, y - h, 0x12c0, (h * 5) / 2, 0x20000080, mtls[2]);
-    NuQFntSet(system_qfont);
-    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Fog Editor");
-    y += h;
-    if (fogmode == 0) {
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: SELECTION");
-    } else {
-        NuQFntPrintEx(system_qfont, 0x280, y, 0, "FOGMODE: CAMERA POS");
-    }
-    y += h;
-    NuQFntPrintEx(system_qfont, 0x280, y, 0, "POS: %.03f %.03f %.03f", pcpos.x, pcpos.y, pcpos.z);
-}
-
-/* Prints the burnout editor's counts and current values. */
-void edrtlDrawBurnInfo(void) {
-    int h;
-    int y;
-
-    NuQFntSet(system_qfont);
-    NuQFntSetScale(system_qfont, 1.2f, 1.2f);
-    NuQFntSetColour(system_qfont, 0x80ffffff);
-    h = (int)NuQFntHeight(system_qfont);
-    NuRndrRect2di(0x80, 0x200 - h, 0x12c0, 0x5a0, 0x20000080, mtls[2]);
-    NuQFntSet(system_qfont);
-    NuQFntSetScale(system_qfont, 1.2f, 1.2f);
-
-    NuQFntPrintEx(system_qfont, 0x280, 0x200, 0, "Burnout Editor");
-    y = h + 0x200;
-
-    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Used: %d / %d", edrtl_edit_burnset->burns_used, 32);
-    y += h;
-
-    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Default Radius: %0.2f", edrtl_edit_burnset->burn_radius);
-    y += h;
-
-    NuQFntPrintEx(system_qfont, 0x280, y, 0, "Default Falloff: %0.2f", edrtl_edit_burnset->burn_falloff);
-
-    NuQFntPrintEx(system_qfont, 0x280, y + 2 * h, 0, "Current Intensity: %0.2f", edrtl_edit_burnset->CurrentIntensity);
-}
-
-/* Prints the help text for the current controls and mode, line by line. */
-void edrtlDrawHelp(void) {
-    char buff[512];
-    char *txt;
-    char *d;
-    int y;
-
-    NuQFntSet(system_qfont);
-    NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
-    NuQFntSetColour(system_qfont, 0x80ffffff);
-    txt = help_txt[ctl_ix][helpmode];
-    y = help_line << 4;
-    if (txt != NULL) {
-        while (*txt != '\0') {
-            d = buff;
-            while (*txt != '\0' && *txt != '\n') {
-                *d = *txt;
-                d++;
-                txt++;
-            }
-            if (*txt != '\0') {
-                txt++;
-            }
-            *d = '\0';
-            NuQFntPrintEx(system_qfont, 0x280, y, 0, buff);
-            y += (int)NuQFntHeight(system_qfont);
-        }
-    }
-}
-
-/* Draws the editor: the 3d overlay and info for the current mode, then its menus. */
-void edrtlRender(void) {
-    NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
-    NuQFntPushPrintMode(2);
-    if (rtl_near_clip_at_cursor) {
-        usr_cam->nearclip = NuVecDist(&pcpos, (NUVEC *)&usr_cam->mtx._30, NULL) - 1.0f;
-    } else {
-        usr_cam->nearclip = game_nearclip;
-    }
-    usr_cam->farclip = game_farclip;
-    edcamSet();
-    if (edrtl_mode == 0) {
-        edrtlDrawLights();
-        edrtlDrawCursor();
-        edrtlDrawRTLInfo();
-        if (rtled_menu_active) {
-            NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
-            eduiMenuRender(main_menu);
-        }
-        if (delete_menu_active) {
-            eduiMenuRender(delete_menu);
-        }
-    } else if (edrtl_mode == 2) {
-        edrtlDrawFogs();
-        edrtlDrawCursor();
-        edrtlDrawFogInfo();
-        if (rtled_menu_active) {
-            eduiMenuRender(fog_main_menu);
-        }
-    } else if (edrtl_mode == 1) {
-        edrtlDrawCursor();
-        edrtlDrawBurnInfo();
-        edrtlDrawBurnouts();
-        if (edrtl_active_menu != NULL) {
-            eduiMenuRender(edrtl_active_menu);
-        }
-    }
-    NuQFntPopCoordinateSystem();
-    NuQFntPopPrintMode();
 }

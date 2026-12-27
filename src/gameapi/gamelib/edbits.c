@@ -23,6 +23,8 @@ NUGSCN *edbits_base_scene;
 
 NUGSCN *edbits_things_scene;
 
+void *edbits_base_terrain;
+
 int edbits_particle_general_page;
 
 int edbits_part_general_page;
@@ -40,6 +42,18 @@ EDUIATTR edgrey = {{0x80303030, 0x80303030}, {0x80808080, 0x80808080}};
 EDUIATTR eddarkred = {{0x80000050, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 unsigned char object_switches[128];
+
+void edbitsRegisterBaseScene(NUGSCN *scn) {
+    edbits_base_scene = scn;
+}
+
+void edbitsRegisterThingsScene(NUGSCN *scn) {
+    edbits_things_scene = scn;
+}
+
+void edbitsRegisterBaseTerrain(void *ter) {
+    edbits_base_terrain = ter;
+}
 
 /* Draws a box as 16 lines: each corner point pair is scaled, rotated by rot1 (Z, Y, X)
  * then rot2 (Z, Y) and moved to the centre. */
