@@ -7,8 +7,6 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/numath/nuvu0.h"
 
-typedef unsigned __int64 u64;
-
 typedef struct AIEDITOR_s {
     void *gameaieditor;
     struct eduimenu_s *main_menu;
@@ -215,6 +213,8 @@ typedef struct AISCRIPTPROCESS_s {
     AISTATE *interrupt_state;
 } AISCRIPTPROCESS;
 
+typedef char check_AISCRIPTPROCESS_size[sizeof(AISCRIPTPROCESS) == 0xac ? 1 : -1];
+
 /* aiscript.c: the parsed form of an AI script. */
 typedef struct AISCRIPTCONDITIONDEF_s AICONDITIONDEF;
 typedef struct AISCRIPTACTIONDEF_s AIACTIONDEF;
@@ -386,103 +386,118 @@ typedef struct AISYS_s {
     NUGSCN *scene;
 } AISYS;
 
-/* One creature's AI state. */
+/* One creature's AI state (GAMEOBJECT.ai_packet). The names saga-pc gives a member, where they differ, are in the comment. */
 struct AIPACKET_s {
-    AISCRIPTPROCESS processor;
-    APIOBJECT *apiobj;
-    APIOBJECT *nearest_opponent;
-    float nearest_opponent_range;
-    APIOBJECT *working_nearest_opponent;
-    float working_nearest_opponent_range;
-    APIOBJECT *opponent;
-    float opponent_rng;
-    APIOBJECT *working_opponent;
-    float working_opponent_rng;
-    u64 knows_about;
-    NUVEC goalp;
-    float goalr;
-    NUVEC movep;
-    float mover;
-    i16 insidenodeix;
-    i16 anim_override[2];
-    u64 typemask;
-    unsigned char creatdataix;
-    unsigned char jumpmode;
-    u16 routesavailable;
-    unsigned char current_route;
-    unsigned char next_route;
-    unsigned char state;
-    unsigned char speed;
-    unsigned char control_system;
+    AISCRIPTPROCESS processor;            /* 0x000 script_processor */
+    APIOBJECT *apiobj;                    /* 0x0ac owner */
+    APIOBJECT *nearest_opponent;          /* 0x0b0 */
+    float nearest_opponent_range;         /* 0x0b4 nearest_opponent_metric */
+    APIOBJECT *working_nearest_opponent;  /* 0x0b8 pending_nearest_opponent */
+    float working_nearest_opponent_range; /* 0x0bc pending_nearest_metric */
+    APIOBJECT *opponent;                  /* 0x0c0 */
+    float opponent_rng;                   /* 0x0c4 opponent_metric */
+    APIOBJECT *working_opponent;          /* 0x0c8 pending_opponent */
+    float working_opponent_rng;           /* 0x0cc pending_opponent_metric */
+    u64 knows_about;                      /* 0x0d0 */
+    NUVEC goalp;                          /* 0x0d8 movement_destination */
+    float goalr;                          /* 0x0e4 movement_stopping_distance */
+    NUVEC movep;                          /* 0x0e8 movement_position */
+    float mover;                          /* 0x0f4 mover_height */
+    i16 insidenodeix;                     /* 0x0f8 inside_path_node */
+    i16 anim_override[2];                 /* 0x0fa animation_override_from, animation_override_to */
+    u64 typemask;                         /* 0x100 route_mask_low, route_mask_high */
+    unsigned char creatdataix;            /* 0x108 creature_index */
+    unsigned char jumpmode;               /* 0x109 path_connection_state */
+    u16 routesavailable;                  /* 0x10a available_routes */
+    unsigned char current_route;          /* 0x10c */
+    unsigned char next_route;             /* 0x10d */
+    unsigned char state;                  /* 0x10e reset_mode */
+    unsigned char speed;                  /* 0x10f goal_speed_mode */
+    unsigned char control_system;         /* 0x110 movement_stopped */
     unsigned char pad1;
     unsigned char pad2;
     unsigned char pad3;
-    u64 dont_avoid_mask;
-    AIGROUP *group;
-    unsigned char groupix;
-    unsigned char column;
-    unsigned char row;
-    unsigned char nextdir;
-    AIAREA *area;
-    AILOCATOR *locator;
-    NUVEC aipos;
-    AIPATHINFO pathinfo;
-    NUVEC pathpos;
-    AIPATHNODE *goalnode;
-    float goalrange;
-    AIPATHNODE *jumptonode;
-    AIPATHCNX *nextcnx;
-    float antinode_timer;
-    AIPATHCNX *icnx_from;
-    AIPATHCNX *icnx_to;
-    NUVEC intersection_left;
-    NUVEC intersection_right;
-    AILOCATOR *respawn_locator;
-    NUVEC dest_pos;
-    float dest_radius;
-    float dest_goalrange;
-    AIPATHINFO dest_pathinfo;
-    NUVEC *facepos;
-    unsigned int movemode : 3;
-    unsigned int ignore_speed : 1;
-    unsigned int intersection_clockwise : 1;
-    unsigned int intersection_left_valid : 1;
-    unsigned int intersection_right_valid : 1;
-    unsigned int ignore_wallsplines : 1;
-    unsigned int check_wallsplines : 1;
-    unsigned int clockwise : 1;
-    unsigned int circling : 1;
-    unsigned int opponent_is_threat : 1;
-    unsigned int working_opponent_is_threat : 1;
-    unsigned int can_be_opponent : 1;
-    unsigned int been_spotted : 1;
-    unsigned int antinode_clockwise : 1;
-    unsigned int started_processing : 1;
-    unsigned int requires_los : 1;
-    unsigned int zero_acceleration : 1;
-    unsigned int no_min_speed : 1;
-    unsigned int special_route_cannot_reach_destination : 1;
-    unsigned int stuck_not_got_capability : 1;
-    unsigned int stuck_path_cnx_blocked : 1;
-    unsigned int stuck_dont_jump_now : 1;
-    unsigned int commander : 1;
-    unsigned int dont_do_path_check : 1;
-    unsigned int move_range_type : 2;
-    unsigned int move_range_returning : 1;
-    unsigned int can_teleport : 1;
-    unsigned int pre_special_move : 1;
-    unsigned int mid_special_move : 1;
-    unsigned int going_to_special_move_cnx : 1;
-    float move_range;
-    unsigned int capabilities;
-    unsigned int stuck_cnx_flags;
-    unsigned int n_times_spawned;
-    float spawn_timer;
-    float speed_override;
-    float time_off_path;
+    u64 dont_avoid_mask;        /* 0x118 */
+    AIGROUP *group;             /* 0x120 */
+    unsigned char groupix;      /* 0x124 group_member_index */
+    unsigned char column;       /* 0x125 group_column */
+    unsigned char row;          /* 0x126 group_row */
+    unsigned char nextdir;      /* 0x127 movement_target_direction */
+    AIAREA *area;               /* 0x128 */
+    AILOCATOR *locator;         /* 0x12c */
+    NUVEC aipos;                /* 0x130 terrain_origin */
+    AIPATHINFO pathinfo;        /* 0x13c path_info */
+    NUVEC pathpos;              /* 0x154 last_path_position */
+    AIPATHNODE *goalnode;       /* 0x160 goal_path_node */
+    float goalrange;            /* 0x164 movement_instruction_parameter */
+    AIPATHNODE *jumptonode;     /* 0x168 path_target, special_move_node */
+    AIPATHCNX *nextcnx;         /* 0x16c movement_target */
+    float antinode_timer;       /* 0x170 */
+    AIPATHCNX *icnx_from;       /* 0x174 intersection_connection */
+    AIPATHCNX *icnx_to;         /* 0x178 intersection_target_connection */
+    NUVEC intersection_left;    /* 0x17c right_diversion */
+    NUVEC intersection_right;   /* 0x188 left_diversion */
+    AILOCATOR *respawn_locator; /* 0x194 */
+    NUVEC dest_pos;             /* 0x198 fallback_destination */
+    float dest_radius;          /* 0x1a4 fallback_stopping_distance */
+    float dest_goalrange;       /* 0x1a8 movement_parameter */
+    AIPATHINFO dest_pathinfo;   /* 0x1ac fallback_path_info */
+    NUVEC *facepos;             /* 0x1c4 movement_look_target */
+
+    union { /* 0x1c8 */
+        unsigned int flags;
+
+        struct {
+            unsigned int movemode : 3;
+            unsigned int ignore_speed : 1;
+            unsigned int intersection_clockwise : 1;
+            unsigned int intersection_left_valid : 1;
+            unsigned int intersection_right_valid : 1;
+            unsigned int ignore_wallsplines : 1;
+            unsigned int check_wallsplines : 1;
+            unsigned int clockwise : 1;
+            unsigned int circling : 1;
+            unsigned int opponent_is_threat : 1;
+            unsigned int working_opponent_is_threat : 1;
+            unsigned int can_be_opponent : 1;
+            unsigned int been_spotted : 1;
+            unsigned int antinode_clockwise : 1;
+            unsigned int started_processing : 1;
+            unsigned int requires_los : 1;
+            unsigned int zero_acceleration : 1;
+            unsigned int no_min_speed : 1;
+            unsigned int special_route_cannot_reach_destination : 1;
+            unsigned int stuck_not_got_capability : 1;
+            unsigned int stuck_path_cnx_blocked : 1;
+            unsigned int stuck_dont_jump_now : 1;
+            unsigned int commander : 1;
+            unsigned int dont_do_path_check : 1;
+            unsigned int move_range_type : 2;
+            unsigned int move_range_returning : 1;
+            unsigned int can_teleport : 1;
+            unsigned int pre_special_move : 1;
+            unsigned int mid_special_move : 1;
+        };
+    };
+
+    union { /* 0x1cc */
+        unsigned int navigation_flags;
+        unsigned int going_to_special_move_cnx : 1;
+    };
+
+    float move_range;             /* 0x1d0 movement_target_radius */
+    unsigned int capabilities;    /* 0x1d4 */
+    unsigned int stuck_cnx_flags; /* 0x1d8 frame_state */
+    unsigned int n_times_spawned; /* 0x1dc respawn_count */
+    float spawn_timer;            /* 0x1e0 spawn_delay */
+    float speed_override;         /* 0x1e4 */
+    float time_off_path;          /* 0x1e8 */
 };
 
-/* An object the AI moves around: the first part of every GAMEOBJECT. objptr points back at the object itself. */
+typedef char check_AIPACKET_size[sizeof(struct AIPACKET_s) == 0x1f0 ? 1 : -1];
+
+/* An object the AI moves around: the first part of every GAMEOBJECT (legoapi/gameobject.h, where the
+ * members have saga-pc's names). objptr points back at the object itself. */
 struct APIOBJECT_s {
     void *objptr;                // 0x000
     AIPACKET *ai;                // 0x004
@@ -541,7 +556,7 @@ struct APIOBJECT_s {
     float minviewheight;                   // 0x24c
     float visibility_extension;            // 0x250
     unsigned char pad_254[0x3a];           // 0x254
-    short platform;                        // 0x28e
+    i16 platform;                          // 0x28e
     signed char player_id;                 // 0x290
     signed char ground;                    // 0x291
     unsigned char pad_292[9];              // 0x292
@@ -553,11 +568,9 @@ struct APIOBJECT_s {
     u16 priority_pushed_by;                // 0x2a4
     APIOBJECT *no_collision_obj;           // 0x2a8
     u64 no_collision_mask;                 // 0x2b0
-    u64 los_mask;                          // 0x2b8
-    unsigned int ai_area_mask[2];          // 0x2c0
 };
 
-typedef char OffsetCheckApiObj[sizeof(APIOBJECT) == 0x2c8 ? 1 : -1];
+typedef char OffsetCheckApiObj[sizeof(APIOBJECT) == 0x2b8 ? 1 : -1];
 
 /* A named value the scripts and the game pass to each other. */
 typedef struct AIMESSAGE_s {

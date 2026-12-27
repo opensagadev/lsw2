@@ -1,7 +1,13 @@
 // from saga-pc src/legoapi/characters/core/character.h
 #pragma once
 
-#include "common.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "gameapi/gamelib/apiobject.h"
+#ifdef __cplusplus
+}
+#endif
 
 /* CHARACTERDATA.model_flags: the keywords of a character's config file */
 #define CHARACTER_MODEL_CONFIGURED 0x1                         /* set once the character config has been read */
@@ -69,7 +75,8 @@
 #define CHARVARIANT_LUKE 12
 #define CHARVARIANT_PADME 13
 
-struct CHARACTERANIM_CONFIG;
+struct CHARACTER_EFFECT_CONFIG;
+struct GameObject_s;
 
 typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     f32 stop_speed;                    // 0x000
@@ -83,9 +90,11 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     f32 slam_gravity;                  // 0x020
     f32 hover_height;                  // 0x024
     f32 jump_speed;                    // 0x028
-    unsigned char pad_02c[0x8];        // 0x02c
+    f32 jump_duration;                 // 0x02c
+    f32 jump_height;                   // 0x030
     f32 second_jump_speed;             // 0x034
-    unsigned char pad_038[0x8];        // 0x038
+    f32 second_jump_duration;          // 0x038
+    f32 second_jump_height;            // 0x03c
     f32 acceleration;                  // 0x040
     f32 lunge_speed;                   // 0x044
     f32 lunge_jump_speed;              // 0x048
@@ -111,10 +120,16 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     f32 shadow_radius;                 // 0x098
     u32 flags;                         // 0x09c
     i32 shop_cost;                     // 0x0a0
-    unsigned char pad_0a4[0x14];       // 0x0a4
+    u32 layer_mask_special;            // 0x0a4
+    u32 layer_mask;                    // 0x0a8
+    u32 layer_mask_medium;             // 0x0ac
+    u32 layer_mask_low;                // 0x0b0
+    u32 layer_mask_dead;               // 0x0b4
     f32 layer_distance_medium;         // 0x0b8
     f32 layer_distance_low;            // 0x0bc
-    unsigned char pad_0c0[0x20];       // 0x0c0
+    f32 ai_update_distances[4];        // 0x0c0
+    u8 ai_update_intervals[4];         // 0x0d0
+    unsigned char pad_0d4[0xc];        // 0x0d4
     i16 sfx_die;                       // 0x0e0
     i16 sfx_hurt;                      // 0x0e2
     i16 sfx_engine;                    // 0x0e4
@@ -122,14 +137,16 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     i16 sfx_footstep;                  // 0x0e8
     unsigned char pad_0ea[0x4];        // 0x0ea
     i16 coin_value;                    // 0x0ee
-    unsigned char pad_0f0[0x4];        // 0x0f0
+    u16 shadow_locators;               // 0x0f0
+    u16 thrust_locators;               // 0x0f2
     u8 hitpoints;                      // 0x0f4
     u8 shield_hitpoints;               // 0x0f5
     u8 blob_shadow_alpha;              // 0x0f6
     unsigned char pad_0f7[0x1];        // 0x0f7
     i8 weapon_joints[4];               // 0x0f8
     i8 weapon_shoot_joints[4];         // 0x0fc
-    unsigned char pad_100[0xa];        // 0x100
+    i8 streak_joints[4][2];            // 0x100
+    i8 hand_locators[2];               // 0x108
     i8 rocket_locator;                 // 0x10a
     i8 shield_locator;                 // 0x10b
     i8 head_locator;                   // 0x10c
@@ -148,44 +165,25 @@ typedef struct PLAYERCHARACTERCONFIG { // size 0x11c
     unsigned char pad_119[0x3];        // 0x119
 } PLAYERCHARACTERCONFIG;
 
-typedef struct characterdata_s {             // size 0x48
-    i32 name_id;                             // 0x000
-    u32 model_flags;                         // 0x004
-    char *dir;                               // 0x008
-    char *name;                              // 0x00c
-    struct CHARACTERANIM_CONFIG *animations; // 0x010
-    unsigned char pad_014[0xc];              // 0x014
-    PLAYERCHARACTERCONFIG *game_character;   // 0x020
-    unsigned char pad_024[0x4];              // 0x024
-    f32 scaled_radius;                       // 0x028
-    f32 collision_radius;                    // 0x02c
-    f32 bottom;                              // 0x030
-    f32 top;                                 // 0x034
-    f32 model_scale;                         // 0x038
-    unsigned char pad_03c[0xc];              // 0x03c
+typedef struct characterdata_s {                    // size 0x48
+    i32 name_id;                                    // 0x000
+    u32 model_flags;                                // 0x004
+    char *dir;                                      // 0x008
+    char *name;                                     // 0x00c
+    CHARACTERANIM_CONFIG *animations;               // 0x010
+    void (*move_fn)(struct GameObject_s *);         // 0x014
+    void (*animate_fn)(struct GameObject_s *);      // 0x018
+    void (*post_animate_fn)(struct GameObject_s *); // 0x01c
+    PLAYERCHARACTERCONFIG *game_character;          // 0x020
+    struct CHARACTER_EFFECT_CONFIG *effects;        // 0x024
+    f32 scaled_radius;                              // 0x028
+    f32 collision_radius;                           // 0x02c
+    f32 bottom;                                     // 0x030
+    f32 top;                                        // 0x034
+    f32 model_scale;                                // 0x038
+    u8 flags;                                       // 0x03c
+    unsigned char pad_03d[1];                       // 0x03d
+    i16 icon_model;                                 // 0x03e
+    u32 ai_path_capabilities;                       // 0x040
+    u32 extra_flags;                                // 0x044
 } CHARACTERDATA;
-
-typedef struct apicharsys_s {
-    int character_count;
-    int model_capacity;
-    int model_id_capacity;
-    int permanent_model_count;
-    int loaded_model_count;
-    int animation_capacity;
-    struct CHARACTER_MODEL_LAYERS *models;
-    i16 *playermodelids;
-    CHARACTERDATA *char_data;
-    struct API_ANIMATION_CACHE *animations;
-    int area_animation_count;
-    int loaded_animation_count;
-    int animation_load_attempts;
-    void (*set_creature_lights)(struct APIOBJECT *);
-} APICHARSYS;
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-    extern APICHARSYS *apicharsys;
-#ifdef __cplusplus
-}
-#endif

@@ -2,32 +2,9 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include "gameapi/gamelib/audio.h"
+#include "legoapi/edsplines.h"
 
 #include <string.h>
-
-typedef struct SPLINEPOS_s {
-    struct nugspline_s *spline;
-    short segment;
-    char looping;
-
-    union {
-        unsigned char reached_end;
-        unsigned char finished;
-    };
-
-    union {
-        float segment_distance;
-        float distance;
-    };
-
-    float segment_length;
-    NUVEC position;
-
-    union {
-        float along;
-        float normalized_position;
-    };
-} SPLINEPOS;
 
 int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
     return (x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f;

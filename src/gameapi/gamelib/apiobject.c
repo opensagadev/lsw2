@@ -1,28 +1,9 @@
 // from saga-pc src/gameapi/apiobject.c
 #include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
 
 #include <string.h>
-
-typedef struct APIOBJECTSYS {
-    unsigned int object_size;
-    struct gameobject_s *objects;
-    u64 line_of_sight[64];
-    int los_cursor_208;
-    int los_cursor_20c;
-
-    union {
-        struct {
-            unsigned char flags;
-            unsigned char state_211[3];
-            unsigned char unknown_214_b[0x4];
-        };
-
-        struct {
-            unsigned int flags_word;
-        };
-    };
-} APIOBJECTSYS;
 
 struct APIOBJECTSYS *APIObjectSysInit(int object_size, VARIPTR *buffer, VARIPTR *end) {
     struct APIOBJECTSYS *system = AISysBufferAlloc(buffer, end, sizeof(*system));
@@ -154,71 +135,6 @@ int AddGameDebrisMom(struct APIDEBRISSYS *system, int type, NUVEC *position, int
     return 0;
 }
 
-typedef struct CHARACTER_MODEL_LAYERS {
-    short model_id;
-    unsigned char area : 1;
-    unsigned char state;
-    struct NUHGOBJ_EVAL *hierarchy;
-
-    union {
-        struct CHARACTER_ANIMATION_LOCATOR **animations;
-        struct CHARACTERANIM_CONFIG **animation_configs;
-    };
-
-    union {
-        void **action_animations;
-        void **model_data_b;
-    };
-    struct NUANIMDATA2 **model_data_c;
-    void *points_of_interest[16];
-} CHARACTER_MODEL_LAYERS;
-
-typedef struct apicharacterdata_s {
-    int field0_0x0;
-    unsigned int model_flags;
-    char *dir;
-    char *name;
-    struct CHARACTERANIM_CONFIG *animations;
-    unsigned char opaque_14_24[0x10];
-    struct PLAYERCHARACTERCONFIG *game_character;
-    struct CHARACTER_EFFECT_CONFIG *effects;
-    float field13_0x2c;
-    float collision_radius;
-    float bounds_min_y;
-    float bounds_max_y;
-    float field17_0x3c;
-    unsigned char flags;
-    unsigned char field19_0x41;
-
-    short icon_model;
-    unsigned int ai_path_capabilities;
-    unsigned int field22_0x48;
-} APICHARACTERDATA;
-
-typedef struct API_ANIMATION_CACHE {
-    char path[0x30];
-    void *animation;
-} API_ANIMATION_CACHE;
-
-typedef struct apicharsys_s {
-    int character_count;
-    int model_capacity;
-    int model_id_capacity;
-    int permanent_model_count;
-    int loaded_model_count;
-    int animation_capacity;
-    struct CHARACTER_MODEL_LAYERS *models;
-    short *playermodelids;
-    APICHARACTERDATA *char_data;
-    struct API_ANIMATION_CACHE *animations;
-    int area_animation_count;
-    int loaded_animation_count;
-    int animation_load_attempts;
-    void (*set_creature_lights)(struct APIOBJECT *);
-} APICHARSYS;
-
-extern APICHARSYS *apicharsys;
-
 void APIDumpCharacterModels(int mode) {
     int model_index;
     if (mode != 0) {
@@ -234,7 +150,7 @@ void APIDumpCharacterModels(int mode) {
     }
 }
 
-void NuHGobjPOIMtx(struct NUHGOBJ_EVAL *object, unsigned char index, NUMTX *world_matrix, NUMTX *joint_matrices, NUMTX *result);
+void NuHGobjPOIMtx(NUHGOBJ *object, unsigned char index, NUMTX *world_matrix, NUMTX *joint_matrices, NUMTX *result);
 
 void PCStoreModelLocatorCoordinates(struct CHARACTER_MODEL_LAYERS *model, NUMTX *world_matrix, NUMTX *joint_matrices, NUVEC *positions,
                                     NUMTX *matrices) {
@@ -265,11 +181,6 @@ void RootFn(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_root, N
 void RootFnY(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_root, NUVEC *root_delta, float blend) {
     RootFnEx(matrix, data, source_root, target_root, root_delta, blend, 1);
 }
-
-typedef struct apicharactermodellist_s {
-    short model_id;
-    short count;
-} APICHARACTERMODELLIST;
 
 int InModelList(APICHARACTERMODELLIST *list, int id, int *out_index) {
     if (list != NULL) {

@@ -1,33 +1,116 @@
 // from saga-pc src/legoapi/world/world.h
-#pragma once
-
-#include "common.h"
-#include "legoapi/levels.h"
-#include "nu2api/nucore/nutypes.h"
-
-struct socksys_s;
-
-/* The members up to sock_sys only: the full size is not known yet. */
-typedef struct WORLDINFO_s {      // size 0x264
-    char name[0x80];              // 0x000
-    char config_file[0x80];       // 0x080
-    unsigned char pad_100[0x4];   // 0x100
-    VARIPTR giz_buffer;           // 0x104
-    VARIPTR buffer_end;           // 0x108
-    i32 config_count;             // 0x10c
-    unsigned char pad_110[0xc];   // 0x110
-    i32 level_idx;                // 0x11c
-    i32 area_index;               // 0x120
-    unsigned char pad_124[0x8];   // 0x124
-    LEVELDATA *current_level;     // 0x12c
-    unsigned char pad_130[0x130]; // 0x130
-    struct socksys_s *sock_sys;   // 0x260
-} WORLDINFO;
+#ifndef WORLD_H
+#define WORLD_H
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern WORLDINFO *WORLD;
+#include "gameapi/ai/aisys/aisys.h"
+#include "legoapi/levels.h"
+#include "nu2api/nu3d/nugscn.h"
 #ifdef __cplusplus
 }
+#endif
+
+/* A looping sound of the level and where it is heard. */
+typedef struct LEVELSFXENTRY {
+    NUVEC position;            /* 0x0 */
+    i16 id;                    /* 0xc */
+    unsigned char references;  /* 0xe */
+    unsigned char unknown_00f; /* 0xf */
+} LEVELSFXENTRY;
+
+/* A loaded level with everything that lives in its buffer. Members without a proven place are padding: name them here
+ * when the code shows them (saga-pc has about the same members in the same order). */
+typedef struct WORLDINFO_s {
+    char name[0x80];                         /* 0x0000 */
+    char config_file[0x80];                  /* 0x0080 */
+    void *buffer_start;                      /* 0x0100 */
+    VARIPTR giz_buffer;                      /* 0x0104 */
+    VARIPTR buffer_end;                      /* 0x0108 */
+    int config_count;                        /* 0x010c */
+    int loaded;                              /* 0x0110 */
+    unsigned int initialized;                /* 0x0114 */
+    int reset_flags;                         /* 0x0118 */
+    int level_idx;                           /* 0x011c */
+    int area_index;                          /* 0x0120 */
+    int episode_index;                       /* 0x0124 */
+    int unknown_128;                         /* 0x0128, from the area like episode_index */
+    LEVELDATA *current_level;                /* 0x012c */
+    struct area_data_s *area;                /* 0x0130 */
+    struct episode_data_s *episode;          /* 0x0134 */
+    struct level_progress_s *level_progress; /* 0x0138 */
+    struct APIDEBRISSYS *game_debris_sys;    /* 0x013c */
+    struct partdebrissys_s *part_debris_sys; /* 0x0140 */
+    NUGSCN *current_gscn;                    /* 0x0144 */
+    NUGSCN *secondary_gscn;                  /* 0x0148 */
+    void *terrain;                           /* 0x014c */
+    struct gameanimsys_s *game_anim_sys;     /* 0x0150 */
+    NUGSCN *icons_scene;                     /* 0x0154 */
+    unsigned char unknown_158[0x1a8 - 0x158];
+    struct TELEPORT_CONFIG *teleports; /* 0x01a8 */
+    int teleport_count;                /* 0x01ac */
+    unsigned char unknown_1b0[0x1c0 - 0x1b0];
+    struct DOOR_s *doors; /* 0x01c0 */
+    int door_count;       /* 0x01c4 */
+    unsigned char unknown_1c8[0x254 - 0x1c8];
+    struct EQUIVALENT_GROUP *equivalent_groups; /* 0x0254 */
+    int equivalent_group_count;                 /* 0x0258 */
+    unsigned char unknown_25c[4];
+    struct socksys_s *sock_sys;      /* 0x0260 */
+    struct APIOBJECTSYS *object_sys; /* 0x0264 */
+    int ai_loaded;                   /* 0x0268 */
+    AISYS *ai_sys;                   /* 0x026c */
+    int script_processor_count;      /* 0x0270 */
+    unsigned char unknown_274[0x7e0 - 0x274];
+    struct gizmosys_s *gizmo_sys; /* 0x07e0 */
+    unsigned char unknown_7e4[0x850 - 0x7e4];
+    int push_block_count;            /* 0x0850 */
+    struct pushblock_s *push_blocks; /* 0x0854 */
+    unsigned char unknown_858[8];
+    int special_sfx_count;                             /* 0x0860 */
+    struct SPECIAL_RESOURCE_ENTRY *special_sfx;        /* 0x0864 */
+    int special_sfx_event_count;                       /* 0x0868 */
+    struct SPECIAL_RESOURCE_EVENT *special_sfx_events; /* 0x086c */
+    unsigned char unknown_870[0x894 - 0x870];
+    int page_pp;   /* 0x0894 */
+    int page_part; /* 0x0898 */
+    int page_anim; /* 0x089c */
+    unsigned char unknown_8a0[4];
+    struct GRABBER *grabber;           /* 0x08a4 */
+    unsigned char cutscenes[8][0x100]; /* 0x08a8 */
+    int cutscene_count;                /* 0x10a8 */
+    unsigned char unknown_10ac[0x1134 - 0x10ac];
+    struct ripple_effect_s *ripple_effects; /* 0x1134 */
+    int ripple_effect_count;                /* 0x1138 */
+    struct rtlset *rtl_set;                 /* 0x113c */
+    unsigned char unknown_1140[8];
+    struct LEVEL_OBJECT_RUNTIME *level_objects; /* 0x1148 */
+    unsigned char unknown_114c[0x1184 - 0x114c];
+    struct nugspline_s **camera_splines; /* 0x1184 */
+    unsigned char unknown_1188[0x11ac - 0x1188];
+    LEVELSFXENTRY level_sfx[64]; /* 0x11ac */
+    int level_sfx_count;         /* 0x15ac */
+    unsigned char unknown_15b0[0x163c - 0x15b0];
+    struct FADER_s *faders;                       /* 0x163c */
+    int fader_count;                              /* 0x1640 */
+    unsigned char bolt_types[8][0x8c];            /* 0x1644 */
+    void *mini_trooper_packets;                   /* 0x1aa4 */
+    struct minitrooperteam_s *mini_trooper_teams; /* 0x1aa8 */
+    unsigned char unknown_1aac[0x1ab8 - 0x1aac];
+} WORLDINFO;
+
+typedef char check_WORLDINFO_size[sizeof(WORLDINFO) == 0x1ab8 ? 1 : -1];
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+    extern WORLDINFO WorldInfo[2];
+    extern WORLDINFO *WORLD;
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -1,0 +1,514 @@
+// from saga-pc src/legoapi/items/base/apiobject.h
+#ifndef GAMEOBJECT_H
+#define GAMEOBJECT_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "gameapi/ai/aisys/aisys.h"
+#include "gameapi/gamelib/apiobject.h"
+#include "gameapi/rtl/rtl.h"
+#include "legoapi/characters.h"
+#include "legoapi/charshadows.h"
+#include "legoapi/edsplines.h"
+#include "gameapi/ai/aisys/socksys.h"
+#include "nu2api/nu3d/nuanim.h"
+#include "nu2api/numath/nuvec.h"
+#ifdef __cplusplus
+}
+#endif
+
+struct DETONATOR_s;
+struct GAMEPAD;
+struct GIZBUILDIT;
+struct GIZMOBLOWUP;
+struct GIZMO_LEVER;
+struct GIZSPINNER_s;
+struct PART_s;
+struct TUBE;
+struct bolt_s;
+
+/* The lights an object was drawn with. */
+typedef struct OBJECT_LIGHT_STATE_GAME {
+    NUVEC ambient;
+    NUVEC intensity[3];
+    NUVEC direction[3];
+} OBJECT_LIGHT_STATE_GAME;
+
+/* The player packet: the control state of one character, which ResetPlayerPacket clears. */
+typedef struct PLAYERPACKET {
+    CHARACTER_SHADOW_PACKET shadows;                   /* 0x000 */
+    SOCKROT sock_angles;                               /* 0x064 */
+    struct player_coin_packet_s *coin_packet;          /* 0x068 */
+    struct player_force_los_slot_s *gizforce_los_info; /* 0x06c */
+    unsigned int unknown_070;                          /* 0x070 */
+    NUMTX locator_matrices[16];                        /* 0x074 */
+
+    union { /* 0x474 */
+
+        struct {
+            NUVEC external_force;
+            NUVEC launch_origin;
+            NUVEC context_position_offset;
+            float context_animation_timer;
+            float unknown_770;
+            unsigned char unknown_774[4];
+        };
+
+        struct { /* the zip-up context: the path from where the player grabbed on to the landing */
+            NUVEC entry;
+            NUVEC start;
+            NUVEC swing;
+            NUVEC landing;
+        } zipup;
+    };
+
+    SOCKPOSITION *previous_sock_position;  /* 0x4a4 */
+    unsigned char unknown_4a8[0x14];       /* 0x4a8 */
+    NUVEC attack_target_position;          /* 0x4bc */
+    NUVEC attack_target_velocity;          /* 0x4c8 */
+    struct GAMEPAD *pad;                   /* 0x4d4 */
+    unsigned int unknown_4d8;              /* 0x4d8 */
+    struct TORPEDOPACKET *torpedo;         /* 0x4dc */
+    unsigned char unknown_4e0[0x10];       /* 0x4e0 */
+    struct GIZMOBLOWUP *blowup_target;     /* 0x4f0 */
+    struct PART_s *incoming_part;          /* 0x4f4 */
+    struct PART_s *blocked_part;           /* 0x4f8 */
+    struct PART_s *force_part;             /* 0x4fc */
+    unsigned int unknown_500;              /* 0x500 */
+    struct GameObject_s *collision_target; /* 0x504 */
+
+    union { /* 0x508 */
+        struct GameObject_s *takeover_source;
+        struct GameObject_s *rider;
+    };
+
+    struct GameObject_s *takeover_owner; /* 0x50c */
+
+    union { /* 0x510 what the character works with in its context */
+        void *grapple;
+        struct GIZBUILDIT *buildit;
+        struct GIZMOBLOWUP *carried_blowup;
+        struct GIZSPINNER_s *pushed_spinner;
+        struct PART_s *force_throw_part;
+        struct zipup_s *attached_zipup;
+        struct TUBE *attached_tube;
+        struct GIZMO_LEVER *lever;
+        struct panel_movement_s *panel;
+        struct TELEPORT_CONFIG *teleport;
+        struct DETONATOR_s *detonator;
+    };
+
+    void *sabre_streaks[4][2];                      /* 0x514 */
+    struct GameObject_s *force_target;              /* 0x534 */
+    struct GameObject_s *block_attacker;            /* 0x538 */
+    struct GameObject_s *incoming_melee;            /* 0x53c */
+    struct GameObject_s *incoming_special;          /* 0x540 */
+    struct bolt_s *incoming_bolt;                   /* 0x544 */
+    struct bolt_s *blocked_bolt;                    /* 0x548 */
+    unsigned int unknown_54c;                       /* 0x54c */
+    int spawn_state;                                /* 0x550 */
+    unsigned char unknown_554[0xc];                 /* 0x554 */
+    void *glow_object;                              /* 0x560 */
+    void *glow_pending;                             /* 0x564 */
+    struct GameObject_s *airborne_collision_target; /* 0x568 */
+    unsigned int force_action_target;               /* 0x56c */
+    float context_timer;                            /* 0x570 */
+    float last_countdown_second;                    /* 0x574 */
+    float context_duration;                         /* 0x578 */
+    float shield_scale;                             /* 0x57c */
+    float shield_timer;                             /* 0x580 */
+    float communicate_blend;                        /* 0x584 */
+    float weapon_scale;                             /* 0x588 */
+    float weapon_scale_rate;                        /* 0x58c */
+    float sabre_collision_radius;                   /* 0x590 */
+    float delayed_turn_timer;                       /* 0x594 */
+    float unknown_598;                              /* 0x598 */
+    float unknown_59c;                              /* 0x59c */
+    float quick_shoot_timer;                        /* 0x5a0 */
+    float torpedo_fire_cooldown;                    /* 0x5a4 */
+    float ground_contact_grace_timer;               /* 0x5a8 */
+    float jump_reentry_timer;                       /* 0x5ac */
+    float unknown_5b0;                              /* 0x5b0 */
+    float hud_icon_timer;                           /* 0x5b4 */
+    float unknown_5b8[3];                           /* 0x5b8 */
+    float surface_flag8_scale;                      /* 0x5c4 */
+    float unknown_5c8[4];                           /* 0x5c8 */
+    float terrain_origin_floor_offset;              /* 0x5d8 */
+    float glow_alpha;                               /* 0x5dc */
+    float glow_target;                              /* 0x5e0 */
+    float glow_recovery;                            /* 0x5e4 */
+    float glow_radius;                              /* 0x5e8 */
+    float glow_hold;                                /* 0x5ec */
+    float engine_level;                             /* 0x5f0 */
+    float turn_braking;                             /* 0x5f4 */
+    float fall_recovery_timer;                      /* 0x5f8 */
+    float unknown_5fc;                              /* 0x5fc */
+    float nearby_floor_distance;                    /* 0x600 */
+    float input_toggle_hold_time;                   /* 0x604 */
+    float unknown_608;                              /* 0x608 */
+    float keep_time;                                /* 0x60c */
+    float fall_animation_timer;                     /* 0x610 */
+    float use_cooldown;                             /* 0x614 */
+    float fall_hover_height;                        /* 0x618 */
+    float pre_reset_hover_height;                   /* 0x61c */
+    float hover_blend;                              /* 0x620 */
+    float sabre_contact_sfx_timer;                  /* 0x624 */
+    float platform_push_timer;                      /* 0x628 */
+    float speed_boost;                              /* 0x62c */
+    float thrust_effect_scale;                      /* 0x630 */
+    float takeover_timer;                           /* 0x634 */
+    float arrow_blend;                              /* 0x638 */
+    float block_cooldown;                           /* 0x63c */
+    float boundary_turn_timer;                      /* 0x640 */
+    float pre_terrain_speed;                        /* 0x644 */
+    float post_terrain_speed;                       /* 0x648 */
+    NUVEC reset_velocity;                           /* 0x64c */
+    int dynamic_light_id;                           /* 0x658 */
+    u16 unknown_65c[3];                             /* 0x65c */
+    u16 unknown_662;                                /* 0x662 */
+    u16 unknown_664;                                /* 0x664 */
+    i16 context_animation;                          /* 0x666 */
+    i16 queued_context_animation;                   /* 0x668 */
+    i16 previous_block_animation;                   /* 0x66a */
+    i16 alternate_animation;                        /* 0x66c */
+    i16 held_movement_animation;                    /* 0x66e */
+    i16 released_movement_animation;                /* 0x670 */
+    i16 movement_lean_angle;                        /* 0x672 */
+    i16 secondary_lean_angle;                       /* 0x674 */
+    i16 tertiary_lean_angle;                        /* 0x676 */
+
+    /* the bits of saga-pc's flags_e20 and context_variant_flags are here, at other places */
+    unsigned int flags_e20;                /* 0x678 */
+    u16 flags_e24;                         /* 0x67c */
+    i16 glow_model;                        /* 0x67e */
+    unsigned char effect_noise[4];         /* 0x680 */
+    unsigned char combo_stage;             /* 0x684 */
+    unsigned char unknown_685;             /* 0x685 */
+    unsigned char glow_pending_kind;       /* 0x686 */
+    unsigned char blocked_attack_stage;    /* 0x687 */
+    unsigned char jump_sequence;           /* 0x688 */
+    unsigned char action_movement_state;   /* 0x689 */
+    unsigned char block_latch;             /* 0x68a */
+    unsigned char unknown_68b[2];          /* 0x68b */
+    unsigned char jump_variant_state;      /* 0x68d */
+    unsigned char weapon_draw_state;       /* 0x68e */
+    signed char unknown_68f;               /* 0x68f, -1 at a reset */
+    unsigned char unknown_690[4];          /* 0x690 */
+    unsigned char wall_run_state;          /* 0x694 */
+    unsigned char shield_hitpoints;        /* 0x695 */
+    unsigned char saved_hitpoints;         /* 0x696 */
+    unsigned char context_phase;           /* 0x697 */
+    unsigned char big_jump_animation;      /* 0x698 */
+    unsigned char unknown_699[2];          /* 0x699 */
+    unsigned char landing_followup;        /* 0x69b */
+    unsigned char takeover_turn_direction; /* 0x69c */
+    unsigned char unknown_69d;             /* 0x69d */
+    unsigned char in_narrow_socket;        /* 0x69e */
+    unsigned char tag_flags;               /* 0x69f */
+    unsigned char unknown_6a0;             /* 0x6a0 */
+    signed char character_context;         /* 0x6a1 */
+    unsigned char unknown_6a2;             /* 0x6a2 */
+    unsigned char combo_style;             /* 0x6a3 */
+    signed char tag_player_index;          /* 0x6a4 */
+    unsigned char unknown_6a5[2];          /* 0x6a5 */
+    signed char blade_index;               /* 0x6a7 */
+} PLAYERPACKET;
+
+typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6a8 ? 1 : -1];
+
+/* The character context PLAYERPACKET.character_context without one. */
+#define CHARACTER_CONTEXT_NONE (-1)
+
+/* A character of the game: a player, a creature of the AI, a vehicle. Its first 0x2b8 bytes are the APIOBJECT of the AI
+ * library. Members with an address in their name carry saga-pc's name for them; the offset here is in the comment. */
+typedef struct GameObject_s {
+    struct GameObject_s *objptr;             /* 0x000 */
+    AIPACKET *ai;                            /* 0x004 */
+    ANIMPACKET anim_packet;                  /* 0x008 */
+    float anim_overlay_weight;               /* 0x05c */
+    CHARACTER_MODEL_LAYERS *character_model; /* 0x060 */
+    CHARACTERDATA *character_data;           /* 0x064 */
+    u16 facing_angle;                        /* 0x068 */
+    u16 movement_facing_angle;               /* 0x06a */
+    NUVEC position;                          /* 0x06c */
+    NUVEC velocity;                          /* 0x078 */
+    NUVEC previous_velocity;                 /* 0x084 */
+    NUVEC collision_position;                /* 0x090 */
+    NUVEC start_position;                    /* 0x09c */
+    NUVEC initial_position;                  /* 0x0a8 */
+    float scaled_radius;                     /* 0x0b4 */
+    float origin_scale;                      /* 0x0b8 */
+    float collision_radius;                  /* 0x0bc */
+    float collision_half_height;             /* 0x0c0 */
+    float scaled_height;                     /* 0x0c4 */
+    NUMTX transform;                         /* 0x0c8 */
+    NUMTX draw_secondary_mtx;                /* 0x108 */
+    NUMTX draw_tertiary_mtx;                 /* 0x148 */
+    NUVEC collision_min;                     /* 0x188 */
+    NUVEC collision_max;                     /* 0x194 */
+    NUVEC upper_position;                    /* 0x1a0 */
+    NUVEC lower_position;                    /* 0x1ac */
+    NUVEC collision_origin;                  /* 0x1b8 */
+    NUVEC last_safe_position;                /* 0x1c4 */
+    NUVEC previous_position;                 /* 0x1d0 */
+    NUVEC respawn_position;                  /* 0x1dc */
+    float respawn_timer;                     /* 0x1e8 */
+    float bounds_radius;                     /* 0x1ec */
+    float bounds_half_height;                /* 0x1f0 */
+    unsigned char unknown_01e4[4];           /* 0x1f4 */
+    unsigned int collision_identity_mask[2]; /* 0x1f8 */
+    unsigned int collision_contact_mask[2];  /* 0x200 */
+
+    union { /* 0x208 */
+        unsigned int flags_1f8;
+
+        struct {
+            unsigned int : 10;
+            unsigned int creature : 1;
+        };
+    };
+
+    union { /* 0x20c */
+        unsigned char flags_1fc;
+        u16 flags_1fc_half;
+        unsigned int flags_1fc_word;
+
+        struct {
+            unsigned int flags_1fc_bit_0 : 1;
+            unsigned int flags_1fc_bit_1 : 1;
+            unsigned int flags_1fc_bits_2_6 : 5;
+            unsigned int player_controlled : 1;
+            unsigned int ai_controlled : 1;
+            unsigned int : 3;
+            unsigned int character : 1;
+            unsigned int flags_1fc_bit_13 : 1;
+            unsigned int in_jump_context : 1;
+        };
+    };
+
+    union { /* 0x210 */
+        NUVEC movement_direction;
+
+        struct {
+            float movement_direction_x;
+            unsigned char unknown_0204[4];
+            float movement_direction_z;
+        };
+    };
+
+    NUHSPECIAL collision_special;                          /* 0x21c */
+    float previous_floor_height;                           /* 0x228 */
+    float floor_height;                                    /* 0x22c */
+    float water_height;                                    /* 0x230 */
+    float roof_height;                                     /* 0x234 */
+    float velocity_magnitude;                              /* 0x238 */
+    float horizontal_velocity_magnitude;                   /* 0x23c */
+    float view_distance;                                   /* 0x240 */
+    float hear_distance;                                   /* 0x244 */
+    float max_view_height;                                 /* 0x248 */
+    float min_view_height;                                 /* 0x24c */
+    float ai_visibility_extension;                         /* 0x250 */
+    NUVEC previous_animation_root;                         /* 0x254 */
+    NUVEC previous_blend_target_root;                      /* 0x260 */
+    float previous_animation_root_time;                    /* 0x26c */
+    float previous_blend_target_root_time;                 /* 0x270 */
+    CHARACTERANIM_CONFIG *previous_animation_root_info;    /* 0x274 */
+    CHARACTERANIM_CONFIG *previous_blend_target_root_info; /* 0x278 */
+    NUVEC animation_root_delta;                            /* 0x27c */
+    u16 pitch_angle;                                       /* 0x288 */
+    u16 movement_angle;                                    /* 0x28a */
+    u16 roll_angle;                                        /* 0x28c */
+    i16 supporting_platform_id;                            /* 0x28e */
+
+    union { /* 0x290, -1 when no player controls the object */
+        unsigned char player_slot;
+        signed char player_index;
+    };
+
+    unsigned char ground_flags;          /* 0x291 */
+    unsigned char previous_ground_flags; /* 0x292 */
+    signed char ground_layer;            /* 0x293 */
+    signed char roof_surface_id;         /* 0x294 */
+    signed char floor_surface;           /* 0x295 */
+    unsigned char in_water;              /* 0x296 */
+    unsigned char water_intersects;      /* 0x297 */
+    unsigned char model_draw_result;     /* 0x298 */
+    unsigned char effect_flags;          /* 0x299 */
+    unsigned char unknown_028a;          /* 0x29a */
+    unsigned char dead;                  /* 0x29b */
+    unsigned char origin_joint_ready;    /* 0x29c */
+    unsigned char object_id;             /* 0x29d */
+    u16 surface_effect_count;            /* 0x29e */
+    u16 surface_effect_id;               /* 0x2a0 */
+    u16 ai_collision_priority;           /* 0x2a2 */
+    u16 ai_resolved_collision_priority;  /* 0x2a4 */
+    struct APIOBJECT_s *collision_link;  /* 0x2a8 */
+
+    union { /* 0x2b0 */
+        unsigned int collision_exclusion_mask[2];
+        u64 collision_exclusion_bits;
+    };
+
+    AIPACKET ai_packet;      /* 0x2b8 */
+    RTLDATA lighting_packet; /* 0x4a8 */
+
+    union { /* 0x5ec */
+        OBJECT_LIGHT_STATE_GAME lighting_state;
+
+        struct {
+            unsigned char unknown_61c[0xc];
+            NUVEC light_intensity[2]; /* 0x5f8 */
+        };
+    };
+
+    union { /* 0x640 */
+        SOCKPOSITION sock_position;
+
+        struct {
+            unsigned char unknown_0670;
+            signed char sock_index;
+            unsigned char unknown_672[0x24];
+            u16 sock_heading; /* 0x666 */
+        };
+    };
+
+    NUVEC contact_position; /* 0x678 */
+    NUVEC contact_normal;   /* 0x684 */
+
+    union { /* 0x690 */
+        unsigned int contact_material_word;
+        unsigned char contact_material[4];
+    };
+
+    NUVEC script_target_position;          /* 0x694 */
+    NUVEC previous_script_target_position; /* 0x6a0 */
+    SPLINEPOS movement_spline_position;    /* 0x6ac */
+    NUVEC movement_spline_offset;          /* 0x6cc */
+    float movement_spline_lateral_speed;   /* 0x6d8 */
+    PLAYERPACKET player;                   /* 0x6dc */
+    unsigned int unknown_d84;              /* 0xd84 */
+
+    union { /* 0xd88 */
+        struct GameObject_s *aim_target;
+        struct GameObject_s *script_fire_target;
+    };
+
+    union { /* 0xd8c */
+        struct GameObject_s *reciprocal_target;
+        struct GameObject_s *takeover_target;
+    };
+
+    void (*tag_object_callback)(struct GameObject_s *); /* 0xd90 */
+    NUVEC *context_target_position;                     /* 0xd94 */
+    u64 seen_opponents;                                 /* 0xd98 */
+    u64 excluded_opponents;                             /* 0xda0 */
+    struct GameObject_s *alert_target;                  /* 0xda8 */
+    float alert_timer;                                  /* 0xdac */
+    float unknown_db0;                                  /* 0xdb0 */
+    float unknown_db4;                                  /* 0xdb4 */
+    float run_speed_override;                           /* 0xdb8 */
+    float walk_speed_override;                          /* 0xdbc */
+    float unknown_dc0[3];                               /* 0xdc0 */
+
+    union { /* 0xdcc */
+        unsigned int portal_flags;
+
+        struct {
+            unsigned char combat_flags;
+            unsigned char combat_flags2;
+            unsigned char combat_flags3;
+            unsigned char combat_flags4;
+        };
+    };
+
+    union { /* 0xdd0 */
+        unsigned int flags_ef0;
+
+        struct {
+            unsigned char bolt_flags;
+            unsigned char unknown_ef1;
+            unsigned char turning_flags;
+            unsigned char flags_ef3;
+        };
+    };
+
+    union { /* 0xdd4 */
+        unsigned int flags_ef4;
+        unsigned char ai_update_flags;
+    };
+
+    int route_frame_state;                        /* 0xdd8 */
+    float unknown_ddc;                            /* 0xddc */
+    float offscreen_time;                         /* 0xde0 */
+    AILOCATOR *doomed_escape_locator;             /* 0xde4 */
+    NUVEC target_velocity;                        /* 0xde8 */
+    NUVEC surface_normal;                         /* 0xdf4 */
+    NUVEC facing_direction;                       /* 0xe00 */
+    NUJOINTANIM joint_overrides[3];               /* 0xe0c */
+    NUVEC *head_target;                           /* 0xea8 */
+    NUVEC head_target_position;                   /* 0xeac */
+    float head_target_timer;                      /* 0xeb8 */
+    float head_target_delay;                      /* 0xebc */
+    float character_bottom;                       /* 0xec0 */
+    float character_top;                          /* 0xec4 */
+    float collision_scale;                        /* 0xec8 */
+    float collision_radius_unscaled;              /* 0xecc */
+    float spawn_protection_timer;                 /* 0xed0 */
+    float collision_y_scale;                      /* 0xed4 */
+    float death_timer;                            /* 0xed8 */
+    float death_delay;                            /* 0xedc */
+    float invulnerable_timer;                     /* 0xee0 */
+    float reflection_height;                      /* 0xee4 */
+    float vehicle_hit_timer;                      /* 0xee8 */
+    float ai_update_distance;                     /* 0xeec */
+    float shadow_opacity;                         /* 0xef0 */
+    float shadow_radius;                          /* 0xef4 */
+    float unknown_ef8;                            /* 0xef8 */
+    float unknown_efc;                            /* 0xefc */
+    struct CABLE_s *cable;                        /* 0xf00 */
+    unsigned int flags_1044;                      /* 0xf04 */
+    unsigned int layer_mask;                      /* 0xf08 */
+    unsigned int extra_layer_mask;                /* 0xf0c */
+    i16 terrain_contact_mask;                     /* 0xf10 */
+    u16 shadow_pitch;                             /* 0xf12 */
+    u16 shadow_roll;                              /* 0xf14 */
+    u16 surface_pitch;                            /* 0xf16 */
+    u16 surface_roll;                             /* 0xf18 */
+    u16 shadow_joint_mask;                        /* 0xf1a */
+    u16 tilt_target_pitch;                        /* 0xf1c */
+    u16 tilt_target_roll;                         /* 0xf1e */
+    u16 previous_movement_angle;                  /* 0xf20 */
+    i16 id;                                       /* 0xf22 */
+    u16 unknown_f24;                              /* 0xf24 */
+    i16 portal_room;                              /* 0xf26 */
+    i16 terrain_platform_id;                      /* 0xf28 */
+    i16 excluded_platform_id;                     /* 0xf2a */
+    i16 level_object_index;                       /* 0xf2c */
+    unsigned char contact_count;                  /* 0xf2e */
+    unsigned char use_model_origin;               /* 0xf2f */
+    signed char movement_mode;                    /* 0xf30 */
+    unsigned char reflection_enabled;             /* 0xf31 */
+    unsigned char reflection_active;              /* 0xf32 */
+    unsigned char joint_override_count;           /* 0xf33 */
+    unsigned char max_hitpoints;                  /* 0xf34 */
+    signed char current_hp;                       /* 0xf35 */
+    signed char head_target_priority;             /* 0xf36 */
+    unsigned char unknown_f37;                    /* 0xf37 */
+    unsigned char unknown_f38;                    /* 0xf38 */
+    unsigned char creature_set;                   /* 0xf39 */
+    unsigned char helper_type;                    /* 0xf3a */
+    unsigned char helper_wait;                    /* 0xf3b */
+    float special_move_timer;                     /* 0xf3c */
+    unsigned int unknown_f40;                     /* 0xf40 */
+    struct GameObject_s *last_attacker;           /* 0xf44 */
+    struct snake_body_s *snake_body;              /* 0xf48 */
+    void (*move_override)(struct GameObject_s *); /* 0xf4c */
+    unsigned int unknown_f50;                     /* 0xf50 */
+    NUVEC ai_update_position;                     /* 0xf54 */
+    unsigned int unknown_f60[2];                  /* 0xf60 */
+} GAMEOBJECT;
+
+typedef char check_GAMEOBJECT_size[sizeof(GAMEOBJECT) == 0xf68 ? 1 : -1];
+
+#endif
