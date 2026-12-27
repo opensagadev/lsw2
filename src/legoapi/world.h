@@ -151,7 +151,9 @@ typedef struct WORLDINFO_s {
     unsigned char unknown_7ec[0x7f8 - 0x7ec];
     struct gizforce_s *forces; /* 0x07f8 */
     int force_count;           /* 0x07fc */
-    unsigned char unknown_800[0x84c - 0x800];
+    unsigned char unknown_800[4];
+    struct GIZFORCESTACK *force_stacks; /* 0x0804 */
+    unsigned char unknown_808[0x84c - 0x808];
     struct PICKUPLOCK *pickup_locks;                   /* 0x084c */
     int push_block_count;                              /* 0x0850 */
     struct pushblock_s *push_blocks;                   /* 0x0854 */

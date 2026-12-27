@@ -1,6 +1,7 @@
 // from saga-pc src/legogame/levels.cpp
 #include "legogame/levels.h"
 
+#include "legoapi/bolts.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameanim.h"
 #include "legoapi/audio.h"
@@ -15,6 +16,7 @@
 #include "legogame/game.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
+#include "legogame/gizmopickup.h"
 #include "legogame/torpedo.h"
 
 #include <stdio.h>
@@ -88,6 +90,12 @@ typedef struct ASTEROID {
     i16 rotation_speed_y;
     unsigned char activated;
 } ASTEROID;
+
+/* An object that a level waits for to be blown up. */
+typedef union LEVBLOWUP {
+    BLOWNUP *blown_up;
+    GIZFORCEBLOWUP *force;
+} LEVBLOWUP;
 
 /* A radio of the palace, that plays once its obstacle is done. */
 typedef struct RADIO {
@@ -193,16 +201,14 @@ extern "C" {
     void TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
     void AddMiscPickups(NUVEC *position, int unknown_1, int unknown_2, int unknown_3);
     int FindPlatInst(int instance);
-    void FUN_004c2850(int character, int lock, float time);
-    void FUN_004c28a0(int character, int lock, float time, int level);
+    void KillBossCompleteLevel(int character, int lock, float time);
+    void KillBossNewLevel(int character, int lock, float time, int level);
     OBSTACLE *FUN_004ae1d0(WORLDINFO *world, int chain, int phase, int *count);
     extern int LevSafePlatID[2];
     extern int g_unk00669e3c;
     extern int g_unk00669dec;
     extern int g_unk0370778c;
     extern unsigned char g_unk0370e4e0[3];
-    extern struct GIZSPINNER_s *g_unk00669dc4;
-    extern struct GIZSPINNER_s *g_unk00669dc8;
     extern float g_unk00646644;
     extern float g_unk00646648;
     extern float g_unk0064664c;
@@ -223,12 +229,27 @@ extern "C" {
     extern float g_unk00646694;
     extern float g_unk00646698;
     extern float g_unk00669db0;
+    void KillBossPlayCutScene(int character, int lock, float time, char *cutscene);
+    void ObjHitObj(GAMEOBJECT *hitter, GAMEOBJECT *object, int damage, int unknown);
+    extern NURAND GAMERAND;
+    extern int g_unk00660c44;
+    extern u64 g_unk037078e8;
+    extern u64 g_unk03707758;
+    extern unsigned char LevSfxFlag[12];
+    extern unsigned char g_unk00643aae;
+    extern int g_unk0066abd8;
+    extern float g_unk0064ceec;
+    extern float g_unk0064cef0;
+    extern float g_unk0064cef4;
+    extern float g_unk0064cef8;
+    extern int g_unk0066ac84;
+    extern int g_unk0066a2a0;
     extern TROOPERCANNON troopercannons[4];
     extern ASTEROID asteroids[4];
     extern int nasteroids;
     extern ASTEROID finalAsteroids[8];
     extern int maxrotspd[3];
-    extern BLOWNUP *classicBlowups[4];
+    extern LEVBLOWUP LevBlowUp[8];
     extern unsigned char drawLights;
     extern float spotLightA_yrot[2];
     extern float spotLightA_zrot[2];
@@ -2787,7 +2808,7 @@ void AsteroidChaseB_Init(WORLDINFO *world) {
         for (blowup = 0; blowup < WORLD->blownup_count; blowup++) {
             blown_up = world->blownups[blowup];
             if (NuSpecialCompare(&blown_up->blowup->special, &specials[index]) != 0) {
-                classicBlowups[index] = blown_up;
+                LevBlowUp[index].blown_up = blown_up;
             }
         }
     }
@@ -2828,10 +2849,11 @@ void AsteroidChaseB_Update(WORLDINFO *world) {
     int index;
     UpdateAsteroids();
     for (index = 0; index < 4; index++) {
-        if (classicBlowups[index] != NULL && (classicBlowups[index]->blowup->flags & 0x100) != 0 && (LevFlag[0] & (1 << index)) == 0) {
+        if (LevBlowUp[index].blown_up != NULL && (LevBlowUp[index].blown_up->blowup->flags & 0x100) != 0 &&
+            (LevFlag[0] & (1 << index)) == 0) {
             LevFlag[0] |= 1 << index;
-            AddMiscPickups(&classicBlowups[index]->blowup->position, -1, -1, 1);
-        } else if (classicBlowups[index] != NULL && (classicBlowups[index]->blowup->flags & 0x100) == 0 &&
+            AddMiscPickups(&LevBlowUp[index].blown_up->blowup->position, -1, -1, 1);
+        } else if (LevBlowUp[index].blown_up != NULL && (LevBlowUp[index].blown_up->blowup->flags & 0x100) == 0 &&
                    (LevFlag[0] & (1 << index)) != 0) {
             LevFlag[0] &= ~(1 << index);
         }
@@ -3221,9 +3243,9 @@ void CloudCityTrapB_Reset(WORLDINFO *world) {
 void CloudCityTrapB_Update(WORLDINFO *world) {
     if (LevAIMessage[1] != NULL && LevAIMessage[1]->val == 1.0f) {
         if (FreePlay != 0) {
-            FUN_004c2850(0x23, 0, 0.0f);
+            KillBossCompleteLevel(0x23, 0, 0.0f);
         } else {
-            FUN_004c28a0(0x23, 0, 0.0f, 0x73);
+            KillBossNewLevel(0x23, 0, 0.0f, 0x73);
         }
     }
     if (LevPickup[1] == 0 && LevObstFinished(0, 1, 0) != 0) {
@@ -3355,7 +3377,7 @@ void JabbasPalaceA_Init(WORLDINFO *world) {
     LevForceObj[1] = FindForceObject(world, "torch7", 0);
     LevForceObj[2] = FindForceObject(world, "torch8", 0);
     LevForceObj[3] = FindForceObject(world, "push_box_ent1", 0);
-    classicBlowups[0] = (BLOWNUP *)FindForceBlowUp(world, LevForceObj[3], NULL, NULL);
+    LevBlowUp[0].force = FindForceBlowUp(world, LevForceObj[3], NULL, NULL);
     LevGizObst[1] = Obstacle_Find(world, "bigdoor");
     NuSpecialFind(world->current_gscn, &LevHSpecial[0], "grill_02", 1);
 }
@@ -3384,6 +3406,9 @@ void JabbasPalaceA_Update(WORLDINFO *world) {
     }
 }
 
+static GIZSPINNER *g_unk00669dc4;
+static GIZSPINNER *g_unk00669dc8;
+
 void JabbasPalaceB_Init(WORLDINFO *world) {
     g_unk00669dc4 = Spinner_FindBySpecialName(world, "spin_bridge1");
     g_unk00669dc8 = Spinner_FindBySpecialName(world, "spin_bridge3");
@@ -3396,22 +3421,20 @@ void JabbasPalaceB_Init(WORLDINFO *world) {
 }
 
 void JabbasPalaceB_Update(WORLDINFO *world) {
-    GIZSPINNER *bridge = g_unk00669dc4;
-    GIZSPINNER *other = g_unk00669dc8;
-    if (bridge != NULL) {
-        if (other != NULL) {
-            if (bridge->unknown_2f != -1 && other->unknown_2f != -1) {
-                bridge->flags &= ~0x20;
-                other->flags &= ~0x20;
+    if (g_unk00669dc4 != NULL) {
+        if (g_unk00669dc8 != NULL) {
+            if (g_unk00669dc4->unknown_2f != -1 && g_unk00669dc8->unknown_2f != -1) {
+                g_unk00669dc4->flags &= ~0x20;
+                g_unk00669dc8->flags &= ~0x20;
             } else {
-                bridge->flags |= 0x20;
-                other->flags |= 0x20;
+                g_unk00669dc4->flags |= 0x20;
+                g_unk00669dc8->flags |= 0x20;
             }
         } else {
-            bridge->flags |= 0x20;
+            g_unk00669dc4->flags |= 0x20;
         }
-    } else if (other != NULL) {
-        other->flags |= 0x20;
+    } else if (g_unk00669dc8 != NULL) {
+        g_unk00669dc8->flags |= 0x20;
     }
     UpdateRadio(world);
 }
@@ -3460,9 +3483,9 @@ void JabbasPalaceE_Update(WORLDINFO *world) {
     GAMEOBJECT *object;
     int index;
     if (FreePlay != 0) {
-        FUN_004c2850(0x7a, 0, 0.0f);
+        KillBossCompleteLevel(0x7a, 0, 0.0f);
     } else {
-        FUN_004c28a0(0x7a, 0, 0.0f, 0x82);
+        KillBossNewLevel(0x7a, 0, 0.0f, 0x82);
     }
     if (LevGameObject[0] != NULL) {
         LevGameObject[0]->excluded_opponents = 0;
@@ -4277,4 +4300,599 @@ void DeathStar2BattleA_Init(WORLDINFO *world) {
     LevForceObj[6] = FindForceObject(world, "dome_4_a", 0);
     LevForceObj[7] = FindForceObject(world, "dome_4_b", 0);
     g_unk00669db0 = 0.0f;
+}
+
+static void FinishForceNewLevel(int lock, int first, int count, float time, int level) {
+    if (FinishForce(lock, first, count, time) != 0) {
+        GoToNewLevel(level);
+    }
+}
+
+void DeathStar2BattleA_Update(WORLDINFO *world) {
+    NUMTX matrix;
+    NUVEC centre;
+    NUVEC position;
+    float choice;
+    int type;
+    int effect;
+    int index;
+    int turret;
+    int saved;
+    i16 yaw;
+    i16 pitch;
+    int angle;
+    AveragePlayerPos(&centre, NULL);
+    FinishForceNewLevel(0, 0, 7, 5.0f, FreePlay != 0 ? 0x99 : 0x9f);
+    g_unk00669db0 += FRAMETIME;
+    for (index = 0; index < 8; index += 2) {
+        if (FUN_00469520(index, 2) != 0) {
+            for (turret = 1; turret < 7; turret++) {
+                char name[20];
+                GIZFORCE *force;
+                sprintf(name, "star%dturret%d", index / 2 + 1, turret);
+                force = FindForceObject(world, name, 0);
+                if (force != NULL && (force->flags & 0x103) == 0) {
+                    BlowUpForceObject(force, 1, -1);
+                }
+            }
+        }
+    }
+    if (NuFloatRand(&GAMERAND) < 0.6f) {
+        NUVEC offset;
+        if (NuFloatRand(&GAMERAND) < 0.5f) {
+            type = GetBoltTypeIDByName("Scene_laser_g", world);
+        } else {
+            type = GetBoltTypeIDByName("Scene_laser_r", world);
+        }
+        NuMtxSetIdentity(&matrix);
+        NuVecSub(&offset, (NUVEC *)&GameCam[0].mtx._30, &centre);
+        angle = (int)(NuFloatRand(&GAMERAND) * 49152.0f - 24576.0f);
+        NuVecRotateY(&position, &offset, (int)(NuFloatRand(&GAMERAND) * 49152.0f - 24576.0f));
+        NuVecRotateZ(&position, &position, angle);
+        NuVecAdd(&position, &position, &centre);
+        NuMtxRotateY(&matrix, qrand());
+        NuMtxRotateZ(&matrix, qrand());
+        if (qrand() * (1.0f / 65535.0f) > 0.999f) {
+            AddBolt(NULL, &position, &matrix, type, 0);
+        } else {
+            saved = g_unk00660c44;
+            g_unk00660c44 = 1;
+            AddBolt(NULL, &position, &matrix, type, 0);
+            g_unk00660c44 = saved;
+        }
+    }
+    if (NuFloatRand(&GAMERAND) > 0.8f && g_unk00669db0 > 0.2f) {
+        choice = NuFloatRand(&GAMERAND) * 8.0f;
+        if (choice < 1.0f) {
+            effect = 0x1f;
+        } else if (choice < 2.0f) {
+            effect = 0x20;
+        } else if (choice < 3.0f) {
+            effect = 0x21;
+        } else if (choice < 4.0f) {
+            effect = 0x22;
+        } else if (choice < 5.0f) {
+            effect = 0x45;
+        } else if (choice < 6.0f) {
+            effect = 0x67;
+        } else if (choice < 7.0f) {
+            effect = 0x68;
+        } else {
+            effect = 0x58;
+        }
+        NuVecSub(&position, &centre, (NUVEC *)&GameCam[0].mtx._30);
+        choice = qrand() * (1.0f / 65535.0f);
+        choice *= 65536.0f;
+        yaw = (int)(4096.0f - choice * 0.125f);
+        choice = qrand() * (1.0f / 65535.0f);
+        choice *= 65536.0f;
+        pitch = (int)(4096.0f - choice * 0.125f);
+        NuVecRotateY(&position, &position, yaw);
+        NuVecRotateZ(&position, &position, pitch);
+        NuVecScale(&position, &position, NuFloatRand(&GAMERAND) * 5.0f + 1.0f);
+        NuVecAdd(&position, &centre, &position);
+        AddVariableShotDebrisEffect(world->game_debris_sys->entries[effect].effect, &position, 0x3c, 0, 0);
+        g_unk00669db0 = 0.0f;
+    }
+}
+
+void DeathStar2BattleB_Init(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "forcefield_a_1", 1);
+    LevFlag[0] = 0;
+}
+
+void DeathStar2BattleB_Update(WORLDINFO *world) {
+    GenericForceFieldSfxUpdate(&LevHSpecial[0], &LevFlag[0]);
+}
+
+void DeathStar2BattleC_Init(WORLDINFO *world) {
+    GIZFORCE *force = FindForceObject(world, "cannon_dummy_1", 0);
+    LevBlowUp[0].force = FindForceBlowUp(world, force, NULL, NULL);
+    LevGizObst[0] = Obstacle_Find(world, "cannon_1");
+    force = FindForceObject(world, "cannon_dummy_2", 0);
+    LevBlowUp[1].force = FindForceBlowUp(world, force, NULL, NULL);
+    LevGizObst[1] = Obstacle_Find(world, "cannon_2");
+}
+
+void DeathStar2BattleC_Update(WORLDINFO *world) {
+    if (Obstacle_AtStart(LevGizObst[0]) == 0 && Obstacle_Finished(LevGizObst[0]) == 0) {
+        NuSpecialSetVisibility(&LevBlowUp[0].force->force->special, 1);
+    } else {
+        NuSpecialSetVisibility(&LevBlowUp[0].force->force->special, 0);
+    }
+    if (Obstacle_AtStart(LevGizObst[1]) == 0 && Obstacle_Finished(LevGizObst[1]) == 0) {
+        NuSpecialSetVisibility(&LevBlowUp[1].force->force->special, 1);
+    } else {
+        NuSpecialSetVisibility(&LevBlowUp[1].force->force->special, 0);
+    }
+}
+
+void DeathStar2BattleD_Init(WORLDINFO *world) {
+    char name[256];
+    GIZFORCE *force;
+    int index;
+    LevForceObj[0] = FindForceObject(world, "reactor", 0);
+    for (index = 0; index < 6; index++) {
+        sprintf(name, "lec_%i", index + 1);
+        LevGizObst[index] = Obstacle_Find(world, name);
+        sprintf(name, "lec_dummy_%i", index + 1);
+        force = FindForceObject(world, name, 0);
+        if (force != NULL) {
+            LevBlowUp[index].force = FindForceBlowUp(world, force, NULL, NULL);
+        }
+    }
+    LevGizObst[6] = Obstacle_Find(world, "shield_reactor");
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "shield_dummy", 1);
+    LevFlag[5] = 0;
+}
+
+/* The nearest lightning conductor of the reactor that can hit an object. */
+extern "C" GIZFORCEBLOWUP *FUN_004741d0(GAMEOBJECT *object) {
+    GIZFORCEBLOWUP *nearest;
+    float nearest_distance;
+    float distance;
+    int index;
+    GenericForceFieldSfxUpdate(&LevHSpecial[0], &LevFlag[5]);
+    if (object == NULL || !object->player_controlled || object->dead) {
+        return NULL;
+    }
+    nearest = NULL;
+    nearest_distance = 225.0f;
+    for (index = 0; index < 6; index++) {
+        if (LevGizObst[index] != NULL && !LevGizObst[index]->unknown_8b_4 && LevBlowUp[index].force != NULL &&
+            LevBlowUp[index].force->unknown_54 > 0 && (LevBlowUp[index].force->force->flags & 0x101) == 0 &&
+            NuSpecialGetVisibilityFn(&LevBlowUp[index].force->force->special) != 0 && LevGizObst[index]->anim_state != 0) {
+            distance = NuVecDistSqr(&object->collision_position, &LevBlowUp[index].force->force->position, NULL);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest = LevBlowUp[index].force;
+            }
+        }
+    }
+    return nearest;
+}
+
+void DeathStar2BattleD_Update(WORLDINFO *world) {
+    NUVEC position;
+    NUVEC direction;
+    int angle;
+    if (FinishForce(0, 0, 1, 6.0f) != 0) {
+        GoToNewLevel(0x9c);
+    }
+    if (LevFlag[0] > 0 && qrand() < 0x800) {
+        NewRumbleAllPlayers(qrand() * (1.0f / 65535.0f), 0, 0);
+    }
+    if (LevGizObst[6] != NULL && world->chain_phase[LevGizObst[6]->chain] == 1 && (int)AreaTimer.time_elapsed % 3 == 0 &&
+        (int)AreaTimer.last_time_elapsed % 3 != 0 && NuFloatRand(&GAMERAND) < 0.5f) {
+        angle = (int)NuFloatRand(&GAMERAND) << 16;
+        position = LevForceObj[0]->position;
+        direction.x = NU_COS_LUT(angle);
+        direction.y = 0.0f;
+        direction.z = NU_SIN_LUT(angle);
+        AddPickups(0, 0, 1, &position, &direction, 3.0f, -1, NuFloatRand(&GAMERAND) * 15.0f + 10.0f, 2000000.0f, NULL, 1, 0);
+    }
+}
+
+void DeathStar2BattleD_AlwaysUpdate(WORLDINFO *world) {
+    if (LevFlag[0] > 0) {
+        g_unk0064bb68 = 0x9c;
+    }
+}
+
+/* The floor that the Emperor electrifies: its parts, the routes on it, and if the routes are open. */
+static NUHSPECIAL *hspecial_efloor;
+static int EmperorFloorRouteOn;
+static float EmperorFloorRadius = 0.35f;
+static float EmperorFloorJitter = 0.2f;
+static float EmperorFloorPush = 0.2f;
+static float EmperorFloorSafeXMinimum = 1.5f;
+
+void EmperorA_Init(WORLDINFO *world) {
+    g_unk0066a2a0 = 1;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "lift_rlight_bon1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[4], "lift_rlight_bon2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[5], "lift_rlight_bon3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[6], "lift_rlight_bon4", 1);
+    memset(&LevFlag[1], 0, 4);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[7], "lift_rarr_on1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[8], "lift_rarr_on2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[9], "lift_rarr_on3", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "lift_rarr_on4", 1);
+    memset(&LevFlag[5], 0, 4);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[30], "dot_on_01", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[31], "dot_on_02", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[32], "dot_on_03", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[33], "dot_on_04", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[34], "dot_on_05", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[35], "dot_on_06", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[36], "dot_on_07", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[37], "dot_on_08", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[38], "dot_on_09", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[39], "dot_on_10", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[40], "dot_on_11", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[41], "dot_on_12", 1);
+    memset(LevSfxFlag, 0, sizeof(LevSfxFlag));
+}
+
+void EmperorA_Reset(WORLDINFO *world) {
+    char name[32];
+    int index;
+    LevGameObject[0] = FindGameObject(1, 1, 1, 0, 0);
+    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "ShowHearts", NULL);
+    LevGizObst[0] = Obstacle_Find(world, "lift_move");
+    LevForceObj[0] = FindForceObject(WORLD, "lift_force_lnull1", 0);
+    LevForceObj[1] = FindForceObject(WORLD, "lift_force_rnull1", 0);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "lift_force_lnull1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "lift_force_rnull1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "lift_main1", 1);
+    LevArea[0] = AISysFindArea(world->ai_sys, "ElectricFloor");
+    g_unk037078e8 = 0;
+    g_unk03707758 = 0;
+    for (index = 0; index < world->ai_sys->aipathsys->levelpath->nspecialroutes; index++) {
+        if (NuStrICmp(world->ai_sys->aipathsys->levelpath->specialroutes[index].name, "electric_on") == 0) {
+            g_unk037078e8 = (u64)1 << index;
+        } else if (NuStrICmp(world->ai_sys->aipathsys->levelpath->specialroutes[index].name, "electric_off") == 0) {
+            g_unk03707758 = (u64)1 << index;
+        }
+        if (g_unk037078e8 != 0 && g_unk03707758 != 0) {
+            break;
+        }
+    }
+    hspecial_efloor = &LevHSpecial[67];
+    for (index = 0; index < 20; index++) {
+        if (index < 9) {
+            sprintf(name, "elecpad_0%d_on", index + 1);
+        } else {
+            sprintf(name, "elecpad_%d_on", index + 1);
+        }
+        NuSpecialFind(world->current_gscn, &hspecial_efloor[index], name, 1);
+    }
+}
+
+void EmperorA_Update(WORLDINFO *world) {
+    NUINSTANIM *animation;
+    GAMEOBJECT *object;
+    NUVEC *position;
+    NUVEC floor_end;
+    NUVEC player_end;
+    NUVEC delta;
+    float dx;
+    float dz;
+    float height;
+    float random;
+    float distance;
+    int floor_active;
+    int changed;
+    int floor;
+    int index;
+    int player_index;
+    if (FreePlay != 0) {
+        KillBossCompleteLevel(1, 0, 0.0f);
+    } else {
+        KillBossPlayCutScene(1, 0, 0.0f, "emperorfight_outro");
+    }
+    if (LevGizObst[0] != NULL && LevForceObj[0] != NULL && LevForceObj[1] != NULL && NuSpecialExistsFn(&LevHSpecial[0]) != 0 &&
+        NuSpecialExistsFn(&LevHSpecial[1]) != 0 && NuSpecialExistsFn(&LevHSpecial[2]) != 0) {
+        if (ObstacleChain_GetPhase(world, LevGizObst[0]->chain) == LevGizObst[0]->chain_phase && (LevForceObj[0]->flags & 1) != 0 &&
+            (LevForceObj[1]->flags & 1) != 0) {
+            Obstacle_PlayForwards(NULL, LevGizObst[0], 0, 1);
+        } else {
+            Obstacle_PlayBackwards(NULL, LevGizObst[0]);
+        }
+        position = NuSpecialGetDrawPos(&LevHSpecial[2]);
+        if (position != NULL) {
+            NUVEC *button = NuSpecialGetPos(&LevHSpecial[0]);
+            if (button != NULL) {
+                button->y = position->y;
+            }
+            button = NuSpecialGetPos(&LevHSpecial[1]);
+            if (button != NULL) {
+                button->y = position->y;
+            }
+        }
+    }
+    if (Player[0]->player.character_context == 0x44) {
+        Player[0]->player.character_context = -1;
+    }
+    if (Player[1]->player.character_context == 0x44) {
+        Player[1]->player.character_context = -1;
+    }
+    if (Player[1]->player.character_context == 0x44) {
+        Player[1]->player.character_context = -1;
+    }
+    floor_active = 0;
+    if (hspecial_efloor != NULL && LevArea[0] != NULL) {
+        for (player_index = 0; player_index < 2; player_index++) {
+            if (Player[player_index]->dead || !(Player[player_index]->invulnerable_timer <= 0.0f) ||
+                (((u64)1 << Player[player_index]->object_id) & LevArea[0]->checks) == 0) {
+                continue;
+            }
+            for (floor = 0; floor < 20; floor++) {
+                animation = NuSpecialGetInstAnim(&hspecial_efloor[floor]);
+                if (animation != NULL && animation->ltime > 1.0f) {
+                    floor_active = 1;
+                    position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
+                    for (index = 0; index < 2; index++) {
+                        if (!Player[index]->dead && Player[index]->invulnerable_timer <= 0.0f &&
+                            (((u64)1 << Player[index]->object_id) & LevArea[0]->checks) != 0 &&
+                            (g_unk00643aae == 0 || !Player[index]->player_controlled) && Player[index]->position.y > position->y) {
+                            dx = Player[index]->position.x - position->x;
+                            if (dx < EmperorFloorRadius && dx > -EmperorFloorRadius) {
+                                dz = Player[index]->position.z - position->z;
+                                if (dz < EmperorFloorRadius && dz > -EmperorFloorRadius) {
+                                    Player[index]->player.character_context = 0x44;
+                                    ObjHitObj(NULL, Player[index], 1, 0);
+                                    if (dx > 0.0f) {
+                                        Player[index]->velocity.x += EmperorFloorPush;
+                                    } else {
+                                        Player[index]->velocity.x -= EmperorFloorPush;
+                                    }
+                                    if (dz > 0.0f) {
+                                        Player[index]->velocity.z += EmperorFloorPush;
+                                    } else {
+                                        Player[index]->velocity.z -= EmperorFloorPush;
+                                    }
+                                    floor_end.x = Player[index]->collision_position.x;
+                                    floor_end.x += EmperorFloorJitter - NuRandFloat() * EmperorFloorJitter * 2.0f;
+                                    if (floor_end.x > position->x + EmperorFloorRadius) {
+                                        floor_end.x = position->x + EmperorFloorRadius;
+                                    } else if (floor_end.x < position->x - EmperorFloorRadius) {
+                                        floor_end.x = position->x - EmperorFloorRadius;
+                                    }
+                                    floor_end.y = position->y;
+                                    floor_end.z = Player[index]->collision_position.z;
+                                    floor_end.z += EmperorFloorJitter - NuRandFloat() * EmperorFloorJitter * 2.0f;
+                                    if (floor_end.z > position->z + EmperorFloorRadius) {
+                                        floor_end.z = position->z + EmperorFloorRadius;
+                                    } else if (floor_end.z < position->z - EmperorFloorRadius) {
+                                        floor_end.z = position->z - EmperorFloorRadius;
+                                    }
+                                    player_end.x = Player[index]->collision_position.x;
+                                    height = Player[index]->upper_position.y - Player[index]->lower_position.y;
+                                    random = qrand() * (1.0f / 65535.0f);
+                                    random *= height;
+                                    object = Player[index];
+                                    random = random * 0.5f + height * 0.25f;
+                                    player_end.y = random + object->lower_position.y;
+                                    player_end.z = object->collision_position.z;
+                                    distance = NuVecDist(&player_end, &floor_end, &delta);
+                                    NuLgtLaser(g_unk0066abd8, g_unk0064ceec, g_unk0064cef0, g_unk0064cef4, &floor_end, &delta, 0xff808040,
+                                               g_unk0064cef8, distance);
+                                    PlaySfx("ForceLightningLp", &Player[index]->collision_position);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (floor_active != 0) {
+                if (!Player[0]->dead && Player[0]->invulnerable_timer <= 0.0f &&
+                    (((u64)1 << Player[0]->object_id) & LevArea[0]->checks) != 0 &&
+                    Player[0]->collision_position.x < EmperorFloorSafeXMinimum) {
+                    Player[0]->flags_ef0 |= 0x80000000;
+                    Player[0]->last_safe_position.x = EmperorFloorSafeXMinimum;
+                    Player[0]->respawn_position.x = EmperorFloorSafeXMinimum;
+                }
+                if (!Player[1]->dead && Player[1]->invulnerable_timer <= 0.0f &&
+                    (((u64)1 << Player[1]->object_id) & LevArea[0]->checks) != 0 &&
+                    Player[1]->collision_position.x < EmperorFloorSafeXMinimum) {
+                    Player[1]->flags_ef0 |= 0x80000000;
+                    Player[1]->last_safe_position.x = EmperorFloorSafeXMinimum;
+                    Player[1]->respawn_position.x = EmperorFloorSafeXMinimum;
+                }
+            }
+            break;
+        }
+    }
+    if (g_unk037078e8 != 0 && g_unk03707758 != 0) {
+        changed = 0;
+        if (g_unk0066a2a0 != 0 || (floor_active != 0 && EmperorFloorRouteOn == 0)) {
+            g_unk0066a2a0 = 0;
+            EmperorFloorRouteOn = 1;
+            for (index = 0; index < world->ai_sys->aipathsys->levelpath->ncnxs; index++) {
+                if ((world->ai_sys->aipathsys->levelpath->cnxs[index].routes & g_unk037078e8) != 0) {
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[0] &= 0x7fffffff;
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[1] &= 0x7fffffff;
+                } else if ((world->ai_sys->aipathsys->levelpath->cnxs[index].routes & g_unk03707758) != 0) {
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[0] |= 0x80000000;
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[1] |= 0x80000000;
+                }
+            }
+            changed = 1;
+        } else if (floor_active == 0 && EmperorFloorRouteOn != 0) {
+            EmperorFloorRouteOn = 0;
+            for (index = 0; index < world->ai_sys->aipathsys->levelpath->ncnxs; index++) {
+                if ((world->ai_sys->aipathsys->levelpath->cnxs[index].routes & g_unk037078e8) != 0) {
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[0] |= 0x80000000;
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[1] |= 0x80000000;
+                } else if ((world->ai_sys->aipathsys->levelpath->cnxs[index].routes & g_unk03707758) != 0) {
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[0] &= 0x7fffffff;
+                    world->ai_sys->aipathsys->levelpath->cnxs[index].flags[1] &= 0x7fffffff;
+                }
+            }
+            changed = 1;
+        }
+        if (changed != 0) {
+            for (index = 0; index < 2; index++) {
+                if (Player[index] != NULL && Player[index]->flags_1fc_bit_0 && Player[index]->character) {
+                    AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)Player[index], &Player[index]->ai_packet, 0xff, 1);
+                }
+            }
+            if (LevGameObject[0] != NULL) {
+                AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)LevGameObject[0], &LevGameObject[0]->ai_packet, 0xff, 1);
+            }
+        }
+    }
+    if (LevPickup[5] == 0 && world->chain_phase[0x21] == world->chain_phase_count[0x21] - 1) {
+        SetLevPickupFlag(5);
+    }
+    if (LevPickup[0x40] == 0 && world->chain_phase[0x15] == world->chain_phase_count[0x15] - 1) {
+        SetLevPickupFlag(0x40);
+    }
+    if (LevFlag[4] == 0) {
+        for (index = 1; index < 5; index++) {
+            if (LevFlag[index] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[index + 2]) != 0) {
+                PlaySfx("env_block_light_on", NuSpecialGetDrawPos(&LevHSpecial[index + 2]));
+                LevFlag[index] = 1;
+            }
+        }
+    }
+    if (LevPickup[4] == 0 && world->chain_phase[0x20] == world->chain_phase_count[0x20] - 1) {
+        LevTime[3] += FRAMETIME;
+        if (LevTime[3] >= 1.5f) {
+            SetLevPickupFlag(4);
+        }
+    }
+    for (index = 5; index < 9; index++) {
+        animation = NuSpecialGetInstAnim(&LevHSpecial[index + 2]);
+        if (animation != NULL) {
+            if (NuAnimEndFrameOld(world->current_gscn->instanimdata[animation->anim_ix]) <= animation->ltime && LevFlag[index] == 0) {
+                PlaySfx("env_padlight_on", NuSpecialGetDrawPos(&LevHSpecial[index + 2]));
+                LevFlag[index] = 1;
+            } else if (animation->ltime == 1.0f) {
+                LevFlag[index] = 0;
+            }
+        }
+    }
+    for (index = 0; index < 12; index++) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[index + 30]) != 0 && LevSfxFlag[index] == 0) {
+            PlaySfx("env_block_light_on", NuSpecialGetDrawPos(&LevHSpecial[index]));
+            LevSfxFlag[index] = 1;
+        } else if (NuSpecialGetVisibilityFn(&LevHSpecial[index + 30]) == 0) {
+            LevSfxFlag[index] = 0;
+        }
+    }
+}
+
+void EmperorA_Panel(WORLDINFO *world) {
+    if (LevGameObject[0] != NULL && LevAIMessage[0] != NULL && LevAIMessage[0]->val == 1.0f) {
+        g_unk0066ac84 = 1;
+        FUN_004b49a0(LevGameObject[0]);
+    }
+}
+
+static signed char g_unk00669e38;
+static unsigned char g_unk0066a2a8;
+
+void BonusA_Init(WORLDINFO *world) {
+    LevForceObj[0] = FindForceObject(WORLD, "L_1", 0);
+    LevForceObj[1] = FindForceObject(WORLD, "L_2", 0);
+    LevForceObj[2] = FindForceObject(WORLD, "L_3", 0);
+    LevForceObj[3] = FindForceObject(WORLD, "L_4", 0);
+    LevForceObj[4] = FindForceObject(WORLD, "L_5", 0);
+    LevForceObj[5] = FindForceObject(WORLD, "E_1", 0);
+    LevForceObj[6] = FindForceObject(WORLD, "E_2", 0);
+    LevForceObj[7] = FindForceObject(WORLD, "E_3", 0);
+    LevForceObj[8] = FindForceObject(WORLD, "E_4", 0);
+    LevForceObj[9] = FindForceObject(WORLD, "E_5", 0);
+    LevForceObj[10] = FindForceObject(WORLD, "G_1", 0);
+    LevForceObj[11] = FindForceObject(WORLD, "G_2", 0);
+    LevForceObj[12] = FindForceObject(WORLD, "G_3", 0);
+    LevForceObj[13] = FindForceObject(WORLD, "G_4", 0);
+    LevForceObj[14] = FindForceObject(WORLD, "G_5", 0);
+    LevForceObj[15] = FindForceObject(WORLD, "O_1", 0);
+    LevForceObj[16] = FindForceObject(WORLD, "O_2", 0);
+    LevForceObj[17] = FindForceObject(WORLD, "O_3", 0);
+    LevForceObj[18] = FindForceObject(WORLD, "O_4", 0);
+    LevForceObj[19] = FindForceObject(WORLD, "O_5", 0);
+    g_unk00669e38 = 0;
+    g_unk0066a2a8 = 0;
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "LEGO_pop", 1);
+}
+
+/* The four letters are towers of five blocks: each can be built from either end. */
+void BonusA_Update(WORLDINFO *world) {
+    GIZFORCESTACK *stacks = WORLD->force_stacks;
+    GIZFORCE *first;
+    GIZFORCE *middle;
+    GIZFORCE *last;
+    NUINSTANIM *animation;
+    if ((Player[0] != NULL && Player[0]->id == 0xb8) || (Player[1] != NULL && Player[1]->id == 0xb8)) {
+        LevPickup[1] = 1;
+    } else {
+        LevPickup[1] = 0;
+    }
+    if ((Player[0] != NULL && Player[0]->id == 0xb6) || (Player[1] != NULL && Player[1]->id == 0xb6)) {
+        LevPickup[2] = 1;
+    } else {
+        LevPickup[2] = 0;
+    }
+    if ((Player[0] != NULL && Player[0]->id == 0xb7) || (Player[1] != NULL && Player[1]->id == 0xb7)) {
+        LevPickup[3] = 1;
+    } else {
+        LevPickup[3] = 0;
+    }
+    if ((Player[0] != NULL && Player[0]->id == 0x67) || (Player[1] != NULL && Player[1]->id == 0x67)) {
+        LevPickup[4] = 1;
+    } else {
+        LevPickup[4] = 0;
+    }
+    if (g_unk00669e38 < 15) {
+        if (stacks[0].complete != 0 && stacks[1].complete != 0 && stacks[2].complete != 0 && stacks[3].complete != 0) {
+            first = stacks[0].first;
+            while (first->next_in_stack != NULL) {
+                first = first->next_in_stack;
+            }
+            if (first == LevForceObj[0]) {
+                g_unk00669e38 |= 8;
+            }
+            first = stacks[1].first;
+            middle = first->next_in_stack;
+            middle = middle->next_in_stack;
+            last = middle->next_in_stack;
+            last = last->next_in_stack;
+            if (middle == LevForceObj[7] &&
+                ((last == LevForceObj[5] && first == LevForceObj[9]) || (first == LevForceObj[5] && last == LevForceObj[9]))) {
+                g_unk00669e38 |= 4;
+            }
+            first = stacks[2].first;
+            middle = first->next_in_stack;
+            last = middle->next_in_stack;
+            last = last->next_in_stack;
+            last = last->next_in_stack;
+            if (middle == LevForceObj[12] &&
+                ((last == LevForceObj[10] && first == LevForceObj[14]) || (first == LevForceObj[10] && last == LevForceObj[14]))) {
+                g_unk00669e38 |= 2;
+            }
+            first = stacks[3].first;
+            last = first->next_in_stack;
+            last = last->next_in_stack;
+            last = last->next_in_stack;
+            last = last->next_in_stack;
+            if ((last == LevForceObj[15] && first == LevForceObj[19]) || (first == LevForceObj[15] && last == LevForceObj[19])) {
+                g_unk00669e38 |= 1;
+            }
+        }
+    } else if (NuSpecialExistsFn(&LevHSpecial[0]) != 0 && g_unk0066a2a8 == 0) {
+        animation = NuSpecialGetInstAnim(&LevHSpecial[0]);
+        if (animation != NULL) {
+            if (!animation->playing && animation->ltime > 1.0f) {
+                g_unk0066a2a8 = 1;
+            } else {
+                animation->playing = 1;
+                animation->tfactor = animation->fparam1;
+            }
+        }
+    }
 }

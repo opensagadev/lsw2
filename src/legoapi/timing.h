@@ -12,6 +12,7 @@ typedef struct TIMER_s {
 extern "C" {
 #endif
     extern float FRAMETIME;
+    extern TIMER AreaTimer;
     extern TIMER GameTimer;
     extern TIMER GlobalTimer;
 

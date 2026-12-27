@@ -69,11 +69,21 @@ typedef struct gizforce_s {
     float use_range_squared; /* 0x68 */
     NUVEC position;          /* 0x6c */
     unsigned char unknown_78[0x9c - 0x78];
-    struct GameObject_s *user; /* 0x9c */
-    unsigned char unknown_a0[0xc8 - 0xa0];
+    struct GameObject_s *user;        /* 0x9c */
+    struct gizforce_s *next_in_stack; /* 0xa0 */
+    unsigned char unknown_a4[0xc8 - 0xa4];
 } GIZFORCE;
 
 typedef char check_GIZFORCE_size[sizeof(GIZFORCE) == 0xc8 ? 1 : -1];
+
+/* A place where force objects are put on each other. */
+typedef struct GIZFORCESTACK {
+    unsigned char unknown_00[3];
+    unsigned char complete; /* 0x3 */
+    unsigned char unknown_04[4];
+    GIZFORCE *first; /* 0x8 */
+    unsigned char unknown_0c[8];
+} GIZFORCESTACK;
 
 /* A piece of a force object that the Force has blown up. */
 typedef struct GIZFORCEBLOWUPPART {
@@ -85,7 +95,9 @@ typedef struct GIZFORCEBLOWUPPART {
 /* How a force object blows up. */
 typedef struct GIZFORCEBLOWUP {
     GIZFORCE *force;
-    unsigned char unknown_04[0x56 - 4];
+    unsigned char unknown_04[0x54 - 4];
+    u8 unknown_54;
+    u8 unknown_55;
     u8 part_count; /* 0x56 */
     unsigned char unknown_57[5];
     GIZFORCEBLOWUPPART parts[1]; /* 0x5c, part_count of them */
