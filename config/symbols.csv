@@ -53,6 +53,7 @@ address,symbol,size,ctype,unit
 0x004071f0,_BuildIt_AtEnd,23,,legogame/gizbuildit.cpp
 0x00407210,_BuildIt_TurnOff,68,,legogame/gizbuildit.cpp
 0x00407260,_BuildIts_StoreProgress,86,,legogame/gizbuildit.cpp
+0x00407260,_FUN_00407260,,,
 0x004072c0,_BuildIt_SetHeadTarget,61,,legogame/gizbuildit.cpp
 0x00407300,_DrawBuildItPiece,594,,legogame/gizbuildit.cpp
 0x00407560,_GetBuildItPlayerPos,476,,legogame/gizbuildit.cpp
@@ -472,6 +473,7 @@ address,symbol,size,ctype,unit
 0x0042ebe0,_PlayFMV,,,
 0x0042ef40,_AddForcePickups,,,
 0x0042f010,_GetObjShadowName,,,
+0x0042f310,_FUN_0042f310,,,
 0x0042f4d0,_FindForceObject,,,
 0x0042f550,_NumberForceObjects,,,
 0x00430460,_FindForceBlowUp,,,
@@ -938,6 +940,7 @@ address,symbol,size,ctype,unit
 0x004633b0,_SeekVec,84,,legoapi/utilities.c
 0x00463410,_SeekValF,46,,legoapi/utilities.c
 0x00463440,_InitSplinePosition,163,,legoapi/utilities.c
+0x00465360,_FUN_00465360,,,
 0x004653d0,?IncrementMinikitCounter@@YAXPAUGameObject_s@@@Z,,,
 0x00465e20,_isHothBattleWaveCreature,,,
 0x004683c0,?GenericForceFieldSfxUpdate@@YAXPAUnuhspecial_s@@PAE@Z,88,,legogame/levels.cpp
@@ -1145,15 +1148,30 @@ address,symbol,size,ctype,unit
 0x00475460,?EmperorA_Panel@@YAXPAUWORLDINFO_s@@@Z,48,,legogame/levels.cpp
 0x00475490,?BonusA_Init@@YAXPAUWORLDINFO_s@@@Z,528,,legogame/levels.cpp
 0x004756a0,?BonusA_Update@@YAXPAUWORLDINFO_s@@@Z,597,,legogame/levels.cpp
-0x00475ce0,_Door_Reset,23,,legoapi/doors.c
-0x00475e40,_FindDoor,,,
+0x00475900,_StartDoorPositions,265,,legogame/levels.cpp
+0x00475a50,_UpdateLevel,139,,legogame/levels.cpp
+0x00475ae0,_DrawLevel,24,,legogame/levels.cpp
+0x00475b00,?FUN_00475b00@@YAXXZ,155,,legogame/levels.cpp
+0x00475ba0,_ClearLevelProgress,204,,legogame/levels.cpp
+0x00475c70,_StoreLevelProgress,105,,legogame/levels.cpp
+0x00475ce0,_Door_Reset,23,,legogame/levels.cpp
+0x00475d00,_InitDoors,312,,legogame/levels.cpp
+0x00475e40,_FindDoor,79,,legogame/levels.cpp
 0x00476070,_GoThroughDoor,,,
-0x00476870,_AreaFromMiniKitID,,,
-0x004768a0,_Old_AreaFromMiniKitID,,,
-0x004768d0,_UpdateGameComplete,,,
+0x004767a0,_FUN_004767a0,193,,legogame/levels.cpp
+0x00476870,_AreaFromMiniKitID,40,,legogame/levels.cpp
+0x004768a0,_Old_AreaFromMiniKitID,38,,legogame/levels.cpp
+0x004768d0,_UpdateGameComplete,82,,legogame/levels.cpp
 0x00476920,_CountOpenEpisodeAreas,,,
-0x00476ba0,_EpisodeComplete,,,
-0x00477a50,_LevelCharacterID,,,
+0x00476ba0,_EpisodeComplete,88,,legogame/levels.cpp
+0x00476c00,?FUN_00476c00@@YAHH@Z,86,,legogame/levels.cpp
+0x00477950,_ClearUpAreaData,162,,legogame/levels.cpp
+0x00477a00,_DumpAreaData,76,,legogame/levels.cpp
+0x00477a50,_LevelCharacterID,61,,legogame/levels.cpp
+0x004790c0,?MosEisleyD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
+0x00479120,?DeathStarRescueB_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
+0x00479180,?DeathStarRescueC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
+0x004791e0,?HothEscapeC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x004794b0,_InitPositions,,,
 0x0047ca60,_Map_InitSelectMode,,,
 0x0047cbd0,_Map_InitBonusMode,,,
@@ -1380,6 +1398,7 @@ address,symbol,size,ctype,unit
 0x004abf30,_Obstacle_Stop,,,
 0x004abf60,_Obstacle_SetToEnd,,,
 0x004abfb0,_Obstacle_SetRepeating,,,
+0x004ade70,_FUN_004ade70,,,
 0x004adfb0,_ObstacleChain_GetPhase,,,
 0x004adfd0,_ObstacleChain_SetPhase,,,
 0x004ae1d0,_FUN_004ae1d0,,,
@@ -1590,6 +1609,7 @@ address,symbol,size,ctype,unit
 0x004cde90,_Spinner_Find,,,
 0x004cdf30,_Spinner_FindBySpecialName,,,
 0x004cdfa0,_Spinner_Spin,,,
+0x004cedf0,_FUN_004cedf0,,,
 0x004cf9f0,_NewStatusRumbleBuzz,340,,legogame/status.cpp
 0x004cfb50,_StatusRumbleUpdate,170,,legogame/status.cpp
 0x004d1d60,_DrawStatusPacket,,,
@@ -1618,6 +1638,7 @@ address,symbol,size,ctype,unit
 0x004d9b80,_CreateTurretSys,69,,legoapi/gizturret.cpp
 0x004d9bd0,?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z,353,,legoapi/gizturret.cpp
 0x004d9d40,_GetTurretPos,91,,legoapi/gizturret.cpp
+0x004dade0,_FUN_004dade0,,,
 0x004dade0,_StoreProgressTurrets,100,,legoapi/gizturret.cpp
 0x004dae50,_ResetTurrets,178,,legoapi/gizturret.cpp
 0x004daf10,_FindTurretPlatIDs,107,,legoapi/gizturret.cpp
@@ -4938,6 +4959,7 @@ address,symbol,size,ctype,unit
 0x005dd33c,__real@3ba3d70a,,,
 0x005dd340,__real@3f400000,,,
 0x005dd344,__real@3f000000,,,
+0x005dd348,__real@3f8147ae,,,
 0x005dd34c,__real@462aa800,,,
 0x005dd350,__real@40400000,,,
 0x005dd358,__real@3e4ccccd,,,
@@ -5803,6 +5825,7 @@ address,symbol,size,ctype,unit
 0x005eb1b8,??_C@_03IFOJPKJK@L_2?$AA@,,,
 0x005eb1bc,??_C@_03KOMEKJFJ@L_1?$AA@,,,
 0x005eb2f4,__real@42000000,,,
+0x005eb304,__real@42610000,,,
 0x005eb4b0,__real@3ff0000000000000,,,
 0x005eb570,??_C@_02GFKOMOKH@?5?$CI?$AA@,,,
 0x005eb57c,??_C@_08EDHHFGEO@MenuBack?$AA@,,,
@@ -7830,6 +7853,7 @@ address,symbol,size,ctype,unit
 0x0064bba2,_g_unk0064bba2,,,
 0x0064c7b4,_Area,,,
 0x0064c7b8,_Door_NextSock,,,
+0x0064c7c0,_EDataList,,,
 0x0064c7c0,_g_unk0064c7c0,,,
 0x0064c820,_WORLD,,,
 0x0064c82c,_RoomVisible,,,
@@ -8579,9 +8603,11 @@ address,symbol,size,ctype,unit
 0x0066a2a0,_g_unk0066a2a0,,,
 0x0066a2a8,legogame/levels.cpp:_g_unk0066a2a8,1,,
 0x0066a2b0,_g_unk0066a2b0,,,
+0x0066a2b8,_g_unk0066a2b8,,,
 0x0066a2bc,_AreaRedBrick,,,
 0x0066a2c8,_DoorExitName,,,
 0x0066a328,_Door_Start,,,
+0x0066a32c,_g_unk0066a32c,,,
 0x0066a334,_g_unk0066a334,,,
 0x0066a338,_CurrentStoryCList,,,
 0x0066a34c,_editor_active,,,
@@ -8595,6 +8621,7 @@ address,symbol,size,ctype,unit
 0x0066a3c4,_g_unk0066a3c4,,,
 0x0066a3c8,_vehicle_scene,,,
 0x0066a3cc,_backdrop_scene,,,
+0x0066a3d0,_g_unk0066a3d0,,,
 0x0066a3dc,_g_unk0066a3dc,,,
 0x0066a3e0,_g_unk0066a3e0,,,
 0x0066a3e4,_perm_debrissys,,,
@@ -9924,6 +9951,7 @@ address,symbol,size,ctype,unit
 0x03707950,_LevSafePlatID,,,
 0x0370798c,_waiting_for_level,,,
 0x0370799c,_g_unk0370799c,,,
+0x037079a0,_g_unk037079a0,,,
 0x037079d0,_LevSfxFlag,,,
 0x037079e0,_LevBlowUp,,,
 0x03707a00,_waiting_for_new_level,,,
@@ -9975,6 +10003,7 @@ address,symbol,size,ctype,unit
 0x03711030,_g_unk03711030,,,
 0x03711033,_g_unk03711033,,,
 0x037110f8,_g_unk037110f8,,,
+0x03711140,_g_unk03711140,,,
 0x03711530,_TempOptions,,,
 0x03713060,_CUTSTOPGAME,,,
 0x03713064,_CutStopInfo,,,

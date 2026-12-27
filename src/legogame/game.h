@@ -45,7 +45,8 @@ typedef struct GAMESAVE {
     unsigned char header_02;                  /* 0x002 */
     unsigned char areas_opened;               /* 0x003 */
     OPTIONSSAVE options_save;                 /* 0x004 */
-    unsigned char level_save[0x16b];          /* 0x011 */
+    unsigned char unknown_011;                /* 0x011 */
+    i16 level_save[181];                      /* 0x012 */
     AREA_SAVE area_save[29];                  /* 0x17c */
     EPISODESAVE episode_save[3];              /* 0x2d8 */
     unsigned int gold_brick_bits[2];          /* 0x308 */

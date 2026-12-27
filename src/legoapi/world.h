@@ -34,12 +34,21 @@ typedef struct level_progress_s {
     u16 characters_taken;    /* 0x3a, the pickups of the last type */
     unsigned char unknown_3c[0xa0 - 0x3c];
     unsigned int destroyed_turrets; /* 0xa0, a bit for each turret */
-    unsigned char unknown_a4[0x208 - 0xa4];
+    unsigned char unknown_a4[0x138 - 0xa4];
+
+    struct {
+        signed char unknown_00[0x10]; /* all -1 when nothing is remembered */
+        unsigned char unknown_10[2];
+    } unknown_138[8];
+
+    unsigned char unknown_1c8[0x208 - 0x1c8];
     unsigned char buildits_built[0x40]; /* 0x208, how many pieces of each buildit are in place */
     unsigned int push_blocks_stored;    /* 0x248, a bit for each push block that has a position here */
     unsigned int push_blocks_hidden;    /* 0x24c */
     NUVEC push_block_positions[32];     /* 0x250 */
-    unsigned char unknown_3d0[0xc];
+    unsigned char unknown_3d0[4];
+    float unknown_3d4; /* 0x3d4, 2000000 when nothing is remembered */
+    unsigned char unknown_3d8[4];
     unsigned int destroyed_trooper_cannon_mask; /* 0x3dc */
 } LEVELPROGRESS;
 
@@ -225,6 +234,11 @@ extern "C" {
     extern WORLDINFO WorldInfo[2];
     extern LEVELPROGRESS LevelProgressData[12];
     extern WORLDINFO *WORLD;
+
+    void UpdateLevel(WORLDINFO *world);
+    void DrawLevel(WORLDINFO *world);
+    void ClearLevelProgress(int area, int restore);
+    void StoreLevelProgress(WORLDINFO *world);
 
 #ifdef __cplusplus
 }

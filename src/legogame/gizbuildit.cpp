@@ -48,7 +48,6 @@ extern "C" {
 
     int qrand(void);
     void PlaySfx(char *name, NUVEC *position);
-    int EpisodeComplete(int episode, int);
     void DeactivateCharacter(char *name);
     GAMEOBJECT *ActivateCharacter(char *name, NUVEC *position, int);
     float FindReflectionNoPlatforms(NUVEC *position);

@@ -9,6 +9,7 @@ extern "C" {
 #include "nu2api/numath/nutrig.h"
 }
 
+#include "legoapi/doors.h"
 #include "legoapi/areas.h"
 #include "legoapi/cheats.h"
 #include "legoapi/characters.h"
@@ -79,7 +80,6 @@ extern "C" {
     void NudxInput_MenuInput(int on);
     void api_pc_runconfigmenu(void);
     void MenuCallSystemOptions(int a);
-    void Door_Reset(void);
     extern float Fade;
     extern int grab_screen_image;
     extern int pause_rndr_on;

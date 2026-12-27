@@ -1441,7 +1441,7 @@ extern "C" void UpdatePickups(WORLDINFO *world, PICKUP *pickups, int count) {
         }
         if (pickups[i].active) {
             if (detect && (world->area_index != 0xe || pickups[i].id < 0x64 || pickups[i].id >= 0x66 ||
-                           (!(Game.level_save[0xd3] & 3) && !(Game.level_save[0xd7] & 2) &&
+                           (!(Game.level_save[0x69] & 3) && !(Game.level_save[0x6b] & 2) &&
                             ((AreaHackIndex != -1 && pickups[i].id - 0x64 == AreaHackIndex) ||
                              (AreaHackIndex == -1 && !AreaHack[pickups[i].id - 0x64]))))) {
                 NUVEC position;

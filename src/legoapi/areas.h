@@ -20,6 +20,14 @@ typedef struct area_data_s {
     unsigned char unknown_68[4];
 } AREA_DATA;
 
+typedef struct episode_data_s {
+    i16 unknown_00;
+    i16 unknown_02;
+    i8 areas[14];             /* 0x04, ends with -1 */
+    unsigned char area_count; /* 0x12 */
+    unsigned char unknown_13[5];
+} EPISODE_DATA;
+
 typedef char check_AREA_DATA_size[sizeof(AREA_DATA) == 0x6c ? 1 : -1];
 
 #ifdef __cplusplus
@@ -27,6 +35,14 @@ extern "C" {
 #endif
     extern AREA_DATA AData[AREA_COUNT];
     extern int Area;
+    extern EPISODE_DATA EDataList[3];
+
+    int AreaFromMiniKitID(int id);
+    int Old_AreaFromMiniKitID(int id);
+    int EpisodeComplete(int episode, int *complete_count);
+    void ClearUpAreaData(void);
+    void DumpAreaData(int mode);
+    unsigned char LevelCharacterID(i16 id);
 #ifdef __cplusplus
 }
 #endif

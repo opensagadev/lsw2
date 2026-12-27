@@ -3,6 +3,7 @@
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
+#include "legoapi/doors.h"
 #include "legoapi/levels.h"
 #include "legoapi/surfaces.h"
 #include "legoapi/utilities.h"
@@ -94,7 +95,6 @@ extern "C" {
     extern int g_unk006439cc;
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
-    void *FindDoor(WORLDINFO *world, char *name);
     void GoThroughDoor(void *door, int);
 
     int ShadowInfo(void);
@@ -115,7 +115,6 @@ extern "C" {
     void GameCameraMakeMiniCut(void *spline, float blend_in, float duration, float blend_out, float scale, int, int);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
     void NewLevelFromMenu(int level);
-    int EpisodeComplete(int episode, int);
     void CheckOverflow(WORLDINFO *world);
     void NuGCutSceneFixUpExtra(NUGCUTSCENE *cutscene, int);
     void NuSetCutSceneRigidPostRenderFn(NUCUTSCENERIGIDPOSTRENDER *fn);
@@ -1066,7 +1065,7 @@ extern "C" i32 CanStartCutScenePlayer(CUTSCENEPLAYERCLIP *clip) {
     }
     if (AData[area].flags & 2) {
         episode = AData[area].episode_index;
-        if (episode != -1 && EpisodeComplete(episode, 0)) {
+        if (episode != -1 && EpisodeComplete(episode, NULL)) {
             return episode + 2;
         }
         return 0;

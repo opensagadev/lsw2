@@ -2,7 +2,9 @@
 #include "legogame/levels.h"
 
 #include "legoapi/bolts.h"
+#include "legoapi/cheats.h"
 #include "legoapi/cutscenes.h"
+#include "legoapi/doors.h"
 #include "legoapi/gameanim.h"
 #include "legoapi/audio.h"
 #include "legoapi/fx.h"
@@ -55,7 +57,42 @@ extern "C" {
     void FUN_00430680(GIZFORCE *force);
     void NewPickupDebris(int pickup);
     void CompleteLevel(WORLDINFO *world);
+
+    extern u16 g_unk03707530[8];    /* the angle of each player at the start */
+    extern NUVEC *g_unk037079a0[8]; /* the position of each player at the start */
+    extern float DoubleScoreTime;
+    extern int g_unk0066a2b8; /* set once an extra of the menu has been on */
+    extern int g_unk0066a2b0;
+    extern int g_unk0066b3c4;
+    extern int g_unk006439cc;
+    extern int Level;
+    extern int drawn_minipieces;
+    extern int g_unk0066a32c; /* every area of the episodes is complete */
+    extern i16 g_unk0064c830[22];
+    extern int g_unk03707784; /* the area to go to */
+    extern NUGSCN *g_unk0066a3d0;
+    extern NUGSCN *vehicle_scene;
+    extern GAMESAVE g_unk03711140; /* Game as it was when the area started */
+    extern struct APICHARACTERMODELLIST_s *g_unk0066a334;
+
+    void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
+    void NuVecSurfaceNormal(NUVEC *normal, NUVEC *a, NUVEC *b, NUVEC *c);
+    void RemoveGameObject(GAMEOBJECT *object);
+    void Customise_DumpAccessories(void);
+    void DumpIconScenes(void);
+    void DumpCharacterScenes_Area(void);
+    void StoreProgressAICharacter(void);
+    void StoreProgressPickups(WORLDINFO *world);
+    void StoreProgressPushblocks(WORLDINFO *world);
+    void FUN_004ade70(WORLDINFO *world);
+    void FUN_0042f310(WORLDINFO *world);
+    void FUN_004dade0(WORLDINFO *world);
+    void FUN_00407260(WORLDINFO *world);
+    void FUN_004cedf0(WORLDINFO *world);
+    void FUN_00465360(WORLDINFO *world);
 }
+
+extern int g_unk0066b3e4;
 
 extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 extern i16 g_unk00641c78[];
@@ -4892,6 +4929,357 @@ void BonusA_Update(WORLDINFO *world) {
                 animation->playing = 1;
                 animation->tfactor = animation->fparam1;
             }
+        }
+    }
+}
+
+int StartDoorPositions(void) {
+    DOOR *door;
+    int index;
+    int player;
+    int point;
+    Door_Start = 0;
+    if (DoorExitName[0] != '\0') {
+        door = WORLD->doors;
+        if (door != NULL) {
+            for (index = 0; index < WORLD->door_count; index++, door++) {
+                if (door->spline != NULL && NuStrICmp(door->name, DoorExitName) == 0) {
+                    for (player = 0; player < 8; player++) {
+                        point = player * 2 + 4;
+                        if (door->spline->len > point + 1) {
+                            NUVEC direction;
+                            g_unk037079a0[player] = (NUVEC *)door->spline->pts + point;
+                            NuVecSub(&direction, (NUVEC *)door->spline->pts + (point + 1), g_unk037079a0[player]);
+                            g_unk03707530[player] = NuAtan2D(direction.x, direction.z);
+                        } else {
+                            g_unk037079a0[player] = g_unk037079a0[player - 1];
+                            g_unk03707530[player] = g_unk03707530[player - 1];
+                        }
+                    }
+                    Door_Start = 1;
+                    return 1;
+                }
+            }
+        }
+        DoorExitName[0] = '\0';
+    }
+    return 0;
+}
+
+void UpdateLevel(WORLDINFO *world) {
+    int index;
+    if (world->current_level->update != NULL) {
+        world->current_level->update(world);
+    }
+    if (DoubleScoreTime > 0.0f && (int)(GameTimer.time_elapsed * 2.0f) != (int)(GameTimer.last_time_elapsed * 2.0f)) {
+        PlaySfxAndSetVolume("ui_DoubleScoreText", NULL, DoubleScoreTime);
+    }
+    if (g_unk0066a2b8 == 0) {
+        for (index = 7; index < 25; index++) {
+            if (ExtrasCheats[index].on != 0) {
+                g_unk0066a2b8 = 1;
+                break;
+            }
+        }
+    }
+}
+
+void DrawLevel(WORLDINFO *world) {
+    if (world->current_level->draw != NULL) {
+        world->current_level->draw(world);
+    }
+}
+
+void FUN_00475b00(void) {
+    int area = LDataList[new_level].area_index;
+    g_unk0066a2b0 = 0;
+    if ((LDataList[Level].flags & LEVEL_STATUS) && new_level != LEVEL_MAP && (area == -1 || !(AData[area].flags & 2))) {
+        g_unk0066b3e4 = 1;
+        g_unk0066b3c4 = 1;
+    } else if (g_unk006439cc == -1 && new_level != -1) {
+        if (LDataList[Level].flags & LEVEL_STATUS) {
+            if (new_level != LEVEL_MAP) {
+                g_unk0066a2b0 = 1;
+            }
+        } else if (area != -1 && area == Area) {
+            g_unk0066a2b0 = 1;
+        }
+    }
+}
+
+void ClearLevelProgress(int area, int restore) {
+    int index;
+    int part;
+    int level;
+    memset(LevelProgressData, 0, sizeof(LevelProgressData));
+    for (index = 0; index < 12; index++) {
+        for (part = 0; part < 8; part++) {
+            memset(LevelProgressData[index].unknown_138[part].unknown_00, -1, 0x10);
+        }
+        LevelProgressData[index].unknown_3d4 = 2000000.0f;
+    }
+    if (restore != 0 && area != -1) {
+        Game.area_save[area] = g_unk03711140.area_save[area];
+        drawn_minipieces = 0;
+        for (index = 0; index < AData[area].level_count; index++) {
+            level = AData[area].levels[index];
+            Game.level_save[level] = g_unk03711140.level_save[level];
+        }
+    }
+}
+
+void StoreLevelProgress(WORLDINFO *world) {
+    if ((world->area == NULL || !(world->area->flags & 4)) && (world->area == NULL || !(world->area->flags & 4))) {
+        StoreProgressAICharacter();
+        StoreProgressPickups(world);
+        FUN_004ade70(world);
+        FUN_0042f310(world);
+        StoreProgressPushblocks(world);
+        FUN_004dade0(world);
+        FUN_00407260(world);
+        FUN_004cedf0(world);
+        FUN_00465360(world);
+    }
+    if (world->level_progress != NULL) {
+        world->level_progress->flags |= 2;
+    }
+}
+
+void Door_Reset(void) {
+    DoorExitName[0] = '\0';
+    Door_Start = 0;
+    Door_NextSock = -1;
+}
+
+void InitDoors(void) {
+    DOOR *door;
+    int index;
+    float distance;
+    door = WORLD->doors;
+    if (door == NULL) {
+        return;
+    }
+    for (index = 0; index < WORLD->door_count; index++, door++) {
+        NuVecAdd(&door->center, &((NUVEC *)door->spline->pts)[0], &((NUVEC *)door->spline->pts)[1]);
+        NuVecAdd(&door->center, &door->center, &((NUVEC *)door->spline->pts)[2]);
+        NuVecAdd(&door->center, &door->center, &((NUVEC *)door->spline->pts)[3]);
+        NuVecScale(&door->center, &door->center, 0.25f);
+        door->radius = NuVecDist(&door->center, &((NUVEC *)door->spline->pts)[0], NULL);
+        distance = NuVecDist(&door->center, &((NUVEC *)door->spline->pts)[1], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        distance = NuVecDist(&door->center, &((NUVEC *)door->spline->pts)[2], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        distance = NuVecDist(&door->center, &((NUVEC *)door->spline->pts)[3], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        door->radius *= 1.01f;
+        NuVecSurfaceNormal(&door->normal, &((NUVEC *)door->spline->pts)[0], &((NUVEC *)door->spline->pts)[1],
+                           &((NUVEC *)door->spline->pts)[3]);
+    }
+}
+
+DOOR *FindDoor(WORLDINFO *world, char *name) {
+    DOOR *door = world->doors;
+    int index;
+    if (door != NULL) {
+        for (index = 0; index < world->door_count; index++, door++) {
+            if (NuStrICmp(name, door->name) == 0) {
+                return door;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* The door that leads to the level or else to the area: the nearest one to the position, without it the first one. */
+DOOR *FUN_004767a0(WORLDINFO *world, int area, int level, NUVEC *position) {
+    DOOR *door = world->doors;
+    DOOR *nearest;
+    int index;
+    float nearest_distance;
+    float distance;
+    if (door == NULL) {
+        return NULL;
+    }
+    nearest_distance = 1000000.0f;
+    nearest = NULL;
+    for (index = 0; index < world->door_count; index++, door++) {
+        if (!(door->flags & 4) && door->level_index != -1 &&
+            ((level != -1 && door->level_index == level) || (area != -1 && LDataList[door->level_index].area_index == area))) {
+            if (position == NULL) {
+                return door;
+            }
+            distance = NuVecDistSqr(position, &door->center, NULL);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest = door;
+            }
+        }
+    }
+    return nearest;
+}
+
+int AreaFromMiniKitID(int id) {
+    int index;
+    for (index = 0; index < AREA_COUNT; index++) {
+        if (AData[index].minikit_id == id) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+int Old_AreaFromMiniKitID(int id) {
+    int index;
+    for (index = 0; index < 22; index++) {
+        if (g_unk0064c830[index] == id) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+void UpdateGameComplete(void) {
+    int episode;
+    int index;
+    g_unk0066a32c = 1;
+    for (episode = 0; episode < 3; episode++) {
+        for (index = 0; index < EDataList[episode].area_count; index++) {
+            if (!Game.area_save[EDataList[episode].areas[index]].complete) {
+                g_unk0066a32c = 0;
+                return;
+            }
+        }
+    }
+}
+
+int EpisodeComplete(int episode, int *complete_count) {
+    int complete = 0;
+    int index;
+    for (index = 0; index < EDataList[episode].area_count; index++) {
+        if (Game.area_save[EDataList[episode].areas[index]].complete) {
+            complete++;
+        }
+    }
+    if (complete_count != NULL) {
+        *complete_count = complete;
+    }
+    return complete == EDataList[episode].area_count;
+}
+
+/* The level of the area that is played from here: the next one with the flag, without one the level itself. */
+int FUN_00476c00(int level) {
+    int area = LDataList[level].area_index;
+    int index = LDataList[level].unknown_031;
+    int last;
+    int next;
+    if (area != -1) {
+        last = AData[area].level_count - 1;
+        for (; index < last; index++) {
+            next = AData[area].levels[index];
+            if (!(LDataList[next].flags & 0x20)) {
+                return next;
+            }
+        }
+    }
+    return level;
+}
+
+void ClearUpAreaData(void) {
+    int index;
+    for (index = 0; index < HIGHGAMEOBJECT; index++) {
+        if (Obj[index].flags_1fc & 1) {
+            RemoveGameObject(&Obj[index]);
+        }
+    }
+    if (Area == -1 || Area != g_unk03707784) {
+        Customise_DumpAccessories();
+        APIDumpCharacterModels(0);
+        DumpIconScenes();
+        DumpCharacterScenes_Area();
+        if (g_unk0066a3d0 != NULL) {
+            NuGScnRemove(g_unk0066a3d0);
+        }
+        g_unk0066a3d0 = NULL;
+        if (vehicle_scene != NULL) {
+            NuGScnRemove(vehicle_scene);
+        }
+        vehicle_scene = NULL;
+    }
+}
+
+void DumpAreaData(int mode) {
+    if (g_unk0066a3d0 != NULL) {
+        NuGScnRemove(g_unk0066a3d0);
+    }
+    g_unk0066a3d0 = NULL;
+    if (vehicle_scene != NULL) {
+        NuGScnRemove(vehicle_scene);
+    }
+    vehicle_scene = NULL;
+    Customise_DumpAccessories();
+    DumpIconScenes();
+    DumpCharacterScenes_Area();
+    APIDumpCharacterModels(mode);
+}
+
+unsigned char LevelCharacterID(i16 id) {
+    unsigned char index;
+    if (g_unk0066a334 != NULL) {
+        for (index = 0; CurrentStoryCList[index].model_id != -1 && index < 64; index++) {
+            if (CurrentStoryCList[index].model_id == id) {
+                return index;
+            }
+        }
+    }
+    return 0xff;
+}
+
+void MosEisleyD_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    DOOR *door;
+    if (AveragePlayerPos(&position, NULL) != 0) {
+        door = FUN_004767a0(WORLD, -1, 0x18, &position);
+        if (door != NULL && NuVecDistSqr(&position, &door->center, NULL) < 56.25f) {
+            g_unk0064bb68 = 0x18;
+        }
+    }
+}
+
+void DeathStarRescueB_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    DOOR *door;
+    if (AveragePlayerPos(&position, NULL) != 0) {
+        door = FUN_004767a0(WORLD, -1, 0x23, &position);
+        if (door != NULL && NuVecDistSqr(&position, &door->center, NULL) < 100.0f) {
+            g_unk0064bb68 = 0x23;
+        }
+    }
+}
+
+void DeathStarRescueC_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    DOOR *door;
+    if (AveragePlayerPos(&position, NULL) != 0) {
+        door = FUN_004767a0(WORLD, -1, 0x24, &position);
+        if (door != NULL && NuVecDistSqr(&position, &door->center, NULL) < 100.0f) {
+            g_unk0064bb68 = 0x24;
+        }
+    }
+}
+
+void HothEscapeC_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    DOOR *door;
+    if (AveragePlayerPos(&position, NULL) != 0) {
+        door = FUN_004767a0(WORLD, -1, 0x50, &position);
+        if (door != NULL && NuVecDistSqr(&position, &door->center, NULL) < 56.25f) {
+            g_unk0064bb68 = 0x50;
         }
     }
 }

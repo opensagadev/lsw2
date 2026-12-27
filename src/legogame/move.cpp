@@ -21,6 +21,7 @@ extern "C" {
 #include "nu2api/numath/nuvec4.h"
 }
 
+#include "legoapi/areas.h"
 #include "legoapi/cheats.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/doors.h"
@@ -192,8 +193,6 @@ extern "C" {
     void PlayLandSfx(GAMEOBJECT *object, int type);
     void AddExplosion(NUVEC *position, float radius, float duration, GAMEOBJECT *object, int player_index, int type);
     void GameObjectOrigin(GAMEOBJECT *object);
-    int LevelCharacterID(int id);
-
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void AICreatureResumeScript(GAMEOBJECT *object);
     void ResetForceLineOfSight(GAMEOBJECT *object);

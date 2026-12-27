@@ -1,4 +1,5 @@
 // from saga-pc src/legogame/creature.cpp
+#include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/edsplines.h"
@@ -204,10 +205,7 @@ extern "C" {
     void Draw3DObjectMtx(int object, NUMTX *mtx);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
     void ComplexSockPosition(struct socksys_s *sys, NUVEC *position, int, int, SOCKPOSITION *sock);
-    int EpisodeComplete(int episode, int);
     int AllMiniKitsDone(void);
-    int AreaFromMiniKitID(int id);
-    int Old_AreaFromMiniKitID(int id);
     int bgGetProcActive(void);
     void ReCalculateCompletionPoints(void);
     void DrawPlayerIcon(int id, float x, float y, float z, float size, int frame, float, float, int);
@@ -1661,7 +1659,7 @@ extern "C" COLLECT_ITEM *CollectIDUnlocked(int id) {
                 }
                 break;
             case COLLECT_EPISODES:
-                if (!EpisodeComplete(0, 0) || !EpisodeComplete(1, 0) || !EpisodeComplete(2, 0)) {
+                if (!EpisodeComplete(0, NULL) || !EpisodeComplete(1, NULL) || !EpisodeComplete(2, NULL)) {
                     return NULL;
                 }
                 break;
