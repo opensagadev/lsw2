@@ -1491,8 +1491,7 @@
     {"name": "UpdateFrameCounters", "symbol": "?UpdateFrameCounters@@YAXXZ", "address": "0x0047ad30", "units": ["src/legogame/main.cpp"], "target_size": 116, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuMainUpdateFrame", "symbol": "?NuMainUpdateFrame@@YAXPAH@Z", "address": "0x0047adb0", "units": ["src/legogame/main.cpp"], "target_size": 1676, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuMainRenderWorld", "symbol": "?NuMainRenderWorld@@YAXXZ", "address": "0x0047b440", "units": ["src/legogame/main.cpp"], "target_size": 942, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuMain", "symbol": "_NuMain", "address": "0x0047b7f0", "units": ["src/legogame/main.cpp"], "target_size": 1647, "exact_match": false, "status": "different", "objdiff_percent": 33.6},
-    {"name": "fun_0047be60", "symbol": "", "address": "0x0047be60", "units": [], "target_size": 2288, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "NuMain", "symbol": "_NuMain", "address": "0x0047b7f0", "units": ["src/legogame/main.cpp"], "target_size": 3936, "exact_match": false, "status": "different", "objdiff_percent": 60.3},
     {"name": "VuMtxSetRotationX", "symbol": "?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z", "address": "0x0047c750", "units": ["src/legogame/move.cpp"], "target_size": 138, "exact_match": false, "status": "different", "objdiff_percent": 82.9},
     {"name": "VuMtxSetRotationY", "symbol": "?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z", "address": "0x0047c7e0", "units": ["src/legogame/creature.cpp"], "target_size": 140, "exact_match": false, "status": "different", "objdiff_percent": 86.1},
     {"name": "MakeMapPacket", "symbol": "_MakeMapPacket", "address": "0x0047c870", "units": ["src/legogame/hub.cpp"], "target_size": 87, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6205,13 +6204,13 @@
   ],
   "data": [],
   "progress": {
-    "mapped_code_bytes": 1740924,
+    "mapped_code_bytes": 1740925,
     "exact_match_bytes": 1081897,
-    "exact_match_percent": 62.14498737452066,
-    "fuzzy_coverage_percent": 89.93358136254079,
-    "functions": 6201,
+    "exact_match_percent": 62.14495167798728,
+    "fuzzy_coverage_percent": 90.03807274868242,
+    "functions": 6200,
     "exact_functions": 5244,
     "different_functions": 527,
-    "unwritten_functions": 430
+    "unwritten_functions": 429
   }
 }

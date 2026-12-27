@@ -217,8 +217,8 @@ extern "C" {
     extern int g_unk00660c5c;
     extern i16 g_unk00641c98[];
     extern int pc_app_active;
-    extern int g_unk033abd04; /* the window was closed */
-    extern int nuvideo_global_vbcnt;
+    extern int g_unk033abd04;                 /* the window was closed */
+    extern volatile int nuvideo_global_vbcnt; // counted by the display thread; saga-pc declares it so
     extern int nurndr_tritot_this_frame;
     extern float g_unk036f60b4;
     extern float g_unk03706510;
