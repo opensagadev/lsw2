@@ -1,0 +1,21 @@
+; What the original imports from this DLL. The numbers are the import hints.
+LIBRARY binkw32.dll
+EXPORTS
+    _BinkOpenDirectSound@4 @37
+    BinkOpenDirectSound@4 == _BinkOpenDirectSound@4
+    _BinkSetSoundSystem@8 @54
+    BinkSetSoundSystem@8 == _BinkSetSoundSystem@8
+    _BinkDoFrame@4 @22
+    BinkDoFrame@4 == _BinkDoFrame@4
+    _BinkCopyToBufferRect@44 @18
+    BinkCopyToBufferRect@44 == _BinkCopyToBufferRect@44
+    _BinkSetVolume@12 @57
+    BinkSetVolume@12 == _BinkSetVolume@12
+    _BinkWait@4 @58
+    BinkWait@4 == _BinkWait@4
+    _BinkClose@4 @15
+    BinkClose@4 == _BinkClose@4
+    _BinkNextFrame@4 @35
+    BinkNextFrame@4 == _BinkNextFrame@4
+    _BinkOpen@8 @36
+    BinkOpen@8 == _BinkOpen@8

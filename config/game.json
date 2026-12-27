@@ -1,29 +1,38 @@
 {
-  "name": "HELLO",
-  "title": "Hello, world",
-  "exe": "hello.exe",
-  "repository": "opensagadev/decomp-template-vc8",
-  "compiler": "vc8-sp1",
+  "name": "LSW2",
+  "title": "LEGO Star Wars II: The Original Trilogy",
+  "exe": "LegoStarWarsII.exe",
+  "repository": "",
+  "compiler": "vc71",
   "code": [
     [
       "0x00401000",
-      "0x00401118"
+      "0x005cc283"
+    ],
+    [
+      "0x005dc0c1",
+      "0x005dc83f"
     ]
   ],
   "thunks": [
     "0x00000000",
     "0x00000000"
   ],
-  "data": "0x0040a000",
+  "data": "0x005dd000",
   "built_at": "",
   "crt": "/MT",
-  "subsystem": "console",
+  "subsystem": "windows",
   "helpers": {
-    "0x00401372": "@__security_check_cookie@4",
-    "0x00405200": "_memset",
-    "0x004098e0": "__allmul",
-    "0x00405160": "__aulldvrm",
-    "0x00409840": "__chkstk"
+    "0x005cc340": "__ftol2",
+    "0x005cc330": "@__security_check_cookie@4",
+    "0x005ce3e0": "_memset",
+    "0x005cc2e0": "__allshl",
+    "0x005cc6d0": "__allmul",
+    "0x005cd980": "__alldiv",
+    "0x005cd330": "__aulldiv",
+    "0x005d7d10": "__aulldvrm"
   },
-  "imports": []
+  "imports": [
+    "tools/imports/binkw32.def"
+  ]
 }

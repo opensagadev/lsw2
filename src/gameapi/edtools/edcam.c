@@ -1,0 +1,214 @@
+// from matohero src/gameapi/edtools/edcam.c
+#include "gameapi/edtools/edcam.h"
+
+#include "gameapi/edtools/edmain.h"
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/nucore/nutime.h"
+#include "nu2api/nucore/nutypes.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nuvec.h"
+
+/* Editor camera: pad control (orbit mode and fly mode) and accessors. */
+
+static __inline float EdCamFabs(float f) {
+    float result;
+
+    *(int *)&result = *(int *)&f & 0x7fffffff;
+    return result;
+}
+
+static EDCAM gp_cam = {
+    {0.0f, 0.0f, 0.0f},
+    0,
+    0,
+    -2.0f,
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    {1.0f, 1.0f, 1.0f},
+    1,
+    1,
+    {0.0f, 0.0f, 0.0f},
+    0,
+    0,
+    {0.0015625f, 0.0015625f, 0.0015625f},
+    2,
+    2,
+    0.0078125f,
+    0.5f,
+    0.15f,
+    0.2f,
+    0.01f,
+    0.1f,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+};
+
+static EDCAM *ed_cam = &gp_cam;
+
+int PadFlyMode;
+
+NUMTX *ed_remap_mtx;
+
+/* Orbit mode: sticks and shoulder buttons turn, zoom and move the camera, with the
+ * position snapped to a grid. */
+void do_Pad_Standard_camera(EDCAM *ed_cam, float _FRAMETIME, NUPAD *pad) {
+    NUVEC tmppos;
+    NUVEC dv;
+    NUVEC mdv;
+    NUMTX mtx;
+    float t;
+    float speed_scale;
+    float dspeed_scale;
+    float f;
+
+    mdv.x = mdv.y = mdv.z = 0.0f;
+    if (pad->valid) {
+        t = _FRAMETIME / 0.016666668f;
+        if (ed_cam->speed_scale != 0.0f) {
+            speed_scale = EdCamFabs(ed_cam->dist) * ed_cam->speed_scale + ed_cam->speed_min;
+        } else {
+            speed_scale = 1.0f;
+        }
+        if (ed_cam->dspeed_scale != 0.0f) {
+            dspeed_scale = EdCamFabs(ed_cam->dist) * ed_cam->dspeed_scale + ed_cam->dspeed_min;
+        } else {
+            dspeed_scale = 1.0f;
+        }
+        if (ed_cam->allow_dist_adjust) {
+            f = (float)pad->r1_alg * ed_cam->speed_dist * dspeed_scale;
+            f = f > 1.0f ? 1.0f : f;
+            ed_cam->dist += f * t;
+            f = (float)pad->r2_alg * ed_cam->speed_dist * dspeed_scale;
+            f = f > 1.0f ? 1.0f : f;
+            ed_cam->dist = ed_cam->dist - f * t;
+            ed_cam->dist = -ed_cam->min_dist < ed_cam->dist ? -ed_cam->min_dist : ed_cam->dist;
+        }
+        if (ed_cam->allow_ax_adjust) {
+            ed_cam->ax = (int)((float)ed_cam->ax - (float)(NuPs2ApplyDeadZone(pad->r_alg_y, 0x20) * ed_cam->speed_ax) * _FRAMETIME * 64.0f);
+            ed_cam->ax = ed_cam->ax > 0x4000 ? 0x4000 : ed_cam->ax;
+            ed_cam->ax = ed_cam->ax < -0x4000 ? -0x4000 : ed_cam->ax;
+        }
+        if (ed_cam->allow_ay_adjust) {
+            ed_cam->ay = (int)((float)ed_cam->ay - (float)(NuPs2ApplyDeadZone(pad->r_alg_x, 0x20) * ed_cam->speed_ay) * _FRAMETIME * 64.0f);
+        }
+        if (ed_cam->allow_py_adjust) {
+            mdv.y += (float)pad->l1_alg * speed_scale * t * ed_cam->speed_pos.y / 2.0f;
+            mdv.y -= (float)pad->l2_alg * speed_scale * t * ed_cam->speed_pos.y / 2.0f;
+        }
+        if (ed_cam->allow_pz_adjust) {
+            mdv.z = -((float)NuPs2ApplyDeadZone(pad->l_alg_y, 0x20) * ed_cam->speed_pos.y * speed_scale * t);
+        }
+        if (ed_cam->allow_px_adjust) {
+            mdv.x = (float)NuPs2ApplyDeadZone(pad->l_alg_x, 0x20) * ed_cam->speed_pos.y * speed_scale * t;
+        }
+        NuVecRotateY(&mdv, &mdv, ed_cam->ay);
+        NuVecAdd(&ed_cam->pos, &ed_cam->pos, &mdv);
+        NuVecSub(&tmppos, &ed_cam->pos, &ed_cam->snap_origin);
+        tmppos.x = tmppos.x / ed_cam->snap_gran.x;
+        tmppos.y = tmppos.y / ed_cam->snap_gran.y;
+        tmppos.z = tmppos.z / ed_cam->snap_gran.z;
+        ed_cam->snap_pos.x = NuFloor(tmppos.x) * ed_cam->snap_gran.x + ed_cam->snap_origin.x;
+        ed_cam->snap_pos.y = NuFloor(tmppos.y) * ed_cam->snap_gran.y + ed_cam->snap_origin.y;
+        ed_cam->snap_pos.z = NuFloor(tmppos.z) * ed_cam->snap_gran.z + ed_cam->snap_origin.z;
+    }
+}
+
+/* Move the camera from the pad for a given frame time. */
+void edcamMoveEx(NUPAD *pad, float frametime) {
+    if (PadFlyMode == 0) {
+        do_Pad_Standard_camera(ed_cam, frametime, pad);
+    } else {
+        do_Pad_flymode_camera(ed_cam, frametime, pad);
+    }
+}
+
+/* As edcamMoveEx, using the engine's frame time. */
+void edcamMove(NUPAD *pad) {
+    float frametime;
+
+    frametime = NuTimeGetFrameTime();
+    if (PadFlyMode == 0) {
+        do_Pad_Standard_camera(ed_cam, frametime, pad);
+    } else {
+        do_Pad_flymode_camera(ed_cam, frametime, pad);
+    }
+}
+
+/* Jump to a position, clearing the offset. */
+void edcamSetPos(NUVEC *pos) {
+    NUVEC *v;
+
+    v = &ed_cam->pos;
+    *v = *pos;
+    ed_cam->offset.x = ed_cam->offset.y = ed_cam->offset.z = 0.0f;
+}
+
+void edcamSetAng(int ax, int ay) {
+    ed_cam->ax = ax;
+    ed_cam->ay = ay;
+}
+
+void edcamSetPosAng(NUVEC *pos, int ax, int ay) {
+    NUVEC *v;
+
+    v = &ed_cam->pos;
+    *v = *pos;
+    ed_cam->ax = ax;
+    ed_cam->ay = ay;
+    ed_cam->offset.x = ed_cam->offset.y = ed_cam->offset.z = 0.0f;
+}
+
+/* Read back any of position, pitch and yaw (NULL to skip one). */
+void edcamGetPosAng(NUVEC *pos, int *ax, int *ay) {
+    if (pos != NULL) {
+        *pos = ed_cam->pos;
+    }
+    if (ax != NULL) {
+        *ax = ed_cam->ax;
+    }
+    if (ay != NULL) {
+        *ay = ed_cam->ay;
+    }
+}
+
+/* The same for the snapped position and angles. */
+void edcamGetPosAngSnap(NUVEC *pos, int *ax, int *ay) {
+    if (pos != NULL) {
+        *pos = ed_cam->snap_pos;
+    }
+    if (ax != NULL) {
+        *ax = ed_cam->snap_ax;
+    }
+    if (ay != NULL) {
+        *ay = ed_cam->snap_ay;
+    }
+}
+
+float edcamGetDist(void) {
+    return ed_cam->dist;
+}
+
+/* Hand the camera's view matrix to the editor. */
+void edcamSet(void) {
+    NUMTX mtx;
+    NUVEC pos;
+
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = ed_cam->dist;
+    NuMtxSetTranslation(&mtx, &pos);
+    NuMtxRotateX(&mtx, ed_cam->ax);
+    NuMtxRotateY(&mtx, ed_cam->ay);
+    NuMtxTranslate(&mtx, &ed_cam->pos);
+    NuMtxTranslate(&mtx, &ed_cam->offset);
+    if (ed_remap_mtx != NULL) {
+        NuMtxMul(&mtx, &mtx, ed_remap_mtx);
+        ed_remap_mtx = NULL;
+    }
+    edmainSetCamera(&mtx);
+}

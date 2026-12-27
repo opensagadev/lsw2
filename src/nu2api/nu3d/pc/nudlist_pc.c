@@ -1,0 +1,133 @@
+// from matohero src/nu2api/nu3d/pc/nudlist_pc.c
+#include "nu2api/nu3d/nudlist.h"
+
+#include "nu2api/nucore/nuthread.h"
+#include "nu2api/nucore/numem.h"
+
+#include <string.h>
+
+VARIPTR *display_list_buffer;
+
+VARIPTR display_list_buffer_end;
+
+VARIPTR render_buffer;
+
+VARIPTR render_buffer_end;
+
+void FUN_0056d960(void *data);
+void FUN_0056d970(void *data);
+void FUN_0056d980(void *data);
+void FUN_0056d990(void *data);
+void FUN_0056d9a0(void *data);
+void FUN_0056d9b0(void *data);
+void FUN_0056d9c0(void *data);
+
+NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
+    FUN_0056d960, NULL,         FUN_0056d980, FUN_0056d990, NULL,         NULL, NULL, NULL, NULL,         NULL,         NULL,
+    FUN_0056d980, FUN_0056d990, NULL,         NULL,         NULL,         NULL, NULL, NULL, FUN_0056d970, FUN_0056d9b0, NULL,
+    NULL,         NULL,         FUN_0056d980, FUN_0056d9c0, FUN_0056d9a0, NULL, NULL, NULL, NULL,         NULL,         NULL,
+};
+
+void NuDisplaySceneAddPS(NUDISPLAYSCENE *ds) {
+    int i;
+    NUDISPLAYLISTITEM *item;
+
+    for (i = 0; i < ds->nitems; i++) {
+        item = &ds->items[i];
+        if (item->type == 0x82) {
+            item->type = 0x82;
+        }
+    }
+}
+
+void DisplayListExecutePS(NUDISPLAYLISTITEM *item) {
+    NuDisplayListExecute(item, DisplayListFnTable);
+}
+
+void NuDisplayListInit(VARIPTR *buff, VARIPTR buffend) {
+    global_dlist_manager.dlist_2d.first = &global_dlist_manager.dlist_2d_first;
+    DisplayListCreateDynMtlList(buff, buffend);
+    display_list_buffer = &render_buffer;
+    display_list_buffer_end = render_buffer_end;
+    global_dlist_manager.loading_critical_section = NuThreadCreateCriticalSection();
+}
+
+void NuDisplayListAddMaterialState(NUDISPLAYLISTITEM *item, NUMTL *mtl) {
+    item->type = 0x80;
+    item->next = mtl;
+    item->id = 3;
+}
+
+/* Appends a call item and a jump back to the dynamic geometry to a material's list.
+ * Without a call address the data follows in the buffer, which is returned. */
+VARIPTR *NuDisplayListLinkItem(NUDISPLAYLIST *dl, unsigned char type, void *call_addr) {
+    VARIPTR *buff;
+
+    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+    buff = display_list_buffer;
+    dl->mtl_last->next = buff->item;
+    buff->item->type = type;
+    buff->item->id = 3;
+    if (call_addr != NULL) {
+        buff->item->next = call_addr;
+    } else {
+        buff->item->next = buff->item + 2;
+    }
+    buff->item[1].type = 0x8d;
+    buff->item[1].id = 1;
+    buff->item[1].next = dl->dyn_geom + 1;
+    dl->mtl_last = buff->item + 1;
+    buff->intaddr = buff->intaddr + 0x20;
+    return call_addr != NULL ? NULL : buff;
+}
+
+/* Appends room for n items to a material's list, then a jump back to the dynamic
+ * geometry. */
+VARIPTR *NuDisplayListLinkItems(NUDISPLAYLIST *dlist, int n) {
+    VARIPTR *buff;
+
+    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+    buff = display_list_buffer;
+    dlist->mtl_last->next = buff->item;
+    dlist->add_item = buff->item;
+    buff->item += n;
+    buff->item->type = 0x8d;
+    buff->item->id = 1;
+    buff->item->next = dlist->dyn_geom + 1;
+    dlist->mtl_last = buff->item;
+    buff->intaddr += 0x10;
+    return buff;
+}
+
+void *DisplayListCreateRigidSkinTransformPS(VARIPTR *buff, NUMTX *mtx) {
+    NUMTX *rv;
+
+    buff->intaddr = (buff->intaddr + 3) & ~3;
+    rv = buff->mtx44;
+    *rv = *mtx;
+    buff->intaddr += sizeof(NUMTX);
+    return rv;
+}
+
+/* Copies the matrices a skinned geometry uses (its index list at +8, ended by 0xff, at
+ * most 8) after a count, and returns where they start. The bytes are read as
+ * skingeom[mtxix + 8]: MSVC turns that into a pointer and recomputes the index from it,
+ * as the original does (a pointer local for the list compiled differently). */
+void *DisplayListCreateSkinTransformPS(VARIPTR *buff, NUMTX *mtx, DEFORMERWEIGHTSARRAY *blend, void *skingeom, void **geom,
+                                       void *return_item) {
+    VARIPTR skhdr;
+    int mtxix;
+    VARIPTR start;
+
+    start = *buff;
+    *geom = skingeom;
+    skhdr = *buff;
+    buff->intaddr += 4;
+    *skhdr.s32 = 0;
+    for (mtxix = 0; ((unsigned char *)skingeom)[mtxix + 8] != 0xff && mtxix < 8; mtxix++) {
+        *buff->mtx44 = mtx[((unsigned char *)skingeom)[mtxix + 8]];
+        buff->intaddr += sizeof(NUMTX);
+        (*skhdr.s32)++;
+    }
+    return start.voidptr;
+}

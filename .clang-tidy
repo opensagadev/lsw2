@@ -102,7 +102,6 @@ Checks: >
   misc-unused-alias-decls,
   misc-unused-using-decls,
   performance-avoid-endl,
-  performance-enum-size,
   performance-faster-string-find,
   performance-for-range-copy,
   performance-implicit-conversion-in-loop,
@@ -183,8 +182,7 @@ Checks: >
 WarningsAsErrors: "*"
 
 CheckOptions:
-  - key: readability-identifier-naming.MemberCase
-    value: lower_case
+  # members are not checked: their names come from the debug information of Bionicle Heroes, in whatever case it has
   - key: readability-identifier-naming.MacroDefinitionCase
     value: UPPER_CASE
 

@@ -1,0 +1,86 @@
+// from matohero src/nu2api/numath/nuquat.c
+#include "nu2api/numath/nuquat.h"
+
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/nutrig.h"
+
+/* Element (r, c) of a matrix as a 4x4 array. */
+#define MTX_RC(m, r, c) (((float *)(m))[(r) * 4 + (c)])
+
+void NuMtxToQuat(NUMTX *m, NUQUAT *q) {
+    int nxt[3] = {1, 2, 0};
+    float tr;
+    float s;
+    float qx[4];
+    int i;
+    int j;
+    int k;
+
+    tr = m->_00 + m->_11 + m->_22;
+    if (tr > 0.0f) {
+        s = NuFsqrt(tr + 1.0f);
+        q->w = s * 0.5f;
+        s = 0.5f / s;
+        q->x = (m->_12 - m->_21) * s;
+        q->y = (m->_20 - m->_02) * s;
+        q->z = (m->_01 - m->_10) * s;
+    } else {
+        i = 0;
+        if (m->_11 > m->_00) {
+            i = 1;
+        }
+        if (m->_22 > MTX_RC(m, i, i)) {
+            i = 2;
+        }
+        j = nxt[i];
+        k = nxt[j];
+        s = NuFsqrt(MTX_RC(m, i, i) - (MTX_RC(m, j, j) + MTX_RC(m, k, k)) + 1.0f);
+        qx[i] = s * 0.5f;
+        if (s != 0.0f) {
+            s = 0.5f / s;
+        }
+        qx[3] = (MTX_RC(m, j, k) - MTX_RC(m, k, j)) * s;
+        qx[j] = (MTX_RC(m, i, j) + MTX_RC(m, j, i)) * s;
+        qx[k] = (MTX_RC(m, i, k) + MTX_RC(m, k, i)) * s;
+        q->x = qx[0];
+        q->y = qx[1];
+        q->z = qx[2];
+        q->w = qx[3];
+    }
+}
+
+void NuQuatSlerp(NUQUAT *q, NUQUAT *from, NUQUAT *to, float t) {
+    float to1[4];
+    float omega;
+    float cosom;
+    float sinom;
+    float scale0;
+    float scale1;
+
+    cosom = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+    if (cosom < 0.0f) {
+        cosom = -cosom;
+        to1[0] = -to->x;
+        to1[1] = -to->y;
+        to1[2] = -to->z;
+        to1[3] = -to->w;
+    } else {
+        to1[0] = to->x;
+        to1[1] = to->y;
+        to1[2] = to->z;
+        to1[3] = to->w;
+    }
+    if (1.0f - cosom > 0.0f) {
+        omega = NuACos(cosom);
+        sinom = NU_SIN_LUT((int)omega);
+        scale0 = NuFdiv(NU_SIN_LUT((int)((1.0f - t) * omega)), sinom);
+        scale1 = NuFdiv(NU_SIN_LUT((int)(t * omega)), sinom);
+    } else {
+        scale0 = 1.0f - t;
+        scale1 = t;
+    }
+    q->x = scale0 * from->x + scale1 * to1[0];
+    q->y = scale0 * from->y + scale1 * to1[1];
+    q->z = scale0 * from->z + scale1 * to1[2];
+    q->w = scale0 * from->w + scale1 * to1[3];
+}

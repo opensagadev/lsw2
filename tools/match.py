@@ -48,7 +48,14 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/
 
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-EXCEPTIONS = {}
+EXCEPTIONS = {
+    "gameapi": {"/O2": "/O2 /Op"},
+    # Bionicle Heroes' code for this layer matches only without optimization and with frame pointers. Without /GF: the
+    # exe holds each of its string literals as often as the code writes it.
+    "nu2api/nuwin32": {"/O2": "/Od /Ob0", "/Oy": ""},
+    # no /GF here either: /Ox is /O2 without it and /Gy
+    "nu2api/gamelib/pc/saveload.c": {"/O2": "/Ox"},
+}
 
 
 def vc8_bin(src):

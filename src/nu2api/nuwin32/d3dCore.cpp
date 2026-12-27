@@ -1,0 +1,618 @@
+// from matohero src/nu2api/nuwin32/d3dCalls.cpp
+#include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nucore/pcdisplay.h"
+
+/* The game window (dsplay_bink.cpp). */
+extern HWND pc_hwnd;
+
+extern "C" {
+    int PcIsVistaOrLater(void);
+    void PCReleaseRenderResources(void);
+    void PCRecreateRenderResources(void);
+    void PCSetVideoMode(int width, int height, int refresh, int windowed);
+    extern int pc_app_active;
+    extern int nurndr_pixel_width;
+    extern int nurndr_pixel_height;
+    extern int PS2_VCNTR_X;
+    extern int PS2_VCNTR_Y;
+    extern int pc_config_table[];
+    extern int pc_depth_texture_supported;
+}
+
+/* Printed a message in a debug build. */
+static void FUN_005a91c0(const char *format, ...) {
+}
+
+D3DDISPLAYMODE *pc_mode_list[256];
+int pc_mode_format[256];
+int pc_mode_count;
+int pc_depth_texture_supported;
+
+extern "C" {
+    int pc_depth_texture_enabled;
+}
+
+int pc_extra_targets_supported;
+int pc_extra_targets_enabled;
+
+extern "C" {
+    extern int pc_shadow_map_supported;
+}
+
+extern int pc_shadow_map_enabled;
+int pc_feature_3513e3c;
+int pc_feature_3513dd0;
+
+/* The multisample types tried, by index. */
+int pc_multisample_table[4] = {0, 2, 4, 8};
+
+/* The frame timer's last whole second and the frames counted since. */
+float pc_frame_time;
+unsigned int pc_frame_counter;
+
+/* Builds the list of selectable resolutions from the modes: from the smallest at least
+ * 800x600 (640x480 before Vista) up, each next size larger in width, then in height. */
+void PCBuildResolutionList(D3DDISPLAYMODE *modes, int count, D3DDISPLAYMODE *modes2, int count2) {
+    int i;
+    int mode[256];
+    int n;
+    int x;
+
+    if (PcIsVistaOrLater()) {
+        mode[0] = PCFindDisplayMode(modes, count, 800, 600, 0, 0);
+    } else {
+        mode[0] = PCFindDisplayMode(modes, count, 640, 480, 0, 0);
+    }
+    n = 1;
+    while (1) {
+        i = PCFindDisplayMode(modes, count, modes[mode[n - 1]].Width, modes[mode[n - 1]].Height + 1, 1, 0);
+        if (i < 0) {
+            i = PCFindDisplayMode(modes, count, modes[mode[n - 1]].Width + 1, 0, 0, 0);
+        }
+        if (i == -1) {
+            break;
+        }
+        mode[n] = i;
+        n++;
+    }
+    for (i = 0; i < n; i++) {
+        x = mode[i];
+        pc_mode_list[i] = &modes[x];
+    }
+    pc_mode_count = n;
+}
+
+/* Finds the mode of a list that matches the width and height (exactly when the flag is set,
+ * else at least), preferring a refresh rate of 75, then the lowest rate, then the smallest
+ * size. Returns its index or -1. */
+int PCFindDisplayMode(D3DDISPLAYMODE *modes, int count, int width, int height, int exact_width, int exact_height) {
+    int height_ok;
+    int wok;
+    int bestHz;
+    int modeHeight;
+    int best_width;
+    int best_height;
+    int mode_width;
+    int i;
+    int bestIs;
+    int hz;
+    bestHz = 10000;
+    best_width = 10000;
+    best_height = 10000;
+    bestIs = -1;
+    for (i = 0; i < count; i++) {
+        mode_width = modes[i].Width;
+        modeHeight = modes[i].Height;
+        hz = modes[i].RefreshRate;
+        wok = exact_width ? (mode_width == width) : (mode_width >= width);
+        height_ok = exact_height ? (modeHeight == height) : (modeHeight >= height);
+        if (wok && height_ok) {
+            if (hz == 75 || (hz <= bestHz && bestHz != 75)) {
+                if (mode_width < best_width || (mode_width == best_width && modeHeight <= best_height)) {
+                    bestHz = hz;
+                    best_width = mode_width;
+                    best_height = modeHeight;
+                    bestIs = i;
+                }
+            }
+        }
+    }
+    return bestIs;
+}
+
+/* Reads the size, refresh rate and format of listed resolution i. */
+void PCGetResolution(int i, int *width, int *height, int *mode_format, int *format, int *refresh) {
+    *width = pc_mode_list[i]->Width;
+    *height = pc_mode_list[i]->Height;
+    *refresh = pc_mode_list[i]->RefreshRate;
+    *format = pc_mode_list[i]->Format;
+    *mode_format = pc_mode_format[i];
+}
+
+/* The same, through another function. */
+void PCGetResolutionEx(int i, int *width, int *height, int *mode_format, int *format, int *refresh) {
+    PCGetResolution(i, width, height, mode_format, format, refresh);
+}
+
+/* Frees the mode lists and releases the surfaces, the font, the device and Direct3D. */
+void PCDISPLAY::Shutdown(void) {
+    if (modes16 != NULL) {
+        delete modes16;
+        modes16 = NULL;
+    }
+    if (modes17 != NULL) {
+        delete modes17;
+        modes17 = NULL;
+    }
+    if (unknown_200 != NULL) {
+        unknown_200->Release();
+        unknown_200 = NULL;
+    }
+    if (unknown_1fc != NULL) {
+        unknown_1fc->Release();
+        unknown_1fc = NULL;
+    }
+    if (back_buffer != NULL) {
+        back_buffer->Release();
+        back_buffer = NULL;
+    }
+    if (depth_surface != NULL) {
+        depth_surface->Release();
+        depth_surface = NULL;
+    }
+    if (font != NULL) {
+        font->Release();
+        font = NULL;
+    }
+    d3dReleaseDevice();
+    if (d3d != NULL) {
+        d3d->Release();
+        d3d = NULL;
+    }
+}
+
+/* Sets whether the display is requested windowed. */
+void PCDISPLAY::SetRequestedWindowed(int windowed) {
+    requested_windowed = windowed;
+}
+
+/* Sets the requested size and refresh rate. */
+void PCDISPLAY::SetRequestedMode(int width, int height, int refresh) {
+    requested_width = width;
+    requested_height = height;
+    requested_refresh = refresh;
+}
+
+/* Selects the multisample type by index (an out of range index selects none). */
+void PCDISPLAY::SetMultisample(int index) {
+    if (index >= 4) {
+        index = 0;
+    }
+    multisample_type = multisample_types[index];
+    requested_multisample = index;
+}
+
+/* Creates the device, or after it was lost resets it, from the requested mode: sets up the
+ * present parameters (window, multisample, refresh rate), recreates the back buffer
+ * surfaces and the sampler and render state. */
+void PCDISPLAY::CreateOrResetDevice(void) {
+    int ks;
+    int hr;
+    int i;
+    D3DDISPLAYMODE *mode;
+    RECT rect;
+    DWORD a;
+    DWORD flags;
+    int oks;
+    D3DCAPS9 hwcaps;
+    int devtype;
+    oks = 1;
+    d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, &hwcaps);
+    pp.hDeviceWindow = pc_hwnd;
+    pp.Windowed = requested_windowed;
+    pp.EnableAutoDepthStencil = 1;
+    pp.Flags = 0;
+    pp.SwapEffect = 1;
+    pp.BackBufferCount = 1;
+    pp.PresentationInterval = 1;
+    multisample_index = requested_multisample;
+    pp.MultiSampleType = multisample_type;
+    pp.MultiSampleQuality = multisample_quality;
+    if (pp.Windowed) {
+        rect.left = 0;
+        rect.right = requested_width;
+        rect.bottom = requested_height;
+        rect.top = 0;
+        AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, 0);
+        rect.right -= rect.left;
+        rect.left = 0;
+        rect.bottom -= rect.top;
+        rect.top = 0;
+        MoveWindow(pc_hwnd, rect.left, rect.top, rect.right, rect.bottom, 1);
+        pp.BackBufferFormat = 0;
+        pp.BackBufferWidth = 0;
+        pp.BackBufferHeight = 0;
+        pp.FullScreen_RefreshRate = 0;
+    } else if (PCDeviceIsAbsent()) {
+        pp.BackBufferFormat = desktop_mode.Format;
+        pp.BackBufferWidth = requested_width;
+        pp.BackBufferHeight = requested_height;
+        pp.FullScreen_RefreshRate = requested_refresh;
+    } else {
+        mode = FindRefreshRate(requested_width, requested_height);
+        pp.BackBufferFormat = mode->Format;
+        pp.BackBufferWidth = mode->Width;
+        pp.BackBufferHeight = mode->Height;
+        pp.FullScreen_RefreshRate = mode->RefreshRate;
+        if (requested_refresh != 0) {
+            pp.FullScreen_RefreshRate = requested_refresh;
+        }
+    }
+    pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+    flags = 0;
+    if (pc_display.multithreaded) {
+        flags |= D3DCREATE_MULTITHREADED;
+    }
+    if (force_software) {
+        flags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    } else if (hwcaps.VertexShaderVersion >= 0xfffe0101) {
+        flags |= D3DCREATE_HARDWARE_VERTEXPROCESSING;
+    } else if (hwcaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) {
+        flags |= D3DCREATE_MIXED_VERTEXPROCESSING;
+    } else {
+        flags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    }
+    devtype = D3DDEVTYPE_HAL;
+    if (force_ref) {
+        devtype = D3DDEVTYPE_REF;
+    }
+    a = 0;
+    if (unknown_004 == 0) {
+        for (i = 0; i < 4; i++) {
+            if (pp.Windowed == 0) {
+                oks = 1;
+                if (d3d->CheckDeviceMultiSampleType(a, devtype, pp.BackBufferFormat, pp.Windowed, pc_multisample_table[i], NULL) < 0) {
+                    oks = 0;
+                } else if (d3d->CheckDeviceMultiSampleType(a, devtype, pp.AutoDepthStencilFormat, pp.Windowed, pc_multisample_table[i],
+                                                           NULL) < 0) {
+                    oks = 0;
+                }
+            } else {
+                oks = 0;
+            }
+            if (oks) {
+                multisample_types[i] = pc_multisample_table[i];
+            } else {
+                multisample_types[i] = 0;
+            }
+        }
+        multisample_type = pc_multisample_table[multisample_index];
+        pp.MultiSampleType = pc_multisample_table[multisample_index];
+        unknown_004 = 1;
+    }
+    if (pp.MultiSampleType) {
+        if (pp.Windowed == 0 && created) {
+            oks = 1;
+            if (d3d->CheckDeviceMultiSampleType(a, devtype, pp.BackBufferFormat, pp.Windowed, pp.MultiSampleType, NULL) < 0) {
+                oks = 0;
+            } else if (d3d->CheckDeviceMultiSampleType(a, devtype, pp.AutoDepthStencilFormat, pp.Windowed, pp.MultiSampleType, NULL) < 0) {
+                oks = 0;
+            }
+        } else {
+            oks = 0;
+        }
+        if (!oks) {
+            pp.MultiSampleType = 0;
+            multisample_type = 0;
+            multisample_index = 0;
+            requested_multisample = 0;
+        }
+    }
+    if (PCDeviceIsAbsent()) {
+        d3dCreateDevice(d3d, a, devtype, pp.hDeviceWindow, flags, &pp);
+        if (PCDeviceIsAbsent()) {
+            pp.BackBufferWidth = 640;
+            pp.BackBufferHeight = 480;
+            pp.FullScreen_RefreshRate = 60;
+            d3dCreateDevice(d3d, a, devtype, pp.hDeviceWindow, flags, &pp);
+            if (PCDeviceIsAbsent()) {
+                switch (d3d_result) {
+                    case 0x88760868:
+
+                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Lost d3d device. Application will now exit");
+                        break;
+                    case 0x8876086a:
+
+                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "d3d device unavailable. Application will now exit");
+                        break;
+                    case 0x8876017c:
+
+                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Out of Video Memory. Application will now exit");
+                        break;
+                    default:
+                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+
+                                                  "Failed to create d3d device. Application will now exit.\nError = 0x%x", d3d_result);
+                        break;
+                }
+            }
+            pc_display.pp.BackBufferWidth = 640;
+            pc_display.pp.BackBufferHeight = 480;
+            pc_config_table[0] = 640;
+            pc_config_table[1] = 480;
+            pc_config_table[2] = 60;
+        }
+        nurndr_pixel_width = pc_display.pp.BackBufferWidth;
+        nurndr_pixel_height = pc_display.pp.BackBufferHeight;
+        PS2_VCNTR_X = nurndr_pixel_width / 2;
+        PS2_VCNTR_Y = nurndr_pixel_height / 2;
+        CreateDefaultTargets();
+    } else if (pc_app_active) {
+        hr = PCDeviceTestCooperativeLevel();
+        if (hr < 0) {
+            switch (hr) {
+                case 0x88760868:
+                    break;
+                case 0x88760869:
+                    PCReleaseRenderResources();
+                    d3dReset(&pp);
+                    PCRecreateRenderResources();
+                    break;
+                case 0x88760827:
+
+                    FUN_005a91c0("Internal driver error. Application will now shut down. Please restart");
+                    SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
+                    break;
+                default:
+
+                    FUN_005a91c0("Unknown Error. Aplication will now shut down. Please restart");
+                    SendMessageA(pc_hwnd, WM_CLOSE, 0, 0);
+                    break;
+            }
+        } else {
+            PCReleaseRenderResources();
+            d3dReset(&pp);
+            nurndr_pixel_width = pc_display.pp.BackBufferWidth;
+            nurndr_pixel_height = pc_display.pp.BackBufferHeight;
+            PS2_VCNTR_X = nurndr_pixel_width / 2;
+            PS2_VCNTR_Y = nurndr_pixel_height / 2;
+            PCRecreateRenderResources();
+        }
+    } else {
+        ReleaseDefaultTargets();
+        CreateDefaultTargets();
+    }
+    d3dGetDeviceCaps(&caps);
+    ReleaseDefaultPoolResources();
+    d3dSetRenderTarget(0, GetBackBuffer());
+    d3dClear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
+    d3dPresent(NULL, NULL, NULL, NULL);
+    DetectFeatureSupport();
+    for (ks = 0; ks < 8; ks++) {
+        d3dSetSamplerState(ks, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+        d3dSetSamplerState(ks, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+        d3dSetSamplerState(ks, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    }
+    d3dSetRenderState(D3DRS_FILLMODE, fill_mode);
+    if (shader_model == 0) {
+        d3dSetSoftwareVertexProcessing(0);
+    }
+}
+
+/* Probes which render target and texture formats the device supports and turns off the
+ * features (depth textures, the extra float targets) it can't do. */
+void PCDISPLAY::DetectFeatureSupport(void) {
+    if (PCDeviceCheckFormat(D3DFMT_D24S8, D3DRTYPE_TEXTURE, D3DUSAGE_DEPTHSTENCIL) < 0) {
+        pc_depth_texture_supported = 0;
+        pc_depth_texture_enabled = 0;
+        pc_extra_targets_supported = 0;
+        pc_extra_targets_enabled = 0;
+        pc_shadow_map_supported = 0;
+        pc_shadow_map_enabled = 0;
+        pc_feature_3513e3c = 0;
+        pc_feature_3513dd0 = 0;
+    } else {
+        if (PCDeviceCheckFormat(D3DFMT_A16B16G16R16F, D3DRTYPE_TEXTURE, D3DUSAGE_RENDERTARGET) < 0 ||
+            PCDeviceCheckFormat(D3DFMT_A16B16G16R16F, D3DRTYPE_TEXTURE, D3DUSAGE_QUERY_FILTER) < 0 ||
+            PCDeviceCheckFormat(D3DFMT_A16B16G16R16F, D3DRTYPE_TEXTURE, D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING) < 0) {
+            pc_extra_targets_supported = 0;
+            pc_extra_targets_enabled = 0;
+        }
+        if (PCDeviceCheckFormat(D3DFMT_G16R16F, D3DRTYPE_TEXTURE, D3DUSAGE_RENDERTARGET) < 0) {
+            pc_extra_targets_supported = 0;
+            pc_extra_targets_enabled = 0;
+        }
+    }
+}
+
+/* Creates Direct3D, then reads the device caps. */
+void PCDISPLAY::InitializeFactory(void) {
+    d3d = Direct3DCreate9(32);
+    if (d3d == NULL) {
+        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Failed to initialize DirectX");
+    }
+    GetDeviceCaps();
+}
+
+/* Lists the display modes (formats 0x16 and 0x17), builds the resolution list, sets the
+ * video mode and the base render states, and creates the debug font. */
+void PCDISPLAY::InitializeAdapter(void) {
+    int i;
+    int j;
+    d3d->GetAdapterDisplayMode(0, &desktop_mode);
+    mode_count16 = pc_display.d3d->GetAdapterModeCount(0, D3DFMT_X8R8G8B8);
+    mode_count17 = pc_display.d3d->GetAdapterModeCount(0, 0x17);
+    modes16 = new D3DDISPLAYMODE[mode_count16];
+    modes17 = new D3DDISPLAYMODE[mode_count17];
+    for (i = 0; i < (int)mode_count16; i++) {
+        d3d->EnumAdapterModes(0, D3DFMT_X8R8G8B8, i, &modes16[i]);
+    }
+    for (j = 0; j < (int)mode_count17; j++) {
+        d3d->EnumAdapterModes(0, 0x17, j, &modes17[j]);
+    }
+    PCBuildResolutionList(modes16, mode_count16, modes17, mode_count17);
+    PCSetVideoMode(requested_width, requested_height, 0, requested_windowed);
+    d3dSetRenderState(D3DRS_ZENABLE, 1);
+    d3dSetRenderState(D3DRS_LIGHTING, 0);
+    d3dxCreateFont(14, 0, 0, 0, 0, 0, 0, 0, 0, "Arial", (void **)&font);
+}
+
+/* Releases the back buffer and depth surfaces and fetches them again from the device. */
+void PCDISPLAY::ReleaseDefaultPoolResources(void) {
+    if (back_buffer != NULL) {
+        back_buffer->Release();
+        back_buffer = NULL;
+    }
+    if (depth_surface != NULL) {
+        depth_surface->Release();
+        depth_surface = NULL;
+    }
+    if (unknown_200 != NULL) {
+        unknown_200->Release();
+        unknown_200 = NULL;
+    }
+    if (unknown_1fc != NULL) {
+        unknown_1fc->Release();
+        unknown_1fc = NULL;
+    }
+    d3dGetBackBuffer(0, 0, 0, &back_buffer);
+    d3dGetDepthStencilSurface(&depth_surface);
+}
+
+/* Lists the refresh rates (up to 95 Hz) the modes of that size offer; returns how many. */
+int PCDISPLAY::GetRefreshRates(int width, int height, int *rates) {
+    int n;
+    UINT i;
+    n = 0;
+    for (i = 0; i < mode_count16; i++) {
+        if (modes16[i].Width == width && modes16[i].Height == height && modes16[i].Format == D3DFMT_X8R8G8B8 &&
+            modes16[i].RefreshRate <= 95) {
+            rates[n] = modes16[i].RefreshRate;
+            n++;
+        }
+    }
+    return n;
+}
+
+/* The present parameters' full screen refresh rate. */
+int PCDISPLAY::GetField188(void) {
+    return pp.FullScreen_RefreshRate;
+}
+
+/* The back buffer, or the render texture's surface when the display isn't created. */
+IDirect3DSurface9 *PCDISPLAY::GetBackBuffer(void) {
+    if (IsCreated()) {
+        return back_buffer;
+    }
+    return render_surface;
+}
+
+/* The back-buffer sized render target, unless the device is being created. */
+IDirect3DTexture9 *PCDISPLAY::GetRenderTexture(void) {
+    if (IsCreated()) {
+        return NULL;
+    }
+    return render_texture;
+}
+
+/* Without a created display, makes the back-buffer sized render texture and its surface. */
+void PCDISPLAY::CreateDefaultTargets(void) {
+    if (!IsCreated()) {
+        d3dCreateTexture(pp.BackBufferWidth, pp.BackBufferHeight, 1, D3DUSAGE_RENDERTARGET, pp.BackBufferFormat, D3DPOOL_DEFAULT,
+                         (void **)&render_texture);
+        if (render_texture != NULL) {
+            render_texture->GetSurfaceLevel(0, &pc_display.render_surface);
+        }
+    }
+}
+
+void PCDISPLAY::ReleaseDefaultTargets(void) {
+    if (render_surface != NULL) {
+        render_surface->Release();
+        render_surface = NULL;
+    }
+    if (render_texture != NULL) {
+        render_texture->Release();
+        render_texture = NULL;
+    }
+}
+
+void PCDISPLAY::SetCreated(int value) {
+    created = value;
+}
+
+int PCDISPLAY::IsCreated(void) {
+    if (created == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Selects a multisample type by index when the display is created. */
+int PCDISPLAY::SetMultisampleChecked(int index) {
+    if (index >= 4 || created == 0) {
+        return 0;
+    }
+    SetMultisample(index);
+    return 1;
+}
+
+/* Whether the multisample type of that index is supported (none always is). */
+int PCDISPLAY::SupportsMultisample(int index) {
+    if (index >= 4 || created == 0) {
+        return 0;
+    }
+    if (index == 0) {
+        return 1;
+    }
+    return multisample_types[index] != 0;
+}
+
+/* Reads the HAL device caps from Direct3D. */
+void PCDISPLAY::GetDeviceCaps(void) {
+    d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, &caps);
+}
+
+/* Restarts the frame timing. */
+void PCDISPLAY::ResetFrameTimer(void) {
+    LARGE_INTEGER counter;
+    timer_234 = 0.0f;
+    timer_23c = 0;
+    timer_238 = 0.5f;
+    timer_244 = 0.0f;
+    frame_time = 0.0f;
+    frame_rate = 0.0f;
+    QueryPerformanceFrequency(&timer_frequency);
+    QueryPerformanceCounter(&counter);
+    timer_240 = (double)counter.QuadPart / timer_frequency.QuadPart;
+    timer_230 = timer_240;
+    timer_now = 1.0f / 60.0f;
+    timer_delta = 1.0f / 60.0f;
+    timer_fps = 1.0f;
+    QueryPerformanceCounter(&timer_last);
+    timer_244 = (double)counter.QuadPart / timer_frequency.QuadPart;
+    UpdateFrameTimer();
+}
+
+/* Measures the last frame: its time, and the frame rate over each second. */
+void PCDISPLAY::UpdateFrameTimer(void) {
+    float spt;
+    LARGE_INTEGER delta;
+    LARGE_INTEGER now;
+    LARGE_INTEGER freq;
+    QueryPerformanceFrequency(&freq);
+    spt = 1.0f / freq.QuadPart;
+    QueryPerformanceCounter(&now);
+    delta.QuadPart = now.QuadPart - timer_last.QuadPart;
+    timer_last = now;
+    timer_now = now.QuadPart * spt;
+    timer_delta = delta.QuadPart * spt;
+    pc_frame_counter++;
+    if (timer_now - pc_frame_time > 1.0f) {
+        timer_fps = pc_frame_counter / (timer_now - pc_frame_time);
+        pc_frame_time = timer_now;
+        pc_frame_counter = 0;
+    }
+    frame_time = timer_delta;
+    frame_rate = timer_fps;
+}
