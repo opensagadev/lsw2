@@ -18,8 +18,10 @@ typedef struct TERSURFACE_s {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern TERSURFACE TerSurface[];
-    void InitSurfaceInfo(GAMEOBJECT *object);
+    extern TERSURFACE TerSurface[32];
+    extern TERSURFACE g_unk00645730[32]; /* the water layers */
+    void InitSurfaceInfo(void);
+    void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height);
     int SetObjOnSurface(GAMEOBJECT *object, int mode);
 #ifdef __cplusplus
 }

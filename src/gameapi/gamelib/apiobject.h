@@ -216,6 +216,13 @@ extern "C" {
 #endif
     extern int pc_hw_feature_10;
     void dummyFunc(void);
+    struct GameObject_s *APIObjectCreate(struct APIOBJECTSYS *system);
+    void APIObjectDestroy(struct APIOBJECTSYS *system, struct GameObject_s *object);
+    void APIObjectDestroyAll(struct APIOBJECTSYS *system);
+    int APIObjectCollision2D(struct APIOBJECT_s *first_input, struct APIOBJECT_s *second_input);
+    void APIObjectCollisions(int count, struct APIOBJECT_s **objects, NUVEC *minimums, NUVEC *maximums,
+                             int (*collide)(struct APIOBJECT_s *, struct APIOBJECT_s *));
+    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void APIObjectRegisterAnimRedirect(int (*callback)(CHARACTERANIM_CONFIG *, char *));
     void APILoadCharacterModels(APICHARACTERMODELLIST *list, int area_animation, VARIPTR *buffer, VARIPTR buffer_end, int area_models);
     void APIDumpCharacterModels(int mode);

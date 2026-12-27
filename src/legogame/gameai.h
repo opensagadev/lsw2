@@ -8,6 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    void AICreatureResumeScript(GAMEOBJECT *object);
 #include "gameapi/ai/aisys/aisys.h"
 #ifdef __cplusplus
 }

@@ -11,8 +11,11 @@
 #include "legoapi/world.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/game_obj.h"
 #include "legogame/torpedo.h"
 #include "legogame/players.h"
+#include "legogame/move.h"
+#include "legogame/creature.h"
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
@@ -130,10 +133,7 @@ extern "C" {
     extern float DEFAULTFPS;
     extern float g_unk037519cc;
     extern NUVEC ShadNorm;
-    extern u16 temp_xrot;
-    extern u16 temp_zrot;
     extern NUVEC v000;
-    extern NUVEC v010;
     extern float animduration_blendouttime;
     extern float TOGGLEHOLDTIME;
     extern float g_unk00641010;
@@ -193,14 +193,10 @@ extern "C" {
     void FUN_00431b00(GAMEOBJECT *obj);
     int FUN_00498850(GAMEOBJECT *obj, int);
     void ResetCode(GAMEOBJECT *obj);
-    GAMEOBJECT *FUN_0043f410(void);
-    int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     float BuildItMul(GAMEOBJECT *obj);
     void AutoWeaponOnOff(GAMEOBJECT *obj);
     void AddFootSteps(GAMEOBJECT *obj);
     void APIObjectVelocities(GAMEOBJECT *obj);
-    void GameObjectOrigin(GAMEOBJECT *obj);
-    float GetVehicleHoverHeight(GAMEOBJECT *obj, int);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *obj);
     void Draw3DObjectMtx(int object, NUMTX *mtx);
     int MatrixReflection(NUMTX *mtx, int mode, float height, NUMTX *reflection);
@@ -223,17 +219,12 @@ extern "C" {
     void ReleaseEat(GAMEOBJECT *obj);
     void ReleaseBuildIt(GAMEOBJECT *obj, int);
     void ReleasePush(GAMEOBJECT *obj);
-    void ReleaseTakeOver(GAMEOBJECT *obj);
     void ResetForceGlow(PLAYERPACKET *packet);
     void NewTerrPlatformsOff(void);
     void GetSurfaceInfo(GAMEOBJECT *obj, int, float height);
     unsigned char UnderWater(GAMEOBJECT *obj);
     unsigned char IntersectWater(GAMEOBJECT *obj);
-    void KillGameObject(GAMEOBJECT *obj, int how);
-    void RemoveGameObject(GAMEOBJECT *obj);
-    void ScaleGameObject(GAMEOBJECT *obj);
     GAMEOBJECT *GetNamedGameObject(AISYS *aisys, char *name);
-    void LightGameObject(GAMEOBJECT *obj);
     void DrawForceGlowSprite(NUVEC *position, float radius, int model, float alpha);
     void DrawSnakeBody(GAMEOBJECT *obj);
     void AddToAIGroup(AIGROUP *group, APIOBJECT *obj);
@@ -722,7 +713,7 @@ extern "C" void InitPlayerShadow(GAMEOBJECT *obj) {
         GetSurfaceInfo(obj, 0, height);
         obj->player.surface_flag8_scale = 0.0f;
         obj->floor_surface = 0;
-        obj->player.unknown_6a5[0] = 0;
+        obj->player.raw_surface = 0;
         obj->surface_normal = v010;
     }
     obj->in_water = UnderWater(obj);
@@ -1329,7 +1320,7 @@ extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
 
 static void FUN_0041e6c0(GAMEOBJECT *obj) {
     obj->floor_surface = 0;
-    obj->player.unknown_6a5[0] = 0;
+    obj->player.raw_surface = 0;
     obj->surface_normal = v010;
     obj->water_height = NO_TERRAIN;
     obj->ground_layer = -1;
@@ -2498,7 +2489,7 @@ extern "C" GAMEOBJECT *AddCreature(int id, int takeover) {
     if (apicharsys->playermodelids[id] == -1) {
         return NULL;
     }
-    obj = FUN_0043f410();
+    obj = AddGameObject();
     if (!obj) {
         return NULL;
     }

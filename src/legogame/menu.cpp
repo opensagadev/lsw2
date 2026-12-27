@@ -68,7 +68,6 @@ extern "C" {
     extern float DEBUGMENUSCALE;
     extern float NEWGAMEMENUY;
     extern unsigned char Old_Game;
-    extern int BonusArea;
     extern char *characterbuffer_ptr;
     extern int characterbuffer_end;
     extern int new_level_from_menu;

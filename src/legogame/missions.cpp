@@ -14,6 +14,7 @@ extern "C" {
 #include "legoapi/timing.h"
 #include "legoapi/utilities.h"
 #include "legogame/game.h"
+#include "legogame/game_obj.h"
 #include "legogame/hub.h"
 #include "legogame/missions.h"
 
@@ -46,7 +47,6 @@ extern "C" {
 
     void TurnCheatsOff(int a);
     void SetBonusWinner(int winner);
-    GAMEOBJECT *FindGameObject(int id, int a, int b, int c, int d);
 }
 
 extern "C" void EndMissionsMenu(void) {

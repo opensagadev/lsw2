@@ -13,6 +13,13 @@ extern "C" {
 #endif
 
     extern NUVEC v000;
+    extern NUVEC v010;
+    /* What FindAnglesZX and FindAnglesXY found. */
+    extern u16 temp_xrot;
+    extern u16 temp_yrot;
+    extern u16 temp_zrot;
+    extern NUVEC v001;
+    extern struct nunrand_s GAMERAND;
 
     int qrand(void);
     int RotDiff(u16 current, u16 target);

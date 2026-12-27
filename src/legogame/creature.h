@@ -2,6 +2,7 @@
 #define CREATURE_H
 
 #include "legoapi/gameobject.h"
+#include "legogame/game_obj.h"
 #include "legoapi/world.h"
 
 #ifdef __cplusplus
@@ -16,6 +17,7 @@ extern "C" {
     void SnapCreaturePos(GAMEOBJECT *obj, NUVEC *position, int yrot, AIPATHINFO *pathinfo, int on_surface);
     void ResetPlayerMoves(GAMEOBJECT *obj);
     void ClearPlayerContext(GAMEOBJECT *object, int unknown);
+    void ResetPlayerPacket(PLAYERPACKET *packet, CHARACTERDATA *character);
     void ResetPlayerContexts(PLAYERPACKET *player);
     void InitAICreatures(AISYS *aisys);
     void ResetAICreatures(AISYS *aisys);
@@ -26,10 +28,14 @@ extern "C" {
     void ResetRumble(RUMBLE_PACKET_RESOURCE *rumble);
     void PortalCreature(GAMEOBJECT *obj, int on, int flag, i16 room);
     void ResetCode(GAMEOBJECT *obj);
-    void GameObjectOrigin(GAMEOBJECT *obj);
     extern int g_unk0066a380; /* no creatures are added while it is set */
 #ifdef __cplusplus
 }
+#endif
+
+#ifdef __cplusplus
+/* The hitpoints a player that left had. */
+extern unsigned char g_unk03713108[8];
 #endif
 
 #endif

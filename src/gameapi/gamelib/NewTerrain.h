@@ -136,6 +136,9 @@ extern "C" {
     extern NUVEC ShadRoofNorm;
     extern NUVEC EShadNorm;
     extern NUVEC EShadRoofNorm;
+    /* The water and the roof that the last NewShadowEx found, 2000000 for none. */
+    extern float EShadY;
+    extern float TerrainShadowHeight;
 
     extern struct TERRAIN_SET *CurrentTerrain;
 
@@ -151,6 +154,8 @@ extern "C" {
     void NewTerrPlatformsOff(void);
     int ShadowInfo(void);
     int EShadowInfo(void);
+    int ShadowRoofInfo(void);
+    int NewShadowOnPlatform(void);
 
 #ifdef __cplusplus
 }

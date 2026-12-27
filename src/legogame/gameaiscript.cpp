@@ -62,7 +62,6 @@ extern "C" {
     extern float ObstacleCamEnd;
     extern float ObstacleCamBlendOutTime;
     int TakeOverGameObject(GAMEOBJECT *object, GAMEOBJECT *target, int unknown_1, int unknown_2);
-    void ReleaseTakeOver(GAMEOBJECT *object);
     void RegisterTakeOverObject(GAMEOBJECT *object);
     void SetLevPickupFlag(int pickup);
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
@@ -2602,7 +2601,7 @@ int Action_SnapToLocator(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
             object->last_safe_position = object->position;
             object->ai_update_position = object->position;
             object->velocity = v000;
-            InitSurfaceInfo(object);
+            InitPlayerShadow(object);
             if (check_terrain != 0) {
                 SetObjOnSurface(object, 0);
             }
@@ -2849,7 +2848,7 @@ int Action_SnapToPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
             object->last_safe_position = object->position;
             object->ai_update_position = object->position;
             object->velocity = v000;
-            InitSurfaceInfo(object);
+            InitPlayerShadow(object);
             if (check_terrain != 0) {
                 SetObjOnSurface(object, 0);
             }
@@ -2902,7 +2901,7 @@ int Action_SnapToOrigin(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     object->last_safe_position = object->position;
     object->ai_update_position = object->position;
     object->velocity = v000;
-    InitSurfaceInfo(object);
+    InitPlayerShadow(object);
     if (check_terrain != 0) {
         SetObjOnSurface(object, 0);
     }
@@ -3016,7 +3015,7 @@ int Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                 object->last_safe_position = object->position;
                 object->ai_update_position = object->position;
                 object->velocity = v000;
-                InitSurfaceInfo(object);
+                InitPlayerShadow(object);
                 SetObjOnSurface(object, 0);
             }
             if (party == 0) {

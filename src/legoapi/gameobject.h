@@ -101,7 +101,7 @@ typedef struct PLAYERPACKET {
     };
 
     NUVEC glow_position;                   /* 0x4a4 */
-    unsigned char unknown_4b0[0xc];        /* 0x4b0 */
+    NUVEC unknown_4b0;                     /* 0x4b0 */
     NUVEC attack_target_position;          /* 0x4bc */
     NUVEC attack_target_velocity;          /* 0x4c8 */
     struct GAMEPAD *pad;                   /* 0x4d4 */
@@ -289,7 +289,8 @@ typedef struct PLAYERPACKET {
     unsigned char unknown_6a2;     /* 0x6a2 */
     unsigned char combo_style;     /* 0x6a3 */
     signed char tag_player_index;  /* 0x6a4 */
-    unsigned char unknown_6a5[2];  /* 0x6a5 */
+    unsigned char raw_surface;     /* 0x6a5, as ShadowInfo gives it */
+    unsigned char unknown_6a6;     /* 0x6a6 */
     signed char blade_index;       /* 0x6a7 */
     unsigned char unknown_6a8[4];  /* 0x6a8, 0xff at a reset */
 } PLAYERPACKET;
@@ -566,6 +567,7 @@ typedef struct GameObject_s {
             unsigned int can_take_over : 1;
             unsigned int : 2;
             unsigned int can_be_carried : 1;
+            unsigned int flags_ef0_bit_31 : 1;
         };
     };
 

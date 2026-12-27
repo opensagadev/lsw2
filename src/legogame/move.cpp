@@ -40,6 +40,8 @@ extern "C" {
 #include "legoapi/world.h"
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
+#include "legogame/creature.h"
+#include "legogame/game_obj.h"
 #include "legogame/gamecam.h"
 #include "legogame/speederchase.h"
 #include "legogame/motion.h"
@@ -156,7 +158,6 @@ extern "C" {
     extern NUVEC buck_offset;
     extern float buck_jump_factor;
     extern float buck_jump_time_mul;
-    extern int VehicleArea;
     extern int disable_narrow_socks;
     extern float ALLOWJUMPTIME;
     extern int g_unk0064d2dc;
@@ -185,14 +186,12 @@ extern "C" {
     extern float ComboOpponent_Range2;
     extern struct numtl_s *ropemtl;
 
-    int GameObjectNearFloor(GAMEOBJECT *object, float *distance);
     void ClearPlayerContext(GAMEOBJECT *object, int release_takeover);
     void ResetPlayerContexts(PLAYERPACKET *packet);
     void NewBuzzFrames(void *pad, int frames);
     void PlayJumpSfx(GAMEOBJECT *object, int type);
     void PlayLandSfx(GAMEOBJECT *object, int type);
     void AddExplosion(NUVEC *position, float radius, float duration, GAMEOBJECT *object, int player_index, int type);
-    void GameObjectOrigin(GAMEOBJECT *object);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
     void AICreatureResumeScript(GAMEOBJECT *object);
     void ResetForceLineOfSight(GAMEOBJECT *object);

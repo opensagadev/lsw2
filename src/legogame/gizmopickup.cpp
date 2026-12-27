@@ -39,9 +39,7 @@ extern "C" {
 extern "C" {
     extern int MissionMode;
     extern float Fade;
-    extern NUVEC v010;
     extern unsigned char LevPickup[128];
-    extern int BonusArea;
     extern int VehicleArea;
     extern int BlowUpMiniKitArea;
     extern int Level;
@@ -66,8 +64,6 @@ extern "C" {
     extern float cointotal_x[2];
     extern signed char (*adtab)[4];
     extern int adaptivedifficulty;
-    extern u16 temp_xrot;
-    extern u16 temp_zrot;
 
     int AddGameDebris(APIDEBRISSYS *system, int type, NUVEC *position);
     int ParticlesPerSecond(float rate, float time);

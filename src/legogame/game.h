@@ -87,6 +87,12 @@ extern "C" {
     extern int disable_narrow_socks;
     extern float drop_back_in_timer;
     extern int FreePlay;
+    extern int VehicleArea;
+    extern int g_unk036f60d0;
+    extern int g_unk0066b91c;
+    extern float g_unk038a7460; /* the least y of the normal of a floor that one stands on */
+    extern int BonusArea;
+    extern int LevSafePlatID[2];
     extern int NextArea_FreePlay;
     extern int SuperStory;
     extern int UsePlayerList;
@@ -111,7 +117,7 @@ extern "C" {
     float GameSetMusicVolume(OPTIONSSAVE *options);
     void ReCalculateCompletionPoints(void);
     void UpdateGameComplete(void);
-    int DropOut(int player, int effect, int force);
+    void DropOut(int player, int resume, int force);
 #ifdef __cplusplus
 }
 #endif

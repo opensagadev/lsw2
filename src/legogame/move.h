@@ -11,6 +11,11 @@ extern "C" {
     int ZapTarget(GAMEOBJECT *object);
     void EatVictim(GAMEOBJECT *object);
     void ReleaseEat(GAMEOBJECT *);
+    void ReleaseTakeOver(GAMEOBJECT *object);
+    void StartDropOut(GAMEOBJECT *object);
+    void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim);
+    float GetVehicleHoverHeight(GAMEOBJECT *object, float *offset);
+    void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object);
 #ifdef __cplusplus
 }
 #endif

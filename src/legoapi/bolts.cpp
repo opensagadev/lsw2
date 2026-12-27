@@ -1,5 +1,6 @@
 // from saga-pc src/legoapi/bolts.cpp
 #include "legoapi/bolts.h"
+#include "legoapi/fx.h"
 #include "legoapi/spinners.h"
 #include "legoapi/world.h"
 #include "legoapi/audio.h"
@@ -47,7 +48,6 @@ extern "C" {
     int LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center, float radius_squared);
     int SphereSphereOverlapScaleY(NUVEC *position_a, float radius_a, float y_radius_a, NUVEC *position_b, float radius_b, float y_radius_b);
     int AddGameDebris(struct APIDEBRISSYS *system, int type, NUVEC *position);
-    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     void ThermalDetonate(NUVEC *position);
     int TerrainPlatId(void);
     int FUN_00434c10(GAMEOBJECT *owner, NUVEC *points, int count, float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, int how,

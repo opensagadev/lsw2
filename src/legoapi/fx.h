@@ -11,6 +11,7 @@ extern "C" {
     extern struct TERRAIN_SET *CurrentTerrain;
     int AddGameDebrisMom(APIDEBRISSYS *, int, NUVEC *, int, NUVEC *);
     extern struct APIDEBRISSYS *perm_debrissys;
+    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     int FindGameDebris(APIDEBRISSYS *, char *);
 #ifdef __cplusplus
 }

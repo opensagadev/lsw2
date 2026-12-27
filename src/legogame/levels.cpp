@@ -16,6 +16,7 @@
 #include "legoapi/tubes.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/game_obj.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
 #include "legogame/gizmopickup.h"
@@ -50,7 +51,6 @@ extern "C" {
     extern CHARACTERDATA CDataList[];
 
     void AddGameMsgCount(NUVEC *position, int count, int total, unsigned char red, unsigned char green, unsigned char blue);
-    GAMEOBJECT *FindGameObject(int character, int unknown_1, int unknown_2, int unknown_3, int unknown_4);
     GAMEOBJECT *GetNamedGameObject(AISYS *system, char *name);
     GAMEOBJECT *ActivateCharacter(char *name, int unknown_1, int unknown_2);
     void DeactivateCharacter(char *name);
@@ -211,7 +211,6 @@ extern "C" {
                     float unknown_3, float length);
     float VehicleTurnOrLoopOffset(GAMEOBJECT *object);
     void APIObjectVelocities(GAMEOBJECT *object);
-    void GameObjectOrigin(GAMEOBJECT *object);
 
     extern int g_unk0064bb68;
     extern int g_unk0066a264;
@@ -241,7 +240,6 @@ extern "C" {
     void KillBossCompleteLevel(int character, int lock, float time);
     void KillBossNewLevel(int character, int lock, float time, int level);
     OBSTACLE *FUN_004ae1d0(WORLDINFO *world, int chain, int phase, int *count);
-    extern int LevSafePlatID[2];
     extern int g_unk00669e3c;
     extern int g_unk00669dec;
     extern int g_unk0370778c;
@@ -249,11 +247,8 @@ extern "C" {
     extern float g_unk00646644;
     extern float g_unk00646648;
     extern float g_unk0064664c;
-    GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *not_this, int flags, float radius, float y_radius, int unknown_1,
-                                      int unknown_2, int unknown_3, int *unknown_4, int unknown_5, void *test);
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
-    void AddPartDebris(struct partdebrissys_s *system, int type, NUVEC *position);
     extern int g_unk0066a284;
     extern float g_unk00646660;
     extern float g_unk00646664;
@@ -298,7 +293,6 @@ extern "C" {
     void TurnCheatsOff(int unknown);
     int IsSRHacked1(void);
     void InitLevVehicle(int character, char *name);
-    void KillGameObject(GAMEOBJECT *object, int how);
     void PartCollide_3D(PART *part);
 
     void BuildIt_SetToEnd(GIZBUILDIT *buildit);
