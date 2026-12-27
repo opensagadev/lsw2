@@ -33,6 +33,7 @@ void SmartTextEx2(unsigned char *txt, float x, float y, float z, float scalex, f
 void Text3D(char *text, float x, float y, float z, float x_scale, float y_scale, float z_scale, unsigned int alignment, unsigned char red,
             unsigned char green, unsigned char blue);
 void MessageBoxInitMtl(void);
+NUQFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buff, VARIPTR *buffend, int plane);
 void SmartTextSetFont(void *font);
 void SetGameFont(void *font);
 void SetQFont2D(void);

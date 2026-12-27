@@ -140,17 +140,15 @@ extern int dme_rgb;
 extern int dme_align;
 extern unsigned char dme_r, dme_g, dme_b;
 extern int menu_flash;
-extern float menu_pulsate;
 
 /* A colour channel between the two flash colours, by how far the pulse is. */
-#define PULSE(a, b) ((int)((float)(a) * (1.0f - menu_pulsate) + (float)(b) * menu_pulsate))
 
 void MenuSmartTextEx(unsigned char *txt, float x, float y, float z, float scalex, float scaley, float scalez, int align, unsigned char r,
                      unsigned char g, unsigned char b, float maxwidth, int maxlines, MESSAGEBOX *messagebox, int dummy, int alpha);
 void MenuText3DEx(unsigned char *txt, float x, float y, float z, float scalex, float scaley, float scalez, int align, unsigned char r,
                   unsigned char g, unsigned char b, unsigned char a);
-void MenuInitialise(MENUFNINFO *gamemenus, int numgamemenus, int Languages, void (*fn)(float x, float y, int highlight, int slot),
-                    int fadeenabled, int shadowenabled);
+void MenuInitialise(MENUFNINFO *gamemenus, int numgamemenus, int Languages, void (*fn)(MENU *menu, float y), int fadeenabled,
+                    int shadowenabled);
 void MenuSetColours(unsigned char normalr, unsigned char normalg, unsigned char normalb, unsigned char entryr, unsigned char entryg,
                     unsigned char entryb, unsigned char headerr, unsigned char headerg, unsigned char headerb, unsigned char warnr,
                     unsigned char warng, unsigned char warnb, unsigned char flash0r, unsigned char flash0g, unsigned char flash0b,
