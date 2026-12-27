@@ -2058,7 +2058,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
     float turn;
     float t;
     u16 angle;
-    int tilt;
+    u16 tilt;
     int i;
     int j;
     int i_obj;
@@ -2138,16 +2138,16 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                             if (obstacle->activation_time < 0.0f) {
                                 obstacle->activation_time = 0.0f;
                             }
-                            t = NuFdiv(obstacle->activation_time, g_unk0064d5b4);
-                            if (t > 1.0f) {
-                                t = 1.0f;
-                            } else if (t < 0.0f) {
-                                t = 0.0f;
+                            turn = NuFdiv(obstacle->activation_time, g_unk0064d5b4);
+                            if (turn > 1.0f) {
+                                turn = 1.0f;
+                            } else if (turn < 0.0f) {
+                                turn = 0.0f;
                             }
-                            turn = 1.0f - t;
-                            helmet_matrix._31 += (g_unk0064d5c0 * turn) + (g_unk0064d5c4 * t);
+                            t = 1.0f - turn;
+                            helmet_matrix._31 += g_unk0064d5c0 * t + g_unk0064d5c4 * turn;
                             helmet_matrix._31 += g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
-                            scale.x = scale.y = scale.z = (g_unk0066ac18 * t) + turn;
+                            scale.x = scale.y = scale.z = (g_unk0066ac18 * turn) + t;
                             NuMtxPreScale(&helmet_matrix, &scale);
                         } else if (distance < g_unk0064d5c8) {
                             helmet_matrix._31 += g_unk0064d5c0;
@@ -2156,7 +2156,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                                 t = 1.0f;
                             }
                             helmet_matrix._31 +=
-                                (1.0f - t) * g_unk0064d5cc * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
+                                (g_unk0064d5cc * (1.0f - t)) * NU_SIN_LUT_F(g_unk0064d5d0 * GameTimer.time_elapsed * 32768.0f);
                         }
                         source = NuSpecialGetDrawMtx(&obstacle->anim_set->objects->special);
                         if (source) {
@@ -2217,7 +2217,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                     (obstacle->level_pickup == 0xff || !(obstacle->level_pickup & 0x20) || !LevPickup[obstacle->level_pickup & 0x1f])) {
                     NuMtxSetScale(&matrix, &scale);
                     NuMtxRotateY(&matrix, angle);
-                    NuMtxRotateX(&matrix, (u16)tilt);
+                    NuMtxRotateX(&matrix, tilt);
                     if (((OBSTACLEOBJECT *)object->data)->flags & 0x80) {
                         NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&object->special));
                     } else {

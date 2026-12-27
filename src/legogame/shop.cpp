@@ -1106,7 +1106,6 @@ int CodeMenu(MENU *menu) {
             if (ShopColumn >= 6) {
                 ShopColumn = 5;
             }
-            ShopCodeValid = 0;
             if (!ShopUserCode[ShopColumn]) {
                 ShopCodeCharacter = 0;
             } else {
@@ -1196,9 +1195,9 @@ int CodeMenu(MENU *menu) {
                     }
                     ShopCheatName = CharItems[i].name;
                 } else if (i < extracheatix) {
-                    index = i - extracheatix + SHOPEXTRAS;
-                    if (!(Game.extra_purchased_bits & (1 << index))) {
+                    if (!(Game.extra_purchased_bits & (1 << (i - extracheatix + SHOPEXTRAS)))) {
                         int area;
+                        index = i - extracheatix + SHOPEXTRAS;
 
                         Game.extra_purchased_bits |= 1 << index;
                         ExtraItems[index].unlocked = 1;
@@ -1223,10 +1222,10 @@ int CodeMenu(MENU *menu) {
                 ShopCheatTimer = g_unk0064f454;
             }
         } else if (menu->CANCEL) {
-            ShopSlideTimer = 0.125f;
             ShopCodeValid = 0;
             ShopCodeCharacter = 0;
             ShopEaseSubIn = -1;
+            ShopSlideTimer = 0.125f;
             ShopExit = 1;
             PlaySfx("MenuBack", NULL);
         }

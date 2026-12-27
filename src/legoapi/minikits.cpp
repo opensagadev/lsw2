@@ -181,18 +181,19 @@ extern "C" void PickupMiniPiece(NUVEC *position) {
 extern "C" void DrawMiniKitCount(float time, float scale, int count, int total) {
     char text[32];
     float y;
+    float size;
     if (!(time <= 0.0f)) {
-        y = KITPOS2Y + (KITPOSY - KITPOS2Y) * NU_SIN_LUT((int)(time * 16384.0f));
+        y = ((KITPOSY - KITPOS2Y) * NU_SIN_LUT((int)(time * 16384.0f))) + KITPOS2Y;
         if (WORLD->level_objects[0x1f0].active) {
-            int y_rotation = (int)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f * 65536.0);
+            int y_rotation = (int)((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
             int x_rotation = (int)(NU_SIN_LUT(y_rotation * 2) * 1820.0f);
-            scale = PANEL_MINIKITSCALE * scale;
-            DrawPanel3DObjectNoAlpha(0.0f, PANEL_MINIKITY + y, 1.0f, scale, scale, scale, x_rotation, y_rotation, 0,
+            size = PANEL_MINIKITSCALE * scale;
+            DrawPanel3DObjectNoAlpha(0.0f, PANEL_MINIKITY + y, 1.0f, size, size, size, x_rotation, y_rotation, 0,
                                      &WORLD->level_objects[0x1f0].special, 2);
         }
         sprintf(text, "%i/%i", count, total);
-        scale = PANEL_MINIKITCOUNTSCALE * scale;
-        Text3D(text, 0.0f, PANEL_MINIKITCOUNTY + y, 1.0f, scale, scale, scale, 0, 255, 0, 127);
+        size = PANEL_MINIKITCOUNTSCALE * scale;
+        Text3D(text, 0.0f, PANEL_MINIKITCOUNTY + y, 1.0f, size, size, size, 0, 255, 0, 127);
     }
 }
 

@@ -52,7 +52,7 @@ extern "C" {
                               float frame_time, NUMTX *output_matrices, void (*footprint_callback)(void *, GAMEOBJECT *, int, int),
                               APIDEBRISSYS *debris_sys);
     int FindPlatInst(int instance);
-    int GetInputAngle(GAMEOBJECT *object, GAMEPAD *pad);
+    u16 GetInputAngle(GAMEOBJECT *object, GAMEPAD *pad);
     int MatrixReflection(NUMTX *matrix, int axis, float plane, NUMTX *result);
     int MatrixReflectionVU0_AXISY(NUMTX *matrix, float plane, NUMTX *result);
     void NewTerrPlatformsOff(void);

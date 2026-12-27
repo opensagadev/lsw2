@@ -175,7 +175,6 @@ extern "C" void PartStop_Flickerer(PART *part) {
 }
 
 extern "C" int PartDraw_Flickerer(PART *part) {
-    NUMTX matrix;
     int draw = 1;
     if (part->lifeleft > 0.0f && GameTimer.update_count % 6 >= 3) {
         float limit = 2.0f;
@@ -187,7 +186,7 @@ extern "C" int PartDraw_Flickerer(PART *part) {
         }
     }
     if (part->id == 0 && WORLD->level_objects[0x20c].active && WORLD->level_objects[0x20d].active) {
-        matrix = part->mtx;
+        NUMTX matrix = part->mtx;
         if (draw) {
             NuSpecialDrawAt(&WORLD->level_objects[0x20c].special, &matrix);
         } else {
@@ -508,6 +507,7 @@ extern "C" void ResetMinikitPickupIDs(WORLDINFO *world) {
 
 extern "C" void ResetPickups(WORLDINFO *world) {
     int i;
+    int j;
     int first;
     int active;
     if (!world->unknown_10cc) {
@@ -528,9 +528,9 @@ extern "C" void ResetPickups(WORLDINFO *world) {
             for (i = 0; i != PICKUP_TYPE_MINIKIT; i++) {
                 first += world->pickup_type_count[i];
             }
-            for (i = 0; i < world->pickup_type_count[PICKUP_TYPE_MINIKIT]; i++) {
-                if ((1 << i) & world->level_progress->minikits_taken) {
-                    world->level_progress->pickups_taken[(first + i) / 64] |= (u64)1 << ((first + i) % 64);
+            for (j = 0; j < world->pickup_type_count[PICKUP_TYPE_MINIKIT]; j++) {
+                if ((1 << j) & world->level_progress->minikits_taken) {
+                    world->level_progress->pickups_taken[(first + j) / 64] |= (u64)1 << ((first + j) % 64);
                 }
             }
             FUN_004b9880(world->pickups, world->level_progress->pickups_taken, WORLD->pickup_count);
@@ -1187,19 +1187,24 @@ extern "C" void AddPickups(int coins, int hearts, int torpedoes, NUVEC *position
     left = coins;
     if (random) {
         while (left > 0) {
-            type = GetRandomCoinType();
-            if (left - pickuptable[type].score >= 0) {
-                left -= pickuptable[type].score;
-                types.count[type]++;
-            }
+            int score;
+            do {
+                type = GetRandomCoinType();
+                score = pickuptable[type].score;
+            } while (left - score < 0);
+            left -= score;
+            types.count[type]++;
         }
     } else {
         i = BonusArea ? 3 : 2;
         while (left > 0) {
             type = CoinTab[i];
-            while (left - pickuptable[type].score >= 0) {
-                left -= pickuptable[type].score;
+            int score = pickuptable[type].score;
+            int rest = left - score;
+            while (rest >= 0) {
+                left = rest;
                 types.count[type]++;
+                rest -= score;
             }
             i--;
         }

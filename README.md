@@ -1,18 +1,18 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 94.104%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 69.409%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,546 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 94.328%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 70.590%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 5,563 / 6,201" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
 - **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
   is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,208,586 of 1,741,261 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,229,162 of 1,741,261 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 5,546 of 6,201 game functions. Statically linked libraries are
+- **Functions matched**: by count, 5,563 of 6,201 game functions. Statically linked libraries are
   not counted.
-- 430 more are written but not exact, 2 are not written but have a name, and
+- 413 more are written but not exact, 2 are not written but have a name, and
   223 have no name yet.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 

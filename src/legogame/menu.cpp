@@ -67,7 +67,7 @@ extern "C" {
     extern float newgamealpha;
     extern CHARACTERDATA CDataList[];
     extern GAMESAVE AutoLoadGame;
-    extern unsigned char PlayerActive[2];
+    extern unsigned char PlayerActive[8];
     extern float DEBUGMENUSCALE;
     extern float NEWGAMEMENUY;
     extern OLDGAMESAVE Old_Game;
@@ -103,7 +103,7 @@ extern "C" {
     extern int customise_changed;
     extern GAMESAVE TempGame;
     extern GAMESAVE OldCustomiseGame;
-    extern unsigned char g_unk0066bcd8[2];
+    extern unsigned char g_unk0066bcd8[8];
     extern int buttons_store[15];
 
     int Customise_UpdateMenu(MENU *menu);
@@ -455,7 +455,7 @@ void MenuDrawClues(MENU *menu) {
             green = 223;
             blue = 0;
         } else {
-            red = green = blue = 127;
+            blue = green = red = 127;
         }
         alpha = 1.0f;
         distance = NuFabs(menu->draw_y);
@@ -639,7 +639,7 @@ void MenuDrawNewGame(MENU *menu) {
         if (GameTimer.time_elapsed < 2.4f) {
             fade = 1.0f;
         } else {
-            fade = NU_SIN_LUT((int)((GameTimer.time_elapsed - 2.4f + (GameTimer.time_elapsed - 2.4f)) * 16384.0f + 16384.0f));
+            fade = NU_SIN_LUT((int)(((GameTimer.time_elapsed - 2.4f + (GameTimer.time_elapsed - 2.4f)) * 16384.0f) + 16384.0f));
         }
         if (NuFmod(GameTimer.time_elapsed, 0.3f) < 0.2f) {
             SmartTextEx((unsigned char *)TTab[774], 0.0f, -0.5f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 0, 127, 255, 1.7f, 1, NULL, 0,
@@ -1303,13 +1303,14 @@ void MenuDrawPauseRestart(MENU *menu) {
             warning = TTab[344];
         }
     }
-    SmartTextEx((unsigned char *)text, menu->draw_x, menu->draw_y - MENUDY * 1.5f, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0,
+    SmartTextEx((unsigned char *)text, menu->draw_x, menu->draw_y - (MENUDY * 1.5f), 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0,
                 255, 191, 0, 1.7f, 1, NULL, 0, MenuA);
     if (warning != NULL && menu->i == menu->y_min) {
-        float pulse = NuTrigTable[(int)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0) >> 1 & 0x7fff] * 0.5f + 0.5f;
-        SmartTextEx((unsigned char *)warning, menu->draw_x, menu->draw_y + MENUDY * 1.5f + MENUDY, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE,
-                    MENUTEXTSCALE, 0, (int)((255 - 191) * pulse + 191), (int)((31 - 95) * pulse + 95), (int)((0 - 0) * pulse + 0), 1.7f, 1,
-                    NULL, 0, MenuA);
+        float pulse =
+            (NuTrigTable[(int)((NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0f) >> 1 & 0x7fff] * 0.5f) + 0.5f;
+        SmartTextEx((unsigned char *)warning, menu->draw_x, (MENUDY * 1.5f) + menu->draw_y + MENUDY, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE,
+                    MENUTEXTSCALE, 0, (int)(((255 - 191) * pulse) + 191), (int)(((31 - 95) * pulse) + 95), (int)(((0 - 0) * pulse) + 0),
+                    1.7f, 1, NULL, 0, MenuA);
     }
     DrawMenuEntryEx(menu, TTab[717], MenuA);
     DrawMenuEntryEx(menu, TTab[721], MenuA);
@@ -1675,13 +1676,14 @@ void MenuEnterOptions(MENU *menu) {
 }
 
 extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
-    int gone_through_door = gone_through_door_to_new_level;
+    int gone_through_door;
     int menu_id = GameMenu[GameMenuLevel].menu == -1 ? -1 : MenuInfo[GameMenu[GameMenuLevel].menu].id;
     int both_pads;
     int player0;
     int player1;
     int menu_before;
     MENU *menu;
+    gone_through_door = gone_through_door_to_new_level;
     if (update_buttons && WORLD != NULL) {
         FUN_00487580();
     }
@@ -1692,12 +1694,10 @@ extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
         pad = &GamePad[pause_i_pad];
     } else if (WORLD == NULL) {
         both_pads = 1;
-    } else if (menu_id != -1 && (WORLD->level_idx == TITLES_LEVEL || (menu_id != MENU_STATUS && (WORLD->current_level->flags & 0x40) &&
-                                                                      g_unk0066bcd8[0] && g_unk0066bcd8[1]))) {
-        both_pads = 1;
-    } else if (menu_id == MENU_CREDITS && PlayerActive[0] && PlayerActive[1]) {
-        both_pads = 1;
-    } else if (Player[0] != NULL && Player[0]->player_controlled && Player[1] != NULL && Player[1]->player_controlled) {
+    } else if ((menu_id != -1 && (WORLD->level_idx == TITLES_LEVEL || (menu_id != MENU_STATUS && (WORLD->current_level->flags & 0x40) &&
+                                                                       g_unk0066bcd8[0] && g_unk0066bcd8[1]))) ||
+               (menu_id == MENU_CREDITS && PlayerActive[0] && PlayerActive[1]) ||
+               (Player[0] != NULL && Player[0]->player_controlled && Player[1] != NULL && Player[1]->player_controlled)) {
         both_pads = 1;
     } else if (pad == &GamePad[0]) {
         if (WORLD->current_level->flags & 0x40) {
@@ -1719,7 +1719,7 @@ extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
     if (!editor_active) {
         loadsaveCallEachFrame();
     }
-    if (Fade <= -0.1f && !editor_active && new_mode == -1 && new_level == -1) {
+    if (!(Fade > -0.1f) && !editor_active && new_mode == -1 && new_level == -1) {
         unsigned int held;
         unsigned int pressed;
         unsigned int left_held;
@@ -1728,7 +1728,7 @@ extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
         int y;
         int result;
         if (menu_id == MENU_NEW_GAME && GameTimer.time_elapsed < 4.0f) {
-            held = pressed = left_held = left_pressed = 0;
+            left_held = left_pressed = held = pressed = 0;
         } else if (both_pads) {
             held = GamePad[0].buttons_held | GamePad[1].buttons_held;
             pressed = GamePad[0].buttons_pressed | GamePad[1].buttons_pressed;
