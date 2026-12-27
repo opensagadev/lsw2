@@ -56,11 +56,15 @@ typedef struct level_data_s {      // size 0x78
     f32 reflection_y;              // 0x074
 } LEVELDATA;
 
+#define LEVELCOUNT 180
+
 extern volatile LEVELDATA *levelconfig_ldata;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+    extern LEVELDATA LDataList[LEVELCOUNT];
+    extern int LastLData;
     extern int MiniCutCam;
     extern struct AIMESSAGESYS_s *gizaimessagesys;
 #ifdef __cplusplus

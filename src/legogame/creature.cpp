@@ -884,7 +884,7 @@ extern "C" int MakePlayerList(int nplayers) {
                 g_unk03713108[count] = obj->current_hp;
                 g_unk03713540[count] = obj->player.saved_hitpoints;
             }
-            g_unk037135b0[count] = obj->unknown_f38;
+            g_unk037135b0[count] = obj->helmet;
             if (obj->player.torpedo) {
                 g_unk036f6050[count] = obj->player.torpedo->count;
             } else {
@@ -2003,7 +2003,7 @@ extern "C" int AvailableToPlayer(unsigned int flags, int variant, int unknown, i
                     return 1;
                 }
             }
-            if (unknown == 0 || Player[i]->unknown_f38 == unknown) {
+            if (unknown == 0 || Player[i]->helmet == unknown) {
                 return 1;
             }
         }
@@ -2150,7 +2150,7 @@ extern "C" void InitPlayerAI(GAMEOBJECT *obj) {
     obj->ai_packet.working_opponent = NULL;
     obj->ai_packet.knows_about = 0;
     obj->seen_opponents = 0;
-    obj->unknown_f40 = 0;
+    obj->opponent = 0;
     obj->last_attacker = NULL;
     obj->ai_packet.antinode_timer = 0.0f;
     obj->excluded_opponents = 0;

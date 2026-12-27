@@ -48,7 +48,6 @@ extern "C" {
     extern int cut_waiting_for_new_level;
     extern int waiting_for_new_level;
     extern NUGSCN *backdrop_scene;
-    extern LEVELDATA LDataList[];
     extern int g_unk03707784;
     extern NUMTX g_unk03735d98;
     extern AREAFLAGS g_unk0064bba2[];

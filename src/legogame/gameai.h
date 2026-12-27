@@ -1,6 +1,10 @@
 #ifndef GAMEAI_H
 #define GAMEAI_H
 
+/* AIPACKET.capabilities, AIPATHCNX flags: who may use a connection */
+#define LEGO_AIPATHCNX_FORGOODIES 0x80
+#define LEGO_AIPATHCNX_FORBADDIES 0x100
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -25,6 +29,8 @@ extern "C" {
     AILOCATORGROUP *AILocatorGroupSysFindGroup(struct AILOCATORGROUPSYS *system, char *name);
     extern int nbaddies_can_see_players;
     extern int party_under_cover;
+    extern unsigned char aicreature_sets_alive[16];
+    int CanFightLikeAJedi(struct GameObject_s *object);
 #ifdef __cplusplus
 }
 #endif

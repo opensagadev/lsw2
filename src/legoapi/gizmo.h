@@ -6,6 +6,12 @@
 #include "legoapi/world.h"
 
 /* A thing of the level that scripts and characters can use: the pointer fits its type. */
+/* A thing that is built from bricks. */
+typedef struct GIZBUILDIT {
+    unsigned char unknown_00[0x65];
+    unsigned char complete; /* 0x65 */
+} GIZBUILDIT;
+
 typedef struct gizmo_s { // size 0x8
 
     union { // size 0x4

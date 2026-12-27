@@ -32,6 +32,7 @@ typedef struct level_progress_s {
     unsigned int push_blocks_stored; /* 0x248, a bit for each push block that has a position here */
     unsigned int push_blocks_hidden; /* 0x24c */
     NUVEC push_block_positions[32];  /* 0x250 */
+    unsigned char unknown_3d0[0x10];
 } LEVELPROGRESS;
 
 /* An object of the game in the level's scene. */
@@ -150,6 +151,7 @@ extern "C" {
 #endif
 
     extern WORLDINFO WorldInfo[2];
+    extern LEVELPROGRESS LevelProgressData[12];
     extern WORLDINFO *WORLD;
 
 #ifdef __cplusplus

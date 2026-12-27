@@ -7,6 +7,12 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/numath/nuvu0.h"
 
+#define AISIDE_DEFAULT 3
+#define AISIDE_GOODIE -1
+#define AISIDE_GOODIE_BADDIE 2
+#define AISIDE_NEUTRAL 0
+#define AISIDE_BADDIE 1
+
 typedef struct AIEDITOR_s {
     void *gameaieditor;
     struct eduimenu_s *main_menu;

@@ -269,7 +269,12 @@ typedef struct PLAYERPACKET {
 typedef char check_PLAYERPACKET_size[sizeof(PLAYERPACKET) == 0x6a8 ? 1 : -1];
 
 /* The character context PLAYERPACKET.character_context without one. */
+#define HELMET_STORMTROOPER 5 /* opens stormtrooper panels, the baddies forget the party */
 #define CHARACTER_CONTEXT_NONE (-1)
+#define APIOBJECT_SIDE_GOODIE_BADDIE 0x10000
+#define CHARACTER_CONTEXT_INTERFACE 11
+#define APIOBJECT_SIDE_NEUTRAL 0x4
+#define AIPACKET_OPPONENT_IS_A_THREAT 0x800 /* the opponent has this packet's object as its opponent (GameOpponentIsAThreat) */
 
 /* A character of the game: a player, a creature of the AI, a vehicle. Its first 0x2b8 bytes are the APIOBJECT of the AI
  * library. Members with an address in their name carry saga-pc's name for them; the offset here is in the comment. */
@@ -483,7 +488,10 @@ typedef struct GameObject_s {
             unsigned int can_hit_force_objects : 1;
             unsigned int : 1;
             unsigned int can_attack : 1;
-            unsigned int : 14;
+            unsigned int : 9;
+            unsigned int respawnable : 1;
+            unsigned int respawn_at_origin : 1;
+            unsigned int : 3;
             unsigned int tag_disabled : 1;
             unsigned int catch_up_forbidden : 1;
             unsigned int cannot_drop_in : 1;
@@ -506,9 +514,13 @@ typedef struct GameObject_s {
 
         struct {
             unsigned int bolts_dont_get_deflected_back : 1;
-            unsigned int : 4;
+            unsigned int dont_move : 1;
+            unsigned int dont_set_stopped_flag : 1;
+            unsigned int : 2;
             unsigned int deflect_players_part : 1;
-            unsigned int : 6;
+            unsigned int : 2;
+            unsigned int doomed_escape_take_damage : 1;
+            unsigned int : 3;
             unsigned int walk_backwards : 1;
             unsigned int head_turn_restricted : 1;
             unsigned int : 6;
@@ -595,12 +607,12 @@ typedef struct GameObject_s {
     signed char current_hp;                       /* 0xf35 */
     signed char head_target_priority;             /* 0xf36 */
     unsigned char unknown_f37;                    /* 0xf37 */
-    unsigned char unknown_f38;                    /* 0xf38 */
+    unsigned char helmet;                         /* 0xf38, HELMET_* */
     unsigned char creature_set;                   /* 0xf39 */
     unsigned char helper_type;                    /* 0xf3a */
     unsigned char helper_wait;                    /* 0xf3b */
     float special_move_timer;                     /* 0xf3c */
-    unsigned int unknown_f40;                     /* 0xf40 */
+    struct GameObject_s *opponent;                /* 0xf40, the opponent that a script gave it */
     struct GameObject_s *last_attacker;           /* 0xf44 */
     struct snake_body_s *snake_body;              /* 0xf48 */
     void (*move_override)(struct GameObject_s *); /* 0xf4c */

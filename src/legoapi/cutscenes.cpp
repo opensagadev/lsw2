@@ -60,7 +60,6 @@ extern "C" {
     extern float FRAMETIME;
     extern float g_unk036f60b4;
     extern OBJTAB g_unk00643c34[];
-    extern LEVELDATA LDataList[MAX_LEVELS];
     extern CHARACTERDATA CDataList[];
     extern GameObject_s *Player[8];
     extern int g_unk03735dc8;

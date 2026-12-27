@@ -9,6 +9,7 @@
 extern "C" {
 #endif
     void StartLaunch(GAMEOBJECT *object);
+    int StartBigJump(GAMEOBJECT *, NUVEC *, int, float, float, int);
 #ifdef __cplusplus
 }
 #endif
