@@ -139,6 +139,7 @@ typedef struct APICHARSYS {
 extern "C" {
 #endif
     extern APICHARSYS *apicharsys;
+    i16 FindAnimIX(struct characterdata_s *character, char *name);
 #ifdef __cplusplus
 }
 #endif

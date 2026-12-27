@@ -246,7 +246,6 @@ struct AICONDITION_s {
     AICONDITIONDEF *conditiondef;
     char *nextstatename;
     AISTATE *nextstate;
-    AICONDITION *paramCondition;
 };
 
 typedef struct AIACTION_s {
@@ -256,27 +255,10 @@ typedef struct AIACTION_s {
     AIACTIONDEF *actiondef;
 } AIACTION;
 
-typedef struct AICONDITIONMACRO_s {
-    NULISTLNK lnk;
-    char *name;
-    NULISTHDR conditions;
-} AICONDITIONMACRO;
-
-typedef struct AIACTIONMACRO_s {
-    NULISTLNK lnk;
-    char *name;
-    NULISTHDR actions;
-} AIACTIONMACRO;
-
 typedef struct AISCRIPTPARAMS_s {
     char *name;
     float default_value;
 } AISCRIPTPARAMS;
-
-typedef struct AICONSTPARAMS_s {
-    char name[32];
-    float default_value;
-} AICONSTPARAMS;
 
 struct AISCRIPT_s {
     NULISTLNK lnk;
@@ -289,8 +271,6 @@ struct AISCRIPT_s {
     unsigned int needs_deriving : 1;
     unsigned int derived_from_level_script : 1;
     NULISTHDR refscripts;
-    NULISTHDR conditionmacros;
-    NULISTHDR actionmacros;
 };
 
 typedef struct AIROW_s {
@@ -499,32 +479,32 @@ typedef char check_AIPACKET_size[sizeof(struct AIPACKET_s) == 0x1f0 ? 1 : -1];
 /* An object the AI moves around: the first part of every GAMEOBJECT (legoapi/gameobject.h, where the
  * members have saga-pc's names). objptr points back at the object itself. */
 struct APIOBJECT_s {
-    void *objptr;                // 0x000
-    AIPACKET *ai;                // 0x004
-    unsigned char pad_008[0x58]; // 0x008
-    void *character_model;       // 0x060
-    void *character_data;        // 0x064
-    u16 yrot;                    // 0x068
-    u16 move_yrot;               // 0x06a
-    NUVEC pos;                   // 0x06c
-    NUVEC vel;                   // 0x078
-    NUVEC old_vel;               // 0x084
-    unsigned char pad_090[0x2c]; // 0x090
-    float RADIUS;                // 0x0bc
-    unsigned char pad_0c0[0xc8]; // 0x0c0
-    NUVEC min;                   // 0x188
-    NUVEC max;                   // 0x194
-    unsigned char pad_1a0[0x24]; // 0x1a0
-    NUVEC last_safe_pos;         // 0x1c4
-    NUVEC previous_pos;          // 0x1d0
-    NUVEC respawn_pos;           // 0x1dc
-    float stuck_time;            // 0x1e8
-    float bounds_radius;         // 0x1ec
-    float bounds_half_height;    // 0x1f0
-    unsigned char pad_1f4[4];    // 0x1f4
-    u64 collision_identity_mask; // 0x1f8
-    u64 collision_contact_mask;  // 0x200
-    unsigned int flags;          // 0x208
+    void *objptr;                                   // 0x000
+    AIPACKET *ai;                                   // 0x004
+    unsigned char pad_008[0x58];                    // 0x008
+    struct CHARACTER_MODEL_LAYERS *character_model; // 0x060
+    struct characterdata_s *character_data;         // 0x064
+    u16 yrot;                                       // 0x068
+    u16 move_yrot;                                  // 0x06a
+    NUVEC pos;                                      // 0x06c
+    NUVEC vel;                                      // 0x078
+    NUVEC old_vel;                                  // 0x084
+    unsigned char pad_090[0x2c];                    // 0x090
+    float RADIUS;                                   // 0x0bc
+    unsigned char pad_0c0[0xc8];                    // 0x0c0
+    NUVEC min;                                      // 0x188
+    NUVEC max;                                      // 0x194
+    unsigned char pad_1a0[0x24];                    // 0x1a0
+    NUVEC last_safe_pos;                            // 0x1c4
+    NUVEC previous_pos;                             // 0x1d0
+    NUVEC respawn_pos;                              // 0x1dc
+    float stuck_time;                               // 0x1e8
+    float bounds_radius;                            // 0x1ec
+    float bounds_half_height;                       // 0x1f0
+    unsigned char pad_1f4[4];                       // 0x1f4
+    u64 collision_identity_mask;                    // 0x1f8
+    u64 collision_contact_mask;                     // 0x200
+    unsigned int flags;                             // 0x208
     unsigned int used : 1;
     unsigned int dontpush : 1;
     unsigned int stopped : 1;
@@ -555,7 +535,9 @@ struct APIOBJECT_s {
     float maxviewheight;                   // 0x248
     float minviewheight;                   // 0x24c
     float visibility_extension;            // 0x250
-    unsigned char pad_254[0x3a];           // 0x254
+    unsigned char pad_254[0x36];           // 0x254
+    u16 unk_28a;                           // 0x28a yrot in saga-pc
+    unsigned char pad_28c[2];              // 0x28c
     i16 platform;                          // 0x28e
     signed char player_id;                 // 0x290
     signed char ground;                    // 0x291
