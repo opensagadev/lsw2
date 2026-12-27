@@ -1771,7 +1771,7 @@
     {"name": "ZapTarget", "symbol": "_ZapTarget", "address": "0x00497cd0", "units": ["src/legogame/move.cpp"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_00497d70", "symbol": "?FUN_00497d70@@YAXPAUGameObject_s@@H@Z", "address": "0x00497d70", "units": ["src/legogame/move.cpp"], "target_size": 419, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetFireOrigin", "symbol": "_GetFireOrigin", "address": "0x00497f20", "units": ["src/legogame/move.cpp"], "target_size": 129, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "CableCode", "symbol": "?CableCode@@YAXPAUGameObject_s@@HM@Z", "address": "0x00497fb0", "units": ["src/legogame/move.cpp"], "target_size": 292, "exact_match": false, "status": "different", "objdiff_percent": 98.8},
+    {"name": "CableCode", "symbol": "?CableCode@@YAXPAUGameObject_s@@HM@Z", "address": "0x00497fb0", "units": ["src/legogame/move.cpp"], "target_size": 292, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004980e0", "symbol": "?FUN_004980e0@@YAPAUobstacle_s@@PAUGameObject_s@@I@Z", "address": "0x004980e0", "units": ["src/legogame/move.cpp"], "target_size": 519, "exact_match": false, "status": "different", "objdiff_percent": 61.9},
     {"name": "CommunicateCode", "symbol": "?CommunicateCode@@YAXPAUGameObject_s@@HH@Z", "address": "0x004982f0", "units": ["src/legogame/move.cpp"], "target_size": 415, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UnRoll", "symbol": "?UnRoll@@YAXPAUGameObject_s@@@Z", "address": "0x00498490", "units": ["src/legogame/move.cpp"], "target_size": 68, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1738134,
-    "exact_match_bytes": 753106,
-    "exact_match_percent": 43.32842001824945,
-    "fuzzy_coverage_percent": 60.81219779372592,
+    "exact_match_bytes": 753398,
+    "exact_match_percent": 43.345219643594795,
+    "fuzzy_coverage_percent": 60.81239938923006,
     "functions": 6201,
-    "exact_functions": 4061,
-    "different_functions": 455,
+    "exact_functions": 4062,
+    "different_functions": 454,
     "unwritten_functions": 1685
   }
 }

@@ -9029,6 +9029,7 @@ address,symbol,size,ctype,unit
 0x0064d534,_FORCEGLOWTIME,,,
 0x0064d538,_rocket_speed,,,
 0x0064d53c,legogame/move.cpp:?freefall_range@?1??BobaRocket_Move@@YAXPAUPART_s@@M@Z@4MA,4,,
+0x0064d550,_DRAGBOMBTARGETMSGSCALE,,,
 0x0064d55c,_JUMPENDTIME,,,
 0x0064d560,_testlimit,,,
 0x0064d568,_g_unk0064d568,,,

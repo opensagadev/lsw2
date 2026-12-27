@@ -5420,7 +5420,7 @@ void CableCode(GAMEOBJECT *object, int pressed, float unused) {
     if ((object->flags_1fc & 0x80) && object->player.glow_pending_kind && object->player.glow_pending != NULL &&
         object->player.glow_alpha > 0.0f) {
         message = AddGameMessage("X", &((GAMEOBJECT *)object->player.glow_pending)->collision_position,
-                                 DRAGBOMBTARGETMSGSCALE * AreaPickupScale, NULL, 0.0f, 255, 0, 0, 0x10c7, 0.0f);
+                                 AreaPickupScale * DRAGBOMBTARGETMSGSCALE, NULL, 0.0f, 255, 0, 0, 0x10c7, 0.0f);
         if (message != NULL) {
             message->id = 9;
             message->alpha = (int)(object->player.glow_alpha / FORCEGLOWTIME * 128.0f);
