@@ -75,7 +75,7 @@ address,symbol,size,ctype,unit
 0x00408160,_BuildIt_SetStepTime,54,,legogame/gizbuildit.cpp
 0x004081a0,_BuildIt_SetToStart,315,,legogame/gizbuildit.cpp
 0x004082e0,_BuildIt_SetToEnd,107,,legogame/gizbuildit.cpp
-0x00408350,_LevBuildIt_TurnOff,507,,legogame/gizbuildit.cpp
+0x00408350,_LevBuildIt_TurnOff,505,,legogame/gizbuildit.cpp
 0x00408550,_BuildIts_Reset,584,,legogame/gizbuildit.cpp
 0x004087a0,_BuildIts_UpdateAfterCharacters,2544,,legogame/gizbuildit.cpp
 0x00409190,_APIObjectSafeDivide,,,
@@ -319,11 +319,11 @@ address,symbol,size,ctype,unit
 0x00416020,_ConfigureTurrets,7776,,legogame/config.cpp
 0x00417e70,_ConfigureBombGenerators,673,,legogame/config.cpp
 0x00418120,_ConfigureZipUps,1322,,legogame/config.cpp
-0x00418650,_ConfigureRippleEffects,2041,,legogame/config.cpp
+0x00418650,_ConfigureRippleEffects,2040,,legogame/config.cpp
 0x00418e50,_ConfigurePickupIDs,1137,,legogame/config.cpp
 0x004192d0,_ConfigurePortalDoors,802,,legogame/config.cpp
 0x00419600,_ConfigureForceSfx,1653,,legogame/config.cpp
-0x00419c60,_ConfigureTubes,1224,,legogame/config.cpp
+0x00419c60,_ConfigureTubes,1222,,legogame/config.cpp
 0x0041a130,_ConfigureSfxRemove,424,,legogame/config.cpp
 0x0041a2e0,_ConfigureAreaResidents,1548,,legogame/config.cpp
 0x0041a8f0,_ConfigureArea,2230,,legogame/config.cpp
@@ -7094,6 +7094,9 @@ address,symbol,size,ctype,unit
 0x005df000,??_C@_05JMEEJIEM@p_id?$DN?$AA@,,,
 0x005df008,??_C@_0P@JFGPCGPC@portaldoor_end?$AA@,,,
 0x005df018,??_C@_0BB@CAKAANPG@portaldoor_start?$AA@,,,
+0x005df078,??_C@_0BA@LBCHOLCM@trigger_force?$DN?$CC?$AA@,,,
+0x005df088,??_C@_08OBHKDCPL@tube_end?$AA@,,,
+0x005df094,??_C@_0L@OLLIBGNH@tube_start?$AA@,,,
 0x005df0a0,??_C@_0O@CDJPHOJH@sfxremove_end?$AA@,,,
 0x005df0b0,??_C@_0BA@FNJKPNCC@sfxremove_start?$AA@,,,
 0x005df0c0,??_C@_07NEGFGICN@music?$DN?$CC?$AA@,,,

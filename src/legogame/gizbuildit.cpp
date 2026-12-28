@@ -953,8 +953,8 @@ extern "C" void BuildIt_SetToEnd(GIZBUILDIT *buildit) {
 
 /* Which pieces the level lets the players build. 0 when it has no rules for it. */
 extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
-    int hide_others = 0;
     int lock_first = 0;
+    int hide_others = 0;
     GIZBUILDITPIECE *piece;
     int bricks;
     int first;
@@ -1001,8 +1001,8 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
                 }
                 first = bricks;
                 count = LevBuildIt[i]->piece_count - bricks;
-                hide_others = 1;
                 lock_first = 1;
+                hide_others = 1;
                 break;
             }
             if (buildit->complete || buildit->built_count) {
@@ -1011,8 +1011,8 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
             locked = !LevBuildIt_CanStart(world, LevBuildIt[i]);
             piece = buildit->pieces;
             for (i = 0; i < buildit->piece_count; i++, piece++) {
-                buildit->pieces[i].locked = locked;
-                NuSpecialSetVisibility(&piece->start_special, 1);
+                piece->locked = locked;
+                NuSpecialSetVisibility(&buildit->pieces[i].start_special, 1);
             }
             return 1;
         default:
@@ -1025,16 +1025,16 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
     piece = buildit->pieces;
     for (i = 0; i < buildit->piece_count; i++, piece++) {
         visible = 1;
-        if (i < first) {
-            buildit->pieces[i].locked = lock_first != 0;
-        } else {
-            buildit->pieces[i].locked = 1;
+        if (i >= first) {
+            piece->locked = 1;
             if (i <= last) {
                 visible = 0;
             }
+        } else {
+            piece->locked = lock_first != 0;
         }
         if (hide_others || (i >= first && i <= last)) {
-            NuSpecialSetVisibility(&piece->start_special, visible);
+            NuSpecialSetVisibility(&buildit->pieces[i].start_special, visible);
         }
     }
     return 1;

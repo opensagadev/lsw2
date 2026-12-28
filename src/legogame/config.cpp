@@ -3889,21 +3889,22 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
             saved = *section_end;
             *section_end = '\0';
             world->ripple_effect_count = 0;
+            cursor = body;
             while (world->ripple_effect_count < 2) {
                 NuStrCpy(key, "texture_name=\"");
                 length = NuStrLen(key);
-                if (body == NULL) {
+                if (cursor == NULL) {
                     break;
                 }
-                cursor = NuStrIStr(body, key);
-                count = ExtractConfigString(cursor + length, name, 15, 0, 0, 0);
+                body = NuStrIStr(cursor, key);
+                count = ExtractConfigString(body + length, name, 15, 0, 0, 0);
                 if (count > 0) {
                     effect = &world->ripple_effects[world->ripple_effect_count];
                     NuStrCpy(effect->name, name);
-                    cursor += NuStrLen(name) + length;
-                    next = NuStrIStr(cursor, key);
+                    body += NuStrLen(name) + length;
+                    next = NuStrIStr(body, key);
                     NuStrCpy(type_key, "effect_type=\"");
-                    text = NuStrIStr(cursor, type_key);
+                    text = NuStrIStr(body, type_key);
                     if (text != NULL && ExtractConfigString(text + NuStrLen(type_key), name, 31, 1, 0, 0) > 0) {
                         index = LookupRippleEffectIndex(name);
                         if (index != -1) {
@@ -3911,73 +3912,72 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
                         }
                     }
                     world->ripple_effect_count++;
-                    if (GetSettingI(cursor, "start_colour_r=", &value)) {
+                    if (GetSettingI(body, "start_colour_r=", &value)) {
                         effect->start_rgba[0] = value;
                     } else {
                         effect->start_rgba[0] = 0x40;
                     }
-                    if (GetSettingI(cursor, "start_colour_g=", &value)) {
+                    if (GetSettingI(body, "start_colour_g=", &value)) {
                         effect->start_rgba[1] = value;
                     } else {
                         effect->start_rgba[1] = 0x40;
                     }
-                    if (GetSettingI(cursor, "start_colour_b=", &value)) {
+                    if (GetSettingI(body, "start_colour_b=", &value)) {
                         effect->start_rgba[2] = value;
                     } else {
                         effect->start_rgba[2] = 0x40;
                     }
-                    if (GetSettingI(cursor, "start_colour_a=", &value)) {
+                    if (GetSettingI(body, "start_colour_a=", &value)) {
                         effect->start_rgba[3] = value;
                     } else {
                         effect->start_rgba[3] = 0xff;
                     }
-                    if (GetSettingI(cursor, "end_colour_r=", &value)) {
+                    if (GetSettingI(body, "end_colour_r=", &value)) {
                         effect->end_rgba[0] = value;
                     } else {
                         effect->end_rgba[0] = 0;
                     }
-                    if (GetSettingI(cursor, "end_colour_g=", &value)) {
+                    if (GetSettingI(body, "end_colour_g=", &value)) {
                         effect->end_rgba[1] = value;
                     } else {
                         effect->end_rgba[1] = 0;
                     }
-                    if (GetSettingI(cursor, "end_colour_b=", &value)) {
+                    if (GetSettingI(body, "end_colour_b=", &value)) {
                         effect->end_rgba[2] = value;
                     } else {
                         effect->end_rgba[2] = 0;
                     }
-                    if (GetSettingI(cursor, "end_colour_a=", &value)) {
+                    if (GetSettingI(body, "end_colour_a=", &value)) {
                         effect->end_rgba[3] = value;
                     } else {
                         effect->end_rgba[3] = 0;
                     }
-                    if (GetSettingF(cursor, "life=", &fvalue)) {
+                    if (GetSettingF(body, "life=", &fvalue)) {
                         effect->lifetime = fvalue;
                     } else {
                         effect->lifetime = 2.0f;
                     }
-                    if (GetSettingF(cursor, "start_radius=", &fvalue)) {
+                    if (GetSettingF(body, "start_radius=", &fvalue)) {
                         effect->initial_size = fvalue;
                     } else {
                         effect->initial_size = 0.0f;
                     }
-                    if (GetSettingF(cursor, "end_radius=", &fvalue)) {
+                    if (GetSettingF(body, "end_radius=", &fvalue)) {
                         effect->end_size = fvalue;
                     } else {
                         effect->end_size = 1.0f;
                     }
-                    body = next;
+                    cursor = next;
                 } else {
-                    body = cursor + length + count + 1;
+                    cursor = body + length + count + 1;
                 }
             }
             *section_end = saved;
             text = section_end + NuStrLen(end);
-            text = NuStrIStr(text, start);
         } else {
             text += NuStrLen(start);
-            text = NuStrIStr(text, start);
         }
+        text = NuStrIStr(text, start);
     }
     if (world->ripple_effect_count > 0) {
         world->giz_buffer.intaddr = ((int)&world->ripple_effects[world->ripple_effect_count] + 15) & ~15;
@@ -4348,17 +4348,18 @@ extern "C" int ConfigureTubes(WORLDINFO *world, char *text) {
                         length = NuStrLen(key);
                         i = 0;
                         while (i < 2) {
-                            next = NuStrIStr(cursor, key);
-                            if (next == NULL) {
+                            text = NuStrIStr(cursor, key);
+                            if (text == NULL) {
                                 break;
                             }
-                            cursor = next + length;
-                            if (ExtractMultipleInts(cursor, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
+                            next = text + length;
+                            if (ExtractMultipleInts(next, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
                                 values[1] <= 127) {
                                 tube->chain[i] = values[0] - 1;
                                 tube->chain_phase[i] = values[1] - 1;
                                 i++;
                             }
+                            cursor = next;
                         }
                         tube++;
                         world->tube_count++;
