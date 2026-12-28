@@ -403,6 +403,7 @@ void *TerrainInitEx(int level_num, void *buf, void *buf_end, int options, char *
     int platform_index;
     int cell_index;
     int object_index;
+    int special_index;
     NUGSCN *scene;
     unsigned int scratch;
     i16 *group_cells;
@@ -796,10 +797,11 @@ void *TerrainInitEx(int level_num, void *buf, void *buf_end, int options, char *
                     terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                     found = 0;
-                    for (object_index = 0; object_index < scene->display_list->nspecials; ++object_index) {
-                        candidate = &scene->display_list->specials[object_index];
+                    for (special_index = 0; special_index < scene->display_list->nspecials; ++special_index) {
+                        candidate = &scene->display_list->specials[special_index];
                         if (candidate->instance_ix == scene_object_index) {
                             found = 1;
+                            object_index = special_index;
                             if (candidate->anim != (NUINSTANIM *)-1 && candidate->anim != NULL) {
                                 terrain->platforms[group->scene_index].scene_object = (NUMTX *)candidate->anim;
                             } else {
@@ -1499,6 +1501,13 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
     float local_min_z;
     float local_max_z;
     float inverse;
+    TERRAIN_SCAN_WORD *shapes;
+    float length;
+    float dz;
+    TERRAIN_POLYGON_INFO *shape;
+    int count;
+    TERRAIN_SCAN_WORD *entry;
+    int cell_index;
 
     vertices = (NUVEC4 *)(((unsigned int)NuScratchAlloc32(0xd0) + 31) & ~(unsigned int)15);
     saved_position = *position;
@@ -1541,7 +1550,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
         while (entry->header.shape_count > 0) {
             TERRAIN_SCAN_WORD *shapes;
             TERRAIN_POLYGON_INFO *shape;
-            int count;
             group_index = entry->header.terrain_group;
             group = &groups[group_index];
             shapes = entry + 1;
@@ -1575,7 +1583,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
             }
         }
     } else {
-        int cell_index;
         cache = &CurrentTerrain->index_levels[oldest_index];
         if (CurrentTerrain->index_levels[oldest_index].cache_age < 2) {
             max_x = saved_position.x + 1.0f;
@@ -1649,8 +1656,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
             }
         }
         if (CurrentTerrain->index_levels[oldest_index].cache_age < 2) {
-            TERRAIN_SCAN_WORD *entry;
-
             CurrentTerrain->index_levels[oldest_index].cache_age = 8;
             CurrentTerrain->index_levels[oldest_index].center_x = position->x;
             CurrentTerrain->index_levels[oldest_index].center_z = position->z;
@@ -1666,8 +1671,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
             min_z = saved_position.z - 0.1f;
             entry = CurrentTerrain->index_levels[oldest_index].scan_words;
             while (entry->header.shape_count > 0) {
-                TERRAIN_SCAN_WORD *shapes;
-                TERRAIN_POLYGON_INFO *shape;
                 int count;
                 group_index = entry->header.terrain_group;
                 group = &groups[group_index];
@@ -1751,7 +1754,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
                 local_min_z = min_z - group->origin.z;
             }
             if (TERRAIN_GROUP_PLATFORM(group).rotating) {
-                float dz;
                 float dx;
                 float reach;
 
@@ -1782,8 +1784,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
                         count = batch->header.count;
                         shape = batch->polygons;
                         for (; 0 < count; --count, ++shape) {
-                            float length;
-
                             if (!TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) || cursor >= limit) {
                                 continue;
                             }
@@ -1910,7 +1910,6 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
                 if (visible) {
                     batch = group->data;
                     while (batch->header.kind >= 0) {
-                        TERRAIN_POLYGON_INFO *shape;
                         int count;
                         count = batch->header.count;
                         shape = batch->polygons;
@@ -2894,6 +2893,8 @@ int HitTerrain() {
     float radius;
     int collision_found;
     int sphere_index;
+    float dx;
+    float dz;
     if (scan == NULL) {
         scan = (i16 *)(TerI->scan_list_storage);
     }
@@ -2907,7 +2908,9 @@ int HitTerrain() {
 
     HitWallSpline();
 
-    TerI->horizontal_movement_length = NuFsqrt(TerI->movement.x * TerI->movement.x + (TerI->movement.z * TerI->movement.z));
+    dz = TerI->movement.z;
+    dx = TerI->movement.x;
+    TerI->horizontal_movement_length = NuFsqrt((dx * dx) + dz * dz);
 
     for (;;) {
         while (scan[0] > 0) {

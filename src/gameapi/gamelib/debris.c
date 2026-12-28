@@ -516,15 +516,15 @@ uv1deb *GenDebIndexRadialRotor(debkeydatatype *current_deb_key, debinftype *debi
  * picked so its sine is evenly spread over emit.z +- variable_emit.z, the one
  * about y is turned by variable_emit.y; flying straight out. */
 uv1deb *GenDebIndexImprovedRadial(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime) {
+    float maxsinz;
     uv1deb *deb;
-    uv1deb *gdeb;
     int ry;
     NUVEC emit;
-    NUVEC emitter;
-    float minsinz;
-    float maxsinz;
-    int rz;
     int i;
+    NUVEC emitter;
+    uv1deb *gdeb;
+    int rz;
+    float minsinz;
 
     if (current_deb_key->pointer >= current_deb_key->debcount) {
         current_deb_key->pointer = 0;
@@ -539,10 +539,10 @@ uv1deb *GenDebIndexImprovedRadial(debkeydatatype *current_deb_key, debinftype *d
     deb->etime = 64.0f / debinfo->etime;
     NuVecScale(&emit, &debinfo->start_velocity, emittime - current_deb_key->ontime);
     NuVecAdd(&emit, &emit, &debinfo->variable_start);
-    ry = (int)(NuRandFloatSeeded(&debrisseed) * 65536.0f - 32768.0f);
+    ry = (int)((NuRandFloatSeeded(&debrisseed) * 65536.0f) - 32768.0f);
     minsinz = NU_SIN_LUT((int)(emit.z - debinfo->variable_emit.z));
     maxsinz = NU_SIN_LUT((int)(emit.z + debinfo->variable_emit.z));
-    rz = NuASin((maxsinz - minsinz) * NuRandFloatSeeded(&debrisseed) + minsinz);
+    rz = NuASin(((maxsinz - minsinz) * NuRandFloatSeeded(&debrisseed)) + minsinz);
     ry = (int)((float)(int)((float)ry * debinfo->variable_emit.y / 32768.0f) + emit.y);
     emitter.z = 0.0f;
     emitter.y = 0.0f;
@@ -3555,6 +3555,7 @@ void DebrisProcessGeneration(void) {
         next_deb_key = current_deb_key->next;
         debinfo = debtab[current_deb_key->type];
         iterations = 0;
+        nextemit = 0.0f;
         emitival = 0.0f;
         timeoff = 0.0f;
         localvolmul = 1.0f;

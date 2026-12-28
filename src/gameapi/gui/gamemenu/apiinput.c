@@ -620,7 +620,7 @@ void PcCtlInitText(char **names1, char **names2, char **padnames) {
     }
     switch (NuLanguageGet()) {
         case 2:
-            PcMouseKeyNames = PcMouseKeyNamesFrench;
+            PcPadKeyNames = PcMouseKeyNamesFrench;
             break;
     }
     names1 = PcCtlNames1;
@@ -671,7 +671,7 @@ void PcCtlInitText(char **names1, char **names2, char **padnames) {
     n = 0;
     for (i = 0; i < 24; i++) {
         PcCtlRow[n] = i;
-        if (PcCtlNamePtrs1[i] != NULL) {
+        if (PcControlUsed[i] != 0) {
             n++;
         } else if (names1 != NULL) {
             PcInputMap[5][i] = 0;

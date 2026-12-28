@@ -9480,6 +9480,7 @@ address,symbol,size,ctype,unit
 0x005ed37c,??_C@_0BL@JLLIOKJH@stuff?2pc_legal_spanish?4gsc?$AA@,,,
 0x005ed398,??_C@_0BK@CABMGPBB@stuff?2pc_legal_german?4gsc?$AA@,,,
 0x005ed3b4,??_C@_0BK@CDAIPACP@stuff?2pc_legal_french?4gsc?$AA@,,,
+0x005ed418,??_C@_07ONMEKKNJ@Special?$AA@,,,
 0x005ed4d0,__real@3f08e5fd,,,
 0x005ed4d4,__real@3ee49249,,,
 0x005ed4d8,__real@401425ed,,,
@@ -9559,6 +9560,7 @@ address,symbol,size,ctype,unit
 0x005ed7f4,__real@47c34ff3,,,
 0x005ed7f8,__real@44610000,,,
 0x005ed85c,??_C@_04PAGELMPD@?4ter?$AA@,,,
+0x005ed864,??_C@_0BE@OLJOANMJ@?4?2gamelib?2terrain?4c?$AA@,,,
 0x005ed878,__real@c1000000,,,
 0x005ed880,__real@2b8cbccc,,,
 0x005ed884,__real@ba03126f,,,
@@ -9584,6 +9586,7 @@ address,symbol,size,ctype,unit
 0x005ed8d4,__real@43fa0000,,,
 0x005ed8d8,__real@3d888889,,,
 0x005ed8dc,__real@49000000,,,
+0x005ed8e4,__real@47c34f80,,,
 0x005ed8e8,??_C@_03OMEPOALK@?b?$JG?$KB?$AA@,,,
 0x005ed8ec,??_C@_02KKFPAPOP@P1?$AA@,,,
 0x005ed8f0,??_C@_02IBHCFMCM@P2?$AA@,,,
@@ -10467,6 +10470,7 @@ address,symbol,size,ctype,unit
 0x005f2994,??_C@_07JPBOFIJD@?$CFs?516?39?$AA@,,,
 0x005f299c,??_C@_08LIMMLLON@?$CFs?516?310?$AA@,,,
 0x005f29a8,??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@,,,
+0x005f2a58,??_C@_02LNLKOMPL@xx?$AA@,,,
 0x005f2a5c,??_C@_02HJDGHLHA@?5?$DO?$AA@,,,
 0x005f2a60,??_C@_02LIELBOLL@?$DM?5?$AA@,,,
 0x005f2a64,??_C@_09EOMCIAJG@?4?4?4?4?4?4?4?4?4?$AA@,,,
@@ -14241,6 +14245,7 @@ address,symbol,size,ctype,unit
 0x00684ff4,gameapi/gui/gamemenu/apiinput.c:_g_unk00684ff4,4,,
 0x00684ff8,_PcCtlNameBuf2,3072,,gameapi/gui/gamemenu/apiinput.c
 0x00685bf8,_PcInputSrc2,,,
+0x00685c00,_PcCtlNamePtrs1,96,,gameapi/gui/gamemenu/apiinput.c
 0x00685c60,_PcCtlText2,4,,gameapi/gui/gamemenu/apiinput.c
 0x00685c68,_PcCtlNameBuf1,3072,,gameapi/gui/gamemenu/apiinput.c
 0x00686868,_PcCtlTable1,4,,gameapi/gui/gamemenu/apiinput.c
