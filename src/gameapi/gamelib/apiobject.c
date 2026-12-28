@@ -1969,6 +1969,7 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
     if (model == NULL) {
         return 0;
     }
+
     if (animation->overlay_animation != -1) {
         if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
             model->model_data_b[animation->requested_animation] != NULL && animation->overlay_animation >= 0 &&
@@ -2013,6 +2014,7 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
     {
         i16 render_indices[32];
         int render_count;
+        int rest_pose;
         int render_flags;
 
         if ((object == NULL || (object->flags_1f8 & 0x200) == 0) &&
@@ -2021,13 +2023,15 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
                 goto cleanup;
             }
             evaluate_only = 1;
+        } else {
+            evaluate_only = 0;
+        }
+        if (evaluate_only != 0) {
             Temphgobj = model->hierarchy;
             if (Temphgobj != NULL) {
                 TempNumJoints = Temphgobj->num_joints;
                 Temphgobj->num_joints = 1;
             }
-        } else {
-            evaluate_only = 0;
         }
 
         render_count = PCBuildModelLayerList(model, render_indices, flags);
@@ -2064,6 +2068,8 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
             }
         }
 
+        // Exact, but this spelling is a guess: every path without an animation evaluates the skeleton once, below.
+        rest_pose = 0;
         if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->overlay_animation != -1) {
             if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
                 model->model_data_b[animation->requested_animation] != NULL && animation->overlay_animation >= 0 &&
@@ -2072,7 +2078,7 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
                                       model->model_data_b[animation->overlay_animation], animation->blend_source_time,
                                       *(float *)(animation + 1), joint_override_count, joint_overrides, output_matrices);
             } else {
-                NuHGobjEval(model->hierarchy, joint_override_count, joint_overrides, output_matrices);
+                rest_pose = 1;
             }
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
                    animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
@@ -2094,26 +2100,26 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
                    animation->blend_target_animation >= 0 && animation->blend_target_animation < apicharsys->model_id_capacity &&
                    model->model_data_b[animation->blend_target_animation] != NULL) {
-            if ((model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) == 0) {
-                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
-                                 joint_override_count, joint_overrides, output_matrices);
-            } else {
+            if ((model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
                 NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
                                      joint_override_count, joint_overrides, output_matrices,
                                      (model->animation_configs[animation->blend_target_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
                                      object);
+            } else {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
+                                 joint_override_count, joint_overrides, output_matrices);
             }
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
                    animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
                    model->model_data_b[animation->blend_source_animation] != NULL) {
-            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) == 0) {
-                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
-                                 joint_override_count, joint_overrides, output_matrices);
-            } else {
+            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) != 0) {
                 NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
                                      joint_override_count, joint_overrides, output_matrices,
                                      (model->animation_configs[animation->blend_source_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
                                      object);
+            } else {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
+                                 joint_override_count, joint_overrides, output_matrices);
             }
         } else if (drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending == 0 &&
                    animation->animation_index >= 0 && animation->animation_index < apicharsys->model_id_capacity &&
@@ -2127,6 +2133,9 @@ int APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *characte
                                  joint_override_count, joint_overrides, output_matrices);
             }
         } else {
+            rest_pose = 1;
+        }
+        if (rest_pose) {
             NuHGobjEval(model->hierarchy, joint_override_count, joint_overrides, output_matrices);
         }
         PCStoreModelLocatorCoordinates(model, matrix, output_matrices, locator_positions, locator_matrices);

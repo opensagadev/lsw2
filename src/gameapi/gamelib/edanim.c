@@ -637,10 +637,7 @@ void edanimDoInput(NUPAD *pad) {
                 }
             } else {
                 if (edanim_nearest_param_id != -1) {
-                    if (AnimParams[edanim_nearest_param_id].instance_id != -1) {
-                        AnimParams[edanim_nearest_param_id].instance_id = -1;
-                    }
-                    --edanim_params_used;
+                    edanimFreeParam(edanim_nearest_param_id);
                 }
                 edanim_nearest_param_id = -1;
                 edanim_nearest = -1;

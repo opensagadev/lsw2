@@ -2443,7 +2443,7 @@ address,symbol,size,ctype,unit
 0x004e9310,_NuHGobjRestoreEvaluation,29,,gameapi/gamelib/apiobject.c
 0x004e9330,_APITransparentInit,329,,gameapi/gamelib/apiobject.c
 0x004e9480,_APITransparentCharDraw,194,,gameapi/gamelib/apiobject.c
-0x004e9550,_APIDrawCharacterModel,2720,,gameapi/gamelib/apiobject.c
+0x004e9550,_APIDrawCharacterModel,2706,,gameapi/gamelib/apiobject.c
 0x004e9ff0,_InModelList,80,,gameapi/gamelib/apiobject.c
 0x004ea040,_APICharacterSysInit,526,,gameapi/gamelib/apiobject.c
 0x004ea250,_CRC_Init,156,,gameapi/gamelib/audio.c
@@ -2545,7 +2545,7 @@ address,symbol,size,ctype,unit
 0x004ef530,_TerrainSetPlatConnectTol,10,,gameapi/gamelib/newterr.c
 0x004ef540,_TerrainSetWallDeflectYScale,10,,gameapi/gamelib/newterr.c
 0x004ef550,_ReadTerrain,1112,,gameapi/gamelib/newterr.c
-0x004ef9b0,_TerrainInitEx,3885,,gameapi/gamelib/newterr.c
+0x004ef9b0,_TerrainInitEx,3858,,gameapi/gamelib/newterr.c
 0x004f08d0,_noterraininit,64,,gameapi/gamelib/newterr.c
 0x004f0910,_TerrainSetCur,10,,gameapi/gamelib/newterr.c
 0x004f0920,_TerrSetPlatScanDist,10,,gameapi/gamelib/newterr.c
@@ -2562,7 +2562,7 @@ address,symbol,size,ctype,unit
 0x004f21e0,_InsidePolLines,752,,gameapi/gamelib/newterr.c
 0x004f24d0,_ScanTerrIDRemovePlat,57,,gameapi/gamelib/newterr.c
 0x004f2510,_AllocTerrId,43,,gameapi/gamelib/newterr.c
-0x004f2540,_NewScanRot,4700,,gameapi/gamelib/newterr.c
+0x004f2540,_NewScanRot,4696,,gameapi/gamelib/newterr.c
 0x004f37a0,_NewCast,3569,,gameapi/gamelib/newterr.c
 0x004f45a0,_NewShadowEx,230,,gameapi/gamelib/newterr.c
 0x004f4690,_NewShadow,30,,gameapi/gamelib/newterr.c
@@ -3430,7 +3430,7 @@ address,symbol,size,ctype,unit
 0x00530e90,_edanimParticlePlace,126,,gameapi/gamelib/edanim.c
 0x00530f10,_edanimParticleCreate,142,,gameapi/gamelib/edanim.c
 0x00530fa0,_edanimParticleDestroy,167,,gameapi/gamelib/edanim.c
-0x00531050,_edanimDoInput,2224,,gameapi/gamelib/edanim.c
+0x00531050,_edanimDoInput,2204,,gameapi/gamelib/edanim.c
 0x005318f0,_edanimFileSave,602,,gameapi/gamelib/edanim.c
 0x00531b50,_edanimDrawCursor,1351,,gameapi/gamelib/edanim.c
 0x005320a0,gameapi/gamelib/edanim.c:_FUN_005320a0,21,,
@@ -13639,6 +13639,7 @@ address,symbol,size,ctype,unit
 0x00683c0c,gameapi/gamelib/newterr.c:_TerrShapeAdjCnt,4,,
 0x00683c10,gameapi/gamelib/newterr.c:_PlatSkinInfo,4,,
 0x00683c14,gameapi/gamelib/newterr.c:_CurTrackInfo,4,,
+0x00683c18,gameapi/gamelib/newterr.c:_TempScanStack,4,,
 0x00683c1c,gameapi/gamelib/newterr.c:_PlatCodeCallback,4,,
 0x00683c20,gameapi/gamelib/newterr.c:_TerrPoly,4,,
 0x00683c24,gameapi/gamelib/newterr.c:_TerrainSurfaceClass,2,,
@@ -14015,6 +14016,7 @@ address,symbol,size,ctype,unit
 0x00684ca8,gameapi/gamelib/edptl.c:_torus_env3_item,4,,
 0x00684cac,gameapi/gamelib/edptl.c:_repeatbox_x_item,4,,
 0x00684cb0,gameapi/gamelib/edptl.c:_repeatbox_z_item,4,,
+0x00684cb4,_g_unk00684cb4,4,,gameapi/gamelib/edanim.c
 0x00684cb8,_edanim_active_menu,4,,gameapi/gamelib/edanim.c
 0x00684cbc,_edanim_options_menu,4,,gameapi/gamelib/edanim.c
 0x00684cc0,_edanim_particle_menu,4,,gameapi/gamelib/edanim.c
@@ -14033,6 +14035,7 @@ address,symbol,size,ctype,unit
 0x00684cf4,_edanim_emitrotz,4,,gameapi/gamelib/edanim.c
 0x00684cf8,_edanim_emitroty,4,,gameapi/gamelib/edanim.c
 0x00684cfc,_g_unk00684cfc,4,,gameapi/gamelib/edanim.c
+0x00684d00,_g_unk00684d00,4,,gameapi/gamelib/edanim.c
 0x00684d04,_EdAnimLocalFrameCount,4,,gameapi/gamelib/edanim.c
 0x00684d08,_edpart_entry_position,12,,gameapi/effects/objects/edpart.c
 0x00684d14,_edpart_set_debris,4,,gameapi/effects/objects/edpart.c
@@ -15416,11 +15419,13 @@ address,symbol,size,ctype,unit
 0x03739e48,_edpart_data_menu,4,,gameapi/effects/objects/edpart.c
 0x03739e4c,_edanim_nearest_sound,4,,gameapi/gamelib/edanim.c
 0x03739e50,_edanim_mtl,4,,gameapi/gamelib/edanim.c
+0x03739e54,_edanim_cam_ax,4,,gameapi/gamelib/edanim.c
 0x03739e58,_edanim_mtl_zoff,4,,gameapi/gamelib/edanim.c
 0x03739e5c,_edanim_nearest,4,,gameapi/gamelib/edanim.c
 0x03739e60,_edanim_particle_type,4,,gameapi/gamelib/edanim.c
 0x03739e64,_edanim_sound_mode,4,,gameapi/gamelib/edanim.c
 0x03739e68,_edanim_sound_type,4,,gameapi/gamelib/edanim.c
+0x03739e6c,_edanim_cam_ay,4,,gameapi/gamelib/edanim.c
 0x03739e70,_edanim_nearest_particle,4,,gameapi/gamelib/edanim.c
 0x03739e80,_edanim_page_on,32,,gameapi/gamelib/edanim.c
 0x03739ea0,_edanim_cam_pos,12,,gameapi/gamelib/edanim.c
