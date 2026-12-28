@@ -93,7 +93,7 @@ static void FUN_005521f0(NUVEC4 *v, float x, float y, float z, float w) {
 }
 
 static float FUN_00552210(NUVEC4 *a, NUVEC4 *b) {
-    return a->x * b->x + a->y * b->y + a->z * b->z;
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
 static void FUN_00552290(NUVEC4 *dest, NUVEC4 *src, NUMTX *mtx) {
@@ -261,7 +261,7 @@ void NuCameraBuildClipPlanes(void) {
 
     NuMtxSetZero(&scissor_planes.m);
 
-    scissor_planes.m._00 = -(near_dist * left_right_inv);
+    scissor_planes.m._00 = -near_dist * left_right_inv;
     scissor_planes.m._20 = left_right * left_right_inv;
 
     scissor_planes.m._01 = -scissor_planes.m._00;

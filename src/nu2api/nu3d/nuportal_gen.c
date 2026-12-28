@@ -159,39 +159,38 @@ static void drawPortal(NUPORTAL *p, NUROOM *room) {
 /* A screen-space rectangle, min/max in clip space (-1..1). */
 static void drawSquare(NUVEC *min, NUVEC *max, unsigned int colour) {
     NUVTX_TLTC1 v[8];
-
+    v[0].pnt.x = min->x * 0.5f + 0.5f;
+    v[0].pnt.y = -min->y * 0.5f + 0.5f;
     v[0].pnt.z = 1.0f;
-    v[0].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[1].pnt.x = (min->x + 1.0f) * 0.5f;
     v[0].diffuse = colour;
-    v[0].pnt.y = 0.5f - min->y * 0.5f;
-    v[2].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[1].pnt.y = 0.5f - max->y * 0.5f;
-    v[2].pnt.y = 0.5f - 0.5f * max->y;
+    v[1].pnt.x = min->x * 0.5f + 0.5f;
+    v[1].pnt.y = -max->y * 0.5f + 0.5f;
     v[1].pnt.z = 1.0f;
     v[1].diffuse = colour;
+    v[2].pnt.x = min->x * 0.5f + 0.5f;
+    v[2].pnt.y = -max->y * 0.5f + 0.5f;
     v[2].pnt.z = 1.0f;
-    v[3].pnt.z = 1.0f;
     v[2].diffuse = colour;
+    v[3].pnt.x = max->x * 0.5f + 0.5f;
+    v[3].pnt.y = -max->y * 0.5f + 0.5f;
+    v[3].pnt.z = 1.0f;
     v[3].diffuse = colour;
-    v[3].pnt.x = (max->x + 1.0f) * 0.5f;
-    v[3].pnt.y = 0.5f - max->y * 0.5f;
-    v[4].pnt.x = (max->x + 1.0f) * 0.5f;
-    v[4].pnt.y = 0.5f - max->y * 0.5f;
+    v[4].pnt.x = max->x * 0.5f + 0.5f;
+    v[4].pnt.y = -max->y * 0.5f + 0.5f;
     v[4].pnt.z = 1.0f;
     v[4].diffuse = colour;
-    v[5].pnt.x = (max->x + 1.0f) * 0.5f;
-    v[5].pnt.y = 0.5f - min->y * 0.5f;
+    v[5].pnt.x = max->x * 0.5f + 0.5f;
+    v[5].pnt.y = -min->y * 0.5f + 0.5f;
     v[5].pnt.z = 1.0f;
-    v[6].pnt.x = (max->x + 1.0f) * 0.5f;
-    v[6].pnt.y = 0.5f - min->y * 0.5f;
-    v[6].pnt.z = 1.0f;
-    v[7].pnt.z = 1.0f;
-    v[6].diffuse = colour;
     v[5].diffuse = colour;
+    v[6].pnt.x = max->x * 0.5f + 0.5f;
+    v[6].pnt.y = -min->y * 0.5f + 0.5f;
+    v[6].pnt.z = 1.0f;
+    v[6].diffuse = colour;
+    v[7].pnt.x = min->x * 0.5f + 0.5f;
+    v[7].pnt.y = -min->y * 0.5f + 0.5f;
+    v[7].pnt.z = 1.0f;
     v[7].diffuse = colour;
-    v[7].pnt.x = (min->x + 1.0f) * 0.5f;
-    v[7].pnt.y = 0.5f - min->y * 0.5f;
     NuRndrLineStrip2d(v, NULL, 8);
 }
 
@@ -382,24 +381,9 @@ int clipTestSphere(NUVEC4 *sphere, NUFRUSTRUM *frust) {
     return 0;
 }
 
-#define CLIPTEST_CORNER(n)                                                                                                                 \
-    dot = frust[i].z * p[n].z + frust[i].y * p[n].y + frust[i].x * p[n].x + frust[i].w;                                                    \
-    if (dot < 0.0f) {                                                                                                                      \
-        outside++;                                                                                                                         \
-    } else {                                                                                                                               \
-        inside++;                                                                                                                          \
-    }
-
-#define CLIPTEST_CORNER(n)                                                                                                                 \
-    dot = frust[i].z * p[n].z + frust[i].y * p[n].y + frust[i].x * p[n].x + frust[i].w;                                                    \
-    if (dot < 0.0f) {                                                                                                                      \
-        outside++;                                                                                                                         \
-    } else {                                                                                                                               \
-        inside++;                                                                                                                          \
-    }
-
 int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
     int i;
+    int j;
     int inside;
     int outside;
     float dot;
@@ -432,14 +416,14 @@ int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
     inside = 0;
     for (i = 0; i < nplanes; i++) {
         outside = 0;
-        CLIPTEST_CORNER(0)
-        CLIPTEST_CORNER(1)
-        CLIPTEST_CORNER(2)
-        CLIPTEST_CORNER(3)
-        CLIPTEST_CORNER(4)
-        CLIPTEST_CORNER(5)
-        CLIPTEST_CORNER(6)
-        CLIPTEST_CORNER(7)
+        for (j = 0; j < 8; j++) {
+            dot = frust[i].x * p[j].x + frust[i].y * p[j].y + frust[i].z * p[j].z + frust[i].w;
+            if (dot < 0.0f) {
+                outside++;
+            } else {
+                inside++;
+            }
+        }
         if (outside == 8) {
             return 0;
         }
@@ -449,19 +433,13 @@ int clipTestBox(NUVEC4 *min, NUVEC4 *max, NUVEC4 *frust, int nplanes) {
 
 int NuPortalClipTestBox(NUVEC *centre, NUVEC *size, NUFRUSTRUM *frust) {
     int i;
-    int nplanes;
+    int nplanes = frust->nplanes;
     float dot;
-    NUVEC abs;
-    NUVEC4 *plane;
 
-    nplanes = frust->nplanes;
     for (i = 0; i < nplanes; i++) {
-        plane = &frust->planes[i];
-        dot = plane->x * centre->x + plane->y * centre->y + plane->z * centre->z + plane->w;
-        abs.x = NuFabs(plane->x);
-        abs.y = NuFabs(plane->y);
-        abs.z = NuFabs(plane->z);
-        if (dot < -(abs.z * size->z + abs.y * size->y + abs.x * size->x)) {
+        dot = (frust->planes[i].x * centre->x) + (frust->planes[i].y * centre->y) + (frust->planes[i].z * centre->z) + frust->planes[i].w;
+        if (dot <
+            -((size->x * NuFabs(frust->planes[i].x)) + (size->y * NuFabs(frust->planes[i].y)) + (size->z * NuFabs(frust->planes[i].z)))) {
             return 0;
         }
     }
@@ -564,7 +542,7 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *min, NUVEC *max, short camera_roomid) {
     l = 1.0f / NuFsqrt(v * v + 1.0f);
     f[2].x = 0.0f;
     f[2].y = l;
-    f[2].z = -(l * v);
+    f[2].z = l * -v;
     f[2].w = 0.0f;
 
     v = zy * max->y;
@@ -577,16 +555,16 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *min, NUVEC *max, short camera_roomid) {
     v = zx * max->x;
     l = 1.0f / NuFsqrt(v * v + 1.0f);
     f[0].x = -l;
-    f[0].z = l * v;
     f[0].y = 0.0f;
+    f[0].z = l * v;
     f[0].w = 0.0f;
 
     v = zx * min->x;
     l = 1.0f / NuFsqrt(v * v + 1.0f);
-    f[1].y = 0.0f;
     f[1].x = l;
+    f[1].y = 0.0f;
+    f[1].z = l * -v;
     f[1].w = 0.0f;
-    f[1].z = -(l * v);
 
     /* Into world space. */
     p.x = local_inv_view_mtx._30;
@@ -705,12 +683,11 @@ static int clipExtents(NUVEC *min, NUVEC *max, NUVEC *mina, NUVEC *maxa, NUVEC *
 static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *frust, NUFRUSTRUM **newfrust) {
     NUVEC max;
     NUVEC min;
-    int i;
-    int inside;
-    float dot;
     NUVEC *p;
+    int i;
+    int inside = 0;
+    float dot;
 
-    inside = 0;
     for (i = 0; i < portal->npoints; i++) {
         p = &portal->points[i];
         dot = cam_plane.x * p->x + cam_plane.y * p->y + cam_plane.z * p->z + cam_plane.w;
@@ -718,10 +695,11 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
             inside++;
         }
     }
-    if (inside != 0) {
-        if (inside != portal->npoints) {
-            return 4;
-        }
+    if (inside == 0) {
+        return 0;
+    } else if (inside != portal->npoints) {
+        return 4;
+    } else {
         computePortalExtents(portal, &max, &min);
         if (!clipExtents(&min, &max, &min, &max, &frust->min, &frust->max)) {
             return 0;
@@ -730,7 +708,6 @@ static int clipPortal(NUPORTAL *portal, NUROOM *room, int roomid, NUFRUSTRUM *fr
         *newfrust = buildFrustrum(&min, &max, roomid);
         return 1;
     }
-    return 0;
 }
 
 /* A frustum through the portal's edges from the camera (all of the portal in view). */
@@ -931,9 +908,7 @@ int NuPortalVisibility(NUGSCN *gsc) {
     SetAllInstancesHidden(gsc);
     cam = NuCameraGetCam();
     local_inv_view_mtx = *NuCameraGetMtx();
-    world_campos.x = global_camera.mtx._30;
-    world_campos.y = global_camera.mtx._31;
-    world_campos.z = global_camera.mtx._32;
+    world_campos = *(NUVEC *)&global_camera.mtx._30;
     nearclip = cam->nearclip;
     camera_roomid = NuPortalWhichRoom(gsc, pcampos);
     gsc->portalinfo.camera_roomid = camera_roomid;

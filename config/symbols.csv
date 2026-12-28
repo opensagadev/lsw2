@@ -4248,7 +4248,7 @@ address,symbol,size,ctype,unit
 0x0055bb20,nu2api/nu3d/nuportal_gen.c:_NuFrustrumAllocate,65,,
 0x0055bb70,nu2api/nu3d/nuportal_gen.c:_copyFrustrum,155,,
 0x0055bc10,nu2api/nu3d/nuportal_gen.c:_drawPortal,398,,
-0x0055bda0,nu2api/nu3d/nuportal_gen.c:_drawSquare,300,,
+0x0055bda0,nu2api/nu3d/nuportal_gen.c:_drawSquare,302,,
 0x0055bed0,nu2api/nu3d/nuportal_gen.c:_drawViewFrustrum,285,,
 0x0055bff0,nu2api/nu3d/nuportal_gen.c:_drawClippedPortal,479,,
 0x0055c1d0,nu2api/nu3d/nuportal_gen.c:_PointInRoom,101,,
@@ -4263,7 +4263,7 @@ address,symbol,size,ctype,unit
 0x0055cca0,nu2api/nu3d/nuportal_gen.c:_checkPortalVisibility,607,,
 0x0055cf00,nu2api/nu3d/nuportal_gen.c:_computePortalExtents,226,,
 0x0055cff0,nu2api/nu3d/nuportal_gen.c:_clipExtents,181,,
-0x0055d0b0,nu2api/nu3d/nuportal_gen.c:_clipPortal,521,,
+0x0055d0b0,nu2api/nu3d/nuportal_gen.c:_clipPortal,517,,
 0x0055d2c0,nu2api/nu3d/nuportal_gen.c:_createPortalFrustrum,503,,
 0x0055d4c0,_NuPortalRoomVisible,86,,nu2api/nu3d/nuportal_gen.c
 0x0055d520,_NuPortalRoomClipTestAll,114,,nu2api/nu3d/nuportal_gen.c
