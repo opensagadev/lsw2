@@ -65,7 +65,7 @@ address,symbol,size,ctype,unit
 0x00407300,_DrawBuildItPiece,594,,legogame/gizbuildit.cpp
 0x00407560,_GetBuildItPlayerPos,476,,legogame/gizbuildit.cpp
 0x00407740,_ReleaseBuildIt,70,,legogame/gizbuildit.cpp
-0x00407790,_BuildItPushAwayFromStart,671,,legogame/gizbuildit.cpp
+0x00407790,_BuildItPushAwayFromStart,668,,legogame/gizbuildit.cpp
 0x00407a30,_BuildItPushAwayFromEnd,816,,legogame/gizbuildit.cpp
 0x00407d60,_BuildItMul,148,,legogame/gizbuildit.cpp
 0x00407e00,_LevBuildIt_Stop,84,,legogame/gizbuildit.cpp

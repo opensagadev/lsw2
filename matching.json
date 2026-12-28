@@ -67,7 +67,7 @@
     {"name": "DrawBuildItPiece", "symbol": "_DrawBuildItPiece", "address": "0x00407300", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 594, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GetBuildItPlayerPos", "symbol": "_GetBuildItPlayerPos", "address": "0x00407560", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 476, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ReleaseBuildIt", "symbol": "_ReleaseBuildIt", "address": "0x00407740", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 70, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "BuildItPushAwayFromStart", "symbol": "_BuildItPushAwayFromStart", "address": "0x00407790", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 668, "exact_match": false, "status": "different", "objdiff_percent": 66.7},
+    {"name": "BuildItPushAwayFromStart", "symbol": "_BuildItPushAwayFromStart", "address": "0x00407790", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 668, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BuildItPushAwayFromEnd", "symbol": "_BuildItPushAwayFromEnd", "address": "0x00407a30", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 816, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "BuildItMul", "symbol": "_BuildItMul", "address": "0x00407d60", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 148, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "LevBuildIt_Stop", "symbol": "_LevBuildIt_Stop", "address": "0x00407e00", "units": ["src/legogame/gizbuildit.cpp"], "target_size": 84, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741771,
-    "exact_match_bytes": 1406669,
-    "exact_match_percent": 80.76084628805968,
-    "fuzzy_coverage_percent": 97.00856013792857,
+    "exact_match_bytes": 1407337,
+    "exact_match_percent": 80.79919805760917,
+    "fuzzy_coverage_percent": 97.02133127718855,
     "functions": 6201,
-    "exact_functions": 5919,
-    "different_functions": 241,
+    "exact_functions": 5920,
+    "different_functions": 240,
     "unwritten_functions": 41
   }
 }

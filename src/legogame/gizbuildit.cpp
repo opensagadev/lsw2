@@ -606,36 +606,39 @@ extern "C" void ReleaseBuildIt(GAMEOBJECT *object, int finished) {
 
 extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit) {
     int nearest_piece = 0;
-    float radius = 0.0f;
-    NUVEC centre = v000;
-    NUVEC nearest = v000;
+    float radius;
+    NUVEC maximum = v000;
+    NUVEC minimum = v000;
+    NUVEC nearest;
+    NUVEC piece;
     NUVEC position;
     NUVEC start;
-    NUVEC piece;
-    NUVEC minimum;
-    NUVEC maximum;
+    NUVEC centre;
     float nearest_distance;
     float distance;
     float dx;
     float dz;
     int i;
+    int count;
 
     if (!object || !buildit) {
         return;
     }
     position = object->collision_position;
-    start = buildit->start_position;
     minimum.x = 1.0e9f;
     minimum.z = 1.0e9f;
     maximum.x = -1.0e9f;
     maximum.z = -1.0e9f;
+    start = buildit->start_position;
     if (buildit->flags & GIZBUILDIT_PIECE_PUSH) {
         nearest_distance = 1.0e9f;
         for (i = 0; i < buildit->piece_count; i++) {
             piece = *NuSpecialGetDrawPos(&buildit->pieces[i].start_special);
             dx = piece.x - position.x;
             dz = piece.z - position.z;
-            distance = dx * dx + dz * dz;
+            dx *= dx;
+            dz *= dz;
+            distance = dx + dz;
             if (distance < nearest_distance) {
                 nearest_distance = distance;
                 nearest = piece;
@@ -646,7 +649,8 @@ extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit
         NuSpecialGetRadius(&buildit->pieces[nearest_piece].start_special, &centre, &radius);
     } else {
         nearest = buildit->start_position;
-        for (i = 0; i < buildit->piece_count; i++) {
+        count = buildit->piece_count;
+        for (i = 0; i < count; i++) {
             piece = *NuSpecialGetDrawPos(&buildit->pieces[i].start_special);
             dx = piece.x - start.x;
             dz = piece.z - start.z;
@@ -655,7 +659,8 @@ extern "C" void BuildItPushAwayFromStart(GAMEOBJECT *object, GIZBUILDIT *buildit
             minimum.x = minimum.x < dx ? minimum.x : dx;
             minimum.z = minimum.z < dz ? minimum.z : dz;
         }
-        radius = NuFsqrt(maximum.x * maximum.x + maximum.z * maximum.z);
+        radius = maximum.x * maximum.x + maximum.z * maximum.z;
+        radius = NuFsqrt(radius);
     }
     maximum.x += nearest.x;
     maximum.z += nearest.z;
