@@ -67,6 +67,7 @@ extern "C" {
     int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes);
     int ExtractMultipleStrings(char *text, char **values, int length, int max, char **end);
     void BuildIt_Finish(GIZBUILDIT *buildit);
+    void CheckOverflow(WORLDINFO *world);
 }
 
 void PushAway(NUVEC *position, float radius, NUVEC *minimum, NUVEC *maximum, GAMEOBJECT *object, int, float, int);
@@ -87,15 +88,17 @@ extern "C" int BuildIts_Configure(WORLDINFO *world, char *text) {
     char *next;
     char *section_end;
     char *string;
+    char *scan;
     char saved;
     NUVEC start_minimum;
     NUVEC start_maximum;
     NUVEC end_minimum;
     NUVEC end_maximum;
     float setting;
+    float dx;
+    float dz;
     int pair_length;
     int number;
-    int i;
 
     name[0] = names[0];
     name[1] = names[1];
@@ -111,9 +114,9 @@ extern "C" int BuildIts_Configure(WORLDINFO *world, char *text) {
     pair_length = NuStrLen(pair);
     text = NuStrIStr(text, start);
     while (text) {
-        cursor = text + NuStrLen(start);
-        next = NuStrIStr(cursor, start);
-        section_end = NuStrIStr(cursor, end);
+        cursor = scan = text + NuStrLen(start);
+        next = NuStrIStr(scan, start);
+        section_end = NuStrIStr(scan, end);
         if (section_end && (!next || next >= section_end)) {
             saved = *section_end;
             *section_end = 0;
@@ -124,73 +127,77 @@ extern "C" int BuildIts_Configure(WORLDINFO *world, char *text) {
             start_maximum.y = end_maximum.y = -1000000.0f;
             start_minimum.z = end_minimum.z = 1000000.0f;
             start_maximum.z = end_maximum.z = -1000000.0f;
-            string = cursor;
             while (buildit->piece_count < 255) {
-                string = NuStrIStr(string, pair);
+                string = NuStrIStr(scan, pair);
                 if (!string) {
                     break;
                 }
-                string += pair_length;
-                if (ExtractMultipleStrings(string, name, 63, 2, &string) != 2) {
-                    continue;
+                if (ExtractMultipleStrings(string + pair_length, name, 63, 2, &string) == 2) {
+                    if (NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].start_special, name[0], 1) &&
+                        NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].end_special, name[1], 1)) {
+                        mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].start_special);
+                        buildit->pieces[buildit->piece_count].start_position = *(NUVEC *)&mtx->_30;
+                        if (mtx->_30 < start_minimum.x) {
+                            start_minimum.x = mtx->_30;
+                        }
+                        if (mtx->_30 > start_maximum.x) {
+                            start_maximum.x = mtx->_30;
+                        }
+                        if (mtx->_31 < start_minimum.y) {
+                            start_minimum.y = mtx->_31;
+                        }
+                        if (mtx->_31 > start_maximum.y) {
+                            start_maximum.y = mtx->_31;
+                        }
+                        if (mtx->_32 < start_minimum.z) {
+                            start_minimum.z = mtx->_32;
+                        }
+                        if (mtx->_32 > start_maximum.z) {
+                            start_maximum.z = mtx->_32;
+                        }
+                        buildit->pieces[buildit->piece_count].start_reflection_height = NO_TERRAIN;
+                        buildit->pieces[buildit->piece_count].start_mtx = *mtx;
+                        mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].end_special);
+                        if (mtx->_30 < end_minimum.x) {
+                            end_minimum.x = mtx->_30;
+                        }
+                        if (mtx->_30 > end_maximum.x) {
+                            end_maximum.x = mtx->_30;
+                        }
+                        if (mtx->_31 < end_minimum.y) {
+                            end_minimum.y = mtx->_31;
+                        }
+                        if (mtx->_31 > end_maximum.y) {
+                            end_maximum.y = mtx->_31;
+                        }
+                        if (mtx->_32 < end_minimum.z) {
+                            end_minimum.z = mtx->_32;
+                        }
+                        if (mtx->_32 > end_maximum.z) {
+                            end_maximum.z = mtx->_32;
+                        }
+                        buildit->pieces[buildit->piece_count].end_position = *(NUVEC *)&mtx->_30;
+                        buildit->pieces[buildit->piece_count].end_reflection_height = NO_TERRAIN;
+                        buildit->pieces[buildit->piece_count].wobble_time = 0.0f;
+                        buildit->pieces[buildit->piece_count].wobble_time = 0.2f;
+                        buildit->piece_count++;
+                    }
+                    scan = string;
+                } else {
+                    scan += pair_length;
                 }
-                if (!NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].start_special, name[0], 1) ||
-                    !NuSpecialFind(world->current_gscn, &buildit->pieces[buildit->piece_count].end_special, name[1], 1)) {
-                    continue;
-                }
-                mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].start_special);
-                buildit->pieces[buildit->piece_count].start_position = *(NUVEC *)&mtx->_30;
-                if (mtx->_30 < start_minimum.x) {
-                    start_minimum.x = mtx->_30;
-                }
-                if (mtx->_30 > start_maximum.x) {
-                    start_maximum.x = mtx->_30;
-                }
-                if (mtx->_31 < start_minimum.y) {
-                    start_minimum.y = mtx->_31;
-                }
-                if (mtx->_31 > start_maximum.y) {
-                    start_maximum.y = mtx->_31;
-                }
-                if (mtx->_32 < start_minimum.z) {
-                    start_minimum.z = mtx->_32;
-                }
-                if (mtx->_32 > start_maximum.z) {
-                    start_maximum.z = mtx->_32;
-                }
-                buildit->pieces[buildit->piece_count].start_reflection_height = NO_TERRAIN;
-                buildit->pieces[buildit->piece_count].start_mtx = *mtx;
-                mtx = NuSpecialGetDrawMtx(&buildit->pieces[buildit->piece_count].end_special);
-                if (mtx->_30 < end_minimum.x) {
-                    end_minimum.x = mtx->_30;
-                }
-                if (mtx->_30 > end_maximum.x) {
-                    end_maximum.x = mtx->_30;
-                }
-                if (mtx->_31 < end_minimum.y) {
-                    end_minimum.y = mtx->_31;
-                }
-                if (mtx->_31 > end_maximum.y) {
-                    end_maximum.y = mtx->_31;
-                }
-                if (mtx->_32 < end_minimum.z) {
-                    end_minimum.z = mtx->_32;
-                }
-                if (mtx->_32 > end_maximum.z) {
-                    end_maximum.z = mtx->_32;
-                }
-                buildit->pieces[buildit->piece_count].end_position = *(NUVEC *)&mtx->_30;
-                buildit->pieces[buildit->piece_count].end_reflection_height = NO_TERRAIN;
-                buildit->pieces[buildit->piece_count].wobble_time = 0.0f;
-                buildit->pieces[buildit->piece_count].wobble_time = 0.2f;
-                buildit->piece_count++;
             }
-            if (buildit->piece_count) {
+            if (buildit->piece_count > 0) {
                 buildit->start_position.x = (start_maximum.x + start_minimum.x) * 0.5f;
                 buildit->start_position.y = (start_maximum.y + start_minimum.y) * 0.5f;
                 buildit->start_position.z = (start_maximum.z + start_minimum.z) * 0.5f;
-                buildit->radius = start_maximum.x - start_minimum.x > start_maximum.z - start_minimum.z ? start_maximum.x - start_minimum.x
-                                                                                                        : start_maximum.z - start_minimum.z;
+                dx = start_maximum.x - start_minimum.x;
+                dz = start_maximum.z - start_minimum.z;
+                if (dx > dz) {
+                    buildit->radius = dx;
+                } else {
+                    buildit->radius = dz;
+                }
                 buildit->radius *= g_unk038a7460;
                 buildit->flags = GIZBUILDIT_START_PUSH | GIZBUILDIT_PUSH_WHILE_BUILDING;
                 buildit->area_hack = -1;
@@ -288,14 +295,15 @@ extern "C" int BuildIts_Configure(WORLDINFO *world, char *text) {
 
         world->giz_buffer.intaddr = ((int)buildit + 3) & ~3;
         world->buildits = (GIZBUILDIT **)world->giz_buffer.voidptr;
-        for (i = 0; i < world->buildit_count; i++) {
-            world->buildits[i] = first;
+        for (number = 0; number < world->buildit_count; number++) {
+            world->buildits[number] = first;
             first = (GIZBUILDIT *)((char *)first + first->size);
         }
-        world->giz_buffer.voidptr = &world->buildits[i];
+        world->giz_buffer.voidptr = &world->buildits[number];
     } else {
         world->buildit_buffer = NULL;
     }
+    CheckOverflow(world);
     return 1;
 }
 

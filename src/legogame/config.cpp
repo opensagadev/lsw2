@@ -4166,7 +4166,6 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
     GIZFORCE *force;
     GIZFORCE *other;
     char *body;
-    char *cursor;
     char *next;
     char *pos;
     char *section_end;
@@ -4183,10 +4182,10 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
     NuStrCpy(start, "forcesfx_start");
     NuStrCpy(end, "forcesfx_end");
     for (i = 0; i < world->force_count; i++) {
-        force = &world->forces[i];
-        force->process_sfx = -1;
-        force->complete_sfx = -1;
-        force->return_sfx = -1;
+        GIZFORCE *reset = &world->forces[i];
+        reset->process_sfx = -1;
+        reset->complete_sfx = -1;
+        reset->return_sfx = -1;
     }
     text = NuStrIStr(text, start);
     while (text != NULL) {
@@ -4196,84 +4195,89 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
         if (section_end != NULL && (next == NULL || next >= section_end)) {
             saved = *section_end;
             *section_end = '\0';
-            cursor = body;
-            NuStrCpy(key, "forcename=\"");
-            length = NuStrLen(key);
-            while (cursor != NULL) {
-                pos = NuStrIStr(cursor, key);
-                if (pos != NULL) {
-                    next = pos + length;
-                    count = ExtractConfigString(next, name, 21, 0, 0, 0);
-                    if (count > 0) {
-                        force = FindForceObject(world, name, NULL);
-                        pos += NuStrLen(name) + length;
-                        if (force != NULL) {
-                            NuStrCpy(key, "processsfx=\"");
-                            sfx_length = NuStrLen(key);
-                            if (pos != NULL) {
-                                pos = NuStrIStr(pos, key);
-                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
-                                    force->process_sfx = -1;
-                                    force->process_sfx = GetSfxId(name);
-                                    pos += NuStrLen(name) + sfx_length;
-                                }
-                            }
-                            NuStrCpy(key, "completesfx=\"");
-                            sfx_length = NuStrLen(key);
-                            if (pos != NULL) {
-                                pos = NuStrIStr(pos, key);
-                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
-                                    force->complete_sfx = -1;
-                                    force->complete_sfx = GetSfxId(name);
-                                    pos += NuStrLen(name) + sfx_length;
-                                }
-                            }
-                            NuStrCpy(key, "returnsfx=\"");
-                            sfx_length = NuStrLen(key);
-                            if (pos != NULL) {
-                                pos = NuStrIStr(pos, key);
-                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
-                                    force->return_sfx = -1;
-                                    force->return_sfx = GetSfxId(name);
-                                    pos += NuStrLen(name) + sfx_length;
-                                    name[0] = '\0';
-                                }
-                            }
-                            if (force->process_sfx != -1) {
-                                AddLevelSfx(world, force->origin, NULL, force->process_sfx);
-                            }
-                            if (force->complete_sfx != -1) {
-                                AddLevelSfx(world, force->origin, NULL, force->complete_sfx);
-                            }
-                            if (force->return_sfx != -1) {
-                                AddLevelSfx(world, force->origin, NULL, force->return_sfx);
-                            }
-                            if ((force->process_sfx != -1 || force->complete_sfx != -1 || force->return_sfx) && force->config->type == 1 &&
-                                !groups_done[force->config->group_index]) {
-                                for (i = 0; i < force->group->count; i++) {
-                                    other = force->group->forces[i];
-                                    if (other != force) {
-                                        if (other->process_sfx == -1 && force->process_sfx != -1) {
-                                            other->process_sfx = force->process_sfx;
-                                        }
-                                        if (other->complete_sfx == -1 && force->complete_sfx != -1) {
-                                            other->complete_sfx = force->complete_sfx;
-                                        }
-                                        if (other->return_sfx == -1 && force->return_sfx != -1) {
-                                            other->return_sfx = force->return_sfx;
-                                        }
-                                    }
-                                }
-                                groups_done[force->config->group_index] = 1;
-                            }
-                        }
-                    } else {
-                        pos = next + count + 1;
-                    }
-                }
-                cursor = pos;
+            pos = body;
+            while (1) {
                 NuStrCpy(key, "forcename=\"");
                 length = NuStrLen(key);
+                if (pos == NULL) {
+                    break;
+                }
+
+                pos = NuStrIStr(pos, key);
+                if (pos == NULL) {
+                    continue;
+                }
+                next = pos + length;
+                count = ExtractConfigString(next, name, 21, 0, 0, 0);
+                if (count > 0) {
+                    force = FindForceObject(world, name, NULL);
+                    pos += NuStrLen(name) + length;
+                    if (force != NULL) {
+                        NuStrCpy(key, "processsfx=\"");
+                        sfx_length = NuStrLen(key);
+                        if (pos != NULL) {
+                            pos = NuStrIStr(pos, key);
+                            if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                force->process_sfx = -1;
+                                force->process_sfx = GetSfxId(name);
+                                pos += NuStrLen(name) + sfx_length;
+                            }
+                        }
+                        NuStrCpy(key, "completesfx=\"");
+                        sfx_length = NuStrLen(key);
+                        if (pos != NULL) {
+                            pos = NuStrIStr(pos, key);
+                            if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                force->complete_sfx = -1;
+                                force->complete_sfx = GetSfxId(name);
+                                pos += NuStrLen(name) + sfx_length;
+                            }
+                        }
+                        NuStrCpy(key, "returnsfx=\"");
+                        sfx_length = NuStrLen(key);
+                        if (pos != NULL) {
+                            pos = NuStrIStr(pos, key);
+                            if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
+                                force->return_sfx = -1;
+                                force->return_sfx = GetSfxId(name);
+                                pos += NuStrLen(name) + sfx_length;
+                                name[0] = '\0';
+                            }
+                        }
+                        if (force->process_sfx != -1) {
+                            AddLevelSfx(world, force->origin, NULL, force->process_sfx);
+                        }
+                        if (force->complete_sfx != -1) {
+                            AddLevelSfx(world, force->origin, NULL, force->complete_sfx);
+                        }
+                        if (force->return_sfx != -1) {
+                            AddLevelSfx(world, force->origin, NULL, force->return_sfx);
+                        }
+                        if (force->process_sfx == -1 && force->complete_sfx == -1 && !force->return_sfx) {
+                            continue;
+                        }
+                        if (force->config->type != 1 || groups_done[force->config->group_index]) {
+                            continue;
+                        }
+                        for (i = 0; i < force->group->count; i++) {
+                            other = force->group->forces[i];
+                            if (other != force) {
+                                if (other->process_sfx == -1 && force->process_sfx != -1) {
+                                    other->process_sfx = force->process_sfx;
+                                }
+                                if (other->complete_sfx == -1 && force->complete_sfx != -1) {
+                                    other->complete_sfx = force->complete_sfx;
+                                }
+                                if (other->return_sfx == -1 && force->return_sfx != -1) {
+                                    other->return_sfx = force->return_sfx;
+                                }
+                            }
+                        }
+                        groups_done[force->config->group_index] = 1;
+                    }
+                } else {
+                    pos = next + count + 1;
+                }
             }
             *section_end = saved;
             text = section_end + NuStrLen(end);

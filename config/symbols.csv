@@ -1,7 +1,7 @@
 address,symbol,size,ctype,unit
 0x00401000,_AITriggerSetSysReset,75,,legogame/aitrigger.cpp
 0x00401050,_AITriggerSetCreate,84,,legogame/aitrigger.cpp
-0x004010b0,_AITriggerSetSysProcess,1470,,legogame/aitrigger.cpp
+0x004010b0,_AITriggerSetSysProcess,1464,,legogame/aitrigger.cpp
 0x00401670,_FUN_00401670,126,,legogame/aitrigger.cpp
 0x004016f0,_AISysGetPathPos2,298,,legogame/aitrigger.cpp
 0x00401820,_AITriggerSetSysCreate,36,,legogame/aitrigger.cpp
@@ -49,7 +49,7 @@ address,symbol,size,ctype,unit
 0x00406370,_InDoubleScoreZone,99,,legogame/bonus.cpp
 0x004063e0,_DoubleScoreAlpha,59,,legogame/bonus.cpp
 0x00406420,_DrawInDoubleScoreZone,142,,legogame/bonus.cpp
-0x004064b0,_BuildIts_Configure,2240,,legogame/gizbuildit.cpp
+0x004064b0,_BuildIts_Configure,2259,,legogame/gizbuildit.cpp
 0x00406d90,_BuildIt_Find,86,,legogame/gizbuildit.cpp
 0x00406df0,legogame/gizbuildit.cpp:?GetBuilder@@YAPAUGameObject_s@@PAUGIZBUILDIT@@@Z,52,,
 0x00406e30,_BuildIts_UpdateBeforeCharacters,60,,legogame/gizbuildit.cpp
@@ -92,7 +92,7 @@ address,symbol,size,ctype,unit
 0x004092d0,_UpdateCables,3561,,legogame/cable.cpp
 0x0040a0c0,_DrawCables,2188,,legogame/cable.cpp
 0x0040a950,_CableTargetGameObject,414,,legogame/cable.cpp
-0x0040aaf0,legogame/camera.cpp:?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z,756,,
+0x0040aaf0,legogame/camera.cpp:?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z,772,,
 0x0040ae00,_GameCameraMakeMiniCut,248,,legogame/camera.cpp
 0x0040af00,_GameCameraMakeMiniCut2,187,,legogame/camera.cpp
 0x0040afc0,_UpdateGameCameraShake,492,,legogame/camera.cpp
@@ -101,7 +101,7 @@ address,symbol,size,ctype,unit
 0x0040b2c0,_GameCam_Judder,280,,legogame/camera.cpp
 0x0040b3e0,_GameCam_Blend,256,,legogame/camera.cpp
 0x0040b4e0,legogame/camera.cpp:?PerspectMidPoint@@YAXPAUnuvec_s@@000@Z,85,,
-0x0040b540,legogame/camera.cpp:?PlayerCamPos@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,1175,,
+0x0040b540,legogame/camera.cpp:?PlayerCamPos@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,1195,,
 0x0040b9f0,legogame/camera.cpp:?MakePlayPlane@@YAXPAUPLAYPLANE_s@@PAUnuvec_s@@111@Z,126,,
 0x0040ba70,_FUN_0040ba70,419,,legogame/camera.cpp
 0x0040bc20,_ViewCamSetActive,75,,legogame/camera.cpp
@@ -322,7 +322,7 @@ address,symbol,size,ctype,unit
 0x00418650,_ConfigureRippleEffects,2040,,legogame/config.cpp
 0x00418e50,_ConfigurePickupIDs,1137,,legogame/config.cpp
 0x004192d0,_ConfigurePortalDoors,802,,legogame/config.cpp
-0x00419600,_ConfigureForceSfx,1585,,legogame/config.cpp
+0x00419600,_ConfigureForceSfx,1631,,legogame/config.cpp
 0x00419c60,_ConfigureTubes,1222,,legogame/config.cpp
 0x0041a130,_ConfigureSfxRemove,424,,legogame/config.cpp
 0x0041a2e0,_ConfigureAreaResidents,1548,,legogame/config.cpp
@@ -6756,9 +6756,22 @@ address,symbol,size,ctype,unit
 0x005dd3b4,__real@47800000,,,
 0x005dd3b8,__real@43000000,,,
 0x005dd3bc,__real@42c80000,,,
+0x005dd3c0,??_C@_0BB@LJDJAOJN@collide_y_scale?$DN?$AA@,,,
+0x005dd3d4,??_C@_0L@GPLKEIIG@area_hack?$DN?$AA@,,,
+0x005dd3e0,??_C@_0BJ@FAFLKENM@dont_push_while_building?$AA@,,,
+0x005dd3fc,??_C@_0BB@OAPPJKJJ@push_from_pieces?$AA@,,,
+0x005dd410,??_C@_0M@FOPBENCE@end_push_on?$AA@,,,
+0x005dd41c,??_C@_0P@FKPBEPML@start_push_off?$AA@,,,
 0x005dd42c,??_C@_0M@PMMIGNEL@character?$DN?$CC?$AA@,,,
+0x005dd438,??_C@_0N@BNKIJBON@clunk_angle?$DN?$AA@,,,
+0x005dd448,??_C@_0P@MCBMPGBB@move_set_size?$DN?$AA@,,,
+0x005dd458,??_C@_0P@BBEILMHJ@coin_y_offset?$DN?$AA@,,,
+0x005dd468,??_C@_08PAFAIJFL@hop_mul?$DN?$AA@,,,
 0x005dd474,??_C@_0M@EFFIMDAJ@coin_value?$DN?$AA@,,,
 0x005dd480,??_C@_06JMOJEPOI@name?$DN?$CC?$AA@,,,
+0x005dd488,??_C@_06JDEGGBJN@pair?$DN?$CC?$AA@,,,
+0x005dd490,??_C@_0M@HHMMJHLO@buildit_end?$AA@,,,
+0x005dd49c,??_C@_0O@MAAKGMEG@buildit_start?$AA@,,,
 0x005dd4ac,__real@3e99999a,,,
 0x005dd4b0,__real@3c23d70a,,,
 0x005dd4b4,__real@47000000,,,

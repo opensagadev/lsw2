@@ -178,26 +178,21 @@ PLAYPLANE g_unk03735c40[6];
 
 /* The right sticks of the players turn the camera a little. */
 static void FUN_0040aaf0(GAMECAMERA *camera) {
+    int i;
     camera->look_pitch_target = 0.0f;
     camera->look_yaw_target = 0.0f;
     if (!MiniCutCam) {
         float count = 0.0f;
-
-        if (Player[0] && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[0]->player.pad->bound_pad) {
-            float x = (Player[0]->player.pad->bound_pad->r_alg_x - 127.5f) * (1.0f / 127.5f);
-            float y = (Player[0]->player.pad->bound_pad->r_alg_y - 127.5f) * (1.0f / 127.5f);
-
-            camera->look_pitch_target = x * (g_unk0063c0ac * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_x;
-            camera->look_yaw_target = y * (g_unk0063c0b0 * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_y;
-            count = 1.0f;
-        }
-        if (Player[1] && (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1]->player.pad->bound_pad) {
-            float x = (Player[1]->player.pad->bound_pad->r_alg_x - 127.5f) * (1.0f / 127.5f);
-            float y = (Player[1]->player.pad->bound_pad->r_alg_y - 127.5f) * (1.0f / 127.5f);
-
-            camera->look_pitch_target += x * (g_unk0063c0ac * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_x;
-            camera->look_yaw_target += y * (g_unk0063c0b0 * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_y;
-            count += 1.0f;
+        for (i = 0; i < 2; i++) {
+            if (Player[i] && (Player[i]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[i]->player.pad->bound_pad) {
+                float x = (Player[i]->player.pad->bound_pad->r_alg_x - 127.5f) * (1.0f / 127.5f);
+                float y = (Player[i]->player.pad->bound_pad->r_alg_y - 127.5f) * (1.0f / 127.5f);
+                y *= (g_unk0063c0ac * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_x;
+                camera->look_pitch_target += y;
+                x *= (g_unk0063c0b0 * 65536 / 360) * WORLD->current_level->cam_look_rot_mul_y;
+                camera->look_yaw_target += x;
+                count += 1.0f;
+            }
         }
         if (count > 1.0f) {
             float scale = 1.0f / count;
@@ -405,7 +400,11 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
     float height = (object->character_data->top + object->character_data->bottom) * object->character_data->model_scale * 0.5f;
 
     if (object->dead || object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
-        *position = object->dead ? object->position : object->previous_position;
+        if (object->dead) {
+            *position = object->position;
+        } else {
+            *position = object->previous_position;
+        }
         position->y += height;
         if (VehicleArea && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && object->invulnerable_timer > 0.0f) {
             float blend = 1.0f - object->invulnerable_timer * 0.5f;
@@ -442,14 +441,10 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
             float z;
 
             centre = v000;
-            centre.x += grabber->direction_switches[0]->position.x;
-            centre.z += grabber->direction_switches[0]->position.z;
-            centre.x += grabber->direction_switches[1]->position.x;
-            centre.z += grabber->direction_switches[1]->position.z;
-            centre.x += grabber->direction_switches[2]->position.x;
-            centre.z += grabber->direction_switches[2]->position.z;
-            centre.x += grabber->direction_switches[3]->position.x;
-            centre.z += grabber->direction_switches[3]->position.z;
+            for (int i = 0; i < 4; i++) {
+                centre.x += grabber->direction_switches[i]->position.x;
+                centre.z += grabber->direction_switches[i]->position.z;
+            }
             centre.x *= 0.25f;
             centre.z *= 0.25f;
             radius = (grabber->direction_switches[3]->position.x - centre.x) * 1.5f;

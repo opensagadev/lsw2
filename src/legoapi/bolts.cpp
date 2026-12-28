@@ -636,9 +636,9 @@ static int GetBoltKillMode(BOLT *bolt) {
 extern "C" void BoltReflect(NUVEC *normal, NUVEC *incoming, NUVEC *out) {
     float twice_dot = ((normal->x * incoming->x + normal->z * incoming->z) + normal->y * incoming->y) * 2.0f;
 
-    out->x = incoming->x - normal->x * twice_dot;
-    out->y = incoming->y - normal->y * twice_dot;
-    out->z = incoming->z - normal->z * twice_dot;
+    out->x = incoming->x - (normal->x * twice_dot);
+    out->y = incoming->y - (normal->y * twice_dot);
+    out->z = incoming->z - (normal->z * twice_dot);
 }
 
 static void VuMtxRotateZ(NUMTX *mtx, int angle) {
@@ -805,6 +805,7 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     NUVEC reflected;
     NUVEC position;
     NUMTX mtx;
+    float offset;
     int index;
     int type_id;
 
@@ -821,9 +822,12 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     MtxSetRotationXY(&mtx, i_temp_xrot, temp_yrot);
     type_id = bolt->type_id == 0xf ? 0x10 : bolt->type_id;
     position = bolt->position;
-    position.x += reflected.x * (bolt->ray_radius * 1.01f);
-    position.y += reflected.y * (bolt->ray_radius * 1.01f);
-    position.z += reflected.z * (bolt->ray_radius * 1.01f);
+    offset = reflected.x * (bolt->ray_radius * 1.01f);
+    position.x += offset;
+    offset = reflected.y * (bolt->ray_radius * 1.01f);
+    position.y += offset;
+    offset = reflected.z * (bolt->ray_radius * 1.01f);
+    position.z += offset;
     index = AddBolt(NULL, &position, &mtx, type_id, bolt->hit_flags);
     if (processed && index != -1) {
         processed[index] = 1;

@@ -66,13 +66,11 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
     lever1 = player->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player->player.obstacle : NULL;
     lever2 = player2 && player2->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player2->player.obstacle : NULL;
     set = system->sets;
-    for (i = 0; i < MAX_AITRIGGERSETS; i++) {
-        set = &system->sets[i];
+    for (i = 0; i < MAX_AITRIGGERSETS; i++, set++) {
         if (!set->active) {
             continue;
         }
-        complete = 0;
-        assigned = 0;
+        complete = assigned = 0;
         if (set->obstacle) {
             if (set->obstacle->chain != -1) {
                 if (ObstacleChain_GetPhase(WORLD, set->obstacle->chain) != set->obstacle->chain_phase) {
@@ -124,8 +122,12 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                 }
             }
         }
-        count = (player2 != NULL) + 1;
+        int players = 1;
+        if (player2) {
+            players++;
+        }
         if (set->occupied && !complete) {
+            count = players;
             for (j = 0; j < MAX_AITRIGGERS && triggers > count; j++) {
                 if (!(set->occupied & (1 << j)) && set->triggers[j] &&
                     (set->triggers[j]->chain == -1 || WORLD->chain_phase[set->triggers[j]->chain] == set->triggers[j]->chain_phase) &&
@@ -134,8 +136,8 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                      ObstacleChain_GetPhase(WORLD, set->triggers[j]->next_chain) == set->triggers[j]->next_chain_phase)) {
                     u16 routes = set->targets[j].pathinfo.cnx->routes;
                     AILOCATOR *target = &set->targets[j];
-                    float best_distance = 1.0e9f;
                     int best = -1;
+                    float best_distance = 1.0e9f;
 
                     if (routes) {
                         AIPATH *path = target->pathinfo.path;
