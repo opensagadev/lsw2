@@ -491,7 +491,7 @@ static void TestWalkAround(APIOBJECT *object, APIOBJECT *centre, NUVEC *differen
         difference->z = object->ai->goalp.z - centre->pos.z;
         turn = NuAtan2D(difference->x, difference->z);
         turn = NuAngSub(turn, angle);
-        fraction = g_unk006457d4 / radius;
+        fraction = ai_moveradius / radius;
         limit = (int)(fraction * 10430.378f);
         if (turn > limit) {
             turn = limit;

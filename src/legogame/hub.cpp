@@ -1084,7 +1084,7 @@ void Map_UpdateMiniKits(void) {
             continue;
         }
         if (stand->visible != stand->target_visible &&
-            (int)(GameTimer.time_elapsed * 6.666667f) != (int)(GameTimer.last_time_elapsed * 6.666667f)) {
+            (int)(GameTimer.time_elapsed / 0.15f) != (int)(GameTimer.last_time_elapsed / 0.15f)) {
             if (stand->visible < stand->target_visible) {
                 stand->visible++;
             } else if (stand->visible > stand->target_visible) {

@@ -3047,7 +3047,11 @@ int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned cha
         g_unk03735fbc = 0;
     }
     if (hitter != NULL && hitter->player_controlled) {
-        AlertSurroundingCreatures(hitter, victim != NULL ? &victim->collision_position : &hitter->collision_position);
+        if (victim != NULL) {
+            AlertSurroundingCreatures(hitter, &victim->collision_position);
+        } else {
+            AlertSurroundingCreatures(hitter, &hitter->collision_position);
+        }
     }
     if (damage > 0 || damage == -1) {
         target->portal_flags |= APIOBJECT_BEEN_HIT;

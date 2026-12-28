@@ -1898,7 +1898,7 @@ void MosEisleyC_Update(WORLDINFO *world) {
             }
             if (LevFlag[0] != 0) {
                 size = *(NUVEC *)&matrix->_20;
-                if (size.x <= 0.1f && size.y <= 0.1f && size.z <= 0.1f) {
+                if (size.x <= 0.00001f && size.y <= 0.00001f && size.z <= 0.00001f) {
                     LevFlag[0] = 0;
                 }
                 PlaySfx("FField", (NUVEC *)&matrix->_30);
