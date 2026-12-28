@@ -1323,7 +1323,7 @@ void SpeederPart_Update(PART *part) {
             yaw += 0x8000;
             pitch = -pitch;
         }
-        tilt_angle = (u16)(((int)(-((1.0f - (NU_COS_LUT_F(time * 32768.0f) + 1.0f) * 0.5f) * 5461.0f))));
+        tilt_angle = (u16)(((int)(-((1.0f - (NU_SIN_LUT((int)(time * 32768.0f + 16384.0f)) + 1.0f) * 0.5f) * 5461.0f))));
         tilt_magnitude = NuFabs(NU_COS_LUT_F(time * 32768.0f));
         spin = (u16)(((int)((NU_COS_LUT_F(time * 16384.0f + 32768.0f) + 1.0f) * 196608.0f)));
         part->xrot = SeekRot(part->xrot, tilt_angle - pitch, 10.0f);
@@ -1347,7 +1347,9 @@ void SpeederPart_Update(PART *part) {
 
         float tilt;
 
-        previous_position = *(NUVEC *)&part->mtx._30;
+        previous_position.x = part->mtx._30;
+        previous_position.y = part->mtx._31;
+        previous_position.z = part->mtx._32;
         tilt = NuFabs(NU_COS_LUT_F(time * 32768.0f));
         spin = (u16)(((int)((NU_COS_LUT_F(time * 16384.0f + 32768.0f) + 1.0f) * 196608.0f)));
         part->xrot = SeekRot(part->xrot, 0xd556, 10.0f);

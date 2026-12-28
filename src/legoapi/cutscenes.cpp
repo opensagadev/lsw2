@@ -262,13 +262,16 @@ static void CUT_ResetCharacters(instNUGCUTSCENE *icutscene) {
 /* Draws a character of a cut scene: blends its animations, its shadow, its reflection and what hangs on its locators. */
 void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNUGCUTCHAR *icutchar, NUGCUTCHAR *cutchar,
                        float current_frame, int paused) {
+    NUMTX *scene_mtx;
+    NUMTX reflection;
+    int index;
+    NUANIMDATA2 *joint_anim_b;
+    NUANIMDATA2 *face_anim_b;
     i16 layers[32];
     NUMTX joints[256];
     NUMTX locator_matrices[16];
     NUVEC locator_positions[16];
-    NUMTX locator_parent;
     NUMTX shadow_mtx;
-    NUMTX reflection;
     NUMTX mtx;
     NUVEC shadow_position;
     GameObject_s *obj = NULL;
@@ -281,7 +284,6 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     float alpha;
     float strength;
     float rate;
-    float frames;
     float blend_frames;
     float start_frame;
     int is_visible;
@@ -291,21 +293,13 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     PLAYERCHARACTERCONFIG *config;
     NUHGOBJ *hierarchy;
     NUANIMDATA2 *joint_anim;
-    NUANIMDATA2 *joint_anim_b;
     NUANIMDATA2 *face_anim;
-    NUANIMDATA2 *face_anim_b;
-    NUGCUTLOCATORSYS *locators;
-    instNUGCUTLOCATORSYS *ilocators;
-    NUMTX *scene_mtx;
-    u16 x_rotation;
-    u16 z_rotation;
+
     int id;
     int layer_count;
-    int shadow_alpha;
     int surface;
     int platform;
     int shadow_done;
-    int index;
     int i;
 
     cut = NULL;
@@ -401,6 +395,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
         face_anim = model->model_data_c[icutchar->current_animix - 1];
     }
     if (icutchar->flags & 1) {
+        float frames;
         if (icutchar->blendto_animix == 0) {
             icutchar->frame2 = current_frame;
             joint_anim_b = cutchar->joint_anim;
@@ -455,6 +450,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     PCStoreModelLocatorCoordinates(model, &mtx, joints, locator_positions, locator_matrices);
     if (joint_anim != NULL && icutchar->current_animix != 0xff && icutchar->current_animix > 0 &&
         (cut == NULL || cut != CutStopInfo || !CutSceneWaiting)) {
+        float frames;
         frames = FRAMETIME * 60.0f;
         frames = icutchar->frame1 + frames * rate;
         icutchar->frame1 = frames;
@@ -488,12 +484,15 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     ground_height = 2000000.0f;
     shadow_done = 0;
     if ((cutchar->flags & 0x10) && CutBlobShadowAlpha > 0 && !(character->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) && id != 0xef) {
+        int shadow_alpha;
         if (config->blob_shadow_alpha < 255) {
             shadow_alpha = config->blob_shadow_alpha;
         } else {
             shadow_alpha = CutBlobShadowAlpha;
         }
         if (shadow_alpha > 0) {
+            u16 x_rotation;
+            u16 z_rotation;
             if (config->shadow_locators != 0) {
                 radius = config->shadow_radius < 99.0f ? config->shadow_radius : character->model_scale * character->collision_radius;
                 if (radius > 0.0f) {
@@ -577,9 +576,12 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
         FUN_00421210(NULL, GetDisguiseObj(), config->head_locator, locator_matrices, reflection_height != 2000000.0f, layer_mask);
     }
     if (cutchar->first_locator != 0xff) {
+        instNUGCUTLOCATORSYS *ilocators;
+        NUGCUTLOCATORSYS *locators;
         locators = cutscene->locators;
         ilocators = icutscene->ilocators;
         for (i = 0; i < cutchar->nlocators; i++) {
+            NUMTX locator_parent;
             index = cutchar->first_locator + i;
             if (locators->locators[index].joint_ix == 0xff) {
                 instNuGCutLocatorUpdate(icutscene, locators, &ilocators->ilocators[index], &locators->locators[index], current_frame, &mtx,

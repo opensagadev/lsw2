@@ -954,10 +954,10 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
             BuildRippleMtx(&matrix, &v010, &position, 0, 0);
             size = object->bounds_radius * 0.5f;
             for (i = 0; i < count; i++) {
-                matrix._31 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.x;
-                matrix._32 = object->water_height;
-                matrix._33 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.z;
-                g_unk0064560c = object->bounds_radius + object->bounds_radius + object->bounds_radius;
+                matrix._30 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.x;
+                matrix._31 = object->water_height;
+                matrix._32 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.z;
+                g_unk0064560c = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
                 AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
                           WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
@@ -981,23 +981,23 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
             BuildRippleMtx(&matrix, &normal, &position, 0, 0);
             size = object->bounds_radius * 0.5f;
             for (i = 0; i < count; i++) {
-                matrix._31 = object->collision_position.x;
-                matrix._32 = object->water_height;
-                matrix._33 = object->collision_position.z;
+                matrix._30 = object->collision_position.x;
+                matrix._31 = object->water_height;
+                matrix._32 = object->collision_position.z;
                 if (object->id == 3 && object->in_water) {
                     offset = v000;
                     offset.z = 0.1f;
                     NuVecRotateY(&offset, &offset, qrand() / 37 + object->facing_angle + 0x7c71);
-                    matrix._31 += offset.x;
-                    matrix._33 += offset.z;
+                    matrix._30 += offset.x;
+                    matrix._32 += offset.z;
                 } else {
-                    matrix._31 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
-                    matrix._33 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
+                    matrix._30 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
+                    matrix._32 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
                 }
-                matrix._31 += normal.x * 0.03f;
-                matrix._32 += normal.y * 0.03f;
-                matrix._33 += normal.z * 0.03f;
-                g_unk0064560c = object->bounds_radius + object->bounds_radius + object->bounds_radius;
+                matrix._30 += normal.x * 0.03f;
+                matrix._31 += normal.y * 0.03f;
+                matrix._32 += normal.z * 0.03f;
+                g_unk0064560c = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
                 AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
                           WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);

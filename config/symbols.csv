@@ -699,7 +699,7 @@ address,symbol,size,ctype,unit
 0x0043e8b0,_NewTransfer,249,,legogame/game_deb.cpp
 0x0043e9b0,_UpdateTransfers,575,,legogame/game_deb.cpp
 0x0043ebf0,_LoadPARTFile,179,,legogame/game_deb.cpp
-0x0043ecb0,_AddSurfaceRipples,1685,,legogame/game_deb.cpp
+0x0043ecb0,_AddSurfaceRipples,1687,,legogame/game_deb.cpp
 0x0043f370,_ClearGameObjects,48,,legogame/game_obj.cpp
 0x0043f3a0,_CountGameObjects,109,,legogame/game_obj.cpp
 0x0043f410,_AddGameObject,203,,legogame/game_obj.cpp
@@ -743,7 +743,7 @@ address,symbol,size,ctype,unit
 0x00442340,_SetKillPartMom,56,,legogame/game_obj.cpp
 0x00442380,_KillParts_TIEFIGHTER,446,,legogame/game_obj.cpp
 0x00442540,_InitBikeParts,17,,legogame/game_obj.cpp
-0x00442560,?SpeederPart_Update@@YAXPAUPART_s@@@Z,1929,,legogame/game_obj.cpp
+0x00442560,?SpeederPart_Update@@YAXPAUPART_s@@@Z,1953,,legogame/game_obj.cpp
 0x00442d10,?SpeederPart_Draw@@YAHPAUPART_s@@@Z,6,,legogame/game_obj.cpp
 0x00442d20,_KillParts_ATAT,101,,legogame/game_obj.cpp
 0x00442d90,_LoseHelmet,370,,legogame/game_obj.cpp
