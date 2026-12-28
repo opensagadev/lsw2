@@ -1,6 +1,7 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nucore/pcdisplay.h"
+#include "nu2api/nu3d/d3dx9_api.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 extern "C" {
 #include "nu2api/nucore/numem.h"
@@ -60,7 +61,6 @@ extern "C" {
     int PCSetRenderTarget(int target);
     extern "C" void FUN_005dc2c0(void);
     extern "C" void NuRndrQueueCreateBuffers(void);
-    void FUN_0055f1f0(void *matrix);
     void PCShutdownRender(void);
 }
 
@@ -647,10 +647,10 @@ static void FUN_005a5fe0(const char *format, ...) {
 }
 
 void NudxInput_Clearflags(void);
-D3DMATRIX pc_world_identity;
+D3DXMATRIX pc_world_identity;
 
 extern "C" void PCSetWorldIdentity(void) {
-    FUN_0055f1f0(&pc_world_identity);
+    D3DXMatrixIdentity(&pc_world_identity);
     d3dSetTransform(D3DTS_WORLD, &pc_world_identity);
 }
 

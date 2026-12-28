@@ -1229,6 +1229,7 @@ void NuPCVideoScreenDump(char *fname, int unused, float x, float y, int number, 
 
 /* The effect slots. */
 PCEFFECT pc_effects[92];
+D3DXMATRIX g_unk036ae478;
 float pc_quality_float = 20.0f;
 
 int pc_feature_3513e1c;

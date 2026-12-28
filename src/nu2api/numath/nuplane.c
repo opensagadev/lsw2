@@ -5,11 +5,14 @@
 #include "nu2api/nucore/nutypes.h"
 
 float NuPlnLine3(NUPLANE *p, NUVEC *p1, NUVEC *v1, NUVEC *iv) {
+    NUVEC *pln;
     float dist;
+    float dot;
 
     NuVecNorm(v1, v1);
-    dist = ((p->a * -p->d - p1->x) * p->a + (p->b * -p->d - p1->y) * p->b + (p->c * -p->d - p1->z) * p->c) /
-           (v1->x * p->a + v1->y * p->b + v1->z * p->c);
+    pln = (NUVEC *)p;
+    dot = v1->x * pln->x + (v1->y * pln->y + v1->z * pln->z);
+    dist = ((p->a * -p->d - p1->x) * pln->x + (p->b * -p->d - p1->y) * pln->y + (p->c * -p->d - p1->z) * pln->z) / dot;
     iv->x = dist * v1->x + p1->x;
     iv->y = dist * v1->y + p1->y;
     iv->z = dist * v1->z + p1->z;

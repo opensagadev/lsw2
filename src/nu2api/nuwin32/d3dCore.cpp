@@ -27,7 +27,6 @@ extern "C" {
     DIMOUSESTATE *NuPCReadMouse(void);
     DIMOUSESTATE *NuPCLastMouse(void);
     void PCSetConfigValue(int index, int value);
-    float FUN_0057f220(float f);
 }
 
 /* Printed a message in a debug build. */
@@ -1152,7 +1151,7 @@ void FUN_005aa3e0(float *out_x, float *out_y) {
         g_unk0065e0b8 = x;
         g_unk036eae00 = y;
     }
-    r = FUN_0057f220(g_unk0065e0b8 * g_unk0065e0b8 + g_unk036eae00 * g_unk036eae00);
+    r = sqrtf(g_unk0065e0b8 * g_unk0065e0b8 + g_unk036eae00 * g_unk036eae00);
     g_unk036eae34 = g_unk0065e0b8 / r;
     g_unk036eae30 = g_unk036eae00 / r;
     g_unk036eae04 = g_unk036eae34;
@@ -1260,7 +1259,7 @@ void FUN_005aa700(float *out_x, float *out_y) {
         g_unk036eadec = x;
         g_unk036eadd4 = y;
     }
-    r = FUN_0057f220(g_unk036eadec * g_unk036eadec + g_unk036eadd4 * g_unk036eadd4);
+    r = sqrtf(g_unk036eadec * g_unk036eadec + g_unk036eadd4 * g_unk036eadd4);
     dx = g_unk036eadec / r;
     dy = g_unk036eadd4 / r;
     g_unk036eadec = dx;
@@ -1288,7 +1287,7 @@ void FUN_005aa700(float *out_x, float *out_y) {
     }
     dx = rot.x;
     dy = rot.y;
-    r = FUN_0057f220(dx * dx + dy * dy);
+    r = sqrtf(dx * dx + dy * dy);
     dx = dx / r;
     dy = dy / r;
     g_unk0065e0b8 = dx;

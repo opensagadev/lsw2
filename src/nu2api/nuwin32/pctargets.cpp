@@ -162,7 +162,7 @@ float g_unk0065f324 = 1.0f;
 float g_unk036f54c0;
 
 /* Where a down-sampling pass reads its 16 texels. */
-float g_unk036f55a8[16][2];
+D3DXVECTOR2 g_unk036f55a8[16];
 
 /* Draws one pass over the whole target: 0 plain, else a technique of the brightness or tone mapping. */
 void FUN_005b2fb0(int pass, float width, float height) {
@@ -380,8 +380,8 @@ void FUN_005b3a80(IDirect3DTexture9 *src, IDirect3DTexture9 *dst, IDirect3DSurfa
     n = 0;
     for (row = 0; row < 4; row++) {
         for (k = 0; k < 4; k++) {
-            g_unk036f55a8[n][0] = (k - 1.5f) * ustep;
-            g_unk036f55a8[n][1] = (row - 1.5f) * dv;
+            g_unk036f55a8[n].x = (k - 1.5f) * ustep;
+            g_unk036f55a8[n].y = (row - 1.5f) * dv;
             n++;
         }
     }

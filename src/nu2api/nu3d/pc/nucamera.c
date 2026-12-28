@@ -159,6 +159,7 @@ int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, in
     NUVEC src[8];
     NUVEC dest[8];
     unsigned char oc[8];
+    int i;
 
     if (!g_unk006543d0) {
         return 1;
@@ -209,18 +210,13 @@ int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, in
         NuVecMtxTransformBlock(dest, src, &clip_test_mtx.m, 8);
 
         memset(oc, 0, sizeof(oc));
-        PC_CLIP_OUTCODE(0)
-        PC_CLIP_OUTCODE(1)
-        PC_CLIP_OUTCODE(2)
-        PC_CLIP_OUTCODE(3)
-        PC_CLIP_OUTCODE(4)
-        PC_CLIP_OUTCODE(5)
-        PC_CLIP_OUTCODE(6)
-        PC_CLIP_OUTCODE(7)
-        if (oc[7] & oc[6] & oc[5] & oc[4] & oc[3] & oc[2] & oc[1] & oc[0]) {
+        for (i = 0; i < 8; i++) {
+            PC_CLIP_OUTCODE(i)
+        }
+        if (oc[0] & oc[1] & oc[2] & oc[3] & oc[4] & oc[5] & oc[6] & oc[7]) {
             return 0;
         }
-        return (oc[7] | oc[6] | oc[5] | oc[4] | oc[3] | oc[2] | oc[1] | oc[0]) ? 2 : 1;
+        return ((oc[0] | oc[1] | oc[2] | oc[3] | oc[4] | oc[5] | oc[6] | oc[7]) != 0) + 1;
     } else {
         pc_clip_src[0].f[0] = min->x;
         pc_clip_src[1].f[0] = min->y;

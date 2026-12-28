@@ -977,9 +977,13 @@ void NuDisplayListUpdateSpecial(NUHSPECIAL *hspec) {
     ds = hspec->scene->display_list;
     spec = hspec->special_obj;
     mtx_a.m = *NuSpecialGetDrawMtx(hspec);
-    VuVecSub(&extents.v, (NUVEC *)&spec->max, (NUVEC *)&spec->min);
+    extents.v.x = spec->max.x - spec->min.x;
+    extents.v.y = spec->max.y - spec->min.y;
+    extents.v.z = spec->max.z - spec->min.z;
     VuVecScale(&extents.v, &extents.v, 0.5f);
-    VuVecAdd(&centre.v, (NUVEC *)&spec->max, (NUVEC *)&spec->min);
+    centre.v.x = spec->max.x + spec->min.x;
+    centre.v.y = spec->max.y + spec->min.y;
+    centre.v.z = spec->max.z + spec->min.z;
     VuVecScale(&centre.v, &centre.v, 0.5f);
     VuVecAbs(&FabsTransform.v[0].v4, &mtx_a.v[0].v4);
     VuVecAbs(&FabsTransform.v[1].v4, &mtx_a.v[1].v4);

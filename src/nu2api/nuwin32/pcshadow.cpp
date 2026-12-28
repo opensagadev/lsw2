@@ -1,6 +1,7 @@
 // from matohero src/nu2api/nuwin32/d3dCalls.cpp
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nucore/pcdisplay.h"
+#include "nu2api/nu3d/d3dx9_api.h"
 extern "C" {
 #include "nu2api/nu3d/numtl.h"
 }
@@ -16,7 +17,6 @@ extern "C" {
     int NuRndIsShadowReceiveRenderGobj(void);
     extern NUMTL *nurndr_forced_mtl;
     extern NUMTL **nurndr_forced_mtl_table;
-    void FUN_0055f1f0(void *matrix);
     void FUN_0055fe40(void);
     int FUN_0055f310(void);
     HRESULT __stdcall D3DXCreateEffectPool(void **ppPool);
@@ -32,7 +32,7 @@ extern int pc_hw_feature_4;
 extern unsigned char pc_extra_flag;
 extern int g_unk0369d590;
 extern int g_unk0369d5b0;
-extern D3DMATRIX g_unk036ae478;
+extern D3DXMATRIX g_unk036ae478;
 
 extern const unsigned char g_unk005f5028[4704]; /* slot 0x11 */
 extern const unsigned char g_unk005f6288[4708]; /* slot 0x13 */
@@ -478,7 +478,7 @@ int PCCreateEffects(void) {
             break;
     }
     FUN_005b5ae0(4, 1);
-    FUN_0055f1f0(&g_unk036ae478);
+    D3DXMatrixIdentity(&g_unk036ae478);
     FUN_0055fe40();
     PCCreateOffscreenTargets();
     FUN_005b42c0();

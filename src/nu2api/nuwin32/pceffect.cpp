@@ -37,14 +37,8 @@ extern IDirect3DTexture9 *pc_shadow_atten_texture;
 extern IDirect3DTexture9 *pc_target_full_texture;
 extern IDirect3DTexture9 *pc_target_quarter_texture;
 extern IDirect3DTexture9 *pc_target_half_texture;
-extern D3DMATRIX g_unk036ae478;
+extern D3DXMATRIX g_unk036ae478;
 extern float g_unk036ec480;
-
-/* A matrix with the constructor of Direct3D's. */
-struct PCSKINMATRIX : D3DMATRIX {
-    PCSKINMATRIX(void) {
-    }
-};
 
 extern NUVEC g_unk036f5590;
 extern float g_unk036f558c;
@@ -1035,7 +1029,7 @@ int PCEFFECT::End(NURNDRITEM *item, void *arg) {
 void PCEFFECT::FUN_005aefa0(NURNDRITEM *item) {
     int boneid;
     NUMTX mtx;
-    PCSKINMATRIX matrices[16];
+    D3DXMATRIX matrices[16];
     int i;
 
     for (i = 0; i < item->unknown_20->prim->nbones; i++) {

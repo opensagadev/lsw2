@@ -327,7 +327,7 @@ extern "C" {
     void PCCopyBackBuffer(IDirect3DSurface9 *surface);
 }
 extern IDirect3DTexture9 *pc_debris_glass_texture;
-extern D3DMATRIX g_unk036ae478;
+extern D3DXMATRIX g_unk036ae478;
 
 /* Draws the queued particles (debris_batches, whose vertices are in debris_verts): the
  * ordinary batches with the particle effect's texture technique, then, with shader model 1,

@@ -789,10 +789,6 @@ extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
 /* Draws an item with an effect that needs no extra passes: in a special mode if its
  * material's byte 0x9e is 0xff, one draw call a pass. */
 
-extern "C" float FUN_0057f220(float f) {
-    return sqrtf(f);
-}
-
 void Unk_0057f250(void) {
 }
 
@@ -1055,7 +1051,6 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
 }
 
 extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
-    float v[4];
     float *alphas;
     unsigned int passes;
     int n;
@@ -1065,10 +1060,7 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
     NUGEOMPRIM *prim;
 
     prim = item->unknown_20->prim;
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
-    v[3] = 1.0f;
+    D3DXVECTOR4 v(0.0f, 0.0f, 0.0f, 1.0f);
     alphas = (float *)item->unknown_28;
     if (PCEffectBegin(item, NULL, NULL) != 2) {
         if (item->unknown_20->vb[0] != 0) {
@@ -1086,10 +1078,10 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
                 fx = &pc_effects[item->effect];
                 fx->effect->SetMatrix(fx->params[PCFX_MTXWORLD].handle, (D3DMATRIX *)&((NUMTX *)item->unknown_1c)[n]);
                 if (alphas != NULL) {
-                    v[3] = alphas[n];
+                    v.w = alphas[n];
                 }
                 fx = &pc_effects[item->effect];
-                fx->effect->SetVector(fx->params[PCFX_ALPHAANIMUV].handle, v);
+                fx->effect->SetVector(fx->params[PCFX_ALPHAANIMUV].handle, (float *)&v);
                 for (i = 0; i < passes; i++) {
                     effect->BeginPass(i);
                     d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);

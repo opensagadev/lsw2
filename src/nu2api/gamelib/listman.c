@@ -45,29 +45,26 @@ NULSTHDR *NuLstCreate(int elcnt, int elsize) {
 }
 
 NULSTHDR *NuLstCreateBuff(int elcnt, int elsize, VARIPTR *ptr, VARIPTR end, int align) {
-    NULSTHDR *list;
+    NULSTHDR *list = NULL;
     unsigned int eltotsize;
     unsigned int buffsize;
-    int n;
     NULNKHDR *curr;
     NULNKHDR *next;
+    int n;
 
-    list = (NULSTHDR *)((ptr->intaddr + align - 1) & ~(align - 1));
-    eltotsize = (elsize + sizeof(NULNKHDR) - 1 + align) & -align;
+    ptr->intaddr = (ptr->intaddr + align - 1) & ~(align - 1);
+    eltotsize = (align + elsize + sizeof(NULNKHDR) - 1) & -(unsigned int)align;
     buffsize = elcnt * eltotsize + sizeof(NULSTHDR);
-    ptr->voidptr = list;
-    if (buffsize < end.intaddr - (unsigned int)list) {
-        ptr->intaddr = (unsigned int)list + buffsize;
-
+    if (buffsize < end.intaddr - (unsigned int)ptr->intaddr) {
+        list = ptr->voidptr;
+        ptr->intaddr += buffsize;
         list->free = (NULNKHDR *)(list + 1);
         list->head = NULL;
         list->tail = NULL;
-
         list->elcnt = elcnt;
         list->elsize = elsize;
         list->eltotsize = eltotsize;
         list->usedcnt = 0;
-
         curr = list->free;
         next = (NULNKHDR *)((char *)curr + eltotsize);
         for (n = 1; n < elcnt; n++) {
@@ -77,17 +74,13 @@ NULSTHDR *NuLstCreateBuff(int elcnt, int elsize, VARIPTR *ptr, VARIPTR end, int 
             curr = next;
             next = (NULNKHDR *)((char *)next + eltotsize);
         }
-
         curr->succ = NULL;
         list->free_tail = curr;
         curr->id = n - 1;
         curr->owner = list;
         list->safe_thread = nu_current_thread_id;
-
-        return list;
     }
-
-    return NULL;
+    return list;
 }
 
 NULNKHDR *NuLstAllocTail(NULSTHDR *hdr) {

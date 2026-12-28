@@ -1003,9 +1003,8 @@ extern "C" void NuSoundSetSampleTable(NUSOUND_FILENAME_INFO *nfi, VARIPTR *buff,
 
 extern "C" int NuSoundInitEx(void *sfxfileinfo, int sfxfilemax) {
     if (sfxfileinfo != NULL) {
-        VARIPTR end;
+        VARIPTR end; /* not set: without a buffer it is not used */
 
-        end.voidptr = sfxfileinfo;
         NuSoundSetSampleTable((NUSOUND_FILENAME_INFO *)sfxfileinfo, NULL, end);
     }
     return 1;
