@@ -75,7 +75,7 @@ int g_unk02b49488[256];
 
 static int g_unk00654574 = 0x1800;
 
-int g_unk00654578 = 0x4000;
+static int g_unk00654578 = 0x4000;
 
 int g_unk0065457c = 0x2000;
 
@@ -133,7 +133,7 @@ int nurndr_rendertarget;
 
 void *nurndr_vb;
 
-int nurndr_vtxcount;
+static int nurndr_vtxcount;
 
 char nurndr_vtxbuf[0x2000];
 

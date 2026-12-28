@@ -75,7 +75,7 @@ typedef struct nugscfg_s {
     int datasize;
 } NUGSCFG;
 
-NUGSCFG *nugscn_cfg;
+static NUGSCFG *nugscn_cfg;
 
 /* The file stores pointers as offsets from where they are stored (0 for NULL). */
 #define FIXUP(p) ((p) != NULL ? (void *)((int)(p) + (int)&(p)) : NULL)

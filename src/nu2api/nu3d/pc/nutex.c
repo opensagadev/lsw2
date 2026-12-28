@@ -783,7 +783,7 @@ void NuTexConvertToNormalMap(int tid) {
     int height;
     int x;
     int y;
-    unsigned int *bits;
+    int *bits;
     float h0;
     float h1;
     float h2;

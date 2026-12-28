@@ -436,6 +436,7 @@ void MaterialListAnalysis(NUMTL *unused) {
     int rp;
     int tid;
     int i;
+    int found;
 
     memset(&a, 0, sizeof(a));
     for (rp = 0; rp < NUMTL_RENDERPLANES; rp++) {
@@ -446,12 +447,14 @@ void MaterialListAnalysis(NUMTL *unused) {
             } else {
                 tid = mtl->tid;
             }
+            found = 0;
             for (i = 0; i < a.ntids; i++) {
                 if (a.tids[i] == tid) {
+                    found = 1;
                     break;
                 }
             }
-            if (i >= a.ntids) {
+            if (!found) {
                 a.tids[a.ntids] = tid;
                 a.ntids++;
             }
@@ -966,6 +969,7 @@ int NuMtlDupeGobjs(NUMTLDUPE *list, NUMTL *store, NUMTL **first, NUMTL **second)
 void NuMtlAddRndrItem(NUMTL *mtl, NURNDRITEM *item) {
     NUMTLRENDERITEM *entry;
     NUMTLCAPTURE *c;
+    int sorted;
 
     if (item->unknown_20 != NULL && item->unknown_20->mtl != mtl && item->unknown_34 != NULL) {
         item->unknown_34->mtl = mtl;
@@ -984,16 +988,21 @@ void NuMtlAddRndrItem(NUMTL *mtl, NURNDRITEM *item) {
             capture[capture_count - 1].next = c;
         }
         capture_count++;
-    } else if (mtl->attrib.alpha == 0 && !(item->flags & 2) && mtl->fxid != 0x82) {
-        item->next = mtl->rs;
-        mtl->rs = item;
-    } else if (numtl_rlist_nfree) {
-        numtl_rlist_nfree--;
-        entry = &rlist_pool[numtl_rlist_nfree];
-        entry->item = item;
-        entry->mtl = mtl;
-        entry->dist = NuRndrItemDistance(item);
-        NuMtlRenderListAdd(entry);
+    } else {
+        sorted = !(mtl->attrib.alpha == 0 && !(item->flags & 2) && mtl->fxid != 0x82);
+        if (sorted) {
+            if (numtl_rlist_nfree) {
+                numtl_rlist_nfree--;
+                entry = &rlist_pool[numtl_rlist_nfree];
+                entry->item = item;
+                entry->mtl = mtl;
+                entry->dist = NuRndrItemDistance(item);
+                NuMtlRenderListAdd(entry);
+            }
+        } else {
+            item->next = mtl->rs;
+            mtl->rs = item;
+        }
     }
 }
 
@@ -1235,13 +1244,10 @@ NUMTL *NuMtlCreateBuff(int cnt, VARIPTR *buff, VARIPTR buffend) {
     buff->intaddr = ((buff->intaddr + 0xf) & ~0xf) + sizeof(NUMTL);
     memset(mtl, 0, sizeof(NUMTL));
     mtl->intalloc = 0;
-    mtl->alpha = 1.0f;
-    mtl->attrib.filter = 1;
-    mtl->attrib.atst = 5;
-    mtl->attrib.aref = 127;
     mtl->attrib.afail = 3;
     mtl->attrib.shade = 1;
     mtl->attrib.fill = 0;
+    mtl->alpha = 1.0f;
     mtl->K = -90;
     mtl->L = 0;
     mtl->du = 0.0f;
@@ -1249,6 +1255,9 @@ NUMTL *NuMtlCreateBuff(int cnt, VARIPTR *buff, VARIPTR buffend) {
     mtl->su = 0.0f;
     mtl->sv = 0.0f;
     mtl->sort_pri = 0x7fff;
+    mtl->attrib.filter = 1;
+    mtl->attrib.atst = 5;
+    mtl->attrib.aref = 127;
     mtl->fb_mask = 0xff000000;
     mtl->fxid = 0;
     mtl->special_id = 0;

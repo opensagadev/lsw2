@@ -3926,8 +3926,8 @@ address,symbol,size,ctype,unit
 0x0054d430,nu2api/nu3d/pc/nugscn.c:_ReadPrelightSet,311,,
 0x0054d570,nu2api/nu3d/pc/nugscn.c:_ReadNameTable,38,,
 0x0054d5a0,nu2api/nu3d/pc/nugscn.c:_ReadSpecialSet,162,,
-0x0054d650,_FindSplinePtSize,60,,nu2api/nu3d/pc/nugscn.c
-0x0054d690,nu2api/nu3d/pc/nugscn.c:_ReadSplineSet,460,,
+0x0054d650,_FindSplinePtSize,61,,nu2api/nu3d/pc/nugscn.c
+0x0054d690,nu2api/nu3d/pc/nugscn.c:_ReadSplineSet,461,,
 0x0054d860,_FixGeomBuffers,253,,nu2api/nu3d/pc/nugscn.c
 0x0054d960,_NuGScnLoadFix,1134,,nu2api/nu3d/pc/nugscn.c
 0x0054ddb0,_FUN_0054ddb0,73,,nu2api/nu3d/pc/nugscn.c
@@ -4162,7 +4162,7 @@ address,symbol,size,ctype,unit
 0x005577a0,_FUN_005577a0,,,
 0x005577a0,_NuRndrRectToTheMetal,467,,nu2api/nu3d/pc/nurndr.c
 0x00557980,_Unk_00557980,1,,nu2api/nu3d/pc/nurndr.c
-0x00557990,_NuRndrTri3d,753,,nu2api/nu3d/pc/nurndr.c
+0x00557990,_NuRndrTri3d,780,,nu2api/nu3d/pc/nurndr.c
 0x00557ca0,_NuRndrTriStrip3di,162,,nu2api/nu3d/pc/nurndr.c
 0x00557d50,_NuRndrCreateVertexBuffer,38,,nu2api/nu3d/pc/nurndr.c
 0x00557d80,_NuRndrReleaseVertexBuffer,12,,nu2api/nu3d/pc/nurndr.c
@@ -4354,7 +4354,7 @@ address,symbol,size,ctype,unit
 0x00560550,_NuMtlGet3dDebBuffer,1,,nu2api/nu3d/pc/numtl.c
 0x00560560,_NuMtlGet3dDebBuffer2,1,,nu2api/nu3d/pc/numtl.c
 0x00560570,_NuRndrChangeRenderOrder,10,,nu2api/nu3d/pc/numtl.c
-0x00560580,_MaterialListAnalysis,268,,nu2api/nu3d/pc/numtl.c
+0x00560580,_MaterialListAnalysis,262,,nu2api/nu3d/pc/numtl.c
 0x00560690,nu2api/nu3d/pc/numtl.c:_NuMtlRenderDebugText,109,,
 0x00560700,_NuMtlAddTextItem,38,,nu2api/nu3d/pc/numtl.c
 0x00560730,nu2api/nu3d/pc/numtl.c:_FUN_00560730,54,,
@@ -4454,7 +4454,7 @@ address,symbol,size,ctype,unit
 0x00563370,_NuTexLoadTextureFromFileInMemory,6,,nu2api/nu3d/pc/nutex.c
 0x00563380,_NuTexLoadDDS,111,,nu2api/nu3d/pc/nutex.c
 0x005633f0,_FUN_005633f0,62,,nu2api/nu3d/pc/nutex.c
-0x00563430,_NuTexConvertToNormalMap,546,,nu2api/nu3d/pc/nutex.c
+0x00563430,_NuTexConvertToNormalMap,554,,nu2api/nu3d/pc/nutex.c
 0x00563660,_NuTexReserveEx,76,,nu2api/nu3d/pc/nutex.c
 0x005636b0,_NuTexUnReserveEx,28,,nu2api/nu3d/pc/nutex.c
 0x005636d0,_Unk_005636d0,1,,nu2api/nu3d/pc/nutex.c
@@ -12592,7 +12592,7 @@ address,symbol,size,ctype,unit
 0x006543d8,_NuCameraStackTop,4,,nu2api/nu3d/pc/nucamera.c
 0x00654490,_pcvu_one,16,,nu2api/nu3d/pc/nucamera.c
 0x00654574,nu2api/nu3d/pc/nurndr.c:_g_unk00654574,4,,
-0x00654578,_g_unk00654578,4,,nu2api/nu3d/pc/nurndr.c
+0x00654578,nu2api/nu3d/pc/nurndr.c:_g_unk00654578,4,,
 0x0065457c,_g_unk0065457c,4,,nu2api/nu3d/pc/nurndr.c
 0x00654580,_nurndr_dwa_free,4,,nu2api/nu3d/pc/nurndr.c
 0x00654584,_nurndr_dwaptr_free,4,,nu2api/nu3d/pc/nurndr.c
@@ -14190,7 +14190,7 @@ address,symbol,size,ctype,unit
 0x008f880c,nu2api/nu3d/pc/nugscn.c:?i@?1??ReadTexAnimSet@@9@9,4,,
 0x008f8810,nu2api/nu3d/pc/nugscn.c:_buffer_start,4,,
 0x008f8814,nu2api/nu3d/pc/nugscn.c:_buffer_tmpptr,4,,
-0x008f8818,_nugscn_cfg,4,,nu2api/nu3d/pc/nugscn.c
+0x008f8818,nu2api/nu3d/pc/nugscn.c:_nugscn_cfg,4,,
 0x008f881c,_g_unk008f881c,4,,nu2api/nu3d/pc/nugscn.c
 0x008f8824,nu2api/nu3d/pc/nugscn.c:_gamma_add,4,,
 0x008f8828,nu2api/nu3d/pc/nugscn.c:_already_got_texanimset,4,,
@@ -14279,7 +14279,7 @@ address,symbol,size,ctype,unit
 0x0330a0f8,nu2api/nu3d/pc/nurndr.c:_nurndr_burst_gobj,4,,
 0x0330a0fc,nu2api/nu3d/pc/nurndr.c:_nurndr_burst_fn,4,,
 0x0330a100,_nurndr_vb,4,,nu2api/nu3d/pc/nurndr.c
-0x0330a104,_nurndr_vtxcount,4,,nu2api/nu3d/pc/nurndr.c
+0x0330a104,nu2api/nu3d/pc/nurndr.c:_nurndr_vtxcount,4,,
 0x0330a10c,_nurndr_shadowson,,,
 0x0330a114,_g_unk0330a114,,,
 0x0330a118,nu2api/nu3d/nuportal_gen.c:_local_inv_view_mtx,64,,
@@ -15624,11 +15624,13 @@ address,symbol,size,ctype,unit
 0x03819010,_cam_plane,16,,nu2api/nu3d/nuportal_gen.c
 0x03819020,_nurndr_tritot_this_frame,,,
 0x03819024,_render_buffer,4,,nu2api/nu3d/pc/nudlist_pc.c
+0x03819040,_g_unk03819040,80,,nu2api/nu3d/pc/nurndr.c
 0x03830740,_RendererClearRecords,,,
 0x03830760,_g_unk03830760,1280,,nu2api/nu3d/pc/nurndr.c
 0x03830c40,_g_unk03830c40,64,,nu2api/nu3d/pc/nurndr.c
 0x03834c40,_g_unk03834c40,3584,,nu2api/nu3d/pc/nurndr.c
 0x03835a40,_NuRndrShadPolDat,,,
+0x03836640,_g_unk03836640,152,,nu2api/nu3d/pc/nurndr.c
 0x03862ec0,_g_unk03862ec0,4,,nu2api/nu3d/pc/nurndr.c
 0x03862ee0,_g_unk03862ee0,64,,nu2api/nu3d/pc/nurndr.c
 0x0388aee0,_g_unk0388aee0,4,,nu2api/nu3d/pc/nurndr.c
