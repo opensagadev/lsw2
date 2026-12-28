@@ -701,8 +701,8 @@ void NuDisplaySceneAdd(NUDISPLAYSCENE *ds) {
         DisplayListAddSortPri(&ds->sort_pris[i]);
     }
     ds->scene_supports_instancing = 0;
-    ds->is_a_clone = 0;
     ds->mtl_anims = NULL;
+    ds->is_a_clone = 0;
     NuDisplaySceneAddPS(ds);
     NuThreadCriticalSectionEnd(global_dlist_manager.loading_critical_section);
 }
@@ -1771,8 +1771,8 @@ static void DisplayListMaterialClipUpdate(NUDISPLAYSCENE *ds) {
     dlist_mtls = ds->dlist_mtls;
     buffer[0] = ds->mtl_used[ds->buffer];
     buffer[1] = ds->mtl_used[!ds->buffer];
-    ntests = (ds->nmtls + 7) >> 3;
     k = 0;
+    ntests = (ds->nmtls + 7) >> 3;
     for (i = 0; i < ntests; i++) {
         usedbuffer = buffer[0][i];
         if (usedbuffer == buffer[1][i]) {

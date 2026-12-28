@@ -79,10 +79,13 @@ typedef struct PC_GOBJ_REGISTRY_CHILD {
 
 NUGOBJ *NuGobjCreate(void) {
     NUGOBJ *gobj = NuMemAllocFn(sizeof(NUGOBJ), ".\\pc\\nugobj.c", 150);
+    NUGOBJ *head;
+
     memset(gobj, 0, sizeof(NUGOBJ));
-    if (nugobj_list != NULL) {
-        nugobj_list->syslast = gobj;
-        gobj->sysnext = nugobj_list;
+    head = nugobj_list;
+    if (head != NULL) {
+        head->syslast = gobj;
+        gobj->sysnext = head;
     }
     nugobj_count++;
     gobj->syslast = NULL;
@@ -338,8 +341,8 @@ void *FUN_0057b600(PC_GOBJ_REGISTRY_CHILD *geom, int use_copy) {
     vb = geom->vertex_buffer;
     if (vb != NULL) {
         size = NuPCVertexSize(geom->vertex_type);
-        length = geom->vertex_count * size;
         offset = geom->base_vertex * size;
+        length = geom->vertex_count * size;
         geom->locked_vertices = FUN_005a63e0(vb, offset, length);
         return geom->locked_vertices;
     }

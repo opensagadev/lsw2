@@ -4987,7 +4987,7 @@ address,symbol,size,ctype,unit
 0x0057ad60,_NuDisplayListSwapBuffersEndFrame,138,,nu2api/nu3d/nudlist.c
 0x0057adf0,_Unk_0057adf0,1,,nu2api/nu3d/nudlist.c
 0x0057ae00,_Unk_0057ae00,1,,nu2api/nu3d/nudlist.c
-0x0057ae10,_NuGobjCreate,76,,nu2api/nu3d/pc/nugobj.c
+0x0057ae10,_NuGobjCreate,71,,nu2api/nu3d/pc/nugobj.c
 0x0057ae60,_FUN_0057ae60,10,,nu2api/nu3d/pc/nugobj.c
 0x0057ae70,_FUN_0057ae70,41,,nu2api/nu3d/pc/nugobj.c
 0x0057aea0,_FUN_0057aea0,140,,nu2api/nu3d/pc/nugobj.c
