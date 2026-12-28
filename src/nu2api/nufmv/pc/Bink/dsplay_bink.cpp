@@ -100,7 +100,7 @@ extern "C" {
     int PCProcessMessages(void);
     void PCCheckDevice(void);
     void NuSoundKillAllAudioWaitEx(int stopstreams);
-    void PcInput_ClearPolledFlags(void);
+    void NudxInput_Clearflags_cdecl(void);
     int NuRndrBeginScene(int hRT);
     void NuRndrEndScene(void);
 
@@ -271,7 +271,7 @@ extern "C" int NuFmvPlayV(NUFMV_PLAYTOK tokid, ...) {
         }
         NuFmvClose();
     }
-    PcInput_ClearPolledFlags();
+    NudxInput_Clearflags_cdecl();
     return 0;
 }
 
