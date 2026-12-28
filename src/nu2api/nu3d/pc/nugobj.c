@@ -85,8 +85,8 @@ NUGOBJ *NuGobjCreate(void) {
     head = nugobj_list;
     if (head != NULL) {
         head->syslast = gobj;
-        gobj->sysnext = head;
     }
+    gobj->sysnext = head;
     nugobj_count++;
     gobj->syslast = NULL;
     nugobj_list = gobj;

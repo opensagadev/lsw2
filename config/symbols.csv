@@ -12730,6 +12730,7 @@ address,symbol,size,ctype,unit
 0x0065bbe0,??_C@_0BO@PGJKDHCO@Display?5Scene?5?3?5?$CFs?5?$CIsort?3?5?$CFd?$CJ?$AA@,,,
 0x0065bc00,??_C@_0CD@KJLELBCF@Display?5Scene?5?3?5UNKNOWN?5?$CIsort?3?5?$CF@,,,
 0x0065bc24,??_C@_0BJ@KMIDIINF@?$DMfont?5face?$DNcourier?5new?$DO?6?$AA@,,,
+0x0065bcc0,nu2api/nu3d/pc/nugobj.c:$SG51789363.16,,,
 0x0065bcd0,nu2api/nu3d/pc/nugobj.c:$SG51789363.15,,,
 0x0065bce0,nu2api/nu3d/pc/nugobj.c:$SG51789363.14,,,
 0x0065bcf0,nu2api/nu3d/pc/nugobj.c:$SG51789363.13,,,
