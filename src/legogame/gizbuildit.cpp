@@ -953,6 +953,7 @@ extern "C" void BuildIt_SetToEnd(GIZBUILDIT *buildit) {
 extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
     int hide_others = 0;
     int lock_first = 0;
+    GIZBUILDITPIECE *piece;
     int bricks;
     int first;
     int last;
@@ -985,17 +986,19 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
                     break;
                 }
             }
-            if (i >= 7 || i == -1) {
+            if (i >= 7) {
                 return 0;
             }
             bricks = Game.gold_bricks;
-            count = LevBuildIt[i]->piece_count;
-            if (bricks < count) {
+            if (i == -1) {
+                return 0;
+            }
+            if (bricks < LevBuildIt[i]->piece_count) {
                 if (bricks < 0) {
                     bricks = 0;
                 }
                 first = bricks;
-                count -= bricks;
+                count = LevBuildIt[i]->piece_count - bricks;
                 hide_others = 1;
                 lock_first = 1;
                 break;
@@ -1004,9 +1007,10 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
                 return 0;
             }
             locked = !LevBuildIt_CanStart(world, LevBuildIt[i]);
-            for (i = 0; i < buildit->piece_count; i++) {
+            piece = buildit->pieces;
+            for (i = 0; i < buildit->piece_count; i++, piece++) {
                 buildit->pieces[i].locked = locked;
-                NuSpecialSetVisibility(&buildit->pieces[i].start_special, 1);
+                NuSpecialSetVisibility(&piece->start_special, 1);
             }
             return 1;
         default:
@@ -1016,7 +1020,8 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
         return 0;
     }
     last = first + count - 1;
-    for (i = 0; i < buildit->piece_count; i++) {
+    piece = buildit->pieces;
+    for (i = 0; i < buildit->piece_count; i++, piece++) {
         visible = 1;
         if (i < first) {
             buildit->pieces[i].locked = lock_first != 0;
@@ -1027,7 +1032,7 @@ extern "C" int LevBuildIt_TurnOff(WORLDINFO *world, GIZBUILDIT *buildit) {
             }
         }
         if (hide_others || (i >= first && i <= last)) {
-            NuSpecialSetVisibility(&buildit->pieces[i].start_special, visible);
+            NuSpecialSetVisibility(&piece->start_special, visible);
         }
     }
     return 1;

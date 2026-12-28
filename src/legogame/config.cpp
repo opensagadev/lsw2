@@ -317,9 +317,10 @@ extern "C" int ExtractMultipleStrings(char *text, char **values, int length, int
     }
     if (end != NULL) {
         if (count > 0) {
-            text -= 2;
+            *end = text - 2;
+        } else {
+            *end = text;
         }
-        *end = text;
     }
     return count;
 }
@@ -635,6 +636,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
     char *next;
     char *section_end;
     char *pos;
+    char *cursor;
     float fvalue;
     int number;
     int length;
@@ -693,6 +695,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                 next = NuStrIStr(body, start);
                 section_end = NuStrIStr(body, end);
                 if (section_end != NULL && (next == NULL || next >= section_end) && (i = IntFromString(body, &number)) != 0) {
+                    number--;
                     saved = *section_end;
                     body += i;
                     *section_end = '\0';
@@ -753,11 +756,11 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                 NuStrCpy(key, "obj=\"");
                 length = NuStrLen(key);
                 while (group->count < 64) {
-                    pos = NuStrIStr(body, key);
-                    if (pos == NULL) {
+                    cursor = NuStrIStr(body, key);
+                    if (cursor == NULL) {
                         break;
                     }
-                    body = pos + length;
+                    body = cursor + length;
                     i = ExtractConfigString(body, name, 31, 0, 0, 0);
                     if (i > 0) {
                         if (NuSpecialFind(world->current_gscn, &special, name, 1)) {
@@ -766,7 +769,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         }
                         body += i + 1;
                     } else {
-                        body = pos + i;
+                        body = cursor + i;
                     }
                 }
                 *section_end = saved;
@@ -801,7 +804,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                 *section_end = '\0';
                 NuStrCpy(key, "spline=\"");
                 pos = NuStrIStr(body, key);
-                if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
+                if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
                     teleport->path = NuSplineFind(world->current_gscn, name);
                     if (teleport->path != NULL && teleport->path->len == 4) {
                         teleport->duration = 5.0f;
@@ -825,7 +828,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         memset(&teleport->blocking_special, 0, sizeof(teleport->blocking_special));
                         NuStrCpy(key, "obj=\"");
                         pos = NuStrIStr(body, key);
-                        if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
+                        if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
                             NuSpecialFind(world->current_gscn, &teleport->blocking_special, name, 1);
                         }
                         teleport->chain = -1;
@@ -840,7 +843,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         for (j = 0; j < 2; j++) {
                             sprintf(key, "flap%i=\"", j + 1);
                             pos = NuStrIStr(body, key);
-                            if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0 &&
+                            if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0 &&
                                 NuSpecialFind(world->current_gscn, &teleport->flap_special[j], name, 1)) {
                                 teleport->flap_matrix[j] = *NuSpecialGetDrawMtx(&teleport->flap_special[j]);
                             }
@@ -878,7 +881,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                     *section_end = '\0';
                     NuStrCpy(key, "spline=\"");
                     pos = NuStrIStr(body, key);
-                    if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 63, 0, 0, 0) > 0) {
+                    if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 63, 0, 0, 0)) > 0) {
                         NuStrCpy(door->name, name);
                         door->spline = NuSplineFind(world->current_gscn, door->name);
                         if (door->spline != NULL && door->spline->len >= 4) {
@@ -961,7 +964,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                                             NuStrCpy(key, "cut_scene=\"");
                                             pos = NuStrIStr(body, key);
                                             if (pos != NULL) {
-                                                ExtractConfigString(pos + NuStrLen(key), name, 127, 0, 0, 0);
+                                                i = ExtractConfigString(pos + NuStrLen(key), name, 127, 0, 0, 0);
                                             }
                                             NuStrCpy(key, "trigger_chain=");
                                             pos = NuStrIStr(body, key);
@@ -1029,7 +1032,7 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                     if (j != 3) {
                         NuStrCpy(key, sfx_keys[j]);
                         pos = NuStrIStr(body, key);
-                        if (pos != NULL && ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0) > 0) {
+                        if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
                             world->default_sfx[j] = GetSfxId(name);
                         }
                         if (world->default_sfx[j] != -1) {
@@ -2318,10 +2321,10 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     cdata = &apicharsys->char_data[id];
     memset(effects, 0, sizeof(effects));
     reload = (cdata->model_flags & 1) && g_unk00660d10 == 0;
+    g_unk00660c78 = cdata->game_character != &g_unk0063c9d0;
     g_unk00660c98 = 0;
     g_unk00660c84 = NULL;
     g_unk00660c9c = NULL;
-    g_unk00660c78 = cdata->game_character != &g_unk0063c9d0;
     if (data != NULL) {
         text = data;
         size = data_size;
@@ -2565,8 +2568,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             NuStrCpy(start, "anim_start=\"");
             NuStrCpy(end, "anim_end");
             value = 0;
-            pos = text;
-            while ((section = NuStrIStr(pos, start)) != NULL) {
+            section = NuStrIStr(text, start);
+            while (section != NULL) {
                 body = section + NuStrLen(start);
                 next = NuStrIStr(body, start);
                 section_end = NuStrIStr(body, end);
@@ -2749,17 +2752,18 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             }
                             value++;
                             *section_end = section_saved;
-                            pos = section_end + NuStrLen(end);
+                            section = section_end + NuStrLen(end);
                         } else {
                             *section_end = section_saved;
-                            pos = section + NuStrLen(start);
+                            section += NuStrLen(start);
                         }
                     } else {
-                        pos = section + NuStrLen(start);
+                        section += NuStrLen(start);
                     }
                 } else {
-                    pos = section + NuStrLen(start);
+                    section += NuStrLen(start);
                 }
+                section = NuStrIStr(section, start);
             }
         }
         if (built) {
@@ -3182,7 +3186,8 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->flags |= 4;
                     }
                     if (NuStrIStr(body, "add_push_explosion")) {
-                        blowup->flags |= 0x14;
+                        blowup->flags |= 4;
+                        blowup->flags |= 0x10;
                     }
                     if (GetSettingF(body, "explode_radius=", &fvalue)) {
                         blowup->explosion_radius = NuFabs(fvalue);
@@ -3214,7 +3219,8 @@ extern "C" int ConfigureBlowUps(WORLDINFO *world, char *text) {
                         blowup->flags |= 0x200000;
                     }
                     if (NuStrIStr(body, "vehicle_only")) {
-                        blowup->flags |= 0x300;
+                        blowup->flags |= 0x100;
+                        blowup->flags |= 0x200;
                     }
                     if (NuStrIStr(body, "vehicle_shoot_only")) {
                         blowup->flags |= 0x100;
