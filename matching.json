@@ -1833,7 +1833,7 @@
     {"name": "MovingBackwards", "symbol": "_MovingBackwards", "address": "0x0049d0f0", "units": ["src/legogame/move.cpp"], "target_size": 88, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PushAway", "symbol": "_PushAway", "address": "0x0049d150", "units": ["src/legogame/move.cpp"], "target_size": 726, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ApplyGravity", "symbol": "_ApplyGravity", "address": "0x0049d430", "units": ["src/legogame/move.cpp"], "target_size": 1816, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "MovePlayer_DIRECTIONAL", "symbol": "_MovePlayer_DIRECTIONAL", "address": "0x0049db50", "units": ["src/legogame/move.cpp"], "target_size": 8361, "exact_match": false, "status": "different", "objdiff_percent": 84.0},
+    {"name": "MovePlayer_DIRECTIONAL", "symbol": "_MovePlayer_DIRECTIONAL", "address": "0x0049db50", "units": ["src/legogame/move.cpp"], "target_size": 8361, "exact_match": false, "status": "different", "objdiff_percent": 89.2},
     {"name": "FlattenCode", "symbol": "?FlattenCode@@YAXPAUGameObject_s@@@Z", "address": "0x0049fc00", "units": ["src/legogame/move.cpp"], "target_size": 486, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DeactivatedCode", "symbol": "?DeactivatedCode@@YAXPAUGameObject_s@@@Z", "address": "0x0049fdf0", "units": ["src/legogame/move.cpp"], "target_size": 635, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ZipUpCode", "symbol": "?ZipUpCode@@YAXPAUGameObject_s@@H@Z", "address": "0x004a0070", "units": ["src/legogame/move.cpp"], "target_size": 1762, "exact_match": false, "status": "different", "objdiff_percent": 97.5},
@@ -1846,7 +1846,7 @@
     {"name": "TakeOverGameObject", "symbol": "_TakeOverGameObject", "address": "0x004a27b0", "units": ["src/legogame/move.cpp"], "target_size": 50, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ReStoreStatusTakeOverObjectSys", "symbol": "_ReStoreStatusTakeOverObjectSys", "address": "0x004a27f0", "units": ["src/legogame/move.cpp"], "target_size": 477, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004a29d0", "symbol": "?FUN_004a29d0@@YAXPAUGameObject_s@@PAUgizforce_s@@@Z", "address": "0x004a29d0", "units": ["src/legogame/move.cpp"], "target_size": 66, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ForceCode", "symbol": "?ForceCode@@YAXPAUGameObject_s@@HHH@Z", "address": "0x004a2a20", "units": ["src/legogame/move.cpp"], "target_size": 4402, "exact_match": false, "status": "different", "objdiff_percent": 86.1},
+    {"name": "ForceCode", "symbol": "?ForceCode@@YAXPAUGameObject_s@@HHH@Z", "address": "0x004a2a20", "units": ["src/legogame/move.cpp"], "target_size": 4402, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ForceDeflectCode", "symbol": "?ForceDeflectCode@@YAXPAUGameObject_s@@HH@Z", "address": "0x004a3b60", "units": ["src/legogame/move.cpp"], "target_size": 1081, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ForcePushCode", "symbol": "?ForcePushCode@@YAXPAUGameObject_s@@H@Z", "address": "0x004a3fa0", "units": ["src/legogame/move.cpp"], "target_size": 1809, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FindForcePushTarget", "symbol": "?FindForcePushTarget@@YAXPAUGameObject_s@@HH@Z", "address": "0x004a46c0", "units": ["src/legogame/move.cpp"], "target_size": 1576, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6201,12 +6201,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1740814,
-    "exact_match_bytes": 1547043,
-    "exact_match_percent": 88.86894291980649,
-    "fuzzy_coverage_percent": 98.30798230023426,
+    "exact_match_bytes": 1551445,
+    "exact_match_percent": 89.12181312880067,
+    "fuzzy_coverage_percent": 98.36810647202975,
     "functions": 6196,
-    "exact_functions": 6049,
-    "different_functions": 121,
+    "exact_functions": 6050,
+    "different_functions": 120,
     "unwritten_functions": 26
   }
 }

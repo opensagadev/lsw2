@@ -155,6 +155,9 @@ typedef struct SHOVESYS {
 
 extern PLAYERCHARACTERCONFIG g_unk037135c0[];
 
+extern GIZFORCE *g_unk03711540[];
+extern int g_unk037122a0;
+
 extern "C" {
     extern SHOVESYS shovesys;
     extern float shove_extra;
@@ -256,8 +259,6 @@ extern "C" {
     static float g_unk0066ac04 = 0.0f;
     extern unsigned int g_unk006463d4;
     extern unsigned int g_unk0064d514;
-    extern GIZFORCE *g_unk03711540[];
-    extern int g_unk037122a0;
     int TerrainPlatId(void);
     float g_unk0066abd4 = 0.0f;
     extern int BonusWinner;
@@ -8475,6 +8476,7 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     float distance;
     float stop_frame;
     float *frame;
+    float animation_speed;
     float velocity;
     float target;
     int direct;
@@ -8690,7 +8692,9 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         }
     }
 
-    if (object->player.character_context == CONTEXT_SLIDE || (object->flags_ef0 & 0x80)) {
+    if (object->player.character_context == CONTEXT_SLIDE) {
+        direct = 1;
+    } else if (object->flags_ef0 & 0x80) {
         direct = 1;
     } else {
         direct = 0;
@@ -8729,7 +8733,8 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     } else if (object->player.character_context == 40 || object->player.character_context == 41) {
         object->velocity.x = object->target_velocity.x = NU_SIN_LUT(object->movement_facing_angle) * g_unk0064cee4;
         object->velocity.z = object->target_velocity.z = NU_COS_LUT(object->movement_facing_angle) * g_unk0064cee4;
-    } else if (object->player.character_context != CONTEXT_ATTACK && (speed = AnimSpeed(object->character_model, animation)) != 0.0f) {
+    } else if (object->player.character_context != CONTEXT_ATTACK &&
+               (animation_speed = AnimSpeed(object->character_model, animation)) != 0.0f) {
         stop_frame = AnimStopFrame(object->character_model, animation);
         if (stop_frame > 1.0f && (frame = AnimPlaying(&object->anim_packet, animation, 1, 0)) != NULL && *frame >= stop_frame) {
             object->target_velocity.x = 0.0f;
@@ -8743,8 +8748,8 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             angle = (object->character_data->game_character->flags & CHARACTER_GAME_TURNING_CIRCLE) && !direct
                         ? object->facing_angle
                         : object->movement_facing_angle;
-            object->target_velocity.x = speed * NU_SIN_LUT(angle);
-            object->target_velocity.z = speed * NU_COS_LUT(angle);
+            object->target_velocity.x = animation_speed * NU_SIN_LUT(angle);
+            object->target_velocity.z = animation_speed * NU_COS_LUT(angle);
             if (object->player.character_context == CONTEXT_DODGE && object->player.context_animation != 90) {
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x4000);
             }
@@ -8818,13 +8823,17 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         object->target_velocity.x = (position.x - object->position.x) * 3.0f;
         object->target_velocity.z = (position.z - object->position.z) * 3.0f;
     } else if (object->player.character_context == CONTEXT_FORCE_PUSHED) {
-        if (object->player.force_target == NULL || (object->player.force_target->player.flags_e20 & 0x100)) {
-            object->target_velocity.x = object->target_velocity.z = 0.0f;
+        if (object->player.force_target != NULL) {
+            if (object->player.force_target->player.flags_e20 & 0x100) {
+                object->target_velocity.x = object->target_velocity.z = 0.0f;
+            } else {
+                angle = NuAtan2D(object->collision_position.x - object->player.force_target->collision_position.x,
+                                 object->collision_position.z - object->player.force_target->collision_position.z);
+                object->target_velocity.x = NU_SIN_LUT(angle) * g_unk0064ced8;
+                object->target_velocity.z = NU_COS_LUT(angle) * g_unk0064ced8;
+            }
         } else {
-            angle = NuAtan2D(object->collision_position.x - object->player.force_target->collision_position.x,
-                             object->collision_position.z - object->player.force_target->collision_position.z);
-            object->target_velocity.x = NU_SIN_LUT(angle) * g_unk0064ced8;
-            object->target_velocity.z = NU_COS_LUT(angle) * g_unk0064ced8;
+            object->target_velocity.x = object->target_velocity.z = 0.0f;
         }
     } else if (object->player.character_context == CONTEXT_JETPACK_LAND || object->player.character_context == CONTEXT_FALL_LAND ||
                object->player.character_context == CONTEXT_LAND || object->player.character_context == 3 ||
@@ -11199,14 +11208,24 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
                                             break;
                                         }
                                     }
-                                }
-                                if (platform == -1 || j == group->count) {
+                                    if (j == group->count) {
+                                        object->player.gizforce_blocked[waiting_index >> 5] |= 1 << (waiting_index & 31);
+                                        object->player.gizforce_los_info->times[waiting_index] = 0.0f;
+                                    }
+                                } else {
                                     object->player.gizforce_blocked[waiting_index >> 5] |= 1 << (waiting_index & 31);
                                     object->player.gizforce_los_info->times[waiting_index] = 0.0f;
                                 }
-                            } else if (platform == -1 || waiting->platform != platform) {
-                                object->player.gizforce_blocked[waiting_index >> 5] |= 1 << (waiting_index & 31);
-                                object->player.gizforce_los_info->times[waiting_index] = 0.0f;
+                            } else {
+                                if (platform != -1) {
+                                    if (waiting->platform != platform) {
+                                        object->player.gizforce_blocked[waiting_index >> 5] |= 1 << (waiting_index & 31);
+                                        object->player.gizforce_los_info->times[waiting_index] = 0.0f;
+                                    }
+                                } else {
+                                    object->player.gizforce_blocked[waiting_index >> 5] |= 1 << (waiting_index & 31);
+                                    object->player.gizforce_los_info->times[waiting_index] = 0.0f;
+                                }
                             }
                         }
                     }
@@ -11239,8 +11258,10 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
                     object->player.character_context = 8;
                     object->player.context_timer = 0.5f;
                     NewRumble(object->player.pad->bound_pad, 0.6f);
+                    object->player.gizforce_target = force;
+                } else { // Exact, but this spelling is a guess: the target is set in both branches.
+                    object->player.gizforce_target = force;
                 }
-                object->player.gizforce_target = force;
                 object->player.gizforce_target->flags |= 2;
                 object->player.gizforce_target->flags |= 0x1000;
                 GameCam_Blend(GameCam, FORCEBLENDTIME, 0.0f, 1);

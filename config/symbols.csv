@@ -1880,7 +1880,7 @@ address,symbol,size,ctype,unit
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x0049d150,_PushAway,726,,legogame/move.cpp
 0x0049d430,_ApplyGravity,1816,,legogame/move.cpp
-0x0049db50,_MovePlayer_DIRECTIONAL,8261,,legogame/move.cpp
+0x0049db50,_MovePlayer_DIRECTIONAL,8253,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
 0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1761,,
@@ -1893,7 +1893,7 @@ address,symbol,size,ctype,unit
 0x004a27b0,_TakeOverGameObject,50,,legogame/move.cpp
 0x004a27f0,_ReStoreStatusTakeOverObjectSys,477,,legogame/move.cpp
 0x004a29d0,legogame/move.cpp:?FUN_004a29d0@@YAXPAUGameObject_s@@PAUgizforce_s@@@Z,66,,
-0x004a2a20,legogame/move.cpp:?ForceCode@@YAXPAUGameObject_s@@HHH@Z,4366,,
+0x004a2a20,legogame/move.cpp:?ForceCode@@YAXPAUGameObject_s@@HHH@Z,4402,,
 0x004a3b60,legogame/move.cpp:?ForceDeflectCode@@YAXPAUGameObject_s@@HH@Z,1081,,
 0x004a3fa0,legogame/move.cpp:?ForcePushCode@@YAXPAUGameObject_s@@H@Z,1809,,
 0x004a46c0,?FindForcePushTarget@@YAXPAUGameObject_s@@HH@Z,1576,,legogame/move.cpp
@@ -9169,6 +9169,7 @@ address,symbol,size,ctype,unit
 0x005ec178,??_C@_0P@HOOELCGC@AT_AT_Activate?$AA@,,,
 0x005ec1c0,??_C@_0BC@IBNEMDIG@JustBeenTakenOver?$AA@,,,
 0x005ec1d4,__real@49742400,,,
+0x005ec1d8,??_C@_09CHAFDKMK@JForceUse?$AA@,,,
 0x005ec1e4,??_C@_0L@GAFGMFNG@Jawa_Dizzy?$AA@,,,
 0x005ec1f0,??_C@_0BB@MDDPNKNA@ForceChokeCrunch?$AA@,,,
 0x005ec204,??_C@_0P@BCEMCEH@ForceMindTrick?$AA@,,,
@@ -12135,6 +12136,7 @@ address,symbol,size,ctype,unit
 0x006463bc,legogame/episodeV.cpp:_g_unk006463bc,4,,
 0x006463c0,_hub_startoutsidebonusdoor_area,,,
 0x006463c8,_CharCategory,,,
+0x006463d4,_g_unk006463d4,,,
 0x00646408,_SuperStoryEpisode,,,
 0x00646424,legogame/levels.cpp:_g_unk00646424,24,,
 0x0064643c,legogame/levels.cpp:_g_unk0064643c,12,,
@@ -12324,6 +12326,7 @@ address,symbol,size,ctype,unit
 0x0064d508,legogame/move.cpp:_ATATJUMPOUTHEIGHTMUL,4,,
 0x0064d50c,legogame/move.cpp:_ATATJUMPOUTTIMEMUL,4,,
 0x0064d510,legogame/move.cpp:_FORCEBLENDTIME,4,,
+0x0064d514,_g_unk0064d514,,,
 0x0064d518,legogame/move.cpp:_g_unk0064d518,4,,
 0x0064d51c,legogame/move.cpp:_g_unk0064d51c,4,,
 0x0064d520,_g_unk0064d520,,,
