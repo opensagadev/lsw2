@@ -2428,18 +2428,18 @@ void Map_Update(WORLDINFO *world) {
         g_unk037063e8 = -1;
         g_unk037063fc = 0.0f;
     }
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         hs = &LevHSpecial[i * 2 + 1];
-        if (LevGizObst[i] == NULL || GameAnimSet_GetAnimPos(LevGizObst[i]->anim_set, 1) >= 1.0f) {
-            Game.header_02 |= 1 << i;
-            open = 1;
+        open = LevGizObst[i] == NULL ? 1 : GameAnimSet_GetAnimPos(LevGizObst[i]->anim_set, 1) >= 1.0f;
+        if (open) {
             closed = 0;
+            Game.header_02 |= 1 << i;
         } else {
             open = 0;
             closed = 1;
         }
-        if (NuSpecialExistsFn((hs - 1))) {
-            NuSpecialSetVisibility((hs - 1), open);
+        if (NuSpecialExistsFn(hs - 1)) {
+            NuSpecialSetVisibility(hs - 1, open);
         }
         if (NuSpecialExistsFn(hs)) {
             NuSpecialSetVisibility(hs, closed);

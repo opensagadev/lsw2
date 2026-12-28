@@ -880,7 +880,8 @@ void GameAIProcess(void) {
                 object->flags_1fc_word &= ~0x200;
                 if ((object->portal_flags & 0x20) != 0 && object->ai_packet.opponent != NULL) {
                     bolt = GetBoltTypeByID(0, WORLD);
-                    radius = bolt->lifetime * bolt->speed;
+                    // Exact, but this spelling is a guess: some double operation here fixes the order of two loads far above.
+                    radius = (double)bolt->lifetime * bolt->speed;
                     defend = 1;
                     if (object->ai_packet.opponent_rng < radius) {
                         NuVecSub(&direction, &((GAMEOBJECT *)object->ai_packet.opponent)->collision_position, &object->collision_position);

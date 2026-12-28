@@ -336,7 +336,7 @@ void Grabber_Update(WORLDINFO *world) {
     NUVEC next;
     NUVEC previous;
     NUVEC scale;
-    NUVEC minimum;
+
     NUMTX matrix;
     int moved;
     int minus;
@@ -360,9 +360,9 @@ void Grabber_Update(WORLDINFO *world) {
         grabber->victim = NULL;
     }
     next = grabber->grab_position;
-    grabber->target_velocity.x = grabber->target_velocity.y = grabber->target_velocity.z = 0.0f;
     previous = grabber->grab_position;
     moved = 0;
+    grabber->target_velocity.x = grabber->target_velocity.y = grabber->target_velocity.z = 0.0f;
     control = FindGameObject(CHARACTER_GRABCONTROL, 0, 0, 1, 0);
     if (control == NULL) {
         control = FindGameObject(CHARACTER_GRABCONTROL2, 0, 0, 1, 0);
@@ -496,18 +496,20 @@ void Grabber_Update(WORLDINFO *world) {
                     float frame = AnimListFrame(grabber->character_model, ANIMATION_PICKUP, 0);
 
                     if (frame > 0.0f && *time >= frame) {
+                        NUVEC minimum;
+                        NUVEC maximum;
                         NUVEC *position;
                         PICKUP *pickup;
 
                         grabber->lifted = 1;
                         position = Grabber_GetGrabPos(grabber, NULL);
                         minimum.x = position->x - 0.5f;
-                        previous.x = position->x + 0.5f;
+                        maximum.x = position->x + 0.5f;
                         minimum.y = position->y - 0.5f;
-                        previous.y = position->y + 0.5f;
+                        maximum.y = position->y + 0.5f;
                         minimum.z = position->z - 0.5f;
-                        previous.z = position->z + 0.5f;
-                        pickup = PickupInBox(PICKUP_TYPE_MINIKIT, &minimum, &previous);
+                        maximum.z = position->z + 0.5f;
+                        pickup = PickupInBox(PICKUP_TYPE_MINIKIT, &minimum, &maximum);
                         if (pickup != NULL) {
                             pickup->active = 0;
                             PickupMiniPiece(&pickup->position);
@@ -543,22 +545,25 @@ void Grabber_Update(WORLDINFO *world) {
         }
         case GRABBER_DROPPING: {
             float *time = AnimPlaying(&grabber->animation, ANIMATION_DROP, 1, 0);
-
-            if (time != NULL) {
-                grabber->animation_timer -= FRAMETIME;
-                if (grabber->animation_timer <= 0.0f) {
-                    grabber->state = GRABBER_IDLE;
-                    if (!grabber->lifted) {
-                        Grabber_Drop(grabber, &previous);
-                    }
-                } else if (!grabber->lifted) {
-                    float frame = AnimListFrame(grabber->character_model, ANIMATION_DROP, 0);
-
-                    if (frame > 0.0f && *time >= frame) {
-                        Grabber_Drop(grabber, &previous);
-                    }
+            if (time == NULL) {
+                break;
+            }
+            grabber->animation_timer -= FRAMETIME;
+            if (grabber->animation_timer <= 0.0f) {
+                grabber->state = GRABBER_IDLE;
+                if (grabber->lifted) {
+                    break;
+                }
+            } else {
+                if (grabber->lifted) {
+                    break;
+                }
+                float frame = AnimListFrame(grabber->character_model, ANIMATION_DROP, 0);
+                if (!(frame > 0.0f) || !(*time >= frame)) {
+                    break;
                 }
             }
+            Grabber_Drop(grabber, &previous);
             break;
         }
         case GRABBER_HOLDING: {

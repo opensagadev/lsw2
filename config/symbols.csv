@@ -754,7 +754,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2353,,legogame/game_obj.cpp
-0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
+0x00443f80,_UpdateGameObjects,6163,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -8026,6 +8026,7 @@ address,symbol,size,ctype,unit
 0x005e4478,__real@3f8ccccd,,,
 0x005e447c,??_C@_08HKEFILOE@DDekaHit?$AA@,,,
 0x005e4488,??_C@_0N@BAPJECJM@DDekaFlicker?$AA@,,,
+0x005e4498,__real@42a00000,,,
 0x005e44b4,__real@3eb33333,,,
 0x005e44b8,__real@3efae147,,,
 0x005e44bc,??_C@_0M@FCJDMEGC@PickupHeart?$AA@,,,
@@ -8357,6 +8358,10 @@ address,symbol,size,ctype,unit
 0x005e6650,??_C@_0BE@MDKAICAP@CarbonFreezeCraneLp?$AA@,,,
 0x005e6664,__real@3c4ccccd,,,
 0x005e6668,??_C@_0BB@FBCIAHCF@env_hover_box_lp?$AA@,,,
+0x005e667c,__real@c079999a,,,
+0x005e6680,__real@c09b3333,,,
+0x005e6684,__real@41220000,,,
+0x005e6688,__real@413d70a4,,,
 0x005e668c,??_C@_0M@EIBBAEJC@minifig_2_3?$AA@,,,
 0x005e6698,??_C@_0M@FBAKDFND@minifig_2_2?$AA@,,,
 0x005e66a4,??_C@_0M@HKCHGGBA@minifig_2_1?$AA@,,,
@@ -9035,6 +9040,7 @@ address,symbol,size,ctype,unit
 0x005eb764,??_C@_03PFCAPFCD@_on?$AA@,,,
 0x005eb768,??_C@_04JPCGMMBO@_off?$AA@,,,
 0x005eb770,??_C@_09FIMPDLJC@ui_ZoomIn?$AA@,,,
+0x005eb77c,__real@3f100000,,,
 0x005eb780,__real@41800000,,,
 0x005eb784,??_C@_0M@CLHAMPIO@PickupCoinB?$AA@,,,
 0x005eb790,??_C@_02LMMGGCAJ@?3?5?$AA@,,,

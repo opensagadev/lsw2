@@ -1909,6 +1909,13 @@ extern "C" void ManageGameObjects(void) {
     }
 }
 
+static float GameObjFdiv(float a, float b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
 void UpdateGameObjects(void) {
     NUVEC position;
     NUVEC offset;
@@ -2114,8 +2121,7 @@ void UpdateGameObjects(void) {
                 FRAMETIME = frame_time;
                 value = object->position.y - object->start_position.y;
                 object->ai_update_position = object->position;
-                base = object->ai_elapsed_time;
-                object->ai_vertical_velocity = value == 0.0f || base == 0.0f ? 0.0f : value / base;
+                object->ai_vertical_velocity = GameObjFdiv(value, object->ai_elapsed_time);
             } else {
                 ResetCode(object);
                 object->position.x += object->velocity.x * FRAMETIME;
@@ -2167,15 +2173,14 @@ void UpdateGameObjects(void) {
             continue;
         }
         if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
+            object->player.reset_velocity = object->velocity;
             velocity = &object->velocity;
-            object->player.reset_velocity = *velocity;
             object->player.pre_terrain_speed = NuFsqrt(velocity->x * velocity->x + velocity->y * velocity->y + velocity->z * velocity->z);
         }
         TerrainPlayer(object);
         value = object->position.y - object->start_position.y;
         object->ai_update_position = object->position;
-        base = object->ai_elapsed_time;
-        object->ai_vertical_velocity = value == 0.0f || base == 0.0f ? 0.0f : value / base;
+        object->ai_vertical_velocity = GameObjFdiv(value, object->ai_elapsed_time);
         AnimatePlayer(object);
         if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
             object->player.post_terrain_speed =
@@ -2285,7 +2290,9 @@ void UpdateGameObjects(void) {
             }
             position.y += arrow_offset;
             arrow_offset = object->bounds_radius * 0.05f;
-            base = (u16)((object->object_id & 7) << 13);
+            u16 angle = (u8)(object->object_id & 7);
+            angle <<= 13;
+            base = angle;
             phase = NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5f;
             position.x += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
             phase = NuFmod(GameTimer.time_elapsed, 1.174f) / 1.174f;
