@@ -619,6 +619,7 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
                   nuhgobjevalanimblendrootfn *rootfn, NUVEC *loc_off, void *rootdata, NUVEC *trans1, NUVEC *trans2, float blend) {
     NUMTX *T;
     NUMTX LOCAL_T;
+    NUMTX *WT;
     int i;
     NUJOINT *ajoint;
     NUVEC *scale;
@@ -640,8 +641,9 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
     scale_array[255].z = 1.0f;
     pCurveSetFlags = anim_buff->CurveSetFlags;
     for (i = 0; i < hgobj->num_joints; i++) {
+        WT = &mtx_array[i];
         if (i >= animdata1->NumNodes) {
-            memcpy(&mtx_array[i], &numtx_identity, sizeof(NUMTX));
+            memcpy(WT, &numtx_identity, sizeof(NUMTX));
             continue;
         }
         T = &LOCAL_T;
@@ -670,8 +672,8 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
             scale->z = ajoint->s.z;
             NuMtxPreScaleVU0(T, scale);
             scale->x *= parentscale->x;
-            scale->y *= parentscale->y;
-            scale->z *= parentscale->z;
+            scale->y = (scale->y * parentscale->y);
+            scale->z = (scale->z * parentscale->z);
         } else {
             *scale = *parentscale;
         }
@@ -687,7 +689,7 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
                 scale->y *= inv_scale.y;
                 scale->z *= inv_scale.z;
             }
-            NuMtxScaleVU0(&mtx_array[i], &inv_scale);
+            NuMtxScaleVU0(WT, &inv_scale);
         }
         t.x = ajoint->t.x;
         t.y = ajoint->t.y;
@@ -723,9 +725,9 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
                 scale_array[i].y = 1.0f;
                 scale_array[i].z = 1.0f;
             }
-            mtx_array[i] = *T;
+            *WT = *T;
         } else {
-            NuMtxMulVU0(&mtx_array[i], T, &mtx_array[hgobj->joints[i].parent_ix]);
+            NuMtxMulVU0(WT, T, &mtx_array[hgobj->joints[i].parent_ix]);
         }
     }
 }

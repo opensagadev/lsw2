@@ -3805,7 +3805,7 @@ address,symbol,size,ctype,unit
 0x00548660,_DebrisTransformPoint,125,,nu2api/gamelib/pc/debris_pc.cpp
 0x005486e0,_DebrisCreateD3DBuffers,86,,nu2api/gamelib/pc/debris_pc.cpp
 0x00548740,_NuRndrFlushPrims,1186,,nu2api/gamelib/pc/debris_pc.cpp
-0x00548bf0,_NuPartDrawBatch,1790,,nu2api/gamelib/pc/debris_pc.cpp
+0x00548bf0,_NuPartDrawBatch,1793,,nu2api/gamelib/pc/debris_pc.cpp
 0x00549300,_NuPartDrawChunk,244,,nu2api/gamelib/pc/debris_pc.cpp
 0x00549400,_Unk_00549400,1,,nu2api/gamelib/pc/debris_pc.cpp
 0x00549410,_Unk_00549410,1,,nu2api/gamelib/pc/debris_pc.cpp
@@ -4222,7 +4222,7 @@ address,symbol,size,ctype,unit
 0x0055ad60,_NuRndrBurstObjAdd,199,,nu2api/nu3d/pc/nurndr.c
 0x0055ae30,_NuRndrGScnObj,31,,nu2api/nu3d/pc/nurndr.c
 0x0055ae50,_NuRndrInitEx,23,,nu2api/nu3d/pc/nurndr.c
-0x0055ae70,_NuHGobjRndr2,355,,nu2api/nu3d/pc/nurndr.c
+0x0055ae70,_NuHGobjRndr2,359,,nu2api/nu3d/pc/nurndr.c
 0x0055afe0,_NuHGobjRndrMtxDwa,1130,,nu2api/nu3d/pc/nurndr.c
 0x0055b450,_NuHGobjRndrMtx,38,,nu2api/nu3d/pc/nurndr.c
 0x0055b480,_NuRndrEndScene,118,,nu2api/nu3d/pc/nurndr.c

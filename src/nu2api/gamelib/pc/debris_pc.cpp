@@ -453,7 +453,6 @@ extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL 
     NUVEC pc;
     NUVEC pd;
     NUVEC pos;
-    float g;
     float zclip;
     unsigned int colour;
     float dt;
@@ -477,7 +476,7 @@ extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL 
     }
     deb = (uv1deb *)((char *)start + 0x20);
     zclip = hdr->ZClip;
-    g = zclip / debris_zclip_div;
+    zclip /= debris_zclip_div;
     D3DXMatrixScaling(&scale, distortx * 25.0f, distorty * 25.0f, 1.0f);
     NuMtxCalcDebrisFaceOn(&debris_mtx);
     u0 = hdr->u0;
@@ -554,7 +553,7 @@ extern "C" uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL 
         if ((idx & 0xffffffc0) == 0) {
             used = 1;
             pos.x = dt * deb->mx + deb->x;
-            pos.y = ((debris_gravity_scale * dt) * dt * g + (deb->my * dt)) + deb->y;
+            pos.y = ((debris_gravity_scale * dt) * dt * zclip + (deb->my * dt)) + deb->y;
             pos.z = dt * deb->mz + deb->z;
             tx = pos.x * mtx->_00 + pos.y * mtx->_10 + pos.z * mtx->_20;
             ty = pos.x * mtx->_01 + pos.y * mtx->_11 + pos.z * mtx->_21;

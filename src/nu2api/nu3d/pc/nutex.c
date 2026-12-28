@@ -510,7 +510,12 @@ int NuTexReadBitmapMM2(char *fname, int mmcnt, NUTEX *tex) {
     char *temp;
     NUTEXPAL colour;
     unsigned char red;
-    BITMAPFILEHEADER header;
+
+    struct {
+        short pad;
+        BITMAPFILEHEADER header;
+    } bmp;
+
     BITMAPINFOHEADER info;
 
     fh = NuFileOpen(fname, NUFILE_READ);
@@ -518,7 +523,7 @@ int NuTexReadBitmapMM2(char *fname, int mmcnt, NUTEX *tex) {
         if (tex != NULL) {
             memset(tex, 0, sizeof(*tex));
             NuFilePos(fh);
-            NuFileRead(fh, &header, sizeof(header));
+            NuFileRead(fh, &bmp.header, sizeof(bmp.header));
             NuFileRead(fh, &info, sizeof(info));
             switch (info.biBitCount) {
                 case 32:
@@ -574,7 +579,7 @@ int NuTexReadBitmapMM2(char *fname, int mmcnt, NUTEX *tex) {
                 tex->pal = NULL;
             }
             _flushall();
-            NuFileSeek(fh, header.bfOffBits, 0);
+            NuFileSeek(fh, bmp.header.bfOffBits, 0);
             NuFileRead(fh, tex->bits, NuTexPixelBits(tex->type) * tex->height * tex->width / 8);
             temp = NuMemAllocFn(linesize, ".\\pc\\nutex.c", 1685);
             top = tex->bits;

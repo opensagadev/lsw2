@@ -2845,37 +2845,42 @@ NUMTX g_unk03830c40[1];
 
 int NuHGobjRndr2(NUHGOBJ *hgobj, NUMTX *wm, int layer) {
     int i;
+    int ix;
+    NUMTX *wt;
+    NUMTX *T;
 
+    ix = layer - 1;
     for (i = 0; i < hgobj->num_joints; i++) {
+        wt = &g_unk0388af40[i];
+        T = &hgobj->T[i];
         if (hgobj->joints[i].parent_ix == 0xff) {
-            NuMtxMul(&g_unk0388af40[i], &hgobj->T[i], wm);
+            NuMtxMul(wt, T, wm);
         } else {
-            NuMtxMul(&g_unk0388af40[i], &hgobj->T[i], &g_unk0388af40[hgobj->joints[i].parent_ix]);
+            NuMtxMul(wt, T, &g_unk0388af40[hgobj->joints[i].parent_ix]);
         }
     }
-    layer--;
-    if (hgobj->layers[layer].gobjs != NULL) {
+    if (hgobj->layers[ix].gobjs != NULL) {
         for (i = 0; i < hgobj->num_joints; i++) {
-            if (hgobj->layers[layer].gobjs[i] != NULL) {
-                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[layer].gobjs[i], &g_unk0388af40[i], 0);
+            if (hgobj->layers[ix].gobjs[i] != NULL) {
+                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[ix].gobjs[i], &g_unk0388af40[i], 0);
             }
         }
     }
-    if (hgobj->layers[layer].blend_gobjs != NULL) {
+    if (hgobj->layers[ix].blend_gobjs != NULL) {
         for (i = 0; i < hgobj->num_joints; i++) {
-            if (hgobj->layers[layer].blend_gobjs[i] != NULL) {
-                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[layer].blend_gobjs[i], &g_unk0388af40[i], 0);
+            if (hgobj->layers[ix].blend_gobjs[i] != NULL) {
+                NuRndrGScnObjClipFlag((NUGOBJ *)hgobj->layers[ix].blend_gobjs[i], &g_unk0388af40[i], 0);
             }
         }
     }
     for (i = 0; i < hgobj->num_joints; i++) {
         NuMtxMul(&g_unk03830c40[i], &hgobj->INV_WT[i], &g_unk0388af40[i]);
     }
-    if (hgobj->layers[layer].skin_gobj != NULL) {
-        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[layer].skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
+    if (hgobj->layers[ix].skin_gobj != NULL) {
+        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[ix].skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
     }
-    if (hgobj->layers[layer].blend_skin_gobj != NULL) {
-        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[layer].blend_skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
+    if (hgobj->layers[ix].blend_skin_gobj != NULL) {
+        NuRndrGobjSkin2((NUGOBJ *)hgobj->layers[ix].blend_skin_gobj, hgobj->num_joints, g_unk03830c40, NULL);
     }
     return 1;
 }
