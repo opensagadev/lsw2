@@ -1650,6 +1650,7 @@ void DebrisProcessControlChunks(int index) {
     debinftype *debinfo;
     DEBRIS_CHUNK_CONTROL *current_control;
     float whichtime;
+    int requeued;
 
     if (index == 1) {
         whichtime = panelglobaltime;
@@ -1668,6 +1669,7 @@ void DebrisProcessControlChunks(int index) {
             float quad2;
             float a;
 
+            requeued = 0;
             debinfo = debtab[current_control->type];
             if (debinfo != NULL) {
                 deb = &current_control->chunk.normal->debris[current_control->ivariable];
@@ -1686,13 +1688,16 @@ void DebrisProcessControlChunks(int index) {
                         current_control->fvariable = MAX(quad1, quad2);
                         if (!(nexttime <= 0.02f)) {
                             current_control->time += nexttime;
-                            goto add_to_stack;
+                            AddChunkControlToStack(current_control, &debris_chunk_control_stack[index]);
+                            requeued = 1;
                         }
                     }
                 }
             }
-            freechunkcontrols[--freechunkcontrolsptr] = current_control;
-            current_control->chunk.pointer = NULL;
+            if (requeued == 0) {
+                freechunkcontrols[--freechunkcontrolsptr] = current_control;
+                current_control->chunk.pointer = NULL;
+            }
         } else if (i == DEBRIS_CHUNK_CONTROL_DO_BOUNCEXZ) {
             float olddx;
             float newdx;
@@ -1709,12 +1714,12 @@ void DebrisProcessControlChunks(int index) {
                 NuVecRotateY(&normal, &normal, current_control->refroty);
                 dotp = normal.x * deb->mx + normal.z * deb->mz;
                 dotp = -((current_control->refbounce + 1.0f) * dotp);
-                olddx = deb->mx * current_control->fvariable;
+                olddx = current_control->fvariable * deb->mx;
                 olddz = deb->mz * current_control->fvariable;
                 deb->mx = dotp * normal.x + deb->mx;
                 newdz = dotp * normal.z + deb->mz;
                 deb->mz = newdz;
-                newdx = deb->mx * current_control->fvariable;
+                newdx = current_control->fvariable * deb->mx;
                 newdz = newdz * current_control->fvariable;
                 deb->x = deb->x - (newdx - olddx);
                 deb->z = deb->z - (newdz - olddz);
@@ -1764,7 +1769,6 @@ void DebrisProcessControlChunks(int index) {
             } else if (current_control->action == DEBRIS_CHUNK_CONTROL_FREE_GLASS) {
                 current_control->action = DEBRIS_CHUNK_CONTROL_SORT_DMA_GLASS;
             }
-        add_to_stack:
             AddChunkControlToStack(current_control, &debris_chunk_control_stack[index]);
         } else if (i == DEBRIS_CHUNK_CONTROL_FREE_AND_UNLINK) {
             debinfo = debtab[current_control->owner->type];

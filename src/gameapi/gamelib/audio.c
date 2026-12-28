@@ -985,14 +985,14 @@ void PlayMusic(int Sfx, int Mode) {
             Music.CurMode = MUSIC_ACTIVE;
             Music.CurPreSeek = -1;
         } else {
-            short OldSfx = Music.CurSfx;
-
-            Music.CurSfx = Sfx;
+            short sfx;
             Music.CurStream = 1 - Music.CurStream;
-            Music.OppSfx = OldSfx;
+            Music.CurMode = Mode == MUSIC_QUICKFADE ? MUSIC_ACTIVEQUICKFADE : MUSIC_ACTIVEFADE;
+            sfx = Music.CurSfx;
+            Music.OppSfx = sfx;
+            Music.CurSfx = Sfx;
             Music.CurVol = 0.0f;
             Music.UnpaseMusic = 0;
-            Music.CurMode = Mode == MUSIC_QUICKFADE ? MUSIC_ACTIVEQUICKFADE : MUSIC_ACTIVEFADE;
         }
     }
 }

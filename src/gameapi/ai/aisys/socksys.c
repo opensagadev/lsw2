@@ -1373,7 +1373,7 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
         NuStrCpy(stop, "sock_end");
         config = NuStrIStr(config, start);
         while (config != NULL) {
-            txt = config + NuStrLen(start);
+            txt = NuStrLen(start) + config;
             next = NuStrIStr(txt, start);
             end = NuStrIStr(txt, stop);
             if (end != NULL && (next == NULL || next >= end) && (len = IntFromString(txt, &index)) != 0 && index >= 0 && index < 32) {
@@ -1382,10 +1382,14 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
                 old = *end;
                 *end = 0;
                 if (types != NULL) {
-                    for (number = 0; types[number].name != NULL; number++) {
-                        if (NuStrIStr(txt, types[number].name) != NULL) {
+                    found = NULL;
+                    number = 0;
+                    while (found == NULL && types[number].name != NULL) {
+                        found = NuStrIStr(txt, types[number].name);
+                        if (found != NULL) {
                             sock->type = types[number].value;
-                            break;
+                        } else {
+                            number++;
                         }
                     }
                 }
@@ -1494,15 +1498,15 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
                 NuStrCpy(key, "ignore_socks=");
                 found = NuStrIStr(txt, key);
                 if (found != NULL) {
-                    found += NuStrLen(key);
-                    for (count = 0; count < 32; count++) {
+                    found = NuStrLen(key) + found;
+                    for (count = 0; count < 32;) {
                         len = IntFromString(found, &list[count]);
                         if (len == 0) {
                             break;
                         }
                         found += len;
+                        count++;
                         if (*found != ',') {
-                            count++;
                             break;
                         }
                         found++;

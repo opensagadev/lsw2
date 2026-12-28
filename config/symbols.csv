@@ -2368,7 +2368,7 @@ address,symbol,size,ctype,unit
 0x004e0310,gameapi/ai/aisys/aisys.c:_RowMoveWander,1346,,
 0x004e0860,gameapi/ai/aisys/aisys.c:_RowMoveTowards,1451,,
 0x004e0e10,gameapi/ai/aisys/aisys.c:_FormationMove,183,,
-0x004e0ed0,_AIMoveToDestination,3697,,gameapi/ai/aisys/aisys.c
+0x004e0ed0,_AIMoveToDestination,3725,,gameapi/ai/aisys/aisys.c
 0x004e1d60,_AIMoveToDestinationAvoidingCamera,61,,gameapi/ai/aisys/aisys.c
 0x004e1da0,gameapi/ai/aisys/aisys.c:_AIFollowPathAwayFromDestination,1924,,
 0x004e2530,_AICircle,251,,gameapi/ai/aisys/aisys.c
@@ -2490,7 +2490,7 @@ address,symbol,size,ctype,unit
 0x004ec1d0,_RestoreGameMusic,115,,gameapi/gamelib/audio.c
 0x004ec250,_PauseGameCut,63,,gameapi/gamelib/audio.c
 0x004ec290,_RestoreGameCut,58,,gameapi/gamelib/audio.c
-0x004ec2d0,_PlayMusic,670,,gameapi/gamelib/audio.c
+0x004ec2d0,_PlayMusic,671,,gameapi/gamelib/audio.c
 0x004ec570,_SwapMusic,340,,gameapi/gamelib/audio.c
 0x004ec6d0,_SoundUpdate,882,,gameapi/gamelib/audio.c
 0x004eca50,_MusicState,8,,gameapi/gamelib/audio.c
@@ -2563,7 +2563,7 @@ address,symbol,size,ctype,unit
 0x004f24d0,_ScanTerrIDRemovePlat,57,,gameapi/gamelib/newterr.c
 0x004f2510,_AllocTerrId,43,,gameapi/gamelib/newterr.c
 0x004f2540,_NewScanRot,4700,,gameapi/gamelib/newterr.c
-0x004f37a0,_NewCast,3563,,gameapi/gamelib/newterr.c
+0x004f37a0,_NewCast,3569,,gameapi/gamelib/newterr.c
 0x004f45a0,_NewShadowEx,230,,gameapi/gamelib/newterr.c
 0x004f4690,_NewShadow,30,,gameapi/gamelib/newterr.c
 0x004f46b0,_CheckCylinder,2094,,gameapi/gamelib/newterr.c
@@ -2931,7 +2931,7 @@ address,symbol,size,ctype,unit
 0x00510c70,gameapi/ai/aisys/socksys.c:_SockParMisc2,12,,
 0x00510c80,gameapi/ai/aisys/socksys.c:_SockParIgnore,107,,
 0x00510cf0,gameapi/ai/aisys/socksys.c:_SockParTurnOff,12,,
-0x00510d00,_SockSysConfigure,3560,,gameapi/ai/aisys/socksys.c
+0x00510d00,_SockSysConfigure,2769,,gameapi/ai/aisys/socksys.c
 0x005119c0,_PerspectMidPoint,118,,gameapi/ai/aisys/socksys.c
 0x00511a40,_SockOn,45,,gameapi/ai/aisys/socksys.c
 0x00511a70,_SockOff,45,,gameapi/ai/aisys/socksys.c
@@ -9274,6 +9274,7 @@ address,symbol,size,ctype,unit
 0x005ed7f8,__real@44610000,,,
 0x005ed85c,??_C@_04PAGELMPD@?4ter?$AA@,,,
 0x005ed878,__real@c1000000,,,
+0x005ed880,__real@2b8cbccc,,,
 0x005ed884,__real@ba03126f,,,
 0x005ed888,__real@3a03126f,,,
 0x005ed88c,__real@b851b717,,,
@@ -13364,6 +13365,7 @@ address,symbol,size,ctype,unit
 0x00683920,_part_types_used,4,,gameapi/effects/objects/part.c
 0x00683924,_part_emits_used,4,,gameapi/effects/objects/part.c
 0x00683928,gameapi/gamelib/newterr.c:_TerrainCastAuxPolygon,4,,
+0x0068392c,gameapi/gamelib/newterr.c:_TerrainCastAuxValid,2,,
 0x00683930,gameapi/gamelib/newterr.c:_TerrainCrashData,4,,
 0x00683934,gameapi/gamelib/newterr.c:_platinrange,4,,
 0x00683938,gameapi/gamelib/newterr.c:_PlatCallback,64,,
@@ -13373,7 +13375,9 @@ address,symbol,size,ctype,unit
 0x00683a80,gameapi/gamelib/newterr.c:_TerrShape,4,,
 0x00683a84,gameapi/gamelib/newterr.c:_TerI,4,,
 0x00683a8c,gameapi/gamelib/newterr.c:_tertempvec4,16,,
+0x00683a9c,gameapi/gamelib/newterr.c:_TerrainRoofIndex,2,,
 0x00683aa0,gameapi/gamelib/newterr.c:_WallSplCount,4,,
+0x00683aa8,gameapi/gamelib/newterr.c:_TerrainRoofValid,2,,
 0x00683aac,gameapi/gamelib/newterr.c:_ScaleTerrain,4,,
 0x00683ab0,gameapi/gamelib/newterr.c:_TerrWallTab,4,,
 0x00683ab4,gameapi/gamelib/newterr.c:_PlatSkinMaxStore,4,,
@@ -13395,6 +13399,7 @@ address,symbol,size,ctype,unit
 0x00683bfc,gameapi/gamelib/newterr.c:_PlatSkinCnt,4,,
 0x00683c00,gameapi/gamelib/newterr.c:_TerrWallDeflectYScale,4,,
 0x00683c04,gameapi/gamelib/newterr.c:_wallover,4,,
+0x00683c08,gameapi/gamelib/newterr.c:_TerrainCastAuxIndex,2,,
 0x00683c0c,gameapi/gamelib/newterr.c:_TerrShapeAdjCnt,4,,
 0x00683c10,gameapi/gamelib/newterr.c:_PlatSkinInfo,4,,
 0x00683c14,gameapi/gamelib/newterr.c:_CurTrackInfo,4,,
@@ -15255,11 +15260,13 @@ address,symbol,size,ctype,unit
 0x037519c0,_TerrImpactPos,12,,gameapi/gamelib/newterr.c
 0x037519cc,_EShadY,4,,gameapi/gamelib/newterr.c
 0x037519d0,_cntrots,4,,gameapi/gamelib/newterr.c
+0x037519e0,gameapi/gamelib/newterr.c:_TerrainCastAuxNormal,12,,
 0x037519ec,_terrhitflags,4,,gameapi/gamelib/newterr.c
 0x037519f0,_TerrImpact,2,,gameapi/gamelib/newterr.c
 0x037519f4,_GetSurfaceInfoRoofHeight,4,,gameapi/gamelib/newterr.c
 0x03751a00,_TerrWallNorm,12,,gameapi/gamelib/newterr.c
 0x03751a0c,_TerrainShadowHeight,4,,gameapi/gamelib/newterr.c
+0x03751a10,gameapi/gamelib/newterr.c:_TerrainRoofNormal,12,,
 0x03751a1c,_debug_index,2,,gameapi/gamelib/newterr.c
 0x03751a20,_CurrentTerrain,4,,gameapi/gamelib/newterr.c
 0x03751a30,_ShadNorm,12,,gameapi/gamelib/newterr.c

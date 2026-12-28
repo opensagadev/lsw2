@@ -1984,8 +1984,8 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
     efloor_poly = NULL;
     eroof_poly = NULL;
     roof_group = -1;
-    eroof_group = -1;
     castnum = -1;
+    eroof_group = -1;
     TerrainShadowFloorIndex = -1;
     scan = TerI->scan_words;
     while (scan->header.shape_count > 0) {
@@ -2017,8 +2017,8 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                 }
                 /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
                 y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
-                    -surface->normals[0].y;
-                y = y + (surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y);
+                    (float)(-surface->normals[0].y);
+                y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
                 if (surface->material[1] != 0) {
                     if (y <= position->y && y > efloor_y && facing == 1) {
                         efloor_y = y;
@@ -2086,7 +2086,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                 /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
                 if (!(side == 0 && surface->normals[1].y != 0.0f)) {
                     y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
-                        -surface->normals[0].y;
+                        (float)(-surface->normals[0].y);
                     y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
@@ -2115,7 +2115,7 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
                     }
                 } else {
                     y = ((x - surface->vertices[3].x) * surface->normals[1].x + (z - surface->vertices[3].z) * surface->normals[1].z) /
-                        -surface->normals[1].y;
+                        (float)(-surface->normals[1].y);
                     y += surface->vertices[3].y + CurrentTerrain->groups[group_index].origin.y;
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
@@ -2430,13 +2430,12 @@ int CheckCylinder(int first_vertex, int second_vertex, int *vertex_mask, int rem
                     TerI->working_surface->normals[0].x * horizontal_perpendicular.x +
                     TerI->working_surface->normals[0].z * horizontal_perpendicular.z <
                 0.0f) {
-                float inverse_distance;
                 TerI->hit_type = TERRAIN_HIT_TYPE_CYLINDER | TERRAIN_HIT_TYPE_SECOND_NORMAL;
                 TerI->hit_time = a - TerI->collision_radius;
-                inverse_distance = 1.0f / a;
-                TerI->movement_normal.x = -(inverse_distance * edge_direction.x);
-                TerI->movement_normal.y = -(inverse_distance * edge_direction.y);
-                TerI->movement_normal.z = -(inverse_distance * edge_direction.z);
+                a = 1.0f / a;
+                TerI->movement_normal.x = -(edge_direction.x * a);
+                TerI->movement_normal.y = -(edge_direction.y * a);
+                TerI->movement_normal.z = -(edge_direction.z * a);
                 return 1;
             }
         }

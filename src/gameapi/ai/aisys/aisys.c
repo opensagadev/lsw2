@@ -2545,10 +2545,8 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
             }
         }
     } else {
-        tgtp = path->nodes[nextcnx->ix[dir]].p;
-        ai->goalp = tgtp;
-        ai->goalr = 0.0f;
-        return;
+        ip = &path->nodes[nextcnx->ix[dir]].p;
+        tgtp = *ip;
     }
 found:
     ai->goalp = tgtp;

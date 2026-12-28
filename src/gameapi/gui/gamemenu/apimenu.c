@@ -597,6 +597,7 @@ MENU *NewMenu(int menucode, int y, int level) {
         menu = &GameMenu[GameMenuLevel];
         menu->pre = 1;
         menu->dummy = 1;
+        menu->parent_menu = parent_menu;
         MenuStopDraw = 1;
         menu->menu_time = 0.0f;
         menu->item_time = 0.0f;
@@ -612,7 +613,6 @@ MENU *NewMenu(int menucode, int y, int level) {
         menu->scale = 0.0f;
         menu->dy = 0.0f;
         menu->menu = menu_index;
-        menu->parent_menu = parent_menu;
         if (MenuInfo[menu->menu].id != -1 && MenuInfo[menu->menu].drawfn != NULL) {
             MenuInfo[menu->menu].drawfn(menu);
         }
