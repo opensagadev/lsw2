@@ -77,7 +77,7 @@ float glyntestha;
 int processdeb;
 
 /* The streamed instance whose next chunk is loading (one at a time). */
-instNUGCUTSCENE *cutscene_load_instance;
+volatile instNUGCUTSCENE *cutscene_load_instance; // served by the background thread, which reads each field anew
 
 static int do_cameras = 1;
 
@@ -2630,6 +2630,7 @@ void instNuGCutSceneServiceLoad(void) {
     char *dot;
     int tens;
     int units;
+    NUGCUTSCENE *next;
     VARIPTR buff;
     VARIPTR endbuff;
 
@@ -2655,8 +2656,9 @@ void instNuGCutSceneServiceLoad(void) {
         cutscene_load_instance->next_loaded = 1;
         if (cutscene_load_instance->chain_index == 0 && cutscene_load_instance->cutscene->preload) {
             instNuGCutSceneSwapBuffers(cutscene_load_instance, 1);
+            next = (NUGCUTSCENE *)cutscene_load_instance->cutscene->streambuff[1];
             if (NumCommonStreamingBuffers < 2) {
-                copyAnims(cutscene_load_instance->cutscene, (NUGCUTSCENE *)cutscene_load_instance->cutscene->streambuff[1]);
+                copyAnims(cutscene_load_instance->cutscene, next);
             } else {
                 cutscene_load_instance->doublebuff = 1;
                 NewCopyAnims(cutscene_load_instance);

@@ -12,6 +12,7 @@ typedef enum {
     NUFILE_READ = 0,
     NUFILE_WRITE = 1,
     NUFILE_APPEND = 2,
+    NUFILE_READ_NOWAIT = 3,
 } NUFILEMODE;
 
 struct nufile_device_s;

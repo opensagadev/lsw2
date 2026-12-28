@@ -206,7 +206,7 @@ extern "C" int NuFmvPlayV(NUFMV_PLAYTOK tokid, ...) {
     for (; tokid != NUFMV_PLAYTOK_END; tokid = va_arg(args, NUFMV_PLAYTOK)) {
         switch (tokid) {
             case NUFMV_PLAYTOK_NULL:
-                break;
+                continue;
             case NUFMV_PLAYTOK_FILENAME:
                 fname = va_arg(args, char *);
                 break;
@@ -769,9 +769,9 @@ BINKTEXTURES *BinkTexturesCreateTiled(BINKD3D *d3d, unsigned int width, unsigned
     unsigned int i;
 
     bpp = alpha ? d3d->bpp_alpha : d3d->bpp;
+    pitch = (width * bpp + 15) & ~15u;
     tilesx = width / tilesize;
     remx = width % tilesize;
-    pitch = (bpp * width + 15) & ~15u;
     edgew = BinkRoundSize(remx);
     tilesy = height / tilesize;
     remy = height % tilesize;
@@ -786,12 +786,12 @@ BINKTEXTURES *BinkTexturesCreateTiled(BINKD3D *d3d, unsigned int width, unsigned
     }
     tex->tiles = (IDirect3DTexture9 **)(tex + 1);
     tex->device = d3d->device;
+    tex->ntiles = ntiles;
     tex->width = width;
     tex->height = height;
     tex->alpha = alpha;
     tex->pitch = pitch;
     tex->bpp = bpp;
-    tex->ntiles = ntiles;
     tex->tilesx = tilesx;
     tex->tilesy = tilesy;
     tex->edgew = edgew;

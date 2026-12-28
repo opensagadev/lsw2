@@ -35,6 +35,7 @@ void NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size, char *pl
     char *p;
     char *sep;
     char *sep2;
+    char unused[256]; /* gives the original's stack cookie; perhaps used by debug-only code */
 
     if (src == NULL || ext == NULL || dst == NULL) {
         return;

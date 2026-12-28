@@ -277,7 +277,7 @@ float g_unk033aba2c;
 
 float g_unk033aba38;
 
-static int g_unk03778d20;
+int g_unk03778d20;
 
 void setpoint(float x) {
     curx = x;
@@ -294,8 +294,8 @@ void setnextpoint(float x, float count) {
 int getnextdatapoint(float *x, int *width) {
     float start;
 
-    start = curx;
     *x = curx;
+    start = curx;
     g_unk03778d20--;
     cury += 1.0f;
     curx += g_unk033aba2c;
@@ -332,16 +332,18 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
     NuHtmlWrite(msg);
     sprintf(msg, "<TABLE height=10 width=\"100%%%%\" cellSpacing=0 cellPadding=0 border=0 >\r\n", height / (count + 8));
     NuHtmlWrite(msg);
-    eighty = width * 0.88f;
+    x = width;
+    eighty = x * 0.88f;
     quarter = (int)(eighty * 0.25f);
-    left = (int)(width * 0.12);
+    left = (int)(x * 0.12);
     eighty = quarter * (1.0f / 600.0f);
     percent = (int)(eighty * 100.0f);
     scale = (float)(quarter * 4) / max;
     sprintf(msg, "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: 10pt;\">%d</DIV></TD>\r\n", 12, 0);
     NuHtmlWrite(msg);
-    setpoint(values[0] * scale);
-    setnextpoint(values[0] * scale, 8.0f);
+    x = values[0];
+    setpoint(x * scale);
+    setnextpoint(x * scale, 8.0f);
     next = 1;
     step = max / 4;
     value = step;
@@ -363,8 +365,7 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
         NuHtmlWrite(msg);
         for (j = 0; j < 16; j++) {
             if (getnextdatapoint(&x, &size) != 0) {
-                next++;
-                setnextpoint(values[next - 1] * scale, 17.0f);
+                setnextpoint(values[next++] * scale, 17.0f);
                 getnextdatapoint(&x, &size);
                 if (i + 1 == count) {
                     g_unk033aba2c = 0.0f;

@@ -72,8 +72,8 @@ extern "C" {
     extern float Fade;
     extern unsigned char g_unk03735f0c;
     extern int g_unk03735c24;
-    extern instNUGCUTSCENE *cutscene_load_instance;
-    extern volatile int nuvideo_global_vbcnt; // counted by the display thread; saga-pc declares it so
+    extern volatile instNUGCUTSCENE *cutscene_load_instance; // served by the background thread
+    extern volatile int nuvideo_global_vbcnt;                // counted by the display thread; saga-pc declares it so
     extern AREASAVE g_unk03710c9c[];
     extern float g_unk0066b3b8;
     extern int g_unk0066b3c0;

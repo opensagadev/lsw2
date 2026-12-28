@@ -466,7 +466,7 @@ extern NUCUTSCENERIGIDPOSTRENDER *NuCutSceneRigidPostRender;
 extern NUCUTSCENESFXFIXUP *NuCutSceneSFXFixUp;
 extern NUCUTSCENESFXUPDATE *NuCutSceneSFXUpdate;
 extern int NumCommonStreamingBuffers;
-extern instNUGCUTSCENE *cutscene_load_instance;
+extern volatile instNUGCUTSCENE *cutscene_load_instance; // served by the background thread
 extern int cutscene_quit_prompt;
 extern int cutscene_has_quit;
 extern int cutscene_lock_player;
