@@ -189,6 +189,11 @@ extern "C" {
         }
     }
 
+    /* A random angle up to the spread either way. */
+    static __inline int RandomSpread(float spread) {
+        return (int)(spread - NuRandFloat() * spread * 2.0f);
+    }
+
     /* Aims the turrets, turns their models and lets them shoot. */
     void UpdateTurretSys(GIZTURRETSYS *system, float elapsed) {
         int averaged = 0;
@@ -458,10 +463,9 @@ extern "C" {
                         BoltNoSfx = 1;
                     }
                     if (bolt_type->random_angle != 0) {
-                        spread = bolt_type->random_angle;
-                        scatter_pitch = (int)(spread - NuRandFloat() * spread * 2.0f) / 2;
-                        spread = bolt_type->random_angle;
-                        scatter_yaw = (int)(spread - NuRandFloat() * spread * 2.0f);
+                        int *random_angle = &bolt_type->random_angle;
+                        scatter_pitch = RandomSpread(*random_angle) / 2;
+                        scatter_yaw = RandomSpread(*random_angle);
                     } else {
                         scatter_pitch = 0;
                         scatter_yaw = 0;

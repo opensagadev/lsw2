@@ -2301,7 +2301,7 @@ address,symbol,size,ctype,unit
 0x004d9bd0,?GetTurretTgt@@YAPAUGameObject_s@@PAUGIZTURRET_s@@PAUnumtx_s@@@Z,353,,legoapi/gizturret.cpp
 0x004d9d40,_GetTurretPos,91,,legoapi/gizturret.cpp
 0x004d9da0,_TurretOpponentSelection,524,,legoapi/gizturret.cpp
-0x004d9fb0,_UpdateTurretSys,3444,,legoapi/gizturret.cpp
+0x004d9fb0,_UpdateTurretSys,3428,,legoapi/gizturret.cpp
 0x004dad20,_CreateTurret,181,,legoapi/gizturret.cpp
 0x004dade0,_FUN_004dade0,,,
 0x004dade0,_StoreProgressTurrets,100,,legoapi/gizturret.cpp
@@ -8868,6 +8868,7 @@ address,symbol,size,ctype,unit
 0x005eb820,__real@40900000,,,
 0x005eb824,??_C@_08BIMHHCLM@MK?9Panel?$AA@,,,
 0x005eb830,__real@40bb3333,,,
+0x005ebb94,??_C@_04GHHNIPCF@push?$AA@,,,
 0x005ebd84,??_C@_04PMOCAHAA@open?$AA@,,,
 0x005ebeb4,__real@3d0f5c29,,,
 0x005ebeb8,__real@40986186,,,
@@ -8977,6 +8978,7 @@ address,symbol,size,ctype,unit
 0x005ec800,??_C@_03KGBHANDF@?$FLT?$FN?$AA@,,,
 0x005ec804,??_C@_03KPANPEFB@?$FLX?$FN?$AA@,,,
 0x005ec808,??_C@_03LGGEEBKE@?$FLO?$FN?$AA@,,,
+0x005ec810,__real@41100000,,,
 0x005ec814,??_C@_01JLIPDDHJ@?3?$AA@,,,
 0x005ec818,??_C@_02IKAHHCAI@?$CFi?$AA@,,,
 0x005ec81c,??_C@_04PEAIDFFL@?5F2?5?$AA@,,,
@@ -11969,7 +11971,9 @@ address,symbol,size,ctype,unit
 0x0064e54c,legoapi/pushblocks.cpp:?PushBlockFacingTolerance@?1??NearestFacingPushBlock@@9@4GA,2,,
 0x0064e550,legoapi/pushblocks.cpp:_PushCornerInset,4,,
 0x0064e554,legoapi/pushblocks.cpp:_PushGroundOffset,4,,
+0x0064e558,legoapi/pushblocks.cpp:_PushVelocitySeekRate,4,,
 0x0064e55c,legoapi/pushblocks.cpp:_SnapTime,4,,
+0x0064e560,legoapi/pushblocks.cpp:_PushFallingSpeed,4,,
 0x0064e564,legoapi/ripples.cpp:_RippleEffectNames,32,,
 0x0064e590,_GhostLightMul,4,,legoapi/lighting.cpp
 0x0064e594,_GhostLightTargetMul,4,,legoapi/lighting.cpp
@@ -12002,7 +12006,7 @@ address,symbol,size,ctype,unit
 0x0064f398,?g_unk0064f398@@3HA,4,,legoapi/audio.cpp
 0x0064f39c,legoapi/audio.cpp:_g_unk0064f39c,4,,
 0x0064f3a0,legoapi/audio.cpp:_g_unk0064f3a0,4,,
-0x0064f3a4,legoapi/audio.cpp:_MusicOnFlag,4,,
+0x0064f3a4,?MusicOnFlag@@3HA,4,,legoapi/audio.cpp
 0x0064f3a8,legoapi/audio.cpp:_g_unk0064f3a8,16,,
 0x0064f3bc,?ShopHintIds@@3PAFA,48,,legogame/shop.cpp
 0x0064f3ec,legogame/shop.cpp:_SHOPGOLDBRICKS,4,,
@@ -12124,7 +12128,9 @@ address,symbol,size,ctype,unit
 0x0064f74c,?TextCrawlRotateX@@3GA,2,,legoapi/text.cpp
 0x0064f750,?g_unk0064f750@@3HA,4,,legoapi/text.cpp
 0x0064f754,_g_unk0064f754,,,
+0x0064f758,_g_unk0064f758,,,
 0x0064f75c,_g_unk0064f75c,,,
+0x0064f760,_g_unk0064f760,,,
 0x0064f768,legogame/zipup.cpp:_ZipUpRopeHalfWidth,4,,
 0x0064f76c,legogame/zipup.cpp:_ropedif,4,,
 0x0064f770,legogame/zipup.cpp:_ZipUpRopeCheatColour,4,,

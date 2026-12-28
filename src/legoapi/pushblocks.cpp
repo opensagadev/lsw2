@@ -343,8 +343,10 @@ void MoveBlocksOverBlock(WORLDINFO *world, PUSH_BLOCK *block, int excluded, NUVE
         test_min = box_min;
         test_max = box_max;
         test_min.x -= other_max.x;
+        test_min.y -= other_max.y;
         test_min.z -= other_max.z;
         test_max.x -= other_min.x;
+        test_max.y -= other_min.y;
         test_max.z -= other_min.z;
         if (PushBlockGapEpsilon > 0.0f) {
             test_min.x += PushBlockGapEpsilon;
@@ -585,8 +587,10 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                     float y;
                     float z;
                     float radius;
+                    float y_squared;
                     target = &block->snap_positions[j];
-                    if (j > 1 && target->x == previous.x && target->y == previous.y && target->z == previous.z) {
+                    if (j > 1 && block->snap_positions[j].x == previous.x && block->snap_positions[j].y == previous.y &&
+                        block->snap_positions[j].z == previous.z) {
                         continue;
                     }
                     if (block->snap_obstacles[j] != NULL &&
@@ -598,7 +602,8 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
                     y = target->y - position->y;
                     z = target->z - position->z;
                     radius = block->force->config->radius;
-                    if (x * x + y * y + z * z < radius * radius && !OtherBlockInRange(world, block, target, i)) {
+                    y_squared = y * y;
+                    if (x * x + y_squared + z * z < radius * radius && !OtherBlockInRange(world, block, target, i)) {
                         block->snapping = 1;
                         block->snap_origin.x = position->x;
                         block->snap_origin.z = position->z;
@@ -714,10 +719,14 @@ extern "C" void UpdatePushBlocks(WORLDINFO *world) {
         corners[1] = *position;
         corners[2] = *position;
         corners[3] = *position;
-        corners[0].y = corners[0].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
-        corners[1].y = corners[1].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
-        corners[2].y = corners[2].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
-        corners[3].y = corners[3].y - PushblocksFabs(block->bounds_min.y) - PushGroundOffset;
+        corners[0].y -= PushblocksFabs(block->bounds_min.y);
+        corners[0].y -= PushGroundOffset;
+        corners[1].y -= PushblocksFabs(block->bounds_min.y);
+        corners[1].y -= PushGroundOffset;
+        corners[2].y -= PushblocksFabs(block->bounds_min.y);
+        corners[2].y -= PushGroundOffset;
+        corners[3].y -= PushblocksFabs(block->bounds_min.y);
+        corners[3].y -= PushGroundOffset;
         corners[0].y += 0.025f;
         corners[1].y += 0.025f;
         corners[2].y += 0.025f;
