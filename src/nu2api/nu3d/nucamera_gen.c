@@ -769,7 +769,7 @@ int NuCameraClipTestExtentsAxisAligned(NUVEC4 *center, NUVEC4 *extent, float far
         distance[0].w = (center->x * ClipPlanes.ScissorPlanes.f[0][3]) + (center->y * ClipPlanes.ScissorPlanes.f[1][3]) +
                         (center->z * ClipPlanes.ScissorPlanes.f[2][3]) + ClipPlanes.ScissorPlanes.f[3][3];
         FUN_00552290(&radius[0], extent, &ClipPlanes.AbsScissorPlanes.m);
-        radius[0].w = (extent->x * ClipPlanes.AbsScissorPlanes.f[0][3]) + (extent->y * ClipPlanes.AbsScissorPlanes.f[1][3]) +
+        radius[0].w = extent->x * ClipPlanes.AbsScissorPlanes.f[0][3] + extent->y * ClipPlanes.AbsScissorPlanes.f[1][3] +
                       (extent->z * ClipPlanes.AbsScissorPlanes.f[2][3]) + ClipPlanes.AbsScissorPlanes.f[3][3];
         if (distance[0].x < radius[0].x || distance[0].y < radius[0].y || distance[0].z < radius[0].z || distance[0].w < radius[0].w) {
             return 2;

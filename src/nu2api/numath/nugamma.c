@@ -217,10 +217,12 @@ NUVEC *FUN_005dc510(void) {
 
 /* Sets a light: its place and its colour. */
 void FUN_005dc520(NUVEC *pos, unsigned int colour) {
-    g_unk036f6004[0] = (unsigned char)colour * (1.0f / 128.0f);
-    g_unk036f6004[1] = (unsigned char)((unsigned short)colour >> 8) * (1.0f / 128.0f);
-    g_unk036f6004[2] = (unsigned char)(colour >> 16) * (1.0f / 128.0f);
-    g_unk036f6004[3] = (unsigned char)((unsigned short)(colour >> 16) >> 8) * (1.0f / 128.0f);
+    unsigned char *c = (unsigned char *)&colour;
+
+    g_unk036f6004[0] = c[0] * (1.0f / 128.0f);
+    g_unk036f6004[1] = c[1] * (1.0f / 128.0f);
+    g_unk036f6004[2] = c[2] * (1.0f / 128.0f);
+    g_unk036f6004[3] = c[3] * (1.0f / 128.0f);
     g_unk036f602c = 1;
     g_unk036f5fcc = *pos;
     g_unk036f5fd8 = g_unk00660c2c;

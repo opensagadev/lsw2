@@ -570,8 +570,8 @@ void NuQFntWrite(char *path, VUFNT *font) {
     sprintf(text, "%s.qfn", path);
     file = NuFileOpen(text, 1);
     if (file != 0) {
-        VUCHAR **chars = &font->chars;
         VUCHARIDX **index_table = &font->index_table.w;
+        VUCHAR **chars = &font->chars;
         *chars = (VUCHAR *)((unsigned int)*chars - (unsigned int)font);
         *index_table = (VUCHARIDX *)((unsigned int)*index_table - (unsigned int)font);
         NuFileWrite(file, font, font->size);
