@@ -41,7 +41,7 @@ static void VuVecScale(NUVEC *v, NUVEC *v0, float k) {
 }
 
 static float VuVecDot(NUVEC *v0, NUVEC *v1) {
-    return v0->x * v1->x + v0->y * v1->y + v0->z * v1->z;
+    return (v0->x * v1->x) + (v0->y * v1->y) + (v0->z * v1->z);
 }
 
 static float VuVecMagSqr(NUVEC *v) {

@@ -105,13 +105,10 @@ void ChooseCorrectLOD(int *ClipObjIndex, NUVEC *Centre, float *clip_range) {
 }
 
 static void BuildWorldSpaceClipPlanes(void) {
-    float fDot;
-
     NuMtxMulH(&FrustrumPlanes.m, &vmtx, &CamSpaceFrustrumPlanes.m);
     NuMtxMulH(&ScissorPlanes.m, &vmtx, &CamSpaceScissorPlanes.m);
     NearPlane.v = *(NUVEC *)&global_camera.mtx._20;
-    fDot = VuVecDot((NUVEC *)&global_camera.mtx._20, (NUVEC *)&global_camera.mtx._30);
-    NearPlane.w = -fDot;
+    NearPlane.w = -VuVecDot((NUVEC *)&global_camera.mtx._20, (NUVEC *)&global_camera.mtx._30);
     AbsNearPlane.x = NuFabs(NearPlane.x);
     AbsNearPlane.y = NuFabs(NearPlane.y);
     AbsNearPlane.z = NuFabs(NearPlane.z);
