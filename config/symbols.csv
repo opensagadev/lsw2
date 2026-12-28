@@ -1706,7 +1706,7 @@ address,symbol,size,ctype,unit
 0x0048cba0,_FindTeleport,597,,legogame/move.cpp
 0x0048ce00,legogame/move.cpp:?FUN_0048ce00@@YAXPAUGameObject_s@@PAH1@Z,136,,
 0x0048ce90,legogame/move.cpp:?FUN_0048ce90@@YAXPAUGameObject_s@@HH@Z,146,,
-0x0048cf30,legogame/move.cpp:?FUN_0048cf30@@YAXPAUGameObject_s@@H@Z,1629,,
+0x0048cf30,legogame/move.cpp:?FUN_0048cf30@@YAXPAUGameObject_s@@H@Z,1631,,
 0x0048d590,_ResetTeleports,103,,legogame/move.cpp
 0x0048d600,_UpdateTeleportsBeforeGameObjects,66,,legogame/move.cpp
 0x0048d650,_UpdateTeleportsAfterGameObjects,278,,legogame/move.cpp
@@ -1872,7 +1872,7 @@ address,symbol,size,ctype,unit
 0x0049c400,_FUN_0049c400,507,,legogame/move.cpp
 0x0049c600,legogame/move.cpp:?FUN_0049c600@@YAHPAUGameObject_s@@@Z,298,,
 0x0049c730,legogame/move.cpp:?FUN_0049c730@@YAPAUGameObject_s@@PAU1@@Z,295,,
-0x0049c860,_TagCheck,1339,,legogame/move.cpp
+0x0049c860,_TagCheck,1337,,legogame/move.cpp
 0x0049cda0,_ShoveObjectSysReset,11,,legogame/move.cpp
 0x0049cdb0,_AddShoveObject,123,,legogame/move.cpp
 0x0049ce30,_ShoveSystemCheckGameObject,702,,legogame/move.cpp

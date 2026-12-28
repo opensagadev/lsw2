@@ -1955,6 +1955,7 @@ static void FUN_0048cf30(GAMEOBJECT *object, int pressed) {
     NUVEC target;
     float progress;
     float height;
+    float ground;
     float floor;
     int start;
     int end;
@@ -1968,7 +1969,11 @@ static void FUN_0048cf30(GAMEOBJECT *object, int pressed) {
     }
     if (object->player.character_context == CONTEXT_TELEPORT) {
         if (object->player.context_phase == 0) {
-            angle = (object->player.flags_e24 & 0x800) ? 0x4000 : 0xc000;
+            if (object->player.teleport_reverse) {
+                angle = 0x4000;
+            } else {
+                angle = 0xc000;
+            }
             for (i = 0; i < 2; i++) {
                 if (NuSpecialExistsFn(&object->player.teleport->flap_special[i]) &&
                     NuVecDistSqr(&object->collision_position, NuSpecialGetDrawPos(&object->player.teleport->flap_special[i]), NULL) <
@@ -2004,12 +2009,12 @@ static void FUN_0048cf30(GAMEOBJECT *object, int pressed) {
                 target.z = (to->z - from->z) * progress + from->z;
                 SeekVec(&object->position, &object->position, &target, 10.0f);
                 object->velocity = v000;
-                object->floor_height = height = GameShadow(NULL, &object->position, 5.0f, -1);
-                if (height != 2000000.0f) {
-                    object->position.y = height - object->character_bottom * object->origin_scale;
-                    GetSurfaceInfo(object, 1, height);
+                object->floor_height = ground = GameShadow(NULL, &object->position, 5.0f, -1);
+                if (ground != 2000000.0f) {
+                    object->position.y = ground - object->character_bottom * object->origin_scale;
+                    GetSurfaceInfo(object, 1, ground);
                 } else {
-                    GetSurfaceInfo(object, 0, height);
+                    GetSurfaceInfo(object, 0, ground);
                 }
                 object->position.y += progress * 0.0025f;
                 if (done) {
@@ -8057,7 +8062,7 @@ extern "C" void TagCheck(GAMEOBJECT *object) {
                 }
                 if (other != NULL) {
                     if (other->flags_ef0 & 0x40000000) {
-                        TakeOver2GetIn(object, other);
+                        TakeOver2GetIn(other, object);
                     } else if (object->player_controlled && other->player_controlled) {
                         if (player_tag_timer > 0.0f && player_tag_to == object && player_tag_from == other) {
                             do_player_tag = 1;
@@ -8104,8 +8109,8 @@ extern "C" void TagCheck(GAMEOBJECT *object) {
         if (message != NULL) {
             message->id = 6;
         }
-        gamemsg_panel_zadjust = 0.0f;
         gamemsg_i_obj = object->player_index == 0 ? 455 : 453;
+        gamemsg_panel_zadjust = 0.0f;
         if (object->player_index == 1) {
             gamemsg_panel_zadjust = 0.002f;
         }
@@ -8113,8 +8118,8 @@ extern "C" void TagCheck(GAMEOBJECT *object) {
         if (message != NULL) {
             message->id = 6;
         }
-        gamemsg_panel_zadjust = 0.0f;
         gamemsg_i_obj = object->player_index == 0 ? 456 : 454;
+        gamemsg_panel_zadjust = 0.0f;
         if (object->player_index == 1) {
             gamemsg_panel_zadjust = 0.002f;
         }
