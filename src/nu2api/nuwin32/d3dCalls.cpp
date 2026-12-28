@@ -13,6 +13,7 @@ void FUN_005a4c40(...);
 
 int d3d_result;
 IDirect3DDevice9 *d3d_device;
+char *g_unk0065ded8 = "";
 
 /* Creates the Direct3D device into d3d_device. */
 void d3dCreateDevice(IDirect3D9 *d3d, UINT adapter, DWORD device_type, HWND window, DWORD flags, void *params) {

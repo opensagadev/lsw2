@@ -15,6 +15,7 @@
 #include <string.h>
 
 static float nu2api_paused;
+static float nu2api_frametime = 1.0f / 60.0f;
 
 static void NuError(char *msg) {
 }
@@ -1587,8 +1588,6 @@ int NuIsPaused(void) {
 /* Relocates a loaded file's data and returns it. 'ANI5' files carry a pointer block,
  * 'ANI3'/'ANI4' fix themselves up, and version 2 is relocated by the address it was
  * saved at (the header then records the file size and its new address). */
-
-static float nu2api_frametime = 1.0f / 60.0f;
 
 void NuFrameTimeSet(float time) {
     nu2api_frametime = time;

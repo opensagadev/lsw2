@@ -10805,6 +10805,7 @@ address,symbol,size,ctype,unit
 0x006099cc,nu2api/nuwin32/pcshadow.cpp:$SG090e72b6.0,,,
 0x006099fc,nu2api/nuwin32/pcshadow.cpp:$SG21724bc5.0,,,
 0x00609a28,nu2api/nuwin32/pcshadow.cpp:$SG0867b2ba.0,,,
+0x00609b08,nu2api/nuwin32/d3dCalls.cpp:$SG00000000.0,,,
 0x00609b0c,nu2api/nuwin32/d3dCalls.cpp:$SGd5dcc812.0,,,
 0x00609b1c,nu2api/nuwin32/d3dCalls.cpp:$SGe65b1d0f.0,,,
 0x00609b2c,nu2api/nuwin32/d3dCalls.cpp:$SG6ea623c8.0,,,
@@ -10886,6 +10887,7 @@ address,symbol,size,ctype,unit
 0x0060a1ec,nu2api/nuwin32/d3dCalls.cpp:$SG53249588.0,,,
 0x0060a208,nu2api/nuwin32/d3dCalls.cpp:$SG70dd2f50.0,,,
 0x0060a220,nu2api/nuwin32/d3dCalls.cpp:$SG87f07ddc.0,,,
+0x0060a23c,nu2api/nuwin32/d3dCalls.cpp:$SG9c1b0eb7.0,,,
 0x0060a250,nu2api/nuwin32/d3dCalls.cpp:$SG524a1331.0,,,
 0x0060a2a4,nu2api/nuwin32/d3dCalls.cpp:$SG7caf6c57.0,,,
 0x0060a2b4,nu2api/nuwin32/d3dCalls.cpp:$SGf7ace19b.0,,,
@@ -12897,6 +12899,7 @@ address,symbol,size,ctype,unit
 0x00655968,nu2api/nu3d/nuanim.c:$SG617e6895.18,,,
 0x00655974,nu2api/nu3d/nuanim.c:$SG617e6895.17,,,
 0x00655980,nu2api/nu3d/nuanim.c:$SG617e6895.16,,,
+0x0065598c,nu2api/nu3d/nuanim.c:$SG617e6895.15,,,
 0x00655a2c,nu2api/nu3d/nuanim.c:$SG617e6895.14,,,
 0x00655a38,nu2api/nu3d/nuanim.c:$SG617e6895.13,,,
 0x00655a44,nu2api/nu3d/nuanim.c:$SG617e6895.12,,,
@@ -13211,6 +13214,7 @@ address,symbol,size,ctype,unit
 0x0065dec0,?g_unk0065dec0@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0065dec4,?pc_unknown_618af4@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0065dec8,?g_unk0065dec8@@3MA,,,
+0x0065ded8,?g_unk0065ded8@@3PADA,4,,nu2api/nuwin32/d3dCalls.cpp
 0x0065dee0,nu2api/nuwin32/d3dCalls.cpp:_bbtex_vertices,112,,
 0x0065df50,?g_unk0065df50@@3PAHA,20,,nu2api/nuwin32/d3dApiCalls.cpp
 0x0065df68,?g_unk0065df68@@3PAHA,20,,nu2api/nuwin32/d3dApiCalls.cpp
