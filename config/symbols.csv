@@ -10336,6 +10336,7 @@ address,symbol,size,ctype,unit
 0x005f39f4,__real@c37f0000,,,
 0x005f39f8,??_C@_06KLGABMJO@?$CF1?403f?$AA@,,,
 0x005f3a00,__real@45830000,,,
+0x005f3a08,__real@3fe0000000000000,,,
 0x005f3a20,__real@37888889,,,
 0x005f3a28,__real@3ff0cccccccccccd,,,
 0x005f3a30,__real@4000000000000000,,,

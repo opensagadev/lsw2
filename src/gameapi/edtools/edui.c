@@ -1240,8 +1240,7 @@ static unsigned int eduicbProcessTexturePick(EDUIMENU *m, EDUIITEM *item, float 
         radj = pad->r1_alg;
     }
     if (ladj) {
-        v = ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f;
-        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, v);
+        ((EDUIITEM_TEXTUREPICK *)item)->zoom = MAX(1.0f, ((EDUIITEM_TEXTUREPICK *)item)->zoom - (float)ladj / 4192.0f);
         return 1;
     }
     if (radj) {

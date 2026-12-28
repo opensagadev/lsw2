@@ -3659,7 +3659,7 @@
     {"name": "eduicbProcessGreyPick", "symbol": "_eduicbProcessGreyPick", "address": "0x00543850", "units": ["src/gameapi/edtools/edui.c"], "target_size": 253, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduicbRenderColourPick", "symbol": "_eduicbRenderColourPick", "address": "0x00543950", "units": ["src/gameapi/edtools/edui.c"], "target_size": 1243, "exact_match": false, "status": "different", "objdiff_percent": 89.3},
     {"name": "eduicbRenderGreyPick", "symbol": "_eduicbRenderGreyPick", "address": "0x00543e30", "units": ["src/gameapi/edtools/edui.c"], "target_size": 461, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "eduicbProcessTexturePick", "symbol": "_eduicbProcessTexturePick", "address": "0x00544000", "units": ["src/gameapi/edtools/edui.c"], "target_size": 804, "exact_match": false, "status": "different", "objdiff_percent": 99.6},
+    {"name": "eduicbProcessTexturePick", "symbol": "_eduicbProcessTexturePick", "address": "0x00544000", "units": ["src/gameapi/edtools/edui.c"], "target_size": 804, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduicbRenderTexturePick", "symbol": "_eduicbRenderTexturePick", "address": "0x00544330", "units": ["src/gameapi/edtools/edui.c"], "target_size": 1085, "exact_match": false, "status": "different", "objdiff_percent": 96.8},
     {"name": "eduiItemSliderSetValEx", "symbol": "_eduiItemSliderSetValEx", "address": "0x00544770", "units": ["src/gameapi/edtools/edui.c"], "target_size": 65, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "eduiItemSliderSetFmt", "symbol": "_eduiItemSliderSetFmt", "address": "0x005447c0", "units": ["src/gameapi/edtools/edui.c"], "target_size": 119, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1341010,
-    "exact_match_percent": 77.01372740789577,
-    "fuzzy_coverage_percent": 96.19171669267266,
+    "exact_match_bytes": 1341814,
+    "exact_match_percent": 77.05990084197602,
+    "fuzzy_coverage_percent": 96.191901386409,
     "functions": 6201,
-    "exact_functions": 5836,
-    "different_functions": 320,
+    "exact_functions": 5837,
+    "different_functions": 319,
     "unwritten_functions": 45
   }
 }
