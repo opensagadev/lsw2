@@ -144,12 +144,14 @@ static float RenderBackdropTargetTopB = 0.0f;
 static float RenderBackdropTargetBottomR = 0.0f;
 static float RenderBackdropTargetBottomG = 0.0f;
 static float RenderBackdropTargetBottomB = 24.0f;
-static float RenderBackdropTopR = 0.0f;
-static float RenderBackdropTopG = 0.0f;
-static float RenderBackdropTopB = 0.0f;
-static float RenderBackdropBottomR = 0.0f;
-static float RenderBackdropBottomG = 0.0f;
-static float RenderBackdropBottomB = 24.0f;
+extern "C" {
+    float RenderBackdropTopR = 0.0f;
+    float RenderBackdropTopG = 0.0f;
+    float RenderBackdropTopB = 0.0f;
+    float RenderBackdropBottomR = 0.0f;
+    float RenderBackdropBottomG = 0.0f;
+    float RenderBackdropBottomB = 24.0f;
+}
 static float RenderBackdropWait = 0.0f;
 
 extern "C" int MoveScreen(void) {

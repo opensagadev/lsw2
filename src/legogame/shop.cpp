@@ -53,7 +53,7 @@ extern "C" {
     extern GAMESAVE TempGame;
     extern CUTSCENEPLAYERCLIP g_unk00643860[];
     extern int g_unk03713070;
-    extern float g_unk0064c9cc;
+    extern float MAPEPISODETITLEY;
     extern float g_unk0064c9d4;
     extern int g_unk0066a890;
 }
@@ -1684,8 +1684,8 @@ void DrawItemMenu2D(void) {
         } else {
             text_id = 661;
         }
-        SmartTextEx((unsigned char *)TTab[text_id], 0.0f, (g_unk0064c9cc + g_unk0064c9d4) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0, 255, 255, 255,
-                    1.7f, 1, NULL, 0, ShopNameAlpha * 128.0f);
+        SmartTextEx((unsigned char *)TTab[text_id], 0.0f, (MAPEPISODETITLEY + g_unk0064c9d4) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0, 255, 255,
+                    255, 1.7f, 1, NULL, 0, ShopNameAlpha * 128.0f);
     }
 }
 
@@ -1729,7 +1729,7 @@ void DrawSubItemMenu2D(void) {
             buyable = show_name = 1;
         } else {
             scale = ShopLockedScale * 0.7f;
-            SmartTextEx((unsigned char *)TTab[58], 0.0f, (g_unk0064c9cc + g_unk0064c9d4) * 0.5f, 1.0f, scale, scale, scale, 0, 255, 0, 0,
+            SmartTextEx((unsigned char *)TTab[58], 0.0f, (MAPEPISODETITLEY + g_unk0064c9d4) * 0.5f, 1.0f, scale, scale, scale, 0, 255, 0, 0,
                         1.7f, 1, NULL, 0, ShopNameAlpha * 128.0f);
         }
     } else if (items[ids[3]].type == SHOPITEM_HINT) {
@@ -1748,13 +1748,13 @@ void DrawSubItemMenu2D(void) {
             if (id >= 7 && ExtrasCheats[id].area_index != -1 && !Game.area_save[ExtrasCheats[id].area_index].red_brick_collected) {
                 sprintf(text, "%s %i", TTab[80], id - 6);
                 scale = ShopLockedScale * 0.6f;
-                SmartTextEx((unsigned char *)text, 0.0f, g_unk0064c9cc, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                SmartTextEx((unsigned char *)text, 0.0f, MAPEPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                             ShopNameAlpha * 128.0f);
                 SmartTextEx((unsigned char *)TTab[58], 0.0f, g_unk0064c9d4, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0,
                             ShopNameAlpha * 128.0f);
                 buyable = show_name = 0;
             } else if (id == 0 && Old_Game) {
-                SmartTextEx((unsigned char *)name, 0.0f, g_unk0064c9cc, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                SmartTextEx((unsigned char *)name, 0.0f, MAPEPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                             ShopNameAlpha * 128.0f);
                 scale = ShopLockedScale * 0.6f;
                 sprintf(text, "%s: %s", TTab[58], TTab[663]);
@@ -1773,7 +1773,7 @@ void DrawSubItemMenu2D(void) {
             show_name = 1;
             buyable = 0;
         } else if (id * 3600 > Game.game_time) {
-            SmartTextEx((unsigned char *)text, 0.0f, g_unk0064c9cc, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+            SmartTextEx((unsigned char *)text, 0.0f, MAPEPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                         ShopNameAlpha * 128.0f);
             scale = ShopLockedScale * 0.6f;
             SmartTextEx((unsigned char *)TTab[58], 0.0f, g_unk0064c9d4, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0,
@@ -1785,7 +1785,7 @@ void DrawSubItemMenu2D(void) {
     } else if (items[ids[3]].type == SHOPITEM_CUTSCENE) {
         id = items[ids[3]].item_id;
         sprintf(text, TTab[347], id + 1);
-        SmartTextEx((unsigned char *)text, 0.0f, g_unk0064c9cc, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+        SmartTextEx((unsigned char *)text, 0.0f, MAPEPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                     ShopNameAlpha * 128.0f);
         available = CanStartCutScenePlayer(&g_unk00643860[id]);
         if (available) {
@@ -1806,10 +1806,10 @@ void DrawSubItemMenu2D(void) {
     if (ShopNameAlpha > 0.0f) {
         if (show_name) {
             if (buyable) {
-                y = g_unk0064c9cc;
+                y = MAPEPISODETITLEY;
                 scale = 0.6f;
             } else {
-                y = (g_unk0064c9cc + g_unk0064c9d4) * 0.5f;
+                y = (MAPEPISODETITLEY + g_unk0064c9d4) * 0.5f;
                 scale = 0.8f;
             }
             SmartTextEx((unsigned char *)name, 0.0f, y, 1.0f, scale, scale, scale, 0, 255, 255, 255, 1.7f, 1, NULL, 0,

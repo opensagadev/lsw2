@@ -124,13 +124,13 @@ extern "C" {
 #include "legoapi/utilities.h"
 #include "nu2api/nu3d/nulight.h"
 #include "nu2api/nu3d/nurndr.h"
+#include "legoapi/snake.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nuplane.h"
 #include "nu2api/numath/vumtx.h"
-#include "nu2api/numath/nutrig.h"
 
     extern float FRAMETIME;
     extern int HIGHGAMEOBJECT;
@@ -6287,7 +6287,7 @@ void LoadAreaCharacters(void) {
                 NuRndrGradClear(0xf00, BACKDROP_RGBA(red[0], green[0], blue[0]), BACKDROP_RGBA(red[1], green[1], blue[1]), 1.0f);
                 DrawStarField(g_unk0066a33c != 0 || LoadTime >= 0.5f ? 1.0f : LoadTime * 2.0f);
                 if (AreaDataLoaded != 0) {
-                    alpha = LoadWait < 0.1f ? 0.0f : (LoadWait - 0.1f) * 1.1111111f;
+                    alpha = LoadWait < 0.1f ? 0.0f : (LoadWait - 0.1f) * (1.0f / 0.9f);
                 } else {
                     alpha = 1.0f;
                 }
@@ -6789,13 +6789,13 @@ void HothEscapeC_AlwaysUpdate(WORLDINFO *world) {
     }
 }
 
+#include "nu2api/numath/nutrig.h"
 #include "legogame/aitrigger.h"
 #include "legogame/gizbombgen.h"
 #include "legoapi/faders.h"
 #include "legoapi/gizturret.h"
 #include "legoapi/lighting.h"
 #include "legoapi/specialsfx.h"
-#include "legoapi/snake.h"
 #include "legogame/cable.h"
 
 void GameAIScriptAddLevelSfx(WORLDINFO *world, NULISTHDR *scripts);

@@ -1,6 +1,7 @@
 // from saga-pc src/legogame/hub.cpp
 #include "legogame/hub.h"
 #include "legoapi/doors.h"
+#include "legogame/game.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/characters.h"
 #include "legoapi/gamemessages.h"
@@ -12,7 +13,6 @@
 #include "legoapi/utilities.h"
 #include "legoapi/world.h"
 #include "legogame/collection.h"
-#include "legogame/game.h"
 #include "legogame/gamecam.h"
 #include "legogame/levels.h"
 #include "legogame/missions.h"
@@ -234,7 +234,7 @@ extern "C" {
     float g_unk0064c9b0 = 0.01f;
     int g_unk0064c9c0 = 127;
     int g_unk0064c9c4 = 255;
-    float g_unk0064c9cc = -0.595f;
+    float MAPEPISODETITLEY = -0.595f;
     float HubEpisodeTitleSize = 0.5f;
     float g_unk0064c9d4 = -0.745f;
     float HubEpisodeSubtitleSize = 0.6f;
@@ -294,11 +294,11 @@ static void Map_DrawMainBonusStats(float alpha) {
     SmartTextEx((unsigned char *)TTab[575], 0.0f, g_unk0064c9d4, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
                 HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);
     if (Game.area_save[27].challenge_time != 0.0f) {
-        SmartTextEx((unsigned char *)TTab[62], 0.0f, g_unk0064c9cc + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
+        SmartTextEx((unsigned char *)TTab[62], 0.0f, MAPEPISODETITLEY + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                     HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
         Text_MakeTime(Game.area_save[27].challenge_time, 1, 1, 1, text);
-        Text3DEx((unsigned char *)text, 0.0f, g_unk0064c9cc, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
-                 0, 255, 255, 255, (int)(alpha * 128.0f));
+        Text3DEx((unsigned char *)text, 0.0f, MAPEPISODETITLEY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
+                 HubEpisodeSubtitleSize, 0, 255, 255, 255, (int)(alpha * 128.0f));
     }
 }
 
@@ -1269,34 +1269,34 @@ void Map_DrawAreaStats(float alpha, int area_index, int mode) {
                 HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, title_opacity);
     if (Game.area_save[area_index].complete && area_index != 27) {
         CountOpenEpisodeAreas(area->episode_index, area_index);
-        DrawBuildUpBar(g_unk0064c970, (g_unk0064c9cc + PANEL_MINIKITY) - PANEL_MINIKITCOUNTY, 100, 100, NU_SIN_LUT((int)(alpha * 16384.0f)),
-                       1.0f);
+        DrawBuildUpBar(g_unk0064c970, (MAPEPISODETITLEY + PANEL_MINIKITY) - PANEL_MINIKITCOUNTY, 100, 100,
+                       NU_SIN_LUT((int)(alpha * 16384.0f)), 1.0f);
         NuStrCpy(text, Game.area_save[area_index].buildup_done[0] ? (char *)"$" : (char *)"X");
-        Text3DEx((unsigned char *)text, g_unk0064c970, g_unk0064c9cc, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
+        Text3DEx((unsigned char *)text, g_unk0064c970, MAPEPISODETITLEY, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
                  PANEL_MINIKITCOUNTSCALE, 0, 255, 0, 127, (int)opacity);
-        SmartTextEx((unsigned char *)TTab[823], g_unk0064c970, HubTrueJediLabelOffset + g_unk0064c9cc, 1.0f, HubTrueJediLabelScale,
+        SmartTextEx((unsigned char *)TTab[823], g_unk0064c970, HubTrueJediLabelOffset + MAPEPISODETITLEY, 1.0f, HubTrueJediLabelScale,
                     HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed, HubTrueJediLabelGreen, HubTrueJediLabelBlue,
                     HubTrueJediLabelWidth, 1, NULL, 0, (int)(HubTrueJediTypeAlpha * alpha));
-        DrawBuildUpBar(g_unk0064c97c, (g_unk0064c9cc + PANEL_MINIKITY) - PANEL_MINIKITCOUNTY, 100, 100, NU_SIN_LUT((int)(alpha * 16384.0f)),
-                       1.0f);
+        DrawBuildUpBar(g_unk0064c97c, (MAPEPISODETITLEY + PANEL_MINIKITY) - PANEL_MINIKITCOUNTY, 100, 100,
+                       NU_SIN_LUT((int)(alpha * 16384.0f)), 1.0f);
         NuStrCpy(text, Game.area_save[area_index].buildup_done[1] ? (char *)"$" : (char *)"X");
-        Text3DEx((unsigned char *)text, g_unk0064c97c, g_unk0064c9cc, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
+        Text3DEx((unsigned char *)text, g_unk0064c97c, MAPEPISODETITLEY, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
                  PANEL_MINIKITCOUNTSCALE, 0, 255, 0, 127, (int)opacity);
-        SmartTextEx((unsigned char *)TTab[824], g_unk0064c97c, HubTrueJediLabelOffset + g_unk0064c9cc, 1.0f, HubTrueJediLabelScale,
+        SmartTextEx((unsigned char *)TTab[824], g_unk0064c97c, HubTrueJediLabelOffset + MAPEPISODETITLEY, 1.0f, HubTrueJediLabelScale,
                     HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed, HubTrueJediLabelGreen, HubTrueJediLabelBlue,
                     HubTrueJediLabelWidth, 1, NULL, 0, (int)(HubTrueJediTypeAlpha * alpha));
         if (area->flags & 0x10) {
-            Map_DrawMiniKitCount(g_unk0064c96c, g_unk0064c9cc, Game.area_save[area_index].minikit_count, 10, alpha);
+            Map_DrawMiniKitCount(g_unk0064c96c, MAPEPISODETITLEY, Game.area_save[area_index].minikit_count, 10, alpha);
         }
-        Map_DrawImportantBrick(498, g_unk0064c974, g_unk0064c9cc, alpha, Game.area_save[area_index].red_brick_collected, 1);
-        Map_DrawImportantBrick(499, g_unk0064c978, g_unk0064c9cc, alpha, g_unk03707444, g_unk0370744c);
+        Map_DrawImportantBrick(498, g_unk0064c974, MAPEPISODETITLEY, alpha, Game.area_save[area_index].red_brick_collected, 1);
+        Map_DrawImportantBrick(499, g_unk0064c978, MAPEPISODETITLEY, alpha, g_unk03707444, g_unk0370744c);
     } else {
         if (area_index == 27) {
             NuStrCpy(text, TTab[575]);
         } else {
             sprintf(text, "%s %i", TTab[60], area->area_index + 1);
         }
-        SmartTextEx((unsigned char *)text, 0.0f, g_unk0064c9cc, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize, HubEpisodeTitleSize, 0,
+        SmartTextEx((unsigned char *)text, 0.0f, MAPEPISODETITLEY, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize, HubEpisodeTitleSize, 0,
                     HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, title_opacity);
     }
 }
@@ -1315,7 +1315,7 @@ void Map_DrawMiniKitPanel(float alpha, int area_index) {
         if (id != -1) {
             name_id = CDataList[id].name_id;
             if (name_id != -1) {
-                SmartTextEx((unsigned char *)TTab[name_id], 0.0f, g_unk0064c9cc, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
+                SmartTextEx((unsigned char *)TTab[name_id], 0.0f, MAPEPISODETITLEY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
                             HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, (int)opacity);
             }
         }
@@ -1323,7 +1323,7 @@ void Map_DrawMiniKitPanel(float alpha, int area_index) {
         title = text;
     } else if (Game.area_save[area_index].minikit_count > 0) {
         size = HubEpisodeSubtitleSize;
-        Map_DrawMiniKitCount(0.0f, g_unk0064c9cc, Game.area_save[area_index].minikit_count, 10, alpha);
+        Map_DrawMiniKitCount(0.0f, MAPEPISODETITLEY, Game.area_save[area_index].minikit_count, 10, alpha);
         title = TTab[area->name_id];
     } else {
         return;
@@ -1646,10 +1646,10 @@ static void Map_DrawBonusStats(float alpha, int area, int episode, int mode) {
         case 0:
             time = Game.episode_save[episode].superstory_time_limit;
             x = -0.4f;
-            SmartTextEx((unsigned char *)TTab[63], 0.4f, g_unk0064c9cc + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
+            SmartTextEx((unsigned char *)TTab[63], 0.4f, MAPEPISODETITLEY + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                         HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, title_opacity);
             Text_MakeScore(Game.episode_save[episode].superstory_score_target, score);
-            Text3DEx((unsigned char *)score, 0.4f, g_unk0064c9cc, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
+            Text3DEx((unsigned char *)score, 0.4f, MAPEPISODETITLEY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
                      HubEpisodeSubtitleSize, 0, 255, 255, 255, (int)opacity);
             break;
         case 1:
@@ -1670,11 +1670,11 @@ static void Map_DrawBonusStats(float alpha, int area, int episode, int mode) {
             break;
     }
     if (time != 0.0f) {
-        SmartTextEx((unsigned char *)TTab[62], x, g_unk0064c9cc + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
+        SmartTextEx((unsigned char *)TTab[62], x, MAPEPISODETITLEY + 0.125f, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                     HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, title_opacity);
         Text_MakeTime(time, 1, 1, 1, text);
-        Text3DEx((unsigned char *)text, x, g_unk0064c9cc, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0,
-                 255, 255, 255, (int)opacity);
+        Text3DEx((unsigned char *)text, x, MAPEPISODETITLEY, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
+                 0, 255, 255, 255, (int)opacity);
     }
     if (mode == -1) {
         count = 0;
@@ -1689,7 +1689,7 @@ static void Map_DrawBonusStats(float alpha, int area, int episode, int mode) {
         if (Game.episode_save[episode].superstory_complete) {
             count++;
         }
-        Map_DrawImportantBrick(499, 0.0f, g_unk0064c9cc, alpha, count, 3);
+        Map_DrawImportantBrick(499, 0.0f, MAPEPISODETITLEY, alpha, count, 3);
     }
 }
 
@@ -2568,8 +2568,8 @@ void Map_Panel(WORLDINFO *world) {
             alpha = 0.0f;
         }
         if (alpha > 0.0f) {
-            SmartTextEx((unsigned char *)TTab[55], 0.0f, (g_unk0064c9cc + g_unk0064c9d4) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0, HubEpisodeRed,
-                        HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, (int)(alpha * 128.0f));
+            SmartTextEx((unsigned char *)TTab[55], 0.0f, (MAPEPISODETITLEY + g_unk0064c9d4) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0,
+                        HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, (int)(alpha * 128.0f));
         }
     }
     DrawShopPanel();
@@ -2627,32 +2627,34 @@ void Map_Panel(WORLDINFO *world) {
             opacity = (int)(g_unk03706418 * 128.0f);
             CountOpenEpisodeAreas(g_unk037063d4, -1);
             if (g_unk0370df80 == 0) {
-                SmartTextEx((unsigned char *)TTab[episode->name_id], 0.0f, g_unk0064c9cc, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
+                SmartTextEx((unsigned char *)TTab[episode->name_id], 0.0f, MAPEPISODETITLEY, 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                             HubEpisodeTitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);
             } else {
-                DrawBuildUpBar(g_unk0064c970, (PANEL_MINIKITY + g_unk0064c9cc) - PANEL_MINIKITCOUNTY, 100, 100,
+                DrawBuildUpBar(g_unk0064c970, (PANEL_MINIKITY + MAPEPISODETITLEY) - PANEL_MINIKITCOUNTY, 100, 100,
                                NU_SIN_LUT((int)(g_unk03706418 * 16384.0f)), 1.0f);
                 sprintf(text, "%i/%i", g_unk03707984, g_unk03707780);
-                Text3DEx((unsigned char *)text, g_unk0064c970, g_unk0064c9cc, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
+                Text3DEx((unsigned char *)text, g_unk0064c970, MAPEPISODETITLEY, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
                          PANEL_MINIKITCOUNTSCALE, 0, 255, 0, 127, (int)(g_unk03706418 * 128.0f));
-                SmartTextEx((unsigned char *)TTab[823], g_unk0064c970, HubTrueJediLabelOffset + g_unk0064c9cc, 1.0f, HubTrueJediLabelScale,
-                            HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed, HubTrueJediLabelGreen,
-                            HubTrueJediLabelBlue, HubTrueJediLabelWidth, 1, NULL, 0, (int)(HubTrueJediTypeAlpha * g_unk03706418));
-                DrawBuildUpBar(g_unk0064c97c, (PANEL_MINIKITY + g_unk0064c9cc) - PANEL_MINIKITCOUNTY, 100, 100,
+                SmartTextEx((unsigned char *)TTab[823], g_unk0064c970, HubTrueJediLabelOffset + MAPEPISODETITLEY, 1.0f,
+                            HubTrueJediLabelScale, HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
+                            HubTrueJediLabelGreen, HubTrueJediLabelBlue, HubTrueJediLabelWidth, 1, NULL, 0,
+                            (int)(HubTrueJediTypeAlpha * g_unk03706418));
+                DrawBuildUpBar(g_unk0064c97c, (PANEL_MINIKITY + MAPEPISODETITLEY) - PANEL_MINIKITCOUNTY, 100, 100,
                                NU_SIN_LUT((int)(g_unk03706418 * 16384.0f)), 1.0f);
                 sprintf(text, "%i/%i", g_unk03707a5c, g_unk03707454);
-                Text3DEx((unsigned char *)text, g_unk0064c97c, g_unk0064c9cc, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
+                Text3DEx((unsigned char *)text, g_unk0064c97c, MAPEPISODETITLEY, 1.0f, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
                          PANEL_MINIKITCOUNTSCALE, 0, 255, 0, 127, (int)(g_unk03706418 * 128.0f));
-                SmartTextEx((unsigned char *)TTab[824], g_unk0064c97c, HubTrueJediLabelOffset + g_unk0064c9cc, 1.0f, HubTrueJediLabelScale,
-                            HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed, HubTrueJediLabelGreen,
-                            HubTrueJediLabelBlue, HubTrueJediLabelWidth, 1, NULL, 0, (int)(HubTrueJediTypeAlpha * g_unk03706418));
-                Map_DrawMiniKitCount(g_unk0064c96c, g_unk0064c9cc, g_unk037075c4, g_unk03706694, g_unk03706418);
-                Map_DrawImportantBrick(498, g_unk0064c974, g_unk0064c9cc, g_unk03706418, EpRedBrickCount, g_unk037079c0);
+                SmartTextEx((unsigned char *)TTab[824], g_unk0064c97c, HubTrueJediLabelOffset + MAPEPISODETITLEY, 1.0f,
+                            HubTrueJediLabelScale, HubTrueJediLabelScale, HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
+                            HubTrueJediLabelGreen, HubTrueJediLabelBlue, HubTrueJediLabelWidth, 1, NULL, 0,
+                            (int)(HubTrueJediTypeAlpha * g_unk03706418));
+                Map_DrawMiniKitCount(g_unk0064c96c, MAPEPISODETITLEY, g_unk037075c4, g_unk03706694, g_unk03706418);
+                Map_DrawImportantBrick(498, g_unk0064c974, MAPEPISODETITLEY, g_unk03706418, EpRedBrickCount, g_unk037079c0);
                 gold_bricks = g_unk03707444;
                 if (Game.episode_save[g_unk037063d4].superstory_complete) {
                     gold_bricks++;
                 }
-                Map_DrawImportantBrick(499, g_unk0064c978, g_unk0064c9cc, g_unk03706418, gold_bricks, g_unk0370744c + 1);
+                Map_DrawImportantBrick(499, g_unk0064c978, MAPEPISODETITLEY, g_unk03706418, gold_bricks, g_unk0370744c + 1);
             }
             SmartTextEx((unsigned char *)TTab[episode->text_id], 0.0f, g_unk0064c9d4, 1.0f, HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
                         HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen, HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);

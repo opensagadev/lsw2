@@ -52,7 +52,6 @@ extern "C" {
 #include "legoapi/world.h"
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
-#include "legogame/gizmopickup.h"
 #include "nu2api/numath/vumtx.h"
 #include "legogame/gameai.h"
 #include "legogame/cable.h"

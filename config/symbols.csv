@@ -1522,10 +1522,10 @@ address,symbol,size,ctype,unit
 0x0047b7f0,_NuMain,3909,,legogame/main.cpp
 0x0047c750,legogame/game.cpp:_VuMtxSetRotationX,,,
 0x0047c750,legogame/hub.cpp:?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,138,,
-0x0047c750,legogame/move.cpp:?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,138,,
-0x0047c7e0,legoapi/bolts.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
-0x0047c7e0,legoapi/spinners.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
-0x0047c7e0,legogame/creature.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
+0x0047c750,legogame/move.cpp:?VuMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,,,
+0x0047c7e0,legoapi/bolts.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
+0x0047c7e0,legoapi/spinners.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
+0x0047c7e0,legogame/creature.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
 0x0047c7e0,legogame/game.cpp:_VuMtxSetRotationY,,,
 0x0047c7e0,legogame/hub.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,140,,
 0x0047c7e0,legogame/move.cpp:?VuMtxSetRotationY@@YAXPAUnumtx_s@@H@Z,,,
@@ -8941,6 +8941,7 @@ address,symbol,size,ctype,unit
 0x005eb2e4,??_C@_05JKEKCGBJ@icons?$AA@,,,
 0x005eb2ec,??_C@_05NAEFJMJG@vader?$AA@,,,
 0x005eb2f4,__real@42000000,,,
+0x005eb2f8,__real@3f8e38e4,,,
 0x005eb2fc,??_C@_06BNNBLLBG@?$CFs?4anm?$AA@,,,
 0x005eb304,__real@42610000,,,
 0x005eb308,??_C@_0BA@FKLALHAL@dagobah_midtro2?$AA@,,,
@@ -12066,7 +12067,7 @@ address,symbol,size,ctype,unit
 0x0064c9c0,_g_unk0064c9c0,4,,legogame/hub.cpp
 0x0064c9c4,_g_unk0064c9c4,4,,legogame/hub.cpp
 0x0064c9c8,_g_unk0064c9c8,,,
-0x0064c9cc,_g_unk0064c9cc,4,,legogame/hub.cpp
+0x0064c9cc,_MAPEPISODETITLEY,4,,legogame/hub.cpp
 0x0064c9d0,_HubEpisodeTitleSize,4,,legogame/hub.cpp
 0x0064c9d4,_g_unk0064c9d4,4,,legogame/hub.cpp
 0x0064c9d8,_HubEpisodeSubtitleSize,4,,legogame/hub.cpp
@@ -12306,7 +12307,7 @@ address,symbol,size,ctype,unit
 0x0064e628,?g_unk0064e628@@3MA,4,,legoapi/screen.cpp
 0x0064e62c,?GameFogDefaultFStop@@3MA,4,,legoapi/screen.cpp
 0x0064e630,legoapi/screen.cpp:_RenderBackdropTargetBottomB,4,,
-0x0064e634,legoapi/screen.cpp:_RenderBackdropBottomB,4,,
+0x0064e634,_RenderBackdropBottomB,4,,legoapi/screen.cpp
 0x0064f384,legoapi/audio.cpp:_CurrentMusicPair_Quiet,4,,
 0x0064f388,legoapi/audio.cpp:_g_unk0064f388,4,,
 0x0064f38c,_LastChatterSfx,4,,legoapi/audio.cpp
@@ -13257,7 +13258,7 @@ address,symbol,size,ctype,unit
 0x00669c5c,legogame/episodeV.cpp:_g_unk00669c5c,4,,
 0x00669c60,legogame/episodeV.cpp:_g_unk00669c60,4,,
 0x00669c68,legoapi/gamepads.cpp:_g_unk00669c68,4,,
-0x00669c6c,legoapi/gamepads.cpp:_g_unk00669c6c,4,,
+0x00669c6c,_g_unk00669c6c,,,
 0x00669c70,_g_unk00669c70,1,,legoapi/gamepads.cpp
 0x00669c78,legogame/levels.cpp:_g_unk00669c78,4,,
 0x00669c7c,legogame/levels.cpp:_g_unk00669c7c,1,,
@@ -13528,11 +13529,11 @@ address,symbol,size,ctype,unit
 0x0066b3f8,legoapi/screen.cpp:_RenderBackdropTargetTopB,4,,
 0x0066b3fc,legoapi/screen.cpp:_RenderBackdropTargetBottomR,4,,
 0x0066b400,legoapi/screen.cpp:_RenderBackdropTargetBottomG,4,,
-0x0066b404,legoapi/screen.cpp:_RenderBackdropTopR,4,,
-0x0066b408,legoapi/screen.cpp:_RenderBackdropTopG,4,,
-0x0066b40c,legoapi/screen.cpp:_RenderBackdropTopB,4,,
-0x0066b410,legoapi/screen.cpp:_RenderBackdropBottomR,4,,
-0x0066b414,legoapi/screen.cpp:_RenderBackdropBottomG,4,,
+0x0066b404,_RenderBackdropTopR,4,,legoapi/screen.cpp
+0x0066b408,_RenderBackdropTopG,4,,legoapi/screen.cpp
+0x0066b40c,_RenderBackdropTopB,4,,legoapi/screen.cpp
+0x0066b410,_RenderBackdropBottomR,4,,legoapi/screen.cpp
+0x0066b414,_RenderBackdropBottomG,4,,legoapi/screen.cpp
 0x0066b418,legoapi/screen.cpp:_RenderBackdropWait,4,,
 0x0066b440,legoapi/audio.cpp:_ActionPairTab,4,,
 0x0066b444,legoapi/audio.cpp:_g_unk0066b444,4,,
