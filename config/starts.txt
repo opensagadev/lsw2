@@ -5,3 +5,4 @@
 0x005765f0  # after the jump table of 0x005765b0
 0x005b5da4  # the first import thunk: ends ShaderGenCompile
 0x005dc6a6  # an import thunk: ends NuFmvMtlResetDevice
+-0x005ca470  # a jump table of dxerr9

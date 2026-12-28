@@ -6157,11 +6157,6 @@
     {"name": "FUN_005b5ae0", "symbol": "?FUN_005b5ae0@@YAXIH@Z", "address": "0x005b5ae0", "units": ["src/nu2api/nu3d/pc/shadergen.cpp"], "target_size": 43, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ShaderGenGenerate", "symbol": "?ShaderGenGenerate@@YAXPADPAUPCEFFECTINFO@@@Z", "address": "0x005b5b10", "units": ["src/nu2api/nu3d/pc/shadergen.cpp"], "target_size": 203, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ShaderGenCompile", "symbol": "_ShaderGenCompile", "address": "0x005b5be0", "units": ["src/nu2api/nu3d/pc/shadergen.cpp"], "target_size": 451, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_005b5db0", "symbol": "", "address": "0x005b5db0", "units": [], "target_size": 48, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_005b5de0", "symbol": "", "address": "0x005b5de0", "units": [], "target_size": 48, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_005b5e10", "symbol": "", "address": "0x005b5e10", "units": [], "target_size": 6, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_005ca470", "symbol": "", "address": "0x005ca470", "units": [], "target_size": 836, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
-    {"name": "fun_005cc270", "symbol": "", "address": "0x005cc270", "units": [], "target_size": 19, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
     {"name": "FUN_005dc0d0", "symbol": "_FUN_005dc0d0", "address": "0x005dc0d0", "units": ["src/nu2api/numath/nugamma.c"], "target_size": 159, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_005dc170", "symbol": "_FUN_005dc170", "address": "0x005dc170", "units": ["src/nu2api/numath/nugamma.c"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_005dc180", "symbol": "_FUN_005dc180", "address": "0x005dc180", "units": ["src/nu2api/numath/nugamma.c"], "target_size": 145, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6205,13 +6200,13 @@
   ],
   "data": [],
   "progress": {
-    "mapped_code_bytes": 1741771,
+    "mapped_code_bytes": 1740814,
     "exact_match_bytes": 1527684,
-    "exact_match_percent": 87.70865974918631,
-    "fuzzy_coverage_percent": 97.97576219836016,
-    "functions": 6201,
+    "exact_match_percent": 87.75687695526345,
+    "fuzzy_coverage_percent": 98.02962367030595,
+    "functions": 6196,
     "exact_functions": 6017,
     "different_functions": 145,
-    "unwritten_functions": 39
+    "unwritten_functions": 34
   }
 }
