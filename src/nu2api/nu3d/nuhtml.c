@@ -214,7 +214,6 @@ void NuHtmlHBarGraph(char *title, int width, int height, int *values, int count,
     int colwidth;
     int colour_ix;
     int colour;
-    int step;
     int size;
     int value;
     int i;
@@ -232,12 +231,11 @@ void NuHtmlHBarGraph(char *title, int width, int height, int *values, int count,
     NuHtmlWrite(msg);
     scale = 80.0f / max;
     value = max;
-    step = max / 4;
     for (i = 0; i < 4; i++) {
         sprintf(msg, "<TR><TD valign=top align=right Height=\"%d%%%%\" bgColor=gray><DIV style=\"FONT-SIZE: 10pt\">%d</TD></TR>\r\n", 20,
                 value);
         NuHtmlWrite(msg);
-        value -= step;
+        value -= max / 4;
     }
     sprintf(msg, "<TR><TD valign=top align=right Height=\"%d%%%%\" bgColor=gray><DIV style=\"FONT-SIZE: 10pt\">%d</TD></TR>\r\n", 20, 0);
     NuHtmlWrite(msg);
@@ -269,8 +267,8 @@ void NuHtmlHBarGraph(char *title, int width, int height, int *values, int count,
     NuHtmlWrite("</TABLE></TD></tr></TABLE>\r\n");
 }
 
-extern float curx;
-extern float cury;
+static float curx;
+static float cury;
 
 /* The step of the line being drawn and where it goes, and the points left. */
 float g_unk033aba2c;
@@ -338,7 +336,8 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
     left = (int)(x * 0.12);
     eighty = quarter * (1.0f / 600.0f);
     percent = (int)(eighty * 100.0f);
-    scale = (float)(quarter * 4) / max;
+    scale = (float)(quarter * 4);
+    scale /= max;
     sprintf(msg, "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: 10pt;\">%d</DIV></TD>\r\n", 12, 0);
     NuHtmlWrite(msg);
     x = values[0];

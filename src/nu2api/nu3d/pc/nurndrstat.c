@@ -11,7 +11,7 @@
 extern int render_buffer_current;
 extern unsigned int render_buffer_a;
 extern unsigned int render_buffer_size;
-extern unsigned int render_buffer_b;
+static unsigned int render_buffer_b;
 
 void RenderBufferSelect(void) {
     switch (render_buffer_current) {

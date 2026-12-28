@@ -306,6 +306,7 @@ void NewCopyAnims(instNUGCUTSCENE *icutscene) {
     NUGCUTTRIGGER *trigger;
     NUGCUTTRIGGER *firsttrigger;
     int i;
+    int j;
 
     first = icutscene->Firstcutscene;
     cutscene = icutscene->streambuff[icutscene->doublebuff & 1].voidptr;
@@ -317,10 +318,10 @@ void NewCopyAnims(instNUGCUTSCENE *icutscene) {
     firstlocatorsys = first->locators;
     locatorsys = cutscene->locators;
     if (locatorsys != NULL) {
-        for (i = 0; i < locatorsys->nlocators; i++) {
-            NUANIMDATA2 *anim = locatorsys->locators[i].anim;
-            locatorsys->locators[i] = firstlocatorsys->locators[i];
-            locatorsys->locators[i].anim = anim;
+        for (j = 0; j < locatorsys->nlocators; j++) {
+            NUANIMDATA2 *anim = locatorsys->locators[j].anim;
+            locatorsys->locators[j] = firstlocatorsys->locators[j];
+            locatorsys->locators[j].anim = anim;
         }
         locatorsys->locator_types = firstlocatorsys->locator_types;
     }
@@ -1945,8 +1946,8 @@ static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE *icutscene, float current
     NUGCUTTRIGGER *cuttrig;
     unsigned char value;
 
-    cuttrigsys = icutscene->cutscene->triggersys;
     icuttrigsys = icutscene->itriggersys;
+    cuttrigsys = icutscene->cutscene->triggersys;
     for (i = 0; i < cuttrigsys->ntriggers; i++) {
         cuttrig = &cuttrigsys->triggers[i];
         if (cuttrig->enableflag1anim != NULL &&

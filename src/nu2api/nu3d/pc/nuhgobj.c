@@ -27,7 +27,7 @@ void d3dCreateTextureFromMemory(void *data, int size, void **tex);
 void PCFrameLock(void);
 void PCFrameUnlock(void);
 
-int num_hgobjs;
+static int num_hgobjs;
 
 void d3dCreateCubeTextureFromMemory(void *data, int size, void **tex);
 
@@ -36,11 +36,11 @@ int nughg_version = 0x3032554e; /* "NU20" */
 NUHGOBJ *NuHGobjCreate(void) {
     NUHGOBJ *hgobj = NuMemAllocFn(sizeof(NUHGOBJ), ".\\pc\\nuhgobj.c", 163);
     memset(hgobj, 0, sizeof(NUHGOBJ));
+    hgobj->tbrdist = 1.0f;
     hgobj->loadtype = 0;
     hgobj->d3d_textures = NULL;
     hgobj->vertex_buffers = NULL;
     num_hgobjs++;
-    hgobj->tbrdist = 1.0f;
     return hgobj;
 }
 
@@ -188,6 +188,7 @@ NUHGOBJ *FUN_00574a80(NUHGOBJ *src) {
     NUTEXANIM *src_ta;
     int i;
     int j;
+    int k;
     int n;
     int count;
 
@@ -279,16 +280,16 @@ NUHGOBJ *FUN_00574a80(NUHGOBJ *src) {
             if (src_shadow->shadow_meshes != NULL) {
                 shadow->shadow_meshes = NuMemAllocFn(src_shadow->nshadow_meshes * sizeof(NUSHADOWMESH), ".\\pc\\nuhgobj.c", 629);
                 memcpy(shadow->shadow_meshes, src_shadow->shadow_meshes, src_shadow->nshadow_meshes * sizeof(NUSHADOWMESH));
-                for (i = 0; i < src_shadow->nshadow_meshes; i++) {
-                    n = *(int *)&src_shadow->shadow_meshes[i].verts->w;
-                    shadow->shadow_meshes[i].verts = NuMemAllocFn(n * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 639);
-                    memcpy(shadow->shadow_meshes[i].verts, src_shadow->shadow_meshes[i].verts, n * sizeof(NUVEC4));
+                for (k = 0; k < src_shadow->nshadow_meshes; k++) {
+                    n = *(int *)&src_shadow->shadow_meshes[k].verts->w;
+                    shadow->shadow_meshes[k].verts = NuMemAllocFn(n * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 639);
+                    memcpy(shadow->shadow_meshes[k].verts, src_shadow->shadow_meshes[k].verts, n * sizeof(NUVEC4));
                     count = 0;
                     for (j = 0; j < n; j++) {
-                        count += *(int *)&src_shadow->shadow_meshes[i].normals[j].w;
+                        count += *(int *)&src_shadow->shadow_meshes[k].normals[j].w;
                     }
-                    shadow->shadow_meshes[i].normals = NuMemAllocFn(count * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 651);
-                    memcpy(shadow->shadow_meshes[i].normals, src_shadow->shadow_meshes[i].normals, count * sizeof(NUVEC4));
+                    shadow->shadow_meshes[k].normals = NuMemAllocFn(count * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 651);
+                    memcpy(shadow->shadow_meshes[k].normals, src_shadow->shadow_meshes[k].normals, count * sizeof(NUVEC4));
                 }
             }
         }
@@ -298,11 +299,11 @@ NUHGOBJ *FUN_00574a80(NUHGOBJ *src) {
         *(NUCOLLISIONDATA *)hgobj->collision_data = *(NUCOLLISIONDATA *)src->collision_data;
         COLL(hgobj)->hdrs = NuMemAllocFn(COLL(src)->nitems * sizeof(NUCOLLISIONHDR), ".\\pc\\nuhgobj.c", 666);
         memcpy(COLL(hgobj)->hdrs, COLL(src)->hdrs, COLL(src)->nitems * sizeof(NUCOLLISIONHDR));
-        for (i = 0; i < COLL(src)->nitems; i++) {
-            switch (COLL(src)->hdrs[i].type) {
+        for (k = 0; k < COLL(src)->nitems; k++) {
+            switch (COLL(src)->hdrs[k].type) {
                 case 1:
-                    COLL(hgobj)->hdrs[i].data = NuMemAllocFn(sizeof(NUCOLLISIONSHAPE), ".\\pc\\nuhgobj.c", 675);
-                    *(NUCOLLISIONSHAPE *)COLL(hgobj)->hdrs[i].data = *(NUCOLLISIONSHAPE *)COLL(src)->hdrs[i].data;
+                    COLL(hgobj)->hdrs[k].data = NuMemAllocFn(sizeof(NUCOLLISIONSHAPE), ".\\pc\\nuhgobj.c", 675);
+                    *(NUCOLLISIONSHAPE *)COLL(hgobj)->hdrs[k].data = *(NUCOLLISIONSHAPE *)COLL(src)->hdrs[k].data;
                     break;
             }
         }
