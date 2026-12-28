@@ -1242,7 +1242,7 @@ void PcTranslatePs2Pad(NUPAD *pad, int player) {
                 val = digitalinput(table[17]);
                 data |= val;
                 if (data) {
-                    data |= 0; // the original tests and stores the value again here
+                    data |= 0; // Exact, but this spelling is a guess: the original tests the value and stores it again
                 }
                 pad->l2_alg = val * 255;
             }
@@ -1479,7 +1479,7 @@ extern "C" DIJOYSTATE2 *NuPCReadPadValues(int pad) {
         return NULL;
     }
     bit = 1 << pad;
-    if (TRUE) {
+    if (TRUE) { // Exact, but this spelling is a guess: the original tests a constant
         g_unk0369cc74 |= bit;
         g_unk0369cd24[pad] = nu_keyboard_owner.ReadPad(pad);
     }
@@ -1606,7 +1606,7 @@ static int FUN_0059a5c0(unsigned char pad, unsigned char input, unsigned char te
     if (joy == NULL) {
         return 0;
     }
-    if (TRUE) {
+    if (TRUE) { // Exact, but this spelling is a guess: the original tests a constant
         if (input < 10) {
             result = 1;
             if (input == 0xffff) {
