@@ -137,6 +137,7 @@ extern "C" {
         NUVEC delta;
         NUANGVEC angles;
         NUMTX matrix;
+        float phase;
         float range;
         float height;
         float travel_time;
@@ -173,7 +174,9 @@ extern "C" {
                 delta.y = height;
                 NuVecNorm(&delta, &delta);
                 FindAnglesXY(&delta, &target_x, &target_y);
-                seek = (NU_COS_LUT_F(bolt->time / type->lifetime * 16384.0f + 32768.0f) + 1.0f) * 15.0f;
+                phase = bolt->time / type->lifetime;
+                phase *= 16384.0f;
+                seek = (NU_COS_LUT_F(phase + 32768.0f) + 1.0f) * 15.0f;
                 target_x = SeekRot(current_x, target_x, seek);
                 target_y = SeekRot(current_y, target_y, seek);
                 NuMtxSetIdentity(&matrix);

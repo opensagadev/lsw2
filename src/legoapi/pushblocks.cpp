@@ -371,6 +371,7 @@ void MoveBlocksOverBlock(WORLDINFO *world, PUSH_BLOCK *block, int excluded, NUVE
 }
 
 void MoveBlocks(WORLDINFO *world, PUSH_BLOCK *block, int index, NUVEC *velocity) {
+    float amount;
     NUVEC delta;
     PUSH_BLOCK *hit;
     delta.x = velocity->x;
@@ -398,7 +399,9 @@ void MoveBlocks(WORLDINFO *world, PUSH_BLOCK *block, int index, NUVEC *velocity)
     } else {
         MoveBlocksOverBlock(world, block, index, &delta);
         if (block->force->user != NULL && (PushblocksFabs(delta.x) > 0.01f || PushblocksFabs(delta.z) > 0.01f)) {
-            NewRumble(block->force->user->player.pad->bound_pad, 0.4f * (qrand() * (1.0f / 65535.0f)));
+            amount = qrand();
+            amount *= 1.0f / 65535.0f;
+            NewRumble(block->force->user->player.pad->bound_pad, 0.4f * amount);
         }
     }
     if (block->state_flags & 8) {

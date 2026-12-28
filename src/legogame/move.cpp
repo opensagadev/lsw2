@@ -560,10 +560,14 @@ extern "C" void ResetCode(GAMEOBJECT *object) {
         object->player.torpedo->count = 0;
     }
     if (object->flags_ef4 & 1) {
+        float amount;
         object->player.flags_e20 &= ~0x10000000;
-        object->player.context_position_offset.x = ((qrand() * (1.0f / 65535.0f)) * 0.03f) - 0.015f;
-        object->player.context_position_offset.y = ((qrand() * (1.0f / 65535.0f)) * 0.03f) - 0.015f;
-        object->player.context_position_offset.z = ((qrand() * (1.0f / 65535.0f)) * 0.03f) - 0.015f;
+        amount = qrand();
+        object->player.context_position_offset.x = (amount * (1.0f / 65535.0f)) * 0.03f - 0.015f;
+        amount = qrand();
+        object->player.context_position_offset.y = (amount * (1.0f / 65535.0f)) * 0.03f - 0.015f;
+        amount = qrand();
+        object->player.context_position_offset.z = (amount * (1.0f / 65535.0f)) * 0.03f - 0.015f;
         object->player.incoming_bolt = NULL;
         object->player.incoming_melee = NULL;
         object->player.incoming_special = NULL;
@@ -1776,6 +1780,7 @@ static void FUN_0048c810(GAMEOBJECT *object) {
 extern "C" void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim) {
     NUVEC direction;
     u16 angle;
+    float amount;
     if (victim->player.character_context != CONTEXT_FLATTEN && victim->player.character_context != 52 &&
         !(victim->character_data->game_character->flags & 0x40) &&
         (victim->character_data->game_character->hover_height == 0.0f || victim->player.jump_variant_state != 1) &&
@@ -1787,7 +1792,8 @@ extern "C" void StartFlatten(GAMEOBJECT *object, GAMEOBJECT *victim) {
         victim->velocity.x *= 0.5f;
         victim->velocity.z *= 0.5f;
         victim->player.context_timer = 0.0f;
-        victim->player.context_duration = qrand() * (1.0f / 65535.0f) + 1.0f;
+        amount = qrand();
+        victim->player.context_duration = amount * (1.0f / 65535.0f) + 1.0f;
         NuVecSub(&direction, &victim->collision_position, &object->collision_position);
         angle = NuAtan2D(direction.x, direction.z);
         if (direction.x * victim->facing_direction.x + direction.z * victim->facing_direction.z < 0.0f) {
@@ -2333,7 +2339,9 @@ static void TubeCode(GAMEOBJECT *object) {
     int i;
     if (object->player.character_context == CONTEXT_TUBE) {
         tube = &WORLD->tubes[(u8)object->player.unknown_68f];
-        if (!(object->collision_max.y < tube->bottom)) {
+        if (object->collision_max.y < tube->bottom) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        } else {
             if (object->collision_min.y > tube->top) {
                 NUGSPLINE *exit = NuSplineFind(WORLD->current_gscn, tube->name);
                 if (exit != NULL && exit->len == 5) {
@@ -2351,15 +2359,15 @@ static void TubeCode(GAMEOBJECT *object) {
                     z = ((NUVEC *)exit->pts)[4].z - ((NUVEC *)exit->pts)[3].z;
                     object->movement_facing_angle = object->facing_angle = object->movement_angle = NuAtan2D(x, z);
                 }
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
             } else {
                 x = object->collision_position.x - tube->x;
                 z = object->collision_position.z - tube->z;
-                if (!(x * x + z * z > tube->radius_squared)) {
-                    return;
+                if (x * x + z * z > tube->radius_squared) {
+                    object->player.character_context = CHARACTER_CONTEXT_NONE;
                 }
             }
         }
-        object->player.character_context = CHARACTER_CONTEXT_NONE;
         return;
     }
     if (object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && object->player.character_context != CHARACTER_CONTEXT_GET_IN &&
@@ -3670,13 +3678,14 @@ static int StartBlock(GAMEOBJECT *object) {
                 object->player.blocked_attack_stage = 0;
             } else {
                 object->player.context_timer = 0.1f;
-                object->player.blocked_part = NULL;
                 if (object->player.incoming_special != NULL) {
                     object->player.block_attacker = object->player.incoming_special;
+                    object->player.blocked_part = NULL;
                     object->player.blocked_attack_stage = object->player.incoming_special->player.context_animation;
                     object->player.flags_e24 |= 0x10;
                 } else {
                     object->player.block_attacker = object->player.incoming_melee;
+                    object->player.blocked_part = NULL;
                     object->player.blocked_attack_stage = object->player.incoming_melee->player.combo_stage + 1;
                 }
             }
@@ -5107,13 +5116,18 @@ static void LightSabreComboCode(GAMEOBJECT *object, int pressed, int held, int j
                 if (object->player.combo_input_timer <= 0.0f) {
                     object->player.character_context = CHARACTER_CONTEXT_NONE;
                     object->player.combo_ended = 1;
-                    if (forwards && (blend = BlendTimeBetweenAnims(object->character_model, object->player.context_animation, 25)) > 0.0f) {
-                        object->player.context_duration = blend;
-                        object->player.character_context = CONTEXT_COMBO_ROTATE;
-                        object->player.context_animation = 25;
-                        object->player.unknown_662 = object->movement_angle;
-                        object->player.context_timer = 0.0f;
-                        object->player.takeover_turn_direction = forwards;
+                    if (forwards) {
+                        blend = BlendTimeBetweenAnims(object->character_model, object->player.context_animation, 25);
+                        if (blend > 0.0f) {
+                            object->player.context_duration = blend;
+                            object->player.character_context = CONTEXT_COMBO_ROTATE;
+                            object->player.context_animation = 25;
+                            object->player.unknown_662 = object->movement_angle;
+                            object->player.context_timer = 0.0f;
+                            object->player.takeover_turn_direction = forwards;
+                        } else if (held) {
+                            StartHold(object);
+                        }
                     } else if (held) {
                         StartHold(object);
                     }
@@ -6115,7 +6129,8 @@ void BobaRocket_Move(PART *part, float elapsed) {
             pitch = -NuAtan2D(delta.y, delta.z);
             part->xrot = SeekRot(part->xrot, pitch, 1.0f);
             part->yrot = SeekRot(part->yrot, yaw, 4.0f);
-            if (freefall_range * freefall_range > distance) {
+            float limit = freefall_range * freefall_range;
+            if (distance < limit) {
                 part->use_target_pos = 1;
                 NuVecSub(&delta, &target->collision_position, (NUVEC *)&part->mtx._30);
                 NuVecScale(&delta, &delta, 5.0f);
@@ -9244,6 +9259,7 @@ static void ZipUpCode(GAMEOBJECT *object, int pressed) {
     float swing;
     float before;
     float half;
+    float swing_angle;
 
     int angle;
     int elevation;
@@ -9301,7 +9317,8 @@ static void ZipUpCode(GAMEOBJECT *object, int pressed) {
                         rope = zipup->from_landing;
                         NuVecRotateY(&rope, &rope, (u16)-angle);
                         swing = object->player.context_timer / g_unk0064d4c8 * 32768.0f;
-                        pitch = (int)((1.0f - (NU_SIN_LUT_F(swing + 16384.0f) + 1.0f) * 0.5f) * zipup->swing_angle);
+                        swing_angle = zipup->swing_angle;
+                        pitch = (int)((1.0f - (NU_SIN_LUT_F(swing + 16384.0f) + 1.0f) * 0.5f) * swing_angle);
                         NuVecRotateX(&zipup->rope, &rope, pitch);
                         NuVecRotateY(&zipup->rope, &zipup->rope, (u16)angle);
 
@@ -9667,12 +9684,13 @@ extern "C" void GameObjectStuffAfterAnimation(void) {
                 if (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) {
                     hit = 0;
                     for (side = 0; side < 2; side++) {
-                        NuVecSub(&delta, &points[1 - side], &points[side]);
+                        int other = 1 - side;
+                        NuVecSub(&delta, &points[other], &points[side]);
                         if (NewRayCast(&points[side], &delta, 0.0f, 0)) {
                             value = NewRayCastGetTOFI();
-                            point.x = points[side].x + (points[1 - side].x - points[side].x) * value;
-                            point.y = points[side].y + (points[1 - side].y - points[side].y) * value;
-                            point.z = points[side].z + (points[1 - side].z - points[side].z) * value;
+                            point.x = points[side].x + (points[other].x - points[side].x) * value;
+                            point.y = points[side].y + (points[other].y - points[side].y) * value;
+                            point.z = points[side].z + (points[other].z - points[side].z) * value;
                             if (!g_unk00643a86 && object->id == 55 && (j == 1 || j == 2)) {
                                 effect = 63;
                             } else {
@@ -12753,7 +12771,13 @@ moved:
     if (object->character_data->game_character->variant == 1 && object->player.jump_variant_state == 1) {
         JetPackCode(object, jump, 0, 0);
     } else {
-        JumpCode(object, jump, jump_held, object->id == 97 ? 64 : 8, shoot, shoot_held, -1);
+        int jump_kinds;
+        if (object->id == 97) {
+            jump_kinds = 64;
+        } else {
+            jump_kinds = 8;
+        }
+        JumpCode(object, jump, jump_held, jump_kinds, shoot, shoot_held, -1);
     }
     if (object->character_data->game_character->variant == 0 || object->helmet == 5 ||
         (object->character_data->game_character->flags & 0x40000) || object->id == 126 || object->id == 9 || object->id == 48) {
