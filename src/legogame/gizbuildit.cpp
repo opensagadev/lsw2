@@ -1191,13 +1191,16 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
             }
             for (j = 0; j < buildit->piece_count; j++) {
                 position = buildit->pieces[j].end_position;
-                offset.x = 0.0f;
+                float height = NU_SIN_LUT((int)(time * 32768.0f)) * 0.2f;
+
                 if (buildit->flags & GIZBUILDIT_CLUNK_ANGLE) {
+                    offset.x = 0.0f;
+                    offset.z = height;
                     offset.y = 0.0f;
-                    offset.z = NU_SIN_LUT((int)(time * 32768.0f)) * 0.2f;
                     NuVecRotateY(&offset, &offset, buildit->clunk_angle);
                 } else {
-                    offset.y = NU_SIN_LUT((int)(time * 32768.0f)) * 0.2f;
+                    offset.x = 0.0f;
+                    offset.y = height;
                     offset.z = 0.0f;
                 }
                 NuVecAdd(&position, &position, &offset);

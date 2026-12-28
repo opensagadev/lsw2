@@ -51,7 +51,6 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
     AITRIGGERSET *set;
     OBSTACLE *lever1;
     OBSTACLE *lever2;
-    OBSTACLE *obstacle;
     GAMEOBJECT *object;
     int complete;
     int assigned;
@@ -67,7 +66,7 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
     lever1 = player->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player->player.obstacle : NULL;
     lever2 = player2 && player2->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player2->player.obstacle : NULL;
     set = system->sets;
-    for (i = 0; i < MAX_AITRIGGERSETS; i++, set++) {
+    for (i = 0; i < MAX_AITRIGGERSETS; set++, i++) {
         if (!set->active) {
             continue;
         }
@@ -95,20 +94,20 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                 !(set->triggers[j]->opened_by->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                 set->occupied &= ~(1 << j);
             }
-            obstacle = set->triggers[j];
-            if (obstacle && (obstacle->chain == -1 || WORLD->chain_phase[obstacle->chain] == obstacle->chain_phase) &&
+            if (set->triggers[j] &&
+                (set->triggers[j]->chain == -1 || WORLD->chain_phase[set->triggers[j]->chain] == set->triggers[j]->chain_phase) &&
                 (set->triggers[j]->next_chain == -1 ||
                  ObstacleChain_GetPhase(WORLD, set->triggers[j]->next_chain) == set->triggers[j]->next_chain_phase)) {
                 triggers++;
-                obstacle = set->triggers[j];
-                if (lever1 == obstacle || obstacle->opened_by == player ||
-                    (player2 && (lever2 == obstacle || obstacle->opened_by == player2))) {
+                if (lever1 == set->triggers[j] || player == set->triggers[j]->opened_by) {
+                    set->occupied |= 1 << j;
+                } else if (player2 && (lever2 == set->triggers[j] || player2 == set->triggers[j]->opened_by)) {
                     set->occupied |= 1 << j;
                 } else if (set->occupied & (1 << j)) {
-                    if (obstacle->anim_state == 0 || obstacle->anim_state == 3 || obstacle->anim_state == 4) {
+                    if (set->triggers[j]->anim_state == 0 || set->triggers[j]->anim_state == 3 || set->triggers[j]->anim_state == 4) {
                         set->occupied &= ~(1 << j);
                     }
-                } else if (obstacle->lever && obstacle->anim_state == 2) {
+                } else if (set->triggers[j]->lever && set->triggers[j]->anim_state == 2) {
                     if (set->trigger_indices[j] != -1) {
                         system->assigned_set[set->trigger_indices[j]] = -1;
                         system->assigned_trigger[set->trigger_indices[j]] = -1;
@@ -132,12 +131,13 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                     set->trigger_indices[j] == -1 && set->triggers[j]->anim_state == 0 &&
                     (set->triggers[j]->next_chain == -1 ||
                      ObstacleChain_GetPhase(WORLD, set->triggers[j]->next_chain) == set->triggers[j]->next_chain_phase)) {
-                    u16 routes = set->targets[j].pathinfo.cnx->routes;
+                    AILOCATOR *target = &set->targets[j];
+                    u16 routes = target->pathinfo.cnx->routes;
                     float best_distance = 1.0e9f;
                     int best = -1;
 
                     if (routes) {
-                        AIPATH *path = set->targets[j].pathinfo.path;
+                        AIPATH *path = target->pathinfo.path;
 
                         for (k = 0; k < path->nspecialroutes; k++) {
                             if ((i64)routes & ((i64)1 << k)) {
@@ -164,7 +164,7 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                         if (set->triggers[j]->lever && !FreePlay && !object->can_pull_levers) {
                             continue;
                         }
-                        distance = NuVecDistSqr(&set->targets[j].pos, &object->ai_packet.aipos, &difference);
+                        distance = NuVecDistSqr(&target->pos, &object->ai_packet.aipos, &difference);
                         if (distance < best_distance) {
                             best_distance = distance;
                             best = k;

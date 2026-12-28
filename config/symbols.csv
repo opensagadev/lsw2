@@ -1,7 +1,7 @@
 address,symbol,size,ctype,unit
 0x00401000,_AITriggerSetSysReset,75,,legogame/aitrigger.cpp
 0x00401050,_AITriggerSetCreate,84,,legogame/aitrigger.cpp
-0x004010b0,_AITriggerSetSysProcess,1442,,legogame/aitrigger.cpp
+0x004010b0,_AITriggerSetSysProcess,1437,,legogame/aitrigger.cpp
 0x00401670,_FUN_00401670,126,,legogame/aitrigger.cpp
 0x004016f0,_AISysGetPathPos2,298,,legogame/aitrigger.cpp
 0x00401820,_AITriggerSetSysCreate,36,,legogame/aitrigger.cpp
@@ -319,7 +319,7 @@ address,symbol,size,ctype,unit
 0x00416020,_ConfigureTurrets,7776,,legogame/config.cpp
 0x00417e70,_ConfigureBombGenerators,673,,legogame/config.cpp
 0x00418120,_ConfigureZipUps,1322,,legogame/config.cpp
-0x00418650,_ConfigureRippleEffects,2020,,legogame/config.cpp
+0x00418650,_ConfigureRippleEffects,2041,,legogame/config.cpp
 0x00418e50,_ConfigurePickupIDs,1137,,legogame/config.cpp
 0x004192d0,_ConfigurePortalDoors,802,,legogame/config.cpp
 0x00419600,_ConfigureForceSfx,1653,,legogame/config.cpp
@@ -7015,6 +7015,7 @@ address,symbol,size,ctype,unit
 0x005de788,??_C@_06BDCEPEHG@fpsec?$DN?$AA@,,,
 0x005de8a8,??_C@_04LCMACLFG@?4txt?$AA@,,,
 0x005de8b0,??_C@_06BJLHAJHF@chars?2?$AA@,,,
+0x005de8b8,??_C@_0BD@EJCIEOFH@chars?2charstxt?4fpk?$AA@,,,
 0x005de8cc,??_C@_0L@KPBOLJEK@set_type?$DN?$CC?$AA@,,,
 0x005de8d8,??_C@_0O@PJONMJPF@respawn_deb?$DN?$CC?$AA@,,,
 0x005de8e8,??_C@_0O@MIFNEHKP@respawn_time?$DN?$AA@,,,

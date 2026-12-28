@@ -2833,6 +2833,7 @@ extern "C" void ConfigureAllCharacters(int all) {
     VARIPTR pak_buffer;
     char *data;
     void *pak;
+    CHARACTERDATA *cdata;
     int item;
     int size;
     int length;
@@ -2843,23 +2844,28 @@ extern "C" void ConfigureAllCharacters(int all) {
     if (all) {
         FUN_004143c0();
     }
-    if (g_unk0063c9b8 && all) {
-        pak_buffer.intaddr = g_unk0066a3fc.intaddr - 0x100000;
-        pak = NuFilePakLoad("chars\\charstxt.fpk", &pak_buffer, g_unk0066a3fc, 4);
+    if (g_unk0063c9b8) {
+        if (all) {
+            pak_buffer.intaddr = g_unk0066a3fc.intaddr - 0x100000;
+            pak = NuFilePakLoad("chars\\charstxt.fpk", &pak_buffer, g_unk0066a3fc, 4);
+        } else {
+            pak = NULL;
+        }
     } else {
         pak = NULL;
     }
-    for (i = 0; i < CHARCOUNT; i++) {
+    cdata = CDataList;
+    for (i = 0; i < CHARCOUNT; i++, cdata++) {
         if (!all && apicharsys->playermodelids[i] == -1) {
             continue;
         }
         NuStrCpy(path, "chars\\");
-        NuStrCat(path, CDataList[i].dir);
+        NuStrCat(path, cdata->dir);
         NuStrCat(path, "\\");
         NuStrCpy(dir, path);
-        NuStrCat(path, CDataList[i].name);
+        NuStrCat(path, cdata->name);
         NuStrCat(path, ".txt");
-        NuStrCpy(file, CDataList[i].name);
+        NuStrCpy(file, cdata->name);
         NuStrCat(file, ".txt");
         NuStrCpy(first_path, path);
         if (pak != NULL) {
@@ -3967,10 +3973,11 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
             }
             *section_end = saved;
             text = section_end + NuStrLen(end);
+            text = NuStrIStr(text, start);
         } else {
             text += NuStrLen(start);
+            text = NuStrIStr(text, start);
         }
-        text = NuStrIStr(text, start);
     }
     if (world->ripple_effect_count > 0) {
         world->giz_buffer.intaddr = ((int)&world->ripple_effects[world->ripple_effect_count] + 15) & ~15;
