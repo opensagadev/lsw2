@@ -3151,9 +3151,9 @@ address,symbol,size,ctype,unit
 0x0051cae0,gameapi/rtl/rtl.c:_SelectNextFog,108,,
 0x0051cb50,gameapi/rtl/rtl.c:_edrtlProcFog,885,,
 0x0051ced0,_edrtlDetermineNearestBurn,237,,gameapi/rtl/rtl.c
-0x0051cfc0,_edrtlCalculateBurnout,941,,gameapi/rtl/rtl.c
+0x0051cfc0,_edrtlCalculateBurnout,949,,gameapi/rtl/rtl.c
 0x0051d380,gameapi/rtl/rtl.c:_edrtlDrawCursor,307,,
-0x0051d4c0,gameapi/rtl/rtl.c:_edrtlDrawLight,844,,
+0x0051d4c0,gameapi/rtl/rtl.c:_edrtlDrawLight,840,,
 0x0051d810,gameapi/rtl/rtl.c:_edrtlDrawLights,117,,
 0x0051d890,gameapi/rtl/rtl.c:_edrtlDrawFogs,151,,
 0x0051d930,gameapi/rtl/rtl.c:_edrtlDrawBurnouts,155,,

@@ -2578,7 +2578,7 @@
     {"name": "AddVariableShotDebrisEffectMtx3", "symbol": "_AddVariableShotDebrisEffectMtx3", "address": "0x004ffc00", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 113, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisSetRenderGroup", "symbol": "_DebrisSetRenderGroup", "address": "0x004ffc80", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 10, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisDrawCalculateClipBoxes", "symbol": "_DebrisDrawCalculateClipBoxes", "address": "0x004ffc90", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 713, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "DebrisProcessControlChunks", "symbol": "_DebrisProcessControlChunks", "address": "0x004fff60", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 2066, "exact_match": false, "status": "different", "objdiff_percent": 79.7},
+    {"name": "DebrisProcessControlChunks", "symbol": "_DebrisProcessControlChunks", "address": "0x004fff60", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 2066, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisSetTimeIncrement", "symbol": "_DebrisSetTimeIncrement", "address": "0x00500780", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 10, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisTimeSlip", "symbol": "_DebrisTimeSlip", "address": "0x00500790", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 992, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DebrisProcessTimeSlip", "symbol": "_DebrisProcessTimeSlip", "address": "0x00500b70", "units": ["src/gameapi/gamelib/debris.c"], "target_size": 93, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -3064,9 +3064,9 @@
     {"name": "SelectNextFog", "symbol": "_SelectNextFog", "address": "0x0051cae0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 108, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlProcFog", "symbol": "_edrtlProcFog", "address": "0x0051cb50", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 885, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlDetermineNearestBurn", "symbol": "_edrtlDetermineNearestBurn", "address": "0x0051ced0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 237, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "edrtlCalculateBurnout", "symbol": "_edrtlCalculateBurnout", "address": "0x0051cfc0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 949, "exact_match": false, "status": "different", "objdiff_percent": 73.3},
+    {"name": "edrtlCalculateBurnout", "symbol": "_edrtlCalculateBurnout", "address": "0x0051cfc0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 949, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlDrawCursor", "symbol": "_edrtlDrawCursor", "address": "0x0051d380", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 307, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "edrtlDrawLight", "symbol": "_edrtlDrawLight", "address": "0x0051d4c0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 840, "exact_match": false, "status": "different", "objdiff_percent": 66.7},
+    {"name": "edrtlDrawLight", "symbol": "_edrtlDrawLight", "address": "0x0051d4c0", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 840, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlDrawLights", "symbol": "_edrtlDrawLights", "address": "0x0051d810", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 117, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlDrawFogs", "symbol": "_edrtlDrawFogs", "address": "0x0051d890", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 151, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edrtlDrawBurnouts", "symbol": "_edrtlDrawBurnouts", "address": "0x0051d930", "units": ["src/gameapi/rtl/rtl.c"], "target_size": 155, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6201,12 +6201,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1740814,
-    "exact_match_bytes": 1534397,
-    "exact_match_percent": 88.14250115176004,
-    "fuzzy_coverage_percent": 98.07714764472252,
+    "exact_match_bytes": 1538252,
+    "exact_match_percent": 88.36394927890056,
+    "fuzzy_coverage_percent": 98.13186348455376,
     "functions": 6196,
-    "exact_functions": 6023,
-    "different_functions": 139,
+    "exact_functions": 6026,
+    "different_functions": 136,
     "unwritten_functions": 34
   }
 }

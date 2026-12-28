@@ -3007,6 +3007,8 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
     float ndist;
     float target_threshold;
     float change;
+    float blend;
+    float fade;
     float new_target;
 
     ndist = -1.0f;
@@ -3033,11 +3035,11 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
     }
     if (nearest != -1) {
         if (ndist > set->burn[nearest].radius) {
-            ndist = (ndist - set->burn[nearest].radius) / set->burn[nearest].falloff;
-            change = 1.0f - ndist;
-            target_threshold = set->burn[nearest].threshold * change + ndist * set->DefaultThreshold;
-            target_intensity = change * set->burn[nearest].intensity + ndist * set->DefaultIntensity;
-            target_flare = ndist * set->DefaultFlare + change * set->burn[nearest].flare;
+            fade = (ndist - set->burn[nearest].radius) / set->burn[nearest].falloff;
+            blend = 1.0f - fade;
+            target_threshold = set->burn[nearest].threshold * blend + fade * set->DefaultThreshold;
+            target_intensity = blend * set->burn[nearest].intensity + fade * set->DefaultIntensity;
+            target_flare = fade * set->DefaultFlare + blend * set->burn[nearest].flare;
         } else {
             target_threshold = set->burn[nearest].threshold;
             target_intensity = set->burn[nearest].intensity;
@@ -3060,30 +3062,14 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
     }
     change = frametime * set->NormalRate;
     if (target_threshold > set->CurrentThreshold) {
-        new_target = change + set->CurrentThreshold;
-        if (!(target_threshold < new_target)) {
-            target_threshold = new_target;
-        }
-        set->CurrentThreshold = target_threshold;
+        set->CurrentThreshold = MIN(target_threshold, set->CurrentThreshold + change);
     } else if (target_threshold < set->CurrentThreshold) {
-        new_target = set->CurrentThreshold - change;
-        if (!(target_threshold > new_target)) {
-            target_threshold = new_target;
-        }
-        set->CurrentThreshold = target_threshold;
+        set->CurrentThreshold = MAX(target_threshold, set->CurrentThreshold - change);
     }
     if (target_flare > set->CurrentFlare) {
-        new_target = change + set->CurrentFlare;
-        if (!(target_flare > new_target)) {
-            target_flare = new_target;
-        }
-        set->CurrentFlare = target_flare;
+        set->CurrentFlare = MAX(target_flare, set->CurrentFlare + change);
     } else if (target_flare < set->CurrentFlare) {
-        new_target = set->CurrentFlare - change;
-        if (!(target_flare < new_target)) {
-            target_flare = new_target;
-        }
-        set->CurrentFlare = target_flare;
+        set->CurrentFlare = MIN(target_flare, set->CurrentFlare - change);
     }
     if (set->Settling == 0 && set->Overbright == 0 && set->Overdark == 0) {
         if (set->CurrentIntensity + set->OvershootCutin <= target_intensity) {
@@ -3108,11 +3094,9 @@ void edrtlCalculateBurnout(BURNSET *set, float *threshold, float *intensity, flo
         target_intensity = new_target;
     }
     if (target_intensity > set->CurrentIntensity) {
-        new_target = change + set->CurrentIntensity;
-        set->CurrentIntensity = !(target_intensity < new_target) ? new_target : target_intensity;
+        set->CurrentIntensity = MIN(target_intensity, set->CurrentIntensity + change);
     } else if (target_intensity < set->CurrentIntensity) {
-        new_target = set->CurrentIntensity - change;
-        set->CurrentIntensity = target_intensity > new_target ? target_intensity : new_target;
+        set->CurrentIntensity = MAX(target_intensity, set->CurrentIntensity - change);
     }
     if (set->Settling && target_intensity == set->CurrentIntensity) {
         set->Settling = 0;
@@ -3190,64 +3174,56 @@ static void edrtlDrawLight(int n) {
     switch (curr_set->rtls[n].type) {
         default:
             return;
+        case 1:
+        case 2:
+        case 3:
+            RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
+            if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
+                RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
+            }
+            if (&curr_set->rtls[n] == curr_rtl) {
+                RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
+            }
+            return;
         case 4:
-            p[0].pnt = curr_set->rtls[n].pos;
             p[1].diffuse = col;
             p[0].diffuse = col;
+            p[0].pnt = curr_set->rtls[n].pos;
             NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, curr_set->rtls[n].fr);
             NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
-            {
-                _VUVEC p1;
-                _VUVEC p2;
-                NUMTX *mtx = NULL;
-                p1.v = p[0].pnt;
-                p2.v = p[1].pnt;
-                if (mtx) {
-                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
-                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
-                }
-                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
-            }
+            EdDebugLine(NULL, p);
             RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
-            break;
+            if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
+                RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
+            }
+            if (&curr_set->rtls[n] == curr_rtl) {
+                RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
+            }
+            return;
         case 5:
-            p[0].pnt = curr_set->rtls[n].pos;
             p[1].diffuse = col;
             p[0].diffuse = col;
+            p[0].pnt = curr_set->rtls[n].pos;
             NuVecScale(&p[1].pnt, &curr_set->rtls[n].dir, 2.0f);
             NuVecMtxRotate(&p[1].pnt, &p[1].pnt, &global_camera.mtx);
             NuVecSub(&p[1].pnt, &p[0].pnt, &p[1].pnt);
-            {
-                _VUVEC p1;
-                _VUVEC p2;
-                NUMTX *mtx = NULL;
-                p1.v = p[0].pnt;
-                p2.v = p[1].pnt;
-                if (mtx) {
-                    NuVecMtxTransform(&p1.v, &p1.v, mtx);
-                    NuVecMtxTransform(&p2.v, &p2.v, mtx);
-                }
-                NuRndrLine3dDbg(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p[0].diffuse);
-            }
+            EdDebugLine(NULL, p);
             RndrOSphere(&curr_set->rtls[n].pos, 2.0f, col, numsegs, mtls[rtl_zoff != 0]);
             if (&curr_set->rtls[n] == curr_rtl) {
                 RndrOSquare(&curr_set->rtls[n].pos, 2.0f, 0xffffffff, mtls[rtl_zoff != 0]);
             }
             return;
-        case 1:
-        case 2:
-        case 3:
         case 6:
         case 7:
         case 8:
             RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].r, col, numsegs, mtls[rtl_zoff != 0]);
-            break;
-    }
-    if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
-        RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
-    }
-    if (&curr_set->rtls[n] == curr_rtl) {
-        RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
+            if (curr_set->rtls[n].fr > curr_set->rtls[n].r) {
+                RndrOSphere(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, col, numsegs, mtls[rtl_zoff != 0]);
+            }
+            if (&curr_set->rtls[n] == curr_rtl) {
+                RndrOSquare(&curr_set->rtls[n].pos, curr_set->rtls[n].fr, 0xffffffff, mtls[rtl_zoff != 0]);
+            }
+            return;
     }
 }
 
