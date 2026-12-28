@@ -2116,7 +2116,7 @@
     {"name": "GetMusicIndex", "symbol": "_GetMusicIndex", "address": "0x004c43d0", "units": ["src/legoapi/audio.cpp"], "target_size": 86, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetMusicTrack", "symbol": "?SetMusicTrack@@YAXPAUnufpar_s@@PAUnusound_filename_info_s@@PAPADPAD3H@Z", "address": "0x004c4430", "units": ["src/legoapi/audio.cpp"], "target_size": 154, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ConfigureMusic", "symbol": "_ConfigureMusic", "address": "0x004c44d0", "units": ["src/legoapi/audio.cpp"], "target_size": 1044, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "FUN_004c48f0", "symbol": "?FUN_004c48f0@@YAHXZ", "address": "0x004c48f0", "units": ["src/legoapi/audio.cpp"], "target_size": 705, "exact_match": false, "status": "different", "objdiff_percent": 89.5},
+    {"name": "FUN_004c48f0", "symbol": "?FUN_004c48f0@@YAHXZ", "address": "0x004c48f0", "units": ["src/legoapi/audio.cpp"], "target_size": 705, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CheckMusicOther", "symbol": "?CheckMusicOther@@YAHXZ", "address": "0x004c4bc0", "units": ["src/legoapi/audio.cpp"], "target_size": 378, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CheckMusicSwapInstant", "symbol": "?CheckMusicSwapInstant@@YAHXZ", "address": "0x004c4d40", "units": ["src/legoapi/audio.cpp"], "target_size": 63, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PlayMusicPair", "symbol": "_PlayMusicPair", "address": "0x004c4d80", "units": ["src/legoapi/audio.cpp"], "target_size": 756, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741771,
-    "exact_match_bytes": 1526979,
-    "exact_match_percent": 87.66818370497614,
-    "fuzzy_coverage_percent": 97.9715122137181,
+    "exact_match_bytes": 1527684,
+    "exact_match_percent": 87.70865974918631,
+    "fuzzy_coverage_percent": 97.97576219836016,
     "functions": 6201,
-    "exact_functions": 6016,
-    "different_functions": 146,
+    "exact_functions": 6017,
+    "different_functions": 145,
     "unwritten_functions": 39
   }
 }

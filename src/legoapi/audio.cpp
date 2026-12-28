@@ -1013,8 +1013,8 @@ int FUN_004c48f0(void) {
         } else if (g_unk0066b6d4 && g_unk0066b6d4->flag) {
             *g_unk0066b6d4->flag = 1;
         }
-        g_unk0066b6d4 = NULL;
         g_unk03700450 = 0;
+        g_unk0066b6d4 = NULL;
         g_unk03700458 = 1;
         return 0;
     }
