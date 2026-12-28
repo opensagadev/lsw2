@@ -71,9 +71,13 @@ float text3d_width;
 
 #define IS_CONT(c) ((c) >= 0x80 && (c) <= 0xbf)
 
-#define MAKE_RGBA(r, g, b, a)                                                                                                              \
-    (apitext_half_rgb != 0 ? ((((((a) << 8) | ((b) >> 1)) << 8) | ((g) >> 1)) << 8) | ((r) >> 1)                                           \
-                           : ((((((a) << 8) | (b)) << 8) | (g)) << 8) | (r))
+/* Packs a text colour; apitext_half_rgb halves its red, green and blue. */
+#define SET_RGBA(colour, r, g, b, a)                                                                                                       \
+    if (apitext_half_rgb != 0) {                                                                                                           \
+        colour = ((((((a) << 8) | ((b) >> 1)) << 8) | ((g) >> 1)) << 8) | ((r) >> 1);                                                      \
+    } else {                                                                                                                               \
+        colour = ((((((a) << 8) | (b)) << 8) | (g)) << 8) | (r);                                                                           \
+    }
 
 int TextStrLen(unsigned char *txtin) {
     int c;
@@ -187,7 +191,6 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
               unsigned char g, unsigned char b, unsigned char a) {
     unsigned char substr[8][512];
     int currentsubstr;
-    int newcolour;
     unsigned int rgba[8];
     float width;
     int i;
@@ -232,11 +235,9 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
                 x = x - width * 0.5f;
             }
         }
-        newcolour = 0;
-        currentsubstr = 0;
         j = 0;
-        i = 0;
-        rgba[0] = MAKE_RGBA(r, g, b, a);
+        currentsubstr = 0;
+        SET_RGBA(rgba[0], r, g, b, a);
         if (txt[0] != 0) {
             unsigned char *p = txt;
             do {
@@ -247,7 +248,7 @@ void Text3DEx(unsigned char *txtin, float x, float y, float z, float scalex, flo
                     if (currentsubstr < 8) {
                         j = 0;
                         if (*p == '~') {
-                            rgba[currentsubstr] = MAKE_RGBA(r, g, b, a);
+                            SET_RGBA(rgba[currentsubstr], r, g, b, a);
                         } else {
                             int c = *p - '0';
                             if (r == 0 && g == 0 && b == 0) {
@@ -766,7 +767,5 @@ void SmartText(char *text, float x, float y, float z, float sx, float sy, float 
 }
 
 void SmartTextSetFWNMode(int mode) {
-    if (mode >= 0 && mode <= 2) {
-        smarttext_fwn = mode;
-    }
+    smarttext_fwn = mode;
 }

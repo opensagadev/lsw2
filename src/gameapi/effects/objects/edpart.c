@@ -3445,8 +3445,6 @@ void edpartEnter(void) {
 /* The cursor's pad input: picks and moves emitters, places, creates and
  * destroys them, and adjusts the rotation or offset with the d-pad. */
 void edpartDoInput(NUPAD *pad) {
-    int n;
-
     if ((pad->paddata & 0x100) == 0) {
         edcamMove(pad);
     }
@@ -3460,30 +3458,26 @@ void edpartDoInput(NUPAD *pad) {
             }
         }
         if (edpart_curr != -1) {
-            n = edpart_curr;
             if (pad->paddata_db & 0x8) {
                 do {
-                    n++;
-                    if (n == MAX_PART_EMITS) {
-                        n = 0;
+                    edpart_curr++;
+                    if (edpart_curr == MAX_PART_EMITS) {
+                        edpart_curr = 0;
                     }
-                } while (part_emits[n].type == -1);
-                edpart_curr = n;
+                } while (part_emits[edpart_curr].type == -1);
             }
             if (pad->paddata_db & 0x2) {
                 do {
-                    n--;
-                    if (n == -1) {
-                        n = MAX_PART_EMITS - 1;
+                    edpart_curr--;
+                    if (edpart_curr == -1) {
+                        edpart_curr = MAX_PART_EMITS - 1;
                     }
-                } while (part_emits[n].type == -1);
-                edpart_curr = n;
+                } while (part_emits[edpart_curr].type == -1);
             }
         } else {
             edpartDetermineNearest(-1.0f);
-            n = edpart_curr;
         }
-        if (n != -1) {
+        if (edpart_curr != -1) {
             edcamSetPos(&part_emits[edpart_curr].pos);
             edpart_rotz = part_emits[edpart_curr].rotz;
             edpart_roty = part_emits[edpart_curr].roty;

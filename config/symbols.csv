@@ -2715,7 +2715,7 @@ address,symbol,size,ctype,unit
 0x00505aa0,_TextFindStrPos,76,,gameapi/gui/gamemenu/apitext.c
 0x00505af0,_Text3DStringEncode,244,,gameapi/gui/gamemenu/apitext.c
 0x00505bf0,_TextDecode,185,,gameapi/gui/gamemenu/apitext.c
-0x00505cb0,_Text3DEx,1328,,gameapi/gui/gamemenu/apitext.c
+0x00505cb0,_Text3DEx,1330,,gameapi/gui/gamemenu/apitext.c
 0x005061f0,_Text3DEx2,97,,gameapi/gui/gamemenu/apitext.c
 0x00506260,_FindNextBreak,356,,gameapi/gui/gamemenu/apitext.c
 0x005063d0,_FindNearestBreak,703,,gameapi/gui/gamemenu/apitext.c
@@ -2727,8 +2727,7 @@ address,symbol,size,ctype,unit
 0x005071b0,_SmartTextSetWidescreen,43,,gameapi/gui/gamemenu/apitext.c
 0x005071e0,_Text3D,69,,gameapi/gui/gamemenu/apitext.c
 0x00507230,_SmartText,83,,gameapi/gui/gamemenu/apitext.c
-0x00507290,_SetScriptErrorLevel,,,
-0x00507290,_SmartTextSetFWNMode,19,,gameapi/gui/gamemenu/apitext.c
+0x00507290,_SetScriptErrorLevel,19,,gameapi/ai/aisys/aiscript.c
 0x005072b0,gameapi/ai/aisys/aiscript.c:_AIConditionDefFind,90,,
 0x00507310,gameapi/ai/aisys/aiscript.c:_AIActionDefFind,90,,
 0x00507370,_RegisterAIScriptActions,10,,gameapi/ai/aisys/aiscript.c
@@ -3749,7 +3748,7 @@ address,symbol,size,ctype,unit
 0x00543540,_eduiItemColourPickSetRGB,61,,gameapi/edtools/edui.c
 0x00543580,_eduicbProcessColourPick,719,,gameapi/edtools/edui.c
 0x00543850,_eduicbProcessGreyPick,253,,gameapi/edtools/edui.c
-0x00543950,gameapi/edtools/edui.c:_eduicbRenderColourPick,1246,,
+0x00543950,gameapi/edtools/edui.c:_eduicbRenderColourPick,1243,,
 0x00543e30,gameapi/edtools/edui.c:_eduicbRenderGreyPick,461,,
 0x00544000,gameapi/edtools/edui.c:_eduicbProcessTexturePick,804,,
 0x00544330,gameapi/edtools/edui.c:_eduicbRenderTexturePick,1085,,
@@ -12675,6 +12674,10 @@ address,symbol,size,ctype,unit
 0x0064fe20,gameapi/gui/gamemenu/apitext.c:_QFONTSCALEX,4,,
 0x0064fe24,gameapi/gui/gamemenu/apitext.c:_QFONTSCALEY,4,,
 0x0064fe28,gameapi/gui/gamemenu/apitext.c:_DEFAULTMAXSMARTFONTWIDTH,4,,
+0x0064fe2c,gameapi/gui/gamemenu/apitext.c:_text_preset_r,12,,
+0x0064fe38,gameapi/gui/gamemenu/apitext.c:_text_preset_g,12,,
+0x0064fe44,gameapi/gui/gamemenu/apitext.c:_text_preset_b,12,,
+0x0064fe50,_apitext_half_rgb,4,,gameapi/gui/gamemenu/apitext.c
 0x0064fe58,gameapi/ai/aisys/aiscript.c:_cfgtab_State,40,,
 0x0064fe80,gameapi/ai/aisys/aiscript.c:_cfgtab_Script,48,,
 0x0064feb0,_api_aiconditiondefs,588,,gameapi/ai/aisys/aiscript.c
@@ -14036,6 +14039,7 @@ address,symbol,size,ctype,unit
 0x00683d0c,?TextCrawlTime@@3MA,4,,legoapi/text.cpp
 0x00683d10,gameapi/gui/gamemenu/apitext.c:_font_loaded,4,,
 0x00683d14,gameapi/gui/gamemenu/apitext.c:_followon_line,4,,
+0x00683d18,gameapi/gui/gamemenu/apitext.c:_smarttext_fwn,4,,
 0x00683d1c,gameapi/gui/gamemenu/apitext.c:_MessageMtlInit,4,,
 0x00683d20,gameapi/ai/aisys/aiscript.c:_load_buff,4,,
 0x00683d24,gameapi/ai/aisys/aiscript.c:_load_endbuff,4,,
@@ -14048,7 +14052,7 @@ address,symbol,size,ctype,unit
 0x00683d40,gameapi/ai/aisys/aiscript.c:_condition_has_no_goto,4,,
 0x00683d44,gameapi/ai/aisys/aiscript.c:_load_path,4,,
 0x00683d48,gameapi/ai/aisys/aiscript.c:_load_pakfile,4,,
-0x00683d4c,gameapi/gui/gamemenu/apitext.c:_smarttext_fwn,4,,
+0x00683d4c,gameapi/ai/aisys/aiscript.c:_ScriptErrorLevel,4,,
 0x00683d50,gameapi/ai/aisys/aiscript.c:_ExpressionRequiredNameLookup,4,,
 0x00683d54,gameapi/ai/aisys/aiscript.c:_ExpressionNameLookupFailed,4,,
 0x00683d58,_AiParseExpressionFailed,4,,gameapi/ai/aisys/aiscript.c
@@ -15859,6 +15863,7 @@ address,symbol,size,ctype,unit
 0x037518f0,_global_aiscripts,8,,gameapi/ai/aisys/aiscript.c
 0x037518f8,_smarttextex_longestwidth,4,,gameapi/gui/gamemenu/apitext.c
 0x037518fc,_MessageMtl,4,,gameapi/gui/gamemenu/apitext.c
+0x03751900,_text3d_height,4,,gameapi/gui/gamemenu/apitext.c
 0x03751904,_text3d_width,4,,gameapi/gui/gamemenu/apitext.c
 0x03751908,_numtoruscolldata,4,,gameapi/gamelib/debris.c
 0x0375190c,_freedebkeyptr,4,,gameapi/gamelib/debris.c

@@ -310,6 +310,13 @@ static __inline void *AIScriptAlloc(VARIPTR *buff, VARIPTR *endbuff, int size) {
     return ret;
 }
 
+/* Sets the script error level (0 to 2); any other value is ignored. */
+void SetScriptErrorLevel(int level) {
+    if (level >= 0 && level <= 2) {
+        ScriptErrorLevel = level;
+    }
+}
+
 /* The registered game conditions (RegisterAIScriptConditions) before the built-in ones. */
 static AICONDITIONDEF *AIConditionDefFind(char *name) {
     AICONDITIONDEF *def;
