@@ -450,6 +450,7 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
     int length;
     int number;
     int object_count;
+    int chain_count;
     int trigger_count;
     int kind;
     int x_only;
@@ -524,102 +525,102 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                 if (found == NULL) {
                     break;
                 }
-                string = found + length;
-                number = ExtractConfigString(string, value, 31, 0, 0, 0);
-                if (number <= 0) {
-                    continue;
-                }
-                string = found + number + length + 1;
-                kind = 0;
-                NuStrCpy(option, ",story_only_trigger");
-                if (NuStrIStr(string, option) == string) {
-                    if (FreePlay) {
-                        continue;
-                    }
-                    kind = 1;
-                } else {
-                    NuStrCpy(option, ",trigger");
+                number = ExtractConfigString(found + length, value, 31, 0, 0, 0);
+                if (number > 0) {
+                    string = found + number + length + 1;
+                    kind = 0;
+                    NuStrCpy(option, ",story_only_trigger");
                     if (NuStrIStr(string, option) == string) {
+                        if (FreePlay) {
+                            continue;
+                        }
                         kind = 1;
-                    }
-                }
-                if (kind) {
-                    if (obstacle->trigger_set != NULL) {
-                        GameAnimSet_AddSpecialByName(obstacle->trigger_set, world->current_gscn, value);
-                    }
-                } else if (obstacle->anim_set != NULL && GameAnimSet_AddSpecialByName(obstacle->anim_set, world->current_gscn, value)) {
-                    object = &obstacle->anim_set->objects[obstacle->anim_set->num_objects - 1];
-                    if (object != NULL) {
-                        for (;;) {
-                            NuStrCpy(option, ",no_collision");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NO_COLLISION;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",stop");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 2;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",cam_follow");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_CAMERA_TARGET;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",shove");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 8;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",lever");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x10;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",noleversparks");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x100;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",reset_force_flags");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_RESET_FORCE;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",draw_minikit_rot");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 0xc0;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",draw_minikit");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x40;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",off_at_end");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= 0x200;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            NuStrCpy(option, ",story_visible");
-                            if (NuStrIStr(string, option) == string) {
-                                ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NOT_FREE_PLAY;
-                                string += NuStrLen(option);
-                                continue;
-                            }
-                            break;
+                    } else {
+                        NuStrCpy(option, ",trigger");
+                        if (NuStrIStr(string, option) == string) {
+                            kind = 1;
                         }
                     }
+                    if (kind) {
+                        if (obstacle->trigger_set != NULL) {
+                            GameAnimSet_AddSpecialByName(obstacle->trigger_set, world->current_gscn, value);
+                        }
+                    } else if (obstacle->anim_set != NULL && GameAnimSet_AddSpecialByName(obstacle->anim_set, world->current_gscn, value)) {
+                        object = &obstacle->anim_set->objects[obstacle->anim_set->num_objects - 1];
+                        if (object != NULL) {
+                            for (;;) {
+                                NuStrCpy(option, ",no_collision");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NO_COLLISION;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",stop");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 2;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",cam_follow");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_CAMERA_TARGET;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",shove");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 8;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",lever");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 0x10;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",noleversparks");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 0x100;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",reset_force_flags");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_RESET_FORCE;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",draw_minikit_rot");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 0xc0;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",draw_minikit");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 0x40;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",off_at_end");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= 0x200;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                NuStrCpy(option, ",story_visible");
+                                if (NuStrIStr(string, option) == string) {
+                                    ((OBSTACLEOBJECT *)object->data)->flags |= OBSTACLEOBJECT_NOT_FREE_PLAY;
+                                    string += NuStrLen(option);
+                                    continue;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    string = found + length;
                 }
             }
 
@@ -644,7 +645,7 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             obstacle->next_chain = -1;
             obstacle->next_chain_phase = 1;
             obstacle->level_pickup = 0;
-            trigger_count = 0;
+            chain_count = 0;
             for (number = 0; number < 6; number++) {
                 obstacle->trigger_chains[number].phase = -1;
                 obstacle->trigger_chains[number].chain = -1;
@@ -757,8 +758,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             NuStrCpy(key, "name=\"");
             found = NuStrIStr(cursor, key);
             if (found != NULL) {
-                found += NuStrLen(key);
-                number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                length = NuStrLen(key);
+                number = ExtractConfigString(found + length, value, 15, 0, 0, 0);
                 if (number > 0) {
                     NuStrCpy(obstacle->name, value);
                 }
@@ -766,8 +767,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             NuStrCpy(key, "camera_spline=\"");
             found = NuStrIStr(cursor, key);
             if (found != NULL) {
-                found += NuStrLen(key);
-                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                length = NuStrLen(key);
+                number = ExtractConfigString(found + length, value, 31, 0, 0, 0);
                 if (number > 0) {
                     obstacle->camera_spline = NuSplineFind(world->current_gscn, value);
                     if (obstacle->camera_spline != NULL && obstacle->camera_spline->len != 2) {
@@ -802,8 +803,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             NuStrCpy(key, "lock_spline=\"");
             found = NuStrIStr(cursor, key);
             if (found != NULL) {
-                found += NuStrLen(key);
-                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                length = NuStrLen(key);
+                number = ExtractConfigString(found + length, value, 31, 0, 0, 0);
                 if (number > 0) {
                     obstacle->lever = NuSplineFind(world->current_gscn, value);
                     if (obstacle->lever != NULL && obstacle->lever->len < 2) {
@@ -814,8 +815,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             NuStrCpy(key, "magnet_spline=\"");
             found = NuStrIStr(cursor, key);
             if (found != NULL) {
-                found += NuStrLen(key);
-                number = ExtractConfigString(found, value, 31, 0, 0, 0);
+                length = NuStrLen(key);
+                number = ExtractConfigString(found + length, value, 31, 0, 0, 0);
                 if (number > 0) {
                     obstacle->magnet_spline = NuSplineFind(world->current_gscn, value);
                     if (obstacle->magnet_spline != NULL && obstacle->magnet_spline->len < 2) {
@@ -838,8 +839,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             NuStrCpy(key, "buildit=\"");
             found = NuStrIStr(cursor, key);
             if (found != NULL) {
-                found += NuStrLen(key);
-                number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                length = NuStrLen(key);
+                number = ExtractConfigString(found + length, value, 15, 0, 0, 0);
                 if (number > 0) {
                     obstacle->buildit = BuildIt_Find(world, value);
                 }
@@ -861,8 +862,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                 NuStrCpy(key, "name=\"");
                 found = NuStrIStr(string, key);
                 while (found != NULL) {
-                    found += NuStrLen(key);
-                    number = ExtractConfigString(found, value, 15, 0, 0, 0);
+                    length = NuStrLen(key);
+                    number = ExtractConfigString(found + length, value, 15, 0, 0, 0);
                     if (number <= 0 || NuStrCmp(value, obstacle->name) == 0) {
                         NuStrCpy(key, "push=\"");
                         found = NuStrIStr(cursor, key);
@@ -914,17 +915,18 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             string = cursor;
             NuStrCpy(key, "chain_trigger=");
             length = NuStrLen(key);
-            while (trigger_count < 6) {
+            while (chain_count < 6) {
                 found = NuStrIStr(string, key);
-                if (found == NULL) {
+                if (found != NULL) {
+                    if (ExtractMultipleInts(found + length, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
+                        values[1] <= 127) {
+                        obstacle->trigger_chains[chain_count].chain = values[0] - 1;
+                        obstacle->trigger_chains[chain_count].phase = values[1] - 1;
+                        chain_count++;
+                    }
+                    string = found + length;
+                } else {
                     break;
-                }
-                string = found + length;
-                if (ExtractMultipleInts(string, values, 2) == 2 && values[0] >= 1 && values[0] <= 64 && values[1] >= 1 &&
-                    values[1] <= 127) {
-                    obstacle->trigger_chains[trigger_count].chain = values[0] - 1;
-                    obstacle->trigger_chains[trigger_count].phase = values[1] - 1;
-                    trigger_count++;
                 }
             }
             if (NuStrIStr(cursor, "platform_contact") != NULL) {
@@ -932,14 +934,15 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
             }
             *section_end = saved;
             text = section_end + NuStrLen(end);
-            solid_count = 0;
             first_ratio = 0.0f;
+            solid_count = 0;
             if (obstacle->anim_set != NULL) {
                 object = obstacle->anim_set->objects;
                 for (number = 0; number < obstacle->anim_set->num_objects; number++, object++) {
                     object->instanim = NuSpecialGetInstAnim(&object->special);
                     NuSpecialGetBounds(&object->special, &minimum, &maximum);
-                    ((OBSTACLEOBJECT *)object->data)->center.x = (minimum.x + maximum.x) * 0.5f;
+                    data = (OBSTACLEOBJECT *)object->data;
+                    data->center.x = (minimum.x + maximum.x) * 0.5f;
                     ((OBSTACLEOBJECT *)object->data)->center.y = (minimum.y + maximum.y) * 0.5f;
                     ((OBSTACLEOBJECT *)object->data)->center.z = (minimum.z + maximum.z) * 0.5f;
                     ((OBSTACLEOBJECT *)object->data)->radius = maximum.x - ((OBSTACLEOBJECT *)object->data)->center.x;
@@ -953,9 +956,9 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                              NuSpecialGetDrawPos(&object->special));
                     data = (OBSTACLEOBJECT *)object->data;
                     if (!(data->flags & OBSTACLEOBJECT_NO_COLLISION)) {
-                        corner.x = data->center.x - data->radius;
-                        corner.y = data->center.y - data->half_height;
-                        corner.z = data->center.z - data->radius;
+                        corner.x = ((OBSTACLEOBJECT *)object->data)->center.x - ((OBSTACLEOBJECT *)object->data)->radius;
+                        corner.y = ((OBSTACLEOBJECT *)object->data)->center.y - ((OBSTACLEOBJECT *)object->data)->half_height;
+                        corner.z = ((OBSTACLEOBJECT *)object->data)->center.z - ((OBSTACLEOBJECT *)object->data)->radius;
                         if (solid_count > 0) {
                             if (corner.x < low.x) {
                                 low.x = corner.x;
@@ -970,8 +973,8 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                             low = corner;
                         }
                         corner.x = data->center.x + data->radius;
-                        corner.y = data->center.y + data->half_height;
-                        corner.z = data->radius + data->center.z;
+                        corner.y = ((OBSTACLEOBJECT *)object->data)->center.y + ((OBSTACLEOBJECT *)object->data)->half_height;
+                        corner.z = ((OBSTACLEOBJECT *)object->data)->radius + ((OBSTACLEOBJECT *)object->data)->center.z;
                         if (solid_count > 0) {
                             if (corner.x > high.x) {
                                 high.x = corner.x;
@@ -1015,7 +1018,7 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                 obstacle->trigger_type = 2;
             } else if (obstacle->trigger_set != NULL && obstacle->trigger_set->num_objects > 0) {
                 obstacle->trigger_type = 5;
-            } else if (trigger_count > 0) {
+            } else if (chain_count > 0) {
                 obstacle->trigger_type = 7;
             } else if (obstacle->terrain_type != -1) {
                 obstacle->trigger_type = 4;

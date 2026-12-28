@@ -1434,9 +1434,10 @@ void MenuUpdateCustomise(MENU *menu) {
         return;
     }
     end = Customise_UpdateMenu(menu);
-    if (memcmp(Game.customiser, OldCustomiseGame.customiser, sizeof(Game.customiser)) != 0 ||
-        memcmp(Game.weirdo_names, OldCustomiseGame.weirdo_names, sizeof(Game.weirdo_names)) != 0 ||
-        Game.weirdo_named[0] != OldCustomiseGame.weirdo_named[0] || Game.weirdo_named[1] != OldCustomiseGame.weirdo_named[1]) {
+    if (memcmp(Game.customiser, OldCustomiseGame.customiser, sizeof(Game.customiser)) ||
+        memcmp(Game.weirdo_names, OldCustomiseGame.weirdo_names, sizeof(Game.weirdo_names))) {
+        customise_changed = 1;
+    } else if (Game.weirdo_named[0] != OldCustomiseGame.weirdo_named[0] || Game.weirdo_named[1] != OldCustomiseGame.weirdo_named[1]) {
         customise_changed = 1;
     } else {
         customise_changed = 0;

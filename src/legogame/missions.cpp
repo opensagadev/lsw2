@@ -87,12 +87,10 @@ extern "C" void MenuInitMissions(MENU *menu) {
 extern "C" void MenuDrawMissions(MENU *menu) {
     float menu_alpha;
     float opacity;
-    int icon;
     int i;
-    int text1;
-    int text2;
-    int back1;
-    int back2;
+    int text[2];
+    int back[2];
+
     if (MenuStopDraw) {
         return;
     }
@@ -113,30 +111,26 @@ extern "C" void MenuDrawMissions(MENU *menu) {
                        (MISSIONICONSIZE2 - MISSIONICONSIZE1) * MissionIconScale[i] + MISSIONICONSIZE1, 457, icon_alpha,
                        (i == map_mission && menu_flash ? 0.7f : 1.0f) * icon_alpha, 1);
     }
-    icon = MapPacket.active_player[0] ? 1.0f : DROPINALPHA;
-    DrawPlayerIcon(MapPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 455, icon, icon, 1);
-    icon = MapPacket.active_player[1] ? 1.0f : DROPINALPHA;
-    DrawPlayerIcon(MapPacket.player_model[1], ICONX, STATSPOSY, 0.0f, ICONSIZE, 453, icon, icon, 1);
+    int icon0 = MapPacket.active_player[0] ? 1.0f : DROPINALPHA;
+    DrawPlayerIcon(MapPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 455, icon0, icon0, 1);
+    int icon1 = MapPacket.active_player[1] ? 1.0f : DROPINALPHA;
+    DrawPlayerIcon(MapPacket.player_model[1], ICONX, STATSPOSY, 0.0f, ICONSIZE, 453, icon1, icon1, 1);
     if (MapPacket.active_player[0] && MapPacket.active_player[1]) {
-        if (MapPacket.selected[0]) {
-            text1 = -1;
-            back1 = 728;
-        } else {
-            text1 = 726;
-            back1 = 709;
-        }
-        if (MapPacket.selected[1]) {
-            text2 = -1;
-            back2 = 728;
-        } else {
-            text2 = 726;
-            back2 = 709;
+        for (i = 0; i < 2; i++) {
+            if (MapPacket.selected[i]) {
+                text[i] = -1;
+                back[i] = 728;
+            } else {
+                text[i] = 726;
+                back[i] = 709;
+            }
         }
     } else {
-        text1 = text2 = 726;
-        back1 = back2 = 709;
+        text[0] = text[1] = 726;
+        back[0] = back[1] = 709;
     }
-    DrawPlayerIconPrompts(MapPacket.active_player[0], text1, 1.0f, -1, back1, -1, MapPacket.active_player[1], text2, 1.0f, -1, back2, -1);
+    DrawPlayerIconPrompts(MapPacket.active_player[0], text[0], 1.0f, -1, back[0], -1, MapPacket.active_player[1], text[1], 1.0f, -1,
+                          back[1], -1);
 }
 
 extern "C" void MenuDrawEndMission(MENU *menu) {
@@ -268,10 +262,14 @@ extern "C" void MenuUpdateMissions(MENU *menu) {
                     select = 1;
                 }
             } else if (GamePad[i].buttons_pressed & GAMEPAD_MENUCANCEL) {
-                if (MapPacket.active_player[0] && MapPacket.active_player[1] && MapPacket.selected[i]) {
-                    MapPacket.selected[i] = 0;
-                    if (MapPacket.selected[0] || MapPacket.selected[1]) {
-                        PlaySfx("MenuBack", NULL);
+                if (MapPacket.active_player[0] && MapPacket.active_player[1]) {
+                    if (MapPacket.selected[i]) {
+                        MapPacket.selected[i] = 0;
+                        if (MapPacket.selected[0] || MapPacket.selected[1]) {
+                            PlaySfx("MenuBack", NULL);
+                        } else {
+                            cancel = 1;
+                        }
                     } else {
                         cancel = 1;
                     }

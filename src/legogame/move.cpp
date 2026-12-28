@@ -3583,7 +3583,7 @@ static GAMEOBJECT *FUN_00490cd0(GAMEOBJECT *object) {
     other = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, other++) {
         if (other != object && other->character && !other->dead && other->player.character_context == CONTEXT_ATTACK &&
-            !(other->player.flags_e20 & 0x300000) && other->player.force_target == object) {
+            !((other->player.flags_e20 & 0x100000) || (other->player.flags_e20 & 0x200000)) && other->player.force_target == object) {
             return other;
         }
     }
