@@ -60,8 +60,17 @@ void NuMtxMulVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) {
 void NuVec4MtxTransformVU0x3(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
     int i;
 
-    for (i = 0; i < 3; i++) {
-        NuVec4MtxTransformH(&v[i], &v0[i], m0);
+    for (i = 0; i != 3; i++) {
+        float y = (v0->x * m0->_01 + (m0->_11 * v0->y)) + (v0->w * m0->_31) + v0->z * m0->_21;
+        float z = (v0->y * m0->_12 + v0->x * m0->_02) + v0->z * m0->_22 + v0->w * m0->_32;
+        float w = (v0->y * m0->_13 + v0->x * m0->_03) + v0->z * m0->_23 + v0->w * m0->_33;
+        float x = v0->x * m0->_00 + (v0->y * m0->_10) + v0->z * m0->_20 + (v0->w * m0->_30);
+        v->x = x;
+        v->y = y;
+        v->z = z;
+        v->w = w;
+        v++;
+        v0++;
     }
 }
 

@@ -317,7 +317,6 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
     int step;
     int value;
     int next;
-    int size;
     int i;
     int j;
 
@@ -331,7 +330,7 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
     sprintf(msg, "<TABLE height=10 width=\"100%%%%\" cellSpacing=0 cellPadding=0 border=0 >\r\n", height / (count + 8));
     NuHtmlWrite(msg);
     x = width;
-    eighty = x * 0.88f;
+    eighty = (x * 0.88f);
     quarter = (int)(eighty * 0.25f);
     left = (int)(x * 0.12);
     eighty = quarter * (1.0f / 600.0f);
@@ -340,9 +339,8 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
     scale /= max;
     sprintf(msg, "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: 10pt;\">%d</DIV></TD>\r\n", 12, 0);
     NuHtmlWrite(msg);
-    x = values[0];
-    setpoint(x * scale);
-    setnextpoint(x * scale, 8.0f);
+    setpoint(values[0] * scale);
+    setnextpoint(values[0] * scale, 8.0f);
     next = 1;
     step = max / 4;
     value = step;
@@ -363,23 +361,30 @@ void NuHtmlHLineGraph(char *title, int width, int height, int *values, int count
         sprintf(msg, "<TD width=\"88%%%%\" bgColor=green>\r\n");
         NuHtmlWrite(msg);
         for (j = 0; j < 16; j++) {
-            if (getnextdatapoint(&x, &size) != 0) {
+            float value;
+            int delta;
+            int start;
+            int rest;
+
+            if (getnextdatapoint(&value, &delta) != 0) {
                 setnextpoint(values[next++] * scale, 17.0f);
-                getnextdatapoint(&x, &size);
+                getnextdatapoint(&value, &delta);
                 if (i + 1 == count) {
                     g_unk033aba2c = 0.0f;
                 }
             }
-            if (size < 0) {
-                x += size;
-                size = -size;
-            } else if (size < 1) {
-                size = 1;
+            if (delta < 0) {
+                value += delta;
+                delta = -delta;
+            } else if (delta < 1) {
+                delta = 1;
             }
+            start = (int)value;
+            rest = width - start - delta - left - 4;
             sprintf(msg,
                     "  <TABLE width=\"100%%%%\" BORDER=0 CELLPADDING=0 CELLSPACING=0> <TD width=%d height=2 bgColor=white></TD> <TD "
                     "width=%d bgColor=black> </TD> <TD width=%d  bgColor=white> </TD></TABLE>\r\n",
-                    (int)x, size, width - (int)x - size - left - 4);
+                    start, delta, rest);
             NuHtmlWrite(msg);
         }
         sprintf(msg, "<TR></TD> </TD></TABLE> \r\n\r\n");

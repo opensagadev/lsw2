@@ -829,8 +829,8 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
                 shad->cylinders = (NUCYLINDER *)((int)shad->cylinders + base);
             }
             if (shad->nshadow_meshes != 0) {
-                smesh = (NUSHADOWMESH *)((int)shad->shadow_meshes + base);
-                shad->shadow_meshes = smesh;
+                shad->shadow_meshes = (NUSHADOWMESH *)((int)shad->shadow_meshes + base);
+                smesh = shad->shadow_meshes;
                 for (j = 0; j < shad->nshadow_meshes; j++) {
                     smesh->verts = (NUVEC4 *)((int)smesh->verts + base);
                     smesh->normals = (NUVEC4 *)((int)smesh->normals + base);

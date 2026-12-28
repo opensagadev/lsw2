@@ -4,6 +4,7 @@
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nutexanim.h"
 #include "nu2api/nucore/nustring.h"
 
 #include "nu2api/nucore/nufile.h"
@@ -150,10 +151,16 @@ int FUN_005622c0(void) {
 int NuTexCreateD3D(int tid, NUTEX *tex) {
     int id = tid - 1;
 
-    if (tex->type == NUTEX_RTT32 || tex->type == NUTEX_RT32 || tex->type == NUTEX_RTT24 || tex->type == 0x1e) {
+    if (tex->type == NUTEX_RTT32 || tex->type == NUTEX_RT32 || tex->type == NUTEX_RTT24) {
         tinfo[id].format = 0x15; /* D3DFMT_A8R8G8B8 */
-        tinfo[id].usage = 1;
         tinfo[id].unknown_30 = 1;
+        tinfo[id].usage = 1;
+        tex->mmcnt = 1;
+        NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
+    } else if (tex->type == 0x1e) {
+        tinfo[id].format = 0x15; /* D3DFMT_A8R8G8B8 */
+        tinfo[id].unknown_30 = 1;
+        tinfo[id].usage = 1;
         tex->mmcnt = 1;
         NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
     } else if (tex->type == NUTEX_RGB24) {
@@ -196,10 +203,16 @@ found:
         nutex_max_slot = id;
     }
 alloc:
-    if (tex->type == NUTEX_RTT32 || tex->type == NUTEX_RT32 || tex->type == NUTEX_RTT24 || tex->type == 0x1e) {
+    if (tex->type == NUTEX_RTT32 || tex->type == NUTEX_RT32 || tex->type == NUTEX_RTT24) {
         tinfo[id].format = 0x15; /* D3DFMT_A8R8G8B8 */
-        tinfo[id].usage = 1;
         tinfo[id].unknown_30 = 1;
+        tinfo[id].usage = 1;
+        tex->mmcnt = 1;
+        NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
+    } else if (tex->type == 0x1e) {
+        tinfo[id].format = 0x15; /* D3DFMT_A8R8G8B8 */
+        tinfo[id].unknown_30 = 1;
+        tinfo[id].usage = 1;
         tex->mmcnt = 1;
         NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
     } else if (tex->type == NUTEX_RGB24) {
@@ -644,8 +657,8 @@ NUTEX *NuTexReadBitmapMem(char *data) {
     int size;
     int width;
     int height;
-    int longest;
     int bit;
+    int longest;
     BITMAPFILEHEADER header;
     BITMAPINFOHEADER info;
     unsigned int pal[256];

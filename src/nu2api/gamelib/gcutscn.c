@@ -1580,17 +1580,20 @@ static instNUGCUTTRIGGERSYS *instNuCGutTriggerSysCreate(NUGCUTSCENE *cutscene, s
 /* Moves *lastix to frame, forwards or backwards, and sets *newstate to the state there.
  * Returns whether the state changed. */
 static int StateAnimEvaluate(NUSTATEANIM *stateanim, unsigned char *lastix, unsigned char *newstate, float frame) {
-    int statechanged;
+    int statechanged = 0;
 
-    statechanged = 0;
-    if (*lastix < stateanim->nchanges && frame >= stateanim->frames[*lastix]) {
-        while (*lastix < stateanim->nchanges && frame >= stateanim->frames[*lastix]) {
+    if (*lastix < stateanim->nchanges) {
+        while (frame >= stateanim->frames[*lastix]) {
             *newstate = stateanim->states[*lastix];
             (*lastix)++;
             statechanged = 1;
+            if (*lastix >= stateanim->nchanges) {
+                break;
+            }
         }
-    } else if (*lastix != 0 && frame < stateanim->frames[*lastix - 1]) {
-        do {
+    }
+    if (statechanged == 0 && *lastix != 0) {
+        while (frame < stateanim->frames[*lastix - 1]) {
             (*lastix)--;
             if (*lastix != 0) {
                 *newstate = stateanim->states[*lastix - 1];
@@ -1598,7 +1601,10 @@ static int StateAnimEvaluate(NUSTATEANIM *stateanim, unsigned char *lastix, unsi
                 *newstate = stateanim->states[0];
             }
             statechanged = 1;
-        } while (*lastix != 0 && frame < stateanim->frames[*lastix - 1]);
+            if (*lastix == 0) {
+                break;
+            }
+        }
     }
     return statechanged;
 }
@@ -1940,22 +1946,23 @@ static void NuGCutTriggerSysFixPtrs(NUGCUTSCENE *cutscene, int address_offset, i
 
 /* Sets each scene trigger's enable flag from its cutscene trigger's animation. */
 static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE *icutscene, float current_frame) {
+    instNUGCUTTRIGGERSYS *icuttrigsys = icutscene->itriggersys;
+    NUGCUTTRIGGERSYS *cuttrigsys = icutscene->cutscene->triggersys;
     int i;
-    instNUGCUTTRIGGERSYS *icuttrigsys;
-    NUGCUTTRIGGERSYS *cuttrigsys;
-    NUGCUTTRIGGER *cuttrig;
-    unsigned char value;
 
-    icuttrigsys = icutscene->itriggersys;
-    cuttrigsys = icutscene->cutscene->triggersys;
     for (i = 0; i < cuttrigsys->ntriggers; i++) {
-        cuttrig = &cuttrigsys->triggers[i];
-        if (cuttrig->enableflag1anim != NULL &&
-            StateAnimEvaluate(cuttrig->enableflag1anim, (unsigned char *)&icuttrigsys->itriggers[i].next_ix, &value, current_frame)) {
-            if (value) {
-                icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags |= 1;
-            } else {
-                icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags &= ~1;
+        NUGCUTTRIGGER *cuttrig = &cuttrigsys->triggers[i];
+        unsigned char value;
+
+        if (cuttrig->enableflag1anim != NULL) {
+            instNUGCUTTRIGGER *icuttrig = &icuttrigsys->itriggers[i];
+
+            if (StateAnimEvaluate(cuttrig->enableflag1anim, (unsigned char *)&icuttrig->next_ix, &value, current_frame)) {
+                if (value) {
+                    icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags |= 1;
+                } else {
+                    icuttrigsys->itriggersys->itriggers[cuttrig->ix].enableflags &= ~1;
+                }
             }
         }
     }

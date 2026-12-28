@@ -1699,13 +1699,20 @@ static void DisplayListPrintItems(NUDISPLAYLISTITEM *item, int flags, int nfilte
     type = ((char)flags & 2) ? 0x84 : 0x8e;
     do {
         DisplayListPrintItem(item, id, nfilter, filter, fh);
-        if ((flags & 1) && item->id - 1 == 0) {
-            item = item->next;
+        if (flags & 1) {
+            switch (item->id) {
+                case 1:
+                    item = item->next;
+                    break;
+                default:
+                    item++;
+                    break;
+            }
         } else {
             item++;
         }
         id++;
-    } while (type != item->type);
+    } while (item->type != type);
     DisplayListPrintItem(item, id, nfilter, filter, fh);
 }
 

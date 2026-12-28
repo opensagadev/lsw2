@@ -3999,8 +3999,8 @@ address,symbol,size,ctype,unit
 0x00550450,_NuRndrLine3dDbg,,,
 0x00550450,_Unk_00550450,1,,nu2api/nu3d/pc/nurndr2d.c
 0x00550460,_NuRndrRectUV2diZ,233,,nu2api/nu3d/pc/nurndr2d.c
-0x00550550,_NuRndrLineStrip2di,196,,nu2api/nu3d/pc/nurndr2d.c
-0x00550610,_NuRndrTriStrip2di,196,,nu2api/nu3d/pc/nurndr2d.c
+0x00550550,_NuRndrLineStrip2di,192,,nu2api/nu3d/pc/nurndr2d.c
+0x00550610,_NuRndrTriStrip2di,192,,nu2api/nu3d/pc/nurndr2d.c
 0x005506e0,_NuRndrGradRectUV2di,457,,nu2api/nu3d/pc/nurndr2d.c
 0x005508b0,_NuRndrGradRect2diZ,401,,nu2api/nu3d/pc/nurndr2d.c
 0x00550a50,_NuRndrSphereMtx,724,,nu2api/nu3d/pc/nurndr2d.c
@@ -4395,7 +4395,7 @@ address,symbol,size,ctype,unit
 0x00560ff0,_NuMtlRead,544,,nu2api/nu3d/pc/numtl.c
 0x00561210,_oldNuMtlRead,63,,nu2api/nu3d/pc/numtl.c
 0x00561250,_NuMtlUpdate,36,,nu2api/nu3d/pc/numtl.c
-0x00561280,_NuMtlDupeGobjs,281,,nu2api/nu3d/pc/numtl.c
+0x00561280,_NuMtlDupeGobjs,300,,nu2api/nu3d/pc/numtl.c
 0x005613b0,_NuMtlAddRndrItem,217,,nu2api/nu3d/pc/numtl.c
 0x00561490,_NuMtlAddRndrItemEx,83,,nu2api/nu3d/pc/numtl.c
 0x005614f0,_NuMtlSetRenderStates,675,,nu2api/nu3d/pc/numtl.c
@@ -4906,7 +4906,7 @@ address,symbol,size,ctype,unit
 0x00575990,_NuGHGFixupGobj,373,,nu2api/nu3d/pc/nuhgobj.c
 0x00575b10,_NuGHGBindGobj,164,,nu2api/nu3d/pc/nuhgobj.c
 0x00575bc0,_NuGHGBindLayers,179,,nu2api/nu3d/pc/nuhgobj.c
-0x00575c80,_NuGHGFixup,1369,,nu2api/nu3d/pc/nuhgobj.c
+0x00575c80,_NuGHGFixup,1370,,nu2api/nu3d/pc/nuhgobj.c
 0x005761e0,_NuGHGLoad,89,,nu2api/nu3d/pc/nuhgobj.c
 0x00576240,_NuGHGRead,186,,nu2api/nu3d/pc/nuhgobj.c
 0x00576300,_Unk_00576300,1,,nu2api/nu3d/pc/nuhgobj.c
@@ -5120,7 +5120,7 @@ address,symbol,size,ctype,unit
 0x00581ad0,_setpoint,20,,nu2api/nu3d/nuhtml.c
 0x00581af0,_setnextpoint,44,,nu2api/nu3d/nuhtml.c
 0x00581b20,_getnextdatapoint,117,,nu2api/nu3d/nuhtml.c
-0x00581ba0,_NuHtmlHLineGraph,963,,nu2api/nu3d/nuhtml.c
+0x00581ba0,_NuHtmlHLineGraph,975,,nu2api/nu3d/nuhtml.c
 0x00581f70,_NuVisiEvaluate,216,,nu2api/nu3d/nuvisi.c
 0x00582050,nu2api/nu3d/nuInstTree_gen.c:_NuFabs,18,,
 0x00582070,nu2api/nu3d/nuInstTree_gen.c:_VuVecAbs,74,,
@@ -5228,7 +5228,7 @@ address,symbol,size,ctype,unit
 0x00587090,_Unk_00587090,10,,nu2api/gamelib/gcutscn.c
 0x005870a0,nu2api/gamelib/gcutscn.c:_NuGCutTriggerSysFixUp,146,,
 0x00587140,nu2api/gamelib/gcutscn.c:_instNuCGutTriggerSysCreate,73,,
-0x00587190,nu2api/gamelib/gcutscn.c:_StateAnimEvaluate,179,,
+0x00587190,nu2api/gamelib/gcutscn.c:_StateAnimEvaluate,195,,
 0x00587260,nu2api/gamelib/gcutscn.c:_StateAnimFixPtrs,48,,
 0x00587290,_NuGCutSceneDestroy,27,,nu2api/gamelib/gcutscn.c
 0x005872b0,_NuGCutSceneFixUp,117,,nu2api/gamelib/gcutscn.c
@@ -5521,7 +5521,7 @@ address,symbol,size,ctype,unit
 0x00591c80,_NuVec4MtxTransformH,149,,nu2api/numath/pc/nuvu0_pc.c
 0x00591d20,_NuVec4MtxRotateVU0,91,,nu2api/numath/pc/nuvu0_pc.c
 0x00591d80,_NuMtxMulVU0,5,,nu2api/numath/pc/nuvu0_pc.c
-0x00591d90,_NuVec4MtxTransformVU0x3,46,,nu2api/numath/pc/nuvu0_pc.c
+0x00591d90,_NuVec4MtxTransformVU0x3,178,,nu2api/numath/pc/nuvu0_pc.c
 0x00591e50,_NuMtxSetRotationXYVU0,246,,nu2api/numath/pc/nuvu0_pc.c
 0x00591f50,_NuVecToRGBA,100,,nu2api/numath/pc/nuvu0_pc.c
 0x00591fc0,_NuVecMtxTransform,94,,nu2api/numath/pc/nuvu0_pc.c
@@ -10617,6 +10617,10 @@ address,symbol,size,ctype,unit
 0x005f3f88,__real@bfe6a09edbf8b9bb,,,
 0x005f3f90,__real@3fe6a09edbf8b9bb,,,
 0x005f42c0,__real@42b00000,,,
+0x005f42c4,__real@3d70f0f1,,,
+0x005f42c8,__real@3ada740e,,,
+0x005f42d0,__real@3fbeb851eb851eb8,,,
+0x005f42d8,__real@3f6147ae,,,
 0x005f42dc,??_C@_04BHAMOEMM@?4bik?$AA@,,,
 0x005f42e4,??_C@_0BK@POOFCPDO@?4?2pc?2Bink?2dsplay_bink?4cpp?$AA@,,,
 0x005f4300,__real@3fefff2e48e8a71e,,,
@@ -13184,6 +13188,17 @@ address,symbol,size,ctype,unit
 0x0065cae8,nu2api/nu3d/nuhtml.c:$SG2e3a0791.0,,,
 0x0065cb20,nu2api/nu3d/nuhtml.c:$SGe4aebec8.0,,,
 0x0065cba8,nu2api/nu3d/nuhtml.c:$SGc68798db.0,,,
+0x0065cbc8,nu2api/nu3d/nuhtml.c:$SGc7a0eac7.0,,,
+0x0065cc48,nu2api/nu3d/nuhtml.c:$SG0fc59ed6.0,,,
+0x0065ccb0,nu2api/nu3d/nuhtml.c:$SG1ca2744a.0,,,
+0x0065cd00,nu2api/nu3d/nuhtml.c:$SG12006f64.1,,,
+0x0065cd68,nu2api/nu3d/nuhtml.c:$SG12006f64.0,,,
+0x0065cdd0,nu2api/nu3d/nuhtml.c:$SG6cbfd1e6.0,,,
+0x0065cde8,nu2api/nu3d/nuhtml.c:$SG64286cb2.0,,,
+0x0065ce6c,nu2api/nu3d/nuhtml.c:$SG27264c2f.0,,,
+0x0065ce90,nu2api/nu3d/nuhtml.c:$SGddeee304.0,,,
+0x0065cf48,nu2api/nu3d/nuhtml.c:$SG85f4f26d.0,,,
+0x0065cf68,nu2api/nu3d/nuhtml.c:$SG78cba9cf.0,,,
 0x0065cff4,_do_visibility,4,,nu2api/nu3d/nuvisi.c
 0x0065cff8,_do_occlusion,4,,nu2api/nu3d/nuvisi.c
 0x0065d09c,_do_InstTree,4,,nu2api/nu3d/nuInstTree_gen.c

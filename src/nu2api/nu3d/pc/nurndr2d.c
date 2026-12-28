@@ -249,11 +249,12 @@ void NuRndrRectUV2diZ(int x, int y, int w, int h, float u0, float v0, float u1, 
 void NuRndrLineStrip2di(int *pts, float *uvs, int cnt, NUCOLOUR32 col, NUMTL *mtl) {
     int i;
     int j;
+    NUCOLOUR32 c;
 
     FUN_0054f470(2, 7, mtl);
-    for (i = 0; i < cnt; i++) {
-        j = i * 2;
-        NuRndrVtxCol2d(col);
+    c = col;
+    for (i = 0, j = 0; i < cnt; i++, j += 2) {
+        NuRndrVtxCol2d(c);
         if (uvs != NULL) {
             NuRndrVtxUV2d(uvs[j], uvs[j + 1]);
         }
@@ -265,11 +266,12 @@ void NuRndrLineStrip2di(int *pts, float *uvs, int cnt, NUCOLOUR32 col, NUMTL *mt
 void NuRndrTriStrip2di(int *pts, float *uvs, int cnt, NUCOLOUR32 col, NUMTL *mtl) {
     int i;
     int j;
+    NUCOLOUR32 c;
 
     FUN_0054f470(1, 7, mtl);
-    for (i = 0; i < cnt; i++) {
-        j = i * 2;
-        NuRndrVtxCol2d(col);
+    c = col;
+    for (i = 0, j = 0; i < cnt; i++, j += 2) {
+        NuRndrVtxCol2d(c);
         if (uvs != NULL) {
             NuRndrVtxUV2d(uvs[j], uvs[j + 1]);
         }

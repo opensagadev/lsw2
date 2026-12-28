@@ -370,7 +370,11 @@ void NuMtlAdd(NUMTL *mtl) {
 
 void NuMtlAddEx(NUMTL *mtl, int renderplane) {
     mtl->next = NULL;
-    mtl->fb_mask = mtl->attrib.fill ? 0 : 0xff000000;
+    if (mtl->attrib.fill) {
+        mtl->fb_mask = 0;
+    } else {
+        mtl->fb_mask = 0xff000000;
+    }
     NuMtlInsert(mtl, renderplane);
 }
 
@@ -946,23 +950,20 @@ typedef struct numtldupe_s {
 } NUMTLDUPE;
 
 int NuMtlDupeGobjs(NUMTLDUPE *list, NUMTL *store, NUMTL **first, NUMTL **second) {
+    int i = 0;
     int n;
 
     n = 1;
     for (; list != NULL; list = list->next) {
-        store[0] = *list->mtl;
-        store[1] = *list->mtl;
-        store[0].next = NULL;
-        store[0].fb_mask = store[0].attrib.fill ? 0 : 0xff000000;
-        NuMtlInsert(&store[0], store[0].renderplane);
-        store[1].next = NULL;
-        store[1].fb_mask = store[1].attrib.fill ? 0 : 0xff000000;
-        NuMtlInsert(&store[1], store[1].renderplane);
-        first[n] = &store[0];
-        second[n] = &store[1];
+        store[i] = *list->mtl;
+        store[i + 1] = *list->mtl;
+        NuMtlAddEx(&store[i], store[i].renderplane);
+        NuMtlAddEx(&store[i + 1], store[i + 1].renderplane);
+        first[n] = &store[i];
+        second[n] = &store[i + 1];
         list->mtl->special_id = n;
         n++;
-        store += 2;
+        i += 2;
     }
     return n;
 }
