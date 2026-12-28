@@ -4543,6 +4543,7 @@ address,symbol,size,ctype,unit
 0x005693a0,_NuHGobjEvalAnim2,43,,nu2api/nu3d/NuHGobjEval.c
 0x005693d0,_NuHGobjEvalAnimBlend2,58,,nu2api/nu3d/NuHGobjEval.c
 0x00569410,_Unk_00569410,1,,nu2api/nu3d/nuanimbuffer.c
+0x00569430,nu2api/nu3d/nuanimbuffer.c:_NuMtxCopy,,,
 0x00569430,nu2api/nu3d/nuanimbuffer.c:_NuMtxCopyInl,95,,
 0x00569490,_NuAnimBuffProceduralAnimation,483,,nu2api/nu3d/nuanimbuffer.c
 0x00569680,_NuAnimBuffCreate,70,,nu2api/nu3d/nuanimbuffer.c
@@ -4557,13 +4558,13 @@ address,symbol,size,ctype,unit
 0x0056a050,_NuAnimBuffAccumulate,127,,nu2api/nu3d/nuanimbuffer.c
 0x0056a0d0,_NuAnimBuffAccumulate2,1273,,nu2api/nu3d/nuanimbuffer.c
 0x0056a5d0,_NuAnimBuffEvaluateCallback,30,,nu2api/nu3d/nuanimbuffer.c
-0x0056a5f0,_NuAnimBuffEvaluateX_3,1253,,nu2api/nu3d/nuanimbuffer.c
-0x0056aad0,_FUN_0056aad0,1123,,nu2api/nu3d/nuanimbuffer.c
+0x0056a5f0,_NuAnimBuffEvaluateX_3,1237,,nu2api/nu3d/nuanimbuffer.c
+0x0056aad0,_FUN_0056aad0,1121,,nu2api/nu3d/nuanimbuffer.c
 0x0056af40,_NuAnimBuffInit,75,,nu2api/nu3d/nuanimbuffer.c
 0x0056af90,_NuAnimCurveExtractAllNodeCurves_3,51,,nu2api/nu3d/nuanimbuffer.c
 0x0056afd0,_NuAnimCurve2SetApplyToMatrix_3,232,,nu2api/nu3d/nuanimbuffer.c
-0x0056b0d0,_NuAnimBuffEvaluate_3,1543,,nu2api/nu3d/nuanimbuffer.c
-0x0056b670,_NuAnimBuffEvaluate,919,,nu2api/nu3d/nuanimbuffer.c
+0x0056b0d0,_NuAnimBuffEvaluate_3,1433,,nu2api/nu3d/nuanimbuffer.c
+0x0056b670,_NuAnimBuffEvaluate,920,,nu2api/nu3d/nuanimbuffer.c
 0x0056ba10,_NuAnimData2CalcMatrix,120,,nu2api/nu3d/nuanimbuffer.c
 0x0056ba90,_NuHGobjEvalAnim2Root_buff,194,,nu2api/nu3d/nuanimbuffer.c
 0x0056bb70,_NuTexAnimProgSysInit,84,,nu2api/nu3d/nutexanm.c
@@ -14258,7 +14259,10 @@ address,symbol,size,ctype,unit
 0x03382ec4,nu2api/nu3d/nuanim.c:_nu2api_paused,4,,
 0x03382ec8,nu2api/nu3d/nuanim.c:_isBitCountTable,4,,
 0x03382ecc,_ddmaxjoints,4,,nu2api/nu3d/NuHGobjEval.c
+0x03382ed0,nu2api/nu3d/nuanimbuffer.c:?scale_array@?1??NuAnimBuffEvaluate@@9@9,3072,,
 0x03383ad0,nu2api/nu3d/nuanimbuffer.c:?scale_array@?1??NuAnimBuffEvaluateX_3@@9@9,3072,,
+0x033846d0,nu2api/nu3d/nuanimbuffer.c:?scale_array@?1??NuAnimBuffEvaluate_3@@9@9,3072,,
+0x033852d0,nu2api/nu3d/nuanimbuffer.c:?scale_array@?1??FUN_0056aad0@@9@9,3072,,
 0x03385ed0,nu2api/nu3d/nuanimbuffer.c:_globalbuffer,4,,
 0x03385ed4,nu2api/nu3d/nuanimbuffer.c:_AnimBuffEvalCB,4,,
 0x03385ed8,nu2api/nu3d/nuanimbuffer.c:_AnimBuffEvalData,4,,

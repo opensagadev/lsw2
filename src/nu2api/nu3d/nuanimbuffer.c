@@ -19,6 +19,35 @@ static int *AnimBuffEvalJoint;
 void Unk_00569410(void) {
 }
 
+static __inline void FUN_00569420(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
+static __inline void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
+    dst->_00 = src->_00;
+    dst->_01 = src->_01;
+    dst->_02 = src->_02;
+    dst->_03 = src->_03;
+    dst->_10 = src->_10;
+    dst->_11 = src->_11;
+    dst->_12 = src->_12;
+    dst->_13 = src->_13;
+    dst->_20 = src->_20;
+    dst->_21 = src->_21;
+    dst->_22 = src->_22;
+    dst->_23 = src->_23;
+    dst->_30 = src->_30;
+    dst->_31 = src->_31;
+    dst->_32 = src->_32;
+    dst->_33 = src->_33;
+}
+
+static __inline void NuVecMulInl(NUVEC *dst, NUVEC *a, NUVEC *b) {
+    dst->x = a->x * b->x;
+    dst->y = a->y * b->y;
+    dst->z = a->z * b->z;
+}
+
 /* Adds each joint animation's offsets to its joint in the buffer (the global one if
  * anim_buff2 is NULL). Rotations are rounded through NUANG, within the offset's limits
  * where its flags ask. */
@@ -482,9 +511,9 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
     }
     scale_array[255].x = scale_array[255].y = scale_array[255].z = 1.0f;
     WT = mtx_array;
+    ajoint = anim_buff->joints;
     jointdata = hgobj->joints;
     NumJoints = hgobj->num_joints;
-    ajoint = anim_buff->joints;
     if (animdata->NumNodes < NumJoints) {
         NumJoints = animdata->NumNodes;
     }
@@ -493,14 +522,16 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
     }
     pCurveSetFlags = (unsigned char *)anim_buff->CurveSetFlags;
     scale = &scale_array[0];
-    for (i = 0; i < NumJoints; i++, jointdata++, ajoint++, WT++, scale++) {
-        curvesetflags = *pCurveSetFlags++;
+    for (i = 0; i < NumJoints; i++, WT++, ajoint++, jointdata++, scale++) {
         Parent = jointdata->parent_ix;
+        curvesetflags = *pCurveSetFlags++;
         if (curvesetflags & 1) {
-            r = ajoint->r;
+            r.x = ajoint->r.x;
+            r.y = ajoint->r.y;
+            r.z = ajoint->r.z;
             rf.x = r.x * 10430.378f;
-            rf.z = r.z * 10430.378f;
             rf.y = r.y * 10430.378f;
+            rf.z = r.z * 10430.378f;
             NuMtxSetRotateXYZVU0(WT, &rf);
             if (curvesetflags & 0x20) {
                 NuMtxMulRVU0(WT, WT, &jointdata->orient);
@@ -525,8 +556,8 @@ void NuAnimBuffEvaluateX_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_ar
         if (curvesetflags & 0x10) {
             parentscale = &scale_array[Parent];
             if (parentscale->x == 0.0f || parentscale->y == 0.0f || parentscale->z == 0.0f) {
-                inv_scale.x = inv_scale.y = inv_scale.z = 0.0f;
-                scale->x = scale->y = scale->z = 0.0f;
+                FUN_00569420(&inv_scale);
+                FUN_00569420(scale);
             } else {
                 inv_scale.x = 1.0f / parentscale->x;
                 inv_scale.y = 1.0f / parentscale->y;
@@ -604,14 +635,14 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
     pCurveSetFlags = anim_buff->CurveSetFlags;
     for (i = 0; i < hgobj->num_joints; i++) {
         if (i >= animdata1->NumNodes) {
-            mtx_array[i] = numtx_identity;
+            memcpy(&mtx_array[i], &numtx_identity, sizeof(NUMTX));
             continue;
         }
         T = &LOCAL_T;
         ajoint = &anim_buff->joints[i];
         jointdata = &hgobj->joints[i];
         scale = &scale_array[i];
-        parentscale = &scale_array[jointdata->parent_ix];
+        parentscale = &scale_array[hgobj->joints[i].parent_ix];
         curvesetflags = *pCurveSetFlags++;
         if (curvesetflags & 1) {
             r.x = ajoint->r.x;
@@ -640,8 +671,8 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
         }
         if (curvesetflags & 0x10) {
             if (parentscale->x == 0.0f || parentscale->y == 0.0f || parentscale->z == 0.0f) {
-                inv_scale.x = inv_scale.y = inv_scale.z = 0.0f;
-                scale->x = scale->y = scale->z = 0.0f;
+                FUN_00569420(&inv_scale);
+                FUN_00569420(scale);
             } else {
                 inv_scale.x = 1.0f / parentscale->x;
                 inv_scale.y = 1.0f / parentscale->y;
@@ -682,9 +713,9 @@ void FUN_0056aad0(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array, ANI3
         }
         if (hgobj->joints[i].parent_ix == 0xff) {
             if (curvesetflags & 0x40) {
-                scale->x = 1.0f;
-                scale->y = 1.0f;
-                scale->z = 1.0f;
+                scale_array[i].x = 1.0f;
+                scale_array[i].y = 1.0f;
+                scale_array[i].z = 1.0f;
             }
             mtx_array[i] = *T;
         } else {
@@ -737,23 +768,8 @@ void NuAnimCurve2SetApplyToMatrix_3(ANI3_ANIMHEADER *animdata, int NodeNum, floa
     Mat->_32 = -Mat->_32;
 }
 
-static __inline void NuMtxCopyInl(NUMTX *dst, NUMTX *src) {
-    dst->_00 = src->_00;
-    dst->_01 = src->_01;
-    dst->_02 = src->_02;
-    dst->_03 = src->_03;
-    dst->_10 = src->_10;
-    dst->_11 = src->_11;
-    dst->_12 = src->_12;
-    dst->_13 = src->_13;
-    dst->_20 = src->_20;
-    dst->_21 = src->_21;
-    dst->_22 = src->_22;
-    dst->_23 = src->_23;
-    dst->_30 = src->_30;
-    dst->_31 = src->_31;
-    dst->_32 = src->_32;
-    dst->_33 = src->_33;
+static __inline void FUN_0056b0c0(NUMTX *m) {
+    NuMtxCopyInl(m, &numtx_identity);
 }
 
 /* Builds each joint's world matrix from the buffer's channels (curve set flags: 1
@@ -778,6 +794,9 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     int NumJoints;
     int Parent;
     int cindex;
+    void **data;
+    int *joint;
+    void *d;
     /* The original's frame is 8-aligned (and esp, -8); some 8-byte local is behind it. The alignment sits on
      * cb_data_array, the frame's first local, since the original's trans1 (0x34) is not 8-aligned. */
     __declspec(align(8)) void *cb_data_array[256];
@@ -790,27 +809,36 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
     anim_buff = anim_buff2 != NULL ? anim_buff2 : globalbuffer;
     if (NULL != AnimBuffEvalData && AnimBuffEvalJoint != NULL) {
         memset(cb_data_array, 0, hgobj->num_joints * sizeof(void *));
-        for (i = 0; NULL != AnimBuffEvalData[i]; i++) {
-            cindex = AnimBuffEvalJoint[i];
-            if (0 <= cindex && cindex < hgobj->num_joint_ixs) {
-                cindex = hgobj->joint_ixs[cindex];
-                if (cindex != 0xff) {
-                    cb_data_array[cindex] = AnimBuffEvalData[i];
+        d = AnimBuffEvalData[0];
+        if (d != NULL) {
+            joint = AnimBuffEvalJoint;
+            data = AnimBuffEvalData;
+            do {
+                cindex = *joint;
+                if (0 <= cindex && cindex < hgobj->num_joint_ixs) {
+                    cindex = hgobj->joint_ixs[cindex];
+                    if (cindex != 0xff) {
+                        cb_data_array[cindex] = d;
+                    }
                 }
-            }
+                joint++;
+                data++;
+                d = *data;
+            } while (d != NULL);
         }
     }
     WT = mtx_array;
     scale_array[255].x = scale_array[255].y = scale_array[255].z = 1.0f;
     jointdata = hgobj->joints;
-    NumJoints = hgobj->num_joints;
     ajoint = anim_buff->joints;
+    NumJoints = hgobj->num_joints;
     if (animdata->NumNodes < hgobj->num_joints) {
         NumJoints = animdata->NumNodes;
     }
     pCurveSetFlags = (unsigned char *)anim_buff->CurveSetFlags;
-    trans1.x = trans1.y = trans1.z = 0.0f;
-    for (i = 0; i < NumJoints; i++, jointdata++, ajoint++, WT++) {
+    FUN_00569420(&trans1);
+    scale = scale_array;
+    for (i = 0; i < NumJoints; i++, WT++, ajoint++, jointdata++, scale++) {
         Parent = jointdata->parent_ix;
         curvesetflags = *pCurveSetFlags++;
         if (curvesetflags & 1) {
@@ -827,18 +855,14 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
         } else if (curvesetflags & 0x20) {
             NuMtxCopy(WT, &jointdata->orient);
         } else {
-            NuMtxCopyInl(WT, &numtx_identity);
+            FUN_0056b0c0(WT);
         }
-        scale = &scale_array[i];
         if (curvesetflags & 8) {
             scale->x = ajoint->s.x;
             scale->y = ajoint->s.y;
             scale->z = ajoint->s.z;
             NuMtxPreScaleVU0(WT, scale);
-            parentscale = &scale_array[Parent];
-            scale->x *= parentscale->x;
-            scale->y *= parentscale->y;
-            scale->z *= parentscale->z;
+            NuVecMulInl(scale, &scale_array[Parent], scale);
         } else {
             *scale = scale_array[hgobj->joints[i].parent_ix];
         }
@@ -852,8 +876,8 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
                 scale->y *= inv_scale.y;
                 scale->z *= inv_scale.z;
             } else {
-                inv_scale.x = inv_scale.y = inv_scale.z = 0.0f;
-                scale->x = scale->y = scale->z = 0.0f;
+                FUN_00569420(&inv_scale);
+                FUN_00569420(scale);
             }
             NuMtxScaleVU0(WT, &inv_scale);
         }
@@ -888,7 +912,7 @@ void NuAnimBuffEvaluate_3(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_arr
         }
     }
     for (; i < hgobj->num_joints; i++, WT++) {
-        NuMtxCopyInl(WT, &numtx_identity);
+        FUN_0056b0c0(WT);
     }
     AnimBuffEvalCB = NULL;
     AnimBuffEvalData = NULL;
@@ -926,14 +950,14 @@ void NuAnimBuffEvaluate(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array
             *WT = numtx_identity;
             continue;
         }
-        jointdata = &hgobj->joints[i];
         ajoint = &anim_buff->joints[i];
-        parentscale = &scale_array[jointdata->parent_ix];
+        jointdata = &hgobj->joints[i];
         scale = &scale_array[i];
+        parentscale = &scale_array[hgobj->joints[i].parent_ix];
         if (loc_off != NULL) {
-            loc_off->x = loc_off->y = loc_off->z = 0.0f;
+            FUN_00569420(loc_off);
         }
-        trans1.x = trans1.y = trans1.z = 0.0f;
+        FUN_00569420(&trans1);
         curvesetflags = animdata->curvesetflags[i];
         r.x = ajoint->r.x;
         r.y = ajoint->r.y;

@@ -15,6 +15,10 @@ int ddmaxjoints;
 void Unk_005678b0(void) {
 }
 
+static __inline void FUN_005678c0(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
 /* Builds each joint's world matrix from its rest pose T, with the procedural offsets in
  * janim applied. */
 void NuHGobjEval(NUHGOBJ *hgobj, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array) {
@@ -110,7 +114,7 @@ void NuHGobjEvalAnim2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata, float tim
                             nuhgobjevalanimblendrootfn *rootfn, void *rootdata) {
     NUVEC loc_off;
 
-    loc_off.x = loc_off.y = loc_off.z = 0.0f;
+    FUN_005678c0(&loc_off);
     NuAnimBuffAccumulate_3(NULL, animdata, time, 1, 0.0f, 0, hgobj, NULL);
     if (njanims) {
         NuAnimBuffProceduralAnimation(NULL, hgobj, njanims, janim);
@@ -616,7 +620,7 @@ void NuHGobjEvalAnimBlend2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata1, flo
     NUVEC trans2;
     NUVEC trans1;
 
-    loc_off.x = loc_off.y = loc_off.z = 0.0f;
+    FUN_005678c0(&loc_off);
     NuAnimBuffAccumulate_3(NULL, animdata1, time1, 1, 0.0f, 0, hgobj, &trans1);
     NuAnimBuffAccumulate_3(NULL, animdata2, time2, 0, blend, 0, hgobj, &trans2);
     if (njanims) {

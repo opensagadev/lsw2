@@ -33,6 +33,10 @@ unsigned char BitCountTable[256];
 void Unk_00563ec0(void) {
 }
 
+static __inline void FUN_00563ed0(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
 void buildBitCountTable(void) {
     int i;
     int j;
@@ -863,13 +867,13 @@ void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curv
     NUVEC lo;
 
     if (trans1 != NULL) {
-        trans1->x = trans1->y = trans1->z = 0.0f;
+        FUN_00563ed0(trans1);
     }
     if (trans2 != NULL) {
-        trans2->x = trans2->y = trans2->z = 0.0f;
+        FUN_00563ed0(trans2);
     }
     if (loc_off != NULL) {
-        loc_off->x = loc_off->y = loc_off->z = 0.0f;
+        FUN_00563ed0(loc_off);
     }
     if (offset != NULL) {
         procanim_flags = offset->flags;
@@ -1066,7 +1070,7 @@ void NuAnimCurveSetApplyToJoint2(NUANIMCURVESET *animcurveset, NUANIMTIME *atime
                 r.z = animcurveset->constants[5];
             }
         } else {
-            r.x = r.y = r.z = 0.0f;
+            FUN_00563ed0(&r);
         }
         if (procanim_flags & NUJOINTANIM_ROTATE) {
             r.x += offset->rx;
@@ -1138,7 +1142,7 @@ void NuAnimCurveSetApplyToJoint2(NUANIMCURVESET *animcurveset, NUANIMTIME *atime
                 scale->z = animcurveset->constants[8];
             }
         } else {
-            scale->x = scale->y = scale->z = 0.0f;
+            FUN_00563ed0(scale);
         }
         if (procanim_flags & NUJOINTANIM_SCALE) {
             scale->x += offset->sx;
@@ -1219,10 +1223,10 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
     char procanim_flags;
 
     if (trans1 != NULL) {
-        trans1->x = trans1->y = trans1->z = 0.0f;
+        FUN_00563ed0(trans1);
     }
     if (loc_off != NULL) {
-        loc_off->x = loc_off->y = loc_off->z = 0.0f;
+        FUN_00563ed0(loc_off);
     }
     if (offset != NULL) {
         procanim_flags = offset->flags;
@@ -1247,7 +1251,7 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
                 r.z = NuAnimCurve2CalcValEx(&animcurveset[5], atime, curveflags[5]);
             }
         } else {
-            r.x = r.y = r.z = 0.0f;
+            FUN_00563ed0(&r);
         }
         if (procanim_flags & NUJOINTANIM_ROTATE) {
             r.x += offset->rx;
@@ -1307,7 +1311,7 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
             scale->y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], atime, curveflags[7]);
             scale->z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], atime, curveflags[8]);
         } else {
-            scale->x = scale->y = scale->z = 0.0f;
+            FUN_00563ed0(scale);
         }
         if (procanim_flags & NUJOINTANIM_SCALE) {
             scale->x += offset->sx;
