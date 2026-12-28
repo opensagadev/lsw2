@@ -1308,22 +1308,22 @@ extern "C" void InitSplineTable(WORLDINFO *world) {
     char name[0x40];
     NUGSCN *scene;
     int i;
-
     for (i = 0; i < SPLINE_COUNT; i++) {
         SPLINETABLE *entry = &SplineTable[i];
         if (entry->area != -1 && world->area_index != entry->area) {
             continue;
         }
-        if (entry->level != -1 && world->level_idx != entry->level) {
+        if (SplineTable[i].level != -1 && world->level_idx != SplineTable[i].level) {
             continue;
         }
-        scene = *(entry->scene != NULL ? entry->scene : &world->current_gscn);
+        scene = *(SplineTable[i].scene != NULL ? SplineTable[i].scene : &world->current_gscn);
         if (scene != NULL) {
-            WORLD_SPLINES(world)[i] = NuSplineFind(scene, entry->name);
+            WORLD_SPLINES(world)[i] = NuSplineFind(scene, SplineTable[i].name);
             if (WORLD_SPLINES(world)[i] != NULL) {
-                if (entry->minimum > 0 && WORLD_SPLINES(world)[i]->len < entry->minimum) {
+                if (SplineTable[i].minimum > 0 && WORLD_SPLINES(world)[i]->len < SplineTable[i].minimum) {
                     WORLD_SPLINES(world)[i] = NULL;
-                } else if (entry->maximum > 0 && entry->maximum >= entry->minimum && WORLD_SPLINES(world)[i]->len > entry->maximum) {
+                } else if (SplineTable[i].maximum > 0 && SplineTable[i].maximum >= SplineTable[i].minimum &&
+                           WORLD_SPLINES(world)[i]->len > SplineTable[i].maximum) {
                     WORLD_SPLINES(world)[i] = NULL;
                 }
             }

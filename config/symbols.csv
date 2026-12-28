@@ -423,7 +423,7 @@ address,symbol,size,ctype,unit
 0x00422ac0,_GetCharacterName,121,,legogame/creature.cpp
 0x00422b40,_ResetPlayerMoves,270,,legogame/creature.cpp
 0x00422c50,_InitPlayerAI,808,,legogame/creature.cpp
-0x00422f80,_ResetPlayer,1112,,legogame/creature.cpp
+0x00422f80,_ResetPlayer,1113,,legogame/creature.cpp
 0x004233e0,_NewPlayerCharacter,1215,,legogame/creature.cpp
 0x004238a0,_ResetAICreature,1317,,legogame/creature.cpp
 0x00423dd0,_ResetAICreatures,409,,legogame/creature.cpp
@@ -753,7 +753,7 @@ address,symbol,size,ctype,unit
 0x00442f90,_ObjHitShield,534,,legogame/game_obj.cpp
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
-0x00443640,_ManageGameObjects,2417,,legogame/game_obj.cpp
+0x00443640,_ManageGameObjects,2369,,legogame/game_obj.cpp
 0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
@@ -7842,6 +7842,8 @@ address,symbol,size,ctype,unit
 0x005e3c54,??_C@_0N@COBFKCAF@BASLUS?921409?$AA@,,,
 0x005e3c64,??_C@_0N@GLLHANCD@BESLES?953194?$AA@,,,
 0x005e3c74,??_C@_0N@LKAAGFHJ@BESLES?954221?$AA@,,,
+0x005e3c84,??_C@_0L@NFMHNBBE@shop_start?$AA@,,,
+0x005e3c90,??_C@_0N@FBCMMHJF@bounty_start?$AA@,,,
 0x005e3ca0,__real@c5aaa800,,,
 0x005e3ca4,??_C@_08JAAGDHJK@BlastHit?$AA@,,,
 0x005e3cb0,??_C@_04JDFMODFI@?4ats?$AA@,,,

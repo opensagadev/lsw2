@@ -1391,8 +1391,8 @@ extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
     if (obj->spline_follow_terrain) {
         hover = GetVehicleHoverHeight(obj, 0);
         obj->floor_height = GameShadow(obj, &position, 5.0f, 0x1f);
-        position.y = obj->floor_height + hover;
-        position.y = SeekValF(obj->position.y, position.y, 5.0f);
+        hover += obj->floor_height;
+        position.y = SeekValF(obj->position.y, hover, 5.0f);
     }
     if (obj->player.delayed_turn_timer > 0.0f && obj->player.character_context != 0x2b && obj->player.character_context != 0x37 &&
         obj->player.character_context != 0x3c) {
@@ -3803,9 +3803,10 @@ extern "C" void ResetPlayer(GAMEOBJECT *obj, int move, NUVEC *position, int on_s
     }
     if (move) {
         if (position == NULL) {
-            position = PlayerStartPos(obj);
+            obj->position = *PlayerStartPos(obj);
+        } else {
+            obj->position = *position;
         }
-        obj->position = *position;
         ResetPlayerMoves(obj);
         obj->initial_position = obj->position;
         obj->collision_position = obj->position;

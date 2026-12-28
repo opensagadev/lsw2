@@ -513,7 +513,7 @@ void CollideGameObjects(void) {
                 player_slot_mask |= (unsigned int)bit;
             }
             config = object->character_data->game_character;
-            if (config->hover_height > 0.0f) {
+            if (object->character_data->game_character->hover_height > 0.0f) {
                 hover_mask |= (unsigned int)bit;
             } else {
                 no_hover_mask |= (unsigned int)bit;
@@ -1673,10 +1673,12 @@ extern "C" void ManageGameObjects(void) {
 
     object = Obj;
     memset(aicreature_sets_alive, 0, sizeof(aicreature_sets_alive));
-    for (i = 0; i < HIGHGAMEOBJECT; i++) {
+    i = 0;
+    while (i < HIGHGAMEOBJECT) {
         if ((object[i].flags_1fc_word & 0x1000) && !object[i].dead && object[i].creature_set) {
             aicreature_sets_alive[object[i].creature_set - 1]++;
         }
+        i++;
     }
     for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
         if (!(object->flags_1fc_word & 1)) {
@@ -1866,7 +1868,8 @@ extern "C" void ManageGameObjects(void) {
                                 object->ai_packet.state = 4;
                                 continue;
                             }
-                        } else if (!at_origin) {
+                        }
+                        if (respawnable && !at_origin) {
                             object->invulnerable_timer = 1.0f;
                             continue;
                         }
