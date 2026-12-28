@@ -1782,7 +1782,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                  obj->player.character_context == 0x27) &&
                 obj->movement_direction_x == 0.0f && obj->movement_direction_z == 0.0f &&
                 (obj->velocity.x != 0.0f || obj->velocity.z != 0.0f)) {
-                position.x = obj->position.x + obj->velocity.x * FRAMETIME;
+                position.x = obj->position.x + (obj->velocity.x * FRAMETIME);
                 position.y = obj->position.y;
                 position.z = obj->position.z + obj->velocity.z * FRAMETIME;
                 floor_height = GameShadow(obj, &position, 5.0f, terrain_mask | 0x1f);
@@ -1805,8 +1805,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
             } else {
                 threshold = 0.0f;
             }
-            speed_squared = obj->velocity.x * obj->velocity.x + obj->velocity.z * obj->velocity.z;
-            speed_squared += obj->velocity.y * obj->velocity.y;
+            speed_squared = (obj->velocity.x * obj->velocity.x) + obj->velocity.y * obj->velocity.y + obj->velocity.z * obj->velocity.z;
             if (!(obj->flags_ef0 & 4) && !special_path && obj->ai_packet.jumptonode == NULL &&
                 !(obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->player.flags_e24 & 4) &&
                 obj->player.jump_variant_state == 0 && obj->player.character_context != 0 && obj->player.character_context != 0x1d &&
@@ -1830,7 +1829,7 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
 
                         object_index = ((unsigned int)obj - (unsigned int)Obj) / sizeof(GAMEOBJECT);
                         position.x = obj->position.x;
-                        position.y = obj->character_bottom * obj->origin_scale + obj->position.y;
+                        position.y = (obj->character_bottom * obj->origin_scale) + obj->position.y;
                         position.z = obj->position.z;
                         NuVecScale(&movement, &obj->velocity, FRAMETIME);
                         obj->contact_material_word = 0;
@@ -1997,9 +1996,12 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                         if (terrain_moved) {
                             top = obj->character_top * obj->origin_scale + obj->position.y;
                             bottom = obj->character_bottom * obj->origin_scale + obj->position.y;
-                            height = top - bottom;
-                            if (height * 0.1f + bottom < floor_height && floor_height + height - top <= height + 0.01f) {
-                                obj->position.y = floor_height - obj->character_bottom * obj->origin_scale;
+
+                            if (bottom + (top - bottom) * 0.1f < floor_height) {
+                                height = top - bottom;
+                                if (floor_height + height - top <= height + 0.01f) {
+                                    obj->position.y = floor_height - obj->character_bottom * obj->origin_scale;
+                                }
                             }
                         }
                     }
@@ -4503,7 +4505,8 @@ extern "C" int GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET 
                     radius = obj->character_data->game_character->shadow_radius < 99.0f ? obj->character_data->game_character->shadow_radius
                                                                                         : obj->character_data->collision_radius;
                     if (radius > 0.0f) {
-                        NuRndrAddShadow((NUVEC *)&tertiary->_30, radius * DropInOutScale(obj) * obj->origin_scale,
+                        radius = DropInOutScale(obj) * radius;
+                        NuRndrAddShadow((NUVEC *)&tertiary->_30, obj->origin_scale * radius,
                                         (int)(alpha * obj->shadow_opacity * obj->surface_normal.y), obj->shadow_pitch, 0, obj->shadow_roll);
                     }
                 }
@@ -4687,7 +4690,6 @@ extern "C" int DrawGameObjectsProcess(int unknown) {
 
 /* Draws what belongs to a character: its rider, hats, weapons, shield and whatever it holds. */
 static void DrawParaphernalia(GAMEOBJECT *obj) {
-    NUMTX joints[256];
     NUMTX locators[MAX_LOCATORS];
     NUMTX mtx;
     NUMTX reflection;
@@ -4732,11 +4734,7 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
         }
         layers = rider->character_data->game_character->layer_mask_medium;
         layers = AdjustLayerBits(layers, rider);
-        model = rider->character_model;
-        model->hierarchy->shadowoff = 1;
-        drawcharactermodel_keepmergeaction = casting_shadowmap;
-        if (APIDrawCharacterModel(model, NULL, &rider->anim_packet, &mtx, NULL, tertiary, NULL, locators, NULL, layers, NULL, 0, Paused,
-                                  FRAMETIME, joints, NULL, WORLD->game_debris_sys)) {
+        if (GameDrawCharacterModel(rider->character_model, &rider->anim_packet, &mtx, NULL, tertiary, locators, NULL, layers)) {
             if (rider->helmet) {
                 if ((rider->id == 0xb || rider->id == 0x43) && rider->helmet != HELMET_STORMTROOPER &&
                     rider->helmet != HELMET_BOUNTY_HUNTER) {
@@ -4769,11 +4767,7 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
             mtx._32 = NU_COS_LUT(obj->movement_angle) * obj->bounds_radius * 1.75f + obj->position.z;
         }
         layers = rider->character_data->game_character->layer_mask_medium;
-        model = rider->character_model;
-        model->hierarchy->shadowoff = 1;
-        drawcharactermodel_keepmergeaction = casting_shadowmap;
-        APIDrawCharacterModel(model, NULL, &rider->anim_packet, &mtx, NULL, NULL, NULL, NULL, NULL, layers, NULL, 0, Paused, FRAMETIME,
-                              joints, NULL, WORLD->game_debris_sys);
+        GameDrawCharacterModel(rider->character_model, &rider->anim_packet, &mtx, NULL, NULL, NULL, NULL, layers);
     }
     locator = obj->character_data->game_character->thingy_locator;
     if (locator != -1 && obj->character_model->points_of_interest[locator] != NULL && obj->model_draw_result) {

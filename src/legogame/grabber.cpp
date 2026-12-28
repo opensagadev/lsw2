@@ -24,6 +24,7 @@ extern "C" {
 #include "legogame/gizmopickup.h"
 #include "legogame/grabber.h"
 #include "legogame/players.h"
+#include "nu2api/numath/vumtx.h"
 
 #define LEVEL_OBSTACLERETURN 4
 #define LEVEL_DEATHSTARESCAPEB 0x29
@@ -59,47 +60,6 @@ extern "C" {
     void NuRndrAddShadow(NUVEC *position, float radius, int alpha, int x_rotation, int y_rotation, int z_rotation);
     void PlaySfxAndSetPitch(char *name, NUVEC *position, float pitch);
     int ShadowInfo(void);
-}
-
-static void VuVecCopy(float *to, float *from) {
-    to[0] = from[0];
-    to[1] = from[1];
-    to[2] = from[2];
-    to[3] = from[3];
-}
-
-static void VuMtxInitRotZ(NUMTX *mtx, int angle) {
-    float cosine = NU_COS_LUT(angle);
-    float sine = NU_SIN_LUT(angle);
-
-    mtx->_00 = cosine;
-    mtx->_01 = sine;
-    mtx->_02 = 0.0f;
-    mtx->_03 = 0.0f;
-    mtx->_10 = -sine;
-    mtx->_11 = cosine;
-    mtx->_12 = 0.0f;
-    mtx->_13 = 0.0f;
-    VuVecCopy(&mtx->_20, &numtx_identity._20);
-    VuVecCopy(&mtx->_30, &numtx_identity._30);
-}
-
-static void VuMtxRotateX(NUMTX *mtx, int angle) {
-    float cosine = NU_COS_LUT(angle);
-    float sine = NU_SIN_LUT(angle);
-    float a = mtx->_01;
-    float b = mtx->_11;
-    float c = mtx->_21;
-    float d = mtx->_31;
-
-    mtx->_01 = a * cosine - mtx->_02 * sine;
-    mtx->_02 = mtx->_02 * cosine + a * sine;
-    mtx->_11 = b * cosine - mtx->_12 * sine;
-    mtx->_12 = mtx->_12 * cosine + b * sine;
-    mtx->_21 = c * cosine - mtx->_22 * sine;
-    mtx->_22 = c * sine + mtx->_22 * cosine;
-    mtx->_31 = d * cosine - mtx->_32 * sine;
-    mtx->_32 = d * sine + mtx->_32 * cosine;
 }
 
 void Grabber_Init(WORLDINFO *world) {
@@ -780,7 +740,7 @@ void Grabber_Draw(WORLDINFO *world) {
             }
             position.z = grabber->grab_position.z;
             if (NuSpecialExistsFn(&grabber->shadow_special)) {
-                VuMtxInitRotZ(&reflection, grabber->shadow_z_angle);
+                VuMtxSetRotationZ(&reflection, grabber->shadow_z_angle);
                 VuMtxRotateX(&reflection, grabber->shadow_x_angle);
                 NuMtxTranslate(&reflection, &position);
                 NuSpecialDrawAt(&grabber->shadow_special, &reflection);

@@ -35,6 +35,7 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 }
 
+#include "nu2api/numath/vumtx.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -90,7 +91,6 @@ extern NUVEC g_unk00641cc0;
 extern NUVEC g_unk00641ccc;
 extern int g_unk00641cd8;
 extern char CustomiseLetter[];
-extern NUMTX g_unk0065da08;
 
 static CUSTOMACCESSORY g_unk00661c18[2][CUSTOM_CATEGORIES];
 static int g_unk00661e58[2];
@@ -119,65 +119,6 @@ static unsigned char g_unk00661be8[2];
 NUVEC g_unk037130a0[2];
 NUVEC g_unk037130c0[2];
 NUVEC g_unk037130e0[2];
-
-static void VuVecCopy(float *to, float *from) {
-    to[0] = from[0];
-    to[1] = from[1];
-    to[2] = from[2];
-    to[3] = from[3];
-}
-
-static void VuMtxInitRotZ(NUMTX *mtx, int angle) {
-    float cosine = NU_COS_LUT(angle);
-    float sine = NU_SIN_LUT(angle);
-
-    mtx->_00 = cosine;
-    mtx->_01 = sine;
-    mtx->_02 = 0.0f;
-    mtx->_03 = 0.0f;
-    mtx->_10 = -sine;
-    mtx->_11 = cosine;
-    mtx->_12 = 0.0f;
-    mtx->_13 = 0.0f;
-    VuVecCopy(&mtx->_20, &g_unk0065da08._20);
-    VuVecCopy(&mtx->_30, &g_unk0065da08._30);
-}
-
-static void VuMtxRotateX(NUMTX *mtx, int angle) {
-    float cosine = NU_COS_LUT(angle);
-    float sine = NU_SIN_LUT(angle);
-    float a = mtx->_01;
-    float b = mtx->_11;
-    float c = mtx->_21;
-    float d = mtx->_31;
-
-    mtx->_01 = (cosine * a) - (sine * mtx->_02);
-    mtx->_02 = (cosine * mtx->_02) + (sine * a);
-    mtx->_11 = (cosine * b) - (sine * mtx->_12);
-    mtx->_12 = (cosine * mtx->_12) + (sine * b);
-    mtx->_21 = (cosine * c) - (sine * mtx->_22);
-    mtx->_22 = (cosine * mtx->_22) + (sine * c);
-    mtx->_31 = (cosine * d) - (sine * mtx->_32);
-    mtx->_32 = (cosine * mtx->_32) + (sine * d);
-}
-
-static void VuMtxRotateY(NUMTX *mtx, int angle) {
-    float cosine = NU_COS_LUT(angle);
-    float sine = NU_SIN_LUT(angle);
-    float a = mtx->_00;
-    float b = mtx->_10;
-    float c = mtx->_20;
-    float d = mtx->_30;
-
-    mtx->_00 = a * cosine + mtx->_02 * sine;
-    mtx->_02 = mtx->_02 * cosine - a * sine;
-    mtx->_10 = b * cosine + mtx->_12 * sine;
-    mtx->_12 = mtx->_12 * cosine - b * sine;
-    mtx->_20 = c * cosine + mtx->_22 * sine;
-    mtx->_22 = mtx->_22 * cosine - c * sine;
-    mtx->_30 = d * cosine + mtx->_32 * sine;
-    mtx->_32 = mtx->_32 * cosine - d * sine;
-}
 
 static int Customise_FindLetter(char character) {
     int letter;
@@ -938,7 +879,7 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
             offset.x = 0.0f;
             offset.y = 0.21f;
             offset.z = 0.0f;
-            VuMtxInitRotZ(&matrix, NU_SIN_LUT(g_unk00661fe4[side]) * 910.0f);
+            VuMtxSetRotationZ(&matrix, NU_SIN_LUT(g_unk00661fe4[side]) * 910.0f);
             VuMtxRotateX(&matrix, NU_SIN_LUT(g_unk00661f98[side]) * 910.0f);
             VuMtxRotateY(&matrix, NU_SIN_LUT(g_unk00661fe8[side]) * 10922.0f);
             NuVecMtxRotate(&offset, &offset, &matrix);
@@ -1114,7 +1055,7 @@ extern "C" void Customise_Draw3D(void) {
     for (i = 0; i < 2; i++, selection += 12) {
         rtlResetEx(&lights, 1);
         rtlApplySetScale(WORLD->rtl_set, &lights, &g_unk037130c0[i], NULL, -1, 1.0f);
-        VuMtxInitRotZ(&rot, NU_SIN_LUT(g_unk00661fe4[i]) * 910.0f);
+        VuMtxSetRotationZ(&rot, NU_SIN_LUT(g_unk00661fe4[i]) * 910.0f);
         VuMtxRotateX(&rot, NU_SIN_LUT(g_unk00661f98[i]) * 910.0f);
         VuMtxRotateY(&rot, NU_SIN_LUT(g_unk00661fe8[i]) * 10922.0f);
         selected = g_unk00661ff4[i];
@@ -1139,10 +1080,7 @@ extern "C" void Customise_Draw3D(void) {
                 if (piece->weapon_model == -1 || !WORLD->level_objects[piece->weapon_model].active) {
                     continue;
                 }
-                VuVecCopy(&mtx._00, &hand._00);
-                VuVecCopy(&mtx._10, &hand._10);
-                VuVecCopy(&mtx._20, &hand._20);
-                VuVecCopy(&mtx._30, &hand._30);
+                VuMtxCopy(&mtx, &hand);
                 NuMtxPreTranslate(&mtx, &g_unk00641ccc);
                 NuMtxPreRotateX(&mtx, g_unk00641cd8 * 65536 / 360);
                 if (g_unk00661fa8[i] < 0.2f) {

@@ -1310,20 +1310,20 @@ extern "C" void InitSplineTable(WORLDINFO *world) {
     int i;
 
     for (i = 0; i < SPLINE_COUNT; i++) {
-        if (SplineTable[i].area != -1 && world->area_index != SplineTable[i].area) {
+        SPLINETABLE *entry = &SplineTable[i];
+        if (entry->area != -1 && world->area_index != entry->area) {
             continue;
         }
-        if (SplineTable[i].level != -1 && world->level_idx != SplineTable[i].level) {
+        if (entry->level != -1 && world->level_idx != entry->level) {
             continue;
         }
-        scene = *(SplineTable[i].scene != NULL ? SplineTable[i].scene : &world->current_gscn);
+        scene = *(entry->scene != NULL ? entry->scene : &world->current_gscn);
         if (scene != NULL) {
-            WORLD_SPLINES(world)[i] = NuSplineFind(scene, SplineTable[i].name);
+            WORLD_SPLINES(world)[i] = NuSplineFind(scene, entry->name);
             if (WORLD_SPLINES(world)[i] != NULL) {
-                if (SplineTable[i].minimum > 0 && WORLD_SPLINES(world)[i]->len < SplineTable[i].minimum) {
+                if (entry->minimum > 0 && WORLD_SPLINES(world)[i]->len < entry->minimum) {
                     WORLD_SPLINES(world)[i] = NULL;
-                } else if (SplineTable[i].maximum > 0 && SplineTable[i].maximum >= SplineTable[i].minimum &&
-                           WORLD_SPLINES(world)[i]->len > SplineTable[i].maximum) {
+                } else if (entry->maximum > 0 && entry->maximum >= entry->minimum && WORLD_SPLINES(world)[i]->len > entry->maximum) {
                     WORLD_SPLINES(world)[i] = NULL;
                 }
             }
@@ -2031,7 +2031,8 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
                     }
                     break;
             }
-            team->debris_timer = QRAND_SCALED(10.0f) + 4.0f;
+            float delay = QRAND_SCALED(10.0f);
+            team->debris_timer = delay + 4.0f;
             sprintf(name, "group%d", j + 1);
             team->path = NuSplineFind(world->current_gscn, name);
             if (team->path != NULL) {

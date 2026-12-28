@@ -109,9 +109,9 @@ static __inline void VuMtxRotateX(NUMTX *m, NUANG a) {
     m31 = m->_31;
 
     m->_01 = (m01 * cosx) - (m->_02 * sinx);
-    m->_02 = (m01 * sinx) + (m->_02 * cosx);
+    m->_02 = (m->_02 * cosx) + (m01 * sinx);
     m->_11 = (m11 * cosx) - (m->_12 * sinx);
-    m->_12 = (m11 * sinx) + (m->_12 * cosx);
+    m->_12 = (m->_12 * cosx) + (m11 * sinx);
     m->_21 = (m21 * cosx) - (m->_22 * sinx);
     m->_22 = (m21 * sinx) + (m->_22 * cosx);
     m->_31 = (m31 * cosx) - (m->_32 * sinx);

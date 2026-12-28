@@ -483,10 +483,10 @@ static int Collide2Objects(APIOBJECT *first, APIOBJECT *second) {
 void CollideGameObjects(void) {
     int count = 0;
     unsigned int player_slot_mask = 0;
-    unsigned int flattened_mask = 0;
     unsigned int hover_mask = 0;
     unsigned int no_hover_mask = 0;
     unsigned int player_mask = 0;
+    unsigned int flattened_mask = 0;
     unsigned int narrow_mask = 0;
     GAMEOBJECT *object;
     GAMEOBJECT *other;
@@ -898,8 +898,8 @@ void GameObjectOrigin(GAMEOBJECT *object) {
         object->character_model != NULL && object->character_model->points_of_interest[locator] != NULL) {
         if ((object->player.flags_e24 & 0x2000) != 0) {
             object->collision_position.x = FRAMETIME * object->previous_velocity.x + object->player.locator_matrices[locator]._30;
-            object->collision_position.y = (object->character_top + object->character_bottom) * object->origin_scale * 0.5f +
-                                           FRAMETIME * object->previous_velocity.y + object->player.locator_matrices[locator]._31;
+            object->collision_position.y = ((object->character_top + object->character_bottom) * object->origin_scale * 0.5f) +
+                                           (FRAMETIME * object->previous_velocity.y) + object->player.locator_matrices[locator]._31;
             object->collision_position.z = FRAMETIME * object->previous_velocity.z + object->player.locator_matrices[locator]._32;
         } else {
             object->collision_position.x = 0.0f;
@@ -1215,9 +1215,8 @@ void TieSpinZPart_Move(PART *part, float time) {
     part->rotate_speed[0] = g_unk00645790;
     part->zrot = (int)(g_unk00645790 * FRAMETIME);
     rotation = part->zrot;
-    rotation =
-        (int)((1.0f - (NU_SIN_LUT((int)(g_unk00645798 * GameTimer.time_elapsed_mod_seconds * 32768.0f + 16384.0f)) + 1.0f) * 0.5f + 1.0f) *
-              rotation);
+    float elapsed = GameTimer.time_elapsed_mod_seconds;
+    rotation = (int)((1.0f - (NU_SIN_LUT((int)(g_unk00645798 * elapsed * 32768.0f + 16384.0f)) + 1.0f) * 0.5f + 1.0f) * rotation);
     NuMtxPreTranslate(&part->mtx, &g_unk0064579c);
     SetTieFighterPosAndRotZ(part, time, rotation);
     trail.x = part->mom.x * g_unk00645794;

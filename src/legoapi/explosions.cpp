@@ -75,9 +75,9 @@ extern "C" void UpdateExplosion_Generic(EXPLOSION *explosion) {
     if (explosion->flags & EXPLOSION_AS_BOLT) {
         rise = progress * 0.1f;
         for (i = 0; i < 5; i++) {
-            position.x = NU_SIN_LUT(angle) * radius + explosion->position.x;
+            position.x = (NU_SIN_LUT(angle) * radius) + explosion->position.x;
             position.y = explosion->position.y + rise;
-            position.z = NU_COS_LUT(angle) * radius + explosion->position.z;
+            position.z = (NU_COS_LUT(angle) * radius) + explosion->position.z;
             AddGameDebrisRot(WORLD->game_debris_sys, explosion->effect_id, &position, ParticlesPerSecond(40.0f, FRAMETIME), 0, 0);
             angle += 0x3333;
         }
@@ -122,10 +122,10 @@ extern "C" void UpdateExplosion_Generic(EXPLOSION *explosion) {
             x = object->collision_position.x - explosion->position.x;
             z = object->collision_position.z - explosion->position.z;
             if (x == 0.0f && z == 0.0f) {
-                x = qrand() * (1.0f / 65535.0f) - 0.5f;
-                z = qrand() * (1.0f / 65535.0f) - 0.5f;
+                x = (qrand() * (1.0f / 65535.0f)) - 0.5f;
+                z = (qrand() * (1.0f / 65535.0f)) - 0.5f;
             }
-            inverse = 1.0f / NuFsqrt(x * x + z * z);
+            inverse = 1.0f / NuFsqrt((x * x) + (z * z));
             object->movement_direction_x = ExplosionKnockbackScale * (x * inverse);
             object->movement_direction_z = ExplosionKnockbackScale * (z * inverse);
         }

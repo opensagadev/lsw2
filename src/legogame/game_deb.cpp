@@ -393,9 +393,9 @@ void CalculateBezierPoint(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_
     end_weight = amount * amount * amount;
     control_a_weight = inverse * inverse * amount * 3.0f;
     control_b_weight = inverse * amount * amount * 3.0f;
-    result->x = start->x * start_weight + end->x * end_weight + control_a.x * control_a_weight + control_b.x * control_b_weight;
-    result->y = end->y * end_weight + start->y * start_weight + control_a.y * control_a_weight + control_b.y * control_b_weight;
-    result->z = end->z * end_weight + start->z * start_weight + control_a.z * control_a_weight + control_b.z * control_b_weight;
+    result->x = (start->x * start_weight) + (end->x * end_weight) + (control_a.x * control_a_weight) + (control_b.x * control_b_weight);
+    result->y = (end->y * end_weight) + (start->y * start_weight) + (control_a.y * control_a_weight) + (control_b.y * control_b_weight);
+    result->z = (end->z * end_weight) + (start->z * start_weight) + (control_a.z * control_a_weight) + (control_b.z * control_b_weight);
 }
 
 extern "C" void AddStreakPoints(NUVEC *points, float duration, unsigned int colour, void **handle, int mode, GAMEOBJECT *owner) {
@@ -812,8 +812,9 @@ extern "C" void NewTransfer(GAMEOBJECT *from, GAMEOBJECT *to) {
     TagTransfers[to->player_index].elapsed = 0.0f;
     for (i = 0; i < 3; i++) {
         random = qrand() / 65535.0f;
-        TagTransfers[to->player_index].height_fraction[i] = random * 0.4f + 0.4f;
-        GetTransferPosition(from, TagTransfers[to->player_index].height_fraction[i], &TagTransfers[to->player_index].previous[i]);
+        TagTransfers[to->player_index].height_fraction[i] = (random * 0.4f) + 0.4f;
+        float fraction = TagTransfers[to->player_index].height_fraction[i];
+        GetTransferPosition(from, fraction, &TagTransfers[to->player_index].previous[i]);
     }
     if (to->player_controlled && (WORLD->area_index != 0 || FreePlay || to->id == 7)) {
         Done_AnyTag = Done_FirstTag = 1;

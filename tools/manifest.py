@@ -61,6 +61,7 @@ LAYOUT_EXEMPT = {
                              "customise.cpp, torpedo.cpp and move.cpp; the bytes match and its other functions lie at 0x4c5bf0-0x4cb610",
     "src/legogame/gizmopickup.cpp": "its copies of the static VuMtxRotateX and VuMtxRotateY are folded into those of the "
     "files at 0x00426ee0 and 0x004d88d0: the same 182 bytes, called with the matrix in eax",
+    "src/legogame/grabber.cpp": "its copy of the static VuMtxRotateX of vumtx.h is folded into the one of customise.cpp",
 }
 
 from annotated.verifying import *  # noqa: E402,F403
