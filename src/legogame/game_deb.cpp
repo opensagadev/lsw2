@@ -664,8 +664,8 @@ extern "C" void AddFootSteps(GAMEOBJECT *object) {
     if (current == previous) {
         return;
     }
-    in_order = 0;
     step = 0;
+    in_order = 0;
     if (packet->flags & 2) {
         if (current < previous) {
             in_order = 1;
@@ -706,7 +706,9 @@ extern "C" void AddFootSteps(GAMEOBJECT *object) {
         }
         if (frame >= 1.0f && in_order) {
             if (current >= frame) {
-                if (previous > current || previous < frame) {
+                if (previous > current) {
+                    step = 1;
+                } else if (previous < frame) {
                     step = 1;
                 }
             } else if (previous > current && previous < frame) {

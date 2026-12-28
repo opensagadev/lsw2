@@ -57,6 +57,7 @@ extern "C" void UpdateExplosion_Generic(EXPLOSION *explosion) {
     int i;
     int hit_character;
     int damage;
+    int hit_type;
     float x;
     float z;
     float inverse;
@@ -169,16 +170,23 @@ extern "C" void UpdateExplosion_Generic(EXPLOSION *explosion) {
         }
         hit_character = 1;
     }
-    if (!hit_character && explosion->flags & EXPLOSION_HITS_BLOWUPS &&
-        HitForce(explosion->owner, &explosion->position, 1, radius, &minimum, &maximum, NULL,
-                 explosion->flags & EXPLOSION_BLOWUP_EXPLOSION ? 5 : (explosion->flags & EXPLOSION_AS_BOLT ? 3 : 2), NULL)) {
-        if (explosion->flags & EXPLOSION_SHAKE) {
-            NewRumbleAllPlayers(0.5f, 0.1f, 0);
-            HitForceJudder();
-        } else if (explosion->owner != NULL) {
-            NewBuzz(explosion->owner->player.pad->bound_pad, 0.1f);
+    if (!hit_character && explosion->flags & EXPLOSION_HITS_BLOWUPS) {
+        if (explosion->flags & EXPLOSION_BLOWUP_EXPLOSION) {
+            hit_type = 5;
+        } else if (explosion->flags & EXPLOSION_AS_BOLT) {
+            hit_type = 3;
+        } else {
+            hit_type = 2;
         }
-        return;
+        if (HitForce(explosion->owner, &explosion->position, 1, radius, &minimum, &maximum, NULL, hit_type, NULL)) {
+            if (explosion->flags & EXPLOSION_SHAKE) {
+                NewRumbleAllPlayers(0.5f, 0.1f, 0);
+                HitForceJudder();
+            } else if (explosion->owner != NULL) {
+                NewBuzz(explosion->owner->player.pad->bound_pad, 0.1f);
+            }
+            return;
+        }
     }
     if (explosion->flags & EXPLOSION_HITS_PARTS) {
         bolt.owner = explosion->owner;

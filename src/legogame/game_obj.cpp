@@ -607,22 +607,22 @@ void InitSurfaceInfo(void) {
 
 void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
     int surface;
-    char raw_surface;
-    int id;
+    int raw_surface;
+
     if (floor_height != 2000000.0f) {
-        id = surface = ShadowInfo();
+        surface = ShadowInfo();
+        raw_surface = surface;
         if (surface < 0 || surface >= 32) {
             surface = 0;
         }
         object->reflection_enabled = 2;
         if ((object->character_data->game_character->flags & 0x8000) == 0 && (TerSurface[surface].flags & TERSURFACE_REFLECTIVE) != 0) {
             object->reflection_height = floor_height;
-            object->terrain_platform_id = NewShadowOnPlatform();
         } else {
             object->reflection_height = 2000000.0f;
-            object->terrain_platform_id = NewShadowOnPlatform();
         }
-        raw_surface = id;
+        object->terrain_platform_id = NewShadowOnPlatform();
+
     } else {
         surface = 0;
         raw_surface = 0;
@@ -1851,33 +1851,35 @@ extern "C" void ManageGameObjects(void) {
                     if (object->flags_1f8 & 0x4000) {
                         if (!(object->flags_1f8 & 0x400)) {
                             object->invulnerable_timer = 2.0f;
-                            continue;
-                        }
-                        creature = &WORLD->ai_sys->creatures[object->ai_packet.creatdataix];
-                        respawnable = object->respawnable;
-                        at_origin = object->respawn_at_origin;
-                        if (!respawnable) {
-                            if (creature->max_n_respawns != -1 && object->ai_packet.respawn_locator == NULL) {
-                                limit = (creature->max_n_respawns - creature->min_n_respawns) * (Game.difficulty - 1) / 9 +
-                                        creature->min_n_respawns + 1;
-                            } else {
-                                limit = object->ai_packet.n_times_spawned + 1;
+                        } else {
+                            creature = &WORLD->ai_sys->creatures[object->ai_packet.creatdataix];
+                            respawnable = object->respawnable;
+                            at_origin = object->respawn_at_origin;
+                            if (!respawnable) {
+                                if (creature->max_n_respawns != -1 && object->ai_packet.respawn_locator == NULL) {
+                                    limit = (creature->max_n_respawns - creature->min_n_respawns) * (Game.difficulty - 1) / 9 +
+                                            creature->min_n_respawns + 1;
+                                } else {
+                                    limit = object->ai_packet.n_times_spawned + 1;
+                                }
+                                if (object->ai_packet.n_times_spawned < limit) {
+                                    respawnable = 1;
+                                    at_origin = 1;
+                                }
                             }
-                            if (object->ai_packet.n_times_spawned >= limit) {
+                            if (!respawnable) {
                                 object->flags_1fc_word &= ~0x1000;
                                 object->ai_packet.state = 4;
-                                continue;
+                            } else if (at_origin) {
+                                object->flags_1fc_word &= ~0x1000;
+                                object->ai_packet.state = 1;
+                                object->ai_packet.spawn_timer = 1.0f - (Game.difficulty - 1.0f) * (1.0f / 9.0f);
+                                object->ai_packet.spawn_timer = object->ai_packet.spawn_timer * creature->max_t_respawn +
+                                                                (1.0f - object->ai_packet.spawn_timer) * creature->min_t_respawn;
+                            } else {
+                                object->invulnerable_timer = 1.0f;
                             }
                         }
-                        if (respawnable && !at_origin) {
-                            object->invulnerable_timer = 1.0f;
-                            continue;
-                        }
-                        object->flags_1fc_word &= ~0x1000;
-                        object->ai_packet.state = 1;
-                        object->ai_packet.spawn_timer = 1.0f - (Game.difficulty - 1.0f) * (1.0f / 9.0f);
-                        object->ai_packet.spawn_timer = object->ai_packet.spawn_timer * creature->max_t_respawn +
-                                                        (1.0f - object->ai_packet.spawn_timer) * creature->min_t_respawn;
                     } else if (object->respawnable) {
                         object->invulnerable_timer = 1.0f;
                     } else {

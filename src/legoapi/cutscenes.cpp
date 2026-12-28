@@ -279,6 +279,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
     float ground_height;
     float radius;
     float alpha;
+    float strength;
     float rate;
     float frames;
     float blend_frames;
@@ -498,7 +499,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
                 if (radius > 0.0f) {
                     alpha = BlobShadowFade((NUVEC *)&mtx._30, CutBlobShadowFadeNear, CutBlobShadowFadeFar, 1.0f);
                     if (alpha > 0.0f) {
-                        alpha = shadow_alpha * alpha;
+                        strength = alpha * shadow_alpha;
                         for (i = 0; i < 16; i++) {
                             if ((config->shadow_locators & (1 << i)) && model->points_of_interest[i] != NULL) {
                                 shadow_position.x = locator_positions[i].x;
@@ -507,7 +508,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
                                 if (shadow_position.y != 2000000.0f && ShadNorm.y > 0.0f) {
                                     shadow_position.y += 0.005f;
                                     FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
-                                    NuRndrAddShadow(&shadow_position, radius, (int)(alpha * ShadNorm.y), x_rotation, 0, z_rotation);
+                                    NuRndrAddShadow(&shadow_position, radius, (int)(strength * ShadNorm.y), x_rotation, 0, z_rotation);
                                 }
                             }
                         }
@@ -964,6 +965,9 @@ static void bgAckStreamCutScene(BGPROCINFO *info) {
 
 static void bgLoadStreamCutScene(BGPROCINFO *info) {
     if (cutscene_load_instance) {
+        /* The start of a timing whose print is compiled out. The read of the counter is in the original, the local's name is a guess. */
+        int start = nuvideo_global_vbcnt;
+
         instNuGCutSceneServiceLoad();
     }
 }

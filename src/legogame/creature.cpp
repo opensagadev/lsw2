@@ -1409,13 +1409,13 @@ extern "C" void MovePlayerSpline(GAMEOBJECT *obj) {
         if (obj->player.character_context != 0x2b && obj->player.character_context != 0x37 && obj->player.character_context != 0x3c) {
             lean = (int)(RotDiff(obj->previous_movement_angle, obj->movement_angle) / FRAMETIME) +
                    (int)(g_unk0064101c * obj->movement_spline_lateral_speed);
-            if (lean < -0x10000) {
-                lean = -0x10000;
-            } else if (lean > 0x10000) {
-                lean = 0x10000;
-            }
         } else {
             lean = 0;
+        }
+        if (lean < -0x10000) {
+            lean = -0x10000;
+        } else if (lean > 0x10000) {
+            lean = 0x10000;
         }
         lean /= 4;
         if (lean < -0x2000) {
@@ -1718,7 +1718,8 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
     if (!obj->dead) {
         if (obj->player.takeover_source != NULL && obj->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
             TakeOverCode(obj, obj->player.pad->buttons_pressed & GAMEPAD_TAG);
-        } else if (obj->id != 0xcb && obj->id != 0xe7) {
+        } else if (obj->id == 0xcb || obj->id == 0xe7) {
+        } else {
             terrain_mask = 0;
             if (!(obj->character_data->model_flags & CHARACTER_MODEL_DROID)) {
                 terrain_mask = 0x20;
@@ -1805,7 +1806,8 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
             } else {
                 threshold = 0.0f;
             }
-            speed_squared = (obj->velocity.x * obj->velocity.x) + obj->velocity.y * obj->velocity.y + obj->velocity.z * obj->velocity.z;
+            NUVEC *velocity = &obj->velocity;
+            speed_squared = velocity->x * velocity->x + (velocity->z * velocity->z) + velocity->y * velocity->y;
             if (!(obj->flags_ef0 & 4) && !special_path && obj->ai_packet.jumptonode == NULL &&
                 !(obj->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(obj->player.flags_e24 & 4) &&
                 obj->player.jump_variant_state == 0 && obj->player.character_context != 0 && obj->player.character_context != 0x1d &&
@@ -1904,12 +1906,8 @@ extern "C" void TerrainPlayer(GAMEOBJECT *obj) {
                         for (i = 0; i < excluded_count; i++) {
                             PlatOnOff(excluded[i], 0);
                         }
-                        if (pad->input_magnitude > 0.0f) {
-                            threshold = 0.0f;
-                        } else {
-                            threshold *= FRAMETIME;
-                        }
-                        NewTerrainScaleYMask(&position, &movement, (u8 *)&obj->terrain_contact_mask, object_index, threshold,
+                        float stop_distance = pad->input_magnitude > 0.0f ? 0.0f : threshold * FRAMETIME;
+                        NewTerrainScaleYMask(&position, &movement, (u8 *)&obj->terrain_contact_mask, object_index, stop_distance,
                                              obj->collision_radius, obj->collision_y_scale, 0, 0, terrain_mask);
                         terrain_moved = 1;
                         IgnoreWallSplines = 0;

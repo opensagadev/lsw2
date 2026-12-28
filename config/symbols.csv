@@ -384,7 +384,7 @@ address,symbol,size,ctype,unit
 0x0041d9e0,_MovePlayerSpline,1066,,legogame/creature.cpp
 0x0041de10,_MovePlayer,2222,,legogame/creature.cpp
 0x0041e6c0,legogame/creature.cpp:?FUN_0041e6c0@@YAXPAUGameObject_s@@@Z,86,,
-0x0041e720,_TerrainPlayer,7067,,legogame/creature.cpp
+0x0041e720,_TerrainPlayer,7064,,legogame/creature.cpp
 0x004202c0,_AnimatePlayer,632,,legogame/creature.cpp
 0x00420540,?DrawWeapons@@YAXPAUGameObject_s@@HM@Z,1417,,legogame/creature.cpp
 0x00420ba0,legogame/creature.cpp:?FUN_00420ba0@@YAMPAUGameObject_s@@@Z,147,,
@@ -500,7 +500,7 @@ address,symbol,size,ctype,unit
 0x0042bb90,_DrawCutScenes,247,,legoapi/cutscenes.cpp
 0x0042bc90,_DrawCutBorders,256,,legoapi/cutscenes.cpp
 0x0042bd90,legoapi/cutscenes.cpp:?bgAckStreamCutScene@@YAXPAUbgprocinfo_s@@@Z,11,,
-0x0042bda0,legoapi/cutscenes.cpp:?bgLoadStreamCutScene@@YAXPAUbgprocinfo_s@@@Z,15,,
+0x0042bda0,legoapi/cutscenes.cpp:?bgLoadStreamCutScene@@YAXPAUbgprocinfo_s@@@Z,20,,
 0x0042bdc0,_Cut_BGLoadManager,51,,legoapi/cutscenes.cpp
 0x0042be00,legoapi/cutscenes.cpp:?CSC_fpsec@@YAXHM@Z,13,,
 0x0042be10,legoapi/cutscenes.cpp:?CSC_lock_fog_on@@YAXHM@Z,10,,
@@ -547,7 +547,7 @@ address,symbol,size,ctype,unit
 0x0042dde0,_edforForceObjectsReset,57,,legoapi/edfor.c
 0x0042de20,_ResetExplosions,22,,legoapi/explosions.cpp
 0x0042de40,_AddExplosion,153,,legoapi/explosions.cpp
-0x0042dee0,_UpdateExplosion_Generic,1784,,legoapi/explosions.cpp
+0x0042dee0,_UpdateExplosion_Generic,1787,,legoapi/explosions.cpp
 0x0042e5e0,_UpdateExplosions,99,,legoapi/explosions.cpp
 0x0042e650,_Faders_Configure,722,,legoapi/faders.cpp
 0x0042e930,_Faders_Reset,69,,legoapi/faders.cpp
@@ -753,7 +753,7 @@ address,symbol,size,ctype,unit
 0x00442f90,_ObjHitShield,534,,legogame/game_obj.cpp
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
-0x00443640,_ManageGameObjects,2369,,legogame/game_obj.cpp
+0x00443640,_ManageGameObjects,2353,,legogame/game_obj.cpp
 0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
@@ -7132,6 +7132,7 @@ address,symbol,size,ctype,unit
 0x005e0870,__real@c2ff0000,,,
 0x005e0874,__real@40600000,,,
 0x005e0878,__real@3f34fdf4,,,
+0x005e0880,__real@3f1a36e2eb1c432d,,,
 0x005e0888,__real@3fa00000,,,
 0x005e088c,__real@3e19999a,,,
 0x005e0890,__real@40555555,,,
@@ -8011,6 +8012,8 @@ address,symbol,size,ctype,unit
 0x005e4400,??_C@_06DDHCMCEP@?$CFs?4par?$AA@,,,
 0x005e4414,??_C@_0L@DPAJPPBB@CRATE_PART?$AA@,,,
 0x005e4420,??_C@_09OIFHBGMD@CRATE_POP?$AA@,,,
+0x005e442c,__real@c1ae0000,,,
+0x005e4430,__real@41ae0000,,,
 0x005e4434,__real@40200000,,,
 0x005e4438,??_C@_0BA@JKKIHJPF@BeenDeactivated?$AA@,,,
 0x005e4448,__real@408e38e4,,,
@@ -11804,6 +11807,8 @@ address,symbol,size,ctype,unit
 0x0063c9b8,_g_unk0063c9b8,,,
 0x0063c9c0,_g_unk0063c9c0,,,
 0x0063c9c4,_g_unk0063c9c4,,,
+0x0063c9c8,_g_unk0063c9c8,,,
+0x0063c9cc,_g_unk0063c9cc,,,
 0x0063c9d0,_g_unk0063c9d0,,,
 0x0063caf0,_CDataList,,,
 0x00640e70,_g_unk00640e70,,,
@@ -11823,10 +11828,12 @@ address,symbol,size,ctype,unit
 0x00640ff8,_g_unk00640ff8,,,
 0x00640ffc,_TOGGLEHOLDTIME,,,
 0x00641000,_g_unk00641000,,,
+0x0064100c,_g_unk0064100c,,,
 0x00641010,_g_unk00641010,,,
 0x00641014,_g_unk00641014,,,
 0x00641018,_g_unk00641018,,,
 0x0064101c,_g_unk0064101c,,,
+0x00641020,_g_unk00641020,,,
 0x00641028,_g_unk00641028,,,
 0x0064102c,_g_unk0064102c,,,
 0x00641030,_g_unk00641030,,,
@@ -13330,6 +13337,7 @@ address,symbol,size,ctype,unit
 0x0066a37c,_g_unk0066a37c,,,
 0x0066a380,_g_unk0066a380,,,
 0x0066a384,_g_unk0066a384,,,
+0x0066a388,_g_unk0066a388,,,
 0x0066a390,_g_unk0066a390,,,
 0x0066a394,_g_unk0066a394,,,
 0x0066a398,_g_unk0066a398,,,
