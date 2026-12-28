@@ -15,6 +15,7 @@
 #include "legoapi/world.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "legogame/game_obj.h"
 #include "legogame/gizmopickup.h"
 #include "legogame/grabber.h"
@@ -3261,7 +3262,7 @@ extern "C" int Collected(int id) {
     } else {
         area = Old_AreaFromMiniKitID(id);
         if (area != -1) {
-            if (!Old_Game.missing && Old_Game.characters[area][0]) {
+            if (!Old_Game.missing && Old_Game.characters[area].unknown_0) {
                 return 2;
             }
         } else {
@@ -4352,7 +4353,7 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
                     }
                 } else {
                     if (id >= 0x69 && id <= 0x79 && (area = Old_AreaFromMiniKitID(id)) != -1) {
-                        if (!Old_Game.characters[area][0]) {
+                        if (!Old_Game.characters[area].unknown_0) {
                             continue;
                         }
                     } else {

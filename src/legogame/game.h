@@ -77,16 +77,6 @@ typedef struct GAMESAVE {
 
 typedef char check_GAMESAVE_size[sizeof(GAMESAVE) == 0x3ec ? 1 : -1];
 
-/* What the first game saved. */
-typedef struct OLDGAMESAVE {
-    unsigned char missing; /* 0x000 */
-    unsigned char unknown_001[0x113 - 0x1];
-    unsigned char characters[22][8]; /* 0x113 */
-    unsigned char unknown_1c3[0x1d8 - 0x1c3];
-    unsigned int purchased[5]; /* 0x1d8 */
-    unsigned char unknown_1ec[0x210 - 0x1ec];
-} OLDGAMESAVE;
-
 /* How easy the game is, from how the players do. */
 typedef struct ADAPTIVEDIFFICULTY {
     int level;         /* -4 to 4 */

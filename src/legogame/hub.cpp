@@ -2,6 +2,7 @@
 #include "legogame/hub.h"
 #include "legoapi/doors.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/characters.h"
 #include "legoapi/gamemessages.h"

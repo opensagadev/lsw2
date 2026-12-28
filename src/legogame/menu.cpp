@@ -22,6 +22,7 @@ extern "C" {
 #include "legoapi/world.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "legogame/hub.h"
 #include "legogame/missions.h"
 #include "legogame/shop.h"

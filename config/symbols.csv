@@ -380,7 +380,7 @@ address,symbol,size,ctype,unit
 0x0041d470,_NewRumbleAllPlayers,127,,legogame/creature.cpp
 0x0041d4f0,_SetPlayer,85,,legogame/creature.cpp
 0x0041d550,_DeflectPlayer,111,,legogame/creature.cpp
-0x0041d5c0,_KeepOnScreen,1046,,legogame/creature.cpp
+0x0041d5c0,_KeepOnScreen,1048,,legogame/creature.cpp
 0x0041d9e0,_MovePlayerSpline,1066,,legogame/creature.cpp
 0x0041de10,_MovePlayer,2222,,legogame/creature.cpp
 0x0041e6c0,legogame/creature.cpp:?FUN_0041e6c0@@YAXPAUGameObject_s@@@Z,86,,
@@ -443,6 +443,7 @@ address,symbol,size,ctype,unit
 0x00426c70,_DrawCredits,469,,legoapi/credits.cpp
 0x00426e50,legogame/customise.cpp:?VuMtxSetRotationZ@@YAXPAUnumtx_s@@H@Z,138,,
 0x00426e50,legogame/grabber.cpp:?VuMtxSetRotationZ@@YAXPAUnumtx_s@@H@Z,,,
+0x00426e50,legogame/zipup.cpp:?VuMtxSetRotationZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00426ee0,legoapi/bolts.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426ee0,legogame/creature.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426ee0,legogame/customise.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,182,,
@@ -452,6 +453,7 @@ address,symbol,size,ctype,unit
 0x00426ee0,legogame/move.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426ee0,legogame/shop.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,182,,
 0x00426ee0,legogame/status.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
+0x00426ee0,legogame/zipup.cpp:?VuMtxRotateX@@YAXPAUnumtx_s@@H@Z,,,
 0x00426fa0,legogame/customise.cpp:?Customise_FindLetter@@YAHD@Z,38,,
 0x00426fd0,_FinishWeirdoNames,162,,legogame/customise.cpp
 0x00427080,legogame/customise.cpp:?UpdateCustomPieceAnim@@YAXPAUCUSTOMPIECEANIM@@GG@Z,324,,
@@ -1666,6 +1668,7 @@ address,symbol,size,ctype,unit
 0x00488ef0,legogame/move.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488ef0,legogame/shop.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,182,,
 0x00488ef0,legogame/status.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
+0x00488ef0,legogame/zipup.cpp:?VuMtxRotateZ@@YAXPAUnumtx_s@@H@Z,,,
 0x00488fb0,_GetInputAngle,138,,legogame/move.cpp
 0x00489040,legogame/move.cpp:?FUN_00489040@@YAHPAUGameObject_s@@@Z,388,,
 0x004891d0,legogame/move.cpp:?FUN_004891d0@@YAHH@Z,37,,
@@ -1722,7 +1725,7 @@ address,symbol,size,ctype,unit
 0x0048e670,_EatVictim,112,,legogame/move.cpp
 0x0048e6e0,_TagCode,835,,legogame/move.cpp
 0x0048ea30,_TagCharacter,235,,legogame/move.cpp
-0x0048eb20,legogame/move.cpp:?FindComboOpponent@@YAPAUGameObject_s@@PAU1@MMHH@Z,780,,
+0x0048eb20,legogame/move.cpp:?FindComboOpponent@@YAPAUGameObject_s@@PAU1@MMHH@Z,793,,
 0x0048ee40,legogame/move.cpp:?FUN_0048ee40@@YAPAUGameObject_s@@PAU1@MH@Z,530,,
 0x0048f060,?ForceOpponent@@YAPAUgizforce_s@@PAUGameObject_s@@MMH@Z,352,,legogame/move.cpp
 0x0048f1c0,legogame/move.cpp:?SetComboOpponent@@YAHPAUGameObject_s@@MHH@Z,374,,
@@ -1982,7 +1985,7 @@ address,symbol,size,ctype,unit
 0x004b33b0,_DrawSuperStoryTime,372,,legogame/panel.cpp
 0x004b3530,legogame/panel.cpp:?DrawCoinTotal@@YAXH@Z,474,,
 0x004b3710,_DrawBuildUpBar,380,,legogame/panel.cpp
-0x004b3890,legogame/panel.cpp:?DrawHitPoints@@YAXPAUGameObject_s@@MMMMHMH@Z,900,,
+0x004b3890,legogame/panel.cpp:?DrawHitPoints@@YAXPAUGameObject_s@@MMMMHMH@Z,909,,
 0x004b3c20,_DrawBonusScore,313,,legogame/panel.cpp
 0x004b3d60,_DrawPlayerHud,2983,,legogame/panel.cpp
 0x004b4910,_ResetPanelPositions,141,,legogame/panel.cpp
@@ -2284,6 +2287,7 @@ address,symbol,size,ctype,unit
 0x004d88d0,legogame/shop.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,182,,
 0x004d88d0,legogame/status.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,,,
 0x004d88d0,legogame/torpedo.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,182,,
+0x004d88d0,legogame/zipup.cpp:?VuMtxRotateY@@YAXPAUnumtx_s@@H@Z,,,
 0x004d8990,_InitTorpedoPackets,17,,legogame/torpedo.cpp
 0x004d89b0,_GetTorpedoPacket,45,,legogame/torpedo.cpp
 0x004d89e0,_FreeTorpedoPacket,63,,legogame/torpedo.cpp
@@ -2314,7 +2318,7 @@ address,symbol,size,ctype,unit
 0x004db260,_NUAPIRestoreDeviceObjects,8,,legogame/nuapidevice.cpp
 0x004db270,_NUAPIReleaseDeviceObjects,8,,legogame/nuapidevice.cpp
 0x004db280,_InitRopeMtl,286,,legogame/zipup.cpp
-0x004db3a0,_DrawRopeSingle,1677,,legogame/zipup.cpp
+0x004db3a0,_DrawRopeSingle,1683,,legogame/zipup.cpp
 0x004dba40,_InitFn_LevelCharacterTypeID,10,,gameapi/ai/aisys/aisys.c
 0x004dba50,_InitFn_LevelCharacterName,10,,gameapi/ai/aisys/aisys.c
 0x004dba60,_InitFn_LevelCharacterGlobalID,10,,gameapi/ai/aisys/aisys.c
@@ -9482,7 +9486,22 @@ address,symbol,size,ctype,unit
 0x005ed37c,??_C@_0BL@JLLIOKJH@stuff?2pc_legal_spanish?4gsc?$AA@,,,
 0x005ed398,??_C@_0BK@CABMGPBB@stuff?2pc_legal_german?4gsc?$AA@,,,
 0x005ed3b4,??_C@_0BK@CDAIPACP@stuff?2pc_legal_french?4gsc?$AA@,,,
+0x005ed3d0,??_C@_0M@MNAHIIGG@Start?1pause?$AA@,,,
+0x005ed3dc,??_C@_0BG@FNFNHBDO@Character?5toggle?5down?$AA@,,,
+0x005ed3f4,??_C@_0BE@MBELCDAA@Character?5toggle?5up?$AA@,,,
+0x005ed408,??_C@_06PMAGBHAK@Action?$AA@,,,
+0x005ed410,??_C@_04BIEPDJCB@Jump?$AA@,,,
 0x005ed418,??_C@_07ONMEKKNJ@Special?$AA@,,,
+0x005ed420,??_C@_03PJHNOEGB@Tag?$AA@,,,
+0x005ed424,??_C@_09CEAAIKKP@Move?5Down?$AA@,,,
+0x005ed430,??_C@_07DMGIOHNE@Move?5Up?$AA@,,,
+0x005ed438,??_C@_0L@DEFDNAK@Move?5Right?$AA@,,,
+0x005ed444,??_C@_09NGAEBCJG@Move?5Left?$AA@,,,
+0x005ed450,??_C@_01KDCPPGHE@r?$AA@,,,
+0x005ed454,??_C@_0BE@CNJCNAKO@?$CFs?2?2lsw_?$CFd?2?2lsw?4bin?$AA@,,,
+0x005ed468,??_C@_0CO@IGOHCIOF@C?3?2?2Program?5Files?2?2Giant?2?2LEGO?5S@,,,
+0x005ed498,??_C@_0BJ@EEJPJHNF@stuff?2text?2starwars_font?$AA@,,,
+0x005ed4b4,??_C@_0BL@GKNGJJIC@stuff?2text?2starwars_font_j?$AA@,,,
 0x005ed4d0,__real@3f08e5fd,,,
 0x005ed4d4,__real@3ee49249,,,
 0x005ed4d8,__real@401425ed,,,
@@ -12348,6 +12367,8 @@ address,symbol,size,ctype,unit
 0x0064d63c,?PANEL_HITPOINTSX@@3MA,4,,legogame/panel.cpp
 0x0064d640,?PANEL_HEARTY@@3MA,4,,legogame/panel.cpp
 0x0064d644,?HEARTSIZE@@3MA,4,,legogame/panel.cpp
+0x0064d648,?HEARTDX@@3MA,4,,legogame/panel.cpp
+0x0064d64c,?HEARTDY@@3MA,4,,legogame/panel.cpp
 0x0064d650,_STATSPOSY,4,,legogame/panel.cpp
 0x0064d654,?STATSPOS2Y@@3MA,4,,legogame/panel.cpp
 0x0064d658,_ICONSIZE,4,,legogame/panel.cpp

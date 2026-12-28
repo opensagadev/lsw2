@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/game.cpp and src/legoapi/utilities.cpp
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "legogame/grabber.h"
 
 extern "C" {

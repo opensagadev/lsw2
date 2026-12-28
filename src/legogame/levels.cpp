@@ -24,6 +24,8 @@
 #include "legoapi/tubes.h"
 #include "legogame/collection.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
+#include "legogame/speederchase.h"
 #include "legogame/move.h"
 #include "legogame/game_obj.h"
 #include "legogame/grabber.h"

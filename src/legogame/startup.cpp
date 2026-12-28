@@ -11,6 +11,7 @@ extern "C" {
 #include "legoapi/timing.h"
 #include "legoapi/world.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "nu2api/gamelib/saveload.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nugscn.h"
@@ -188,17 +189,17 @@ void StartUpSequence(void) {
                         phase = 1;
                         fade = 0.0f;
                         time = 0.0f;
+                        break;
                     } else {
                         LoadTextStrings();
                         phase = 2;
-                        time = 0.0f;
                     }
                 } else {
                     LoadTextStrings();
                     phase = 3;
                     InitLegalScreen(&scene, &special, &matrix);
-                    time = 0.0f;
                 }
+                time = 0.0f;
                 break;
             case 2:
                 if (saveload_status == 1 && GameMenuLevel == 0) {
@@ -272,8 +273,8 @@ void StartUpSequence(void) {
                                 Old_Game.purchased[i] |= saves[j].purchased[i];
                             }
                             for (i = 0; i < 22; ++i) {
-                                if (saves[j].characters[i][0] != 0) {
-                                    Old_Game.characters[i][0] = 1;
+                                if (saves[j].characters[i].unknown_0 != 0) {
+                                    Old_Game.characters[i].unknown_0 = 1;
                                 }
                             }
                             Old_Game.missing = 0;

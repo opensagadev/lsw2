@@ -641,7 +641,6 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
     int full;
     int filling;
     int i;
-    int row;
     float dx;
     float first_x;
     float draw_alpha;
@@ -663,7 +662,7 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
         number = 1;
         full = 1;
     }
-    if (two_rows && number < 2) {
+    if (two_rows && object->max_hitpoints < 2) {
         two_rows = 0;
     }
     if ((object->player_index == 0 || object->player_index == 1) && number > 1 && object->dead && object->invulnerable_timer > 0.0f &&
@@ -673,7 +672,6 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
     } else {
         filling = 0;
     }
-    row = two_rows;
     dx = HEARTDX * scale;
     if (align == 0) {
         if (two_rows) {
@@ -689,8 +687,8 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
     size.z = scale;
     first_x = x;
     for (i = 0; i < number; i++) {
-        if (row == 1 && i >= number / 2) {
-            row = 2;
+        if (two_rows == 1 && i >= number / 2) {
+            two_rows = 2;
             position.y -= HEARTDY * scale;
             x = first_x;
         }

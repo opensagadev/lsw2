@@ -79,7 +79,8 @@ extern "C" {
         direction.x = end->x - start->x;
         direction.y = end->y - start->y;
         direction.z = end->z - start->z;
-        length = NuVecMag(&direction) * amount;
+        length = NuVecMag(&direction);
+        length *= amount;
         repeats = length / ROPELEN;
 
         vertices[0].pnt.x = -ZipUpRopeHalfWidth;
@@ -202,9 +203,9 @@ extern "C" {
                 magnitude = scale;
             }
             if (time <= grow_time) {
-                size.x = (1.0f + NU_COS_LUT_F(1.0f / grow_time * time * 16384.0f + 32768.0f)) * magnitude;
-                size.y = (1.0f + NU_COS_LUT_F(1.0f / grow_time * time * 16384.0f + 32768.0f)) * magnitude;
-                size.z = (1.0f + NU_COS_LUT_F(1.0f / grow_time * time * 16384.0f + 32768.0f)) * magnitude;
+                size.x = (1.0f + NU_COS_LUT_F((1.0f / grow_time) * time * 16384.0f + 32768.0f)) * magnitude;
+                size.y = (1.0f + NU_COS_LUT_F((1.0f / grow_time) * time * 16384.0f + 32768.0f)) * magnitude;
+                size.z = (1.0f + NU_COS_LUT_F((1.0f / grow_time) * time * 16384.0f + 32768.0f)) * magnitude;
             } else {
                 size.x = magnitude;
                 size.y = magnitude;

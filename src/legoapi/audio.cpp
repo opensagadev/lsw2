@@ -1047,8 +1047,10 @@ int FUN_004c48f0(void) {
                         g_unk0066b444 = j;
                         return 1;
                     }
+                    g_unk0064f3a0 = -1;
+                } else {
+                    g_unk0064f3a0 = -1;
                 }
-                g_unk0064f3a0 = -1;
                 return 1;
             }
         }

@@ -52,6 +52,7 @@ extern "C" {
 #include "legoapi/world.h"
 #include "legoapi/zipups.h"
 #include "legogame/game.h"
+#include "legogame/oldgame.h"
 #include "nu2api/numath/vumtx.h"
 #include "legogame/gameai.h"
 #include "legogame/cable.h"
@@ -66,6 +67,7 @@ extern "C" {
 #include "legogame/move.h"
 #include "legogame/players.h"
 #include "legogame/torpedo.h"
+#include "legogame/zipup.h"
 
 /* PLAYERPACKET.character_context */
 #define CONTEXT_JUMP 0
@@ -2687,6 +2689,7 @@ extern "C" int TagCharacter(GAMEOBJECT *from, GAMEOBJECT *to) {
 }
 
 static GAMEOBJECT *FindComboOpponent(GAMEOBJECT *object, float range, float reach, int enemies, int attack) {
+    GAMEPAD *pad;
     NUVEC offset;
     NUVEC facing;
     GAMEOBJECT *opponent;
@@ -2694,15 +2697,17 @@ static GAMEOBJECT *FindComboOpponent(GAMEOBJECT *object, float range, float reac
     float nearest;
     float range_squared = range * range;
     float distance;
-    int angle;
+    u16 angle;
     int i;
-    if (object->player.pad->input_magnitude > 0.0f) {
+    pad = object->player.pad;
+    if (pad->input_magnitude > 0.0f) {
         if (WORLD->sock_sys != NULL && object->sock_index != -1 &&
             (WORLD->sock_sys->socks[object->sock_index].flags & SOCK_FLAG_MOVE_ANGLE)) {
-            angle = (u16)(WORLD->sock_sys->socks[object->sock_index].input_yaw + object->sock_heading + object->player.pad->input_angle);
+            angle = WORLD->sock_sys->socks[object->sock_index].input_yaw + object->sock_heading;
         } else {
-            angle = (u16)(GameCam->heading + object->player.pad->input_angle);
+            angle = GameCam->heading;
         }
+        angle += pad->input_angle;
     } else {
         angle = object->movement_facing_angle;
     }
