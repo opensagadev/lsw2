@@ -1152,6 +1152,7 @@ void BlockadeRunnerB_Reset(WORLDINFO *world) {
     int first;
     int index;
     int part;
+    int number;
     FUN_00468420();
     for (arm = 0; arm < 2; arm++) {
         first = 10 + arm * 5;
@@ -1168,16 +1169,17 @@ void BlockadeRunnerB_Reset(WORLDINFO *world) {
             }
         } else if (world->chain_phase[4 + arm] == 1) {
             for (index = 0; index < 5; index++) {
-                if (LevForceObj[first + index] != NULL) {
-                    blowup = FindForceBlowUp(world, LevForceObj[first + index], NULL, NULL);
+                number = first + index;
+                if (LevForceObj[number] != NULL) {
+                    blowup = FindForceBlowUp(world, LevForceObj[number], NULL, NULL);
                     if (blowup != NULL) {
-                        ResetForceObjectSingle(LevForceObj[first + index], 1);
+                        ResetForceObjectSingle(LevForceObj[number], 1);
                         for (part = 0; part < blowup->part_count; part++) {
                             if ((blowup->parts[part].flags & 2) != 0) {
                                 NuSpecialSetVisibility(&blowup->parts[part].special, 0);
                             }
                         }
-                        NuSpecialSetVisibility(&LevForceObj[first + index]->special, index == 0);
+                        NuSpecialSetVisibility(&LevForceObj[number]->special, index == 0);
                     }
                 }
             }

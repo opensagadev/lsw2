@@ -46,6 +46,7 @@ void LoadPushBlocks(WORLDINFO *world) {
     PUSH_BLOCK *block;
     NUHSPECIAL special;
     char name[256];
+    char *force_name;
     int count;
     int i;
     world->push_position_count = 0;
@@ -57,8 +58,9 @@ void LoadPushBlocks(WORLDINFO *world) {
     for (i = 0; i < world->force_count; ++i, ++force) {
         if (force->config->type == 0x4000) {
             block->force = force;
+            force_name = force->name;
             memset(name, 0, sizeof(name));
-            if (GetObjShadowName(name, force->name, "_shadow2") && NuSpecialFind(world->current_gscn, &special, name, 1)) {
+            if (GetObjShadowName(name, force_name, "_shadow2") && NuSpecialFind(world->current_gscn, &special, name, 1)) {
                 block->end_shadow_special = special;
             }
             block->state_flags &= 0xffe000f2;
@@ -982,6 +984,8 @@ extern "C" void ResetSinglePushBlock(WORLDINFO *world, PUSH_BLOCK *block, int in
     float right;
     float back;
     float front;
+    float min_y;
+    NUVEC corner;
     if (index != -1 && world->level_progress != NULL && block->force != NULL) {
         if (world->level_progress->push_blocks_hidden & (1 << index)) {
             NuSpecialSetVisibility(&block->force->special, 0);
@@ -991,26 +995,31 @@ extern "C" void ResetSinglePushBlock(WORLDINFO *world, PUSH_BLOCK *block, int in
             return;
         }
         if (world->level_progress->push_blocks_stored & (1 << index)) {
-            NUVEC *position = (NUVEC *)&NuSpecialGetInstanceMtx(&block->force->special)->_30;
-            *position = world->level_progress->push_block_positions[index];
+            NUMTX *mtx = NuSpecialGetInstanceMtx(&block->force->special);
+            *(NUVEC *)&mtx->_30 = world->level_progress->push_block_positions[index];
             NuSpecialUpdate(&block->force->special);
         }
     }
     SetAnimFrame(&block->force->special, 1.0f);
+    min_y = block->bounds_min.y;
     block->snapped = 0;
     centre = *block->position;
+    corner = centre;
     block->velocity = v000;
     block->target_velocity = v000;
     block->snap_origin = centre;
-    corners[0] = corners[1] = corners[2] = corners[3] = *block->position;
-    corners[0].y -= block->bounds_min.y;
-    corners[1].y -= block->bounds_min.y;
-    corners[2].y -= block->bounds_min.y;
-    corners[3].y -= block->bounds_min.y;
     left = PushblocksFabs(block->bounds_min.x);
     right = PushblocksFabs(block->bounds_max.x);
     back = PushblocksFabs(block->bounds_min.z);
     front = PushblocksFabs(block->bounds_max.z);
+    corners[0] = corner;
+    corners[0].y -= min_y;
+    corners[1] = corner;
+    corners[1].y -= min_y;
+    corners[2] = corner;
+    corners[2].y -= min_y;
+    corners[3] = corner;
+    corners[3].y -= min_y;
     corners[0].x -= left;
     corners[0].z -= back;
     corners[1].x += right;

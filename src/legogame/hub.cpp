@@ -1512,11 +1512,12 @@ void Map_Reset(WORLDINFO *world) {
         ObstacleChain_SetPhase(world, obstacle->chain, 0, 0);
     }
     for (i = 0; i < 32; i++) {
-        if (LevHSpecialExists & ((u64)1 << (i + 20))) {
-            NuSpecialSetVisibility(&LevHSpecial[i + 20], 1);
+        j = i + 52;
+        if (LevHSpecialExists & ((u64)1 << (j - 32))) {
+            NuSpecialSetVisibility(&LevHSpecial[j - 32], 1);
         }
-        if (LevHSpecialExists & ((u64)1 << (i + 52))) {
-            NuSpecialSetVisibility(&LevHSpecial[i + 52], 0);
+        if (LevHSpecialExists & ((u64)1 << j)) {
+            NuSpecialSetVisibility(&LevHSpecial[j], 0);
         }
     }
     for (i = 0; i < 4; i++) {

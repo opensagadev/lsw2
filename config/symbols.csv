@@ -1287,7 +1287,7 @@ address,symbol,size,ctype,unit
 0x00469a00,?Titles_Draw@@YAXPAUWORLDINFO_s@@@Z,278,,legogame/levels.cpp
 0x00469b20,?BlockadeRunnerA_Init@@YAXPAUWORLDINFO_s@@@Z,24,,legogame/levels.cpp
 0x00469b40,?BlockadeRunnerB_Init@@YAXPAUWORLDINFO_s@@@Z,468,,legogame/levels.cpp
-0x00469d20,?BlockadeRunnerB_Reset@@YAXPAUWORLDINFO_s@@@Z,352,,legogame/levels.cpp
+0x00469d20,?BlockadeRunnerB_Reset@@YAXPAUWORLDINFO_s@@@Z,369,,legogame/levels.cpp
 0x00469ea0,?BlockadeRunnerB_Update@@YAXXZ,125,,legogame/levels.cpp
 0x00469f20,?BlockadeRunnerC_Init@@YAXPAUWORLDINFO_s@@@Z,42,,legogame/levels.cpp
 0x00469f50,?BlockadeRunnerC_Update@@YAXPAUWORLDINFO_s@@@Z,108,,legogame/levels.cpp
@@ -2066,7 +2066,7 @@ address,symbol,size,ctype,unit
 0x004bb930,_UpdatePickups,1003,,legogame/gizmopickup.cpp
 0x004bbd20,_DrawPickups,943,,legogame/gizmopickup.cpp
 0x004bc0d0,_AddMiscPickups,83,,legogame/gizmopickup.cpp
-0x004bc130,?LoadPushBlocks@@YAXPAUWORLDINFO_s@@@Z,352,,legoapi/pushblocks.cpp
+0x004bc130,?LoadPushBlocks@@YAXPAUWORLDINFO_s@@@Z,353,,legoapi/pushblocks.cpp
 0x004bc2a0,_InitPushBlocks,94,,legoapi/pushblocks.cpp
 0x004bc300,_NearestFacingPushBlock,1348,,legoapi/pushblocks.cpp
 0x004bc850,_PushBlock,65,,legoapi/pushblocks.cpp
@@ -2079,7 +2079,7 @@ address,symbol,size,ctype,unit
 0x004bd4d0,_UpdatePushBlocks,4372,,legoapi/pushblocks.cpp
 0x004be5f0,_StoreProgressPushblocks,258,,legoapi/pushblocks.cpp
 0x004be700,_NearestPushBlock,323,,legoapi/pushblocks.cpp
-0x004be850,_ResetSinglePushBlock,895,,legoapi/pushblocks.cpp
+0x004be850,_ResetSinglePushBlock,898,,legoapi/pushblocks.cpp
 0x004bebe0,_ResetSinglePushBlockHeight,93,,legoapi/pushblocks.cpp
 0x004bec40,_ResetPushBlocks,709,,legoapi/pushblocks.cpp
 0x004bef10,_LookupRippleEffectIndex,55,,legoapi/ripples.cpp
@@ -9037,6 +9037,7 @@ address,symbol,size,ctype,unit
 0x005eb5f8,??_C@_04KPICECCB@Area?$AA@,,,
 0x005eb600,??_C@_08LELNAEIC@Table_?$CFd?$AA@,,,
 0x005eb60c,??_C@_0L@NJMPIADL@Table?$CFd_?$CFd?$AA@,,,
+0x005eb618,??_C@_08PJILAEEL@jukebox1?$AA@,,,
 0x005eb624,__real@3e23d70a,,,
 0x005eb628,__real@bf000000,,,
 0x005eb62c,__real@42600000,,,
@@ -9337,6 +9338,7 @@ address,symbol,size,ctype,unit
 0x005eca24,??_C@_07EHIJGHDH@MK?9Loop?$AA@,,,
 0x005eca2c,__real@3d3851ec,,,
 0x005eca30,__real@3d23d70a,,,
+0x005eca34,??_C@_08FOAKDBIE@_shadow2?$AA@,,,
 0x005eca40,??_C@_0M@BHEJPJKP@Block_Shove?$AA@,,,
 0x005eca4c,??_C@_0O@HJFPJKO@Block_Push_Lp?$AA@,,,
 0x005eca5c,__real@38d1b717,,,
