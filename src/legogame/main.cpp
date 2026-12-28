@@ -234,7 +234,7 @@ extern "C" {
     void APITransparentInit(void);
     void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, int character_count, int model_capacity, int model_id_capacity,
                              int animation_capacity, CHARACTERDATA *characters, void (*lights)(APIOBJECT *));
-    void FUN_00595b20(float seconds);
+    void NuSoundSetLoopHoldTime(float seconds);
     int GetMusicIndex(char *name, NUSOUND_FILENAME_INFO *music, int count);
     void StartUpSequence(void);
     void PlayFMV(int movie, VARIPTR *buffer, VARIPTR *buffer_end);
@@ -596,7 +596,7 @@ extern "C" int NuMain(int argc, char **argv) {
     NuEmptyFolded(&argc, &argv);
     FUN_004b7f10(argc, argv);
     APITransparentInit();
-    FUN_00595b20(0.5f);
+    NuSoundSetLoopHoldTime(0.5f);
     if (GamePad[0].bound_pad != NULL) {
         GamePad[0].bound_pad->deadzone = 0x2a;
         GamePad[0].bound_pad->deadrange = 0x60;

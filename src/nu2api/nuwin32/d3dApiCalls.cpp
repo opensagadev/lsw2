@@ -67,7 +67,7 @@ extern "C" {
 extern "C" void NuAnimInit(int max_joints, VARIPTR *buff, VARIPTR buffend);
 void FUN_00571bf0(VARIPTR *buff, VARIPTR buffend);
 void FUN_005808f0(VARIPTR *buff, VARIPTR buffend);
-void FUN_00596490(void *sfxfileinfo, int sfxfilemax);
+extern "C" int NuSoundInitEx(void *sfxfileinfo, int sfxfilemax);
 extern "C" void PCLoadNuConfig(void);
 int FUN_0059bce0(const char *caption, const char *message);
 void FUN_0059bcf0(char *title);
@@ -455,7 +455,7 @@ extern "C" int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...) {
     FUN_00571bf0(ptr, *end);
     NuAnimInit(0x80, ptr, *end);
     if (sound_enabled) {
-        FUN_00596490(sfxfileinfo, sfxfilemax);
+        NuSoundInitEx(sfxfileinfo, sfxfilemax);
     }
     if (sfxfileinfo != NULL && soundtable != NULL && soundtablesize != 0) {
         NuSoundSetRequestTable(soundtable, soundtablesize);
@@ -1482,7 +1482,7 @@ extern "C" DWORD FUN_005a7050(IDirect3DTexture9 *texture) {
     return res;
 }
 
-extern "C" void FUN_00594f70(void);
+void NuSoundExitThreads(void);
 
 /* Closes what PCInitPlatform opened. */
 void FUN_005a7070(void) {
@@ -1490,7 +1490,7 @@ void FUN_005a7070(void) {
     nu_keyboard_owner.Release();
     PCReleaseRenderResources();
     pc_display.Shutdown();
-    FUN_00594f70();
+    NuSoundExitThreads();
 }
 
 extern "C" float FUN_005a70a0(void) {

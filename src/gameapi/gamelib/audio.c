@@ -388,7 +388,7 @@ static void fnAudioAudio(NUFPAR *f) {
     g_audioVersion = NuFParGetFloat(f);
 }
 
-void NuSound3StopSFX(void);
+void NuSoundStopSFX(void);
 void NuSound3SetSFXPitch(int pitch);
 
 /* Audio script command: one sample, "Sample name fname ... {options}" (the parser's words
@@ -652,7 +652,7 @@ void InitSfx(VARIPTR *ptr, VARIPTR endMem, char *filename) {
 
 void PauseGameAudio(int ignored) {
     if (NOSOUND == 0) {
-        NuSound3StopSFX();
+        NuSoundStopSFX();
         NuSound3SetSFXPitch(0);
     }
 }

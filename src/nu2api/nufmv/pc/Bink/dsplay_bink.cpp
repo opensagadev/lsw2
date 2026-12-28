@@ -99,12 +99,11 @@ extern "C" {
     extern int pc_app_active;
     int PCProcessMessages(void);
     void PCCheckDevice(void);
-    void NuFmvStopSound(int stopstreams);
+    void NuSoundKillAllAudioWaitEx(int stopstreams);
     void PcInput_ClearPolledFlags(void);
     int NuRndrBeginScene(int hRT);
     void NuRndrEndScene(void);
 
-    void *NuFmvGetSoundFactory(void);
     IDirect3DDevice9 *d3dGetDevice(void);
     void d3dSetRenderTarget(int index, IDirect3DSurface9 *surface);
     void d3dRelease(void **obj);
@@ -113,6 +112,8 @@ extern "C" {
 extern "C" int nufmv_quitfade;
 void NuFmvClose(void);
 int NuFmvOpen(char *filename, float volume, int aspect);
+struct IDirectSound8;
+IDirectSound8 *NuSoundGetGetDS(void);
 int BinkD3DInit(HWND hwnd, IDirect3D9 *d3d, IDirect3DDevice9 *device, void *dsound);
 int BinkPlayerOpen(BINKPLAYER *player, char *filename, int material, float volume, int aspect);
 int NuFmvUpdate(void);
@@ -243,7 +244,7 @@ extern "C" int NuFmvPlayV(NUFMV_PLAYTOK tokid, ...) {
         }
     }
     if (fname != NULL) {
-        NuFmvStopSound(stopstreams);
+        NuSoundKillAllAudioWaitEx(stopstreams);
         NuFileGetCurrentDirectory(path);
         NuStrCat(path, fname);
         ext = NuStrIStr(path, ".");
@@ -297,7 +298,7 @@ int NuFmvOpen(char *filename, float volume, int aspect) {
     nufmv_rt = NULL;
     nufmv_depth = NULL;
     if (!nufmv_d3d_ready) {
-        if (!BinkD3DInit(pc_hwnd, pc_display.d3d, d3dGetDevice(), NuFmvGetSoundFactory())) {
+        if (!BinkD3DInit(pc_hwnd, pc_display.d3d, d3dGetDevice(), NuSoundGetGetDS())) {
             NuFmvClose();
             return 0;
         }
