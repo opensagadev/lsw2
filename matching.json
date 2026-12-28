@@ -4186,7 +4186,7 @@
     {"name": "FUN_0055ddc0", "symbol": "_FUN_0055ddc0", "address": "0x0055ddc0", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 15, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ANI_GetBlend2", "symbol": "_FUN_0055ddd0", "address": "0x0055ddd0", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 35, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CalcValue1648", "symbol": "_CalcValue1648", "address": "0x0055de00", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 500, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ANI_Ani3ExtractAllNodeCurves", "symbol": "_ANI_Ani3ExtractAllNodeCurves", "address": "0x0055e000", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 962, "exact_match": false, "status": "different", "objdiff_percent": 93.9},
+    {"name": "ANI_Ani3ExtractAllNodeCurves", "symbol": "_ANI_Ani3ExtractAllNodeCurves", "address": "0x0055e000", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 962, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ANI_SimpleAni3PlayerV4Joint", "symbol": "_ANI_SimpleAni3PlayerV4Joint", "address": "0x0055e3d0", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 1732, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ANI_RadToAltRad", "symbol": "_ANI_RadToAltRad", "address": "0x0055eaa0", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 123, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "TruncateRad", "symbol": "_TruncateRad", "address": "0x0055eb20", "units": ["src/nu2api/nu3d/nuanimv3.c"], "target_size": 101, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741771,
-    "exact_match_bytes": 1505770,
-    "exact_match_percent": 86.45051502177955,
-    "fuzzy_coverage_percent": 97.80269358026975,
+    "exact_match_bytes": 1506732,
+    "exact_match_percent": 86.50574616295712,
+    "fuzzy_coverage_percent": 97.80606267988158,
     "functions": 6201,
-    "exact_functions": 5998,
-    "different_functions": 164,
+    "exact_functions": 5999,
+    "different_functions": 163,
     "unwritten_functions": 39
   }
 }

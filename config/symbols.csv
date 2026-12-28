@@ -4283,7 +4283,7 @@ address,symbol,size,ctype,unit
 0x0055ddc0,nu2api/nu3d/nuanimv3.c:_FUN_0055ddc0,15,,
 0x0055ddd0,nu2api/nu3d/nuanimv3.c:_FUN_0055ddd0,35,,
 0x0055de00,_CalcValue1648,500,,nu2api/nu3d/nuanimv3.c
-0x0055e000,_ANI_Ani3ExtractAllNodeCurves,952,,nu2api/nu3d/nuanimv3.c
+0x0055e000,_ANI_Ani3ExtractAllNodeCurves,962,,nu2api/nu3d/nuanimv3.c
 0x0055e3d0,_ANI_SimpleAni3PlayerV4Joint,1732,,nu2api/nu3d/nuanimv3.c
 0x0055eaa0,_ANI_RadToAltRad,123,,nu2api/nu3d/nuanimv3.c
 0x0055eb20,_TruncateRad,101,,nu2api/nu3d/nuanimv3.c
@@ -10537,6 +10537,7 @@ address,symbol,size,ctype,unit
 0x005f3bc0,__real@33800001,,,
 0x005f3bc4,__real@c61c4000,,,
 0x005f3bc8,__real@00800000,,,
+0x005f3bd4,_KeyStructSizes,16,,nu2api/nu3d/nuanimv3.c
 0x005f3be4,nu2api/nu3d/nuanimv3.c:_CurveSetMask,3,,
 0x005f3be8,__real@3d638e3a,,,
 0x005f3bec,__real@3d638e39,,,
