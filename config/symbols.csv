@@ -389,7 +389,7 @@ address,symbol,size,ctype,unit
 0x00420540,?DrawWeapons@@YAXPAUGameObject_s@@HM@Z,1417,,legogame/creature.cpp
 0x00420ba0,legogame/creature.cpp:?FUN_00420ba0@@YAMPAUGameObject_s@@@Z,147,,
 0x00420c40,legogame/creature.cpp:?FUN_00420c40@@YAXPAUGameObject_s@@H@Z,344,,
-0x00420da0,legogame/creature.cpp:?FUN_00420da0@@YAXPAUGameObject_s@@H@Z,460,,
+0x00420da0,legogame/creature.cpp:?FUN_00420da0@@YAXPAUGameObject_s@@H@Z,456,,
 0x00420f70,legogame/creature.cpp:?FUN_00420f70@@YAXPAUGameObject_s@@H@Z,638,,
 0x004211f0,_GetDisguiseObj,32,,legogame/creature.cpp
 0x00421210,_FUN_00421210,1048,,legogame/creature.cpp

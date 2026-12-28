@@ -622,7 +622,6 @@ void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
             object->reflection_height = 2000000.0f;
         }
         object->terrain_platform_id = NewShadowOnPlatform();
-
     } else {
         surface = 0;
         raw_surface = 0;
@@ -652,7 +651,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
                 object->ground_layer = 0;
             }
             object->ground_layer &= ~0x60;
-            FindAnglesZX(&EShadNorm, NULL, NULL);
+            FindAnglesZX(&GetSurfaceInfoWaterNormal, NULL, NULL);
             object->tilt_target_pitch = temp_zrot;
             object->tilt_target_roll = temp_xrot;
         }
@@ -661,7 +660,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, int update_fields, float floor_height) {
         object->tilt_target_pitch = 0;
         object->tilt_target_roll = 0;
     }
-    object->roof_height = TerrainShadowHeight;
+    object->roof_height = GetSurfaceInfoRoofHeight;
     if (object->roof_height != 2000000.0f) {
         object->roof_surface_id = ShadowRoofInfo();
         if (object->roof_surface_id < 0 || object->roof_surface_id >= 32) {

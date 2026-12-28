@@ -134,10 +134,11 @@ extern "C" {
     /* The normals under the last NewShadowEx. */
     extern NUVEC ShadNorm;
     extern NUVEC ShadRoofNorm;
-    extern NUVEC EShadNorm;
+    extern NUVEC GetSurfaceInfoWaterNormal;
     extern NUVEC EShadRoofNorm;
     /* The water and the roof that the last NewShadowEx found, 2000000 for none. */
     extern float EShadY;
+    extern float GetSurfaceInfoRoofHeight;
     extern float TerrainShadowHeight;
 
     /* What the last slide over the terrain ran into: 1 terrain with a surface, 2 without, 0 nothing. */

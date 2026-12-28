@@ -1113,9 +1113,9 @@ static void NewCharacterIdle(GAMEOBJECT *obj, int idle) {
         do {
             obj->anim_packet.idle_animation = animations[count > 1 ? RANDOM(count) : 0];
         } while (count > 1 && obj->anim_packet.idle_animation == obj->anim_packet.previous_idle_animation);
+        repetitions = 1;
         config = obj->character_model->animations[obj->anim_packet.idle_animation];
         minimum = config->minimum_repetitions;
-        repetitions = 1;
         if (minimum > 0) {
             repetitions = minimum;
             maximum = config->maximum_repetitions;
@@ -2761,8 +2761,8 @@ static void FUN_00420da0(GAMEOBJECT *obj, int reflect) {
         count = 0;
         for (i = 0; i < MAX_LOCATORS; i++) {
             if ((obj->character_data->game_character->thrust_locators & (1 << i)) && obj->character_model->points_of_interest[i]) {
-                scale.x = obj->player.thrust_effect_scale +
-                          0.5f * ((obj->player.effect_noise[count++] * (1.0f / 255.0f) - 0.5f) * obj->player.thrust_effect_scale);
+                scale.x = 0.5f * ((obj->player.effect_noise[count++] * (1.0f / 255.0f) - 0.5f) * obj->player.thrust_effect_scale);
+                scale.x += obj->player.thrust_effect_scale;
                 if (!(scale.x <= 0.0f)) {
                     mtx = obj->player.locator_matrices[i];
                     scale.y = scale.z = scale.x;
@@ -3880,16 +3880,16 @@ extern "C" void ResetPlayer(GAMEOBJECT *obj, int move, NUVEC *position, int on_s
     } else {
         obj->player.speed_boost = 0.0f;
     }
-    obj->flags_1fc_word &= 0xfffdfa83;
     obj->collision_scale = 1.0f;
-    obj->player.unknown_5c8[3] = 1.0f;
     obj->flags_1f8 |= 0x100;
+    obj->flags_1fc_word &= 0xfffdfa83;
     obj->dead = 0;
     obj->invulnerable_timer = 0.0f;
     obj->player.wall_run_state = 0;
     obj->player.keep_time = 0.0f;
     obj->effect_flags = 0;
     obj->flags_1f8 ^= 0x100;
+    obj->player.unknown_5c8[3] = 1.0f;
     obj->flags_ef0 |= 0x10;
     obj->previous_floor_height = NO_TERRAIN;
     obj->player.hover_blend = 0.0f;

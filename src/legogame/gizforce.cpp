@@ -2907,14 +2907,9 @@ extern "C" void ResetForce(WORLDINFO *world) {
         }
         minimum.x = minimum.y = minimum.z = 1000000000.0f;
         maximum.x = maximum.y = maximum.z = -1000000.0f;
-        GROW_BOUNDS(minimum, maximum, corners[0])
-        GROW_BOUNDS(minimum, maximum, corners[1])
-        GROW_BOUNDS(minimum, maximum, corners[2])
-        GROW_BOUNDS(minimum, maximum, corners[3])
-        GROW_BOUNDS(minimum, maximum, corners[4])
-        GROW_BOUNDS(minimum, maximum, corners[5])
-        GROW_BOUNDS(minimum, maximum, corners[6])
-        GROW_BOUNDS(minimum, maximum, corners[7])
+        for (j = 0; j < 8; j++) {
+            GROW_BOUNDS(minimum, maximum, corners[j])
+        }
         force->position.x = (maximum.x - minimum.x) * 0.5f + minimum.x;
         force->position.y = (maximum.y - minimum.y) * 0.5f + minimum.y;
         force->position.z = (maximum.z - minimum.z) * 0.5f + minimum.z;
