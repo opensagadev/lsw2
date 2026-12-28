@@ -249,8 +249,8 @@ extern "C" {
         i16 *character;
         i64 reward;
         int episode_complete;
-        int gold_brick;
-        int messages;
+        int gold_brick = 0;
+        int messages = 0;
         int characters;
         int id;
         int i;
@@ -265,7 +265,6 @@ extern "C" {
         ResetRumble(&packet->rumble[1]);
         CoinTotalScale = 1.0f;
         hub_startoutsidebonusdoor_area = -1;
-        messages = 0;
         for (i = 0; i < 2; ++i) {
             if (Player[i] != NULL) {
                 packet->player_models[i] = Player[i]->id;

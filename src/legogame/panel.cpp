@@ -602,7 +602,7 @@ extern "C" void DrawBuildUpBar(float x, float y, int count, int total, float sca
     progress = NuFmod(progress, 1.0f);
     i_obj = 0x1d4 - (int)(GlobalTimer.time_elapsed_mod_seconds * 10.0f);
     dx = BUILDUPCOINDX * BUILDUPSCALE * scale2;
-    left = x - (BUILDUPCOINCOUNT - 1) * dx * 0.5f;
+    left = x - ((BUILDUPCOINCOUNT - 1) * dx * 0.5f);
     for (i = 0; i < BUILDUPCOINCOUNT; i++) {
         if (count == total) {
             i_obj++;
@@ -612,12 +612,12 @@ extern "C" void DrawBuildUpBar(float x, float y, int count, int total, float sca
         } else if (i < full) {
             i_obj = 0x1d4;
         } else if (i == full) {
-            i_obj = (int)(progress * 9.0f + 459.0f);
+            i_obj = (int)((progress * 9.0f) + 459.0f);
         } else {
             i_obj = 0x1cb;
         }
         size = BUILDUPCOINSCALE * BUILDUPSCALE * scale * scale2;
-        DrawPanel3DObject(left, y, (BUILDUPCOINCOUNT - i - 1) * 0.001f + 1.0f, size, size, size, 0, 0, 0,
+        DrawPanel3DObject(left, y, ((BUILDUPCOINCOUNT - i - 1) * 0.001f) + 1.0f, size, size, size, 0, 0, 0,
                           &WORLD->level_objects[i_obj].special, 0, 1.0f);
         left += dx;
     }

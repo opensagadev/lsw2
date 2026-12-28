@@ -1068,10 +1068,10 @@ extern "C" int ResetPushBlocks(WORLDINFO *world, int load) {
         ResetSinglePushBlock(world, &world->push_blocks[i], i);
     }
     for (i = 0; i < world->push_block_count; ++i) {
+        NUMTX matrix;
         PUSH_BLOCK *block = &world->push_blocks[i];
         NUINSTANIM *anim = NuSpecialGetInstAnim(&block->force->special);
         if (anim != NULL) {
-            NUMTX matrix;
             float frame;
             int count;
             float end = NuAnimEndFrameOld(block->force->special.scene->instanimdata[anim->anim_ix]);

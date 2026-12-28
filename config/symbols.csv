@@ -2189,7 +2189,7 @@ address,symbol,size,ctype,unit
 0x004c8080,?SelectSubItem@@YAXXZ,156,,legogame/shop.cpp
 0x004c8120,?SubItemMenu@@YAHPAUMENU_s@@@Z,1659,,legogame/shop.cpp
 0x004c87a0,?DoShopMenu@@YAHPAUMENU_s@@@Z,125,,legogame/shop.cpp
-0x004c8820,?CodeMenu@@YAHPAUMENU_s@@@Z,2705,,legogame/shop.cpp
+0x004c8820,?CodeMenu@@YAHPAUMENU_s@@@Z,2706,,legogame/shop.cpp
 0x004c92c0,?DrawCodeMenu@@YAXXZ,408,,legogame/shop.cpp
 0x004c9460,legogame/shop.cpp:?Shop_DrawCharacter@@YAXPAUshopitem_s@@PAUnuvec_s@@MMGGG@Z,396,,
 0x004c95f0,?DrawItem@@YAXPAUnuhspecial_s@@PAUnuvec_s@@MMMGGG@Z,173,,legogame/shop.cpp
@@ -5752,7 +5752,7 @@ address,symbol,size,ctype,unit
 0x005991d0,_digitalinput,294,,nu2api/nuwin32/windows.cpp
 0x00599300,?UniversalControllerToNuPad@@YAXH@Z,5,,nu2api/nuwin32/windows.cpp
 0x00599310,?ScaleAndClamp@@YAHH@Z,63,,nu2api/nuwin32/windows.cpp
-0x00599350,?PcTranslatePs2Pad@@YAXPAUnupad_s@@H@Z,3127,,nu2api/nuwin32/windows.cpp
+0x00599350,?PcTranslatePs2Pad@@YAXPAUnupad_s@@H@Z,3136,,nu2api/nuwin32/windows.cpp
 0x00599f90,_analogueinput,589,,nu2api/nuwin32/windows.cpp
 0x0059a1e0,_XbGetWorkingController,10,,nu2api/nuwin32/windows.cpp
 0x0059a1f0,_XbOpenPad,19,,nu2api/nuwin32/windows.cpp
@@ -5761,7 +5761,7 @@ address,symbol,size,ctype,unit
 0x0059a260,?NuPCReadKeys2@@YAPADXZ,44,,nu2api/nuwin32/windows.cpp
 0x0059a290,_NuPCReadKeys2_c,10,,nu2api/nuwin32/windows.cpp
 0x0059a2a0,?NuReadPCKeys@@YAPADXZ,48,,nu2api/nuwin32/windows.cpp
-0x0059a2d0,_NuPCReadPadValues,83,,nu2api/nuwin32/windows.cpp
+0x0059a2d0,_NuPCReadPadValues,94,,nu2api/nuwin32/windows.cpp
 0x0059a330,_NuPCReadPadValue,17,,nu2api/nuwin32/windows.cpp
 0x0059a350,_NuPCReadPadCaps,34,,nu2api/nuwin32/windows.cpp
 0x0059a380,_NuPCReadMouse,74,,nu2api/nuwin32/windows.cpp
@@ -5770,7 +5770,7 @@ address,symbol,size,ctype,unit
 0x0059a400,_NudxInput_DeviceState,76,,nu2api/nuwin32/windows.cpp
 0x0059a450,nu2api/nuwin32/windows.cpp:?FUN_0059a450@@YAHEE@Z,210,,
 0x0059a530,nu2api/nuwin32/windows.cpp:?FUN_0059a530@@YAHEE@Z,133,,
-0x0059a5c0,nu2api/nuwin32/windows.cpp:?FUN_0059a5c0@@YAHEEE@Z,290,,
+0x0059a5c0,nu2api/nuwin32/windows.cpp:?FUN_0059a5c0@@YAHEEE@Z,303,,
 0x0059a6f0,?NudxInput_Clearflags@@YAXXZ,45,,nu2api/nuwin32/windows.cpp
 0x0059a720,_NudxInput_Clearflags_cdecl,10,,nu2api/nuwin32/windows.cpp
 0x0059a730,_NudxInput_MenuInput,5,,nu2api/nuwin32/windows.cpp
@@ -9137,11 +9137,14 @@ address,symbol,size,ctype,unit
 0x005ec7e0,__real@3fb6db6e,,,
 0x005ec7e4,__real@42100000,,,
 0x005ec7e8,??_C@_07IKJEKJLO@Counter?$AA@,,,
+0x005ec7f0,__real@3c000000,,,
 0x005ec7f4,__real@bf400000,,,
+0x005ec7f8,__real@bf533333,,,
 0x005ec7fc,??_C@_03KDFIBLLA@?$FLS?$FN?$AA@,,,
 0x005ec800,??_C@_03KGBHANDF@?$FLT?$FN?$AA@,,,
 0x005ec804,??_C@_03KPANPEFB@?$FLX?$FN?$AA@,,,
 0x005ec808,??_C@_03LGGEEBKE@?$FLO?$FN?$AA@,,,
+0x005ec80c,__real@43e58000,,,
 0x005ec810,__real@41100000,,,
 0x005ec814,??_C@_01JLIPDDHJ@?3?$AA@,,,
 0x005ec818,??_C@_02IKAHHCAI@?$CFi?$AA@,,,
@@ -12913,6 +12916,7 @@ address,symbol,size,ctype,unit
 0x0065db74,?pc_dmatag_template@@3UPC_QWORD@@A,16,,nu2api/nuwin32/Stubs.cpp
 0x0065db88,?g_unk0065db88@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0065db90,?g_unk0065db90@@3PAHA,256,,nu2api/nuwin32/windows.cpp
+0x0065dc90,?g_unk0065dc90@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0065dc98,?g_unk0065dc98@@3PAHA,192,,nu2api/nuwin32/windows.cpp
 0x0065de70,?g_unk0065de70@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0065de74,?g_unk0065de74@@3HA,4,,nu2api/nuwin32/windows.cpp
@@ -14639,10 +14643,14 @@ address,symbol,size,ctype,unit
 0x0369c9c8,?g_unk0369c9c8@@3HA,4,,nu2api/nuwin32/nukeyboard.cpp
 0x0369c9cc,?g_unk0369c9cc@@3HA,4,,nu2api/nuwin32/nukeyboard.cpp
 0x0369c9d0,?g_unk0369c9d0@@3HA,4,,nu2api/nuwin32/nukeyboard.cpp
+0x0369c9dc,?g_unk0369c9dc@@3HA,4,,nu2api/nuwin32/windows.cpp
+0x0369c9e0,?g_unk0369c9e0@@3MA,4,,nu2api/nuwin32/windows.cpp
 0x0369cae8,?g_unk0369cae8@@3PADA,4,,nu2api/nuwin32/windows.cpp
 0x0369caec,?g_unk0369caec@@3U_DIMOUSESTATE@@A,16,,nu2api/nuwin32/windows.cpp
 0x0369cb00,?g_unk0369cb00@@3PAUnupad_s@@A,344,,nu2api/nuwin32/windows.cpp
+0x0369cc58,?g_unk0369cc58@@3MA,4,,nu2api/nuwin32/windows.cpp
 0x0369cc5c,?g_unk0369cc5c@@3PAUHWND__@@A,4,,nu2api/nuwin32/windows.cpp
+0x0369cc64,?g_unk0369cc64@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0369cc68,?g_unk0369cc68@@3PAUHINSTANCE__@@A,4,,nu2api/nuwin32/windows.cpp
 0x0369cc70,?g_unk0369cc70@@3EA,1,,nu2api/nuwin32/windows.cpp
 0x0369cc74,?g_unk0369cc74@@3HA,4,,nu2api/nuwin32/windows.cpp

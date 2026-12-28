@@ -1241,6 +1241,11 @@ int CodeMenu(MENU *menu) {
                 codeshelfscale[ShopLastItem] = codemenuscale[ShopLastItem] + (codebigscale[ShopLastItem] - codemenuscale[ShopLastItem]) * t;
                 t = MAX(0.0f, MIN(t, 1.0f));
                 subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
+            } else if (ShopEaseSubIn == -1) {
+                t = MAX(0.0f, MIN(t, 1.0f));
+                codeshelfscale[ShopLastItem] = codebigscale[ShopLastItem] + (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]) * t;
+                t = MAX(0.0f, MIN(t, 1.0f));
+                subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
             } else {
                 t = MAX(0.0f, MIN(t, 1.0f));
                 codeshelfscale[ShopLastItem] = codebigscale[ShopLastItem] + (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]) * t;

@@ -1241,6 +1241,9 @@ void PcTranslatePs2Pad(NUPAD *pad, int player) {
                 val = 0;
                 val = digitalinput(table[17]);
                 data |= val;
+                if (data) {
+                    data |= 0; // the original tests and stores the value again here
+                }
                 pad->l2_alg = val * 255;
             }
             pad->r1_alg = 0;
@@ -1476,9 +1479,10 @@ extern "C" DIJOYSTATE2 *NuPCReadPadValues(int pad) {
         return NULL;
     }
     bit = 1 << pad;
-    /* The original tests a constant here. */
-    g_unk0369cc74 |= bit;
-    g_unk0369cd24[pad] = nu_keyboard_owner.ReadPad(pad);
+    if (TRUE) {
+        g_unk0369cc74 |= bit;
+        g_unk0369cd24[pad] = nu_keyboard_owner.ReadPad(pad);
+    }
     return g_unk0369cd24[pad];
 }
 
@@ -1602,31 +1606,33 @@ static int FUN_0059a5c0(unsigned char pad, unsigned char input, unsigned char te
     if (joy == NULL) {
         return 0;
     }
-    if (input < 10) {
-        result = 1;
-        if (input == 0xffff) {
-            /* any input */
-        } else {
-            if (test & 1) {
-                result &= (joy->rgbButtons[input] & 0x80) != 0;
+    if (TRUE) {
+        if (input < 10) {
+            result = 1;
+            if (input == 0xffff) {
+                /* any input */
+            } else {
+                if (test & 1) {
+                    result &= (joy->rgbButtons[input] & 0x80) != 0;
+                }
+                if (test & 2) {
+                    result &= (joy->rgbButtons[input] & 0x80) == 0;
+                }
+                if (test & 4) {
+                    result &= (joy->rgbButtons[input] ^ joy->rgbButtons[input]) != 0;
+                }
             }
-            if (test & 2) {
-                result &= (joy->rgbButtons[input] & 0x80) == 0;
-            }
-            if (test & 4) {
-                result &= (joy->rgbButtons[input] ^ joy->rgbButtons[input]) != 0;
-            }
+            return result;
         }
-        return result;
-    }
-    if (input == 10) {
-        return joy->lX;
-    }
-    if (input == 11) {
-        return joy->lY;
-    }
-    if (input == 12) {
-        return joy->lZ;
+        if (input == 10) {
+            return joy->lX;
+        }
+        if (input == 11) {
+            return joy->lY;
+        }
+        if (input == 12) {
+            return joy->lZ;
+        }
     }
     return 0;
 }

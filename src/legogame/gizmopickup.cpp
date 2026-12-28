@@ -738,9 +738,11 @@ extern "C" PICKUP *PickupCollision(GAMEOBJECT *object, PICKUP *pickups, float ra
         }
         if (!flat) {
             if (ridden) {
+                // Exact, but this spelling is a guess: the position through a pointer in one of the tests.
+                NUVEC *position = &object->collision_position;
                 float distance = object->collision_radius + radius;
                 if (!(NuVecXZDistSqr(&pickup->position, &object->collision_position, NULL) <= distance * distance) ||
-                    !(object->collision_position.y + object->bounds_half_height >= pickup->position.y - radius) ||
+                    !(position->y + object->bounds_half_height >= pickup->position.y - radius) ||
                     !(object->collision_position.y - object->bounds_half_height <= radius + pickup->position.y)) {
                     continue;
                 }

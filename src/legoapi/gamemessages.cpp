@@ -576,7 +576,7 @@ extern "C" void DrawGameMessages(void) {
             } else if (ratio < 0.25f) {
                 alpha = 0x80;
             } else if (ratio < 0.75f) {
-                fade = (1.0f - (ratio - 0.25f) * 2.0f) * 64.0f;
+                fade = (1.0f - ((ratio - 0.25f) * 2.0f)) * 64.0f;
                 alpha = (int)(fade + 64.0f);
             } else {
                 alpha = 0x40;
@@ -672,15 +672,16 @@ extern "C" void DrawGameMessages(void) {
                 dx = DRAGBOMBTARGETMSGDX;
                 dy = DRAGBOMBTARGETMSGDY;
             }
-            phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.25f) * 4.0f;
-            alpha = (int)((NU_SIN_LUT_F(phase * 65536.0f) * 0.2f + 0.8f) * message->alpha);
-            Text3DEx((unsigned char *)"\xc2\xa3", position.x, position.y + dy * scale, position.z, scale, scale, scale, 0, message->red,
+            float flash = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.25f);
+            phase = flash * 4.0f;
+            alpha = (int)(((NU_SIN_LUT_F(phase * 65536.0f) * 0.2f) + 0.8f) * message->alpha);
+            Text3DEx((unsigned char *)"\xc2\xa3", position.x, position.y + (dy * scale), position.z, scale, scale, scale, 0, message->red,
                      message->green, message->blue, alpha);
-            Text3DEx((unsigned char *)"\xc2\xac", position.x, position.y - dy * scale, position.z, scale, scale, scale, 0, message->red,
+            Text3DEx((unsigned char *)"\xc2\xac", position.x, position.y - (dy * scale), position.z, scale, scale, scale, 0, message->red,
                      message->green, message->blue, alpha);
-            Text3DEx((unsigned char *)">", position.x - dx * scale, position.y, position.z, scale, scale, scale, 0, message->red,
+            Text3DEx((unsigned char *)">", position.x - (dx * scale), position.y, position.z, scale, scale, scale, 0, message->red,
                      message->green, message->blue, alpha);
-            Text3DEx((unsigned char *)"<", position.x + dx * scale, position.y, position.z, scale, scale, scale, 0, message->red,
+            Text3DEx((unsigned char *)"<", position.x + (dx * scale), position.y, position.z, scale, scale, scale, 0, message->red,
                      message->green, message->blue, alpha);
         } else {
             char *text = message->text;
