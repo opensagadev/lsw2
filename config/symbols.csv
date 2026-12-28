@@ -2412,7 +2412,7 @@ address,symbol,size,ctype,unit
 0x004e6630,_AddGameDebrisMtx,136,,gameapi/gamelib/apiobject.c
 0x004e66c0,_AddGameDebrisMom,113,,gameapi/gamelib/apiobject.c
 0x004e6740,_SetAPIObjPlaySfxByIdFn,10,,gameapi/gamelib/apiobject.c
-0x004e6750,_AddAnimEffects,2305,,gameapi/gamelib/apiobject.c
+0x004e6750,_AddAnimEffects,2273,,gameapi/gamelib/apiobject.c
 0x004e7040,_APICharacterModelReset,120,,gameapi/gamelib/apiobject.c
 0x004e70c0,gameapi/gamelib/apiobject.c:_LoadAnimFromPAK,136,,
 0x004e7150,gameapi/gamelib/apiobject.c:_LoadAnim,137,,
@@ -2479,7 +2479,7 @@ address,symbol,size,ctype,unit
 0x004ebaa0,_SetCutVolume,10,,gameapi/gamelib/audio.c
 0x004ebab0,_ResetPreSeek,58,,gameapi/gamelib/audio.c
 0x004ebaf0,_MusicPreSeek,363,,gameapi/gamelib/audio.c
-0x004ebc60,_MusicSeekOffset,371,,gameapi/gamelib/audio.c
+0x004ebc60,_MusicSeekOffset,445,,gameapi/gamelib/audio.c
 0x004ebe20,_SoundStopMusic,130,,gameapi/gamelib/audio.c
 0x004ebeb0,_SoundKillAll,20,,gameapi/gamelib/audio.c
 0x004ebed0,_PlayingCutMusic,74,,gameapi/gamelib/audio.c
@@ -2698,7 +2698,7 @@ address,symbol,size,ctype,unit
 0x00503f10,_AddVariableShotDebrisEffect,71,,gameapi/gamelib/debris.c
 0x00503f60,_AddDebrisEffect,985,,gameapi/gamelib/debris.c
 0x00504340,_DebrisPopulateInstance,589,,gameapi/gamelib/debris.c
-0x00504590,_DebrisDraw,1121,,gameapi/gamelib/debris.c
+0x00504590,_DebrisDraw,1130,,gameapi/gamelib/debris.c
 0x00504a10,_DebrisProcessTriggers,612,,gameapi/gamelib/debris.c
 0x00504c80,_DebrisReAllocPending,55,,gameapi/gamelib/debris.c
 0x00504cc0,_DebrisProcessGeneration,2073,,gameapi/gamelib/debris.c
@@ -2743,7 +2743,7 @@ address,symbol,size,ctype,unit
 0x00507e80,gameapi/ai/aisys/aiscript.c:_AIScriptParseCommands,112,,
 0x00507ef0,gameapi/ai/aisys/aiscript.c:_xDeriveFromScript,338,,
 0x00508050,gameapi/ai/aisys/aiscript.c:_xRefScript,636,,
-0x005082d0,gameapi/ai/aisys/aiscript.c:_AIScriptCopyState,1490,,
+0x005082d0,gameapi/ai/aisys/aiscript.c:_AIScriptCopyState,1488,,
 0x005088a0,gameapi/ai/aisys/aiscript.c:_AIScriptBuildDerivedScript,430,,
 0x00508a50,_AIScriptFindRefScripts,446,,gameapi/ai/aisys/aiscript.c
 0x00508c10,_AIScriptInitConditions,376,,gameapi/ai/aisys/aiscript.c
@@ -3680,7 +3680,7 @@ address,symbol,size,ctype,unit
 0x0053f5b0,_GetButtonIconString,489,,gameapi/gui/gamemenu/apiinput.c
 0x0053f7a0,_PcPadFirstInput,376,,gameapi/gui/gamemenu/apiinput.c
 0x0053f920,_PcCtlPollKey,359,,gameapi/gui/gamemenu/apiinput.c
-0x0053fa90,_FUN_0053fa90,1748,,gameapi/gui/gamemenu/apiinput.c
+0x0053fa90,_FUN_0053fa90,1735,,gameapi/gui/gamemenu/apiinput.c
 0x00540160,gameapi/gui/gamemenu/nuconfig.c:_NuConfigReadToken,137,,
 0x005401f0,gameapi/gui/gamemenu/nuconfig.c:_NuConfigParseKey,324,,
 0x00540340,_ConfigRestoreDefaults,24,,gameapi/gui/gamemenu/nuconfig.c
@@ -6120,6 +6120,7 @@ address,symbol,size,ctype,unit
 0x005aa0c0,_PCSetQualityLevel,77,,nu2api/nuwin32/d3dCore.cpp
 0x005aa110,?FUN_005aa110@@YAHXZ,10,,nu2api/nuwin32/d3dCore.cpp
 0x005aa120,?FUN_005aa120@@YAXH@Z,17,,nu2api/nuwin32/d3dCore.cpp
+0x005aa120,_FUN_005aa120,,,
 0x005aa140,?FUN_005aa140@@YAHXZ,10,,nu2api/nuwin32/d3dCore.cpp
 0x005aa140,_FUN_005aa140,,,
 0x005aa150,?FUN_005aa150@@YAXPAM0@Z,533,,nu2api/nuwin32/d3dCore.cpp
@@ -12475,6 +12476,7 @@ address,symbol,size,ctype,unit
 0x0064fda8,_debrischunksglass,4,,gameapi/gamelib/debris.c
 0x0064fdb0,_EDPP_MAX_DMADEBTYPES,4,,gameapi/gamelib/debris.c
 0x0064fdb4,gameapi/gamelib/debris.c:_debrisseed,4,,
+0x0064fdb8,gameapi/gamelib/debris.c:_DebrisSuspendDrawObjectSwitch,4,,
 0x0064fdbc,_debris_thinning_level,4,,gameapi/gamelib/debris.c
 0x0064fdc0,_debris_detail_level,4,,gameapi/gamelib/debris.c
 0x0064fdc4,_gensorttab,,,
@@ -12604,6 +12606,7 @@ address,symbol,size,ctype,unit
 0x006511b0,_edbits_particle_char_page,4,,gameapi/gamelib/edbits.c
 0x006511b4,_edbits_particle_level_page,4,,gameapi/gamelib/edbits.c
 0x006511b8,_g_unk006511b8,4,,gameapi/gamelib/edbits.c
+0x006511bc,_edbits_editor_enabled,,,
 0x006511c0,_edblack,16,,gameapi/gamelib/edbits.c
 0x006511d0,_edgrey,16,,gameapi/gamelib/edbits.c
 0x006511e0,_eddarkred,16,,gameapi/gamelib/edbits.c
@@ -12639,6 +12642,7 @@ address,symbol,size,ctype,unit
 0x0065263c,_PcCtlBlank1,,,
 0x00652660,_PcCtlBlank2,36,,gameapi/gui/gamemenu/apiinput.c
 0x006526e8,_PcNoKeyName,,,
+0x006526ec,gameapi/gui/gamemenu/apiinput.c:_PcCtlMousePlayerSaved,4,,
 0x00653030,_NuConfigDeviceNames,,,
 0x00653048,_NuConfigKeyNames,,,
 0x00653530,_NuConfigControlNames,,,
@@ -13755,7 +13759,7 @@ address,symbol,size,ctype,unit
 0x00683c6c,gameapi/gamelib/newterr.c:_TerImpactData,4,,
 0x00683c70,gameapi/gamelib/debris.c:_debrisv1,4,,
 0x00683c74,gameapi/gamelib/debris.c:_debrisu1,4,,
-0x00683c78,_g_unk00683c78,4,,gameapi/gamelib/debris.c
+0x00683c78,gameapi/gamelib/debris.c:_DebrisCutSceneMode,4,,
 0x00683c7c,_globaltime,4,,gameapi/gamelib/debris.c
 0x00683c80,_panelglobaltime,4,,gameapi/gamelib/debris.c
 0x00683c84,_renderglobaltime,4,,gameapi/gamelib/debris.c
@@ -13776,6 +13780,7 @@ address,symbol,size,ctype,unit
 0x00683cc8,_forced_debris_thinning,4,,gameapi/gamelib/debris.c
 0x00683ccc,gameapi/gamelib/debris.c:_debris_sort_this_stack,4,,
 0x00683cd0,gameapi/gamelib/debris.c:_debris_update_this_stack,4,,
+0x00683cd4,gameapi/gamelib/debris.c:_debris_draw_toggle,4,,
 0x00683cd8,gameapi/gamelib/debris.c:?count1@?1??DebrisCleanUpDmaDebTypeTables@@9@9,4,,
 0x00683cdc,gameapi/gamelib/debris.c:_debris_copy_mtl,4,,
 0x00683ce0,gameapi/gamelib/debris.c:_debris_initialised,4,,
@@ -14009,6 +14014,7 @@ address,symbol,size,ctype,unit
 0x00684ac8,_edbits_base_terrain,4,,gameapi/gamelib/edbits.c
 0x00684acc,_edbits_particle_general_page,4,,gameapi/gamelib/edbits.c
 0x00684ad0,_edbits_anim_page,4,,gameapi/gamelib/edbits.c
+0x00684ad4,_edbits_editmode,,,
 0x00684ad8,_edbits_part_general_page,4,,gameapi/gamelib/edbits.c
 0x00684ae0,_edbits_types_error,,,
 0x00684af4,_edbits_override_backups,,,
@@ -14215,6 +14221,9 @@ address,symbol,size,ctype,unit
 0x006868d8,_PcInputCur2,,,
 0x00686938,_PcCtlRow,96,,gameapi/gui/gamemenu/apiinput.c
 0x00686998,_PcCtlNamePtrs2,96,,gameapi/gui/gamemenu/apiinput.c
+0x006869f8,gameapi/gui/gamemenu/apiinput.c:_PcCtlOldRow,4,,
+0x006869fc,gameapi/gui/gamemenu/apiinput.c:_PcCtlOldPad1,4,,
+0x00686a00,gameapi/gui/gamemenu/apiinput.c:_PcCtlOldPad2,4,,
 0x00686a08,_PcButtonText,,,
 0x00686a88,gameapi/gui/gamemenu/apiinput.c:_PcCtlPlayer,4,,
 0x00686a8c,gameapi/gui/gamemenu/apiinput.c:_PcCtlWaiting,4,,
@@ -15470,11 +15479,13 @@ address,symbol,size,ctype,unit
 0x03739aa0,_PcInputDefaults,,,
 0x03739ce0,_PcCtlMouseKeyB,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739ce4,_PcPadKeyNames,,,
+0x03739ce8,_PcCtlNewMask2,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739cf0,_PcCtlPad1,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739cf4,_PcCtlPad2,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739cf8,_PcControlUsed,,,
 0x03739cfc,_PcCtlNames1,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739d00,_g_unk03739d00,,,
+0x03739d04,_PcCtlNewMask1,4,,gameapi/gui/gamemenu/apiinput.c
 0x03739d08,_g_unk03739d08,,,
 0x03739d0c,_g_unk03739d0c,,,
 0x03739d10,_g_unk03739d10,,,

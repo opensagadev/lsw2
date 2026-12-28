@@ -487,6 +487,8 @@ void APIObjectCollisions(int count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
     NUVEC *second_min;
     NUVEC *second_max;
     NUVEC *first_position;
+    GAMEOBJECT *first_object;
+    GAMEOBJECT *second_object;
     NUVEC *second_position;
     float dx;
     float dy;
@@ -507,16 +509,19 @@ void APIObjectCollisions(int count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
                 (((u64)1 << (*first)->object_id) & (*second)->collision_exclusion_mask) == 0 &&
                 !(first_min->x > second_max->x || first_max->x < second_min->x || first_min->z > second_max->z ||
                   first_max->z < second_min->z || first_min->y > second_max->y || first_max->y < second_min->y)) {
+                first_object = *first;
+                second_object = *second;
                 first_position = &(*first)->collision_position;
                 dx = second_position->x - first_position->x;
                 dy = second_position->y - first_position->y;
                 dz = second_position->z - first_position->z;
-                if ((*first)->bounds_radius != (*first)->bounds_half_height || (*second)->bounds_radius != (*second)->bounds_half_height) {
-                    dy = ((*second)->bounds_radius + (*first)->bounds_radius) /
-                         ((*second)->bounds_half_height + (*first)->bounds_half_height) * dy;
+                if (first_object->bounds_radius != first_object->bounds_half_height ||
+                    second_object->bounds_radius != second_object->bounds_half_height) {
+                    dy = ((*first)->bounds_radius + (*second)->bounds_radius) /
+                         (second_object->bounds_half_height + first_object->bounds_half_height) * dy;
                 }
                 distance_squared = dx * dx + dy * dy + dz * dz;
-                radius = (*second)->bounds_radius + (*first)->bounds_radius;
+                radius = (*first)->bounds_radius + (*second)->bounds_radius;
                 if (radius * radius > distance_squared) {
                     collide((APIOBJECT *)*first, (APIOBJECT *)*second);
                     continue;
@@ -674,6 +679,7 @@ void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(int, NUVEC *)) {
 void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *character_data, ANIMPACKET *packet, NUMTX *locator_matrices,
                     GAMEOBJECT *object, CHARACTER_EFFECT_CONFIG *effects, int paused, float frame_time,
                     void (*footprint_callback)(void *, GAMEOBJECT *, int, int), APIDEBRISSYS *debris_sys) {
+    int in_time;
     int animation_id;
     float animation_time;
     int locator;
@@ -735,40 +741,37 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, CHARACTERDATA *character_data
             continue;
         }
 
-        if ((effects->flags & CHAREFFECT_TIMING_CONSTANT) == 0) {
-            if ((effects->flags & CHAREFFECT_TIMING_BETWEEN) != 0) {
-                if (effects->frame[1] > 1.0f && effects->frame[1] < effects->frame[0]) {
-                    if (!(animation_time >= effects->frame[0]) && !(animation_time <= effects->frame[1])) {
-                        continue;
-                    }
-                } else {
-                    if (!(animation_time >= effects->frame[0])) {
-                        continue;
-                    }
-                    if (!(effects->frame[1] <= 1.0f || (effects->frame[1] > effects->frame[0] && animation_time <= effects->frame[1]))) {
-                        continue;
-                    }
+        in_time = 0;
+        if ((effects->flags & CHAREFFECT_TIMING_CONSTANT) != 0) {
+            in_time = 1;
+        } else if ((effects->flags & CHAREFFECT_TIMING_BETWEEN) != 0) {
+            if (effects->frame[1] > 1.0f && effects->frame[1] < effects->frame[0]) {
+                if (animation_time >= effects->frame[0] || animation_time <= effects->frame[1]) {
+                    in_time = 1;
                 }
-            } else if ((packet->flags & 8) == 0) {
-                if (animation_time > effects->frame[0]) {
-                    if (!(packet->previous_time <= effects->frame[0] ||
-                          ((packet->flags & 2) != 0 && packet->previous_time > animation_time))) {
-                        continue;
-                    }
-                } else if (!((packet->flags & 2) != 0 && packet->previous_time > animation_time &&
-                             packet->previous_time <= effects->frame[0])) {
-                    continue;
-                }
-            } else {
-                if (animation_time < effects->frame[0]) {
-                    if (!(packet->previous_time >= effects->frame[0])) {
-                        continue;
-                    }
-                } else if (!((packet->flags & 2) != 0 && packet->previous_time < animation_time &&
-                             packet->previous_time >= effects->frame[0])) {
-                    continue;
-                }
+            } else if (animation_time >= effects->frame[0] &&
+                       (effects->frame[1] <= 1.0f || (effects->frame[1] > effects->frame[0] && animation_time <= effects->frame[1]))) {
+                in_time = 1;
             }
+        } else if ((packet->flags & 8) == 0) {
+            if (animation_time > effects->frame[0]) {
+                if (packet->previous_time <= effects->frame[0] || ((packet->flags & 2) != 0 && packet->previous_time > animation_time)) {
+                    in_time = 1;
+                }
+            } else if ((packet->flags & 2) != 0 && packet->previous_time > animation_time && packet->previous_time <= effects->frame[0]) {
+                in_time = 1;
+            }
+        } else {
+            if (animation_time < effects->frame[0]) {
+                if (packet->previous_time >= effects->frame[0]) {
+                    in_time = 1;
+                }
+            } else if ((packet->flags & 2) != 0 && packet->previous_time < animation_time && packet->previous_time >= effects->frame[0]) {
+                in_time = 1;
+            }
+        }
+        if (!in_time) {
+            continue;
         }
         position.z = position.y = position.x = 0.0f;
         locator_count = 0;

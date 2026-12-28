@@ -1057,6 +1057,9 @@ void FUN_0053fa90(MENU *menu) {
     int value;
     int key;
     int key1;
+    unsigned int new2;
+    unsigned int new1;
+    PADCAPS *caps2;
     int key2;
 
     last = menu->y_max - 1;
@@ -1069,16 +1072,18 @@ void FUN_0053fa90(MENU *menu) {
     PcCtlPad1 = NuPCReadPadValues(0);
     PcCtlPad2 = NuPCReadPadValues(1);
     PcCtlCaps1 = NuPCReadPadCaps(0);
-    PcCtlCaps2 = NuPCReadPadCaps(1);
-    PcCtlNewMask1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
-    PcCtlNewMask2 = PcPadMask(PcCtlPad2, PcCtlCaps2);
-    PcCtlMouseKeyA = key1 = PcPadFirstInput(PcCtlPad1, PcCtlCaps1, PcCtlPadMask1 & PcCtlNewMask1);
-    key2 = PcPadFirstInput(PcCtlPad2, PcCtlCaps2, PcCtlPadMask2 & PcCtlNewMask2);
-    if ((1 << key1 & PcCtlPadMask1 & PcCtlNewMask1 & 0xf0ff) != 0) {
+    PcCtlCaps2 = caps2 = NuPCReadPadCaps(1);
+    PcCtlNewMask1 = new1 = PcPadMask(PcCtlPad1, PcCtlCaps1);
+    PcCtlNewMask2 = new2 = PcPadMask(PcCtlPad2, caps2);
+    // Exact, but this spelling is a guess: which of the new values have a local
+    PcCtlMouseKeyA = PcPadFirstInput(PcCtlPad1, PcCtlCaps1, PcCtlPadMask1 & new1);
+    key1 = PcCtlMouseKeyA;
+    key2 = PcPadFirstInput(PcCtlPad2, caps2, PcCtlPadMask2 & new2);
+    if ((1 << PcCtlMouseKeyA & PcCtlPadMask1 & new1 & 0xf0ff) != 0) {
         key1 = -1;
     }
     PcCtlMouseKeyA = key1;
-    if ((1 << key2 & PcCtlPadMask2 & PcCtlNewMask2 & 0xf0ff) != 0) {
+    if ((1 << key2 & PcCtlPadMask2 & new2 & 0xf0ff) != 0) {
         key2 = -1;
     }
     PcCtlMouseKeyB = key2;
@@ -1192,9 +1197,9 @@ void FUN_0053fa90(MENU *menu) {
             }
             PCSetConfigValue(7, PcMousePlayer);
         } else {
+            PcCtlMousePlayerSaved = PcMousePlayer;
             *PcInputSrc1 = PcInputCur1;
             *PcInputSrc2 = PcInputCur2;
-            PcCtlMousePlayerSaved = PcMousePlayer;
             BackupMenu();
         }
     }
@@ -1223,10 +1228,18 @@ void FUN_0053fa90(MENU *menu) {
     }
     if (NuKeyboard_db(0x3d) != 0) {
         if (PcCtlPlayer == 0) {
-            PcInputCur1 = *(NUCONFIGSETTINGS *)(PCGetKeyFlag(0) != 0 ? PcInputDefaults[2] : PcInputDefaults[0]);
+            if (PCGetKeyFlag(0) == 0) {
+                PcInputCur1 = *(NUCONFIGSETTINGS *)PcInputDefaults[0];
+            } else {
+                PcInputCur1 = *(NUCONFIGSETTINGS *)PcInputDefaults[2];
+            }
         }
         if (PcCtlPlayer == 1) {
-            PcInputCur2 = *(NUCONFIGSETTINGS *)(PCGetKeyFlag(1) != 0 ? PcInputDefaults[3] : PcInputDefaults[1]);
+            if (PCGetKeyFlag(1) == 0) {
+                PcInputCur2 = *(NUCONFIGSETTINGS *)PcInputDefaults[1];
+            } else {
+                PcInputCur2 = *(NUCONFIGSETTINGS *)PcInputDefaults[3];
+            }
         }
         if (PcMousePlayer == PcCtlPlayer + 1) {
             PcMousePlayer = 0;

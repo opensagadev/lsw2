@@ -773,17 +773,20 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buff, VARIPTR 
     AISTATE *aistate = NULL;
     AICONDITION *source_condition;
     AICONDITION *aicondition;
+    AICONDITION *ref_condition;
     AIACTION *source_action;
     AIACTION *aiaction;
     AIREFSCRIPT *source_ref;
     AIREFSCRIPT *refscript;
     int i;
+    NULISTHDR *list;
 
     aistate = AIScriptAlloc(buff, endbuff, sizeof(AISTATE));
     if (aistate != NULL) {
         aistate->name = AIScriptCopyString(source_state->name, buff, endbuff);
-        for (source_condition = (AICONDITION *)NuListGetHead(&source_state->conditions); source_condition != NULL;
-             source_condition = (AICONDITION *)NuListGetNext(&source_state->conditions, &source_condition->lnk)) {
+        list = &source_state->conditions;
+        for (source_condition = (AICONDITION *)NuListGetHead(list); source_condition != NULL;
+             source_condition = (AICONDITION *)NuListGetNext(list, &source_condition->lnk)) {
             aicondition = AIScriptAlloc(buff, endbuff, sizeof(AICONDITION));
             if (aicondition != NULL) {
                 aicondition->param = source_condition->param;
@@ -820,20 +823,20 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buff, VARIPTR 
                 refscript->returnstatename = AIScriptCopyString(source_ref->returnstatename, buff, endbuff);
                 refscript->checkglobalscripts = source_ref->checkglobalscripts;
                 refscript->checklevelscripts = source_ref->checklevelscripts;
-                for (source_condition = (AICONDITION *)NuListGetHead(&source_ref->conditions); source_condition != NULL;
-                     source_condition = (AICONDITION *)NuListGetNext(&source_ref->conditions, &source_condition->lnk)) {
+                for (ref_condition = (AICONDITION *)NuListGetHead(&source_ref->conditions); ref_condition != NULL;
+                     ref_condition = (AICONDITION *)NuListGetNext(&source_ref->conditions, &ref_condition->lnk)) {
                     aicondition = AIScriptAlloc(buff, endbuff, sizeof(AICONDITION));
                     if (aicondition != NULL) {
-                        aicondition->param = source_condition->param;
-                        aicondition->type = source_condition->type;
-                        aicondition->paramix = source_condition->paramix;
-                        aicondition->_and = source_condition->_and;
-                        aicondition->useparamix = source_condition->useparamix;
-                        aicondition->arg = AIScriptCopyString(source_condition->arg, buff, endbuff);
-                        aicondition->varg = source_condition->varg;
-                        aicondition->conditiondef = source_condition->conditiondef;
-                        aicondition->nextstatename = AIScriptCopyString(source_condition->nextstatename, buff, endbuff);
-                        aicondition->nextstate = source_condition->nextstate;
+                        aicondition->param = ref_condition->param;
+                        aicondition->type = ref_condition->type;
+                        aicondition->paramix = ref_condition->paramix;
+                        aicondition->_and = ref_condition->_and;
+                        aicondition->useparamix = ref_condition->useparamix;
+                        aicondition->arg = AIScriptCopyString(ref_condition->arg, buff, endbuff);
+                        aicondition->varg = ref_condition->varg;
+                        aicondition->conditiondef = ref_condition->conditiondef;
+                        aicondition->nextstatename = AIScriptCopyString(ref_condition->nextstatename, buff, endbuff);
+                        aicondition->nextstate = ref_condition->nextstate;
                         NuListAppend(&refscript->conditions, &aicondition->lnk);
                     }
                 }
@@ -1049,7 +1052,14 @@ void AIScriptProcessorInit(AISYS *aisys, AIPACKET *ai, AISCRIPTPROCESS *processo
             }
             if (startstate != NULL || (startstatename != NULL && (startstate = AIStateFind(startstatename, aiscript)) != NULL) ||
                 (processor->aiscript != NULL && (startstate = AIStateFind("Base", processor->aiscript)) != NULL)) {
-                AIScriptSetState(processor, startstate);
+                // Exact, but this spelling is a guess: AIScriptSetState stores in the other order
+                if (startstate != NULL) {
+                    processor->paramstack[0].firsttimestate = 1;
+                    processor->new_aistate = NULL;
+                    processor->aiactionlnk = NULL;
+                    processor->aistate = startstate;
+                    AIScriptNextAction(processor);
+                }
             }
         }
         processor->interrupt_priority = 0;

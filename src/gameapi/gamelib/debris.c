@@ -77,7 +77,6 @@ debkeydatatype *debris_keystack;
 int debris_render_group;
 
 int forced_debris_thinning;
-int g_unk00683c78;
 
 static int DebrisCutSceneMode;
 
@@ -2304,7 +2303,7 @@ void DebrisSetThinningLevel(float level) {
 }
 
 void DebrisSetForcedThinning(int forced) {
-    g_unk00683c78 = forced;
+    DebrisCutSceneMode = forced;
 }
 
 /* Emits a particle at a random point of the sphere (scaled by variable_start),
@@ -2449,6 +2448,7 @@ uv1deb *GenDebIndexBounceY(debkeydatatype *current_deb_key, debinftype *debinfo,
 /* Like GenDebIndexBounceY, but off a vertical plane (turned by refroty, refoff
  * away). */
 uv1deb *GenDebIndexBounceXZ(debkeydatatype *current_deb_key, debinftype *debinfo, float emittime) {
+    NUVEC *velocity; // Exact, but this spelling is a guess: the two speeds are read through a pointer
     uv1deb *deb;
     uv1debdata *chunk;
     NUVEC vec;
@@ -2491,9 +2491,10 @@ uv1deb *GenDebIndexBounceXZ(debkeydatatype *current_deb_key, debinftype *debinfo
     deb->mz = vec.z;
     NuVecRotateY(&normal, &normal, current_deb_key->refroty);
     NuVecScale(&onplane, &normal, current_deb_key->refoff);
-    endpos.x = (debinfo->etime * deb->mx) + deb->x;
+    velocity = (NUVEC *)&deb->mx;
+    endpos.x = (debinfo->etime * velocity->x) + deb->x;
     endpos.y = 0.0f;
-    endpos.z = (deb->mz * debinfo->etime) + deb->z;
+    endpos.z = (velocity->z * debinfo->etime) + deb->z;
     NuVecSub(&d0, &onplane, (NUVEC *)deb);
     NuVecSub(&d1, &onplane, &endpos);
     dot0 = (d0.x * normal.x) + (d0.z * normal.z);
@@ -3295,13 +3296,12 @@ void DebrisDraw(int pause, int which) {
     int varkeyflag;
     debinftype *dt;
     debkeydatatype *dk;
-    int t;
     particlechunkrendertype *ChunkToRender;
     int renderedDebrisThisPass;
     float ltime;
     float dist;
 
-    renderedDebrisThisPass = varkeyflag = 0;
+    renderedDebrisThisPass = 0;
     _NuTimeBarSlotBegin(0, 12, "deb");
     DebMat[7]->tid = debris_rt;
     ChunkToRender = ParticleChunkRenderStack[which];
@@ -3326,6 +3326,7 @@ void DebrisDraw(int pause, int which) {
             }
             drawflag = 1;
             if (dk != NULL) {
+                varkeyflag = 0;
                 for (j = 0; j < 8; j++) {
                     if (dt->variable_key[j] != -1 && &debkeydata[dt->variable_key[j]] == dk) {
                         varkeyflag = 1;
@@ -3408,7 +3409,7 @@ void DebrisDraw(int pause, int which) {
                 NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
                                 DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 4, dt->distortx, dt->distorty, dt->cutoff, dt->camcutoff);
             } else if (dt->repeatflag != 0) {
-                NuPartSetRepeatBox(&dt->repeatbox);
+                NuRndrSetDebBox(&dt->repeatbox);
                 NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
                                 DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 6, dt->distortx, dt->distorty, dt->cutoff, dt->camcutoff);
             } else {
@@ -3417,7 +3418,6 @@ void DebrisDraw(int pause, int which) {
             }
         next_chunk:
             ChunkToRender = ChunkToRender->next;
-            varkeyflag = 0;
         } while (ChunkToRender != NULL);
         if (renderedDebrisThisPass) {
             debris_draw_toggle = debris_draw_toggle == 0;

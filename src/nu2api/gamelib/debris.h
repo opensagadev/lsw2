@@ -366,7 +366,7 @@ void NuPartDrawChunk(void *chunk, PartHeader *hdr, NUMTL *mtl, float ltime, NUMT
                      float cutoff, float camcutoff);
 uv1deb *NuPartDrawBatch(int qwc, void *start, PartHeader *hdr, NUMTL *mtl, float ltime, NUMTX *mtx, float distortx, float distorty,
                         int mode, float camcutoff);
-void NuPartSetRepeatBox(NUVEC *box);
+void NuRndrSetDebBox(NUVEC *box);
 
 typedef struct debrisvtx_s {
     NUVEC pos;

@@ -769,6 +769,9 @@ void MusicPreSeek(int Sfx) {
 }
 
 void MusicSeekOffset(int Sfx, float Offset) {
+    int vol;
+    int stream;
+
     if (Offset < 0.0f) {
         Offset = Music.PreSeekStartPoint;
     }
@@ -795,7 +798,16 @@ void MusicSeekOffset(int Sfx, float Offset) {
             Music.SeekNotDone = 0;
             Music.CurPlayCnt = 0;
             Music.CutSound[Music.CurStream] = 0;
-            PlayAMusicOffset(Music.CurStream, Sfx, (int)((float)g_music[Sfx].ID * MusicVolume), 1, Offset);
+            vol = (int)((float)g_music[Sfx].ID * MusicVolume);
+            stream = Music.CurStream;
+            if (NOSOUND == 0 && NOMUSIC == 0) {
+                NuSoundStopStereoStream(stream);
+                NuSoundPlayStereoV(NUSOUNDPLAYTOK_STEREOSTREAM, stream, NUSOUNDPLAYTOK_SAMPLE, Sfx, NUSOUNDPLAYTOK_VOL, vol,
+                                   NUSOUNDPLAYTOK_STARTOFFSET, Offset, NUSOUNDPLAYTOK_PAUSED, NUSOUNDPLAYTOK_END);
+                NuSoundUpdate();
+                Music.CurSeekChan = stream;
+                Music.CurPlayCnt = 0;
+            }
         }
     }
 }
