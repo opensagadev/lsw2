@@ -130,10 +130,9 @@ void NuVecAddScale(NUVEC *v, NUVEC *v0, NUVEC *v1, float k) {
 }
 
 __inline void NuVecCross(NUVEC *v, NUVEC *v0, NUVEC *v1) {
-    float y = v0->z * v1->x - v0->x * v1->z;
-    float z = v0->x * v1->y - v0->y * v1->x;
-
-    v->x = v0->y * v1->z - v0->z * v1->y;
+    float y = (v0->z * v1->x) - (v0->x * v1->z);
+    float z = (v0->x * v1->y) - (v0->y * v1->x);
+    v->x = (v0->y * v1->z) - (v0->z * v1->y);
     v->y = y;
     v->z = z;
 }
@@ -345,10 +344,10 @@ float NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
 
     if (d != NULL) {
         NuVecSub(d, v0, v1);
-        return NuVecMag(d);
+        return (NuVecMag(d));
     } else {
         NuVecSub(&dist, v0, v1);
-        return NuVecMag(&dist);
+        return (NuVecMag(&dist));
     }
 }
 
@@ -360,13 +359,12 @@ float NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
         d->x = v0->x - v1->x;
         d->y = 0.0f;
         d->z = v0->z - v1->z;
-        x = d->x;
-        z = d->z;
+        return (NuFsqrt(d->x * d->x + d->z * d->z));
     } else {
         x = v0->x - v1->x;
         z = v0->z - v1->z;
     }
-    return NuFsqrt(x * x + z * z);
+    return (NuFsqrt(x * x + z * z));
 }
 
 int NuLineLineIntersect(NUVEC *p0, NUVEC *v0, NUVEC *p1, NUVEC *v1, float *s, float *t) {

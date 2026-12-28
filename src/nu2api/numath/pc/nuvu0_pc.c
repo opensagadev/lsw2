@@ -77,12 +77,12 @@ void NuMtxSetRotationXYVU0(NUMTX *m, NUANGVEC *a) {
     m->_01 = cy * sz;
     m->_02 = -sy;
     m->_03 = 0.0f;
-    m->_10 = sx * sy * cz - cx * sz;
-    m->_11 = sx * sy * sz + cx * cz;
+    m->_10 = (sx * sy * cz) - (cx * sz);
+    m->_11 = (sx * sy * sz) + (cx * cz);
     m->_12 = sx * cy;
     m->_13 = 0.0f;
-    m->_20 = cx * sy * cz + sx * sz;
-    m->_21 = cx * sy * sz - sx * cz;
+    m->_20 = (cx * sy * cz) + (sx * sz);
+    m->_21 = (cx * sy * sz) - (sx * cz);
     m->_22 = cx * cy;
     m->_23 = 0.0f;
     m->_30 = 0.0f;

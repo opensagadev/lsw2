@@ -307,5 +307,5 @@ float NuPowFast(float x, float y) {
     if (x == 0.0f) {
         return 0.0f;
     }
-    return NuExp10(NuLog10(x) * y);
+    return (NuExp10(NuLog10(x) * y));
 }

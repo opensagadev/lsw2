@@ -5489,8 +5489,8 @@ address,symbol,size,ctype,unit
 0x00590bd0,_NuVecLerp,69,,nu2api/numath/nuvec.c
 0x00590c20,_BoundingBoxToLine,1102,,nu2api/numath/nuvec.c
 0x00591070,_NuVecMag,45,,nu2api/numath/nuvec.c
-0x005910a0,_NuVecDist,137,,nu2api/numath/nuvec.c
-0x00591120,_NuVecXZDist,93,,nu2api/numath/nuvec.c
+0x005910a0,_NuVecDist,120,,nu2api/numath/nuvec.c
+0x00591120,_NuVecXZDist,87,,nu2api/numath/nuvec.c
 0x00591180,_NuLineLineIntersect,321,,nu2api/numath/nuvec.c
 0x005912d0,_NuTrigInit,37,,nu2api/numath/nutrig.c
 0x00591300,_fxyd,81,,nu2api/numath/nutrig.c
@@ -5507,7 +5507,7 @@ address,symbol,size,ctype,unit
 0x00591930,_NuLog10,329,,nu2api/numath/nutrig.c
 0x00591a80,_NuExp10,302,,nu2api/numath/nutrig.c
 0x00591bb0,_NuAtan2,34,,nu2api/numath/nutrig.c
-0x00591be0,_NuPowFast,50,,nu2api/numath/nutrig.c
+0x00591be0,_NuPowFast,52,,nu2api/numath/nutrig.c
 0x00591c20,_NuMtxSetRotateXYZVU0,5,,nu2api/numath/pc/nuvu0_pc.c
 0x00591c30,_NuVec4MtxTransformHVU0,5,,nu2api/numath/pc/nuvu0_pc.c
 0x00591c40,_NuMtxScaleVU0,5,,nu2api/numath/pc/nuvu0_pc.c

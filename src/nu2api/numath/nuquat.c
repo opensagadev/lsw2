@@ -64,7 +64,7 @@ void NuQuatToMtx(NUQUAT *q, NUMTX *m) {
     w_sq = q->w * q->w;
     x_sq = q->x * q->x;
     y_sq = q->y * q->y;
-    z_sq = q->z * q->z;
+    z_sq = (q->z * q->z);
 
     xy_times_2 = (q->x * q->y) + (q->x * q->y);
     xz_times_2 = (q->x * q->z) + (q->x * q->z);
