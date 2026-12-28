@@ -30,6 +30,8 @@ extern "C" {
 /* The matrix the batch's particles are placed with. */
 NUMTX debris_mtx;
 
+static int debris_nbatches = 0;
+
 static float debris_zclip_div = 2.0f;
 static float debris_gravity_scale = 1.89f;
 

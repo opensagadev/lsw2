@@ -622,22 +622,23 @@ void NuMtlSetRenderPlane(NUMTL *mtl, int renderplane) {
 
 void NuMtlSetRenderPlaneOrder(int renderplane, int order) {
     int ix;
+    int i;
 
     ix = render_plane_ix[renderplane];
     if (order > ix) {
-        for (; ix != order; ix++) {
-            render_plane_order[ix] = render_plane_order[ix + 1];
-            render_plane_ix[render_plane_order[ix]] = ix;
+        for (i = ix; i != order; i++) {
+            render_plane_order[i] = render_plane_order[i + 1];
+            render_plane_ix[render_plane_order[i]] = i;
         }
-        render_plane_order[ix] = renderplane;
-        render_plane_ix[renderplane] = ix;
+        render_plane_order[i] = renderplane;
+        render_plane_ix[renderplane] = i;
     } else if (order < ix) {
-        for (; ix != order; ix--) {
-            render_plane_order[ix] = render_plane_order[ix - 1];
-            render_plane_ix[render_plane_order[ix]] = ix;
+        for (i = ix; i != order; i--) {
+            render_plane_order[i] = render_plane_order[i - 1];
+            render_plane_ix[render_plane_order[i]] = i;
         }
-        render_plane_order[ix] = renderplane;
-        render_plane_ix[renderplane] = ix;
+        render_plane_order[i] = renderplane;
+        render_plane_ix[renderplane] = i;
     }
 }
 
@@ -1232,8 +1233,8 @@ void NuMtlRenderSorted(int first, int last) {
             }
         }
     }
-    for (i = first; i < last; i++) {
-        rlist_head[0][i] = NULL;
+    for (i = 0; i < last - first; i++) {
+        rlist_head[0][first + i] = NULL;
     }
 }
 

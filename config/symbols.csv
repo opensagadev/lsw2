@@ -4398,7 +4398,7 @@ address,symbol,size,ctype,unit
 0x005614f0,_NuMtlSetRenderStates,675,,nu2api/nu3d/pc/numtl.c
 0x005617a0,_NuMtlSet,22,,nu2api/nu3d/pc/numtl.c
 0x005617c0,_NuMtlReadEventSetHandler,30,,nu2api/nu3d/pc/numtl.c
-0x005617e0,_NuMtlRenderSorted,866,,nu2api/nu3d/pc/numtl.c
+0x005617e0,_NuMtlRenderSorted,868,,nu2api/nu3d/pc/numtl.c
 0x00561b50,_NuMtlCreateBuff,153,,nu2api/nu3d/pc/numtl.c
 0x00561bf0,_NuMtlCreateDefault,352,,nu2api/nu3d/pc/numtl.c
 0x00561d50,_NuMtlRelease,64,,nu2api/nu3d/pc/numtl.c
@@ -14279,7 +14279,7 @@ address,symbol,size,ctype,unit
 0x008f86a8,?debris_rt_texture@@3PAUIDirect3DTexture9@@A,4,,nu2api/gamelib/pc/debris_pc.cpp
 0x008f86ac,?debris_rt_surface@@3PAUIDirect3DSurface9@@A,4,,nu2api/gamelib/pc/debris_pc.cpp
 0x008f86b0,_debris_nverts,,,
-0x008f86b4,_debris_nbatches,,,
+0x008f86b4,nu2api/gamelib/pc/debris_pc.cpp:_debris_nbatches,4,,
 0x008f86b8,_debris_glass_used,,,
 0x008f86c0,_nuspecial_const_alpha_enabled,4,,nu2api/nu3d/nuspecial.c
 0x008f86c4,_nuspecial_const_tint_enabled,4,,nu2api/nu3d/nuspecial.c

@@ -391,7 +391,6 @@ extern "C" {
     extern DEBRISVTX debris_verts[1];
     extern DEBRISBATCH debris_batches[1];
     extern int debris_nverts;
-    extern int debris_nbatches;
     extern char debris_glass_used;
     extern float ed_camera_plane[4];
 #ifdef __cplusplus

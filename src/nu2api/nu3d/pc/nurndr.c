@@ -2373,6 +2373,8 @@ void NuRndrBurstObjEnd(void) {
     NURNDRITEM *item;
     NUMTX *mtxs;
     float *alphas;
+    NUMTX *src_mtxs;
+    float *src_alphas;
     int i;
 
     if (nurndr_burst_count != 0) {
@@ -2380,9 +2382,11 @@ void NuRndrBurstObjEnd(void) {
         mtxs = &nurndr_mtx_pool[g_unk00654574];
         g_unk0065457c -= nurndr_burst_count;
         alphas = &nurndr_alpha_pool[g_unk0065457c];
+        src_mtxs = nurndr_burst_mtx_base;
+        src_alphas = nurndr_burst_alpha_base;
         for (i = 0; i < nurndr_burst_count; i++) {
-            mtxs[i] = nurndr_burst_mtx_base[i];
-            alphas[i] = nurndr_burst_alpha_base[i];
+            mtxs[i] = src_mtxs[i];
+            alphas[i] = src_alphas[i];
         }
         for (geom = nurndr_burst_gobj->geom; geom != NULL; geom = geom->next) {
             if (g_unk00654578 != 0) {
@@ -2524,6 +2528,8 @@ int NuRndrGobjSkin(NUGOBJ *gobj, int njoints, NUMTX *wm) {
     NUVEC centre;
     float dist;
     NUMTX *mtxs;
+    NUMTX *dst;
+    NUMTX *src;
     int i;
 
     if (gobj->flags & 2) {
@@ -2541,8 +2547,10 @@ int NuRndrGobjSkin(NUGOBJ *gobj, int njoints, NUMTX *wm) {
     }
     g_unk00654574 -= njoints;
     mtxs = &nurndr_mtx_pool[g_unk00654574];
+    dst = mtxs;
+    src = wm;
     for (i = 0; i < njoints; i++) {
-        mtxs[i] = wm[i];
+        *dst++ = *src++;
     }
     for (geom = gobj->geom; geom != NULL; geom = geom->next) {
         if (g_unk00654578 != 0) {
