@@ -1129,8 +1129,8 @@ static int eduicbRenderColourPick(EDUIMENU *menu, EDUIITEM *item, int x, int y, 
     eduiRenderGradBox(x, y, w, h, 0.8333333f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
     NuRndrLine2di(x << 4, (int)((float)(int)(float)h * cp->y + (float)y) << 3, ((x + w) << 4) - 16, (int)((float)h * cp->y + (float)y) << 3,
                   0x80ffffff, uimtls[UIMTL_SOLID]);
-    NuRndrLine2di((int)((float)w * cp->x + (float)x) << 4, y << 3, (int)((float)w * cp->x + (float)x) << 4, ((y + h) << 3) - 8, 0x80ffffff,
-                  uimtls[UIMTL_SOLID]);
+    NuRndrLine2di((int)(((float)w * cp->x) + (float)x) << 4, y << 3, (int)(((float)w * cp->x) + (float)x) << 4, ((y + h) << 3) - 8,
+                  0x80ffffff, uimtls[UIMTL_SOLID]);
     h += y;
     h8 = w / 8;
     HSVtoRGB(cp->h, 1.0f, cp->v, &r, &g, &bl);
@@ -2028,11 +2028,13 @@ static unsigned int eduicbProcessTextPick(EDUIMENU *m, EDUIITEM *item, float fra
             tp->curpos++;
         }
         if ((pad->paddata_db & 0x80) && tp->curpos != 0) {
-            if (tp->buff[tp->curpos--] != 0) {
+            if (tp->buff[tp->curpos] != 0) {
+                tp->curpos--;
                 for (n = tp->curpos; n < 255; n++) {
                     tp->buff[n] = tp->buff[n + 1];
                 }
             } else {
+                tp->curpos--;
                 tp->buff[tp->curpos] = 0;
             }
         }

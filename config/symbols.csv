@@ -2359,7 +2359,7 @@ address,symbol,size,ctype,unit
 0x004def50,_AIPathFindNode,112,,gameapi/ai/aisys/aisys.c
 0x004defc0,_AIPAthFindPathCnx,190,,gameapi/ai/aisys/aisys.c
 0x004df080,_AIPathNodeUpdatePos,747,,gameapi/ai/aisys/aisys.c
-0x004df370,_WithinConnection,1375,,gameapi/ai/aisys/aisys.c
+0x004df370,_WithinConnection,1377,,gameapi/ai/aisys/aisys.c
 0x004df8e0,_AISysFindRoute,148,,gameapi/ai/aisys/aisys.c
 0x004df980,_AISysCharacterSetPathCnx,381,,gameapi/ai/aisys/aisys.c
 0x004dfb00,gameapi/ai/aisys/aisys.c:_GetNextConnection,661,,
@@ -3765,7 +3765,7 @@ address,symbol,size,ctype,unit
 0x00545b00,_eduiItemToggleCreate,64,,gameapi/edtools/edui.c
 0x00545b40,_eduiItemTextPickCreate,236,,gameapi/edtools/edui.c
 0x00545c30,gameapi/edtools/edui.c:_eduiAddTextPickEnt,301,,
-0x00545d60,gameapi/edtools/edui.c:_eduicbProcessTextPick,1234,,
+0x00545d60,gameapi/edtools/edui.c:_eduicbProcessTextPick,1236,,
 0x00546240,gameapi/edtools/edui.c:_cbgpcfgAdd,184,,
 0x00546300,gameapi/edtools/edui.c:_cbgpcfgDel,117,,
 0x00546380,gameapi/edtools/edui.c:_cbgpcfgPaste,174,,
@@ -10488,6 +10488,9 @@ address,symbol,size,ctype,unit
 0x005f3944,??_C@_02GMLFBBN@wb?$AA@,,,
 0x005f3948,??_C@_04OEDFLLKD@?$CC?$CFs?$CC?$AA@,,,
 0x005f3964,??_C@_0BH@PAKALCMN@Copy?5L2?$CLR2?5Paste?5L1?$CLR1?$AA@,,,
+0x005f397c,??_C@_0L@OBBJIBNL@zxcvbnm?$DM?$DO?$DP?$AA@,,,
+0x005f3988,??_C@_0L@OGKKNDIJ@asdfghjkl_?$AA@,,,
+0x005f3994,??_C@_0L@GIGCIFCL@qwertyuiop?$AA@,,,
 0x005f39a0,??_C@_0L@FKIPPOIH@ZXCVBNM?$DM?$DO?$DP?$AA@,,,
 0x005f39ac,??_C@_0L@MFEDEFAL@ASDFGHJKL_?$AA@,,,
 0x005f39b8,??_C@_0L@NOAPDHAL@QWERTYUIOP?$AA@,,,
@@ -12783,6 +12786,7 @@ address,symbol,size,ctype,unit
 0x006536e0,gameapi/edtools/edcam.c:_ed_cam,4,,
 0x006536f4,gameapi/edtools/edui.c:_slider_acceleration,4,,
 0x006536f8,gameapi/edtools/edui.c:_textcaps,16,,
+0x00653708,gameapi/edtools/edui.c:_textlow,16,,
 0x00653718,gameapi/edtools/edui.c:_TextPickCopyHelp,4,,
 0x0065371c,gameapi/edtools/edui.c:_cursor_period,4,,
 0x00653730,gameapi/edtools/edui.c:_rep_timer,4,,
@@ -14412,9 +14416,13 @@ address,symbol,size,ctype,unit
 0x00686a98,_NuConfigSettings,,,
 0x00686ae4,_NuConfigDevice,,,
 0x00687494,_PadFlyMode,4,,gameapi/edtools/edcam.c
+0x006874a0,gameapi/edtools/edui.c:_tp_right_rept,4,,
+0x006874a4,gameapi/edtools/edui.c:_tp_up_rept,4,,
 0x006874ac,gameapi/edtools/edui.c:_tpent,4,,
+0x006874b0,gameapi/edtools/edui.c:_tp_left_rept,4,,
 0x006874b4,gameapi/edtools/edui.c:_gpcfg,4,,
 0x006874b8,gameapi/edtools/edui.c:_textrow,16,,
+0x006874d4,gameapi/edtools/edui.c:_tp_down_rept,4,,
 0x006874d8,gameapi/edtools/edui.c:_item_width,4,,
 0x006874e0,_ui_bgmtl,4,,gameapi/edtools/edui.c
 0x006874e4,gameapi/edtools/edui.c:_cliph,4,,

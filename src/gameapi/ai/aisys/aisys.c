@@ -1408,6 +1408,7 @@ void AIPathNodeUpdatePos(AISYS *aisys, AIPATH *path, AIPATHNODE *node1) {
  * connection's own frame: the swept-circle between its two nodes. Fills in pathinfo. */
 int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int ground, AIPATHCNX *current_cnx, int current_route, int objid,
                      AIPATHINFO *pathinfo, float r, int check_checksum) {
+    unsigned char node_index;
     AIPATHNODE *node1;
     AIPATHNODE *node2;
     float miny;
@@ -1445,7 +1446,8 @@ int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int g
             return 0;
         }
     }
-    node1 = &path->nodes[cnx->ix[0]];
+    node_index = cnx->ix[0];
+    node1 = &path->nodes[node_index];
     node2 = &path->nodes[cnx->ix[1]];
     narrow_path = 0;
     if (node1->r > pathtol + r) {
@@ -1460,7 +1462,7 @@ int WithinConnection(AISYS *aisys, NUVEC *p, AIPATH *path, AIPATHCNX *cnx, int g
         narrow_path = 1;
         r2 = node2->r;
     }
-    if (node1->on_platform && !(path->updatedpos[cnx->ix[0] / 8] & (1 << (cnx->ix[0] % 8)))) {
+    if (node1->on_platform && !(path->updatedpos[node_index / 8] & (1 << (node_index % 8)))) {
         AIPathNodeUpdatePos(aisys, path, node1);
     }
     if (node2->on_platform && !(path->updatedpos[cnx->ix[1] / 8] & (1 << (cnx->ix[1] % 8)))) {
@@ -2512,8 +2514,8 @@ void AIMoveToDestination(AISYS *aisys, AIPACKET *ai, APIOBJECT *apiobj, int grou
     if (nextcnx == dest_cnx) {
         tgtp = ai->dest_pos;
     } else {
-        ip = &path->nodes[nextcnx->ix[dir]].p;
-        tgtp = *ip;
+        nodeix = nextcnx->ix[dir];
+        tgtp = path->nodes[nodeix].p;
         ai->no_min_speed = 1;
     }
     if (WithinConnection(aisys, &tgtp, ai->pathinfo.path, obj_cnx, ground, ai->pathinfo.cnx, ai->current_route, apiobj->objid, NULL,

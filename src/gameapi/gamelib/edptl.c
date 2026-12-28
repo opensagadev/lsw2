@@ -4075,8 +4075,8 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
 
     EdFileRead(effect, 16);
     effect->listid = list;
-    temp = EdFileReadShort();
     if (version < 28) {
+        temp = EdFileReadShort();
         if (temp > 0) {
             temp = temp * 60;
             effect->partspersec = temp;
@@ -4087,7 +4087,7 @@ void FileLoadSingleEffectType(debinftype *effect, int version, char list) {
             effect->partspersec = 0;
         }
     } else {
-        effect->partspersec = temp;
+        effect->partspersec = EdFileReadShort();
     }
     effect->debnum = EdFileReadShort();
     if (version < 28) {

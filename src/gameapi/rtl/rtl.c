@@ -1579,6 +1579,7 @@ static void cbDeleteNo(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 /* Brings every menu item up to date with the selected light and fog. */
 static void RefreshUI(void) {
     int n;
+    float blur;
 
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
@@ -1686,7 +1687,8 @@ static void RefreshUI(void) {
         eduiItemSliderSetValEx(fogend_item, curr_fog->end, 0, 0);
         eduiItemSliderSetValEx(dof_fstop_item, (float)curr_fog->dof_fstop / 10.0f, 0, 0);
         eduiItemSliderSetValEx(hazedensity_item, (float)(curr_fog->haze >> 24), 0, 0);
-        eduiItemSliderSetValEx(blurdensity_item, (float)curr_fog->blur * 0.0078125f, 0, 0);
+        blur = (float)curr_fog->blur;
+        eduiItemSliderSetValEx(blurdensity_item, blur * 0.0078125f, 0, 0);
         fog_item->disabled = 0;
         fog_copy_item->disabled = 0;
     }
