@@ -9372,6 +9372,9 @@ address,symbol,size,ctype,unit
 0x005eced4,??_C@_08DALLCAMD@tool_box?$AA@,,,
 0x005ecee0,??_C@_05BHMELPJO@Extra?$AA@,,,
 0x005ecee8,??_C@_04BOGKPJDL@Hint?$AA@,,,
+0x005ecef0,??_C@_06DPLIPCMA@TYH319?$AA@,,,
+0x005ecef8,??_C@_06NCJPHPKC@NBP398?$AA@,,,
+0x005ecf00,??_C@_06NNJIIGNC@CL4U5H?$AA@,,,
 0x005ecf08,??_C@_0BA@HNJDHMEB@Cheat?5Unlocked?$CB?$AA@,,,
 0x005ecf18,??_C@_03JDHPLMAF@?$CFs?$CB?$AA@,,,
 0x005ecf1c,__real@45888800,,,
@@ -13576,7 +13579,7 @@ address,symbol,size,ctype,unit
 0x0066b8d0,legogame/shop.cpp:_ShopItemChanged,4,,
 0x0066b8d4,legogame/shop.cpp:_ShopSubMenu,4,,
 0x0066b8d8,legogame/shop.cpp:_ShopMoveSfxLock,4,,
-0x0066b8e0,legogame/shop.cpp:_ShopCodeValid,4,,
+0x0066b8e0,?ShopCodeValid@@3HA,4,,legogame/shop.cpp
 0x0066b8e8,legogame/shop.cpp:_ShopCodeItemChanged,4,,
 0x0066b8ec,legogame/shop.cpp:_g_unk0066b8ec,4,,
 0x0066b8f0,legogame/shop.cpp:_g_unk0066b8f0,1,,

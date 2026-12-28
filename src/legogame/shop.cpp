@@ -116,7 +116,7 @@ static int ShopSubMoveSfxLock;
 static int ShopItemChanged;
 static int ShopSubMenu;
 static int ShopMoveSfxLock;
-static int ShopCodeValid;
+int ShopCodeValid;
 static int ShopCodeItemChanged;
 static float g_unk0066b8ec; /* until the text of the code goes on or off */
 static char g_unk0066b8f0;  /* whether it is on */
@@ -1155,8 +1155,6 @@ int CodeMenu(MENU *menu) {
             }
         }
         if (menu->SELECT) {
-            int accepted = 1;
-
             ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
             memcpy(code, ShopUserCode, sizeof(ShopUserCode));
             code[6] = 0;
@@ -1183,7 +1181,7 @@ int CodeMenu(MENU *menu) {
                 if (i >= SHOPCODES) {
                     PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
                     ShopCheatName = NULL;
-                    accepted = 0;
+                    goto done;
                 } else if (i < charcheatix) {
                     if (!(Game.character_unlocked_bits[CharItems[i].item_id / 32] & (1 << (CharItems[i].item_id & 31)))) {
                         Game.character_unlocked_bits[CharItems[i].item_id / 32] |= 1 << (CharItems[i].item_id & 31);
@@ -1217,10 +1215,9 @@ int CodeMenu(MENU *menu) {
                     ShopCheatName = ExtraItems[i - extracheatix + SHOPEXTRAS].name;
                 }
             }
-            if (accepted) {
-                ShopPurchasePulse = ShopPurchasePulseDuration;
-                ShopCheatTimer = g_unk0064f454;
-            }
+            ShopPurchasePulse = ShopPurchasePulseDuration;
+            ShopCheatTimer = g_unk0064f454;
+        done:;
         } else if (menu->CANCEL) {
             ShopCodeValid = 0;
             ShopCodeCharacter = 0;

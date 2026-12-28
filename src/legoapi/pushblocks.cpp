@@ -1,10 +1,10 @@
 // from saga-pc src/legoapi/pushblocks.cpp
-extern "C" {
 #include <stdlib.h>
 #include <string.h>
+#include "legoapi/gameanim.h"
+extern "C" {
 #include "gameapi/gamelib/NewTerrain.h"
 #include "gameapi/gamelib/audio.h"
-#include "legoapi/gameanim.h"
 #include "legoapi/world.h"
 #include "legoapi/gameobject.h"
 #include "legoapi/gamepads.h"
