@@ -634,6 +634,11 @@ void NuQFntWriteUniversalFont(char *path, VUFNT *font, char *texture_path) {
     }
 }
 
+/* Rebases a pointer in a block moved from vfrom to vto. */
+__inline void RemapAddr(void *vto, void *vfrom, void *vptr) {
+    *(int *)vptr += (int)vto - (int)vfrom;
+}
+
 VUFNT *NuQFntDuplicate(VUFNT *font, int flags, int renderplane, VARIPTR *buffer, VARIPTR *end) {
     VUFNT *duplicate;
     if ((flags & NUQFNT_3D) == 0) {
@@ -645,8 +650,8 @@ VUFNT *NuQFntDuplicate(VUFNT *font, int flags, int renderplane, VARIPTR *buffer,
     if (buffer->intaddr < end->intaddr) {
         NuMemMove(duplicate, font, font->size);
         duplicate->flags |= 1;
-        duplicate->chars = (VUCHAR *)((int)duplicate->chars + ((int)duplicate - (int)font));
-        duplicate->index_table.a += (int)duplicate - (int)font;
+        RemapAddr(duplicate, font, &duplicate->chars);
+        RemapAddr(duplicate, font, &duplicate->index_table);
     }
     duplicate->mtl = NuMtlCreate(1);
     duplicate->mtl->attrib = font->mtl->attrib;
@@ -679,8 +684,8 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, int flags, int plane, VARI
     size = NuFileLoadBuffer(filename, buffer->voidptr, end->intaddr - address);
     if (size != 0) {
         font = (VUFNT *)buffer->voidptr;
-        font->chars = (VUCHAR *)((char *)font->chars + (int)font);
-        font->index_table.a += (int)font;
+        RemapAddr(font, NULL, &font->chars);
+        RemapAddr(font, NULL, &font->index_table);
         buffer->intaddr = (buffer->intaddr + size + 15) & ~15U;
         platform = (VUFNT_PC *)buffer->voidptr;
         font->psdata = platform;

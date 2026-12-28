@@ -313,7 +313,7 @@ NUTEXANIMENV *NuTexAnimEnvCreate(VARIPTR *buff, NUMTL *mtl, short *tids, NUTEXAN
         rv = (NUTEXANIMENV *)buff->intaddr;
         buff->intaddr += sizeof(NUTEXANIMENV);
     } else {
-        rv = NuMemAllocFn(sizeof(NUTEXANIMENV), ".\\nutexanm.c", 502);
+        rv = NuMemAllocFn(sizeof(NUTEXANIMENV), ".\\nutexanm.c", 491);
     }
     if (rv != NULL) {
         rv->prog = p;
@@ -637,7 +637,7 @@ NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int fr
     if (buff != NULL) {
         p = (NUTEXANIMPROG *)((buff->intaddr + 3) & ~3);
     } else {
-        p = NuMemAllocFn(0x400, ".\\nutexanm.c", 915);
+        p = NuMemAllocFn(0x400, ".\\nutexanm.c", 904);
     }
     memset(labtab, 0, sizeof(labtab));
     labtabcnt = 0;

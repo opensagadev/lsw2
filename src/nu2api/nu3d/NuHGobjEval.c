@@ -594,9 +594,9 @@ void NuHGobjEvalAnimBlend(NUHGOBJ *hgobj, NUANIMDATA *animdata1, float time1, NU
         WT = mtx_array + i;
         offset = njanims ? janim_array[i] : NULL;
         if (chunk1->animcurvesets[i] != NULL && chunk2->animcurvesets[i] != NULL) {
-            T = &LOCAL_T;
             NuAnimCurveSetApplyBlendToJoint2(chunk1->animcurvesets[i], &atime1, chunk2->animcurvesets[i], &atime2, blend, &hgobj->joints[i],
                                              &scale_array[i], &scale_array[hgobj->joints[i].parent_ix], &LOCAL_T, offset);
+            T = &LOCAL_T;
         } else {
             T = hgobj->T + i;
         }

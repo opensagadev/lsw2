@@ -179,6 +179,8 @@ int NuTexCreateD3D(int tid, NUTEX *tex) {
     return tid;
 }
 
+int NuTexCreateEx(NUTEX *tex, int flags);
+
 int NuTexCreate(NUTEX *tex) {
     int id;
 
@@ -274,7 +276,7 @@ int FUN_00562660(int tid) {
     return tinfo[tid - 1].tex.unknown_18 | (tinfo[tid - 1].tex.unknown_1a << 16);
 }
 
-int FUN_00562680(NUTEX *tex) {
+int NuTexCreateEx(NUTEX *tex, int flags) {
     return NuTexCreate(tex);
 }
 

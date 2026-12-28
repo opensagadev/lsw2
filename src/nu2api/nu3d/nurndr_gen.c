@@ -59,10 +59,11 @@ extern NUVEC NuRndrDebRange;
 extern NUVEC NuRndrDebRangeInv;
 
 /* A corner of the debris box, scaled to range, in the world. */
+#define DEB_BOX_AXIS(c, mx, my, mz, mt) (cam_mtx.mx * c.x * range.x + cam_mtx.my * c.y * range.y + cam_mtx.mz * c.z * range.z + cam_mtx.mt)
 #define DEB_BOX_POINT(p, c)                                                                                                                \
-    p.x = cam_mtx._00 * c.x * range.x + cam_mtx._10 * c.y * range.y + cam_mtx._20 * c.z * range.z + cam_mtx._30;                           \
-    p.y = cam_mtx._01 * c.x * range.x + cam_mtx._11 * c.y * range.y + cam_mtx._21 * c.z * range.z + cam_mtx._31;                           \
-    p.z = cam_mtx._02 * c.x * range.x + cam_mtx._12 * c.y * range.y + cam_mtx._22 * c.z * range.z + cam_mtx._32
+    p.x = DEB_BOX_AXIS(c, _00, _10, _20, _30);                                                                                             \
+    p.y = DEB_BOX_AXIS(c, _01, _11, _21, _31);                                                                                             \
+    p.z = DEB_BOX_AXIS(c, _02, _12, _22, _32)
 
 /*H nu2api/nu3d/nucamera.h*/
 int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, int clip_to_screen);
@@ -82,7 +83,6 @@ void NuRndrSetDebBox(NUVEC *size) {
     static NUVEC box[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
                            {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f}};
     NUVEC pts[8];
-    NUVEC p;
     NUVEC range;
     NUVEC min;
     NUVEC max;
@@ -93,10 +93,9 @@ void NuRndrSetDebBox(NUVEC *size) {
         cam_mtx = global_camera.mtx;
     }
     range = *size;
-    DEB_BOX_POINT(p, box[0]);
-    min.x = max.x = p.x;
-    min.y = max.y = p.y;
-    min.z = max.z = p.z;
+    max.x = min.x = DEB_BOX_AXIS(box[0], _00, _10, _20, _30);
+    max.y = min.y = DEB_BOX_AXIS(box[0], _01, _11, _21, _31);
+    max.z = min.z = DEB_BOX_AXIS(box[0], _02, _12, _22, _32);
     for (i = 1; i < 8; i++) {
         DEB_BOX_POINT(pts[i], box[i]);
         if (pts[i].x < min.x) {
@@ -161,7 +160,11 @@ void NuRndrSphere(NUVEC *pos, float radius, unsigned int col, float yscale) {
         } else {
             tr = radius * NU_SIN_LUT((8 - lp) * 0x1000);
         }
-        ty = radius * NU_SIN_LUT(lp < 3 ? (lp + 1) * 0x1000 : (7 - lp) * 0x1000);
+        if (lp < 3) {
+            ty = radius * NU_SIN_LUT((lp + 1) * 0x1000);
+        } else {
+            ty = radius * NU_SIN_LUT((7 - lp) * 0x1000);
+        }
         tr2 = NuFsqrt(radius * radius - tr * tr) * yscale;
         ty2 = NuFsqrt(radius * radius - ty * ty) * yscale;
         if (lp > 4) {
@@ -196,7 +199,11 @@ void NuRndrSphereEx(NUVEC *pos, float radius, unsigned int col, float yscale, in
         } else {
             tr = radius * NU_SIN_LUT((8 - lp) * 0x1000);
         }
-        ty = radius * NU_SIN_LUT(lp < 3 ? (lp + 1) * 0x1000 : (7 - lp) * 0x1000);
+        if (lp < 3) {
+            ty = radius * NU_SIN_LUT((lp + 1) * 0x1000);
+        } else {
+            ty = radius * NU_SIN_LUT((7 - lp) * 0x1000);
+        }
         tr2 = NuFsqrt(radius * radius - tr * tr) * yscale;
         ty2 = NuFsqrt(radius * radius - ty * ty) * yscale;
         if (lp > 4) {

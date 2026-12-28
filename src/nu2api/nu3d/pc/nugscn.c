@@ -1739,7 +1739,7 @@ NUGSCN *NuGScnRead(VARIPTR *buffer, VARIPTR buffend, char *gscfile) {
     return NuGScnLoadFix();
 }
 
-NUGSCN *NuGScnReadForMultiRender(VARIPTR *buffer, VARIPTR buffend, char *gscfile) {
+NUGSCN *NuGScnReadForMultiRender(VARIPTR *buffer, VARIPTR buffend, char *gscfile, int max_rendercount) {
     return NuGScnRead(buffer, buffend, gscfile);
 }
 

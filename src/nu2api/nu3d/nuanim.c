@@ -837,7 +837,12 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIMCURVESET *first, NUANIMTIME *first_t
         negative_pivot.z = -jointdata->locator_offset.z;
         NuMtxTranslate(T, &negative_pivot);
     }
-    NuMtxFlipZ(T);
+    T->_02 = -T->_02;
+    T->_12 = -T->_12;
+    T->_20 = -T->_20;
+    T->_21 = -T->_21;
+    T->_23 = -T->_23;
+    T->_32 = -T->_32;
 }
 
 /* Blends a joint's transform between two curve sets into T: rotation, orientation, scale
@@ -987,10 +992,11 @@ void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curv
             (&trans1->x)[i] = i == 2 ? -tt1 : tt1;
         }
         if (trans2 != NULL) {
+            float *out = &trans2->x + i;
             if (i == 2) {
-                (&trans2->x)[i] = -tt2;
+                *out = -tt2;
             } else {
-                (&trans2->x)[i] = tt2;
+                *out = tt2;
             }
         }
         t[i] = tt1 * omblend + tt2 * blend;
@@ -1832,19 +1838,20 @@ NUANIMDATA2 *NuAnimData2LoadBuffEx(char *file, VARIPTR *buff, VARIPTR *endbuff, 
 NUANIMDATA2 *NuAnimData2LoadBuffFromPAK(void *data, int size) {
     int use_autoptr_load = 0;
     NUANIMDATAHDR *animhdr;
+    void *buffer = data;
 
     if (size == 0) {
         return NULL;
     }
-    if (((NUANIMDATAHDR *)data)->address_offset == 'ANI5') {
+    if (((NUANIMDATAHDR *)buffer)->address_offset == 'ANI5') {
         use_autoptr_load = 1;
-        data = NuPtrBlockFix(data);
+        buffer = NuPtrBlockFix(buffer);
     }
-    animhdr = data;
+    animhdr = buffer;
     if (!use_autoptr_load) {
         return NuAnimData2Fixup(size, &animhdr);
     }
-    return data;
+    return buffer;
 }
 
 NUANIMDATA2 *NuAnimData2LoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {

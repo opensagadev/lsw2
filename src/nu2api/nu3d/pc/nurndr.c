@@ -489,91 +489,85 @@ NUVTX_TC1 g_unk008fcbb0[256];
 
 void NuRndrAddFootPrint(NUMTX *mtx, float w, float h, int alpha, int type, int arg5) {
     NUVEC4 p[4];
-    NURNDRFOOTPRINT *print;
     int i;
+    int ix;
 
     w *= 0.75f;
     h *= 0.75f;
     p[0].x = w;
-    p[0].y = 0.0f;
     p[0].z = h;
-    p[0].w = 1.0f;
     p[1].x = -w;
-    p[1].y = 0.0f;
     p[1].z = h;
-    p[1].w = 1.0f;
     p[2].x = w;
-    p[2].y = 0.0f;
     p[2].z = -h;
-    p[2].w = 1.0f;
     p[3].x = -w;
-    p[3].y = 0.0f;
     p[3].z = -h;
-    p[3].w = 1.0f;
+    p[0].y = p[1].y = p[2].y = p[3].y = 0.0f;
+    p[0].w = p[1].w = p[2].w = p[3].w = 1.0f;
     NuVec4MtxTransformH(&p[0], &p[0], mtx);
     NuVec4MtxTransformH(&p[1], &p[1], mtx);
     NuVec4MtxTransformH(&p[2], &p[2], mtx);
     NuVec4MtxTransformH(&p[3], &p[3], mtx);
-    print = &g_unk03834c40[g_unk0388aee0 & 0x3f];
-    print->pnt[0].x = p[0].x;
-    print->pnt[0].y = p[0].y;
-    print->pnt[0].z = p[0].z;
-    print->pnt[1].x = p[1].x;
-    print->pnt[1].y = p[1].y;
-    print->pnt[1].z = p[1].z;
-    print->pnt[2].x = p[2].x;
-    print->pnt[2].y = p[2].y;
-    print->pnt[2].z = p[2].z;
-    print->pnt[3].x = p[3].x;
-    print->pnt[3].y = p[3].y;
-    print->pnt[3].z = p[3].z;
-    print->alpha = alpha;
-    print->uv = type * 4;
-    print->unknown_34 = arg5;
-    print->life = 0x10;
-    g_unk0388aee0++;
-    for (i = g_unk0388aee0; i < g_unk0388aee0 + 8; i++) {
-        print = &g_unk03834c40[i & 0x3f];
-        if (print->life >= 0x10) {
-            print->life = 0xf;
+    i = g_unk0388aee0;
+    ix = i & 0x3f;
+    g_unk03834c40[ix].pnt[0].x = p[0].x;
+    g_unk03834c40[ix].pnt[0].y = p[0].y;
+    g_unk03834c40[ix].pnt[0].z = p[0].z;
+    g_unk03834c40[ix].pnt[1].x = p[1].x;
+    g_unk03834c40[ix].pnt[1].y = p[1].y;
+    g_unk03834c40[ix].pnt[1].z = p[1].z;
+    g_unk03834c40[ix].pnt[2].x = p[2].x;
+    g_unk03834c40[ix].pnt[2].y = p[2].y;
+    g_unk03834c40[ix].pnt[2].z = p[2].z;
+    g_unk03834c40[ix].pnt[3].x = p[3].x;
+    g_unk03834c40[ix].pnt[3].y = p[3].y;
+    g_unk03834c40[ix].pnt[3].z = p[3].z;
+    g_unk03834c40[ix].uv = type * 4;
+    g_unk03834c40[ix].alpha = alpha;
+    g_unk03834c40[ix].unknown_34 = arg5;
+    g_unk03834c40[ix].life = 0x10;
+    i++;
+    g_unk0388aee0 = i;
+    for (; i < g_unk0388aee0 + 8; i++) {
+        if (g_unk03834c40[i & 0x3f].life >= 0x10) {
+            g_unk03834c40[i & 0x3f].life = 0xf;
         }
     }
 }
 
 void NuRndrFootPrints(NUMTL *mtl, float *u, float *v) {
-    NURNDRFOOTPRINT *print;
     NUVTX_TC1 *vtx;
     int i;
     int n;
 
     n = 0;
-    vtx = g_unk008fcbb0;
-    print = g_unk03834c40;
-    for (i = 0; i < 64; i++, print++) {
-        if (print->life > 0) {
-            if (print->life < 0x10) {
-                print->life--;
+    for (i = 0; i < 64; i++) {
+        if (g_unk03834c40[i].life > 0) {
+            if (g_unk03834c40[i].life < 0x10) {
+                g_unk03834c40[i].life--;
             }
-            vtx[0].pnt = print->pnt[0];
-            vtx[0].tc[0] = u[print->uv];
-            vtx[0].tc[1] = v[print->uv];
-            vtx[1].pnt = print->pnt[1];
-            vtx[1].tc[0] = u[print->uv + 1];
-            vtx[1].tc[1] = v[print->uv + 1];
-            vtx[2].pnt = print->pnt[2];
-            vtx[2].tc[0] = u[print->uv + 2];
-            vtx[2].tc[1] = v[print->uv + 2];
-            vtx[3].pnt = print->pnt[3];
-            vtx[3].tc[0] = u[print->uv + 3];
-            vtx[3].tc[1] = v[print->uv + 3];
-            vtx[0].diffuse = vtx[1].diffuse = vtx[2].diffuse = vtx[3].diffuse = (((print->alpha * print->life) >> 3) << 23) | 0x80808080;
-            vtx += 4;
+            g_unk008fcbb0[n].pnt = g_unk03834c40[i].pnt[0];
+            g_unk008fcbb0[n].tc[0] = u[g_unk03834c40[i].uv];
+            g_unk008fcbb0[n].tc[1] = v[g_unk03834c40[i].uv];
+            g_unk008fcbb0[n + 1].pnt = g_unk03834c40[i].pnt[1];
+            g_unk008fcbb0[n + 1].tc[0] = u[g_unk03834c40[i].uv + 1];
+            g_unk008fcbb0[n + 1].tc[1] = v[g_unk03834c40[i].uv + 1];
+            g_unk008fcbb0[n + 2].pnt = g_unk03834c40[i].pnt[2];
+            g_unk008fcbb0[n + 2].tc[0] = u[g_unk03834c40[i].uv + 2];
+            g_unk008fcbb0[n + 2].tc[1] = v[g_unk03834c40[i].uv + 2];
+            g_unk008fcbb0[n + 3].pnt = g_unk03834c40[i].pnt[3];
+            g_unk008fcbb0[n + 3].tc[0] = u[g_unk03834c40[i].uv + 3];
+            g_unk008fcbb0[n + 3].tc[1] = v[g_unk03834c40[i].uv + 3];
+            g_unk008fcbb0[n].diffuse = g_unk008fcbb0[n + 1].diffuse = g_unk008fcbb0[n + 2].diffuse = g_unk008fcbb0[n + 3].diffuse =
+                (((g_unk03834c40[i].alpha * g_unk03834c40[i].life) >> 3) << 23) | 0x80808080;
             n += 4;
         }
     }
     if (n != 0) {
+        vtx = g_unk008fcbb0;
         for (i = 0; i < n; i += 4) {
-            NuRndrStrip3d(&g_unk008fcbb0[i], mtl, NULL, 4);
+            NuRndrStrip3d(vtx, mtl, NULL, 4);
+            vtx += 4;
         }
     }
 }
@@ -830,8 +824,8 @@ void NuRndrGradClear(int flags, unsigned int top, unsigned int bottom, float dep
         zenable = 0;
         cull = 0;
         vp = NuVpGetCurrentViewport();
-        col0 = ((((((int)top >> 24 << 8) + (top & 0xff)) << 8) + ((top >> 8) & 0xff)) << 8) + ((top >> 16) & 0xff);
-        col1 = ((((((int)bottom >> 24 << 8) + (bottom & 0xff)) << 8) + ((bottom >> 8) & 0xff)) << 8) + ((bottom >> 16) & 0xff);
+        col0 = ((((((int)top >> 24) * 256 + (top & 0xff)) * 256) + ((top >> 8) & 0xff)) * 256) + ((top >> 16) & 0xff);
+        col1 = ((((((int)bottom >> 24) * 256 + (bottom & 0xff)) * 256) + ((bottom >> 8) & 0xff)) * 256) + ((bottom >> 16) & 0xff);
         vtx[0].pnt.x = -1.0f;
         vtx[0].pnt.y = -1.0f;
         vtx[0].pnt.z = 1.0f;
@@ -840,8 +834,8 @@ void NuRndrGradClear(int flags, unsigned int top, unsigned int bottom, float dep
         vtx[1].pnt.x = -1.0f;
         vtx[1].pnt.y = vp->height * 0.0625f + 1.0f;
         vtx[1].pnt.z = 1.0f;
-        vtx[1].rhw = 1.0f;
         vtx[1].diffuse = col1;
+        vtx[1].rhw = 1.0f;
         vtx[2].pnt.x = vp->width * 0.0625f + 1.0f;
         vtx[2].pnt.y = -1.0f;
         vtx[2].pnt.z = 1.0f;
@@ -850,8 +844,8 @@ void NuRndrGradClear(int flags, unsigned int top, unsigned int bottom, float dep
         vtx[3].pnt.x = vp->width * 0.0625f + 1.0f;
         vtx[3].pnt.y = vp->height * 0.0625f + 1.0f;
         vtx[3].pnt.z = 1.0f;
-        vtx[3].rhw = 1.0f;
         vtx[3].diffuse = col1;
+        vtx[3].rhw = 1.0f;
         d3dGetRenderState(14, &zwrite);
         d3dGetRenderState(7, &zenable);
         d3dGetRenderState(0x16, &cull);
