@@ -26,7 +26,7 @@
 #include <stddef.h>
 #include <string.h>
 
-void dummyFunc(void);
+int FUN_00597160(void);
 
 static void *TerImpactData;
 static int *TerImpactDataCount;
@@ -4842,15 +4842,15 @@ int PlatformChecks(int count, NUVEC *movement) {
     }
     output[0] = 0;
     output[1] = 0;
-    TerI->collision_radius = old_query->collision_radius;
-    TerI->object_scale = old_query->object_scale;
-    TerI->inverse_object_scale_sq = old_query->inverse_object_scale_sq;
-    TerI->inverse_collision_radius = old_query->inverse_collision_radius;
-    TerI->separation_epsilon = old_query->separation_epsilon;
-    TerI->inverse_object_scale = old_query->inverse_object_scale;
-    TerI->compare_epsilon = old_query->compare_epsilon;
-    TerI->collision_radius_sq = old_query->collision_radius_sq;
-    TerI->object_scale_sq = old_query->object_scale_sq;
+    query->collision_radius = old_query->collision_radius;
+    query->object_scale = old_query->object_scale;
+    query->inverse_object_scale_sq = old_query->inverse_object_scale_sq;
+    query->inverse_collision_radius = old_query->inverse_collision_radius;
+    query->separation_epsilon = old_query->separation_epsilon;
+    query->inverse_object_scale = old_query->inverse_object_scale;
+    query->compare_epsilon = old_query->compare_epsilon;
+    query->collision_radius_sq = old_query->collision_radius_sq;
+    query->object_scale_sq = old_query->object_scale_sq;
     TerI->platform_position = old_query->position;
     if (CurTrackInfo != NULL && (CurTrackInfo->flags & TERRAIN_TRACK_FLAG_CONNECTED)) {
         if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
@@ -5013,8 +5013,8 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, int o
     TerI->object_scale = object_scale;
     TerI->object_scale_sq = object_scale * object_scale;
     inverse = NuFdiv(1.0f, object_scale);
-    TerI->inverse_object_scale = inverse;
     TerI->inverse_object_scale_sq = inverse * inverse;
+    TerI->inverse_object_scale = inverse;
     TerI->collision_radius = collision_radius;
     TerI->inverse_collision_radius = NuFdiv(1.0f, collision_radius);
     TerI->collision_radius_sq = collision_radius * collision_radius;
@@ -5052,10 +5052,10 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, int o
                 if (absolute_z < radius && platinrange == 0) {
                     NuScratchRelease();
                     terrhitflags |= 2;
+                    TerrShapeAdjCnt = 0;
                     ShadNorm.x = 0.0f;
                     ShadNorm.y = 1.0f;
                     ShadNorm.z = 0.0f;
-                    TerrShapeAdjCnt = 0;
                     TerImpactData = 0;
                     return;
                 }
@@ -5067,7 +5067,7 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, int o
     TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
     hit_flags[0] = 0;
     hit_flags[1] = 0;
-    dummyFunc();
+    FUN_00597160();
     scan_count = PlatformChecks(6, movement);
     do {
         DerotateMovementVector();
@@ -5098,8 +5098,9 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, int o
 
                 surface = TerI->surface;
                 if (surface != NULL) {
-                    wall_limit = TerI->movement_normal.y * surface->normals[0].y + TerI->movement_normal.x * surface->normals[0].x +
-                                 TerI->movement_normal.z * surface->normals[0].z;
+                    wall_limit = TerI->movement_normal.y * TerI->surface->normals[0].y +
+                                 TerI->movement_normal.x * TerI->surface->normals[0].x +
+                                 TerI->movement_normal.z * TerI->surface->normals[0].z;
                 } else {
                     wall_limit = 0.707f;
                 }

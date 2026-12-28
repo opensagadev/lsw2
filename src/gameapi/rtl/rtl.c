@@ -407,7 +407,6 @@ int rtlDynamicAlloc(void) {
         rtl->locol.g = 0.5f;
         rtl->locol.b = 0.5f;
         rtl->dir.z = 1.0f;
-        rtl->multiplier = 1.0f;
         rtl->pos.x = rtl->pos.y = rtl->pos.z = 0.0f;
         rtl->fr = 2.0f;
         rtl->type = RTL_POINT;
@@ -418,6 +417,7 @@ int rtlDynamicAlloc(void) {
         rtl->rt_hi = 0.1f;
         rtl->t_low = 0.1f;
         rtl->rt_low = 0.1f;
+        rtl->multiplier = 1.0f;
         rtl->timer = 0.0f;
         rtl->ax = 0;
         rtl->ay = 0;
@@ -881,6 +881,7 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
     NUCOLOUR3 black;
     RTL *rtl;
     NUCOLOUR3 *amb;
+    NUCOLOUR3 *col;
 
     memset(&black, 0, sizeof(black));
     for (n = 0; n < 3; n++) {
@@ -889,7 +890,8 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
             ignore = 0;
             switch (rtl->type) {
                 case RTL_DIRECTIONAL:
-                    rtl->col = rtl->hicol;
+                    col = &rtl->col;
+                    *col = rtl->hicol;
                     l->dirs[n] = l->lgt_ptr[n]->dir;
                     break;
                 case RTL_POINT:
@@ -897,7 +899,8 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
                         ignore = 1;
                         break;
                     }
-                    rtl->col = rtl->hicol;
+                    col = &rtl->col;
+                    *col = rtl->hicol;
                     NuVecSub(&l->dirs[n], &l->lgt_ptr[n]->pos, pos);
                     NuVecNorm(&l->dirs[n], &l->dirs[n]);
                     break;
@@ -912,7 +915,8 @@ static void rtlCalcLights(NUVEC *pos, NUMTX *rmtx, float scale, RTLIDATA *l) {
                     NuVecNorm(&l->dirs[n], &l->dirs[n]);
                     break;
                 default:
-                    rtl->col = rtl->hicol;
+                    col = &rtl->col;
+                    *col = rtl->hicol;
                     l->dirs[n].x = 0.0f;
                     l->dirs[n].y = 0.0f;
                     l->dirs[n].z = 1.0f;

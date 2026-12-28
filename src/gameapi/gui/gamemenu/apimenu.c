@@ -1729,7 +1729,6 @@ void MenuUpdateSaving(MENU *menu) {
             memcard_saveneeded = 0;
             memcard_savefailed = 1;
         }
-        return;
     }
     if (memcard_saveresult_delay <= 0.0f) {
         if (memcard_savefailed == 0) {
@@ -1823,25 +1822,25 @@ void MenuUpdateLoadConfirm(MENU *menu) {
 void MenuUpdateLoading(MENU *menu) {
     if (memcard_loadneeded != 0) {
         memcard_loadmessage_delay = 1.5f;
-    } else if (memcard_loadstarted == 0 && memcard_loadmessage_delay <= 0.0f) {
-        if (memcard_loadresult_delay <= 0.0f) {
-            if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
-                if (memcard_autosave != 0 && saveload_autosave != -1) {
-                    BackupMenuNoFn();
-                    BackupMenuNoFn();
-                    NewMenu(0x3f2, 1, -1);
-                    return;
-                }
-                BackupMenuNoFn();
-            }
-            BackupMenu();
-        }
-        return;
     }
-    memcard_loadresult_delay = 1.5f;
-    if (memcard_loadneeded != 0 && memcard_cardchanged != 0) {
-        memcard_loadneeded = 0;
-        memcard_loadfailed = 1;
+    if (memcard_loadneeded != 0 || memcard_loadstarted != 0 || memcard_loadmessage_delay > 0.0f) {
+        memcard_loadresult_delay = 1.5f;
+        if (memcard_loadneeded != 0 && memcard_cardchanged != 0) {
+            memcard_loadneeded = 0;
+            memcard_loadfailed = 1;
+        }
+    }
+    if (memcard_loadresult_delay <= 0.0f) {
+        if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
+            if (memcard_autosave != 0 && saveload_autosave != -1) {
+                BackupMenuNoFn();
+                BackupMenuNoFn();
+                NewMenu(0x3f2, 1, -1);
+                return;
+            }
+            BackupMenuNoFn();
+        }
+        BackupMenu();
     }
 }
 

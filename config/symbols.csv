@@ -2714,7 +2714,7 @@ address,symbol,size,ctype,unit
 0x00505cb0,_Text3DEx,1328,,gameapi/gui/gamemenu/apitext.c
 0x005061f0,_Text3DEx2,97,,gameapi/gui/gamemenu/apitext.c
 0x00506260,_FindNextBreak,356,,gameapi/gui/gamemenu/apitext.c
-0x005063d0,_FindNearestBreak,687,,gameapi/gui/gamemenu/apitext.c
+0x005063d0,_FindNearestBreak,703,,gameapi/gui/gamemenu/apitext.c
 0x00506690,_MessageBoxInitMtl,160,,gameapi/gui/gamemenu/apitext.c
 0x00506730,_SmartTextEx,2300,,gameapi/gui/gamemenu/apitext.c
 0x00507030,_SmartTextEx2,117,,gameapi/gui/gamemenu/apitext.c
@@ -2995,12 +2995,12 @@ address,symbol,size,ctype,unit
 0x00515cf0,_MenuUpdateFormatting,115,,gameapi/gui/gamemenu/apimenu.c
 0x00515d70,_MenuUpdateDeleting,117,,gameapi/gui/gamemenu/apimenu.c
 0x00515df0,_MenuUpdateSaveConfirm,109,,gameapi/gui/gamemenu/apimenu.c
-0x00515e60,_MenuUpdateSaving,173,,gameapi/gui/gamemenu/apimenu.c
+0x00515e60,_MenuUpdateSaving,175,,gameapi/gui/gamemenu/apimenu.c
 0x00515f10,_MenuUpdateAutoSaveWarning,38,,gameapi/gui/gamemenu/apimenu.c
 0x00515f40,_MenuUpdateAutoSaveCancel,118,,gameapi/gui/gamemenu/apimenu.c
 0x00515fc0,_MenuUpdateLoad,175,,gameapi/gui/gamemenu/apimenu.c
 0x00516070,_MenuUpdateLoadConfirm,117,,gameapi/gui/gamemenu/apimenu.c
-0x005160f0,_MenuUpdateLoading,182,,gameapi/gui/gamemenu/apimenu.c
+0x005160f0,_MenuUpdateLoading,184,,gameapi/gui/gamemenu/apimenu.c
 0x005161b0,_MenuUpdateSaveCancel,78,,gameapi/gui/gamemenu/apimenu.c
 0x00516200,_MenuUpdateCardWarning,127,,gameapi/gui/gamemenu/apimenu.c
 0x00516280,_MenuInMemoryCard,55,,gameapi/gui/gamemenu/apimenu.c
@@ -9352,6 +9352,7 @@ address,symbol,size,ctype,unit
 0x005ed6e8,??_C@_0BE@DHCBGAOC@levels?2?$CFs?2?$CFs?2?$CFs?4ai2?$AA@,,,
 0x005ed6fc,??_C@_0BE@KIOHJHCK@levels?2?$CFs?2?$CFs?2ai?4pak?$AA@,,,
 0x005ed710,__real@7f7fffff,,,
+0x005ed714,??_C@_05CEDINIPN@?$CF5?42f?$AA@,,,
 0x005ed71c,??_C@_0L@KHNOELMI@Initialise?$AA@,,,
 0x005ed728,??_C@_04INKFDBMF@?4ghg?$AA@,,,
 0x005ed730,??_C@_04ILJJOLGE@?4fpk?$AA@,,,
@@ -9402,6 +9403,8 @@ address,symbol,size,ctype,unit
 0x005ed8b8,__real@3fdd70a4,,,
 0x005ed8bc,__real@be4ccccd,,,
 0x005ed8c0,__real@bf4ccccd,,,
+0x005ed8c4,__real@bf333333,,,
+0x005ed8c8,__real@3b449ba6,,,
 0x005ed8cc,__real@40accccd,,,
 0x005ed8d0,__real@4eb33333,,,
 0x005ed8d4,__real@43fa0000,,,
@@ -10084,6 +10087,14 @@ address,symbol,size,ctype,unit
 0x005f0740,??_C@_06FAOLPODE@PosRev?$AA@,,,
 0x005f0748,??_C@_03FCCPIJGJ@Pos?$AA@,,,
 0x005f074c,??_C@_0N@GJCNMDOE@GenCode?5Type?$AA@,,,
+0x005f0768,??_C@_0BE@LOEFCJKG@Sounds?3?5?$CFd?5?$CIMax?5?$CFd?$CJ?$AA@,,,
+0x005f077c,??_C@_0BA@DBDFKNGA@Select?5Type?3?5?$CFs?$AA@,,,
+0x005f078c,??_C@_0BE@JLCFEBPO@Select?5Type?3?5?$DMnone?$DO?$AA@,,,
+0x005f07a0,??_C@_0BH@GCJHLLCP@Particles?3?5?$CFd?5?$CIMax?5?$CFd?$CJ?$AA@,,,
+0x005f07b8,??_C@_0M@JOOKPNOD@Params?3?5Yes?$AA@,,,
+0x005f07c4,??_C@_0L@KEOCDNPO@Params?3?5No?$AA@,,,
+0x005f07d0,??_C@_0O@MGPFLIFB@Curr?5Spcl?3?5?$CFs?$AA@,,,
+0x005f07e0,??_C@_0BC@CBHMAPFA@Curr?5Spcl?3?5?$DMnone?$DO?$AA@,,,
 0x005f07f4,??_C@_0BC@LMEPBPCA@Override?5PlayCont?$AA@,,,
 0x005f0808,??_C@_0O@EDDDNIPL@Override?5Play?$AA@,,,
 0x005f0818,??_C@_0BA@FFGPBBPJ@Override?5NoAnim?$AA@,,,
