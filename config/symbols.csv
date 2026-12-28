@@ -11901,7 +11901,7 @@ address,symbol,size,ctype,unit
 0x0063c080,?camstopblend@@3MA,4,,legogame/camera.cpp
 0x0063c084,legogame/camera.cpp:_g_unk0063c084,4,,
 0x0063c088,legogame/camera.cpp:_newgamecam_duration,4,,
-0x0063c08c,legogame/camera.cpp:_movegamecamera_forcesock,4,,
+0x0063c08c,_movegamecamera_forcesock,4,,legogame/camera.cpp
 0x0063c090,legogame/camera.cpp:_g_unk0063c090,4,,
 0x0063c094,legogame/camera.cpp:_g_unk0063c094,4,,
 0x0063c098,legogame/camera.cpp:_g_unk0063c098,4,,

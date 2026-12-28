@@ -77,8 +77,8 @@ extern "C" {
     int UnderPlayerControl(GAMEOBJECT *object);
     extern int Done_AnyForce;
     extern PART *g_unk006620c4; /* the part that hits a force object */
+    int FindPlatInst(int instance);
 }
-int FindPlatInst(int instance);
 void EvalAnim2(NUHSPECIAL *special, float frame);
 void Tatooine_BlownUpBlowUp(BLOWNUP *blown_up);
 

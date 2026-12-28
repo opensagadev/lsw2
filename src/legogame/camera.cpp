@@ -157,7 +157,7 @@ static int g_unk00660c6c;
 float camstopblend = 1.0f;
 static float g_unk0063c084 = 1.0f;
 static float newgamecam_duration = 10.0f;
-static int movegamecamera_forcesock = -1;
+extern "C" int movegamecamera_forcesock = -1;
 static float g_unk0063c090 = 0.005f;
 static float g_unk0063c094 = 5.0f; /* how near a walker lifts the camera, and how high */
 static float g_unk0063c098 = 4.0f;

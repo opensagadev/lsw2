@@ -414,7 +414,7 @@
     {"name": "GetCharacterName", "symbol": "_GetCharacterName", "address": "0x00422ac0", "units": ["src/legogame/creature.cpp"], "target_size": 121, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetPlayerMoves", "symbol": "_ResetPlayerMoves", "address": "0x00422b40", "units": ["src/legogame/creature.cpp"], "target_size": 270, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "InitPlayerAI", "symbol": "_InitPlayerAI", "address": "0x00422c50", "units": ["src/legogame/creature.cpp"], "target_size": 808, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ResetPlayer", "symbol": "_ResetPlayer", "address": "0x00422f80", "units": ["src/legogame/creature.cpp"], "target_size": 1113, "exact_match": false, "status": "different", "objdiff_percent": 96.6},
+    {"name": "ResetPlayer", "symbol": "_ResetPlayer", "address": "0x00422f80", "units": ["src/legogame/creature.cpp"], "target_size": 1113, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NewPlayerCharacter", "symbol": "_NewPlayerCharacter", "address": "0x004233e0", "units": ["src/legogame/creature.cpp"], "target_size": 1215, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetAICreature", "symbol": "_ResetAICreature", "address": "0x004238a0", "units": ["src/legogame/creature.cpp"], "target_size": 1317, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetAICreatures", "symbol": "_ResetAICreatures", "address": "0x00423dd0", "units": ["src/legogame/creature.cpp"], "target_size": 409, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -598,7 +598,7 @@
     {"name": "ActivateBlasterForceObject", "symbol": "?ActivateBlasterForceObject@@YAXPAUgizforce_s@@PAUbolt_s@@PAH2@Z", "address": "0x00434400", "units": ["src/legogame/gizforce.cpp"], "target_size": 155, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SmashForce", "symbol": "_SmashForce", "address": "0x004344a0", "units": ["src/legogame/gizforce.cpp"], "target_size": 1897, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "HitForce", "symbol": "_HitForce", "address": "0x00434c10", "units": ["src/legogame/gizforce.cpp"], "target_size": 1227, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ResetForce", "symbol": "_ResetForce", "address": "0x004350e0", "units": ["src/legogame/gizforce.cpp"], "target_size": 3652, "exact_match": false, "status": "different", "objdiff_percent": 99.2},
+    {"name": "ResetForce", "symbol": "_ResetForce", "address": "0x004350e0", "units": ["src/legogame/gizforce.cpp"], "target_size": 3652, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ResetBlowUps", "symbol": "_ResetBlowUps", "address": "0x00435f30", "units": ["src/legogame/gizforce.cpp"], "target_size": 296, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "UpdateForce", "symbol": "_UpdateForce", "address": "0x00436060", "units": ["src/legogame/gizforce.cpp"], "target_size": 4715, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DemoCoinCode", "symbol": "_DemoCoinCode", "address": "0x004372d0", "units": ["src/legogame/game.cpp"], "target_size": 270, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741771,
-    "exact_match_bytes": 1517726,
-    "exact_match_percent": 87.13694280132118,
-    "fuzzy_coverage_percent": 97.9262444948274,
+    "exact_match_bytes": 1522491,
+    "exact_match_percent": 87.41051492991903,
+    "fuzzy_coverage_percent": 97.93009448429213,
     "functions": 6201,
-    "exact_functions": 6011,
-    "different_functions": 151,
+    "exact_functions": 6013,
+    "different_functions": 149,
     "unwritten_functions": 39
   }
 }
