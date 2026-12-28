@@ -313,12 +313,14 @@ void NuTimeBarSetRender(int tbh) {
     int time_v;
     unsigned int microsecs;
 
-    if (tbh == -1 && !NuTimeBar_EngineEnabled) {
-        return;
-    }
-    if (g_unk0065aec8 == 0) {
-        FUN_00572d40();
-        return;
+    if (tbh == -1) {
+        if (!NuTimeBar_EngineEnabled) {
+            return;
+        }
+        if (g_unk0065aec8 == 0) {
+            FUN_00572d40();
+            return;
+        }
     }
     tbset = NuTimeBar_SetList[tbh + 1];
     h = 120.0f / PS2_VREZ_H;

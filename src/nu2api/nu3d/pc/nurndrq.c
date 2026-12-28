@@ -328,6 +328,7 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
     void *data;
     int nverts;
     int size;
+    int offset;
     int d3dtype;
     int count;
     int cwrite;
@@ -345,12 +346,12 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
         return;
     }
     nverts = (int)((nurndrq_vb[stream].ptr - nurndrq_vb[stream].base) / nurndrq_vb[stream].stride);
+    offset = nurndrq_vb[stream].start * nurndrq_vb[stream].stride;
     if (nverts == 0) {
         return;
     }
     size = nverts * nurndrq_vb[stream].stride;
-    ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])
-        ->lpVtbl->Lock(nurndrq_vb[stream].vb[nurndrq_frame], nurndrq_vb[stream].stride * nurndrq_vb[stream].start, size, &data, 0x2000);
+    ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])->lpVtbl->Lock(nurndrq_vb[stream].vb[nurndrq_frame], offset, size, &data, 0x2000);
     memcpy(data, nurndrq_vb[stream].base, size);
     ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])->lpVtbl->Unlock(nurndrq_vb[stream].vb[nurndrq_frame]);
     nurndrq_vb[stream].ptr = nurndrq_vb[stream].base;
@@ -358,7 +359,7 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
         return;
     }
     cmd = head->next;
-    d3dSetStreamSource(0, nurndrq_vb[stream].vb[nurndrq_frame], 0, nurndrq_vb[stream].stride);
+    d3dSetStreamSource(0, nurndrq_vb[stream].vb[nurndrq_frame], offset, nurndrq_vb[stream].stride);
     PCSetVertexDeclaration(nurndrq_vb[stream].format);
     mtl = (NUMTL *)-1;
     for (;;) {
@@ -404,10 +405,10 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
                             d3dGetRenderState(25, &afunc);   /* D3DRS_ALPHAFUNC */
                         }
                     }
-                    d3dDrawPrimitive(d3dtype, prim->first + nurndrq_vb[stream].start, count);
+                    d3dDrawPrimitive(d3dtype, prim->first, count);
                     if (mtl->attrib.atst != 1) {
                         NuMtlSetAlphaFail(mtl);
-                        d3dDrawPrimitive(d3dtype, prim->first + nurndrq_vb[stream].start, count);
+                        d3dDrawPrimitive(d3dtype, prim->first, count);
                         d3dSetRenderState(168, cwrite);
                         d3dSetRenderState(14, zwrite);
                         d3dSetRenderState(25, afunc);

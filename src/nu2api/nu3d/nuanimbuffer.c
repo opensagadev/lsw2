@@ -216,11 +216,11 @@ void NuAnimBuffAccumulate_clear(NUANIMBUFF *anim_buff, NUANIMDATA2 *animdata, fl
 
     NuAnimData2CalcTime(animdata, time, &atime);
     if (start_joint != 0) {
-        last = findrange(hgobj, start_joint) + 1;
+        ed = findrange(hgobj, start_joint) + 1;
     } else {
-        last = hgobj->num_joints;
+        ed = hgobj->num_joints;
     }
-    ed = last;
+    last = ed;
     if (ed > animdata->_nnodes) {
         ed = animdata->_nnodes;
     }
@@ -230,26 +230,26 @@ void NuAnimBuffAccumulate_clear(NUANIMBUFF *anim_buff, NUANIMDATA2 *animdata, fl
         curvesetflags = animdata->curvesetflags[i];
         ajoint = &anim_buff->joints[i];
         if (curvesetflags & 1) {
-            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
-            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
-            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]));
+            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]));
+            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]));
         } else {
             jr.x = 0.0f;
             jr.y = 0.0f;
             jr.z = 0.0f;
         }
         if (curvesetflags & 8) {
-            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
-            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
-            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]));
+            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]));
+            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]));
         } else {
             js.x = 1.0f;
             js.y = 1.0f;
             js.z = 1.0f;
         }
-        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
-        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
-        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
+        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]));
+        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]));
+        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]));
         ajoint->s = js;
         ajoint->t = jt;
         ajoint->r = jr;
@@ -303,32 +303,32 @@ void NuAnimBuffAccumulate_merge(NUANIMBUFF *anim_buff, NUANIMDATA2 *animdata, fl
         curvesetflags = animdata->curvesetflags[i];
         ajoint = &anim_buff->joints[i];
         if (curvesetflags & 1) {
-            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
-            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
-            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+            jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]));
+            jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]));
+            jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]));
         } else {
             jr.x = 0.0f;
             jr.y = 0.0f;
             jr.z = 0.0f;
         }
         if (curvesetflags & 8) {
-            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
-            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
-            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+            js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]));
+            js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]));
+            js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]));
         } else {
             js.x = 1.0f;
             js.y = 1.0f;
             js.z = 1.0f;
         }
-        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
-        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
-        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
-        ajoint->s.x += (js.x - ajoint->s.x) * blend;
-        ajoint->s.y += (js.y - ajoint->s.y) * blend;
-        ajoint->s.z += (js.z - ajoint->s.z) * blend;
-        ajoint->t.x += (jt.x - ajoint->t.x) * blend;
-        ajoint->t.y += (jt.y - ajoint->t.y) * blend;
-        ajoint->t.z += (jt.z - ajoint->t.z) * blend;
+        jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]));
+        jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]));
+        jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]));
+        ajoint->s.x += ((js.x - ajoint->s.x) * blend);
+        ajoint->s.y += ((js.y - ajoint->s.y) * blend);
+        ajoint->s.z += ((js.z - ajoint->s.z) * blend);
+        ajoint->t.x += ((jt.x - ajoint->t.x) * blend);
+        ajoint->t.y += ((jt.y - ajoint->t.y) * blend);
+        ajoint->t.z += ((jt.z - ajoint->t.z) * blend);
         br = ajoint->r;
         br.x -= (br.x - jr.x > 3.1415927f) * 6.2831855f;
         jr.x -= (jr.x - br.x > 3.1415927f) * 6.2831855f;
@@ -406,38 +406,44 @@ void NuAnimBuffAccumulate2(NUANIMBUFF *anim_buff2, NUANIMDATA2 *animdata, float 
             curvesetflags = animdata->curvesetflags[i];
             ajoint = &anim_buff->joints[i];
             if (curvesetflags & 1) {
-                jr.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]);
-                jr.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]);
-                jr.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]);
+                jr.x =
+                    curveflags[3] == 0 ? animcurveset[3].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[3], &atime, curveflags[3]));
+                jr.y =
+                    curveflags[4] == 0 ? animcurveset[4].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[4], &atime, curveflags[4]));
+                jr.z =
+                    curveflags[5] == 0 ? animcurveset[5].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[5], &atime, curveflags[5]));
             } else {
                 jr.x = 0.0f;
                 jr.y = 0.0f;
                 jr.z = 0.0f;
             }
             if (curvesetflags & 8) {
-                js.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]);
-                js.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]);
-                js.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]);
+                js.x =
+                    curveflags[6] == 0 ? animcurveset[6].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[6], &atime, curveflags[6]));
+                js.y =
+                    curveflags[7] == 0 ? animcurveset[7].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[7], &atime, curveflags[7]));
+                js.z =
+                    curveflags[8] == 0 ? animcurveset[8].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[8], &atime, curveflags[8]));
             } else {
                 js.x = 1.0f;
                 js.y = 1.0f;
                 js.z = 1.0f;
             }
-            jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]);
-            jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]);
-            jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]);
+            jt.x = curveflags[0] == 0 ? animcurveset[0].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[0], &atime, curveflags[0]));
+            jt.y = curveflags[1] == 0 ? animcurveset[1].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[1], &atime, curveflags[1]));
+            jt.z = curveflags[2] == 0 ? animcurveset[2].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[2], &atime, curveflags[2]));
         }
         if (clear) {
             ajoint->s = js;
             ajoint->t = jt;
             ajoint->r = jr;
         } else {
-            ajoint->s.x += (js.x - ajoint->s.x) * blend;
-            ajoint->s.y += (js.y - ajoint->s.y) * blend;
-            ajoint->s.z += (js.z - ajoint->s.z) * blend;
-            ajoint->t.x += (jt.x - ajoint->t.x) * blend;
-            ajoint->t.y += (jt.y - ajoint->t.y) * blend;
-            ajoint->t.z += (jt.z - ajoint->t.z) * blend;
+            ajoint->s.x += ((js.x - ajoint->s.x) * blend);
+            ajoint->s.y += ((js.y - ajoint->s.y) * blend);
+            ajoint->s.z += ((js.z - ajoint->s.z) * blend);
+            ajoint->t.x += ((jt.x - ajoint->t.x) * blend);
+            ajoint->t.y += ((jt.y - ajoint->t.y) * blend);
+            ajoint->t.z += ((jt.z - ajoint->t.z) * blend);
             br = ajoint->r;
             br.x -= (br.x - jr.x > 3.1415927f) * 6.2831855f;
             jr.x -= (jr.x - br.x > 3.1415927f) * 6.2831855f;

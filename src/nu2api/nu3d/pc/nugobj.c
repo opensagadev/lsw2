@@ -388,15 +388,14 @@ __inline void NuGobjDestroy(NUGOBJ *gobj) {
 
 /* Releases every graphics object on the list. */
 void NuGobjDestroyAll(void) {
-    NUGOBJ *gobj;
     NUGOBJ *next;
 
-    if (nugobj_list_enabled != 0 && nugobj_list != NULL) {
-        do {
+    if (nugobj_list_enabled) {
+        while (nugobj_list != NULL) {
             next = nugobj_list->sysnext;
             NuGobjDestroy(nugobj_list);
             nugobj_list = next;
-        } while (next != NULL);
+        }
     }
 }
 

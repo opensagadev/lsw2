@@ -60,6 +60,8 @@ EXCEPTIONS = {
     # its literals are pooled
     "nu2api/nu3d/pc/shadergen.cpp": {"/Ox": "/O2 /Ob1"},
     "nu2api/gamelib/pc/debris_pc.cpp": {"/O2": "/O2 /Op"},
+    # BinkPlayerRender, BinkPlayerBlit and three more call small functions that /Ob2 would inline
+    "nu2api/nufmv/pc/Bink": {"/O2": "/O2 /Ob1"},
 }
 
 

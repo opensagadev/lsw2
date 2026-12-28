@@ -256,24 +256,6 @@ void RndrStateResetSharedGlobalState(void) {
     RndrStateResetGlobalState(&render_state);
 }
 
-static __inline void *RndrStateBuildCameraState(NUGLOBALRNDRSTATE *local_state) {
-    NUMTX proj = {0};
-    VARIPTR *buff;
-
-    proj._00 = local_state->proj_00;
-    proj._11 = local_state->proj_11;
-    proj._22 = local_state->proj_22;
-    proj._23 = local_state->proj_23;
-    proj._32 = local_state->proj_32;
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    buff = display_list_buffer;
-    *buff->mtx44 = local_state->view;
-    buff->intaddr += sizeof(NUMTX);
-    *buff->mtx44 = proj;
-    buff->intaddr += sizeof(NUMTX);
-    return (void *)(buff->intaddr - 2 * sizeof(NUMTX));
-}
-
 static __inline void *RndrStateBuildFogState(NUGLOBALRNDRSTATE *local_state) {
     return NULL;
 }
@@ -305,7 +287,20 @@ void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local
     }
     if (dlist->state->camera_id != local_state->state.camera_id) {
         if (local_state->camera_state == NULL) {
-            local_state->camera_state = RndrStateBuildCameraState(local_state);
+            NUMTX proj = {0};
+            VARIPTR *buff;
+            proj._00 = local_state->proj_00;
+            proj._11 = local_state->proj_11;
+            proj._22 = local_state->proj_22;
+            proj._23 = local_state->proj_23;
+            proj._32 = local_state->proj_32;
+            display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+            buff = display_list_buffer;
+            *buff->mtx44 = local_state->view;
+            buff->intaddr += sizeof(NUMTX);
+            *buff->mtx44 = proj;
+            buff->intaddr += sizeof(NUMTX);
+            local_state->camera_state = (void *)(buff->intaddr - 2 * sizeof(NUMTX));
         }
         NuDisplayListLinkItem(dlist, 0x9a, local_state->camera_state);
         dlist->state->camera_id = local_state->state.camera_id;

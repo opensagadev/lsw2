@@ -4870,7 +4870,7 @@ address,symbol,size,ctype,unit
 0x00573fb0,_RndrStateResetSharedGlobalState,75,,nu2api/nu3d/pc/nurndrstat.c
 0x00574000,_Unk_00574000,6,,nu2api/nu3d/pc/nurndrstat.c
 0x00574010,_NuRndrStateInit,50,,nu2api/nu3d/pc/nurndrstat.c
-0x00574050,_DisplayListUpdateRenderState,308,,nu2api/nu3d/pc/nurndrstat.c
+0x00574050,_DisplayListUpdateRenderState,449,,nu2api/nu3d/pc/nurndrstat.c
 0x00574220,_RndrStateSetConstAlphaTint,60,,nu2api/nu3d/pc/nurndrstat.c
 0x00574260,_NuRndrGetSpecularMtx,196,,nu2api/nu3d/pc/nurndrstat.c
 0x00574330,_NuRndrSetSpecularMtx,118,,nu2api/nu3d/pc/nurndrstat.c
@@ -5014,7 +5014,7 @@ address,symbol,size,ctype,unit
 0x0057b600,_FUN_0057b600,71,,nu2api/nu3d/pc/nugobj.c
 0x0057b650,_FUN_0057b650,112,,nu2api/nu3d/pc/nugobj.c
 0x0057b6c0,_NuGobjDestroy,82,,nu2api/nu3d/pc/nugobj.c
-0x0057b720,_NuGobjDestroyAll,43,,nu2api/nu3d/pc/nugobj.c
+0x0057b720,_NuGobjDestroyAll,123,,nu2api/nu3d/pc/nugobj.c
 0x0057b7a0,_FUN_0057b7a0,35,,nu2api/nu3d/pc/nugobj.c
 0x0057b7d0,_Unk_0057b7d0,1,,nu2api/nu3d/pc/nugobj.c
 0x0057b7e0,_NuRndrQueueMtx,113,,nu2api/nu3d/pc/nurndrq.c
@@ -5027,7 +5027,7 @@ address,symbol,size,ctype,unit
 0x0057bbb0,_NuRndrQueueCreateBuffers,189,,nu2api/nu3d/pc/nurndrq.c
 0x0057bc70,_NuRndrQueueReleaseBuffers,89,,nu2api/nu3d/pc/nurndrq.c
 0x0057bcd0,_NuRndrSetCoordMode,211,,nu2api/nu3d/pc/nurndrq.c
-0x0057bdb0,_NuRndrQueueDrawList,732,,nu2api/nu3d/pc/nurndrq.c
+0x0057bdb0,_NuRndrQueueDrawList,720,,nu2api/nu3d/pc/nurndrq.c
 0x0057c080,_NuRndrQueueDrawScreen,249,,nu2api/nu3d/pc/nurndrq.c
 0x0057c180,_NuRndrQueueDraw,177,,nu2api/nu3d/pc/nurndrq.c
 0x0057c240,_NuRndrQueueReset,145,,nu2api/nu3d/pc/nurndrq.c
@@ -5136,7 +5136,7 @@ address,symbol,size,ctype,unit
 0x00582c50,nu2api/nu3d/nuocclusion.c:_NuFloorInt,36,,
 0x00582c80,_NuVisiOcclusion,339,,nu2api/nu3d/nuocclusion.c
 0x00582de0,?NuFmvRenderCallback@@YAXXZ,45,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x00582e10,_NuFmvPlayV,464,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x00582e10,_NuFmvPlayV,424,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00582fc0,?NuFmvClose@@YAXXZ,159,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583060,?NuFmvOpen@@YAHPADMH@Z,135,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x005830f0,?NuFmvUpdate@@YAHXZ,27,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
@@ -5144,17 +5144,17 @@ address,symbol,size,ctype,unit
 0x00583130,?NuFmvResetDevice@@YAXXZ,21,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583150,?BinkSetupSurfaceTypes@@YAXXZ,101,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x005831c0,?BinkSleep@@YAXH@Z,215,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x005832a0,?BinkPlayerRender@@YAXPAUbinkplayer_s@@@Z,1043,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x00583670,?BinkPlayerBlit@@YAHPAUbinkplayer_s@@PAUbinktextures_s@@H@Z,265,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x005832a0,?BinkPlayerRender@@YAXPAUbinkplayer_s@@@Z,971,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x00583670,?BinkPlayerBlit@@YAHPAUbinkplayer_s@@PAUbinktextures_s@@H@Z,219,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583750,?BinkD3DInit@@YAHPAUHWND__@@PAUIDirect3D9@@PAUIDirect3DDevice9@@PAX@Z,166,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583800,?BinkPlayerOpen@@YAHPAUbinkplayer_s@@PADHMH@Z,226,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x005838f0,?BinkPlayerUpdate@@YAXPAUbinkplayer_s@@@Z,175,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x005839a0,?BinkPlayerClose@@YAXPAUbinkplayer_s@@@Z,148,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x00583a20,?BinkPlayerLostDevice@@YAXPAUbinkplayer_s@@@Z,143,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x005839a0,?BinkPlayerClose@@YAXPAUbinkplayer_s@@@Z,118,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x00583a20,?BinkPlayerLostDevice@@YAXPAUbinkplayer_s@@@Z,109,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583a90,?BinkPlayerResetDevice@@YAXPAUbinkplayer_s@@@Z,102,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583b00,?BinkFindFormats@@YAHPAUIDirect3D9@@KPAUbinkd3d_s@@@Z,396,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583c90,?BinkD3DBeginFrame@@YAXPAUbinkd3d_s@@@Z,53,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
-0x00583cd0,?BinkD3DEndFrame@@YAXPAUbinkd3d_s@@@Z,84,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
+0x00583cd0,?BinkD3DEndFrame@@YAXPAUbinkd3d_s@@@Z,45,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583d00,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:?BinkRoundSize@@YAII@Z,94,,
 0x00583d60,?BinkCreateTexture@@YAPAUIDirect3DTexture9@@PAUIDirect3DDevice9@@KHHII@Z,179,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x00583e20,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:?BinkDrawQuad@@YAXPAUIDirect3DDevice9@@MMMMHHM@Z,280,,
@@ -5252,7 +5252,7 @@ address,symbol,size,ctype,unit
 0x00589000,nu2api/gamelib/gcutscn.c:_instNuGCutRigidSysUpdate,399,,
 0x00589190,nu2api/gamelib/gcutscn.c:_instNuGCutRigidSysRender,457,,
 0x00589360,_instNuGCutSceneDestroy,80,,nu2api/gamelib/gcutscn.c
-0x005893b0,nu2api/gamelib/gcutscn.c:_instNuGCutSceneUpdate,2145,,
+0x005893b0,nu2api/gamelib/gcutscn.c:_instNuGCutSceneUpdate,2151,,
 0x00589c20,nu2api/gamelib/gcutscn.c:_instNuGCutLocatorSysUpdate,131,,
 0x00589cb0,_NuGCutSceneSysUpdate,143,,nu2api/gamelib/gcutscn.c
 0x00589d40,nu2api/gamelib/gcutscn.c:_instNuGCutSceneRender,403,,
@@ -6289,6 +6289,7 @@ address,symbol,size,ctype,unit
 0x005b5dbc,_D3DXMatrixPerspectiveFovLH@20,,,
 0x005b5dc2,_D3DXFilterTexture@16,,,
 0x005b5dc8,_D3DXLoadSurfaceFromSurface@32,,,
+0x005b5dce,_D3DXMatrixOrthoLH@20,,,
 0x005b5dd4,_D3DXCreateEffectPool@4,,,
 0x005b5dda,_D3DXCreateTextureFromFileInMemory@16,,,
 0x005b5de0,_D3DXCreateRenderToSurface@28,,,
@@ -6705,8 +6706,11 @@ address,symbol,size,ctype,unit
 0x005dd230,__imp__mmioGetInfo@12,,,
 0x005dd240,__imp__BinkOpenDirectSound@4,,,
 0x005dd244,__imp__BinkSetSoundSystem@8,,,
+0x005dd248,__imp__BinkDoFrame@4,,,
+0x005dd24c,__imp__BinkCopyToBufferRect@44,,,
 0x005dd250,__imp__BinkSetVolume@12,,,
 0x005dd254,__imp__BinkWait@4,,,
+0x005dd258,__imp__BinkClose@4,,,
 0x005dd25c,__imp__BinkNextFrame@4,,,
 0x005dd260,__imp__BinkOpen@8,,,
 0x005dd2bc,__imp__CoSetProxyBlanket@32,,,
@@ -12681,6 +12685,11 @@ address,symbol,size,ctype,unit
 0x0065b050,nu2api/nu3d/nutimebar.c:$SG554d4e96.1,,,
 0x0065b060,nu2api/nu3d/nutimebar.c:$SG554d4e96.0,,,
 0x0065b070,nu2api/nu3d/nutimebar.c:?tmppeak_reset@?1??NuTimeBarSetRender@@9@9,4,,
+0x0065b074,nu2api/nu3d/nutimebar.c:$SGe3f56759.4,,,
+0x0065b078,nu2api/nu3d/nutimebar.c:$SGe3f56759.3,,,
+0x0065b07c,nu2api/nu3d/nutimebar.c:$SGe3f56759.2,,,
+0x0065b080,nu2api/nu3d/nutimebar.c:$SGe3f56759.1,,,
+0x0065b084,nu2api/nu3d/nutimebar.c:$SGe3f56759.0,,,
 0x0065b088,nu2api/nu3d/nutimebar.c:?tmppeak_reset@?1??NuTimeBarSetRenderHorizontal@@9@9,4,,
 0x0065b08c,nu2api/nu3d/nutimebar.c:$SG9d441be4.1,,,
 0x0065b090,nu2api/nu3d/nutimebar.c:$SG9d441be4.0,,,
@@ -12756,6 +12765,7 @@ address,symbol,size,ctype,unit
 0x0065be50,_nurndrq_max_vtx3d,4,,nu2api/nu3d/pc/nurndrq.c
 0x0065be54,_nurndrq_cmd_size,4,,nu2api/nu3d/pc/nurndrq.c
 0x0065be58,_nurndrq_vb,72,,nu2api/nu3d/pc/nurndrq.c
+0x0065bea0,_nurndrq_d3dprim,5,,nu2api/nu3d/pc/nurndrq.c
 0x0065bf30,_vp_cmtx,64,,nu2api/nu3d/nuvport_gen.c
 0x0065bf70,nu2api/nu3d/nuvport_gen.c:?vp@?1??NuViewPortSet@@9@9,64,,
 0x0065c0b0,_pc_shadstore_enabled,4,,nu2api/nu3d/pc/nurndr.c
@@ -12798,6 +12808,7 @@ address,symbol,size,ctype,unit
 0x0065cff8,_do_occlusion,4,,nu2api/nu3d/nuvisi.c
 0x0065d09c,_do_InstTree,4,,nu2api/nu3d/nuInstTree_gen.c
 0x0065d120,_CurrentViewBox,4,,nu2api/nu3d/nuocclusion.c
+0x0065d140,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_bink_copyall,4,,
 0x0065d144,?bink_volume@@3MA,4,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x0065d148,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_bink_timer_freq,8,,
 0x0065d158,_PS2_VCNTR_X,,,
@@ -12805,6 +12816,7 @@ address,symbol,size,ctype,unit
 0x0065d160,_nurndr_alpha,4,,nu2api/nu3d/pc/nurndr.c
 0x0065d164,_g_unk0065d164,,,
 0x0065d168,_NumCommonStreamingBuffers,4,,nu2api/gamelib/gcutscn.c
+0x0065d16c,nu2api/gamelib/gcutscn.c:_do_cameras,4,,
 0x0065d170,nu2api/gamelib/gcutscn.c:_do_rigids,4,,
 0x0065d174,nu2api/gamelib/gcutscn.c:_do_chars,4,,
 0x0065d178,nu2api/gamelib/gcutscn.c:_do_locator,4,,
@@ -14453,7 +14465,7 @@ address,symbol,size,ctype,unit
 0x033abd28,_set_cutscenecammtx,1,,nu2api/gamelib/gcutscn.c
 0x033abd29,_CutSceneCameraCTRL,1,,nu2api/gamelib/gcutscn.c
 0x033abd2c,_CameraDOFHack,4,,nu2api/gamelib/gcutscn.c
-0x033abd30,_CutSceneCameraFocalLength,,,
+0x033abd30,_CutSceneCameraFocalLength,4,,nu2api/gamelib/gcutscn.c
 0x033abd34,_cutscenecam_focusDistance,4,,nu2api/gamelib/gcutscn.c
 0x033abd38,_cutscenecam_usefocusloc,1,,nu2api/gamelib/gcutscn.c
 0x033abd3c,_cutscenecam_fstop,4,,nu2api/gamelib/gcutscn.c
@@ -14462,6 +14474,7 @@ address,symbol,size,ctype,unit
 0x033abd48,_cutscene_has_quit,4,,nu2api/gamelib/gcutscn.c
 0x033abd4c,_cutscene_load_instance,4,,nu2api/gamelib/gcutscn.c
 0x033abd50,_cutscene_lock_player,4,,nu2api/gamelib/gcutscn.c
+0x033abd54,_termcutstream_hack,4,,nu2api/gamelib/gcutscn.c
 0x033abd58,_NuCutSceneGetHGObj,4,,nu2api/gamelib/gcutscn.c
 0x033abd5c,_NuCutSceneCharacterRender,4,,nu2api/gamelib/gcutscn.c
 0x033abd60,_NuCutSceneCharacterRelease,4,,nu2api/gamelib/gcutscn.c
@@ -14475,6 +14488,7 @@ address,symbol,size,ctype,unit
 0x033abd80,_NuCutSceneRigidPostRender,4,,nu2api/gamelib/gcutscn.c
 0x033abd84,_NuCutSceneSFXFixUp,4,,nu2api/gamelib/gcutscn.c
 0x033abd88,_NuCutSceneSFXUpdate,4,,nu2api/gamelib/gcutscn.c
+0x033abd8c,_NuCutSceneRequestSFX,4,,nu2api/gamelib/gcutscn.c
 0x033abd90,_locatorfns,4,,nu2api/gamelib/gcutscn.c
 0x033abd9c,_glyntestha,4,,nu2api/gamelib/gcutscn.c
 0x033abda0,_processdeb,4,,nu2api/gamelib/gcutscn.c

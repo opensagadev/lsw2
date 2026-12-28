@@ -882,8 +882,8 @@ void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curv
     }
     if ((curvesetflags1 & 1) || (curvesetflags2 & 1) || (procanim_flags & NUJOINTANIM_ROTATE)) {
         for (i = 3; i <= 5; i++) {
-            r1[i - 3] = curveflags1[i] == 0 ? curves1[i].data.constant : NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]);
-            r2[i - 3] = curveflags2[i] == 0 ? curves2[i].data.constant : NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]);
+            r1[i - 3] = curveflags1[i] == 0 ? curves1[i].data.constant : (NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]));
+            r2[i - 3] = curveflags2[i] == 0 ? curves2[i].data.constant : (NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]));
         }
         r1[0] -= (r1[0] - r2[0] > 3.1415927f) * 6.2831855f;
         r2[0] -= (r2[0] - r1[0] > 3.1415927f) * 6.2831855f;
@@ -951,8 +951,8 @@ void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curv
         float s2[3];
 
         for (i = 6; i <= 8; i++) {
-            s1[i - 6] = curveflags1[i] == 0 ? curves1[i].data.constant : NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]);
-            s2[i - 6] = curveflags2[i] == 0 ? curves2[i].data.constant : NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]);
+            s1[i - 6] = curveflags1[i] == 0 ? curves1[i].data.constant : (NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]));
+            s2[i - 6] = curveflags2[i] == 0 ? curves2[i].data.constant : (NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]));
         }
         scale->x = s1[0] * omblend + s2[0] * blend;
         scale->y = s1[1] * omblend + s2[1] * blend;
@@ -990,8 +990,8 @@ void NuAnimCurve2SetApplyBlendToJoint2TransLoc(NUANIMCURVE2 *curves1, char *curv
         float tt1;
         float tt2;
 
-        tt1 = curveflags1[i] == 0 ? curves1[i].data.constant : NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]);
-        tt2 = curveflags2[i] == 0 ? curves2[i].data.constant : NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]);
+        tt1 = curveflags1[i] == 0 ? curves1[i].data.constant : (NuAnimCurve2CalcValEx(&curves1[i], atime1, curveflags1[i]));
+        tt2 = curveflags2[i] == 0 ? curves2[i].data.constant : (NuAnimCurve2CalcValEx(&curves2[i], atime2, curveflags2[i]));
         if (trans1 != NULL) {
             (&trans1->x)[i] = i == 2 ? -tt1 : tt1;
         }
@@ -1235,21 +1235,9 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
     }
     if ((curvesetflags & 1) || (procanim_flags & NUJOINTANIM_ROTATE)) {
         if (curvesetflags & 1) {
-            if (curveflags[3] == 0) {
-                r.x = animcurveset[3].data.constant;
-            } else {
-                r.x = NuAnimCurve2CalcValEx(&animcurveset[3], atime, curveflags[3]);
-            }
-            if (curveflags[4] == 0) {
-                r.y = animcurveset[4].data.constant;
-            } else {
-                r.y = NuAnimCurve2CalcValEx(&animcurveset[4], atime, curveflags[4]);
-            }
-            if (curveflags[5] == 0) {
-                r.z = animcurveset[5].data.constant;
-            } else {
-                r.z = NuAnimCurve2CalcValEx(&animcurveset[5], atime, curveflags[5]);
-            }
+            r.x = curveflags[3] == 0 ? animcurveset[3].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[3], atime, curveflags[3]));
+            r.y = curveflags[4] == 0 ? animcurveset[4].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[4], atime, curveflags[4]));
+            r.z = curveflags[5] == 0 ? animcurveset[5].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[5], atime, curveflags[5]));
         } else {
             FUN_00563ed0(&r);
         }
@@ -1307,9 +1295,9 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
     }
     if ((curvesetflags & 8) || (procanim_flags & NUJOINTANIM_SCALE)) {
         if (curvesetflags & 8) {
-            scale->x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], atime, curveflags[6]);
-            scale->y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], atime, curveflags[7]);
-            scale->z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], atime, curveflags[8]);
+            scale->x = curveflags[6] == 0 ? animcurveset[6].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[6], atime, curveflags[6]));
+            scale->y = curveflags[7] == 0 ? animcurveset[7].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[7], atime, curveflags[7]));
+            scale->z = curveflags[8] == 0 ? animcurveset[8].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[8], atime, curveflags[8]));
         } else {
             FUN_00563ed0(scale);
         }
@@ -1342,21 +1330,9 @@ void NuAnimCurve2SetApplyToJointTransLoc(NUANIMCURVE2 *animcurveset, char *curve
         scale->y *= inv_scale.y;
         scale->z *= inv_scale.z;
     }
-    if (curveflags[0] == 0) {
-        t.x = animcurveset[0].data.constant;
-    } else {
-        t.x = NuAnimCurve2CalcValEx(&animcurveset[0], atime, curveflags[0]);
-    }
-    if (curveflags[1] == 0) {
-        t.y = animcurveset[1].data.constant;
-    } else {
-        t.y = NuAnimCurve2CalcValEx(&animcurveset[1], atime, curveflags[1]);
-    }
-    if (curveflags[2] == 0) {
-        t.z = animcurveset[2].data.constant;
-    } else {
-        t.z = NuAnimCurve2CalcValEx(&animcurveset[2], atime, curveflags[2]);
-    }
+    t.x = curveflags[0] == 0 ? animcurveset[0].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[0], atime, curveflags[0]));
+    t.y = curveflags[1] == 0 ? animcurveset[1].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[1], atime, curveflags[1]));
+    t.z = curveflags[2] == 0 ? animcurveset[2].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[2], atime, curveflags[2]));
     if (trans1 != NULL) {
         trans1->x = t.x;
         trans1->y = t.y;
@@ -1572,9 +1548,9 @@ void NuAnimCurve2SetApplyToMatrix(NUANIMCURVE2 *animcurveset, char *curveflags, 
     NUVEC scale;
 
     if (curvesetflags & 1) {
-        r.x = curveflags[3] == 0 ? animcurveset[3].data.constant : NuAnimCurve2CalcValEx(&animcurveset[3], atime, curveflags[3]);
-        r.y = curveflags[4] == 0 ? animcurveset[4].data.constant : NuAnimCurve2CalcValEx(&animcurveset[4], atime, curveflags[4]);
-        r.z = curveflags[5] == 0 ? animcurveset[5].data.constant : NuAnimCurve2CalcValEx(&animcurveset[5], atime, curveflags[5]);
+        r.x = curveflags[3] == 0 ? animcurveset[3].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[3], atime, curveflags[3]));
+        r.y = curveflags[4] == 0 ? animcurveset[4].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[4], atime, curveflags[4]));
+        r.z = curveflags[5] == 0 ? animcurveset[5].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[5], atime, curveflags[5]));
         rf.x = r.x * 10430.378f;
         rf.y = r.y * 10430.378f;
         rf.z = r.z * 10430.378f;
@@ -1583,14 +1559,14 @@ void NuAnimCurve2SetApplyToMatrix(NUANIMCURVE2 *animcurveset, char *curveflags, 
         NuMtxSetIdentity(T);
     }
     if (curvesetflags & 8) {
-        scale.x = curveflags[6] == 0 ? animcurveset[6].data.constant : NuAnimCurve2CalcValEx(&animcurveset[6], atime, curveflags[6]);
-        scale.y = curveflags[7] == 0 ? animcurveset[7].data.constant : NuAnimCurve2CalcValEx(&animcurveset[7], atime, curveflags[7]);
-        scale.z = curveflags[8] == 0 ? animcurveset[8].data.constant : NuAnimCurve2CalcValEx(&animcurveset[8], atime, curveflags[8]);
+        scale.x = curveflags[6] == 0 ? animcurveset[6].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[6], atime, curveflags[6]));
+        scale.y = curveflags[7] == 0 ? animcurveset[7].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[7], atime, curveflags[7]));
+        scale.z = curveflags[8] == 0 ? animcurveset[8].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[8], atime, curveflags[8]));
         NuMtxPreScaleVU0(T, &scale);
     }
-    t.x = curveflags[0] == 0 ? animcurveset[0].data.constant : NuAnimCurve2CalcValEx(&animcurveset[0], atime, curveflags[0]);
-    t.y = curveflags[1] == 0 ? animcurveset[1].data.constant : NuAnimCurve2CalcValEx(&animcurveset[1], atime, curveflags[1]);
-    t.z = curveflags[2] == 0 ? animcurveset[2].data.constant : NuAnimCurve2CalcValEx(&animcurveset[2], atime, curveflags[2]);
+    t.x = curveflags[0] == 0 ? animcurveset[0].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[0], atime, curveflags[0]));
+    t.y = curveflags[1] == 0 ? animcurveset[1].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[1], atime, curveflags[1]));
+    t.z = curveflags[2] == 0 ? animcurveset[2].data.constant : (NuAnimCurve2CalcValEx(&animcurveset[2], atime, curveflags[2]));
     NuMtxTranslate(T, &t);
     T->_02 = -T->_02;
     T->_12 = -T->_12;

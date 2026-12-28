@@ -392,7 +392,7 @@ typedef struct instNUGCUTSCENE_s {
     int doublebuff : 1;
     int is_streaming : 1;
     int waitsoundstream : 1;
-    unsigned int waitsoundtimer : 4;
+    int waitsoundtimer : 4;
     int can_quit : 1;
     int got_soundbox : 1;
     int wait_at_end : 1;
