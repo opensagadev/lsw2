@@ -16,6 +16,35 @@ float NuPlnLine3(NUPLANE *p, NUVEC *p1, NUVEC *v1, NUVEC *iv) {
     return dist;
 }
 
+/* The squared distance of a point to the segment from s to e, and the segment's nearest point. */
+float NuLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *lp) {
+    NUVEC v1;
+    NUVEC v2;
+    NUVEC nearp;
+    NUVEC dp;
+    float len;
+    float d1;
+
+    NuVecSub(&v1, e, s);
+    len = NuVecMag(&v1);
+    NuVecScale(&v1, &v1, 1.0f / len);
+    NuVecSub(&v2, pnt, s);
+    d1 = NuVecDot(&v1, &v2);
+    if (d1 <= 0.0f) {
+        nearp = *s;
+    } else if (d1 >= len) {
+        nearp = *e;
+    } else {
+        NuVecScale(&nearp, &v1, d1);
+        NuVecAdd(&nearp, &nearp, s);
+    }
+    d1 = NuVecDistSqr(&nearp, pnt, &dp);
+    if (lp != NULL) {
+        *lp = nearp;
+    }
+    return d1;
+}
+
 float NuInfiniteLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *lp) {
     NUVEC v1;
     NUVEC v2;

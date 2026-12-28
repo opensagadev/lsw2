@@ -73,6 +73,12 @@ void NuRndrStreamInit(int streambuffersize, VARIPTR *buff) {
     RenderBufferSelect();
 }
 
+/* The display list buffer, aligned to 16 bytes. */
+VARIPTR *FUN_00573a40(void) {
+    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+    return display_list_buffer;
+}
+
 typedef struct rndrlightstate_s {
     NUCOLOUR3 ambient;
     NUCOLOUR3 colour[3];

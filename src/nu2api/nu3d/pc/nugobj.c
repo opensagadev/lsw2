@@ -404,3 +404,6 @@ void FUN_0057b7a0(void) {
     nugobj_list = NULL;
     nugobj_list_enabled = 1;
 }
+
+void Unk_0057b7d0(void) {
+}

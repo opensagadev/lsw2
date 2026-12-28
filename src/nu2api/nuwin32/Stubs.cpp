@@ -1,6 +1,7 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
 #include "common.h"
 #include "nu2api/nucore/nutypes.h"
+#include "nu2api/numath/numath.h"
 extern "C" {
 #include "nu2api/nucore/nupad.h"
     extern "C" int NuPCReadPad(NUPAD *pad, int port);
@@ -55,6 +56,9 @@ extern "C" int nuvideo_global_vbcnt;
 extern "C" int FUN_00596c10(int unused);
 
 extern "C" int FUN_00596c90(int unused);
+
+extern "C" void NuPadSetMotors(NUPAD *pad, int motor1, int motor2) {
+}
 
 extern "C" void FUN_00596800(void) {
 }
@@ -380,6 +384,9 @@ extern "C" int FUN_00596f20(void) {
     return 0;
 }
 
+extern "C" void dummyFunc(void) {
+}
+
 extern "C" void FUN_00596f40(void) {
 }
 
@@ -423,11 +430,32 @@ extern "C" VARIPTR vpDmaTag_EndEx(VARIPTR ptr, unsigned int d0, unsigned int d1)
 extern "C" void FUN_00597040(void) {
 }
 
+int g_unk036985fc;
+
+extern "C" int FUN_00597050(void) {
+    return g_unk036985fc;
+}
+
 extern "C" void FUN_00597060(void) {
 }
 
 extern "C" int FUN_00597070(void) {
     return 0;
+}
+
+int g_unk0369c6a0;
+
+extern "C" void FUN_00597080(void) {
+    g_unk0369c6a0 = 1;
+}
+
+NUMTX g_unk0369c620;
+
+/* Moves a point by the matrix above. */
+extern "C" void FUN_00597090(NUVEC *v, NUVEC *v0) {
+    v->x = g_unk0369c620._00 * v0->x + g_unk0369c620._10 * v0->y + g_unk0369c620._20 * v0->z + g_unk0369c620._30;
+    v->y = g_unk0369c620._01 * v0->x + g_unk0369c620._11 * v0->y + g_unk0369c620._21 * v0->z + g_unk0369c620._31;
+    v->z = g_unk0369c620._02 * v0->x + g_unk0369c620._12 * v0->y + g_unk0369c620._22 * v0->z + g_unk0369c620._32;
 }
 
 extern "C" void *FUN_00597130(void) {

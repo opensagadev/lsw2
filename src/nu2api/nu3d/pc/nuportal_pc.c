@@ -32,6 +32,10 @@ void clipRoomAgainstFrustrum_nodisplaylist(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM
     }
 }
 
+void Initialise_PS(NUGSCN *gsc) {
+    gsc->visibility.PortalVisiFlags = PortalVisiFlags;
+}
+
 /* The camera's own room: all its instances are visible. */
 void FlagRoomInstancesAsVisible(NUROOM *room, NUGSCN *gsc) {
     int i;
@@ -100,4 +104,13 @@ void clipRoomAgainstFrustrum(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM *frust) {
             }
         }
     }
+}
+
+void FUN_00581240(void) {
+}
+
+void FUN_00581250(void) {
+}
+
+void FUN_00581260(void) {
 }

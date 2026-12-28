@@ -90,7 +90,7 @@ extern int menu_6c9790;
 extern int menu_6c978c;
 extern unsigned char g_unk00669c70;
 void ClearGamePadDB(void);
-int FUN_00597380(int key);
+int NuKeyboard_db(int key);
 int FUN_005aa140(void);
 void FUN_005aa120(int value);
 
@@ -1216,12 +1216,12 @@ void FUN_0053fa90(MENU *menu) {
             ClearGamePadDB();
         }
     }
-    if (FUN_00597380(0x3b) != 0) {
+    if (NuKeyboard_db(0x3b) != 0) {
         PcInputCur1 = *PcInputSrc1;
         PcInputCur2 = *PcInputSrc2;
         PcMousePlayer = 0;
     }
-    if (FUN_00597380(0x3d) != 0) {
+    if (NuKeyboard_db(0x3d) != 0) {
         if (PcCtlPlayer == 0) {
             PcInputCur1 = *(NUCONFIGSETTINGS *)(PCGetKeyFlag(0) != 0 ? PcInputDefaults[2] : PcInputDefaults[0]);
         }

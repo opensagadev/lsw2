@@ -162,6 +162,36 @@ i32 Unk_0058a390(void) {
     return 0;
 }
 
+int saveloadSaveSlot(int slot, void *buffer, int size) {
+    char *path;
+    FILE *fp;
+
+    if (!saveload_slotused[slot]) {
+        createslotfolder(slot);
+    }
+    path = fullslotname(slot);
+    fp = fopen(path, "wb");
+    fwrite(buffer, size, 1, fp);
+    fclose(fp);
+    return 1;
+}
+
+/* Opens the file for writing, so this empties it and reads nothing. */
+int saveloadLoadSlot(int slot, void *buffer, int size) {
+    char *path = fullslotname(slot);
+    FILE *fp = fopen(path, "wb");
+
+    fread(buffer, size, 1, fp);
+    fclose(fp);
+    return 1;
+}
+
+/* Deletes savegame.bin from the current directory, not the slot's folder. */
+int saveloadDeleteSlot(int slot) {
+    remove(slotname(slot));
+    return 1;
+}
+
 void saveloadASLoad(int slotid, void *data, int size) {
     char *path;
     FILE *fp;

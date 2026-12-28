@@ -586,6 +586,23 @@ NUWCHAR8 *NuUnicodeCharFromUTF8(NUWCHAR *unicode, NUWCHAR8 *utf8) {
     return utf8;
 }
 
+static __inline NUWCHAR NuToUpperUC(NUWCHAR c) {
+    if (c >= 'a' && c <= 'z' || c >= 0xe0 && c <= 0xff) {
+        c -= 0x20;
+    }
+    return c;
+}
+
+void NuStrUprUTF8(NUWCHAR8 *a, NUWCHAR8 *b) {
+    NUWCHAR c;
+
+    while (*b != 0) {
+        b = NuUnicodeCharFromUTF8(&c, b);
+        a = NuUTF8CharFromUnicode(a, NuToUpperUC(c));
+    }
+    *a = *b;
+}
+
 void NuStrFixExt(char *dst, char *src, char *ext, int dst_size) {
     char *p;
     char *sep;

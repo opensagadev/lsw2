@@ -16,6 +16,10 @@ int NuEquiv(float f1, float f2) {
     return result < fetol;
 }
 
+void NuEquivTollerance(float f) {
+    fetol = f;
+}
+
 float NuFloor(float f) {
     int fi;
     float t;

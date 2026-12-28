@@ -89,6 +89,13 @@ unsigned int pc_stencil_nstarts;
 
 NUVEC pc_stencil_ring[8];
 
+float FUN_0057d180(float a, float b) {
+    if (a != 0.0f && b != 0.0f) {
+        return a / b;
+    }
+    return 0.0f;
+}
+
 #define PC_CYL_QUAD(v0, v1)                                                                                                                \
     do {                                                                                                                                   \
         float e0;                                                                                                                          \
@@ -596,6 +603,111 @@ extern "C" {
 #define GEOM_VTXTYPE(g) (((int *)(g))[0x1a])
 #define GEOM_STRIDE(g) (((int *)(g))[0x22])
 
+/* Adds the volume of a shadow mesh: each face turned from the light gets a cap and a quad
+ * for each edge, stretched along ext. */
+extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *ext) {
+    int buf[0x100];
+    _VUMTX *m;
+    _VUVEC *p;
+    int nfaces;
+    int nv;
+    NUVEC4 *vp;
+    NUVEC4 dst;
+
+    p = (_VUVEC *)(((INT_PTR)buf + 15) & ~15);
+    m = (_VUMTX *)p;
+    p += 4;
+    NuCameraGetVPCSMtx();
+    m->m = *mtx;
+    nfaces = *(int *)&verts->w;
+    for (; nfaces > 0; nfaces--) {
+        p[0].v4 = *norms;
+        p[0].w = 1.0f;
+        NuVec4MtxRotateVU0(&p[0].v4, &p[0].v4, &m->m);
+        if (!(p[0].x * ext->x + p[0].y * ext->y + p[0].z * ext->z > 0.0f)) {
+            NUVEC4 src;
+
+            nv = *(int *)&norms->w;
+            pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+            src = verts[0];
+            src.w = 1.0f;
+            NuVec4MtxTransformH(&dst, &src, &m->m);
+            pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+            pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+            pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+            pc_stencil_vertex_count++;
+            pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+            src = verts[1];
+            src.w = 1.0f;
+            NuVec4MtxTransformH(&dst, &src, &m->m);
+            pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+            pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+            pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+            pc_stencil_vertex_count++;
+            pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+            src = verts[2];
+            src.w = 1.0f;
+            NuVec4MtxTransformH(&dst, &src, &m->m);
+            pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+            pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+            pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+            pc_stencil_vertex_count++;
+            if (nv == 4) {
+                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                src = verts[3];
+                src.w = 1.0f;
+                NuVec4MtxTransformH(&dst, &src, &m->m);
+            }
+            pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+            pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+            pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+            pc_stencil_vertex_count++;
+            vp = verts;
+            for (nv = *(int *)&norms->w; nv > 0; nv--) {
+                pc_stencil_stat += 6;
+                p[0].v4 = *vp;
+                p[0].w = 1.0f;
+                NuVec4MtxTransformH(&p[0].v4, &p[0].v4, &m->m);
+                p[1].v4 = nv == 1 ? *verts : vp[1];
+                p[1].w = 1.0f;
+                NuVec4MtxTransformH(&p[1].v4, &p[1].v4, &m->m);
+                p[2].x = p[0].x + ext->x;
+                p[2].w = 1.0f;
+                p[3].w = 1.0f;
+                p[2].y = p[0].y + ext->y;
+                p[2].z = ext->z + p[0].z;
+                p[3].x = p[1].x + ext->x;
+                p[3].y = p[1].y + ext->y;
+                p[3].z = p[1].z + ext->z;
+                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                pc_stencil_vertices[pc_stencil_vertex_count].x = p[0].x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = p[0].y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = p[0].z;
+                pc_stencil_vertex_count++;
+                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                pc_stencil_vertices[pc_stencil_vertex_count].x = p[2].x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = p[2].y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = p[2].z;
+                pc_stencil_vertex_count++;
+                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                pc_stencil_vertices[pc_stencil_vertex_count].x = p[3].x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = p[3].y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = p[3].z;
+                pc_stencil_vertex_count++;
+                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                pc_stencil_vertices[pc_stencil_vertex_count].x = p[1].x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = p[1].y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = p[1].z;
+                pc_stencil_vertex_count++;
+                vp++;
+            }
+            p[8].v4 = p[1].v4;
+        }
+        verts += *(int *)&norms->w;
+        norms += 1;
+    }
+}
+
 typedef struct nurndrblend_s {
     int unknown_00;
     int unknown_04;
@@ -713,6 +825,10 @@ extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
 
 /* Draws an item with an effect that needs no extra passes: in a special mode if its
  * material's byte 0x9e is 0xff, one draw call a pass. */
+
+extern "C" float FUN_0057f220(float f) {
+    return sqrtf(f);
+}
 
 void Unk_0057f250(void) {
 }
@@ -1170,6 +1286,10 @@ extern "C" void NuRndrStencilShadows(void) {
     pc_nshadstore = 0;
 }
 
+extern "C" void NuDlistReleaseVertexBuffer(void) {
+    d3dRelease((IUnknown **)&pc_stencil_vb);
+}
+
 extern "C" void NuDlistCreateVertexBuffer(void) {
     d3dRelease((IUnknown **)&pc_stencil_vb);
     d3dCreateVertexBuffer(0x40000, 0x208, 0, 0, (void **)&pc_stencil_vb);
@@ -1222,6 +1342,22 @@ extern "C" {
     extern NUMTX g_unk0388af00;
 }
 
+/* Copies collected vertices into the vertex buffer. */
+static void FUN_00580220(PCSTENCILVTX *vtx, int nverts) {
+    int size;
+    void *data;
+
+    data = NULL;
+    if (pc_stencil_vb != NULL && nverts != 0) {
+        size = nverts * sizeof(PCSTENCILVTX);
+        d3dVBLock(0, size, &data, 0x2000, pc_stencil_vb);
+        if (data != NULL) {
+            memcpy(data, vtx, size);
+            d3dVBUnlock(pc_stencil_vb);
+        }
+    }
+}
+
 /* Draws the collected quads, a chunk of up to 0x1000 at a time (uploading each into the
  * vertex buffer unless it was uploaded already). */
 extern "C" void PCStencilDrawVolumes(void) {
@@ -1229,9 +1365,7 @@ extern "C" void PCStencilDrawVolumes(void) {
     int chunk;
     int start;
     int multi;
-    int size;
     int nverts;
-    void *data;
 
     quads = pc_stencil_vertex_count / 4;
     multi = quads > 0x1000;
@@ -1243,15 +1377,7 @@ extern "C" void PCStencilDrawVolumes(void) {
         }
         if (multi != 0 || pc_stencil_uploaded == 0) {
             nverts = chunk * 4;
-            data = NULL;
-            if (pc_stencil_vb != NULL && nverts != 0) {
-                size = nverts * 16;
-                d3dVBLock(0, size, &data, 0x2000, pc_stencil_vb);
-                if (data != NULL) {
-                    memcpy(data, (char *)pc_stencil_vertices + start * 64, size);
-                    d3dVBUnlock(pc_stencil_vb);
-                }
-            }
+            FUN_00580220(&pc_stencil_vertices[start * 4], nverts);
             if (multi == 0) {
                 pc_stencil_uploaded = 1;
             }

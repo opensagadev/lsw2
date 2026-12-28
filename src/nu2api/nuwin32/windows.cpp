@@ -90,6 +90,12 @@ extern "C" const IID IID_IWbemLocator = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d
         }                                                                                                                                  \
     }
 
+unsigned char g_unk0369cc70;
+
+extern "C" void FUN_005974e0(unsigned char on) {
+    g_unk0369cc70 = on;
+}
+
 /* Whether a DirectInput product is an XInput device: Microsoft's IsXInputDevice (DirectX
  * SDK sample), word for word. Asks WMI for every Win32_PNPEntity and looks for "IG_" in
  * its device ID, then compares the VID and PID with the product GUID's first dword. */
@@ -239,7 +245,6 @@ float g_unk0369cc58;
 HWND g_unk0369cc5c;
 int g_unk0369cc64;
 HINSTANCE g_unk0369cc68;
-unsigned char g_unk0369cc70;
 int g_unk0369cc74;
 int g_unk0369cc78;
 int g_unk0369cc7c;

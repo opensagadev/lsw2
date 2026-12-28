@@ -2039,3 +2039,9 @@ void NuDisplayListSwapBuffersEndFrame(void) {
     NuThreadCriticalSectionEnd(dlm->loading_critical_section);
     _NuTimeBarSlotEnd(-1, 2);
 }
+
+void Unk_0057adf0(void) {
+}
+
+void Unk_0057ae00(void) {
+}

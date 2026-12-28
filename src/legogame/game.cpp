@@ -115,7 +115,7 @@ extern "C" {
     void Obstacles_OpenAllDoors(void);
     int ResetWorldInfo(WORLDINFO *world, int level);
     int PCGetConfigValue(int index);
-    void dummyFunc2Arg();
+    void dummyFunc();
     void SetAnimBlendMode(int mode);
     void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(int, NUVEC *));
     extern TIMER g_unk036f6070;
@@ -1101,7 +1101,7 @@ extern "C" void InitGame(void) {
         }
     }
     CountLanguages();
-    dummyFunc2Arg();
+    dummyFunc();
     Game.options_save.rumble_1 = 1;
     Game.options_save.rumble_2 = 1;
     Game.options_save.dolby_surround = 0;

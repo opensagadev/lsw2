@@ -248,6 +248,16 @@ void NuRndrEnd2d(void) {
     }
 }
 
+/* Empties the queues without drawing them. */
+void FUN_0057bb70(void) {
+    nurndrq_cmd_buff->intaddr = nurndrq_cmd_first;
+    nurndrq_tail2d = &nurndrq_head2d;
+    nurndrq_tail3d = &nurndrq_head3d;
+    nurndrq_vb[1].start = 0;
+    nurndrq_vb[0].start = 0;
+    nurndrq_need_identity = 1;
+}
+
 /* Creates the Direct3D vertex buffers (dynamic, write-only) and empties the streams. */
 void NuRndrQueueCreateBuffers(void) {
     d3dCreateVertexBuffer(nurndrq_vb[0].stride * nurndrq_vb[0].count, 0x208, 0, 0, &nurndrq_vb[0].vb[0]);

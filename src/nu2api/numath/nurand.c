@@ -15,6 +15,10 @@ int NuWindQS = 4965;
 
 static NURAND global_rand = {1};
 
+void NuRandSeed(unsigned int seed) {
+    fseed = seed;
+}
+
 __inline float NuRandFloatSeeded(unsigned int *seed) {
     union {
         unsigned int i;

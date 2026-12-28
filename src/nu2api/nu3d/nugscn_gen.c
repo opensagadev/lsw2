@@ -3,6 +3,16 @@
 
 #include "nu2api/nucore/nufile.h"
 
+static unsigned char g_unk03388124;
+
+static int g_unk0338811c;
+
+static int g_unk03388120;
+
+void FUN_005743b0(unsigned char value) {
+    g_unk03388124 = value;
+}
+
 /* Instance animations of a scene with a display list: each special's anim holds an index
  * into the block (-1 for none) until here. */
 void ReadInstAnimBlockDlist(NUFILE fh, NUGSCN *gscene) {
@@ -102,4 +112,18 @@ int NuGScnFixupTID(NUGSCN *gsc, int tid) {
 unsigned char NuGScnMtlLayerMask(NUGSCN *gsc, unsigned char mask) {
     gsc->display_list->mtl_layer_mask = mask;
     return gsc->display_list->mtl_layer_mask;
+}
+
+void FUN_00574670(int value) {
+    g_unk0338811c = value;
+}
+
+void FUN_00574680(int value) {
+    g_unk03388120 = value;
+}
+
+void Unk_00574690(void) {
+}
+
+void Unk_005746a0(void) {
 }

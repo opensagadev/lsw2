@@ -120,6 +120,14 @@ void *NuMemAllocFn(int size, char *file, int line) {
     return rv.vptr;
 }
 
+/* Walks the allocated blocks; a debug build listed them. */
+void FUN_0058de10(int unused) {
+    MEMBLK_HEAD *head;
+
+    for (head = alloc_list; head != NULL; head = head->succ) {
+    }
+}
+
 void NuMemFreeFn(void *addr, char *file, int line) {
     MEMPTR head;
 

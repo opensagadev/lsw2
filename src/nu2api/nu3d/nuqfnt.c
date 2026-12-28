@@ -1243,3 +1243,6 @@ float NuQFntPrintJustifiedW(VUFNT *font, unsigned short *text, float x, float y,
     return NuQFntPrintJustifiedRSW(&((FONT_STREAM_ANCHOR *)font->mtl)->stream_anchor, font, text, x, y, z, sx, sy, width, line_spacing,
                                    colour, matrix);
 }
+
+void Unk_00572670(void) {
+}

@@ -21,6 +21,14 @@ static HANDLE bg_thread;
 
 static DWORD bg_threadid;
 
+/* The request in work, else the first one waiting. */
+BGPROCINFO *bgGetProcActive(void) {
+    if (bg_active != NULL) {
+        return (BGPROCINFO *)bg_active;
+    }
+    return (BGPROCINFO *)NuLstGetNext(bg_list, NULL);
+}
+
 BGPROCINFO *bgPostRequest(bgprocdofn *dofn, bgprocackfn *ackfn, void *data, int datasize) {
     BGPROCINFO *i;
 

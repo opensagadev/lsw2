@@ -250,7 +250,7 @@ void NuTimeBarSetScaleY(float scale) {
 
 /* Draws the engine's set as one bar, its slots one after another, on a scale of frames that
  * grows and shrinks with the first slot's time. */
-void NuTimeBarSetRenderHorizontal(void) {
+static void FUN_00572d40(void) {
     static int over;
     static int under;
     NUTIMEBARSET *tbset;
@@ -317,7 +317,7 @@ void NuTimeBarSetRender(int tbh) {
         return;
     }
     if (g_unk0065aec8 == 0) {
-        NuTimeBarSetRenderHorizontal();
+        FUN_00572d40();
         return;
     }
     tbset = NuTimeBar_SetList[tbh + 1];
@@ -408,6 +408,96 @@ void NuTimeBarSetRender(int tbh) {
     }
 }
 
+/* Draws a set's slots as lying bars, one below the other: the label, the bar with its time
+ * and the peak at the right edge. Handle -1 is drawn only when the engine's bars are enabled. */
+void NuTimeBarSetRenderHorizontal(int tbh) {
+    static int tmppeak_reset = 1;
+    NUTIMEBARSET *tbset;
+    int n;
+    int x;
+    int y;
+    int h;
+    float label_width;
+    float width;
+    float x1;
+    float x2;
+    float y1;
+    float y2;
+    float scale;
+
+    label_width = 0.0f;
+    if (tbh == -1 && !NuTimeBar_EngineEnabled) {
+        return;
+    }
+    NuQFntPushPrintMode(2);
+    NuQFntPushCoordinateSystem(1);
+    NuQFntSet(system_qfont);
+    NuQFntSetColour(system_qfont, 0xe0e0e0e0);
+    NuQFntSetScale(system_qfont, 0.85f, 0.85f);
+    tbset = NuTimeBar_SetList[tbh + 1];
+    scale = 120.0f / PS2_VREZ_H;
+    for (n = 0; n < tbset->maxslots; n++) {
+        if (tbset->txt[n] != NULL) {
+            width = NuQFntPrintLenU(system_qfont, tbset->txt[n]);
+            if (width > label_width) {
+                label_width = width;
+            }
+        }
+    }
+    NuQFntPopPrintMode();
+    NuQFntPopCoordinateSystem();
+    label_width /= PS2_VREZ_W << 4;
+    for (n = 0; n < tbset->maxslots; n++) {
+        if (tbset->time[tbset->buf[n]][n] > tbset->peak[n]) {
+            tbset->peak[n] = tbset->time[tbset->buf[n]][n];
+        }
+        if (tmppeak_reset == 0) {
+            tbset->tmppeak[n] = 0;
+        }
+        if (tbset->time[tbset->buf[n]][n] > tbset->tmppeak[n]) {
+            tbset->tmppeak[n] = tbset->time[tbset->buf[n]][n];
+        }
+        if (tbset->tmppeak[n] != 0) {
+            x1 = label_width + 0.045f;
+            y1 = (n + 1) * 0.05f + 0.15f;
+            x2 = x1 + tbset->tmppeak[n] * scale * 6e-5f;
+            y2 = y1 + 0.025f;
+            x = (int)((PS2_VREZ_W << 4) * x1);
+            y = (int)((PS2_VREZ_H << 4) * y1);
+            h = (int)((PS2_VREZ_H << 4) * (y2 - y1));
+            NuRndrRect2di(x, y, (int)((PS2_VREZ_W << 4) * (x2 - x1)), h, tbset->colours[n], NULL);
+            NuQFntPushPrintMode(2);
+            NuQFntPushCoordinateSystem(1);
+            NuQFntSet(system_qfont);
+            NuQFntSetColour(system_qfont, 0xe0e0e0e0);
+            NuQFntSetScale(system_qfont, 0.85f, 0.85f);
+            y = (int)((float)(y + h) - NuQFntHeight(system_qfont) * 0.25f);
+            if (tbset->txt[n] != NULL) {
+                NuQFntPrintEx(system_qfont, (int)((PS2_VREZ_W << 4) * 0.025f), y, 0, tbset->txt[n]);
+            }
+            if (tbset->tmppeak[n] != 0) {
+                NuQFntPrintEx(system_qfont, x, y, 0, "%i", (int)FUN_00572ca0(tbset->tmppeak[n]));
+            }
+            if (tbset->peak[n] != 0) {
+                NuQFntPrintEx(system_qfont, (int)((PS2_VREZ_W << 4) * 0.975f), y, 1, "%i", (int)FUN_00572ca0(tbset->peak[n]));
+            }
+            NuQFntPopPrintMode();
+            NuQFntPopCoordinateSystem();
+        }
+        if (tbset->renderreset) {
+            NuTimeBarSlotReset(tbh, n);
+        }
+        if (NuTimeBar_PeakReset) {
+            tbset->peak[n] = 0;
+        }
+    }
+    NuTimeBar_PeakReset = 0;
+    tmppeak_reset--;
+    if (tmppeak_reset < 0) {
+        tmppeak_reset = NuTimeBar_PeakResetTime;
+    }
+}
+
 void NuTimeBarEnable(int enable) {
     NuTimeBar_EngineEnabled = enable;
 }
@@ -428,4 +518,7 @@ void NuTimeBarInit(void) {
     CreateTimeBar(NULL, end, NULL, 7);
     CreateTimeBar(NULL, end, NULL, 16);
     NuTimeBar_Initialised = 1;
+}
+
+void Unk_005738c0(void) {
 }

@@ -5,6 +5,30 @@
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/numath/nuvu0.h"
 
+void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {
+    NuMtxSetRotateXYZ(m, a);
+}
+
+void NuVec4MtxTransformHVU0(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
+    NuVec4MtxTransform(v, (NUVEC *)v0, m0);
+}
+
+void NuMtxScaleVU0(NUMTX *m, NUVEC *s) {
+    NuMtxScale(m, s);
+}
+
+void NuMtxMulRVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) {
+    NuMtxMulR(m, m0, m1);
+}
+
+void NuVec4ScaleXYZVU0(NUVEC4 *v, NUVEC4 *v0, float k) {
+    NuVec4Scale(v, v0, k);
+}
+
+void NuMtxPreScaleVU0(NUMTX *m, NUVEC *s) {
+    NuMtxPreScale(m, s);
+}
+
 void NuVec4MtxTransformH(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
     float y;
     float z;
@@ -27,6 +51,10 @@ void NuVec4MtxRotateVU0(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {
     v->y = y;
     v->z = z;
     v->w = v0->w;
+}
+
+void NuMtxMulVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) {
+    NuMtxMulH(m, m0, m1);
 }
 
 void NuVec4MtxTransformVU0x3(NUVEC4 *v, NUVEC4 *v0, NUMTX *m0) {

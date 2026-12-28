@@ -6,6 +6,9 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/numtx.h"
 
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 float vport_hrdump_xoffset;
 
 float vport_hrdump_yoffset;
@@ -160,6 +163,24 @@ void NuViewPortSet(float x1, float y1, float x2, float y2) {
     vp.height = y2 - y1;
     NuVpSetCurrent2(&vp);
     NuVpUpdate();
+}
+
+/* Sets the clip rectangle, kept inside the viewport (whose size is in 1/16 pixels). */
+void NuVpSetClipping(float x0, float y0, float x1, float y1) {
+    float x = (float)vpCurrent.x;
+    float y;
+
+    vpCurrent.clipmin_x = MIN(MAX(x0, x), vpCurrent.width * 0.0625f + x);
+    y = (float)vpCurrent.y;
+    vpCurrent.clipmin_y = MIN(MAX(y0, y), vpCurrent.height * 0.0625f + y);
+    vpCurrent.clipmax_x = MIN(MAX(x1, x), vpCurrent.width * 0.0625f + x);
+    vpCurrent.clipmax_y = MIN(MAX(y1, y), vpCurrent.height * 0.0625f + y);
+    vport_inval = 1;
+}
+
+/* Back to no clipping scale. */
+void FUN_0057cc90(void) {
+    NuMtxSetIdentity(&vp_cmtx);
 }
 
 void NuVpRestore(void) {

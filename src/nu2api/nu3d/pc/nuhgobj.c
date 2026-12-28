@@ -161,6 +161,179 @@ NUGOBJ *NuGobjCopy(NUGOBJ *src) {
     return gobj;
 }
 
+typedef struct nucollisionhdr_s {
+    int type;
+    void *data;
+} NUCOLLISIONHDR;
+
+typedef struct nucollisiondata_s {
+    unsigned int nitems;
+    NUCOLLISIONHDR *hdrs;
+} NUCOLLISIONDATA;
+
+/* The data of a collision item of type 1. */
+typedef struct nucollisionshape_s {
+    int unknown_00[5];
+} NUCOLLISIONSHAPE;
+
+#define COLL(hgobj) ((NUCOLLISIONDATA *)(hgobj)->collision_data)
+
+/* A copy of an object loaded into memory of its own, each part allocated. The names (tids,
+ * materials) go to the copy: the source loses them. */
+NUHGOBJ *FUN_00574a80(NUHGOBJ *src) {
+    NUHGOBJ *hgobj;
+    NUSHADOWDATA *shadow;
+    NUSHADOWDATA *src_shadow;
+    NUTEXANIM *ta;
+    NUTEXANIM *src_ta;
+    int i;
+    int j;
+    int n;
+    int count;
+
+    hgobj = NuHGobjCreate();
+    *hgobj = *src;
+    if (src->tids != NULL) {
+        hgobj->tids = NuMemAllocFn(src->numtid * sizeof(i16), ".\\pc\\nuhgobj.c", 484);
+        memcpy(hgobj->tids, src->tids, src->numtid * sizeof(i16));
+        src->tids = NULL;
+        src->numtid = 0;
+    }
+    if (src->string_table != NULL) {
+        hgobj->string_table = NuMemAllocFn(hgobj->string_table_size, ".\\pc\\nuhgobj.c", 493);
+        memcpy(hgobj->string_table, src->string_table, hgobj->string_table_size);
+    }
+    if (src->mtls != NULL) {
+        hgobj->mtls = NuMemAllocFn(hgobj->nummtl * sizeof(NUMTL *), ".\\pc\\nuhgobj.c", 500);
+        memcpy(hgobj->mtls, src->mtls, hgobj->nummtl * sizeof(NUMTL *));
+        src->nummtl = 0;
+        src->mtls = NULL;
+    }
+    if (src->joints != NULL) {
+        hgobj->joints = NuMemAllocFn(hgobj->num_joints * sizeof(NUJOINTDATA), ".\\pc\\nuhgobj.c", 520);
+        memcpy(hgobj->joints, src->joints, hgobj->num_joints * sizeof(NUJOINTDATA));
+        hgobj->T = NuMemAllocFn(hgobj->num_joints * sizeof(NUMTX), ".\\pc\\nuhgobj.c", 522);
+        memcpy(hgobj->T, src->T, hgobj->num_joints * sizeof(NUMTX));
+        hgobj->INV_WT = NuMemAllocFn(hgobj->num_joints * sizeof(NUMTX), ".\\pc\\nuhgobj.c", 524);
+        memcpy(hgobj->INV_WT, src->INV_WT, hgobj->num_joints * sizeof(NUMTX));
+    }
+    if (src->joint_ixs != NULL) {
+        hgobj->joint_ixs = NuMemAllocFn(hgobj->num_joint_ixs, ".\\pc\\nuhgobj.c", 530);
+        memcpy(hgobj->joint_ixs, src->joint_ixs, hgobj->num_joint_ixs);
+    }
+    if (src->layers != NULL) {
+        hgobj->layers = NuMemAllocFn(hgobj->num_layers * sizeof(NULAYERDATA), ".\\pc\\nuhgobj.c", 536);
+        memcpy(hgobj->layers, src->layers, hgobj->num_layers * sizeof(NULAYERDATA));
+        for (i = 0; i < src->num_layers; i++) {
+            if (src->layers[i].gobjs != NULL) {
+                hgobj->layers[i].gobjs = NuMemAllocFn(hgobj->num_joints * sizeof(NUGOBJPC *), ".\\pc\\nuhgobj.c", 543);
+                memcpy(hgobj->layers[i].gobjs, src->layers[i].gobjs, hgobj->num_joints * sizeof(NUGOBJPC *));
+                for (j = 0; j < src->num_joints; j++) {
+                    if (src->layers[i].gobjs[j] != NULL) {
+                        hgobj->layers[i].gobjs[j] = (NUGOBJPC *)NuGobjCopy((NUGOBJ *)src->layers[i].gobjs[j]);
+                    }
+                }
+            }
+            if (src->layers[i].blend_gobjs != NULL) {
+                hgobj->layers[i].blend_gobjs = NuMemAllocFn(hgobj->num_joints * sizeof(NUGOBJPC *), ".\\pc\\nuhgobj.c", 557);
+                memcpy(hgobj->layers[i].blend_gobjs, src->layers[i].blend_gobjs, hgobj->num_joints * sizeof(NUGOBJPC *));
+                for (j = 0; j < src->num_joints; j++) {
+                    if (src->layers[i].blend_gobjs[j] != NULL) {
+                        hgobj->layers[i].blend_gobjs[j] = (NUGOBJPC *)NuGobjCopy((NUGOBJ *)src->layers[i].blend_gobjs[j]);
+                    }
+                }
+            }
+            if (src->layers[i].skin_gobj != NULL) {
+                hgobj->layers[i].skin_gobj = (NUGOBJPC *)NuGobjCopy((NUGOBJ *)src->layers[i].skin_gobj);
+            }
+            if (src->layers[i].blend_skin_gobj != NULL) {
+                hgobj->layers[i].blend_skin_gobj = (NUGOBJPC *)NuGobjCopy((NUGOBJ *)src->layers[i].blend_skin_gobj);
+            }
+        }
+    }
+    if (src->points_of_interest != NULL) {
+        hgobj->points_of_interest = NuMemAllocFn(hgobj->num_points_of_interest * sizeof(NUPOINTOFINTEREST), ".\\pc\\nuhgobj.c", 583);
+        memcpy(hgobj->points_of_interest, src->points_of_interest, hgobj->num_points_of_interest * sizeof(NUPOINTOFINTEREST));
+    }
+    if (src->poi_ixs != NULL) {
+        hgobj->poi_ixs = NuMemAllocFn(hgobj->num_poi_ixs, ".\\pc\\nuhgobj.c", 589);
+        memcpy(hgobj->poi_ixs, src->poi_ixs, hgobj->num_poi_ixs);
+    }
+    if (src->shadow_data != NULL) {
+        n = 1;
+        for (src_shadow = src->shadow_data; src_shadow->joint != 0xff; src_shadow++) {
+            n++;
+        }
+        hgobj->shadow_data = NuMemAllocFn(n * sizeof(NUSHADOWDATA), ".\\pc\\nuhgobj.c", 606);
+        memcpy(hgobj->shadow_data, src->shadow_data, n * sizeof(NUSHADOWDATA));
+        shadow = hgobj->shadow_data;
+        for (src_shadow = src->shadow_data; src_shadow->joint != 0xff; src_shadow++, shadow++) {
+            if (src_shadow->ellipsoids != NULL) {
+                shadow->ellipsoids = NuMemAllocFn(src_shadow->nellipsoids * sizeof(NUELLIPSOID), ".\\pc\\nuhgobj.c", 615);
+                memcpy(shadow->ellipsoids, src_shadow->ellipsoids, src_shadow->nellipsoids * sizeof(NUELLIPSOID));
+            }
+            if (src_shadow->cylinders != NULL) {
+                shadow->cylinders = NuMemAllocFn(src_shadow->ncylinders * sizeof(NUCYLINDER), ".\\pc\\nuhgobj.c", 621);
+                memcpy(shadow->cylinders, src_shadow->cylinders, src_shadow->ncylinders * sizeof(NUCYLINDER));
+            }
+            if (src_shadow->shadow_meshes != NULL) {
+                shadow->shadow_meshes = NuMemAllocFn(src_shadow->nshadow_meshes * sizeof(NUSHADOWMESH), ".\\pc\\nuhgobj.c", 629);
+                memcpy(shadow->shadow_meshes, src_shadow->shadow_meshes, src_shadow->nshadow_meshes * sizeof(NUSHADOWMESH));
+                for (i = 0; i < src_shadow->nshadow_meshes; i++) {
+                    n = *(int *)&src_shadow->shadow_meshes[i].verts->w;
+                    shadow->shadow_meshes[i].verts = NuMemAllocFn(n * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 639);
+                    memcpy(shadow->shadow_meshes[i].verts, src_shadow->shadow_meshes[i].verts, n * sizeof(NUVEC4));
+                    count = 0;
+                    for (j = 0; j < n; j++) {
+                        count += *(int *)&src_shadow->shadow_meshes[i].normals[j].w;
+                    }
+                    shadow->shadow_meshes[i].normals = NuMemAllocFn(count * sizeof(NUVEC4), ".\\pc\\nuhgobj.c", 651);
+                    memcpy(shadow->shadow_meshes[i].normals, src_shadow->shadow_meshes[i].normals, count * sizeof(NUVEC4));
+                }
+            }
+        }
+    }
+    if (src->collision_data != NULL) {
+        hgobj->collision_data = NuMemAllocFn(sizeof(NUCOLLISIONDATA), ".\\pc\\nuhgobj.c", 662);
+        *(NUCOLLISIONDATA *)hgobj->collision_data = *(NUCOLLISIONDATA *)src->collision_data;
+        COLL(hgobj)->hdrs = NuMemAllocFn(COLL(src)->nitems * sizeof(NUCOLLISIONHDR), ".\\pc\\nuhgobj.c", 666);
+        memcpy(COLL(hgobj)->hdrs, COLL(src)->hdrs, COLL(src)->nitems * sizeof(NUCOLLISIONHDR));
+        for (i = 0; i < COLL(src)->nitems; i++) {
+            switch (COLL(src)->hdrs[i].type) {
+                case 1:
+                    COLL(hgobj)->hdrs[i].data = NuMemAllocFn(sizeof(NUCOLLISIONSHAPE), ".\\pc\\nuhgobj.c", 675);
+                    *(NUCOLLISIONSHAPE *)COLL(hgobj)->hdrs[i].data = *(NUCOLLISIONSHAPE *)COLL(src)->hdrs[i].data;
+                    break;
+            }
+        }
+    }
+    if (src->numtexanims != 0) {
+        hgobj->texanims = NuMemAllocFn(src->numtexanims * sizeof(NUTEXANIM), ".\\pc\\nuhgobj.c", 690);
+        memcpy(hgobj->texanims, src->texanims, src->numtexanims * sizeof(NUTEXANIM));
+        hgobj->texanim_tids = NuMemAllocFn(src->numtexanims * sizeof(i16), ".\\pc\\nuhgobj.c", 693);
+        memcpy(hgobj->texanim_tids, src->texanim_tids, src->numtexanims * sizeof(i16));
+        for (i = 0; i < src->numtexanims; i++) {
+            src_ta = &src->texanims[i];
+            ta = &hgobj->texanims[i];
+            ta->prev = NULL;
+            ta->succ = NULL;
+            ta->tids = NuMemAllocFn(ta->numtids * sizeof(i16), ".\\pc\\nuhgobj.c", 704);
+            memcpy(ta->tids, src_ta->tids, ta->numtids * sizeof(i16));
+            ta->scriptname = NuMemAllocFn(strlen(src_ta->scriptname) + 1, ".\\pc\\nuhgobj.c", 708);
+            memcpy(ta->scriptname, src_ta->scriptname, strlen(src_ta->scriptname) + 1);
+            ta->ntaname = NuMemAllocFn(strlen(src_ta->ntaname) + 1, ".\\pc\\nuhgobj.c", 710);
+            memcpy(ta->ntaname, src_ta->ntaname, strlen(src_ta->ntaname) + 1);
+            ta->env = NuTexAnimEnvCreate(NULL, src_ta->mtl, src_ta->tids, NuTexAnimProgFind(src_ta->scriptname));
+        }
+        for (i = 0; i < hgobj->numtexanims - 1; i++) {
+            hgobj->texanims[i].succ = &hgobj->texanims[i + 1];
+            hgobj->texanims[i + 1].prev = &hgobj->texanims[i];
+        }
+        NuTexAnimAddList(hgobj->texanims);
+    }
+    return hgobj;
+}
+
 /* A point of interest's matrix in the object's space: its offset, times the matrix of
  * the joint it hangs from unless that is 0xff. */
 void NuHGobjPOILocalMtxFromIX(NUHGOBJ *hgobj, unsigned char poi_ix, NUMTX *mtx_array, NUMTX *mtx) {
@@ -440,16 +613,6 @@ void NuGHGBindGobj(NUHGOBJ *hgobj, NUGOBJPC *gobj) {
         }
     }
 }
-
-typedef struct nucollisionhdr_s {
-    int type;
-    void *data;
-} NUCOLLISIONHDR;
-
-typedef struct nucollisiondata_s {
-    unsigned int nitems;
-    NUCOLLISIONHDR *hdrs;
-} NUCOLLISIONDATA;
 
 #define GHG_FIXUP(start, ptr, end, name) NuGHGFixup(start, ptr, end)
 
@@ -731,4 +894,13 @@ NUHGOBJ *NuGHGRead(char *fname, VARIPTR *opbuff, VARIPTR end) {
         NuMemSetExternal(NULL, NULL);
     }
     return hgo;
+}
+
+void Unk_00576300(void) {
+}
+
+void Unk_00576310(void) {
+}
+
+void Unk_00576320(void) {
 }

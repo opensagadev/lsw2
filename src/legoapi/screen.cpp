@@ -81,7 +81,6 @@ extern "C" {
     extern float g_unk036f60b4;
     extern int PlayerID[];
 
-    void dummyFunc2Arg(int x, int y);
     void StarWarsIntroText(int alpha);
     int NudxFw_ClockTickAndClampedFrameTime(double min, double max);
     void NuTexCreateD3D(int tid, NUTEX *tex);
@@ -183,7 +182,7 @@ extern "C" int MoveScreen(void) {
 }
 
 extern "C" void SetScreenPos(void) {
-    dummyFunc2Arg(g_unk037004b4 * 4, g_unk037004b8 * 2);
+    ((void (*)(int, int))dummyFunc)(g_unk037004b4 * 4, g_unk037004b8 * 2);
 }
 
 extern "C" void InitScreenPos(void) {
