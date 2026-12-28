@@ -834,7 +834,7 @@ address,symbol,size,ctype,unit
 0x0044ec90,?Condition_ObstacleChainPhase@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,59,,legogame/gameaiscript.cpp
 0x0044ecd0,?Condition_ObstacleVisible@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,31,,legogame/gameaiscript.cpp
 0x0044ecf0,?Condition_IsVisibleInit@@YAPAXPAUAISYS_s@@PAD@Z,5,,legogame/gameaiscript.cpp
-0x0044ed00,?Condition_IsVisible@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,97,,legogame/gameaiscript.cpp
+0x0044ed00,?Condition_IsVisible@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,98,,legogame/gameaiscript.cpp
 0x0044ed70,?Condition_ObstaclePlaying@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,38,,legogame/gameaiscript.cpp
 0x0044eda0,?Condition_MySet@@YAMPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PADPAX@Z,47,,legogame/gameaiscript.cpp
 0x0044edd0,legogame/gameaiscript.cpp:?GameObjUsingForce@@YAHPAUGameObject_s@@PAUgizforce_s@@@Z,75,,
@@ -1154,7 +1154,7 @@ address,symbol,size,ctype,unit
 0x00460ea0,_GameAnimSet_AddSpecial,190,,legoapi/gameanim.cpp
 0x00460f60,_GameAnimSet_SetTFactor,91,,legoapi/gameanim.cpp
 0x00460fc0,_GameAnimSet_ScaleFParam1,61,,legoapi/gameanim.cpp
-0x00461000,_GameAnimSet_IsAnimationFinished,176,,legoapi/gameanim.cpp
+0x00461000,_GameAnimSet_IsAnimationFinished,165,,legoapi/gameanim.cpp
 0x004610b0,_GameAnimSet_IsAnimationReset,102,,legoapi/gameanim.cpp
 0x00461120,_GameAnimSet_Reset,78,,legoapi/gameanim.cpp
 0x00461170,_GameAnimSet_Play,77,,legoapi/gameanim.cpp
@@ -1237,7 +1237,7 @@ address,symbol,size,ctype,unit
 0x00466b40,_setCollision_SlowDownMul,66,,legogame/episodeV.cpp
 0x00466b90,_getCollision_SlowDownMul,128,,legogame/episodeV.cpp
 0x00466c10,?GetATSTList@@YAPAUGameObject_s@@PAH@Z,70,,legogame/episodeV.cpp
-0x00466c60,_NearestATST,660,,legogame/episodeV.cpp
+0x00466c60,_NearestATST,640,,legogame/episodeV.cpp
 0x00466ee0,_HothBattle_ManageBackgroundCreatures,691,,legogame/episodeV.cpp
 0x004671a0,_SpawnMeleeCreatureType,763,,legogame/episodeV.cpp
 0x004674a0,?HothBattleE_Init@@YAXPAUWORLDINFO_s@@@Z,251,,legogame/episodeV.cpp
@@ -1338,7 +1338,7 @@ address,symbol,size,ctype,unit
 0x0046d060,?DeathStarEscapeD_Init@@YAXPAUWORLDINFO_s@@@Z,31,,legogame/levels.cpp
 0x0046d080,?DeathStarEscapeD_Update@@YAXPAUWORLDINFO_s@@@Z,143,,legogame/levels.cpp
 0x0046d110,?DeathStarEscapeA_Init@@YAXPAUWORLDINFO_s@@@Z,106,,legogame/levels.cpp
-0x0046d180,?DeathStarEscapeA_Reset@@YAXPAUWORLDINFO_s@@@Z,147,,legogame/levels.cpp
+0x0046d180,?DeathStarEscapeA_Reset@@YAXPAUWORLDINFO_s@@@Z,195,,legogame/levels.cpp
 0x0046d250,?DeathStarEscapeA_Update@@YAXPAUWORLDINFO_s@@@Z,100,,legogame/levels.cpp
 0x0046d2c0,?DeathStarEscapeB_Init@@YAXPAUWORLDINFO_s@@@Z,259,,legogame/levels.cpp
 0x0046d3d0,?DeathStarEscapeB_Update@@YAXPAUWORLDINFO_s@@@Z,335,,legogame/levels.cpp
@@ -1418,7 +1418,7 @@ address,symbol,size,ctype,unit
 0x00470b80,?JabbasPalaceA_Reset@@YAXPAUWORLDINFO_s@@@Z,34,,legogame/levels.cpp
 0x00470bb0,?JabbasPalaceA_Update@@YAXPAUWORLDINFO_s@@@Z,182,,legogame/levels.cpp
 0x00470c70,?JabbasPalaceB_Init@@YAXPAUWORLDINFO_s@@@Z,147,,legogame/levels.cpp
-0x00470d10,?JabbasPalaceB_Update@@YAXPAUWORLDINFO_s@@@Z,92,,legogame/levels.cpp
+0x00470d10,?JabbasPalaceB_Update@@YAXPAUWORLDINFO_s@@@Z,97,,legogame/levels.cpp
 0x00470d80,?JabbasPalaceD_Init@@YAXPAUWORLDINFO_s@@@Z,91,,legogame/levels.cpp
 0x00470de0,?JabbasPalaceD_Reset@@YAXPAUWORLDINFO_s@@@Z,123,,legogame/levels.cpp
 0x00470e60,?JabbasPalaceD_Update@@YAXPAUWORLDINFO_s@@@Z,83,,legogame/levels.cpp
@@ -1505,7 +1505,7 @@ address,symbol,size,ctype,unit
 0x00478a00,_UpdateLevelLoad,882,,legogame/levels.cpp
 0x00478d80,_ConveyorCode,131,,legogame/levels.cpp
 0x00478e10,_StreamingDoorOverride,130,,legogame/levels.cpp
-0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,487,,legogame/levels.cpp
+0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,481,,legogame/levels.cpp
 0x004790c0,?MosEisleyD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479120,?DeathStarRescueB_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479180,?DeathStarRescueC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
@@ -1514,7 +1514,7 @@ address,symbol,size,ctype,unit
 0x004792e0,?DagobahE_Init@@YAXPAUWORLDINFO_s@@@Z,452,,legogame/levels.cpp
 0x004794b0,_InitPositions,935,,legogame/levels.cpp
 0x00479860,_NewArea,645,,legogame/levels.cpp
-0x00479af0,_ResetWorldInfo,456,,legogame/levels.cpp
+0x00479af0,_ResetWorldInfo,463,,legogame/levels.cpp
 0x00479cc0,_LoadWorldInfo,2480,,legogame/levels.cpp
 0x0047a670,_InitWorldInfo,1594,,legogame/levels.cpp
 0x0047acb0,?EndPerm@@YAXXZ,120,,legogame/main.cpp
@@ -8901,7 +8901,11 @@ address,symbol,size,ctype,unit
 0x005eaed0,??_C@_08FIINGBHJ@dome_2_a?$AA@,,,
 0x005eaedc,??_C@_08GBBFJNFE@dome_1_b?$AA@,,,
 0x005eaee8,??_C@_08EKDIMOJH@dome_1_a?$AA@,,,
+0x005eaef4,__real@3f7fbe77,,,
+0x005eaef8,__real@46c00000,,,
 0x005eaefc,__real@47400000,,,
+0x005eaf00,??_C@_0O@CDFPFGEC@Scene_laser_r?$AA@,,,
+0x005eaf10,??_C@_0O@BEOKLAFG@Scene_laser_g?$AA@,,,
 0x005eaf20,??_C@_0P@MFGDDLBC@forcefield_a_1?$AA@,,,
 0x005eaf30,??_C@_0P@FNLMCAOA@cannon_dummy_2?$AA@,,,
 0x005eaf40,??_C@_0P@HGJBHDCD@cannon_dummy_1?$AA@,,,
@@ -13497,8 +13501,7 @@ address,symbol,size,ctype,unit
 0x00669db0,legogame/levels.cpp:_g_unk00669db0,4,,
 0x00669db4,legogame/levels.cpp:_LevChainCounterDone,1,,
 0x00669db8,legogame/levels.cpp:_TitlesStartPosition,12,,
-0x00669dc4,legogame/levels.cpp:_g_unk00669dc4,4,,
-0x00669dc8,legogame/levels.cpp:_g_unk00669dc8,4,,
+0x00669dc4,legogame/levels.cpp:_g_unk00669dc4,8,,
 0x00669dcc,legogame/levels.cpp:_LevChainCounterCount,1,,
 0x00669dd0,legogame/levels.cpp:_LevChainCounter,16,,
 0x00669de0,_LoadTime,,,

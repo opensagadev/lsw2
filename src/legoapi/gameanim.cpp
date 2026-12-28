@@ -133,18 +133,11 @@ int GameAnimSet_IsAnimationFinished(GAMEANIMSET *set, int all) {
                 visible_count++;
             }
         }
-        if (animated_count > 0) {
-            if (all != 0) {
-                if (repeating_count != animated_count) {
-                    return 1;
-                }
-            } else if (repeating_count != animated_count) {
-                return 1;
-            } else {
+        if (animated_count <= 0 || (all != 0 && repeating_count == animated_count)) {
+            if (visible_count > 0) {
                 return 0;
             }
-        }
-        if (visible_count > 0) {
+        } else if (repeating_count == animated_count) {
             return 0;
         }
     }

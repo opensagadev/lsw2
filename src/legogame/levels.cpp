@@ -17,6 +17,7 @@
 #include "legoapi/ripples.h"
 #include "legoapi/minitroopers.h"
 #include "legoapi/screen.h"
+#include "legoapi/teleport.h"
 #include "legoapi/surfaces.h"
 #include "legoapi/pushblocks.h"
 #include "legoapi/text.h"
@@ -2313,6 +2314,7 @@ void DeathStarEscapeA_Init(WORLDINFO *world) {
 
 void DeathStarEscapeA_Reset(WORLDINFO *world) {
     u64 creatures = 0;
+    u64 *mask = &creatures;
     int index;
     Spinners_Reset(world);
     switch (world->chain_phase[0]) {
@@ -2331,7 +2333,7 @@ void DeathStarEscapeA_Reset(WORLDINFO *world) {
     }
     for (index = 0; index < HIGHGAMEOBJECT; index++) {
         if (Obj[index].id == 0x9c) {
-            creatures |= 1 << index;
+            *mask |= 1 << index;
         }
     }
 }
@@ -3693,12 +3695,11 @@ void JabbasPalaceA_Update(WORLDINFO *world) {
     }
 }
 
-static GIZSPINNER *g_unk00669dc4;
-static GIZSPINNER *g_unk00669dc8;
+static GIZSPINNER *g_unk00669dc4[2];
 
 void JabbasPalaceB_Init(WORLDINFO *world) {
-    g_unk00669dc4 = Spinner_FindBySpecialName(world, "spin_bridge1");
-    g_unk00669dc8 = Spinner_FindBySpecialName(world, "spin_bridge3");
+    g_unk00669dc4[0] = Spinner_FindBySpecialName(world, "spin_bridge1");
+    g_unk00669dc4[1] = Spinner_FindBySpecialName(world, "spin_bridge3");
     LevGizObst[0] = ObstacleChains_FindPhase(world, 0x1d, 1, NULL);
     LevGizObst[1] = ObstacleChains_FindPhase(world, 0x1e, 2, NULL);
     LevGizObst[2] = ObstacleChains_FindPhase(world, 0x1f, 2, NULL);
@@ -3708,20 +3709,22 @@ void JabbasPalaceB_Init(WORLDINFO *world) {
 }
 
 void JabbasPalaceB_Update(WORLDINFO *world) {
-    if (g_unk00669dc4 != NULL) {
-        if (g_unk00669dc8 != NULL) {
-            if (g_unk00669dc4->player != -1 && g_unk00669dc8->player != -1) {
-                g_unk00669dc4->flags &= ~0x20;
-                g_unk00669dc8->flags &= ~0x20;
+    GIZSPINNER *first = g_unk00669dc4[0];
+    GIZSPINNER *second = g_unk00669dc4[1];
+    if (first != NULL) {
+        if (second != NULL) {
+            if (first->player != -1 && second->player != -1) {
+                first->flags &= ~0x20;
+                second->flags &= ~0x20;
             } else {
-                g_unk00669dc4->flags |= 0x20;
-                g_unk00669dc8->flags |= 0x20;
+                first->flags |= 0x20;
+                second->flags |= 0x20;
             }
         } else {
-            g_unk00669dc4->flags |= 0x20;
+            first->flags |= 0x20;
         }
-    } else if (g_unk00669dc8 != NULL) {
-        g_unk00669dc8->flags |= 0x20;
+    } else if (second != NULL) {
+        second->flags |= 0x20;
     }
     UpdateRadio(world);
 }
@@ -4605,6 +4608,7 @@ void DeathStar2BattleA_Update(WORLDINFO *world) {
     int type;
     int effect;
     int index;
+    float amount;
     int turret;
     int saved;
     i16 yaw;
@@ -4679,7 +4683,9 @@ void DeathStar2BattleA_Update(WORLDINFO *world) {
         pitch = (int)(4096.0f - choice * 0.125f);
         NuVecRotateY(&position, &position, yaw);
         NuVecRotateZ(&position, &position, pitch);
-        NuVecScale(&position, &position, NuFloatRand(&GAMERAND) * 5.0f + 1.0f);
+        amount = NuFloatRand(&GAMERAND);
+        amount *= 5.0f;
+        NuVecScale(&position, &position, amount + 1.0f);
         NuVecAdd(&position, &centre, &position);
         AddVariableShotDebrisEffect(world->game_debris_sys->entries[effect].effect, &position, 0x3c, 0, 0);
         g_unk00669db0 = 0.0f;
@@ -5109,6 +5115,8 @@ void BonusA_Update(WORLDINFO *world) {
     GIZFORCE *middle;
     GIZFORCE *last;
     NUINSTANIM *animation;
+    int i;
+    GIZFORCE *force[5];
     if ((Player[0] != NULL && Player[0]->id == 0xb8) || (Player[1] != NULL && Player[1]->id == 0xb8)) {
         LevPickup[1] = 1;
     } else {
@@ -5139,28 +5147,33 @@ void BonusA_Update(WORLDINFO *world) {
                 g_unk00669e38 |= 8;
             }
             first = stacks[1].first;
-            middle = first->next_in_stack;
-            middle = middle->next_in_stack;
-            last = middle->next_in_stack;
-            last = last->next_in_stack;
+            force[0] = first;
+            for (i = 1; i < 5; i++) {
+                force[i] = force[i - 1]->next_in_stack;
+            }
+            middle = force[2];
+            last = force[4];
             if (middle == LevForceObj[7] &&
                 ((last == LevForceObj[5] && first == LevForceObj[9]) || (first == LevForceObj[5] && last == LevForceObj[9]))) {
                 g_unk00669e38 |= 4;
             }
             first = stacks[2].first;
-            middle = first->next_in_stack;
-            last = middle->next_in_stack;
-            last = last->next_in_stack;
-            last = last->next_in_stack;
+            force[0] = first;
+            for (i = 1; i < 5; i++) {
+                force[i] = force[i - 1]->next_in_stack;
+            }
+            middle = force[1];
+            last = force[4];
             if (middle == LevForceObj[12] &&
                 ((last == LevForceObj[10] && first == LevForceObj[14]) || (first == LevForceObj[10] && last == LevForceObj[14]))) {
                 g_unk00669e38 |= 2;
             }
             first = stacks[3].first;
-            last = first->next_in_stack;
-            last = last->next_in_stack;
-            last = last->next_in_stack;
-            last = last->next_in_stack;
+            force[0] = first;
+            for (i = 1; i < 5; i++) {
+                force[i] = force[i - 1]->next_in_stack;
+            }
+            last = force[4];
             if ((last == LevForceObj[15] && first == LevForceObj[19]) || (first == LevForceObj[15] && last == LevForceObj[19])) {
                 g_unk00669e38 |= 1;
             }
@@ -6714,18 +6727,18 @@ void TatooineE_Update(WORLDINFO *world) {
     NUVEC velocity;
     int index;
     int count;
-    WORLDINFO *other;
     for (index = 0; index < 11; index++) {
         if (g_unk03707994 < g_unk00646468[index].frame && g_unk00669d84[0]->ltime >= g_unk00646468[index].frame) {
             g_unk03707994 = g_unk00646468[index].frame;
             position = *NuSpecialGetDrawPos(&LevForceObj[0]->special);
             position.y += 0.25f;
-            for (count = index == 10 ? 10 : 1; count != 0; count--) {
+            count = index == 10 ? 10 : 1;
+            do {
                 velocity.x = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
                 velocity.y = (qrand() * (1.0f / 65535.0f)) * 2.0f + 3.0f;
                 velocity.z = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
                 AddPickups(g_unk00646468[index].coins, 0, 0, &position, &velocity, 10.0f, -1, 0.5f, 2000000.0f, 0, 0, 1);
-            }
+            } while (--count != 0);
         }
     }
     switch (LevFlag[0]) {
@@ -7124,7 +7137,9 @@ int ResetWorldInfo(WORLDINFO *world, int level) {
     int size;
     int progress;
     WORLDINFO *other;
-    if (world->loaded != 0) {
+    int loaded = world->loaded != 0;
+    int *state = &loaded; // Exact, but this spelling is a guess: the flag is tested through its address
+    if (*state != 0) {
         if (world->level_idx == level && LDataList[level].area_index != -1 && new_level_from_menu == 0) {
             return 0;
         }

@@ -493,9 +493,9 @@ void *Condition_IsVisibleInit(AISYS *system, char *name) {
 }
 
 float Condition_IsVisible(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    char *special_name = (char *)argument;
-    NUHSPECIAL special = {NULL, NULL, NULL};
-    NuSpecialFind(WORLD->current_gscn, &special, special_name, 1);
+    NUHSPECIAL special;
+    memset(&special, 0, sizeof(special));
+    NuSpecialFind(WORLD->current_gscn, &special, (char *)argument, 1);
     if (NuSpecialExistsFn(&special) != 0) {
         return (float)NuSpecialGetVisibilityFn(&special);
     }

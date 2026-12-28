@@ -674,7 +674,7 @@ GAMEOBJECT *GetATSTList(int *count) {
 extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
     GAMEOBJECT *list;
     GAMEOBJECT *object;
-    GAMEOBJECT *nearest = NULL;
+    GAMEOBJECT *nearest;
     float best = 1.0e9f;
     float squared;
     float x;
@@ -682,6 +682,7 @@ extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
     int count;
     int i;
     if (Level == 0x48) {
+        nearest = NULL;
         list = GetATSTList(&count);
         if (list != NULL) {
             *distance = 1.0e9f;
@@ -696,6 +697,7 @@ extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
             }
         }
     } else {
+        nearest = NULL;
         *distance = 1.0e9f;
         object = Obj;
         for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
