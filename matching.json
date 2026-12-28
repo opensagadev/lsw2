@@ -1832,7 +1832,7 @@
     {"name": "ShoveSystemCheckGameObject", "symbol": "_ShoveSystemCheckGameObject", "address": "0x0049ce30", "units": ["src/legogame/move.cpp"], "target_size": 702, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MovingBackwards", "symbol": "_MovingBackwards", "address": "0x0049d0f0", "units": ["src/legogame/move.cpp"], "target_size": 88, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PushAway", "symbol": "_PushAway", "address": "0x0049d150", "units": ["src/legogame/move.cpp"], "target_size": 726, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ApplyGravity", "symbol": "_ApplyGravity", "address": "0x0049d430", "units": ["src/legogame/move.cpp"], "target_size": 1816, "exact_match": false, "status": "different", "objdiff_percent": 87.2},
+    {"name": "ApplyGravity", "symbol": "_ApplyGravity", "address": "0x0049d430", "units": ["src/legogame/move.cpp"], "target_size": 1816, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MovePlayer_DIRECTIONAL", "symbol": "_MovePlayer_DIRECTIONAL", "address": "0x0049db50", "units": ["src/legogame/move.cpp"], "target_size": 8361, "exact_match": false, "status": "different", "objdiff_percent": 84.0},
     {"name": "FlattenCode", "symbol": "?FlattenCode@@YAXPAUGameObject_s@@@Z", "address": "0x0049fc00", "units": ["src/legogame/move.cpp"], "target_size": 486, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "DeactivatedCode", "symbol": "?DeactivatedCode@@YAXPAUGameObject_s@@@Z", "address": "0x0049fdf0", "units": ["src/legogame/move.cpp"], "target_size": 635, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741261,
-    "exact_match_bytes": 1334670,
-    "exact_match_percent": 76.64962346253664,
-    "fuzzy_coverage_percent": 96.15737422477154,
+    "exact_match_bytes": 1336486,
+    "exact_match_percent": 76.75391569672783,
+    "fuzzy_coverage_percent": 96.17072363074803,
     "functions": 6201,
-    "exact_functions": 5827,
-    "different_functions": 329,
+    "exact_functions": 5828,
+    "different_functions": 328,
     "unwritten_functions": 45
   }
 }

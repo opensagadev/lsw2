@@ -1876,7 +1876,7 @@ address,symbol,size,ctype,unit
 0x0049d0f0,_MovingBackwards,88,,legogame/move.cpp
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x0049d150,_PushAway,726,,legogame/move.cpp
-0x0049d430,_ApplyGravity,1796,,legogame/move.cpp
+0x0049d430,_ApplyGravity,1816,,legogame/move.cpp
 0x0049db50,_MovePlayer_DIRECTIONAL,8261,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
@@ -11963,6 +11963,11 @@ address,symbol,size,ctype,unit
 0x0064d2b0,_lightning_sizewab,8,,legogame/move.cpp
 0x0064d2b8,_lightning_endw,8,,legogame/move.cpp
 0x0064d2c0,_lightning_col,8,,legogame/move.cpp
+0x0064d2c8,legogame/move.cpp:_LukeAppGravHack,4,,
+0x0064d2cc,_FORCEFROZENHEIGHT,,,
+0x0064d2d0,_PUSHEDBACKHEIGHT,,,
+0x0064d2d4,_MUDGRAVITY,,,
+0x0064d2d8,_ZAPPEDBYFLOORHEIGHT,,,
 0x0064d2dc,legogame/move.cpp:_g_unk0064d2dc,2,,
 0x0064d2e0,legogame/move.cpp:_g_unk0064d2e0,2,,
 0x0064d2e4,legogame/move.cpp:_g_unk0064d2e4,4,,

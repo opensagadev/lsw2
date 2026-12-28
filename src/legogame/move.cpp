@@ -171,7 +171,7 @@ extern "C" {
     extern float PUSHEDBACKHEIGHT;
     extern float ZAPPEDBYFLOORHEIGHT;
     extern float MUDGRAVITY;
-    extern int LukeAppGravHack;
+    static int LukeAppGravHack = 1;
     extern float g_unk0064d564;
     static float g_unk0064d568 = 2.0f;
     static float g_unk0064d56c = -1.8325958f;
@@ -8291,8 +8291,8 @@ extern "C" void ApplyGravity(GAMEOBJECT *object, float *gravity, float hover_hei
         if (target != NULL && (target->player.flags_e20 & 0x100) && !(target->player.flags_e20 & 0x800) &&
             (!(target->player.flags_e20 & 0x200) || !(object->character_data->game_character->flags & 0x4000))) {
             height = target->lower_position.y;
-            hover_height = target->upper_position.y - target->lower_position.y;
             ground_height = &height;
+            hover_height = target->upper_position.y - target->lower_position.y;
             seek_rate = 8.0f;
         }
     }
