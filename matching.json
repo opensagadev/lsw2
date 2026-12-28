@@ -4951,8 +4951,8 @@
     {"name": "NuVpUpdate", "symbol": "_NuVpUpdate", "address": "0x0057cd70", "units": ["src/nu2api/nu3d/nuvport_gen.c"], "target_size": 823, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuVpInit", "symbol": "_NuVpInit", "address": "0x0057d0b0", "units": ["src/nu2api/nu3d/nuvport_gen.c"], "target_size": 197, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_0057d180", "symbol": "?FUN_0057d180@@YAMMM@Z", "address": "0x0057d180", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 54, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "PCStencilCylinder", "symbol": "_PCStencilCylinder", "address": "0x0057d1c0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 4308, "exact_match": false, "status": "different", "objdiff_percent": 58.3},
-    {"name": "PCStencilEllipsoid", "symbol": "_PCStencilEllipsoid", "address": "0x0057e2a0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1512, "exact_match": false, "status": "different", "objdiff_percent": 34.8},
+    {"name": "PCStencilCylinder", "symbol": "_PCStencilCylinder", "address": "0x0057d1c0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 4308, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "PCStencilEllipsoid", "symbol": "_PCStencilEllipsoid", "address": "0x0057e2a0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1512, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilPols", "symbol": "_PCStencilPols", "address": "0x0057e890", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1205, "exact_match": false, "status": "different", "objdiff_percent": 75.7},
     {"name": "PCStencilDirAngles", "symbol": "_PCStencilDirAngles", "address": "0x0057ed50", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 97, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilRotate", "symbol": "_PCStencilRotate", "address": "0x0057edc0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 182, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -4968,7 +4968,7 @@
     {"name": "PCRndrDrawItemMorph", "symbol": "_PCRndrDrawItemMorph", "address": "0x0057feb0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 836, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Unk_00580200", "symbol": "_Unk_00580200", "address": "0x00580200", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Unk_00580210", "symbol": "?Unk_00580210@@YAXXZ", "address": "0x00580210", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "fun_00580220", "symbol": "", "address": "0x00580220", "units": [], "target_size": 106, "exact_match": false, "status": "unwritten", "objdiff_percent": 0.0},
+    {"name": "FUN_00580220", "symbol": "?FUN_00580220@@YAXHH@Z", "address": "0x00580220", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 106, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilDrawVolumes", "symbol": "_PCStencilDrawVolumes", "address": "0x00580290", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 329, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilQuadCreate", "symbol": "_PCStencilQuadCreate", "address": "0x005803e0", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 331, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PCStencilDrawQuad", "symbol": "_PCStencilDrawQuad", "address": "0x00580530", "units": ["src/nu2api/nu3d/pc/nurndrstencil.cpp"], "target_size": 265, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6206,12 +6206,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1741771,
-    "exact_match_bytes": 1455887,
-    "exact_match_percent": 83.58659088938786,
-    "fuzzy_coverage_percent": 97.46871115663309,
+    "exact_match_bytes": 1461813,
+    "exact_match_percent": 83.926819312068,
+    "fuzzy_coverage_percent": 97.63453433315858,
     "functions": 6201,
-    "exact_functions": 5962,
-    "different_functions": 198,
-    "unwritten_functions": 41
+    "exact_functions": 5965,
+    "different_functions": 196,
+    "unwritten_functions": 40
   }
 }

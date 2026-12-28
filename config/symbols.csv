@@ -5060,8 +5060,8 @@ address,symbol,size,ctype,unit
 0x0057cd70,_NuVpUpdate,823,,nu2api/nu3d/nuvport_gen.c
 0x0057d0b0,_NuVpInit,197,,nu2api/nu3d/nuvport_gen.c
 0x0057d180,?FUN_0057d180@@YAMMM@Z,54,,nu2api/nu3d/pc/nurndrstencil.cpp
-0x0057d1c0,_PCStencilCylinder,4332,,nu2api/nu3d/pc/nurndrstencil.cpp
-0x0057e2a0,_PCStencilEllipsoid,1498,,nu2api/nu3d/pc/nurndrstencil.cpp
+0x0057d1c0,_PCStencilCylinder,4308,,nu2api/nu3d/pc/nurndrstencil.cpp
+0x0057e2a0,_PCStencilEllipsoid,1512,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x0057e890,_PCStencilPols,1181,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x0057ed50,_PCStencilDirAngles,97,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x0057edc0,_PCStencilRotate,182,,nu2api/nu3d/pc/nurndrstencil.cpp
@@ -5078,6 +5078,7 @@ address,symbol,size,ctype,unit
 0x00580200,_Unk_00580200,1,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00580210,?Unk_00580210@@YAXXZ,1,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00580210,_FUN_00580210,,,
+0x00580220,nu2api/nu3d/pc/nurndrstencil.cpp:?FUN_00580220@@YAXHH@Z,106,,
 0x00580290,_PCStencilDrawVolumes,329,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x005803e0,_PCStencilQuadCreate,331,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x00580530,_PCStencilDrawQuad,265,,nu2api/nu3d/pc/nurndrstencil.cpp
@@ -10540,6 +10541,8 @@ address,symbol,size,ctype,unit
 0x005f3e2c,__real@42f00000,,,
 0x005f3e30,__real@3f79999a,,,
 0x005f3f80,__real@4b7fffff,,,
+0x005f3f88,__real@bfe6a09edbf8b9bb,,,
+0x005f3f90,__real@3fe6a09edbf8b9bb,,,
 0x005f42c0,__real@42b00000,,,
 0x005f42dc,??_C@_04BHAMOEMM@?4bik?$AA@,,,
 0x005f42e4,??_C@_0BK@POOFCPDO@?4?2pc?2Bink?2dsplay_bink?4cpp?$AA@,,,
@@ -14579,6 +14582,7 @@ address,symbol,size,ctype,unit
 0x03388778,_pc_shadstore_id,4,,nu2api/nu3d/pc/nurndr.c
 0x0338877c,_pc_nshadstore,4,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x03388780,?pc_stencil_vertex_count@@3HA,4,,nu2api/nu3d/pc/nurndrstencil.cpp
+0x03388784,?pc_stencil_nstarts@@3IA,4,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x033aba08,?pc_stencil_quad_vb@@3PAUIDirect3DVertexBuffer9@@A,4,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x033aba0c,?pc_stencil_vb@@3PAUIDirect3DVertexBuffer9@@A,4,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x033aba10,?pc_stencil_ib@@3PAXA,4,,nu2api/nu3d/pc/nurndrstencil.cpp
@@ -15687,6 +15691,7 @@ address,symbol,size,ctype,unit
 0x03778d28,nu2api/nu3d/nuhtml.c:_flush,4,,
 0x03778d40,nu2api/nu3d/nuhtml.c:_buffer,4096,,
 0x03779d40,_PortalVisiFlags,625,,nu2api/nu3d/pc/nuportal_pc.c
+0x03779fc0,?pc_stencil_starts@@3PAHA,1000,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x0377a3c0,?pc_stencil_vertices@@3PAUpcstencilvtx_s@@A,224000,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x037c85c0,_pc_shadstore,29120,,nu2api/nu3d/pc/nurndrstencil.cpp
 0x037cf780,?pc_stencil_ring@@3PAUnuvec_s@@A,96,,nu2api/nu3d/pc/nurndrstencil.cpp
