@@ -1351,7 +1351,8 @@ void SpeederPart_Update(PART *part) {
         previous_position.y = part->mtx._31;
         previous_position.z = part->mtx._32;
         tilt = NuFabs(NU_COS_LUT_F(time * 32768.0f));
-        spin = (u16)(((int)((NU_COS_LUT_F(time * 16384.0f + 32768.0f) + 1.0f) * 196608.0f)));
+        float angle = time * 16384.0f;
+        spin = (u16)(((int)((NU_COS_LUT_F(angle + 32768.0f) + 1.0f) * 196608.0f)));
         part->xrot = SeekRot(part->xrot, 0xd556, 10.0f);
         part->yrot = SeekRot(part->yrot, Player[0]->movement_angle + 0x4000, 10.0f);
         part->zrot = SeekRot(part->zrot, spin, 10.0f);

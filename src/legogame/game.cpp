@@ -1946,10 +1946,9 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
     char name[16];
     NUHSPECIAL special;
     MINITROOPERTEAM *team;
-    MINISNOWTROOPER *trooper;
     NUVEC delta;
     int i;
-    int j;
+    int k;
 
     if (world != NULL) {
         if (Level == 0x48) {
@@ -1992,10 +1991,11 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
             world->mini_trooper_matrices = (NUMTX *)world->giz_buffer.voidptr;
             world->giz_buffer.intaddr = (world->giz_buffer.intaddr + trooperteamcount * MINITROOPERS * 3 * sizeof(NUMTX) + 63) & ~63;
         }
-        for (i = 0; i < trooperteamcount; i++) {
-            world->mini_trooper_teams[i].waypoint_count = 0;
+        for (k = 0; k < trooperteamcount; k++) {
+            team = &world->mini_trooper_teams[k];
+            team->waypoint_count = 0;
         }
-        for (j = 0; j < trooperteamcount; j++) {
+        for (int j = 0; j < trooperteamcount; j++) {
             team = &world->mini_trooper_teams[j];
             switch (Level) {
                 case 0x44:
@@ -2032,8 +2032,8 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
                     }
                     break;
             }
-            float delay = QRAND_SCALED(10.0f);
-            team->debris_timer = delay + 4.0f;
+            team->debris_timer = QRAND_SCALED(10.0f);
+            team->debris_timer += 4.0f;
             sprintf(name, "group%d", j + 1);
             team->path = NuSplineFind(world->current_gscn, name);
             if (team->path != NULL) {
@@ -2073,17 +2073,18 @@ extern "C" void InitMiniSnowTroopers(WORLDINFO *world) {
                     }
                     team->troopers[i].shot_position.x = team->troopers[i].formation_x + team->route_point->x;
                     shadow_position.x = team->troopers[i].shot_position.x;
-                    team->troopers[i].shot_position.z = team->route_point->z + team->troopers[i].formation_z;
+                    team->troopers[i].shot_position.z = team->troopers[i].formation_z + team->route_point->z;
                     shadow_position.z = team->troopers[i].shot_position.z;
                     shadow_position.y = 10.0f;
                     shadow_position.y = GameShadow(NULL, &shadow_position, 5.0f, -1);
                     team->troopers[i].shot_position.y = shadow_position.y;
                 }
-                trooper = team->troopers;
-                for (i = 0; i < MINITROOPERS; i++, trooper++) {
-                    trooper->formation_index = i;
-                    delta.x = trooper->shot_position.x - (team->troopers[trooper->formation_index].formation_x + team->route_point->x);
-                    delta.z = trooper->shot_position.z - (team->troopers[trooper->formation_index].formation_z + team->route_point->z);
+                MINISNOWTROOPER *trooper = team->troopers;
+                for (k = 0; k < MINITROOPERS; k++, trooper++) {
+                    trooper->formation_index = k;
+                    NUVEC *offset = &delta;
+                    offset->x = trooper->shot_position.x - (team->troopers[trooper->formation_index].formation_x + team->route_point->x);
+                    offset->z = trooper->shot_position.z - (team->troopers[trooper->formation_index].formation_z + team->route_point->z);
                     team->troopers->target_rotation = NuAtan2D(delta.x, delta.z);
                 }
             } else {

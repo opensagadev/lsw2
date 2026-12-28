@@ -658,7 +658,7 @@ address,symbol,size,ctype,unit
 0x00439d70,?EvalAnim@@YAXPAUnuhspecial_s@@PAUnuinstanim_s@@MPAUnumtx_s@@@Z,58,,legogame/game.cpp
 0x00439db0,?EvalAnim2@@YAXPAUnuhspecial_s@@M@Z,159,,legogame/game.cpp
 0x00439e50,?GenerateTrooperTeamShape@@YAXPAUminitrooperteam_s@@H@Z,1043,,legogame/game.cpp
-0x0043a270,_InitMiniSnowTroopers,1402,,legogame/game.cpp
+0x0043a270,_InitMiniSnowTroopers,1386,,legogame/game.cpp
 0x0043a7e0,_NearestTeam,709,,legogame/game.cpp
 0x0043aab0,_TrooperTurnCode,78,,legogame/game.cpp
 0x0043ab00,_TrooperMoveCode,118,,legogame/game.cpp
@@ -683,7 +683,7 @@ address,symbol,size,ctype,unit
 0x0043d1c0,_StartDebris,93,,legogame/game_deb.cpp
 0x0043d220,_StopDebris,127,,legogame/game_deb.cpp
 0x0043d2a0,_DebrisKillPlayers,267,,legogame/game_deb.cpp
-0x0043d3b0,_AddSurfaceDebris,630,,legogame/game_deb.cpp
+0x0043d3b0,_AddSurfaceDebris,634,,legogame/game_deb.cpp
 0x0043d630,?CalculateBezierPoint@@YAXPAUnuvec_s@@0000HHM@Z,302,,legogame/game_deb.cpp
 0x0043d760,_AddStreakPoints,1095,,legogame/game_deb.cpp
 0x0043dbb0,_UpdateStreaks,242,,legogame/game_deb.cpp
@@ -701,7 +701,7 @@ address,symbol,size,ctype,unit
 0x0043e8b0,_NewTransfer,249,,legogame/game_deb.cpp
 0x0043e9b0,_UpdateTransfers,575,,legogame/game_deb.cpp
 0x0043ebf0,_LoadPARTFile,179,,legogame/game_deb.cpp
-0x0043ecb0,_AddSurfaceRipples,1687,,legogame/game_deb.cpp
+0x0043ecb0,_AddSurfaceRipples,1711,,legogame/game_deb.cpp
 0x0043f370,_ClearGameObjects,48,,legogame/game_obj.cpp
 0x0043f3a0,_CountGameObjects,109,,legogame/game_obj.cpp
 0x0043f410,_AddGameObject,203,,legogame/game_obj.cpp
@@ -7856,6 +7856,11 @@ address,symbol,size,ctype,unit
 0x005e3cb8,??_C@_04DJGLKFIF@ats?2?$AA@,,,
 0x005e3cc0,__real@38000080,,,
 0x005e3cc4,__real@3d000000,,,
+0x005e3cc8,??_C@_07KHLMBADC@group?$CFd?$AA@,,,
+0x005e3cd0,__real@392000a0,,,
+0x005e3cd4,??_C@_0M@KBNCLANM@trooper_red?$AA@,,,
+0x005e3ce0,??_C@_0O@GKOJGIHA@trooper_green?$AA@,,,
+0x005e3cf0,??_C@_07DINOCMHG@spawn?$CFd?$AA@,,,
 0x005e3cf8,__real@3d23d70b,,,
 0x005e3cfc,__real@38800080,,,
 0x005e3d00,??_C@_0L@OJLCJIED@SNOW_POP_2?$AA@,,,
@@ -12060,10 +12065,10 @@ address,symbol,size,ctype,unit
 0x00644ebc,_FalconDebKey,8,,legogame/game_deb.cpp
 0x00644ec8,?debris_name@@3PAPADA,1600,,legogame/game_deb.cpp
 0x00645508,?partdebris_name@@3PAPADA,256,,legogame/game_deb.cpp
-0x00645608,?g_unk00645608@@3MA,4,,legogame/game_deb.cpp
-0x0064560c,?g_unk0064560c@@3MA,4,,legogame/game_deb.cpp
-0x00645610,?g_unk00645610@@3MA,4,,legogame/game_deb.cpp
-0x00645614,?g_unk00645614@@3MA,4,,legogame/game_deb.cpp
+0x00645608,legogame/game_deb.cpp:_RipplePerturbation,4,,
+0x0064560c,legogame/game_deb.cpp:_RippleRandomRadius,4,,
+0x00645610,legogame/game_deb.cpp:_ForceFieldRippleRate,4,,
+0x00645614,legogame/game_deb.cpp:_RippleSfxCooldown,4,,
 0x00645618,?StreakAlphaScale@@3MA,4,,legogame/game_deb.cpp
 0x00645624,_timebase_updates,,,
 0x0064562c,_InteractionArrowScale,,,

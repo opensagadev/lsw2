@@ -179,7 +179,9 @@ static void UpdateCustomPieceAnim(CUSTOMPIECEANIM *anim, u16 minimum, u16 maximu
 
 static void ResetCustomPieceAnim(CUSTOMPIECEANIM *anim) {
     anim->current_angle = 0;
-    anim->hold_time = 0.5f * (0.5f * (qrand() * (1.0f / 65535.0f)));
+    float amount = qrand();
+    amount *= 1.0f / 65535.0f;
+    anim->hold_time = 0.5f * (0.5f * amount);
     anim->start_angle = 0;
     anim->target_angle = 0;
     anim->elapsed = 0.0f;

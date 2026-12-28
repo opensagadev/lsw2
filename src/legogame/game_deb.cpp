@@ -78,10 +78,10 @@ char *debris_name[400] = {
 char *partdebris_name[64] = {"TRAINING_P", "PART_MOUSE",   "THERMO_PART", "DRAG_PART_1", "SMALL_PART_2",
                              "RAT_PART",   "BOULDER_PART", "POPCORN",     "PART_THROW"};
 
-float g_unk00645608 = 0.15f; /* how far from the middle the ripples of a character start */
-float g_unk0064560c = 0.15f;
-float g_unk00645610 = 100.0f;
-float g_unk00645614 = 0.5f;
+static float RipplePerturbation = 0.15f; /* how far from the middle the ripples of a character start */
+static float RippleRandomRadius = 0.15f;
+static float ForceFieldRippleRate = 100.0f;
+static float RippleSfxCooldown = 0.5f;
 float StreakAlphaScale = 2.0f;
 
 STREAK_NODE StreakNodes[STREAK_NODE_COUNT];
@@ -224,7 +224,7 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
     float minimum;
     float height;
     float scale;
-    float fraction;
+    double fraction;
     WORLDINFO *world;
     float dx;
     float dy;
@@ -294,7 +294,8 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
         dy = current.y - previous.y;
         dz = current.z - previous.z;
         for (; count; count--) {
-            fraction = qrand() * (1.0f / 65535.0f);
+            float random = qrand();
+            fraction = random * (1.0f / 65535.0f);
             position.x = dx * fraction + previous.x;
             position.y = dy * fraction + previous.y;
             position.z = dz * fraction + previous.z;
@@ -812,7 +813,8 @@ extern "C" void NewTransfer(GAMEOBJECT *from, GAMEOBJECT *to) {
     TagTransfers[to->player_index].source = from;
     TagTransfers[to->player_index].elapsed = 0.0f;
     for (i = 0; i < 3; i++) {
-        random = qrand() / 65535.0f;
+        random = qrand();
+        random /= 65535.0f;
         TagTransfers[to->player_index].height_fraction[i] = (random * 0.4f) + 0.4f;
         float fraction = TagTransfers[to->player_index].height_fraction[i];
         GetTransferPosition(from, fraction, &TagTransfers[to->player_index].previous[i]);
@@ -900,7 +902,7 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
     }
     if (object->contact_count == 1) {
         if (object->contact_material[0] == 13 || object->contact_material[0] == 12) {
-            rate = object->player.pad->input_magnitude / object->character_data->game_character->run_speed * g_unk00645610;
+            rate = object->player.pad->input_magnitude / object->character_data->game_character->run_speed * ForceFieldRippleRate;
             if (rate < 0.5f) {
                 rate = 0.5f;
             }
@@ -922,15 +924,16 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                     angle = qrand();
                     velocity = seed;
                     VecRotateAxis(&velocity, angle, &normal);
+                    WORLDINFO *world = WORLD;
                     AddRipple(RippleSet, &matrix, WORLD->ripple_effects[g_unk037007c5].initial_size,
                               WORLD->ripple_effects[g_unk037007c5].end_size, WORLD->ripple_effects[g_unk037007c5].lifetime, 0.0f,
-                              WORLD->ripple_effects[g_unk037007c5].start_color, WORLD->ripple_effects[g_unk037007c5].end_color, 15,
+                              world->ripple_effects[g_unk037007c5].start_color, world->ripple_effects[g_unk037007c5].end_color, 15,
                               WORLD->ripple_effects[g_unk037007c5].material, &velocity);
                 }
             }
             if (object->player.sabre_contact_sfx_timer <= 0.0f) {
                 PlaySfx((char *)"SabFField", &position);
-                object->player.sabre_contact_sfx_timer = g_unk00645614;
+                object->player.sabre_contact_sfx_timer = RippleSfxCooldown;
             }
         }
         if (object->player.sabre_contact_sfx_timer > 0.0f) {
@@ -954,12 +957,13 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
             BuildRippleMtx(&matrix, &v010, &position, 0, 0);
             size = object->bounds_radius * 0.5f;
             for (i = 0; i < count; i++) {
-                matrix._30 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.x;
+                matrix._30 = (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation + object->collision_position.x;
                 matrix._31 = object->water_height;
-                matrix._32 = (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608 + object->collision_position.z;
-                g_unk0064560c = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
-                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
-                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                matrix._32 = (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation + object->collision_position.z;
+                RippleRandomRadius = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
+                WORLDINFO *world = WORLD;
+                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, world->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          world->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }
@@ -991,15 +995,16 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                     matrix._30 += offset.x;
                     matrix._32 += offset.z;
                 } else {
-                    matrix._30 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
-                    matrix._32 += (qrand() * (1.0f / 65535.0f) - 0.5f) * g_unk00645608;
+                    matrix._30 += (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation;
+                    matrix._32 += (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation;
                 }
                 matrix._30 += normal.x * 0.03f;
                 matrix._31 += normal.y * 0.03f;
                 matrix._32 += normal.z * 0.03f;
-                g_unk0064560c = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
-                AddRipple(RippleSet, &matrix, size, g_unk0064560c, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
-                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                RippleRandomRadius = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
+                WORLDINFO *world = WORLD;
+                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, world->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          world->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }

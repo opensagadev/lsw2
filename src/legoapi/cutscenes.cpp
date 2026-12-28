@@ -297,8 +297,8 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
 
     int id;
     int layer_count;
-    int surface;
-    int platform;
+    int platform = -1;
+    int surface = -1;
     int shadow_done;
     int i;
 
@@ -626,7 +626,7 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
     int surface;
     int i;
     NUHSPECIAL *special;
-    OBJECTTABLE *object;
+    char **name;
 
     if (rigid->flags & CUTRIGID_REFLECTION) {
         if (NuVecDistSqr((NUVEC *)&mtx->_30, (NUVEC *)&g_unk03735dc8, NULL) < CutReflectRange2) {
@@ -640,13 +640,13 @@ static void CUT_RigidPostRender(NUGCUTRIGID *rigid, instNUGCUTRIGID *irigid, NUM
                     reflection._21 = -reflection._21;
                     reflection._31 = height - (reflection._31 - height);
                     special = NULL;
-                    for (object = &ObjectTable[LEVELOBJECT_REF_FIRST - 0x21], i = LEVELOBJECT_REF_FIRST;
+                    for (name = &ObjectTable[LEVELOBJECT_REF_FIRST - 0x21].name, i = LEVELOBJECT_REF_FIRST;
                          special == NULL && i < LEVELOBJECT_REF_END;) {
-                        if (WORLD->level_objects[i].active && NuStrICmp(NuSpecialGetName(&irigid->special), object->name) == 0) {
+                        if (WORLD->level_objects[i].active && NuStrICmp(NuSpecialGetName(&irigid->special), *name) == 0) {
                             special = &WORLD->level_objects[i].special;
                         } else {
                             i++;
-                            object++;
+                            name += sizeof(OBJECTTABLE) / sizeof(char *);
                         }
                     }
                     if (special == NULL) {
