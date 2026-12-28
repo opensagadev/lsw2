@@ -89,7 +89,6 @@ extern "C" {
     extern float HintAlpha;
     void NuSoundStopRumble(void);
     extern int GOLDBRICKPOINTS;
-    extern int g_unk0370fd0c;
     extern int new_level_from_menu;
     extern int DAT_006c9578;
     extern int BonusScore[2];
@@ -1835,7 +1834,7 @@ extern "C" {
                                 break;
                             }
                             if (packet->player_active[i] != 0) {
-                                if ((GamePad[i].buttons_pressed & g_unk0370fd0c) != 0) {
+                                if ((GamePad[i].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                                     selected = 1;
                                 } else if ((GamePad[i].left_pressed & 0x1000) != 0 || (GamePad[i].buttons_pressed & 0x1000) != 0) {
                                     up = 1;
@@ -1879,7 +1878,7 @@ extern "C" {
             return;
         }
         if (packet->newly_completed == 0 || packet->area_id != 0) {
-            button = g_unk0064f714 == 0 ? g_unk0370fd0c : 0x40;
+            button = g_unk0064f714 == 0 ? GAMEPAD_MENUSELECT : 0x40;
             if ((packet->player_active[0] != 0 && (GamePad[0].buttons_pressed & button) != 0) ||
                 (packet->player_active[1] != 0 && (GamePad[1].buttons_pressed & button) != 0)) {
                 switch (packet->phases[packet->phase]) {
@@ -2434,7 +2433,7 @@ extern "C" {
                             break;
                         }
                         if (packet->player_active[i] != 0) {
-                            if ((GamePad[i].buttons_pressed & g_unk0370fd0c) != 0) {
+                            if ((GamePad[i].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                                 selected = 1;
                             } else if ((packet->free_play == 0 && packet->continue_story != 0 &&
                                         (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||

@@ -1591,14 +1591,14 @@ address,symbol,size,ctype,unit
 0x004854a0,?MenuUpdateTitles@@YAXPAUMENU_s@@@Z,432,,legogame/menu.cpp
 0x00485650,?MenuDrawTitles@@YAXPAUMENU_s@@@Z,310,,legogame/menu.cpp
 0x00485790,?MenuUpdateDemoBlurb@@YAXPAUMENU_s@@@Z,80,,legogame/menu.cpp
-0x004857e0,?MenuDrawDemoBlurb@@YAXPAUMENU_s@@@Z,589,,legogame/menu.cpp
+0x004857e0,?MenuDrawDemoBlurb@@YAXPAUMENU_s@@@Z,590,,legogame/menu.cpp
 0x00485a30,?Count_Global_RenderSettings@@YAHXZ,88,,legogame/menu.cpp
 0x00485a90,?MenuDrawPCVideo@@YAXPAUMENU_s@@@Z,231,,legogame/menu.cpp
 0x00485b80,?MenuUpdatePCVideo@@YAXPAUMENU_s@@@Z,516,,legogame/menu.cpp
 0x00485d90,?MenuDrawPCVideoOK@@YAXPAUMENU_s@@@Z,197,,legogame/menu.cpp
 0x00485e60,?MenuUpdatePCVideoOK@@YAXPAUMENU_s@@@Z,151,,legogame/menu.cpp
 0x00485f00,?MenuDrawPCgfx@@YAXPAUMENU_s@@@Z,340,,legogame/menu.cpp
-0x00486060,?MenuUpdatePCgfx@@YAXPAUMENU_s@@@Z,632,,legogame/menu.cpp
+0x00486060,?MenuUpdatePCgfx@@YAXPAUMENU_s@@@Z,636,,legogame/menu.cpp
 0x004862e0,?MenuDrawPCgfx2@@YAXPAUMENU_s@@@Z,183,,legogame/menu.cpp
 0x004863a0,?MenuDrawPCgfx3@@YAXPAUMENU_s@@@Z,197,,legogame/menu.cpp
 0x00486470,?MenuUpdatePCgfx3@@YAXPAUMENU_s@@@Z,116,,legogame/menu.cpp
@@ -1656,7 +1656,7 @@ address,symbol,size,ctype,unit
 0x00488980,_FindMissionTarget,203,,legogame/missions.cpp
 0x00488a50,_CheckMissionEnd,229,,legogame/missions.cpp
 0x00488b40,_CountMissionsComplete,117,,legogame/missions.cpp
-0x00488bc0,_MenuUpdateMissions,670,,legogame/missions.cpp
+0x00488bc0,_MenuUpdateMissions,622,,legogame/missions.cpp
 0x00488e30,_Map_BlownUpBlowUp,,,
 0x00488e30,_MosEisley_BlownUpBlowUp,130,,legogame/episodeIV.cpp
 0x00488ec0,_MosEisleyC_PastBarrier,43,,legogame/episodeIV.cpp
@@ -1710,7 +1710,7 @@ address,symbol,size,ctype,unit
 0x0048d770,_ResetZipUps,64,,legogame/move.cpp
 0x0048d7b0,legogame/move.cpp:?FUN_0048d7b0@@YAPAUzipup_s@@PAUGameObject_s@@@Z,176,,
 0x0048d860,legogame/move.cpp:?FUN_0048d860@@YAHPAUzipup_s@@@Z,225,,
-0x0048d950,_DrawZipUpLines,376,,legogame/move.cpp
+0x0048d950,_DrawZipUpLines,723,,legogame/move.cpp
 0x0048dc30,_UpdateZipUps,461,,legogame/move.cpp
 0x0048de00,_DrawZipUps,150,,legogame/move.cpp
 0x0048dea0,_UpdateTubes,134,,legogame/move.cpp
@@ -1721,7 +1721,7 @@ address,symbol,size,ctype,unit
 0x0048e5b0,legogame/move.cpp:?BeastCrushCode@@YAXPAUGameObject_s@@@Z,191,,
 0x0048e670,_EatVictim,112,,legogame/move.cpp
 0x0048e6e0,_TagCode,835,,legogame/move.cpp
-0x0048ea30,_TagCharacter,431,,legogame/move.cpp
+0x0048ea30,_TagCharacter,235,,legogame/move.cpp
 0x0048eb20,legogame/move.cpp:?FindComboOpponent@@YAPAUGameObject_s@@PAU1@MMHH@Z,780,,
 0x0048ee40,legogame/move.cpp:?FUN_0048ee40@@YAPAUGameObject_s@@PAU1@MH@Z,530,,
 0x0048f060,?ForceOpponent@@YAPAUgizforce_s@@PAUGameObject_s@@MMH@Z,352,,legogame/move.cpp
@@ -1752,7 +1752,7 @@ address,symbol,size,ctype,unit
 0x004903e0,legogame/move.cpp:?JetPackCode@@YAXPAUGameObject_s@@HHH@Z,711,,
 0x004906b0,_StartBigJump,538,,legogame/move.cpp
 0x004908d0,_BigJumpCode,817,,legogame/move.cpp
-0x00490c10,?ComboRotateCode@@YAXPAUGameObject_s@@H@Z,142,,legogame/move.cpp
+0x00490c10,?ComboRotateCode@@YAXPAUGameObject_s@@H@Z,182,,legogame/move.cpp
 0x00490cd0,legogame/move.cpp:?FUN_00490cd0@@YAPAUGameObject_s@@PAU1@@Z,109,,
 0x00490d50,legogame/move.cpp:?FUN_00490d50@@YAPAUGameObject_s@@PAU1@@Z,162,,
 0x00490e00,legogame/move.cpp:?FUN_00490e00@@YAPAUPART_s@@PAUGameObject_s@@@Z,106,,
@@ -1778,7 +1778,7 @@ address,symbol,size,ctype,unit
 0x00492fb0,legogame/move.cpp:?GetSabreLocators@@YAHPAUGameObject_s@@PAHH1@Z,244,,
 0x004930b0,_LightSabreDebris,362,,legogame/move.cpp
 0x00493220,legogame/move.cpp:?LightSabreStreakCode@@YAXPAUGameObject_s@@HH@Z,3031,,
-0x00493e00,legogame/move.cpp:?AfterAnimationSabreCode@@YAXPAUGameObject_s@@H@Z,680,,
+0x00493e00,legogame/move.cpp:?AfterAnimationSabreCode@@YAXPAUGameObject_s@@H@Z,696,,
 0x004940c0,legogame/move.cpp:?JediLightCode@@YAXPAUGameObject_s@@@Z,1038,,
 0x004944d0,legogame/move.cpp:?LightSabreComboCode@@YAXPAUGameObject_s@@HHHH@Z,2968,,
 0x00495070,legogame/move.cpp:?SwipeCode@@YAXPAUGameObject_s@@HH@Z,712,,
@@ -11674,7 +11674,7 @@ address,symbol,size,ctype,unit
 0x006439c0,?g_unk006439c0@@3MA,4,,legogame/game.cpp
 0x006439c4,_GAMERAND,,,
 0x006439c8,?qseed@@3HA,4,,legogame/game.cpp
-0x006439cc,_g_unk006439cc,,,
+0x006439cc,_new_mode,,,
 0x006439d0,_ExtrasCheats,,,
 0x006439d2,_g_unk006439d2,,,
 0x006439e6,_g_unk006439e6,,,
@@ -13062,7 +13062,7 @@ address,symbol,size,ctype,unit
 0x0066a2a8,legogame/levels.cpp:_g_unk0066a2a8,1,,
 0x0066a2ac,_g_unk0066a2ac,,,
 0x0066a2b0,_g_unk0066a2b0,,,
-0x0066a2b4,_g_unk0066a2b4,,,
+0x0066a2b4,_reset_area,,,
 0x0066a2b8,_g_unk0066a2b8,,,
 0x0066a2bc,_AreaRedBrick,,,
 0x0066a2c0,_g_unk0066a2c0,,,
@@ -15051,12 +15051,12 @@ address,symbol,size,ctype,unit
 0x0370e4a0,_LevMtx,,,
 0x0370e4e0,_AreaHack,,,
 0x0370e4e0,_g_unk0370e4e0,,,
-0x0370e4e4,_g_unk0370e4e4,,,
+0x0370e4e4,_GAMEPAD_MENUCANCEL,,,
 0x0370e4e8,_g_unk0370e4e8,4,,legoapi/gamepads.cpp
 0x0370e500,_GamePad,6144,,legoapi/gamepads.cpp
 0x0370fd00,_g_unk0370fd00,8,,legoapi/gamepads.cpp
 0x0370fd08,_g_unk0370fd08,4,,legoapi/gamepads.cpp
-0x0370fd0c,_g_unk0370fd0c,,,
+0x0370fd0c,_GAMEPAD_MENUSELECT,,,
 0x0370fd10,_g_unk0370fd10,8,,legoapi/gamepads.cpp
 0x0370fd18,legogame/episodeV.cpp:_runningTotalPos,4,,
 0x0370fd20,legogame/episodeV.cpp:_fireSplinePos,32,,

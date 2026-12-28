@@ -2,6 +2,8 @@
 #include <math.h>
 #include <string.h>
 
+extern struct numtl_s *ropemtl;
+
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
 #include "gameapi/gamelib/audio.h"
@@ -339,7 +341,6 @@ extern "C" {
     static float PlayerOpponent_Range2 = 0.0f;
     static float ForceOpponent_Range2 = 0.0f;
     static float ComboOpponent_Range2 = 0.0f;
-    extern struct numtl_s *ropemtl;
 
     void ClearPlayerContext(GAMEOBJECT *object, int release_takeover);
     void ResetPlayerContexts(PLAYERPACKET *packet);
@@ -2203,29 +2204,29 @@ static int FUN_0048d860(ZIPUP *zipup) {
     return 1;
 }
 
-static __inline void GetZipUpStartPoint(GAMEOBJECT *object, NUVEC *position) {
-    PLAYERCHARACTERCONFIG *character = object->character_data->game_character;
-    int joint;
-    if ((joint = character->variant == 1 ? 11 : character->weapon_shoot_joints[0]) != -1 &&
-        object->character_model->points_of_interest[joint] != NULL && object->origin_joint_ready) {
-        *position = *(NUVEC *)&object->player.locator_matrices[joint]._30;
-    } else if ((joint = character->weapon_joints[0]) != -1 && object->character_model->points_of_interest[joint] != NULL &&
-               object->origin_joint_ready) {
-        *position = *(NUVEC *)&object->player.locator_matrices[joint]._30;
-    } else {
-        position->x = object->collision_position.x;
-        position->y = object->collision_position.y + object->collision_half_height;
-        position->z = object->collision_position.z;
+#define GET_ZIP_UP_START_POINT(object, position)                                                                                           \
+    character = (object)->character_data->game_character;                                                                                  \
+    if ((joint = character->variant == 1 ? 11 : character->weapon_shoot_joints[0]) != -1 &&                                                \
+        object->character_model->points_of_interest[joint] != NULL && object->origin_joint_ready) {                                        \
+        (position) = *(NUVEC *)&object->player.locator_matrices[joint]._30;                                                                \
+    } else if ((joint = character->weapon_joints[0]) != -1 && object->character_model->points_of_interest[joint] != NULL &&                \
+               object->origin_joint_ready) {                                                                                               \
+        (position) = *(NUVEC *)&object->player.locator_matrices[joint]._30;                                                                \
+    } else {                                                                                                                               \
+        (position).x = object->collision_position.x;                                                                                       \
+        (position).y = object->collision_position.y + object->collision_half_height;                                                       \
+        (position).z = object->collision_position.z;                                                                                       \
     }
-}
 
 extern "C" void DrawZipUpLines(void) {
     GAMEOBJECT *object = Obj;
     NUVTX_TC1 vertices[3];
     int i;
+    int joint;
+    PLAYERCHARACTERCONFIG *character;
     for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
         if (object->player.character_context == CONTEXT_ZIP_UP) {
-            GetZipUpStartPoint(object, &vertices[0].pnt);
+            GET_ZIP_UP_START_POINT(object, vertices[0].pnt)
             vertices[0].diffuse = 0xffffffff;
             vertices[1].pnt = ((NUVEC *)object->player.attached_zipup->path->pts)[1];
             if (object->player.context_timer < 0.2f) {
@@ -2237,7 +2238,7 @@ extern "C" void DrawZipUpLines(void) {
             vertices[1].diffuse = 0xff808080;
             DrawRopeSingle(&vertices[0].pnt, &vertices[1].pnt, 1.0f, ropemtl, object->player.context_timer, 0.2f, 3.5f, 1.0f);
         } else if (object->player.character_context == CONTEXT_ZIP_DOWN) {
-            GetZipUpStartPoint(object, &vertices[0].pnt);
+            GET_ZIP_UP_START_POINT(object, vertices[0].pnt)
             vertices[0].diffuse = 0xffffffff;
             vertices[1].pnt = object->player.external_force;
             vertices[1].diffuse = 0xff808080;
@@ -2652,23 +2653,28 @@ extern "C" int TagCharacter(GAMEOBJECT *from, GAMEOBJECT *to) {
     int from_controlled;
     int to_controlled;
     int i;
-    if (!CAN_TAG(from, to)) {
+    int found = 0;
+    GAMEOBJECT *candidate;
+    if (CAN_TAG(from, to)) {
+        found = 1;
+    } else {
         for (i = 0; i < 8; i++) {
-            to = Player[i];
-            if (CAN_TAG(from, to)) {
+            candidate = Player[i];
+            if (CAN_TAG(from, candidate)) {
+                to = candidate;
+                found = 1;
                 break;
             }
         }
-        if (i >= 8) {
-            return 0;
-        }
     }
-    from_controlled = from->player_controlled;
-    to_controlled = to->player_controlled;
-    if (TagCode(from, to, 0)) {
-        to->player_controlled = from_controlled;
-        from->player_controlled = to_controlled;
-        return 1;
+    if (found) {
+        from_controlled = from->player_controlled;
+        to_controlled = to->player_controlled;
+        if (TagCode(from, to, 0)) {
+            to->player_controlled = from_controlled;
+            from->player_controlled = to_controlled;
+            return 1;
+        }
     }
     return 0;
 }
@@ -3545,26 +3551,26 @@ extern "C" void BigJumpCode(GAMEOBJECT *object) {
 
 void ComboRotateCode(GAMEOBJECT *object, int hold) {
     float ratio;
-    if (object->player.character_context == CONTEXT_COMBO_ROTATE) {
-        object->player.context_timer += FRAMETIME;
-        if (object->player.context_timer >= object->player.context_timer) {
-            if (hold) {
-                StartHold(object);
-            } else {
-                object->player.character_context = CHARACTER_CONTEXT_NONE;
-            }
-            ratio = 1.0f;
-        } else {
-            ratio = object->player.context_timer / object->player.context_duration;
-        }
-        if (object->player.takeover_turn_direction == 1) {
-            object->facing_angle = object->movement_facing_angle = object->movement_angle =
-                object->player.unknown_662 - (int)(ratio * -32768.0f);
-        } else {
-            object->facing_angle = object->movement_facing_angle = object->movement_angle =
-                object->player.unknown_662 - (int)(ratio * 32768.0f);
-        }
+    if (object->player.character_context != CONTEXT_COMBO_ROTATE) {
+        return;
     }
+    object->player.context_timer += FRAMETIME;
+    if (object->player.context_timer >= object->player.context_timer) {
+        if (hold) {
+            StartHold(object);
+        } else {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        }
+        ratio = 1.0f;
+    } else {
+        ratio = object->player.context_timer / object->player.context_duration;
+    }
+    if (object->player.takeover_turn_direction == 1) {
+        object->movement_angle = object->player.unknown_662 - (int)(ratio * -32768.0f);
+    } else {
+        object->movement_angle = object->player.unknown_662 - (int)(ratio * 32768.0f);
+    }
+    object->facing_angle = object->movement_facing_angle = object->movement_angle;
 }
 
 static GAMEOBJECT *FUN_00490cd0(GAMEOBJECT *object) {
@@ -4752,7 +4758,8 @@ static void AfterAnimationSabreCode(GAMEOBJECT *object, int effect) {
                (object->player.context_animation == 26 || object->player.context_animation == 27)) {
         object->player.sabre_flags |= SABRE_STREAK;
     }
-    blade_flags[0] = blade_flags[1] = object->player.sabre_flags;
+    blade_flags[0] = object->player.sabre_flags;
+    blade_flags[1] = object->player.sabre_flags;
     streak = object->player.sabre_flags & SABRE_STREAK;
     damage = object->player.sabre_flags & SABRE_DAMAGE;
     switch (object->id) {

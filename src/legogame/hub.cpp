@@ -48,7 +48,6 @@ extern "C" {
     extern int grab_screen_image;
     extern float JoinInTime;
     extern AREA_SAVE g_unk03710c9c[]; /* Game.area_save */
-    extern int g_unk0370e4e4;         /* the buttons that close a menu of the map */
 
     /* The panel of the map: -1 or 0 when nothing is shown. */
     extern int g_unk03706404; /* the level of the door that the panel is about */
@@ -92,7 +91,6 @@ extern "C" {
     void SetCollectionGrid(COLLECT *collect);
     void DrawCollection(COLLECT *collect, float x, float y, float size, APICHARACTERMODELLIST *list, float alpha, int not_loaded);
     char *GetCharacterName(int id, GAMEOBJECT *obj);
-    extern int g_unk0370fd0c; /* the buttons that choose in a menu */
 
     extern unsigned char g_unk006439d2;
     extern OLDGAMESAVE Old_Game;
@@ -571,7 +569,7 @@ void Map_UpdateFreePlaySelect(void) {
             for (player = 0; player < 2; player++) {
                 other = (player - 1) & 1;
                 if (MapPacket.active_player[player]) {
-                    if (GamePad[player].bound_pad->paddata_db & g_unk0370fd0c) {
+                    if (GamePad[player].bound_pad->paddata_db & GAMEPAD_MENUSELECT) {
                         switch (freeplay_selected[player]) {
                             case 1:
                                 if (freeplay_time[player] <= 0.0f) {
@@ -592,7 +590,7 @@ void Map_UpdateFreePlaySelect(void) {
                                 }
                                 break;
                         }
-                    } else if (GamePad[player].bound_pad->paddata_db & g_unk0370e4e4) {
+                    } else if (GamePad[player].bound_pad->paddata_db & GAMEPAD_MENUCANCEL) {
                         switch (freeplay_selected[player]) {
                             case 2:
                                 if (MapPacket.active_player[other] && freeplay_selected[other] < freeplay_selected[player]) {
@@ -1343,7 +1341,7 @@ void Map_UpdateKit(void) {
     if (g_unk037063f0 != -1) {
         back = 0;
         for (index = 0; index < 2 && back == 0; index++) {
-            if (MapPacket.active_player[index] != 0 && (GamePad[index].buttons_pressed & g_unk0370e4e4)) {
+            if (MapPacket.active_player[index] != 0 && (GamePad[index].buttons_pressed & GAMEPAD_MENUCANCEL)) {
                 back = 1;
             }
         }
@@ -2720,9 +2718,9 @@ void Map_UpdateSelectMode(void) {
             select = 0;
             for (i = 0; i < 2 && !select && !back; i++) {
                 if (MapPacket.active_player[i]) {
-                    if (GamePad[i].buttons_pressed & g_unk0370fd0c) {
+                    if (GamePad[i].buttons_pressed & GAMEPAD_MENUSELECT) {
                         select = 1;
-                    } else if (GamePad[i].buttons_pressed & g_unk0370e4e4) {
+                    } else if (GamePad[i].buttons_pressed & GAMEPAD_MENUCANCEL) {
                         back = 1;
                     } else if ((GamePad[i].left_pressed & PADBIT_UP) || (GamePad[i].buttons_pressed & PADBIT_UP)) {
                         up = 1;
@@ -2841,9 +2839,9 @@ void Map_UpdateBonusMode(void) {
             select = 0;
             for (i = 0; i < 2 && !select && !back; i++) {
                 if (MapPacket.active_player[i]) {
-                    if (GamePad[i].buttons_pressed & g_unk0370fd0c) {
+                    if (GamePad[i].buttons_pressed & GAMEPAD_MENUSELECT) {
                         select = 1;
-                    } else if (GamePad[i].buttons_pressed & g_unk0370e4e4) {
+                    } else if (GamePad[i].buttons_pressed & GAMEPAD_MENUCANCEL) {
                         back = 1;
                     } else if ((GamePad[i].left_pressed & PADBIT_UP) || (GamePad[i].buttons_pressed & PADBIT_UP)) {
                         up = 1;

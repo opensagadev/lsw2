@@ -79,7 +79,6 @@ extern "C" {
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/vumtx.h"
 
-    extern int g_unk006439cc;
     extern int g_unk0064bb70; /* set while there is no new mode to go to */
     extern GAMECAMERA *g_unk0063c07c;
     extern int g_unk0064f714;    /* the language */
@@ -1281,7 +1280,7 @@ extern "C" void InitGameMode(void) {
         drawn_minipieces = 0;
     }
     new_level = -1;
-    g_unk006439cc = -1;
+    new_mode = -1;
     for (i = 0; i < 2; i++) {
         if (Player[i] != NULL && Player[i]->player.coin_packet != NULL) {
             Player[i]->player.coin_packet->i_obj = pickuptable[GetRandomCoinType()].i_obj;
@@ -1298,7 +1297,7 @@ extern "C" void InitGameMode(void) {
 }
 
 extern "C" void NewGameMode(int mode) {
-    g_unk006439cc = mode;
+    new_mode = mode;
     g_unk0064bb70 = mode == -1;
 }
 

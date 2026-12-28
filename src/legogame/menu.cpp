@@ -759,20 +759,27 @@ void MenuDrawDemoBlurb(MENU *menu) {
     char text[256];
     char score[64];
     int i;
-    float line;
-    float pulse = NU_SIN_LUT((int)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0)) * 0.5f + 0.5f;
+
+    float pulse = (NU_SIN_LUT((int)((NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0f)) * 0.5f) + 0.5f;
     for (i = 0; i < 3; i++) {
-        int red = (int)((((float)colour[i][0] + 255.0f) * 0.5f - (float)colour[i][0]) * pulse + (float)colour[i][0]);
-        int green = (int)((((float)colour[i][1] + 255.0f) * 0.5f - (float)colour[i][1]) * pulse + (float)colour[i][1]);
-        int blue = (int)((((float)colour[i][2] + 255.0f) * 0.5f - (float)colour[i][2]) * pulse + (float)colour[i][2]);
+        int red;
+        int green;
+        int blue;
+        float level;
+        level = (float)colour[i][0];
+        red = (int)(((level + 255.0f) * 0.5f - level) * pulse + level);
+        level = (float)colour[i][1];
+        green = (int)(((level + 255.0f) * 0.5f - level) * pulse + level);
+        level = (float)colour[i][2];
+        blue = (int)(((level + 255.0f) * 0.5f - level) * pulse + level);
         SmartTextEx((unsigned char *)TTab[id[i]], 0.0f, y[i], 1.0f, 0.5f, 0.5f, 0.5f, 0, red, green, blue, 1.7f, 3, NULL, 0, MenuA);
     }
-    line = 0.35000002f;
+    y[0] = 0.35000002f;
     for (i = 0; i < 3; i++) {
         Text_MakeScore(DemoCoinTriggerTotal[i], score);
         sprintf(text, TTab[46], TTab[CDataList[DemoCoinTriggerID[i]].name_id], score);
-        SmartTextEx((unsigned char *)text, 0.0f, line, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255, 255, 1.7f, 1, NULL, 0, MenuA);
-        line -= 0.15f;
+        SmartTextEx((unsigned char *)text, 0.0f, y[0], 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255, 255, 1.7f, 1, NULL, 0, MenuA);
+        y[0] -= 0.15f;
     }
 }
 
@@ -1025,6 +1032,13 @@ void MenuDrawPCgfx(MENU *menu) {
     DrawMenuEntryEx(menu, TTab[727], MenuA);
 }
 
+#define APPLY_VIDEO_MODE()                                                                                                                 \
+    if (NudxFw_IsFullscreen()) {                                                                                                           \
+        PCSetVideoMode(newwidth, newheight, newrate, 0);                                                                                   \
+    }                                                                                                                                      \
+    NewMenu(22, -1, -1);                                                                                                                   \
+    pcmenutime = getsysticks_c()
+
 void MenuUpdatePCgfx(MENU *menu) {
     if (menu->i == 0) {
         if (menu->LEFT && pcres > 0) {
@@ -1036,7 +1050,6 @@ void MenuUpdatePCgfx(MENU *menu) {
     }
     if (menu->SELECT) {
         if (menu->i == 0) {
-            int changed = 0;
             oldwidth = nurndr_pixel_width;
             oldheight = nurndr_pixel_height;
             switch (pcres) {
@@ -1046,7 +1059,7 @@ void MenuUpdatePCgfx(MENU *menu) {
                         newheight = 480;
                         numrefresh = PCGetRefreshRates(newwidth, newheight, refresh);
                         newrate = PCPickClosestValue(640, refresh, numrefresh);
-                        changed = 1;
+                        APPLY_VIDEO_MODE();
                     }
                     break;
                 case 1:
@@ -1055,7 +1068,7 @@ void MenuUpdatePCgfx(MENU *menu) {
                         newheight = 600;
                         numrefresh = PCGetRefreshRates(newwidth, newheight, refresh);
                         newrate = PCPickClosestValue(800, refresh, numrefresh);
-                        changed = 1;
+                        APPLY_VIDEO_MODE();
                     }
                     break;
                 case 2:
@@ -1064,7 +1077,7 @@ void MenuUpdatePCgfx(MENU *menu) {
                         newheight = 768;
                         numrefresh = PCGetRefreshRates(newwidth, newheight, refresh);
                         newrate = PCPickClosestValue(1024, refresh, numrefresh);
-                        changed = 1;
+                        APPLY_VIDEO_MODE();
                     }
                     break;
                 case 3:
@@ -1073,7 +1086,7 @@ void MenuUpdatePCgfx(MENU *menu) {
                         newheight = 1024;
                         numrefresh = PCGetRefreshRates(newwidth, newheight, refresh);
                         newrate = PCPickClosestValue(1024, refresh, numrefresh);
-                        changed = 1;
+                        APPLY_VIDEO_MODE();
                     }
                     break;
                 case 4:
@@ -1082,20 +1095,15 @@ void MenuUpdatePCgfx(MENU *menu) {
                     menu->sfx = GetSfxId("MenuBack");
                     break;
             }
-            if (changed) {
-                if (NudxFw_IsFullscreen()) {
-                    PCSetVideoMode(newwidth, newheight, newrate, 0);
-                }
-                NewMenu(22, -1, -1);
-                pcmenutime = getsysticks_c();
+        } else if (menu->i - 1 != skipgfx) {
+            if (!PCGetHwFeature(enablemenu[gfxsettings[menu->i - 1]])) {
+                Set_global_RenderSetting(enablemenu[gfxsettings[menu->i - 1]], 1);
+            } else {
+                Set_global_RenderSetting(enablemenu[gfxsettings[menu->i - 1]], 0);
             }
-        } else if (menu->i - 1 == skipgfx) {
+        } else {
             BackupMenu();
             menu->sfx = GetSfxId("MenuBack");
-        } else if (PCGetHwFeature(enablemenu[gfxsettings[menu->i - 1]])) {
-            Set_global_RenderSetting(enablemenu[gfxsettings[menu->i - 1]], 0);
-        } else {
-            Set_global_RenderSetting(enablemenu[gfxsettings[menu->i - 1]], 1);
         }
     }
 }
@@ -1203,9 +1211,9 @@ void MenuUpdatePauseMain(MENU *menu) {
             MenuCallSystemOptions(0);
             return;
         }
-        next = 5;
+        next = 4;
         if (!GAMEDEMO) {
-            if (menu->i == 4) {
+            if (menu->i == next++) {
                 if (SuperStory == 0 && MissionMode == 0) {
                     NewMenu(MENU_EXTRAS, -1, -1);
                 } else {
@@ -1214,14 +1222,13 @@ void MenuUpdatePauseMain(MENU *menu) {
                 return;
             }
         } else {
-            if (menu->i == 4) {
+            if (menu->i == next++) {
                 NewMenu(MENU_CLUES, -1, -1);
                 return;
             }
         }
         if (both) {
-            next = 6;
-            if (menu->i == 5) {
+            if (menu->i == next++) {
                 int i;
                 DropOut(pause_i_pad, 1, 0);
                 for (i = 0; i < 8; i++) {
@@ -1677,7 +1684,7 @@ void MenuEnterOptions(MENU *menu) {
 
 extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
     int gone_through_door;
-    int menu_id = GameMenu[GameMenuLevel].menu == -1 ? -1 : MenuInfo[GameMenu[GameMenuLevel].menu].id;
+    int menu_id = GetMenuID();
     int both_pads;
     int player0;
     int player1;

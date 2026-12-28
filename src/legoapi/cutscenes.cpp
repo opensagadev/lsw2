@@ -84,7 +84,6 @@ extern "C" {
     extern int g_unk0066a37c;
     extern int waiting_for_level;
     extern int GameMode;
-    extern int g_unk006439cc;
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
 
@@ -1568,7 +1567,7 @@ void UpdateCutScenes(i32 paused) {
                 } else {
                     if (cut->flags & CUTINFO_NEW_MODE) {
                         grab_screen_image = 1;
-                        g_unk006439cc = GameMode;
+                        new_mode = GameMode;
                     } else if (cut->door_name[0]) {
                         door = FindDoor(WORLD, cut->door_name);
                         if (door) {

@@ -152,7 +152,6 @@ extern "C" {
     extern float DoubleScoreTime;
     extern int g_unk0066a2b0;
     extern int g_unk0066b3c4;
-    extern int g_unk006439cc;
     extern int drawn_minipieces;
     extern int g_unk0066a32c; /* every area of the episodes is complete */
     extern i16 g_unk0064c830[22];
@@ -5301,7 +5300,7 @@ void FUN_00475b00(void) {
     if ((LDataList[Level].flags & LEVEL_STATUS) && new_level != LEVEL_MAP && (area == -1 || !(AData[area].flags & 2))) {
         g_unk0066b3e4 = 1;
         g_unk0066b3c4 = 1;
-    } else if (g_unk006439cc == -1 && new_level != -1) {
+    } else if (new_mode == -1 && new_level != -1) {
         if (LDataList[Level].flags & LEVEL_STATUS) {
             if (new_level != LEVEL_MAP) {
                 g_unk0066a2b0 = 1;

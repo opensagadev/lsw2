@@ -27,8 +27,6 @@ extern "C" {
     extern volatile int level_already_loaded; // shared with the thread that loads levels; saga-pc declares it so
     extern int casting_shadowmap;
     extern int g_unk0064f714;
-    extern int g_unk0370fd0c;
-    extern int g_unk0370e4e4;
     extern int g_unk00684fd8;
     extern int g_unk00684fdc;
     extern int g_unk00684fe0;
@@ -133,11 +131,11 @@ extern "C" void process_shadowmap_casting(void) {
 
 extern "C" void InitMenuButtons(void) {
     if (g_unk0064f714 == 0) {
-        g_unk0370fd0c = 0x20;
-        g_unk0370e4e4 = 0x10;
+        GAMEPAD_MENUSELECT = 0x20;
+        GAMEPAD_MENUCANCEL = 0x10;
     } else {
-        g_unk0370fd0c = 0x40;
-        g_unk0370e4e4 = 0x130;
+        GAMEPAD_MENUSELECT = 0x40;
+        GAMEPAD_MENUCANCEL = 0x130;
     }
 }
 

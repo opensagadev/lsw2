@@ -56,7 +56,7 @@ extern "C" {
     extern int g_unk03707784;
     extern NUMTX g_unk03735d98;
     extern AREAFLAGS g_unk0064bba2[];
-    extern int g_unk006439cc;
+    extern int new_mode;
     extern int Area;
     extern float CutBorderScale;
     extern int g_unk0066a2b0;
@@ -202,7 +202,7 @@ extern "C" void FadeOut(void) {
     } while (g_unk0064e5fc == g_unk0064e600);
     g_unk0064e600 = g_unk0064e5fc;
     g_unk0066b3b8 = 2.0f;
-    if (g_unk006439cc == -1) {
+    if (new_mode == -1) {
         if (new_level == -1) {
             return;
         }

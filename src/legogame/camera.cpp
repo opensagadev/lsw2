@@ -89,7 +89,6 @@ extern "C" {
     extern float g_unk03735f9c;
     extern int g_unk00660c5c; /* the camera of a door is used */
     extern int g_unk00660c60; /* and it looks at the players */
-    extern int g_unk006439cc;
     extern int g_unk037063f0; /* the area that the minikit viewer shows */
     extern u16 g_unk036f604c[2];
     extern int g_unk03713078;
@@ -788,7 +787,7 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
         g_unk03713078 = 1;
         return;
     }
-    if ((!CutSceneCameraCTRL && CUTSTOPGAME) || g_unk006439cc != -1 || new_level != -1) {
+    if ((!CutSceneCameraCTRL && CUTSTOPGAME) || new_mode != -1 || new_level != -1) {
         ResetLook(camera);
         return;
     }

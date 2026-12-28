@@ -89,7 +89,6 @@ extern "C" {
     extern float g_unk0066abd4;
     extern float ChatterWait;
     extern float g_unk0066b6e0[2];
-    extern int g_unk006439cc;
     extern GAMECAMERA *g_unk0063c07c;
     extern int drawgameobjects;
     extern int g_unk03706518; /* Paused as it was before the picture is taken */
@@ -196,7 +195,6 @@ extern "C" {
     extern int g_unk0064c8e0; /* levels load in the background */
     extern float g_unk0064c910;
     extern int g_unk0066a2b0;
-    extern int g_unk0066a2b4; /* the area starts again */
     extern int g_unk0066a2c4; /* how often the level changed in the area */
     extern int g_unk0066a340;
     extern unsigned char g_unk0066a348;
@@ -476,7 +474,7 @@ void NuMainUpdateFrame(int *moved) {
     if (GAMEDEMO != 0) {
         DemoCoinCode();
     }
-    if ((g_unk006439cc != -1 || new_level != -1) && Fade == -0.1f) {
+    if ((new_mode != -1 || new_level != -1) && Fade == -0.1f) {
         FadeOut();
     }
 }
@@ -667,7 +665,7 @@ extern "C" int NuMain(int argc, char **argv) {
         if (g_unk0066a348 != 0) {
             FUN_0058de10(0);
         }
-        if ((Area != -1 && Area != g_unk03707784) || g_unk0066a2b4 != 0) {
+        if ((Area != -1 && Area != g_unk03707784) || reset_area != 0) {
             if (gizaimessagesys != NULL) {
                 ResetAIMessageSys(gizaimessagesys);
             }
@@ -698,7 +696,7 @@ extern "C" int NuMain(int argc, char **argv) {
         new_level_from_menu = 0;
         NuSoundSetReverb(0);
         GameMode = 0;
-        if ((Area != -1 && Area != g_unk03707784) || g_unk0066a2b4 != 0) {
+        if ((Area != -1 && Area != g_unk03707784) || reset_area != 0) {
             if (BonusArea != 0 && Area == g_unk03707784 && (WORLD->current_level->flags & LEVEL_STATUS) == 0 &&
                 (LDataList[LastLData].flags & LEVEL_STATUS) != 0) {
                 g_unk0066b3c4 = 0;
@@ -716,7 +714,7 @@ extern "C" int NuMain(int argc, char **argv) {
         if (Area == -1) {
             pause_rndr_on = 0;
         }
-        g_unk0066a2b4 = 0;
+        reset_area = 0;
         reset_restart = 1;
         g_unk0370e068 = 0;
         if ((WORLD->current_level->flags & LEVEL_STATUS) == 0) {
@@ -731,7 +729,7 @@ extern "C" int NuMain(int argc, char **argv) {
         MainFrameCounters.fourth_frame = -1;
 
         for (;;) {
-            if (g_unk006439cc == -1) {
+            if (new_mode == -1) {
                 g_unk0064bb70 = 1;
             }
             StartDebris();
@@ -785,9 +783,8 @@ extern "C" int NuMain(int argc, char **argv) {
                 NuTimeBarSlotReset(0, 1);
             }
 
-            while ((g_unk006439cc == -1 && new_level == -1) || Fade < 1.0f || g_unk0066b3bc != 0 ||
-                   (waiting_for_level != -1 && (g_unk0064bb70 != 0 || g_unk03707748 != 0)) ||
-                   (g_unk00641be8 != -1 && g_unk006439cc == -1)) {
+            while ((new_mode == -1 && new_level == -1) || Fade < 1.0f || g_unk0066b3bc != 0 ||
+                   (waiting_for_level != -1 && (g_unk0064bb70 != 0 || g_unk03707748 != 0)) || (g_unk00641be8 != -1 && new_mode == -1)) {
                 Cut_BGLoadManager();
                 NuGCutSceneSysPostBackgroundLoad();
                 while (pc_app_active == 0) {
@@ -878,7 +875,7 @@ extern "C" int NuMain(int argc, char **argv) {
             NuPause(0);
             ViewCamSetActive(0, NULL);
             FUN_00475b00();
-            if (g_unk006439cc == -1) {
+            if (new_mode == -1) {
                 if (g_unk0066a2b0 != 0) {
                     g_unk0066b3e0 = 1;
                 }
@@ -899,10 +896,10 @@ extern "C" int NuMain(int argc, char **argv) {
             StoreLevelProgress(WORLD);
             StoreStatusTakeOverObjectSys();
             FUN_00492580();
-            if (g_unk006439cc == -1) {
+            if (new_mode == -1) {
                 break;
             }
-            GameMode = g_unk006439cc;
+            GameMode = new_mode;
             if (g_unk033abd04 != 0) {
                 break;
             }

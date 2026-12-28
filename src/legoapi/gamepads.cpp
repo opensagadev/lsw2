@@ -13,7 +13,6 @@ extern "C" {
     extern float FRAMETIME;
 
     void NuSoundStopRumble(void);
-    extern int g_unk006439cc;
 }
 
 int GetMenuID(void);
@@ -158,7 +157,7 @@ extern "C" void StopPadMotors(void) {
 
 /* Pauses the game when the pad of a player is gone. */
 static void FUN_00467e50(int index) {
-    if (Paused == 0 && NoPad(index, 1) != 0 && g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 &&
+    if (Paused == 0 && NoPad(index, 1) != 0 && new_mode == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 &&
         newgamecam == 0 && MiniCutCam == 0 && (WORLD->area_index != 0x1c || g_unk03735f0c != 4) &&
         (WORLD->area == NULL || (WORLD->area->flags & 2) == 0) &&
         (WORLD->current_level == NULL || (WORLD->current_level->flags & 0x20) == 0) && GetMenuID() == -1 &&
@@ -174,7 +173,7 @@ extern "C" void DoInput(void) {
     NUPAD *pad;
     GAMEOBJECT *object;
     if (memcard_autosaveenabled != 0 && memcard_autosavedisabled != 0 && (WORLD->area == NULL || (WORLD->area->flags & 2) == 0) &&
-        g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 && newgamecam == 0 &&
+        new_mode == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 && newgamecam == 0 &&
         (WORLD->area_index != 0x1c || g_unk03735f0c != 4) && (CUTSTOPGAME == 0 || CutSkippable(CutStopInfo) != 0) && MiniCutCam == 0 &&
         CutSceneWaiting == 0) {
         if (GameMenu[GameMenuLevel].menu != -1 && MenuInMemoryCard() == 0) {
@@ -206,7 +205,7 @@ extern "C" void DoInput(void) {
             if (object != NULL && (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) || object->player.character_context == 0x24)) {
                 continue;
             }
-            if ((pad->paddata_db & PADBIT_START) && object != NULL && g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f &&
+            if ((pad->paddata_db & PADBIT_START) && object != NULL && new_mode == -1 && new_level == -1 && Fade == -0.1f &&
                 editor_active == 0 && GameTimer.time_elapsed > 0.0f && WORLD->level_idx != 0xb1) {
                 if (Paused == 0 && GameMenu[GameMenuLevel].menu == -1 && CutSceneWaiting == 0 &&
                     (CUTSTOPGAME == 0 || CutSkippable(CutStopInfo) != 0) && MiniCutCam == 0 && apisave_6c956c == 0 &&

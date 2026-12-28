@@ -85,7 +85,8 @@ extern "C" void MenuInitMissions(MENU *menu) {
 }
 
 extern "C" void MenuDrawMissions(MENU *menu) {
-    float menu_alpha = MenuAlpha;
+    float menu_alpha;
+    float opacity;
     int icon;
     int i;
     int text1;
@@ -95,12 +96,16 @@ extern "C" void MenuDrawMissions(MENU *menu) {
     if (MenuStopDraw) {
         return;
     }
+    menu_alpha = MenuAlpha;
     SmartTextEx((unsigned char *)TTab[Mission[map_mission].name_id], 0.0f, MISSIONNAMEY, 1.0f, MISSIONNAMESIZE, MISSIONNAMESIZE,
                 MISSIONNAMESIZE, 0, 255, 191, 0, 1.7f, 1, NULL, 0, (int)(MissionsAlpha * menu_alpha * 128.0f));
     SmartTextEx((unsigned char *)TTab[345], 0.0f, 0.525f, 1.0f, MISSIONNAMESIZE, MISSIONNAMESIZE, MISSIONNAMESIZE, 0, 255, 255, 255, 1.25f,
                 1, NULL, 0, (int)(menu_alpha * 96.0f));
-    if (Game.missions_complete[map_mission] && MissionsAlpha * menu_alpha > 0.0f) {
-        Map_DrawImportantBrick(499, 0.0f, MAPEPISODETITLEY + 0.1f, MissionsAlpha * menu_alpha, -1, -1);
+    if (Game.missions_complete[map_mission]) {
+        opacity = menu_alpha * MissionsAlpha;
+        if (opacity > 0.0f) {
+            Map_DrawImportantBrick(499, 0.0f, MAPEPISODETITLEY + 0.1f, opacity, -1, -1);
+        }
     }
     for (i = 0; i < MISSION_COUNT; i++) {
         float icon_alpha = (MissionIconScale[i] * 0.3f + 0.7f) * menu_alpha;
@@ -246,13 +251,8 @@ extern "C" void MenuUpdateMissions(MENU *menu) {
     int left = 0;
     int select = 0;
     int i;
-    for (i = 0; i < 2; i++) {
-        if (select) {
-            break;
-        }
-        if (cancel) {
-            break;
-        }
+    i = 0;
+    while (i < 2 && !select && !cancel) {
         if (MapPacket.active_player[i]) {
             if (GamePad[i].buttons_pressed & GAMEPAD_MENUSELECT) {
                 if (MapPacket.active_player[0] && MapPacket.active_player[1]) {
@@ -284,6 +284,7 @@ extern "C" void MenuUpdateMissions(MENU *menu) {
                 right = 1;
             }
         }
+        i++;
     }
     if (select) {
         InitMission(map_mission);
