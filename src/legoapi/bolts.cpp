@@ -805,7 +805,6 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     NUVEC reflected;
     NUVEC position;
     NUMTX mtx;
-    float offset;
     int index;
     int type_id;
 
@@ -821,11 +820,10 @@ extern "C" void AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, uns
     }
     MtxSetRotationXY(&mtx, i_temp_xrot, temp_yrot);
     type_id = bolt->type_id == 0xf ? 0x10 : bolt->type_id;
-    offset = bolt->ray_radius * 1.01f;
     position = bolt->position;
-    position.x += reflected.x * offset;
-    position.y += reflected.y * offset;
-    position.z += reflected.z * offset;
+    position.x += reflected.x * (bolt->ray_radius * 1.01f);
+    position.y += reflected.y * (bolt->ray_radius * 1.01f);
+    position.z += reflected.z * (bolt->ray_radius * 1.01f);
     index = AddBolt(NULL, &position, &mtx, type_id, bolt->hit_flags);
     if (processed && index != -1) {
         processed[index] = 1;
@@ -963,7 +961,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
         }
         if (tries != MAX_BOLTS) {
             index = g_unk00660c40;
-            bolt = &Bolt[index];
+            bolt = &Bolt[g_unk00660c40];
             if (bolt->active) {
                 GetBoltPoints(bolt, old_points);
                 BoltDebris(bolt, old_points, -1, NULL);
@@ -980,10 +978,11 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
                 bolt->scale = owner->bounds_radius + owner->bounds_radius;
                 bolt->speed *= g_unk0064e53c;
             }
-            if (!hit_flags) {
-                hit_flags = ObjHitObj_Flags(owner);
+            if (hit_flags) {
+                bolt->hit_flags = hit_flags;
+            } else {
+                bolt->hit_flags = ObjHitObj_Flags(owner);
             }
-            bolt->hit_flags = hit_flags;
             bolt->hit_flags |= 0x80;
             flags = type->flags;
             if (owner) {
@@ -1041,7 +1040,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
                     bolt->reflection_height = owner->reflection_height;
                 }
             }
-            if (flags & BOLT_SINGLE_POINT) {
+            if (bolt->flags & BOLT_SINGLE_POINT) {
                 bolt->collision_radius = bolt->radius;
             } else {
                 bolt->collision_radius = bolt->radius * (1.0f / 3.0f);
@@ -1064,7 +1063,16 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
             } else {
                 NuMtxMulR(&bolt->effect_orientation, &bolt->effect_orientation, &bolt->orientation);
             }
-            GetBoltPoints(bolt, points);
+            points[1] = bolt->position;
+            if (!(bolt->flags & BOLT_SINGLE_POINT)) {
+                NUVEC offset;
+
+                offset.x = offset.y = 0.0f;
+                offset.z = bolt->collision_radius + bolt->collision_radius;
+                NuVecMtxRotate(&offset, &offset, &bolt->orientation);
+                NuVecSub(&points[0], &bolt->position, &offset);
+                NuVecAdd(&points[2], &bolt->position, &offset);
+            }
             bolt->bounds_min.x = bolt->position.x - bolt->radius;
             bolt->bounds_min.y = bolt->position.y - bolt->radius;
             bolt->bounds_min.z = bolt->position.z - bolt->radius;
@@ -1074,7 +1082,7 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
             distance = bolt->lifetime * bolt->speed;
             NuVecScale(&movement, &bolt->direction, bolt->speed * BOLT_RAY_TIME);
             if (bolt->acceleration_y != 0.0f) {
-                movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * (0.5f * BOLT_RAY_TIME * BOLT_RAY_TIME);
+                movement.y = bolt->acceleration_y * (0.5f * BOLT_RAY_TIME * BOLT_RAY_TIME) + bolt->velocity.y * BOLT_RAY_TIME;
             }
             if (owner) {
                 if ((owner->character_data->model_flags & CHARACTER_MODEL_VEHICLE) ||
@@ -1128,23 +1136,28 @@ extern "C" int AddBolt(GAMEOBJECT *owner, NUVEC *position, NUMTX *mtx, int type_
 }
 
 extern "C" void UpdateBolts(void) {
-    unsigned char processed[MAX_BOLTS] = {0};
+    NUVEC normal = v010;
+    unsigned char processed[MAX_BOLTS];
     unsigned char hit_info[4];
     NUVEC reflected;
     NUVEC movement;
     NUVEC points[3];
-    NUVEC normal = v010;
-    NUVEC end;
+    NUVEC offset;
     BOLT *bolt;
     float height;
     int surface;
     int bounced;
+    int ricochet;
     int hit;
     int effect;
     int i;
+    GAMEOBJECT *object;
+    int j;
+    int reason;
 
+    memset(processed, 0, sizeof(processed));
     bolt = Bolt;
-    for (i = 0; i < MAX_BOLTS; i++, bolt++) {
+    for (i = 0; i < MAX_BOLTS; bolt++, i++) {
         if (!bolt->active || processed[i]) {
             continue;
         }
@@ -1156,8 +1169,8 @@ extern "C" void UpdateBolts(void) {
                 if (bolt->acceleration_y != 0.0f) {
                     movement.y = bolt->velocity.y * BOLT_RAY_TIME + bolt->acceleration_y * (0.5f * BOLT_RAY_TIME * BOLT_RAY_TIME);
                 }
-                NuVecAdd(&end, &bolt->position, &movement);
-                NuVecSub(&movement, &end, &bolt->ray_end);
+                NuVecAdd(&offset, &bolt->position, &movement);
+                NuVecSub(&movement, &offset, &bolt->ray_end);
                 if (BoltRayCast(bolt, &bolt->ray_end, &movement, bolt->ray_radius)) {
                     NewRayCastGetImpactNormal(&normal);
                     NewTerrHitInfo(hit_info);
@@ -1197,7 +1210,14 @@ extern "C" void UpdateBolts(void) {
         bolt->position.x += FRAMETIME * bolt->velocity.x;
         bolt->position.y += FRAMETIME * bolt->velocity.y;
         bolt->position.z += FRAMETIME * bolt->velocity.z;
-        GetBoltPoints(bolt, points);
+        points[1] = bolt->position;
+        if (!(bolt->flags & BOLT_SINGLE_POINT)) {
+            offset.x = offset.y = 0.0f;
+            offset.z = bolt->collision_radius + bolt->collision_radius;
+            NuVecMtxRotate(&offset, &offset, &bolt->orientation);
+            NuVecSub(&points[0], &bolt->position, &offset);
+            NuVecAdd(&points[2], &bolt->position, &offset);
+        }
         bolt->bounds_min.x = bolt->position.x - bolt->radius;
         bolt->bounds_min.y = bolt->position.y - bolt->radius;
         bolt->bounds_min.z = bolt->position.z - bolt->radius;
@@ -1211,14 +1231,14 @@ extern "C" void UpdateBolts(void) {
                 }
                 continue;
             }
-            bounced = 0;
+            ricochet = bounced = 0;
             if (BoltHitSpinner(bolt, processed)) {
                 BoltDebris(bolt, points, -1, NULL);
             } else if (bolt->impact_surface != -1) {
                 BoltReflect(&bolt->hit_normal, &bolt->velocity, &reflected);
                 NuVecScale(&reflected, &reflected, 0.2f);
                 BoltDebris(bolt, points, -1, &reflected);
-                bounced = 1;
+                ricochet = bounced = 1;
             } else {
                 BoltDebris(bolt, points, -1, NULL);
             }
@@ -1237,7 +1257,7 @@ extern "C" void UpdateBolts(void) {
                                         GetBoltKillMode(bolt))) {
                     hit = 1;
                 }
-            } else if (bounced && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
+            } else if (ricochet && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
                        (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT)) {
                 PlaySfx("BlastRic", &bolt->position);
                 AddDeflectedBolt(bolt, &bolt->direction, &bolt->hit_normal, processed);
@@ -1257,14 +1277,55 @@ extern "C" void UpdateBolts(void) {
             }
         } else {
             if (!(bolt->flags & BOLT_NO_COLLIDE)) {
-                if (BoltHitGameObjects(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
-                    continue;
+                object = Obj;
+                for (j = 0; j < HIGHGAMEOBJECT; j++, object++) {
+                    if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
+                        object->dead) {
+                        continue;
+                    }
+                    if (object == bolt->owner || (object->player.flags_e20 & 0x40)) {
+                        continue;
+                    }
+                    if (bolt->owner && bolt->owner->player.rider && object == bolt->owner->player.rider) {
+                        continue;
+                    }
+                    if ((bolt->flags & BOLT_CAN_ONLY_HIT_PLAYERS) && object->player_index == -1 &&
+                        (!object->player.rider || object->player.rider->player_index == -1)) {
+                        continue;
+                    }
+                    if (CInfo[object->player.character_context].flags & 0x80) {
+                        continue;
+                    }
+                    if (object->player.character_context == 0 && (object->player.flags_e20 & 0x1000)) {
+                        continue;
+                    }
+                    if (VehicleArea && !BonusArea && bolt->owner && bolt->owner->player_index != -1 && object->player_index != -1) {
+                        continue;
+                    }
+                    if (object->character_data->game_character->flags & CHARACTER_GAME_GHOST) {
+                        continue;
+                    }
+                    if (object->collision_max.x < bolt->bounds_min.x || object->collision_min.x > bolt->bounds_max.x ||
+                        object->collision_max.z < bolt->bounds_min.z || object->collision_min.z > bolt->bounds_max.z ||
+                        object->collision_max.y < bolt->bounds_min.y || object->collision_min.y > bolt->bounds_max.y) {
+                        continue;
+                    }
+                    if (BoltHitGameObject(bolt, object, points, bolt->collision_radius, processed)) {
+                        goto next;
+                    }
                 }
                 if ((bolt->flags & 9) || (bolt->owner && bolt->owner->can_shoot_obstructions)) {
                     if (BoltHitForce(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
                         continue;
                     }
-                    if (BoltHitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, GetBoltKillMode(bolt))) {
+                    if (bolt->owner && bolt->owner->player_slot == 0) {
+                        reason = 4;
+                    } else if (bolt->owner && bolt->owner->player_slot == 1) {
+                        reason = 5;
+                    } else {
+                        reason = 3;
+                    }
+                    if (BoltHitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, reason)) {
                         continue;
                     }
                 }
@@ -1280,6 +1341,7 @@ extern "C" void UpdateBolts(void) {
                 }
             }
         }
+    next:;
     }
 }
 

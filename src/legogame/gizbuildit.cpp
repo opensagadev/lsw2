@@ -839,10 +839,12 @@ extern "C" void LevBuildIt_Reset(WORLDINFO *world) {
 
     if (world->level_idx == 0x69) {
         buildit = LevBuildIt[0];
-        if (buildit && buildit->built_count >= 3 && buildit->built_count < 8 && ObstacleChain_GetPhase(world, 9) == 1) {
-            first[0] = 3;
-            count[0] = 5;
-            sets = 1;
+        if (buildit && buildit->built_count >= 3 && buildit->built_count < 8) {
+            if (ObstacleChain_GetPhase(world, 9) == 1) {
+                first[0] = 3;
+                count[0] = 5;
+                sets = 1;
+            }
         }
     }
     for (i = 0; i < sets; i++) {

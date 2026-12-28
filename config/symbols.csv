@@ -32,12 +32,12 @@ address,symbol,size,ctype,unit
 0x00403260,_BoltReflect,63,,legoapi/bolts.cpp
 0x004032a0,_DrawBolts,724,,legoapi/bolts.cpp
 0x00403580,_FindIncomingBolt,374,,legoapi/bolts.cpp
-0x00403700,_AddDeflectedBolt,441,,legoapi/bolts.cpp
+0x00403700,_AddDeflectedBolt,437,,legoapi/bolts.cpp
 0x004038c0,legoapi/bolts.cpp:?BoltHitPlat@@YAHPAUbolt_s@@PAE@Z,872,,
 0x00403c30,?updateBolt_PhotonTorpedo@@YAXPAUbolt_s@@@Z,125,,legoapi/bolts.cpp
 0x00403cb0,legoapi/bolts.cpp:?BoltHitSpinner@@YAHPAUbolt_s@@PAE@Z,203,,
-0x00403d80,_AddBolt,2097,,legoapi/bolts.cpp
-0x00404630,_UpdateBolts,1856,,legoapi/bolts.cpp
+0x00403d80,_AddBolt,2215,,legoapi/bolts.cpp
+0x00404630,_UpdateBolts,2709,,legoapi/bolts.cpp
 0x004050d0,_ShootBolt,2361,,legoapi/bolts.cpp
 0x00405a10,_CreateBombGeneratorSys,56,,legogame/gizbombgen.cpp
 0x00405a50,_CreateBombGenerator,217,,legogame/gizbombgen.cpp
@@ -70,7 +70,7 @@ address,symbol,size,ctype,unit
 0x00407d60,_BuildItMul,148,,legogame/gizbuildit.cpp
 0x00407e00,_LevBuildIt_Stop,84,,legogame/gizbuildit.cpp
 0x00407e60,_LevBuildIt_CanStart,290,,legogame/gizbuildit.cpp
-0x00407f90,_LevBuildIt_Reset,186,,legogame/gizbuildit.cpp
+0x00407f90,_LevBuildIt_Reset,198,,legogame/gizbuildit.cpp
 0x00408060,_BuildIt_Finish,249,,legogame/gizbuildit.cpp
 0x00408160,_BuildIt_SetStepTime,54,,legogame/gizbuildit.cpp
 0x004081a0,_BuildIt_SetToStart,315,,legogame/gizbuildit.cpp
@@ -6696,6 +6696,7 @@ address,symbol,size,ctype,unit
 0x005dd348,__real@3f8147ae,,,
 0x005dd34c,__real@462aa800,,,
 0x005dd350,__real@40400000,,,
+0x005dd354,__real@3ca3d70b,,,
 0x005dd358,__real@3e4ccccd,,,
 0x005dd35c,__real@3eaaaaab,,,
 0x005dd360,??_C@_0O@NFIPIGCD@XWing_Torpedo?$AA@,,,
