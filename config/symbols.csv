@@ -1,7 +1,7 @@
 address,symbol,size,ctype,unit
 0x00401000,_AITriggerSetSysReset,75,,legogame/aitrigger.cpp
 0x00401050,_AITriggerSetCreate,84,,legogame/aitrigger.cpp
-0x004010b0,_AITriggerSetSysProcess,1437,,legogame/aitrigger.cpp
+0x004010b0,_AITriggerSetSysProcess,1470,,legogame/aitrigger.cpp
 0x00401670,_FUN_00401670,126,,legogame/aitrigger.cpp
 0x004016f0,_AISysGetPathPos2,298,,legogame/aitrigger.cpp
 0x00401820,_AITriggerSetSysCreate,36,,legogame/aitrigger.cpp
@@ -83,7 +83,7 @@ address,symbol,size,ctype,unit
 0x00409190,gameapi/ai/aisys/aisys.c:_NuFdiv,,,
 0x00409190,gameapi/gamelib/newterr.c:_NuFdiv,,,
 0x00409190,legoapi/obstacles.cpp:_NuFdiv,,,
-0x00409190,legogame/cable.cpp:_NuFdiv,,,
+0x00409190,legogame/cable.cpp:_NuFdiv,54,,
 0x00409190,legogame/speederchase.cpp:_NuFdiv,,,
 0x00409190,legogame/status.cpp:_NuFdiv,,,
 0x004091d0,_InitCables,17,,legogame/cable.cpp
@@ -140,9 +140,9 @@ address,symbol,size,ctype,unit
 0x0040f090,legogame/config.cpp:?LC_blobshadow_fadefar@@YAXHM@Z,14,,
 0x0040f0a0,legogame/config.cpp:?LC_reflect_range@@YAXHM@Z,14,,
 0x0040f0b0,legogame/config.cpp:?LC_reflect_y@@YAXHM@Z,13,,
-0x0040f0c0,legogame/config.cpp:?LC_metal@@YAXHM@Z,13,,
-0x0040f0e0,legogame/config.cpp:?LC_double_score@@YAXHM@Z,13,,
-0x0040f100,legogame/config.cpp:?LC_flat_terrain@@YAXHM@Z,10,,
+0x0040f0c0,legogame/config.cpp:?LC_metal@@YAXHM@Z,18,,
+0x0040f0e0,legogame/config.cpp:?LC_double_score@@YAXHM@Z,18,,
+0x0040f100,legogame/config.cpp:?LC_flat_terrain@@YAXHM@Z,15,,
 0x0040f110,legogame/config.cpp:?LC_cam_tilt@@YAXHM@Z,13,,
 0x0040f120,legogame/config.cpp:?LC_raycaststep@@YAXHM@Z,14,,
 0x0040f130,legogame/config.cpp:?LC_waterripple_startcol_r@@YAXHM@Z,14,,
@@ -322,7 +322,7 @@ address,symbol,size,ctype,unit
 0x00418650,_ConfigureRippleEffects,2040,,legogame/config.cpp
 0x00418e50,_ConfigurePickupIDs,1137,,legogame/config.cpp
 0x004192d0,_ConfigurePortalDoors,802,,legogame/config.cpp
-0x00419600,_ConfigureForceSfx,1653,,legogame/config.cpp
+0x00419600,_ConfigureForceSfx,1585,,legogame/config.cpp
 0x00419c60,_ConfigureTubes,1222,,legogame/config.cpp
 0x0041a130,_ConfigureSfxRemove,424,,legogame/config.cpp
 0x0041a2e0,_ConfigureAreaResidents,1548,,legogame/config.cpp
@@ -11890,7 +11890,7 @@ address,symbol,size,ctype,unit
 0x0063c074,legogame/cable.cpp:_cable_slack,4,,
 0x0063c078,legogame/cable.cpp:_slack_factor,4,,
 0x0063c07c,_g_unk0063c07c,,,
-0x0063c080,legogame/camera.cpp:_camstopblend,4,,
+0x0063c080,?camstopblend@@3MA,4,,legogame/camera.cpp
 0x0063c084,legogame/camera.cpp:_g_unk0063c084,4,,
 0x0063c088,legogame/camera.cpp:_newgamecam_duration,4,,
 0x0063c08c,legogame/camera.cpp:_movegamecamera_forcesock,4,,

@@ -81,7 +81,7 @@ typedef struct level_data_s { // size 0x78
 
 #define LEVELCOUNT 180
 
-extern LEVELDATA *levelconfig_ldata;
+extern volatile LEVELDATA *levelconfig_ldata; // volatile: see config.cpp
 
 #ifdef __cplusplus
 extern "C" {

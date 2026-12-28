@@ -66,12 +66,13 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
     lever1 = player->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player->player.obstacle : NULL;
     lever2 = player2 && player2->player.character_context == CHARACTER_CONTEXT_INTERFACE ? player2->player.obstacle : NULL;
     set = system->sets;
-    for (i = 0; i < MAX_AITRIGGERSETS; set++, i++) {
+    for (i = 0; i < MAX_AITRIGGERSETS; i++) {
+        set = &system->sets[i];
         if (!set->active) {
             continue;
         }
-        assigned = 0;
         complete = 0;
+        assigned = 0;
         if (set->obstacle) {
             if (set->obstacle->chain != -1) {
                 if (ObstacleChain_GetPhase(WORLD, set->obstacle->chain) != set->obstacle->chain_phase) {
@@ -131,8 +132,8 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                     set->trigger_indices[j] == -1 && set->triggers[j]->anim_state == 0 &&
                     (set->triggers[j]->next_chain == -1 ||
                      ObstacleChain_GetPhase(WORLD, set->triggers[j]->next_chain) == set->triggers[j]->next_chain_phase)) {
+                    u16 routes = set->targets[j].pathinfo.cnx->routes;
                     AILOCATOR *target = &set->targets[j];
-                    u16 routes = target->pathinfo.cnx->routes;
                     float best_distance = 1.0e9f;
                     int best = -1;
 

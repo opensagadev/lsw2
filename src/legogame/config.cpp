@@ -77,7 +77,7 @@ static CONFIGENTRY *g_unk00660ca0[26]; /* the first keyword of a character confi
 static int g_unk00660d10;              /* set while the rest of a config file with a redirection is read */
 
 WORLDINFO *g_unk03724400;
-LEVELDATA *levelconfig_ldata;
+volatile LEVELDATA *levelconfig_ldata; // the original loads, changes and stores its flags in three steps, as only for volatile data
 char g_unk03724420[0x11800];
 
 /* Which levels are loaded together with a level. */
@@ -4168,6 +4168,7 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
     char *body;
     char *cursor;
     char *next;
+    char *pos;
     char *section_end;
     int length;
     int sfx_length;
@@ -4199,41 +4200,42 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
             NuStrCpy(key, "forcename=\"");
             length = NuStrLen(key);
             while (cursor != NULL) {
-                cursor = NuStrIStr(cursor, key);
-                if (cursor != NULL) {
-                    count = ExtractConfigString(cursor + length, name, 21, 0, 0, 0);
+                pos = NuStrIStr(cursor, key);
+                if (pos != NULL) {
+                    next = pos + length;
+                    count = ExtractConfigString(next, name, 21, 0, 0, 0);
                     if (count > 0) {
                         force = FindForceObject(world, name, NULL);
-                        cursor += NuStrLen(name) + length;
+                        pos += NuStrLen(name) + length;
                         if (force != NULL) {
                             NuStrCpy(key, "processsfx=\"");
                             sfx_length = NuStrLen(key);
-                            if (cursor != NULL) {
-                                cursor = NuStrIStr(cursor, key);
-                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                            if (pos != NULL) {
+                                pos = NuStrIStr(pos, key);
+                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
                                     force->process_sfx = -1;
                                     force->process_sfx = GetSfxId(name);
-                                    cursor += NuStrLen(name) + sfx_length;
+                                    pos += NuStrLen(name) + sfx_length;
                                 }
                             }
                             NuStrCpy(key, "completesfx=\"");
                             sfx_length = NuStrLen(key);
-                            if (cursor != NULL) {
-                                cursor = NuStrIStr(cursor, key);
-                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                            if (pos != NULL) {
+                                pos = NuStrIStr(pos, key);
+                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
                                     force->complete_sfx = -1;
                                     force->complete_sfx = GetSfxId(name);
-                                    cursor += NuStrLen(name) + sfx_length;
+                                    pos += NuStrLen(name) + sfx_length;
                                 }
                             }
                             NuStrCpy(key, "returnsfx=\"");
                             sfx_length = NuStrLen(key);
-                            if (cursor != NULL) {
-                                cursor = NuStrIStr(cursor, key);
-                                if (cursor != NULL && ExtractConfigString(cursor + sfx_length, name, 31, 0, 0, 0) > 0) {
+                            if (pos != NULL) {
+                                pos = NuStrIStr(pos, key);
+                                if (pos != NULL && ExtractConfigString(pos + sfx_length, name, 31, 0, 0, 0) > 0) {
                                     force->return_sfx = -1;
                                     force->return_sfx = GetSfxId(name);
-                                    cursor += NuStrLen(name) + sfx_length;
+                                    pos += NuStrLen(name) + sfx_length;
                                     name[0] = '\0';
                                 }
                             }
@@ -4266,9 +4268,10 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
                             }
                         }
                     } else {
-                        cursor += length + count + 1;
+                        pos = next + count + 1;
                     }
                 }
+                cursor = pos;
                 NuStrCpy(key, "forcename=\"");
                 length = NuStrLen(key);
             }
