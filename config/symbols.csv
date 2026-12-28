@@ -402,7 +402,7 @@ address,symbol,size,ctype,unit
 0x00421b60,_DumpCharacterScenes_Level,86,,legogame/creature.cpp
 0x00421bc0,_DumpCharacterScenes_Area,77,,legogame/creature.cpp
 0x00421c10,_AveragePlayerPos,221,,legogame/creature.cpp
-0x00421cf0,_CollectIDUnlocked,224,,legogame/creature.cpp
+0x00421cf0,_CollectIDUnlocked,212,,legogame/creature.cpp
 0x00421dd0,_Collected,205,,legogame/creature.cpp
 0x00421ea0,_CollectIndex,48,,legogame/creature.cpp
 0x00421ed0,_AddToCollection,132,,legogame/creature.cpp
@@ -687,7 +687,7 @@ address,symbol,size,ctype,unit
 0x0043d630,?CalculateBezierPoint@@YAXPAUnuvec_s@@0000HHM@Z,302,,legogame/game_deb.cpp
 0x0043d760,_AddStreakPoints,1095,,legogame/game_deb.cpp
 0x0043dbb0,_UpdateStreaks,242,,legogame/game_deb.cpp
-0x0043dcb0,_DrawStreaks,926,,legogame/game_deb.cpp
+0x0043dcb0,_DrawStreaks,957,,legogame/game_deb.cpp
 0x0043e070,_ResetStreaks,145,,legogame/game_deb.cpp
 0x0043e110,_InitStreaks,548,,legogame/game_deb.cpp
 0x0043e340,_AddWaterSplash,100,,legogame/game_deb.cpp
@@ -701,7 +701,7 @@ address,symbol,size,ctype,unit
 0x0043e8b0,_NewTransfer,249,,legogame/game_deb.cpp
 0x0043e9b0,_UpdateTransfers,575,,legogame/game_deb.cpp
 0x0043ebf0,_LoadPARTFile,179,,legogame/game_deb.cpp
-0x0043ecb0,_AddSurfaceRipples,1711,,legogame/game_deb.cpp
+0x0043ecb0,_AddSurfaceRipples,1723,,legogame/game_deb.cpp
 0x0043f370,_ClearGameObjects,48,,legogame/game_obj.cpp
 0x0043f3a0,_CountGameObjects,109,,legogame/game_obj.cpp
 0x0043f410,_AddGameObject,203,,legogame/game_obj.cpp
@@ -756,7 +756,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2353,,legogame/game_obj.cpp
-0x00443f80,_UpdateGameObjects,6163,,legogame/game_obj.cpp
+0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -8033,6 +8033,7 @@ address,symbol,size,ctype,unit
 0x005e43c0,??_C@_09ICHBNBCN@SABER_RED?$AA@,,,
 0x005e43cc,??_C@_06PNNOJMAL@?$CFs?4ptl?$AA@,,,
 0x005e43d4,__real@41a00000,,,
+0x005e43d8,__real@3f7d70a4,,,
 0x005e43dc,??_C@_0N@MLHMDPOC@FS_WaterJump?$AA@,,,
 0x005e43ec,??_C@_04LIKELABK@?4dds?$AA@,,,
 0x005e43f4,??_C@_06FKILMHEK@stuff?2?$AA@,,,

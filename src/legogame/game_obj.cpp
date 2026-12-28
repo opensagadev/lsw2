@@ -2122,9 +2122,8 @@ void UpdateGameObjects(void) {
                 FRAMETIME = object->ai_elapsed_time;
                 TerrainPlayer(object);
                 FRAMETIME = frame_time;
-                value = object->position.y - object->start_position.y;
                 object->ai_update_position = object->position;
-                object->ai_vertical_velocity = GameObjFdiv(value, object->ai_elapsed_time);
+                object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
             } else {
                 ResetCode(object);
                 object->position.x += object->velocity.x * FRAMETIME;
@@ -2292,10 +2291,9 @@ void UpdateGameObjects(void) {
                 arrow_offset = 0.21f;
             }
             position.y += arrow_offset;
-            arrow_offset = object->bounds_radius * 0.05f;
-            u16 angle = (u8)(object->object_id & 7);
-            angle <<= 13;
+            u16 angle = (u16)((object->object_id & 7) << 13);
             base = angle;
+            arrow_offset = object->bounds_radius * 0.05f;
             phase = NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5f;
             position.x += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
             phase = NuFmod(GameTimer.time_elapsed, 1.174f) / 1.174f;

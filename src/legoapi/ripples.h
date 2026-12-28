@@ -6,6 +6,11 @@
 #include "nu2api/numath/numath.h"
 #include "nu2api/nu3d/nugscn.h"
 
+typedef union ripple_colour_u {
+    unsigned int value;
+    unsigned char rgba[4];
+} RIPPLE_COLOUR;
+
 typedef struct ripple_node_s {
     NUMTX matrix;
     NUVEC velocity;
@@ -49,15 +54,8 @@ typedef struct ripple_set_s {
 
 /* How the ripples of one kind look, from the level's file. */
 typedef struct ripple_effect_s {
-    union { /* 0x00 */
-        unsigned int start_color;
-        unsigned char start_rgba[4];
-    };
-
-    union { /* 0x04 */
-        unsigned int end_color;
-        unsigned char end_rgba[4];
-    };
+    RIPPLE_COLOUR start_color; /* 0x00 */
+    RIPPLE_COLOUR end_color;   /* 0x04 */
 
     float lifetime;     /* 0x08 */
     float initial_size; /* 0x0c */
@@ -72,8 +70,8 @@ extern "C" {
 
     int LookupRippleEffectIndex(char *name);
     void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end, int count);
-    void AddRipple(RIPPLE_SET *set, NUMTX *matrix, float size, float growth, float lifetime, float delay, unsigned int start_color,
-                   unsigned int end_color, int flags, NUMTL *material, NUVEC *velocity);
+    void AddRipple(RIPPLE_SET *set, NUMTX *matrix, float size, float growth, float lifetime, float delay, RIPPLE_COLOUR start_color,
+                   RIPPLE_COLOUR end_color, int flags, NUMTL *material, NUVEC *velocity);
     void UpdateRippleSet(RIPPLE_SET *set);
     void DrawRippleSet(RIPPLE_SET *set);
 

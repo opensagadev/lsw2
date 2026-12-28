@@ -29,16 +29,23 @@ typedef struct streak_s {
     float remaining_time;    /* 0xe4 */
 } STREAK_NODE;
 
+typedef struct streak_colour_s {
+    unsigned char b;
+    unsigned char g;
+    unsigned char r;
+    unsigned char a;
+} STREAK_COLOUR;
+
 typedef struct streakhdr_s {
     struct streakhdr_s *next;
     struct streakhdr_s *prev;
-    STREAK_NODE *nodes;  /* 0x08 */
-    u16 index;           /* 0x0c */
-    unsigned char mode;  /* 0x0e, not 0: drawn with streakmtl_ref */
-    int has_new_node;    /* 0x10 */
-    void **owner_slot;   /* 0x14, where the owner keeps this streak */
-    unsigned int colour; /* 0x18 */
-    GAMEOBJECT *owner;   /* 0x1c */
+    STREAK_NODE *nodes;   /* 0x08 */
+    u16 index;            /* 0x0c */
+    unsigned char mode;   /* 0x0e, not 0: drawn with streakmtl_ref */
+    int has_new_node;     /* 0x10 */
+    void **owner_slot;    /* 0x14, where the owner keeps this streak */
+    STREAK_COLOUR colour; /* 0x18 */
+    GAMEOBJECT *owner;    /* 0x1c */
 } STREAK_HEADER;
 
 typedef char check_STREAK_NODE_size[sizeof(STREAK_NODE) == 0xe8 ? 1 : -1];

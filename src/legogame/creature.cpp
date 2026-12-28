@@ -482,7 +482,7 @@ extern "C" float BlobShadowFade(NUVEC *position, float fade_near, float fade_far
 extern "C" void DrawLocatorShadows(void) {
     GAMEOBJECT *obj = Obj;
     CHARACTER_SHADOW_RESET_SLOT *shadow;
-    NUMTX *locator;
+
     NUVEC position;
     float opacity;
     float radius;
@@ -507,12 +507,12 @@ extern "C" void DrawLocatorShadows(void) {
                 if (radius > 0.0f) {
                     opacity = alpha * obj->shadow_opacity;
                     radius = DropInOutScale(obj) * (radius * obj->origin_scale);
-                    count = 0;
                     shadow = obj->player.shadows.shadows;
-                    locator = obj->player.locator_matrices;
-                    for (j = 0; j < MAX_LOCATORS && count < MAX_SHADOW_LOCATORS; j++, locator++) {
+                    count = 0;
+                    for (j = 0; j < MAX_LOCATORS && count < MAX_SHADOW_LOCATORS; j++) {
                         if ((obj->shadow_joint_mask & (1 << j)) && obj->character_model->points_of_interest[j] && !LocatorSkip(obj, j)) {
-                            if (shadow->position.y != NO_TERRAIN && shadow->opacity > 0.0f && locator->_31 + 0.025f >= shadow->position.y) {
+                            if (shadow->position.y != NO_TERRAIN && shadow->opacity > 0.0f &&
+                                obj->player.locator_matrices[j]._31 + 0.025f >= shadow->position.y) {
                                 position.x = shadow->position.x;
                                 position.y = shadow->position.y + 0.005f;
                                 position.z = shadow->position.z;
@@ -1253,14 +1253,8 @@ extern "C" void SetPlayer(void) {
 
 extern "C" void DeflectPlayer(NUVEC *normal, NUVEC *velocity, NUVEC *result, int mode) {
     float dot;
-    float dx;
-    float dy;
-    float dz;
 
-    dx = -(normal->x * velocity->x);
-    dy = -(normal->y * velocity->y);
-    dz = -(normal->z * velocity->z);
-    dot = dy + (dx + dz); // Exact, but this spelling is a guess: the order of the sum.
+    dot = (-velocity->x * normal->x) + (-velocity->y * normal->y) + (-velocity->z * normal->z);
     if (mode == 2) {
         dot += FRAMETIME * 0.015f;
     } else if (mode == 1) {
@@ -3204,35 +3198,37 @@ extern "C" int AveragePlayerPos(NUVEC *position, SOCKPOSITION *sock) {
 extern "C" COLLECT_ITEM *CollectIDUnlocked(int id) {
     int index = g_unk037135c0[id].collect_index;
     int area;
-
     if (index == -1) {
         return NULL;
     }
-    if (!(Game.character_unlocked_bits[id / 32] & (1 << (id & 31)))) {
+    int unlocked = 0;
+    if (Game.character_unlocked_bits[id / 32] & (1 << (id & 31))) {
+        unlocked = 1;
+    } else {
         switch (MasterCollection.items[index].kind) {
             case COLLECT_ALWAYS:
+                unlocked = 1;
                 break;
             case COLLECT_AREA:
                 area = MasterCollection.items[index].area;
-                if (area == -1 || !Game.area_save[area].complete) {
+                if (area == -1) {
                     return NULL;
+                }
+                if (Game.area_save[area].complete) {
+                    unlocked = 1;
                 }
                 break;
             case COLLECT_EPISODES:
-                if (!EpisodeComplete(0, NULL) || !EpisodeComplete(1, NULL) || !EpisodeComplete(2, NULL)) {
-                    return NULL;
-                }
+                unlocked = EpisodeComplete(0, NULL) && EpisodeComplete(1, NULL) && EpisodeComplete(2, NULL);
                 break;
             default:
                 return NULL;
             case COLLECT_MINIKITS:
-                if (!AllMiniKitsDone()) {
-                    return NULL;
-                }
+                unlocked = AllMiniKitsDone();
                 break;
         }
     }
-    return &MasterCollection.items[index];
+    return unlocked ? &MasterCollection.items[index] : NULL;
 }
 
 extern i16 g_unk00641a88[MAX_COLLECTED + 2];

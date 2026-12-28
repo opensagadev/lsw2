@@ -146,8 +146,8 @@ static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
     }
 }
 
-extern "C" void AddRipple(RIPPLE_SET *set, NUMTX *matrix, float size, float growth, float lifetime, float delay, unsigned int start_color,
-                          unsigned int end_color, int flags, NUMTL *material, NUVEC *velocity) {
+extern "C" void AddRipple(RIPPLE_SET *set, NUMTX *matrix, float size, float growth, float lifetime, float delay, RIPPLE_COLOUR start_color,
+                          RIPPLE_COLOUR end_color, int flags, NUMTL *material, NUVEC *velocity) {
     RIPPLE_NODE *node;
     if (material == NULL || set == NULL) {
         return;
@@ -167,9 +167,9 @@ extern "C" void AddRipple(RIPPLE_SET *set, NUMTX *matrix, float size, float grow
         node->growth = growth;
         node->initial_size = size;
         node->flags = (u16)flags;
-        node->color = start_color;
-        node->end_color = end_color;
-        node->start_color = start_color;
+        node->color = start_color.value;
+        node->end_color = end_color.value;
+        node->start_color = start_color.value;
         node->age = 0;
         node->lifetime = lifetime;
         node->delay = delay;

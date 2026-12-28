@@ -416,7 +416,7 @@ extern "C" void AddStreakPoints(NUVEC *points, float duration, unsigned int colo
         }
         header->owner_slot = handle;
         *handle = header;
-        header->colour = colour;
+        *(unsigned int *)&header->colour = colour;
         header->mode = mode;
         header->owner = owner;
     }
@@ -516,37 +516,34 @@ extern "C" void DrawStreaks(void) {
     NUVTX_TC1 vertices[256];
     STREAK_HEADER *header;
     STREAK_NODE *node;
-    unsigned int colour;
+    STREAK_COLOUR colour;
     int count;
 
     for (header = streakhdrs_used; header != NULL; header = header->next) {
         count = 0;
         for (node = header->nodes; node != NULL; node = node->next) {
             colour = header->colour;
-            ((unsigned char *)&colour)[3] =
-                (unsigned char)STREAK_MIN(255.0f, (int)(colour >> 24) * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
+            colour.a = (unsigned char)STREAK_MIN(255.0f, colour.a * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
             vertices[count].pnt = node->position;
             vertices[count].tc[0] = 0.01f;
-            vertices[count].diffuse = colour;
+            vertices[count].diffuse = *(unsigned int *)&colour;
             vertices[count + 1].pnt = node->previous_position;
             vertices[count + 1].tc[0] = 0.99f;
-            vertices[count + 1].diffuse = colour;
+            vertices[count + 1].diffuse = *(unsigned int *)&colour;
             count += 2;
             if (node->next != NULL) {
                 for (int i = 1; i < node->next->segment_count; i++) {
                     colour = header->colour;
-                    ((unsigned char *)&colour)[3] =
-                        (unsigned char)STREAK_MIN(255.0f, (int)(colour >> 24) * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
+                    colour.a = (unsigned char)STREAK_MIN(255.0f, colour.a * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
                     vertices[count].pnt = node->next->positions[i - 1];
                     vertices[count].tc[0] = 0.01f;
-                    vertices[count].diffuse = colour;
+                    vertices[count].diffuse = *(unsigned int *)&colour;
                     count++;
                     colour = header->colour;
-                    ((unsigned char *)&colour)[3] =
-                        (unsigned char)STREAK_MIN(255.0f, (int)(colour >> 24) * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
+                    colour.a = (unsigned char)STREAK_MIN(255.0f, colour.a * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
                     vertices[count].pnt = node->next->tangents[i - 1];
                     vertices[count].tc[0] = 1.01f;
-                    vertices[count].diffuse = colour;
+                    vertices[count].diffuse = *(unsigned int *)&colour;
                     count++;
                 }
             }
@@ -924,10 +921,9 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                     angle = qrand();
                     velocity = seed;
                     VecRotateAxis(&velocity, angle, &normal);
-                    WORLDINFO *world = WORLD;
                     AddRipple(RippleSet, &matrix, WORLD->ripple_effects[g_unk037007c5].initial_size,
                               WORLD->ripple_effects[g_unk037007c5].end_size, WORLD->ripple_effects[g_unk037007c5].lifetime, 0.0f,
-                              world->ripple_effects[g_unk037007c5].start_color, world->ripple_effects[g_unk037007c5].end_color, 15,
+                              WORLD->ripple_effects[g_unk037007c5].start_color, WORLD->ripple_effects[g_unk037007c5].end_color, 15,
                               WORLD->ripple_effects[g_unk037007c5].material, &velocity);
                 }
             }
@@ -961,9 +957,8 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                 matrix._31 = object->water_height;
                 matrix._32 = (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation + object->collision_position.z;
                 RippleRandomRadius = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
-                WORLDINFO *world = WORLD;
-                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, world->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
-                          world->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }
@@ -1002,9 +997,8 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                 matrix._31 += normal.y * 0.03f;
                 matrix._32 += normal.z * 0.03f;
                 RippleRandomRadius = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
-                WORLDINFO *world = WORLD;
-                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, world->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
-                          world->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
+                AddRipple(RippleSet, &matrix, size, RippleRandomRadius, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
+                          WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
                           WORLD->ripple_effects[g_unk037007c4[0]].material, NULL);
             }
         }

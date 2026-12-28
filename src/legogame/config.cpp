@@ -3914,44 +3914,44 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
                     }
                     world->ripple_effect_count++;
                     if (GetSettingI(body, "start_colour_r=", &value)) {
-                        effect->start_rgba[0] = value;
+                        effect->start_color.rgba[0] = value;
                     } else {
-                        effect->start_rgba[0] = 0x40;
+                        effect->start_color.rgba[0] = 0x40;
                     }
                     if (GetSettingI(body, "start_colour_g=", &value)) {
-                        effect->start_rgba[1] = value;
+                        effect->start_color.rgba[1] = value;
                     } else {
-                        effect->start_rgba[1] = 0x40;
+                        effect->start_color.rgba[1] = 0x40;
                     }
                     if (GetSettingI(body, "start_colour_b=", &value)) {
-                        effect->start_rgba[2] = value;
+                        effect->start_color.rgba[2] = value;
                     } else {
-                        effect->start_rgba[2] = 0x40;
+                        effect->start_color.rgba[2] = 0x40;
                     }
                     if (GetSettingI(body, "start_colour_a=", &value)) {
-                        effect->start_rgba[3] = value;
+                        effect->start_color.rgba[3] = value;
                     } else {
-                        effect->start_rgba[3] = 0xff;
+                        effect->start_color.rgba[3] = 0xff;
                     }
                     if (GetSettingI(body, "end_colour_r=", &value)) {
-                        effect->end_rgba[0] = value;
+                        effect->end_color.rgba[0] = value;
                     } else {
-                        effect->end_rgba[0] = 0;
+                        effect->end_color.rgba[0] = 0;
                     }
                     if (GetSettingI(body, "end_colour_g=", &value)) {
-                        effect->end_rgba[1] = value;
+                        effect->end_color.rgba[1] = value;
                     } else {
-                        effect->end_rgba[1] = 0;
+                        effect->end_color.rgba[1] = 0;
                     }
                     if (GetSettingI(body, "end_colour_b=", &value)) {
-                        effect->end_rgba[2] = value;
+                        effect->end_color.rgba[2] = value;
                     } else {
-                        effect->end_rgba[2] = 0;
+                        effect->end_color.rgba[2] = 0;
                     }
                     if (GetSettingI(body, "end_colour_a=", &value)) {
-                        effect->end_rgba[3] = value;
+                        effect->end_color.rgba[3] = value;
                     } else {
-                        effect->end_rgba[3] = 0;
+                        effect->end_color.rgba[3] = 0;
                     }
                     if (GetSettingF(body, "life=", &fvalue)) {
                         effect->lifetime = fvalue;
