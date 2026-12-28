@@ -59,10 +59,6 @@ extern "C" {
     extern NUHSPECIAL LevHSpecial[88];
     extern unsigned char LevFlag[16];
     extern unsigned char LevPickup[128];
-    extern unsigned char LevChainCounterCount;
-    extern LEVCHAINCOUNTER LevChainCounter[4];
-    extern unsigned char LevChainCounterDone;
-    extern int LevChainCharCount;
     extern LEVCHAINCHAR LevChainChar[3];
     extern int LevVehicleCount;
     extern LEVVEHICLE LevVehicle[];

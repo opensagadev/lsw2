@@ -119,15 +119,18 @@ void Grabber_Init(WORLDINFO *world) {
         rotate = 1;
         scale = 1.0f;
     } else {
-        rotate = 0;
-        speed = 1.0f;
-        radius = 0.5f;
         if (world->level_idx == LEVEL_MAGNET) {
             grabber.character_id = CHARACTER_GRABMAGNET;
+            radius = 0.5f;
+            speed = 1.0f;
             scale = 2.0f;
+            rotate = 0;
         } else {
             grabber.character_id = CHARACTER_GRABMACHINE;
+            radius = 0.5f;
+            speed = 1.0f;
             scale = 1.0f;
+            rotate = 0;
         }
     }
     grabber.character_model = APICharacterLoaded(grabber.character_id);

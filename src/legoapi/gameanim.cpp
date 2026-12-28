@@ -15,8 +15,8 @@ GAMEANIMSET *GameAnimSet_Create(GAMEANIMSYS *sys, VARIPTR *buf, VARIPTR *end, in
     if (sys != NULL) {
         set = (GAMEANIMSET *)GameBufferAlloc(buf, end, sizeof(GAMEANIMSET));
         if (set != NULL) {
-            set->max_objects = max_objects;
             set->data_size = data_size;
+            set->max_objects = max_objects;
             set->objects = (GAMEANIMOBJ *)GameBufferAlloc(buf, end, set->max_objects * sizeof(GAMEANIMOBJ));
             if (data_size != 0) {
                 set->data = GameBufferAlloc(buf, end, set->data_size * set->max_objects);
@@ -313,6 +313,7 @@ int GameAnimSet_GetState(GAMEANIMSET *set) {
     int num_objects;
     GAMEANIMOBJ *object;
     int playing = 0;
+    int state = 0;
     int forwards = 1;
     int reset = 1;
 
@@ -333,13 +334,12 @@ int GameAnimSet_GetState(GAMEANIMSET *set) {
             }
         }
         if (playing != 0) {
-            return forwards != 0 ? 1 : 3;
-        }
-        if (reset == 0) {
-            return 2;
+            state = forwards != 0 ? 1 : 3;
+        } else if (reset == 0) {
+            state = 2;
         }
     }
-    return 0;
+    return state;
 }
 
 float GameAnimSet_GetCurrentFrame(GAMEANIMSET *set, int index) {

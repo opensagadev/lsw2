@@ -474,16 +474,16 @@ int CanFightLikeAJedi(GAMEOBJECT *object) {
 
 static void TestWalkAround(APIOBJECT *object, APIOBJECT *centre, NUVEC *difference, float radius) {
     float magnitude_squared;
-    double squared_distance;
-    double radius_squared;
+    float radius_squared;
+
     float fraction;
     int angle;
     int turn;
     int limit;
     magnitude_squared = difference->x * difference->x + difference->z * difference->z;
-    squared_distance = magnitude_squared;
+
     radius_squared = radius * radius;
-    if (squared_distance < radius_squared) {
+    if (magnitude_squared < radius_squared) {
         difference->x = object->pos.x - centre->pos.x;
         difference->z = object->pos.z - centre->pos.z;
         angle = NuAtan2D(difference->x, difference->z);
@@ -717,7 +717,9 @@ void GameAIProcess(void) {
 
     jedi_offset = 0.0f;
     other_offset = jedi_count * GameAiPartyFollowSpacing;
-    droid_offset = other_count * GameAiPartyFollowSpacing + other_offset;
+    other_offset += jedi_offset;
+    droid_offset = other_count * GameAiPartyFollowSpacing;
+    droid_offset += other_offset;
     for (index = 0; index < 8; index++) {
         if (index < 2 && player == Player[1]) {
             if (index != 0) {

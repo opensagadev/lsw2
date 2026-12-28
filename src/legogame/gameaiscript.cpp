@@ -7805,61 +7805,72 @@ int Action_PullLever(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet
 
 int Action_AddLocatorGroup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
                            float elapsed) {
+    int locator_count = 0;
     AILOCATOR *locators[32];
     char *name = NULL;
     char *group_name = NULL;
     AILOCATORGROUP *group;
     AILOCATOR *swap;
-    int locator_count = 0;
     int length;
     int index;
     int other;
-    if (first_time != 0 && system != NULL && system->nlocators != 0) {
-        for (index = 0; index < count; index++) {
-            char *value = NuStrIStr(params[index], "name=");
-            if (value != NULL) {
-                name = value + 5;
-            } else if ((value = NuStrIStr(params[index], "addtogroup=")) != NULL) {
-                group_name = value + 11;
+    if (first_time == 0) {
+        return 1;
+    }
+    if (system == NULL) {
+        return 1;
+    }
+    if (system->nlocators == 0) {
+        return 1;
+    }
+    index = 0;
+    if (count <= 0) {
+        return 1;
+    }
+    for (; index < count; index++) {
+        char *value = NuStrIStr(params[index], "name=");
+        if (value != NULL) {
+            name = value + 5;
+        } else if ((value = NuStrIStr(params[index], "addtogroup=")) != NULL) {
+            group_name = value + 11;
+        }
+    }
+    if (name != NULL) {
+        length = NuStrLen(name);
+        for (index = 0; index < system->nlocators && locator_count < 32; index++) {
+            if (NuStrNICmp(name, system->locators[index].name, length) == 0) {
+                locators[locator_count++] = &system->locators[index];
             }
         }
-        if (name != NULL) {
-            length = NuStrLen(name);
-            for (index = 0; index < system->nlocators && locator_count < 32; index++) {
-                if (NuStrNICmp(name, system->locators[index].name, length) == 0) {
-                    locators[locator_count++] = &system->locators[index];
+        for (index = 0; index < locator_count - 1; index++) {
+            for (other = index; other >= 0; other--) {
+                if (NuStrICmp(locators[other]->name, locators[other + 1]->name) > 0 &&
+                    NuStrLen(locators[other]->name) >= NuStrLen(locators[other + 1]->name)) {
+                    swap = locators[other];
+                    locators[other] = locators[other + 1];
+                    locators[other + 1] = swap;
                 }
             }
-            for (index = 0; index < locator_count - 1; index++) {
-                for (other = index; other >= 0; other--) {
-                    if (NuStrICmp(locators[other]->name, locators[other + 1]->name) > 0 &&
-                        NuStrLen(locators[other]->name) >= NuStrLen(locators[other + 1]->name)) {
-                        swap = locators[other];
-                        locators[other] = locators[other + 1];
-                        locators[other + 1] = swap;
-                    }
-                }
-            }
-            if (locator_count != 0) {
-                if (group_name != NULL) {
-                    group = AILocatorGroupSysFindGroup(WORLD->locator_groups, group_name);
-                    if (group == NULL) {
-                        group = AILocatorGroupCreate(WORLD->locator_groups);
-                        if (group == NULL) {
-                            return 1;
-                        }
-                        NuStrNCpy(group->name, group_name, 16);
-                    }
-                } else {
+        }
+        if (locator_count != 0) {
+            if (group_name != NULL) {
+                group = AILocatorGroupSysFindGroup(WORLD->locator_groups, group_name);
+                if (group == NULL) {
                     group = AILocatorGroupCreate(WORLD->locator_groups);
                     if (group == NULL) {
                         return 1;
                     }
-                    NuStrNCpy(group->name, name, 16);
+                    NuStrNCpy(group->name, group_name, 16);
                 }
-                for (index = 0; index < locator_count; index++) {
-                    AILocatorGroupAddLocator(group, locators[index]);
+            } else {
+                group = AILocatorGroupCreate(WORLD->locator_groups);
+                if (group == NULL) {
+                    return 1;
                 }
+                NuStrNCpy(group->name, name, 16);
+            }
+            for (index = 0; index < locator_count; index++) {
+                AILocatorGroupAddLocator(group, locators[index]);
             }
         }
     }

@@ -1,7 +1,6 @@
 // from saga-pc src/legogame/levels.cpp
 #include "legogame/levels.h"
 #include "legoapi/spinners.h"
-#include "legoapi/world.h"
 #include "legoapi/levels.h"
 #include "gameapi/gamelib/apiobject.h"
 
@@ -9,7 +8,6 @@
 #include "legoapi/cheats.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/doors.h"
-#include "legoapi/gameanim.h"
 #include "legoapi/audio.h"
 #include "legoapi/fx.h"
 #include "legoapi/gamepads.h"
@@ -17,7 +15,6 @@
 #include "legoapi/gizmoblowups.h"
 #include "legoapi/minikits.h"
 #include "legoapi/ripples.h"
-#include "legoapi/gizturret.h"
 #include "legoapi/minitroopers.h"
 #include "legoapi/screen.h"
 #include "legoapi/surfaces.h"
@@ -32,7 +29,6 @@
 #include "legogame/grabber.h"
 #include "legogame/gameai.h"
 #include "legogame/gamecam.h"
-#include "legogame/gizbombgen.h"
 #include "legogame/gizmopickup.h"
 #include "legogame/creature.h"
 #include "legogame/customise.h"
@@ -46,6 +42,66 @@
 #include <stdio.h>
 #include <string.h>
 
+static int g_unk0066a264;
+static float g_unk00646520 = 1.0f;
+static float g_unk00646524 = 0.5f;
+static float g_unk00646528 = 0.0075f;
+static float g_unk0064652c = 1.0f;
+static float TrenchLaneOffset = 10.0f;
+static float TrenchBaseHeight = -10.5f;
+static float TrenchVerticalOffset = 1.0f;
+static float TrenchLateralOffset = 2.0f;
+static float TrenchSeekX = 4.0f;
+static float TrenchSeekY = 0.5f;
+static float TrenchSeekZ = 0.5f;
+static float TrenchRollScale = 5000.0f;
+static float TrenchSpawnDistance = 20.0f;
+static float TrenchSpawnHeight = 40.0f;
+static float TrenchMaxHeightMove = 5.0f;
+static int g_unk00669e3c;
+static int g_unk00669dec;
+static float g_unk00646644 = 20.0f;
+static float g_unk00646648 = 0.5f;
+static float g_unk0064664c = 0.1f;
+static int g_unk0066a284;
+static float g_unk00646660 = 1.27f;
+static float g_unk00646664 = 2.0f;
+static float g_unk00646668 = 60.0f;
+static float g_unk0064666c = -0.12f;
+static float g_unk00646670 = 0.2f;
+static float g_unk00646674 = 2.5f;
+static unsigned char g_unk00669c7c;
+static float g_unk0066a288;
+static float g_unk00646694 = 0.75f;
+static float g_unk00646698 = 0.75f;
+static float g_unk00669db0;
+static int maxrotspd[3] = {5461, 910, 364};
+static unsigned char drawLights;
+static float spotLightA_yrot[2];
+static float spotLightA_zrot[2];
+static float spotLightB_yrot[2] = {0.5f, 0.5f};
+static float spotLightB_zrot[2] = {0.5f, 0.5f};
+static unsigned char LevChainCounterDone;
+static unsigned char LevChainCounterCount;
+static LEVCHAINCOUNTER LevChainCounter[4];
+static int LevChainCharCount;
+static float g_unk006464c0 = 3.0f;
+static float g_unk0066a25c;
+static float g_unk0066a260; /* how long a cage has been above the conveyor */
+static float g_unk00669dac;
+static float g_unk00669c78;
+static int g_unk00669da4[2];
+static NUVEC TitlesStartPosition;
+static NUVEC g_unk00646424[2] = {{13.0f, 1.6f, 7.93f}, {13.0f, 1.6f, 6.55f}};
+static NUVEC g_unk0064643c = {-0.5f, 0.0f, 0.0f};
+static float g_unk00646448 = 20.0f;
+static NUINSTANIM *g_unk00669d84[12];
+static int g_unk00669de4;
+static unsigned char g_unk00669c80;
+static float g_unk00646460[2] = {0.0f, -0.17f};
+static float g_unk006465f8[2] = {0.0f, 0.3f};
+static float g_unk00646600[2] = {0.0f, -0.9f};
+
 extern "C" {
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/effects/objects/part.h"
@@ -54,7 +110,6 @@ extern "C" {
 #include "gameapi/gamelib/edptl.h"
 #include "gameapi/gui/gamemenu/apitext.h"
 #include "gameapi/rtl/rtl.h"
-#include "nu2api/gamelib/debris.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nufile.h"
@@ -67,13 +122,14 @@ extern "C" {
 #include "nu2api/nusound3/nusound.h"
 #include "gameapi/gui/gamemenu/apimenu.h"
 #include "legoapi/utilities.h"
-#include "nu2api/nu3d/nuanimv3.h"
 #include "nu2api/nu3d/nulight.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nurand.h"
+#include "nu2api/numath/nuplane.h"
+#include "nu2api/numath/vumtx.h"
 #include "nu2api/numath/nutrig.h"
 
     extern float FRAMETIME;
@@ -93,7 +149,6 @@ extern "C" {
 
     extern u16 g_unk03707530[8];    /* the angle of each player at the start */
     extern NUVEC *g_unk037079a0[8]; /* the position of each player at the start */
-    void NuSoundStopRumble(void);
     extern float DoubleScoreTime;
     extern int g_unk0066a2b0;
     extern int g_unk0066b3c4;
@@ -244,22 +299,6 @@ extern "C" {
     void APIObjectVelocities(GAMEOBJECT *object);
 
     extern int g_unk0064bb68;
-    extern int g_unk0066a264;
-    extern float g_unk00646520;
-    extern float g_unk00646524;
-    extern float g_unk00646528;
-    extern float g_unk0064652c;
-    extern float TrenchLaneOffset;
-    extern float TrenchBaseHeight;
-    extern float TrenchVerticalOffset;
-    extern float TrenchLateralOffset;
-    extern float TrenchSeekX;
-    extern float TrenchSeekY;
-    extern float TrenchSeekZ;
-    extern float TrenchRollScale;
-    extern float TrenchSpawnDistance;
-    extern float TrenchSpawnHeight;
-    extern float TrenchMaxHeightMove;
     extern float TURNTIME;
     extern float VehicleLoopTime;
     extern NARROWSOCK g_unk0063c138;
@@ -268,27 +307,10 @@ extern "C" {
     int FindPlatInst(int instance);
     void KillBossCompleteLevel(int character, int lock, float time);
     void KillBossNewLevel(int character, int lock, float time, int level);
-    extern int g_unk00669e3c;
-    extern int g_unk00669dec;
     extern int g_unk0370778c;
     extern AREAHACK g_unk0370e4e0;
-    extern float g_unk00646644;
-    extern float g_unk00646648;
-    extern float g_unk0064664c;
     void GameCameraMakeMiniCut2(NUVEC *position, NUVEC *target, float start, float end, float blend_in, float blend_out, int follow_target,
                                 int borders);
-    extern int g_unk0066a284;
-    extern float g_unk00646660;
-    extern float g_unk00646664;
-    extern float g_unk00646668;
-    extern float g_unk0064666c;
-    extern float g_unk00646670;
-    extern float g_unk00646674;
-    extern unsigned char g_unk00669c7c;
-    extern float g_unk0066a288;
-    extern float g_unk00646694;
-    extern float g_unk00646698;
-    extern float g_unk00669db0;
     void KillBossPlayCutScene(int character, int lock, float time, char *cutscene);
     extern u64 g_unk037078e8;
     extern u64 g_unk03707758;
@@ -305,13 +327,7 @@ extern "C" {
     extern ASTEROID asteroids[4];
     extern int nasteroids;
     extern ASTEROID finalAsteroids[8];
-    extern int maxrotspd[3];
     extern LEVBLOWUP LevBlowUp[8];
-    extern unsigned char drawLights;
-    extern float spotLightA_yrot[2];
-    extern float spotLightA_zrot[2];
-    extern float spotLightB_yrot[2];
-    extern float spotLightB_zrot[2];
     extern int g_unk037075cc;
     extern int g_unk0370799c;
     extern TRENCHRUN trenchrun;
@@ -324,1267 +340,22 @@ extern "C" {
     void LevChatterSfx(char *name, NUVEC *position);
     extern int g_unk0064bb64;
     extern TUBE *g_unk03706590[3];
-    extern float g_unk0066a25c;
-    extern float g_unk0066a260; /* how long a cage has been above the conveyor */
-    extern float g_unk00669dac;
-    extern float g_unk006464c0;
     void SetObjToAnimEnd(NUHSPECIAL *special, int to_end);
-    extern float g_unk00669c78;
-    extern int g_unk00669da4[2];
     extern unsigned char g_unk037072e0[4];
     extern NUGSPLINE *g_unk03707ac0;
     extern float LevAlpha;
     extern float TitlesAlpha;
     extern float newgamealpha;
     extern NUMTX LevMtx;
-    extern NUVEC TitlesStartPosition;
     extern int PlayerID[2];
     extern int g_unk03707768;
-    extern NUVEC g_unk00646424[2];
-    extern NUVEC g_unk0064643c;
-    extern float g_unk00646448;
     extern ADDPART Default_ADDPART;
     extern GIZBUILDIT *LevBuildIt[8];
     extern AILOCATOR *g_unk0370e06c[2];
-    extern NUINSTANIM *g_unk00669d84[12];
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
     extern NUVEC v000;
-    extern int objhitobj_noimpactsfx;
-    extern int g_unk00669ac0;
-    extern int g_unk0066a380; /* no creatures are made */
-    extern int newgamecam;
-    extern unsigned char g_unk03735f0c;
-    extern int PLAYERCOUNT;
     extern int new_level;
-    extern float Fade;
-    extern int memcard_autosaveenabled;
-    extern int memcard_autosavedisabled;
-    extern int apisave_6c956c;
-    extern float apisave_6c9570;
-    extern float apisave_6c9574;
-    extern int g_unk036f60d0;
-    extern int pause_i_pad;
     extern int GameMenuLevel;
-    void PauseGame(int index);
-    int PlayersDropInOut(void);
-    int NuPCReadPad(NUPAD *pad, int unknown);
-    int IsSRHacked4(void);
-    int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
-                        float *distance);
-    void PlaySfxAndSetPitch(char *name, NUVEC *position, float pitch);
-}
-
-#define CHARACTER_PROBEDROID 0x29
-#define CHARACTER_SPEEDERBIKE_SNOW 0x1a
-#define CHARACTER_ATAT 0x2a
-#define CHARACTER_ATST 0xa0
-#define CHARACTER_ATST_LOWRES 0xe1
-
-static unsigned char minikitCounter_A;
-static unsigned char minikitCounter_C;
-
-/* The walkers and probes of one kind that the battle sends together. */
-typedef struct MELEE_WAVE {
-    i16 character_id;              /* 0x00 */
-    GAMEOBJECT *creatures[4];      /* 0x04 */
-    unsigned char remaining_count; /* 0x14 */
-    unsigned char initial_count;   /* 0x15 */
-    unsigned char active_count;    /* 0x16 */
-    char name[0x11];               /* 0x17, of the script */
-} MELEE_WAVE;
-
-typedef struct HOTHBATTLE_MELEE {
-    MELEE_WAVE waves[4];
-    GAMEOBJECT *background_creatures[6]; /* 0xa0 */
-    unsigned char creature_count;        /* 0xb8 */
-} HOTHBATTLE_MELEE;
-
-static HOTHBATTLE_MELEE melee;
-static float slowDownTimer[2];
-static float HothBattleEPanelAlpha[16];
-static unsigned char g_unk00669c58; /* the wave that is on */
-static unsigned char g_unk00669c59; /* the next wave has to be set up */
-static unsigned char g_unk00669c5a;
-static float g_unk00669c5c;
-static BOMBGENERATOR *g_unk00669c60;
-static unsigned char g_unk006463b8 = 1;   /* the wave that comes next */
-static signed char g_unk006463b9 = -1;    /* how far the change to the next wave is, -1 for none */
-static int g_unk006463bc = 1000;          /* how far from the players the fire is drawn, squared */
-static GIZFORCEBLOWUP *g_unk00669b10[16]; /* the turrets of the star destroyers */
-static OBSTACLE *g_unk00669b08;
-NUHSPECIAL g_unk0370fd60[8] = {0};
-static float runningTotalPos;
-static SPLINEPOS fireSplinePos;
-static SPLINEPOS fireBackPos;
-static float fireSpeedScale;
-static float FireDeltaPosition;
-
-extern "C" void ResetMinikitCounter(void) {
-    minikitCounter_C = 0;
-    minikitCounter_A = 0;
-}
-
-extern "C" void IncrementMinikitCounter(GAMEOBJECT *object) {
-    NUVEC average;
-    NUVEC position;
-    NUVEC camera;
-    GIZFORCE *force;
-    int index;
-    u16 bit;
-    AveragePlayerPos(&average, NULL);
-    if (WORLD->level_idx == 0x44) {
-        force = FindForceObject(WORLD, NULL, &LevHSpecial[10]);
-        index = -1;
-        FindForceBlowUp(WORLD, force, NULL, &index);
-        if (index != -1) {
-            bit = 1 << index;
-            if ((WORLD->level_progress->minikits_taken & bit) == 0 && ((u16)Game.level_save[WORLD->level_idx] & bit) == 0 &&
-                minikitCounter_A < 10) {
-                minikitCounter_A++;
-                if (minikitCounter_A == 10) {
-                    position.x = -53.0f;
-                    position.y = 0.24f;
-                    position.z = -302.19f;
-                    camera.x = 0.0f;
-                    camera.y = 0.0f;
-                    camera.z = 10.0f;
-                    NuVecRotateX(&camera, &camera, -0xe38);
-                    NuVecRotateY(&camera, &camera, -0x2000);
-                    NuVecAdd(&camera, &camera, &position);
-                    GameCameraMakeMiniCut2(&camera, &position, 0.0f, 4.0f, 0.0f, 0.0f, 0, 0);
-                    NuSpecialSetVisibility(&LevHSpecial[10], 1);
-                    AddGameMsgCount(&position, minikitCounter_A, 10, 200, 100, 30);
-                } else {
-                    AddGameMsgCount(&average, minikitCounter_A, 10, 200, 100, 30);
-                }
-            }
-        }
-    } else if (WORLD->level_idx == 0x46) {
-        force = FindForceObject(WORLD, NULL, &LevHSpecial[10]);
-        index = -1;
-        FindForceBlowUp(WORLD, force, NULL, &index);
-        if (index != -1) {
-            bit = 1 << index;
-            if ((WORLD->level_progress->minikits_taken & bit) == 0 && ((u16)Game.level_save[WORLD->level_idx] & bit) == 0 &&
-                minikitCounter_C < 10) {
-                minikitCounter_C++;
-                if (minikitCounter_C == 10) {
-                    position.x = 37.33f;
-                    position.y = -0.56f;
-                    position.z = -59.33f;
-                    camera.x = 0.0f;
-                    camera.y = 0.0f;
-                    camera.z = 25.0f;
-                    NuVecRotateX(&camera, &camera, -0x1555);
-                    NuVecRotateY(&camera, &camera, -0x871c);
-                    NuVecAdd(&camera, &camera, &position);
-                    GameCameraMakeMiniCut2(&camera, &position, 0.0f, 4.0f, 0.0f, 0.0f, 0, 0);
-                    NuSpecialSetVisibility(&LevHSpecial[10], 1);
-                    AddGameMsgCount(&position, minikitCounter_C, 10, 200, 100, 30);
-                } else {
-                    AddGameMsgCount(&average, minikitCounter_C, 10, 200, 100, 30);
-                }
-            }
-        }
-    }
-}
-
-void HothBattleA_Init(WORLDINFO *world) {
-    int count;
-    LevForceObj[0] = FindForceObject(world, "main_gate", NULL);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "mini_pop", 1);
-    NuSpecialSetVisibility(&LevHSpecial[10], 0);
-    InitMiniSnowTroopers(world);
-    count = NuSpecialFind(world->current_gscn, &LevHSpecial[0], "minifig_1_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[1], "minifig_1_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[2], "minifig_1_3", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[3], "minifig_2_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[4], "minifig_2_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[5], "minifig_2_3", 1);
-    if (count == 6) {
-        hothtroopers = LevHSpecial;
-    }
-}
-
-void HothBattleA_Reset(WORLDINFO *world) {
-    GIZFORCE *force;
-    int index;
-    u16 bit;
-    force = FindForceObject(WORLD, NULL, &LevHSpecial[10]);
-    index = -1;
-    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "mini_pop", 1);
-    FindForceBlowUp(WORLD, force, NULL, &index);
-    if (index != -1) {
-        bit = 1 << index;
-        if (minikitCounter_A == 10 && (WORLD->level_progress->minikits_taken & bit) == 0 &&
-            ((u16)Game.level_save[WORLD->level_idx] & bit) == 0) {
-            NuSpecialSetVisibility(&LevHSpecial[10], 1);
-        } else {
-            NuSpecialSetVisibility(&LevHSpecial[10], 0);
-        }
-    }
-}
-
-void HothBattleA_Update(WORLDINFO *world) {
-    UpdateMiniSnowTroopers(world);
-}
-
-void HothBattleA_Draw(WORLDINFO *world) {
-    DrawMiniSnowTroopers(world);
-}
-
-void HothBattleB_Init(WORLDINFO *world) {
-    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "snow_ball_1", 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "snow_ball_2", 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "snow_ball_3", 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "snow_ball_4", 1);
-}
-
-void HothBattleC_Init(WORLDINFO *world) {
-    int direction;
-    int count;
-    LevAIMessage[0] = CheckAIMessage(gizaimessagesys, "BombGen_ATAT_Killed", NULL);
-    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, world->ai_sys->aipathsys->levelpath, "ice_a", "ice_b", &direction);
-    LevForceObj[0] = FindForceObject(world, "main_gate3", NULL);
-    LevForceObj[1] = FindForceObject(world, "ice_wall_null", NULL);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[9], "ice_wall_null", 0);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "mini_pop", 1);
-    NuSpecialSetVisibility(&LevHSpecial[10], 0);
-    InitMiniSnowTroopers(world);
-    count = NuSpecialFind(world->current_gscn, &LevHSpecial[0], "minifig_1_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[1], "minifig_1_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[2], "minifig_1_3", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[3], "minifig_2_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[4], "minifig_2_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[5], "minifig_2_3", 1);
-    if (count == 6) {
-        hothtroopers = LevHSpecial;
-    }
-}
-
-void HothBattleC_Reset(WORLDINFO *world) {
-    GIZFORCE *force;
-    int index;
-    u16 bit;
-    force = FindForceObject(WORLD, NULL, &LevHSpecial[10]);
-    index = -1;
-    NuSpecialFind(world->current_gscn, &LevHSpecial[10], "mini_pop", 1);
-    g_unk00669c60 = FindBombGenerator(world->bomb_generators, "bomb_generator", -1);
-    FindForceBlowUp(WORLD, force, NULL, &index);
-    if (index != -1) {
-        bit = 1 << index;
-        if (minikitCounter_C == 10 && (WORLD->level_progress->minikits_taken & bit) == 0 &&
-            ((u16)Game.level_save[WORLD->level_idx] & bit) == 0) {
-            NuSpecialSetVisibility(&LevHSpecial[10], 1);
-        } else {
-            NuSpecialSetVisibility(&LevHSpecial[10], 0);
-        }
-    }
-}
-
-void HothBattleC_Update(WORLDINFO *world) {
-    if (g_unk00669c60 != NULL && !g_unk00669c60->active && LevAIMessage[0] != NULL && LevAIMessage[0]->val > 0.0f) {
-        g_unk00669c60->active = 1;
-    }
-    if (LevForceObj[0] != NULL &&
-        (NuSpecialGetVisibilityFn(&LevForceObj[0]->special) != 0 || NuSpecialGetVisibilityFn(&LevHSpecial[9]) != 0)) {
-        LevPathCnx[0]->flags[0] |= 0x80000000;
-        LevPathCnx[0]->flags[1] |= 0x80000000;
-    } else {
-        LevPathCnx[0]->flags[0] &= ~0x80000000;
-        LevPathCnx[0]->flags[1] &= ~0x80000000;
-    }
-    UpdateMiniSnowTroopers(world);
-}
-
-void HothBattleC_AlwaysUpdate(WORLDINFO *world) {
-    float distance = 1.0e9f;
-    StreamingDoorOverride(0x44, 1.0e9f, &distance);
-    StreamingDoorOverride(0x47, distance, &distance);
-    StreamingDoorOverride(0x48, distance, &distance);
-}
-
-void HothBattleE_Panel(WORLDINFO *world) {
-    i16 targets[16];
-    char defeated[16];
-    int count;
-    int i;
-    if (MiniCutCam == 0) {
-        count = 0;
-        switch (g_unk00669c58) {
-            case 1:
-            case 2:
-                for (i = 0; i < melee.waves[0].initial_count; i++) {
-                    if (i == melee.waves[0].initial_count / 2 + 1) {
-                        targets[count] = -1;
-                        defeated[count] = 0;
-                        count++;
-                        targets[count] = melee.waves[0].character_id;
-                        defeated[count] = i >= melee.waves[0].remaining_count;
-                        count++;
-                    } else {
-                        defeated[count] = i >= melee.waves[0].remaining_count;
-                        targets[count] = melee.waves[0].character_id;
-                        count++;
-                    }
-                }
-                break;
-            case 3:
-                for (i = 0; i < melee.waves[0].initial_count; i++) {
-                    targets[count] = melee.waves[0].character_id;
-                    defeated[count] = i >= melee.waves[0].remaining_count;
-                    count++;
-                }
-                break;
-            case 4:
-                targets[count] = melee.waves[2].character_id;
-                defeated[count] = melee.waves[2].remaining_count <= 0;
-                count++;
-                for (i = 0; i < melee.waves[0].initial_count; i++) {
-                    targets[count] = melee.waves[0].character_id;
-                    defeated[count] = i >= melee.waves[0].remaining_count;
-                    count++;
-                }
-                targets[count++] = -1;
-                for (i = 0; i < melee.waves[1].initial_count; i++) {
-                    targets[count] = melee.waves[1].character_id;
-                    defeated[count] = i >= melee.waves[1].remaining_count;
-                    count++;
-                }
-                break;
-        }
-        for (i = 0; i < count; i++) {
-            if (targets[count] != -1 && defeated[i]) {
-                HothBattleEPanelAlpha[i] = SeekLinearF(HothBattleEPanelAlpha[i], 0.4f, 0.1f);
-            } else {
-                HothBattleEPanelAlpha[i] = 1.0f;
-            }
-        }
-        DrawMeleeTargetsRows(targets, (int)defeated, HothBattleEPanelAlpha, count);
-    }
-}
-
-extern "C" int isHothBattleWaveCreature(GAMEOBJECT *object) {
-    int wave;
-    int i;
-    for (wave = 0; wave < 4; wave++) {
-        for (i = 0; i < 4; i++) {
-            if (object == melee.waves[wave].creatures[i]) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-extern "C" AILOCATOR *getSpawnLocator(float clip_radius, char *name) {
-    AILOCATOR *locators[32];
-    int count = 0;
-    int i;
-    AILOCATORGROUP *group = AILocatorGroupSysFindGroup(WORLD->locator_groups, name);
-    if (group != NULL) {
-        AILocatorGroup_CheckLocatorsStillAssigned(group);
-        for (i = 0; i < group->count && count < 32; i++) {
-            if (group->owners[i] == 0xff) {
-                locators[count++] = group->locators[i];
-            }
-        }
-        return LocalGetRandomLocator(locators, count, clip_radius, &player->collision_position, 1.0e9f, 0);
-    }
-    return NULL;
-}
-
-void AsteroidChase_D_Init(WORLDINFO *world) {
-    GIZFORCEBLOWUP *blowup;
-    GIZFORCE *force;
-    GIZTURRET *turret;
-    char name[16];
-    int model;
-    int i;
-    unsigned int turrets = 4;
-    g_unk00669b08 = NULL;
-    memset(&melee, 0, sizeof(melee));
-    memset(g_unk00669b10, 0, 0x20);
-    memset(g_unk0370fd60, 0, 0x60);
-    memset(g_unk0370fd60, 0, 0x30);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[0], "rebelcruiser2", 0);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[1], "transport3", 0);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[2], "transport2", 0);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[4], "transport1", 0);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[5], "rebelcruiser1", 0);
-    NuSpecialFind(WORLD->current_gscn, &g_unk0370fd60[6], "transport4", 0);
-    for (i = 0; i < 16; i++) {
-        sprintf(name, "star%dturret%d", i / turrets + 1, i % turrets + 1);
-        force = FindForceObject(world, name, NULL);
-        if (force != NULL) {
-            blowup = FindForceBlowUp(WORLD, force, NULL, NULL);
-            if (blowup != NULL) {
-                g_unk00669b10[melee.waves[0].remaining_count] = blowup;
-                melee.waves[0].remaining_count++;
-                turret = FindTurretByHSpecial(WORLD->turret_sys, &force->special, NULL);
-                if (turret != NULL) {
-                    turret->fire_interval = 0.5f;
-                }
-            }
-        }
-    }
-    model = 0x2a;
-    DrawMeleeTargetsNumber((i16 *)&model, (char *)&melee.waves[0].remaining_count, 1, 1);
-    g_unk006463b9 = 0;
-}
-
-void AsteroidChase_D_Update(WORLDINFO *world) {
-    GIZTURRET *turret;
-    OBSTACLE *obstacle;
-    int group = -1;
-    int gone = 0;
-    int i;
-    if (g_unk006463b9 == 0 && MiniCutCam != 0) {
-        g_unk006463b9 = 1;
-    }
-    if (g_unk006463b9 == 1 && MiniCutCam == 0) {
-        for (i = 0; i < 16; i++) {
-            turret = FindTurretByHSpecial(WORLD->turret_sys, &g_unk00669b10[i]->force->special, NULL);
-            if (turret != NULL) {
-                turret->fire_interval = 2.0f;
-            }
-        }
-        g_unk006463b9 = 2;
-    }
-    for (i = 0; i < 16; i++) {
-        if ((i & 3) == 0) {
-            group++;
-            gone = 0;
-        }
-        if (g_unk00669b10[i] != NULL && NuSpecialGetVisibilityFn(&g_unk00669b10[i]->force->special) == 0) {
-            melee.waves[0].remaining_count--;
-            g_unk00669b10[i] = NULL;
-        }
-        if (g_unk00669b10[i] == NULL) {
-            gone++;
-        }
-        if (gone == 4) {
-            obstacle = NULL;
-            switch (group) {
-                case 0:
-                    obstacle = Obstacle_Find(world, "escape4a");
-                    break;
-                case 1:
-                    if (NuFloatRand(&GAMERAND) > 0.5f) {
-                        obstacle = Obstacle_Find(world, "escape3a");
-                    } else {
-                        obstacle = Obstacle_Find(world, "escape3b");
-                    }
-                    break;
-                case 2:
-                    obstacle = Obstacle_Find(world, "escape2a");
-                    break;
-                case 3:
-                    if (NuFloatRand(&GAMERAND) > 0.5f) {
-                        obstacle = Obstacle_Find(world, "escape1a");
-                    } else {
-                        obstacle = Obstacle_Find(world, "escape1b");
-                    }
-                    break;
-            }
-            if (g_unk00669c5c <= 0.0f && Obstacle_AtStart(obstacle) != 0) {
-                Obstacle_PlayForwards(NULL, obstacle, 0, 0);
-                g_unk00669b08 = obstacle;
-                g_unk00669c5c = 2.0f;
-                LevTime[0] = 0.0f;
-            }
-        }
-    }
-    if (g_unk00669c5c > 0.0f) {
-        g_unk00669c5c -= FRAMETIME;
-    }
-    if (melee.waves[0].remaining_count == 0) {
-        LevTime[0] += FRAMETIME;
-        if (g_unk00669c5c <= 0.0f && LevTime[0] >= 12.0f) {
-            GoToNewLevel(FreePlay != 0 ? 0x57 : 0x5a);
-        }
-    }
-}
-
-void AsteroidChase_D_Panel(WORLDINFO *world) {
-    int model = -2;
-    DrawMeleeTargetsNumber((i16 *)&model, (char *)&melee.waves[0].remaining_count, 1, 0);
-}
-
-void DeathStar2BattleFire_Init(WORLDINFO *world) {
-    g_unk03707ac0 = NuSplineFind(world->current_gscn, "fire");
-    NuSpecialFind(WORLD->current_gscn, &LevHSpecial[0], "fire_cube", 0);
-    InitSplinePosition(&fireSplinePos, g_unk03707ac0, 0.0f, 0);
-    InitSplinePosition(&fireBackPos, g_unk03707ac0, 0.0f, 0);
-    runningTotalPos = 0.0f;
-    fireSpeedScale = 1.0f;
-}
-
-void DeathStar2BattleFire_Update(WORLDINFO *world) {
-    u16 yaw = 0;
-    u16 pitch = 0;
-    NUVEC point = v000;
-    NUMTX matrix;
-    NUVEC difference;
-    float choice;
-    float nearest_distance = 1.0e9f;
-    GAMEOBJECT *nearest = NULL;
-    int effect;
-    int i;
-    int no_hurt;
-    FireDeltaPosition = Player[0]->character_data->game_character->run_speed * 1.25f;
-    choice = NuFloatRand(&GAMERAND) * 4.0f;
-    if (choice < 1.0f) {
-        effect = 31;
-    } else if (choice < 2.0f) {
-        effect = 46;
-    } else if (choice < 3.0f) {
-        effect = 33;
-    } else {
-        effect = 34;
-    }
-    PointAlongSpline(g_unk03707ac0, fireSplinePos.along + NuFloatRand(&GAMERAND) * 0.1f, &point, &yaw, &pitch, 0);
-    AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[effect].effect, &point, 90, FRAMETIME, qrand(), qrand(), 0);
-    NuMtxSetIdentity(&matrix);
-    PointAlongSpline(g_unk03707ac0, fireSplinePos.along, &point, &yaw, &pitch, 0);
-    NuMtxPreRotateY(&matrix, yaw);
-    NuMtxTranslate(&matrix, &fireSplinePos.position);
-    if (fireSplinePos.along < 1.0f) {
-        NuSpecialSetDrawMtx(&LevHSpecial[0], &matrix);
-    } else {
-        NuSpecialSetVisibility(&LevHSpecial[0], 0);
-    }
-    if (fireBackPos.along <= 0.0f) {
-        fireBackPos = fireSplinePos;
-    }
-    for (i = 0; i < 8; i++) {
-        if (Player[i] != NULL && (Player[i]->player.flags_e20 & 0x40) == 0) {
-            NuVecSub(&difference, &Player[i]->position, &fireSplinePos.position);
-            NuVecRotateY(&difference, &difference, -yaw);
-            if (difference.z < nearest_distance) {
-                nearest_distance = difference.z;
-                if (difference.z < 0.0f) {
-                    nearest = Player[i];
-                }
-            }
-            if (difference.z < 0.0f) {
-                no_hurt = g_unk00669ac0;
-                if (Player[i]->dead) {
-                    fireSpeedScale = 0.2f;
-                }
-                AddVariableShotDebrisEffectTimed3(world->game_debris_sys->entries[112].effect, &nearest->position, &nearest->velocity, 40,
-                                                  FRAMETIME, NULL, 0);
-                g_unk00669ac0 = 1;
-                objhitobj_noimpactsfx = 1;
-                ObjHitObj(NULL, Player[i], 1, 0);
-                g_unk00669ac0 = no_hurt;
-            }
-        }
-    }
-    if (fireSpeedScale < 1.0f && nearest == NULL) {
-        fireSpeedScale += FRAMETIME * (1.0f / 3.0f);
-    } else if (fireSpeedScale == 0.2f && nearest != NULL) {
-        fireSpeedScale = 0.2f;
-    } else if (nearest_distance > 10.0f) {
-        fireSpeedScale = 1.75f;
-    } else {
-        fireSpeedScale = 1.0f;
-    }
-    if (WORLD->level_idx == 0x9c || LevelTimer.time_elapsed > 0.5f) {
-        MoveSplinePosition(&fireSplinePos, fireSpeedScale * (FRAMETIME * FireDeltaPosition));
-    }
-    MoveSplinePosition(&fireBackPos, -(FRAMETIME * FireDeltaPosition));
-    if (NuFloatRand(&GAMERAND) > 0.95f) {
-        switch ((int)(NuFloatRand(&GAMERAND) * 3.0f)) {
-            case 0:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
-                break;
-            case 1:
-                PlaySfx("explode_SDest", &fireSplinePos.position);
-                break;
-            case 2:
-                PlaySfx("explode_SDG", &fireSplinePos.position);
-                break;
-            default:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
-                break;
-        }
-    }
-    PlaySfx("env_lantern_lp", &fireSplinePos.position);
-}
-
-void DeathStar2BattleFire_Draw(WORLDINFO *world) {
-    NUMTX matrix;
-    u16 yaw = 0;
-    u16 pitch = 0;
-    NUVEC point = v000;
-    NUVEC average;
-    NUVEC delta;
-    SPLINEPOS position;
-    float distance;
-    position = fireSplinePos;
-    while (position.along > 0.0f) {
-        NuMtxSetIdentity(&matrix);
-        PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
-        AveragePlayerPos(&average, NULL);
-        delta.x = average.x - position.position.x;
-        delta.y = average.y - position.position.y;
-        delta.z = average.z - position.position.z;
-        distance = NuVecMagSqr(&delta);
-        if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 33, FRAMETIME, pitch, yaw,
-                                              0);
-        }
-        MoveSplinePosition(&position, -40.0f);
-    }
-    position = fireBackPos;
-    while (position.along < fireSplinePos.along) {
-        NuMtxSetIdentity(&matrix);
-        PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
-        AveragePlayerPos(&average, NULL);
-        delta.x = average.x - position.position.x;
-        delta.y = average.y - position.position.y;
-        delta.z = average.z - position.position.z;
-        distance = NuVecMagSqr(&delta);
-        if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 67, FRAMETIME, pitch, yaw,
-                                              0);
-        }
-        MoveSplinePosition(&position, 40.0f);
-    }
-    position = fireBackPos;
-    while (position.along > 0.0f) {
-        NuMtxSetIdentity(&matrix);
-        PointAlongSpline(g_unk03707ac0, position.along, &point, &yaw, &pitch, 0);
-        AveragePlayerPos(&average, NULL);
-        delta.x = average.x - position.position.x;
-        delta.y = average.y - position.position.y;
-        delta.z = average.z - position.position.z;
-        distance = NuVecMagSqr(&delta);
-        if (distance < g_unk006463bc) {
-            AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[118].effect, &position.position, 33, FRAMETIME, pitch, yaw,
-                                              0);
-        }
-        MoveSplinePosition(&position, -40.0f);
-    }
-}
-
-extern "C" void setCollision_SlowDownMul(GAMEOBJECT *object) {
-    if (object != NULL && (object->player_index == 0 || object->player_index == 1)) {
-        object->velocity = v000;
-        slowDownTimer[object->player_index] = 3.0f;
-    }
-}
-
-extern "C" float getCollision_SlowDownMul(GAMEOBJECT *object) {
-    if (object != NULL && (object->player_index == 0 || object->player_index == 1)) {
-        slowDownTimer[object->player_index] -= FRAMETIME;
-        if (slowDownTimer[object->player_index] < 0.0f) {
-            slowDownTimer[object->player_index] = 0.0f;
-        }
-        return (3.0f - slowDownTimer[object->player_index]) * (1.0f / 3.0f);
-    }
-    return 1.0f;
-}
-
-GAMEOBJECT *GetATSTList(int *count) {
-    int i;
-    for (i = 0; i < melee.creature_count; i++) {
-        if (melee.waves[i].character_id == CHARACTER_ATST) {
-            *count = 4;
-            return melee.waves[i].creatures[0];
-        }
-    }
-    *count = 6;
-    return melee.background_creatures[0];
-}
-
-extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
-    GAMEOBJECT *list;
-    GAMEOBJECT *object;
-    GAMEOBJECT *nearest = NULL;
-    float best = 1.0e9f;
-    float squared;
-    float x;
-    float z;
-    int count;
-    int i;
-    if (Level == 0x48) {
-        list = GetATSTList(&count);
-        if (list != NULL) {
-            *distance = 1.0e9f;
-            for (i = 0; i < count; i++) {
-                x = list[i].collision_position.x - team->position.x;
-                z = list[i].collision_position.z - team->position.z;
-                squared = x * x + z * z;
-                if (squared < best) {
-                    best = squared;
-                    nearest = &list[i];
-                }
-            }
-        }
-    } else {
-        *distance = 1.0e9f;
-        object = Obj;
-        for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
-            if (object->id == CHARACTER_ATST_LOWRES && !(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                x = object->collision_position.x - team->position.x;
-                z = object->collision_position.z - team->position.z;
-                squared = x * x + z * z;
-                if (squared < best) {
-                    best = squared;
-                    nearest = object;
-                }
-            }
-        }
-    }
-    *distance = best;
-    return nearest;
-}
-
-extern "C" void HothBattle_ManageBackgroundCreatures(void) {
-    unsigned char types = 0;
-    AILOCATORGROUP *group = AILocatorGroupSysFindGroup(WORLD->locator_groups, "spawn");
-    AILOCATOR *spawn;
-    GAMEOBJECT *object;
-    float radius;
-    int last;
-    int i;
-    if (g_unk0066a380 != 0) {
-        return;
-    }
-    for (i = 0; i < melee.creature_count; i++) {
-        if (melee.waves[i].character_id == CHARACTER_PROBEDROID) {
-            types |= 1;
-        } else if (melee.waves[i].character_id == CHARACTER_SPEEDERBIKE_SNOW) {
-            types |= 2;
-        } else if (melee.waves[i].character_id == CHARACTER_ATST_LOWRES) {
-            types |= 4;
-        } else if (melee.waves[i].character_id == CHARACTER_ATAT) {
-            types |= 8;
-        }
-    }
-    radius = apicharsys->char_data[CHARACTER_PROBEDROID].collision_radius;
-    while (aicreature_sets_alive[0] < 5 && (types & 1) == 0) {
-        spawn = getSpawnLocator(radius, "spawn");
-        if (spawn == NULL) {
-            return;
-        }
-        object = AddDynamicCreature(CHARACTER_PROBEDROID, &spawn->pos, spawn->roty, "Probe", &spawn->pathinfo, NULL, 1, NULL, NULL, 0, 1);
-        if (object == NULL) {
-            break;
-        }
-        object->can_shoot_obstructions = 1;
-        for (i = 0; i < group->count; i++) {
-            if (group->locators[i] == spawn) {
-                object->ai_packet.locator = group->locators[i];
-                group->owners[i] = object->object_id;
-                break;
-            }
-        }
-    }
-    last = -1;
-    for (i = 5; i >= 0; i--) {
-        object = melee.background_creatures[i];
-        if (object != NULL) {
-            if ((object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->dead == 0 && object->creature_set == 3) {
-                if (last == -1) {
-                    last = i;
-                }
-            } else if (last == -1) {
-                melee.background_creatures[i] = NULL;
-            } else {
-                melee.background_creatures[i] = melee.background_creatures[last];
-                melee.background_creatures[last] = NULL;
-                last--;
-            }
-        }
-    }
-    radius = apicharsys->char_data[CHARACTER_ATST_LOWRES].collision_radius * 2.0f;
-    while (aicreature_sets_alive[2] < 6 && (types & 4) == 0) {
-        spawn = getSpawnLocator(radius, "spawn");
-        if (spawn == NULL) {
-            return;
-        }
-        melee.background_creatures[last + 1] =
-            AddDynamicCreature(CHARACTER_ATST_LOWRES, &spawn->pos, spawn->roty, "rider", &spawn->pathinfo, NULL, 1, NULL, NULL, 0, 3);
-        if (melee.background_creatures[last + 1] == NULL) {
-            return;
-        }
-        melee.background_creatures[last + 1]->can_shoot_obstructions = 1;
-        for (i = 0; i < group->count && melee.background_creatures[last + 1] != NULL; i++) {
-            if (group->locators[i] == spawn) {
-                melee.background_creatures[last + 1]->ai_packet.locator = group->locators[i];
-                group->owners[i] = melee.background_creatures[last + 1]->object_id;
-                break;
-            }
-        }
-        last++;
-    }
-}
-
-extern "C" int SpawnMeleeCreatureType(int type) {
-    int index;
-    int slot;
-    int attempts;
-    float radius;
-    AILOCATOR *locator;
-    GAMEOBJECT *object;
-    NUVEC offset;
-    radius = apicharsys->char_data[melee.waves[type].character_id].collision_radius;
-    for (index = 0; index < melee.waves[type].active_count; index++) {
-        if (melee.waves[type].character_id != CHARACTER_ATAT && melee.waves[type].creatures[index] != NULL &&
-            melee.waves[type].creatures[index]->offscreen_time > 5.0f) {
-            KillGameObject(melee.waves[type].creatures[index], 4);
-            melee.waves[type].creatures[index] = NULL;
-            melee.waves[type].active_count--;
-        }
-    }
-    while (melee.waves[type].remaining_count > melee.waves[type].active_count && melee.waves[type].active_count < 4) {
-        attempts = 50;
-        slot = -1;
-        locator = NULL;
-        for (index = 0; index < 4 && slot == -1; index++) {
-            if (melee.waves[type].creatures[index] == NULL) {
-                slot = index;
-            }
-        }
-        if (slot == -1) {
-            return 0;
-        }
-        if (melee.waves[type].character_id == CHARACTER_ATAT) {
-            if (melee.waves[type].active_count == 0) {
-                object = GetNamedGameObject(WORLD->ai_sys, "ATAT_EDIT");
-                melee.waves[type].creatures[slot] = object;
-                if (object != NULL && object->dead == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
-                    melee.waves[type].active_count++;
-                    continue;
-                }
-                melee.waves[type].creatures[slot] = NULL;
-            }
-            locator = NULL;
-        }
-        while (locator == NULL && attempts > 0) {
-            attempts--;
-            locator = getSpawnLocator(5.0f, "spawn");
-            if (locator != NULL) {
-                if ((OnOrInsidePlane(&locator->pos, &g_unk03735c40[1].point, &g_unk03735c40[1].normal, NULL, 0.5f, NULL) != 0 &&
-                     OnOrInsidePlane(&locator->pos, &g_unk03735c40[2].point, &g_unk03735c40[2].normal, NULL, 0.5f, NULL) != 0) ||
-                    (OnOrInsidePlane(&locator->pos, &g_unk03735c40[1].point, &g_unk03735c40[1].normal, NULL, 2.5f, NULL) == 0 &&
-                     OnOrInsidePlane(&locator->pos, &g_unk03735c40[2].point, &g_unk03735c40[2].normal, NULL, 2.5f, NULL) == 0)) {
-                    locator = NULL;
-                }
-            }
-        }
-        if (locator == NULL) {
-            return 0;
-        }
-        offset.y = offset.z = 0.0f;
-        offset.x = (NuFloatRand(&GAMERAND) + 1.0f) * radius * 8.0f;
-        NuVecRotateY(&offset, &offset, qrand());
-        NuVecAdd(&offset, &offset, &locator->pos);
-        if (melee.waves[type].character_id == CHARACTER_ATAT) {
-            object = AddDynamicCreature(melee.waves[type].character_id, &locator->pos, locator->roty, melee.waves[type].name,
-                                        &locator->pathinfo, NULL, 1, NULL, NULL, 0, 0);
-        } else {
-            object = AddDynamicCreature(melee.waves[type].character_id, &offset, locator->roty, melee.waves[type].name, &locator->pathinfo,
-                                        NULL, 1, NULL, NULL, 0, 0);
-        }
-        if (object == NULL) {
-            return 0;
-        }
-        melee.waves[type].creatures[slot] = object;
-        melee.waves[type].active_count++;
-        object->ai_packet.locator = locator;
-    }
-    return 1;
-}
-
-void HothBattleE_Init(WORLDINFO *world) {
-    int count;
-    InitMiniSnowTroopers(world);
-    memset(&melee, 0, sizeof(melee));
-    g_unk00669c58 = 0;
-    g_unk006463b8 = 0;
-    g_unk00669c59 = 1;
-    g_unk00669c5a = 0;
-    g_unk006463b9 = -1;
-    g_unk00669c5c = 0.0f;
-    count = NuSpecialFind(world->current_gscn, &LevHSpecial[0], "minifig_1_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[1], "minifig_1_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[2], "minifig_1_3", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[3], "minifig_2_1", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[4], "minifig_2_2", 1);
-    count += NuSpecialFind(world->current_gscn, &LevHSpecial[5], "minifig_2_3", 1);
-    if (count == 6) {
-        hothtroopers = LevHSpecial;
-    }
-    HothBattle_ManageBackgroundCreatures();
-}
-
-extern "C" int HothBattle_StartNewWave(void) {
-    i16 models[4];
-    char counts[4];
-    int type;
-    if (g_unk00669c59 != 0) {
-        switch (g_unk006463b8) {
-            case 1:
-                melee.waves[0].character_id = CHARACTER_PROBEDROID;
-                melee.waves[0].initial_count = melee.waves[0].remaining_count = 11;
-                NuStrCpy(melee.waves[0].name, "Probe");
-                melee.creature_count = 1;
-                break;
-            case 2:
-                melee.waves[0].character_id = CHARACTER_ATST_LOWRES;
-                melee.waves[0].initial_count = melee.waves[0].remaining_count = 11;
-                NuStrCpy(melee.waves[0].name, "rider");
-                melee.creature_count = 1;
-                break;
-            case 3:
-                melee.waves[0].character_id = CHARACTER_ATAT;
-                melee.waves[0].initial_count = melee.waves[0].remaining_count = 2;
-                NuStrCpy(melee.waves[0].name, "ATAT");
-                melee.creature_count = 1;
-                break;
-            case 4:
-                melee.waves[0].character_id = CHARACTER_PROBEDROID;
-                melee.waves[0].initial_count = melee.waves[0].remaining_count = 4;
-                NuStrCpy(melee.waves[0].name, "Probe");
-                melee.waves[1].character_id = CHARACTER_ATST_LOWRES;
-                melee.waves[1].initial_count = melee.waves[1].remaining_count = 6;
-                NuStrCpy(melee.waves[1].name, "rider");
-                melee.waves[2].character_id = CHARACTER_ATAT;
-                melee.waves[2].initial_count = melee.waves[2].remaining_count = 1;
-                NuStrCpy(melee.waves[2].name, "ATAT");
-                melee.creature_count = 3;
-                break;
-        }
-    }
-    g_unk00669c59 = 0;
-    if (MiniCutCam != 0) {
-        return 0;
-    }
-    for (type = 0; type < melee.creature_count; type++) {
-        models[type] = melee.waves[type].character_id;
-        counts[type] = melee.waves[type].remaining_count;
-        SpawnMeleeCreatureType(type);
-    }
-    return 1;
-}
-
-extern "C" void HothBattleE_UpdateWave(void) {
-    int pending = 0;
-    int type;
-    int wave;
-    int i;
-    char state[16];
-    GAMEOBJECT *object;
-    AIANTINODE *node;
-    int count;
-    if (g_unk00669c58 != g_unk006463b8) {
-        if (g_unk006463b9 == -1) {
-            if (g_unk00669c5c < 5.0f && g_unk006463b8 != 1) {
-                g_unk00669c5c += FRAMETIME;
-                return;
-            }
-            if (g_unk006463b8 == 5) {
-                memset(&melee, 0, sizeof(melee));
-                if (IsSRHacked4() != 0) {
-                    g_unk00669c58 = 0;
-                    g_unk006463b8 = 1;
-                    return;
-                }
-                if (FreePlay != 0) {
-                    CompleteLevel(WORLD);
-                } else {
-                    GoToNewLevel(0x49);
-                }
-            }
-            g_unk00669c5c = 0.0f;
-            sprintf(state, "CamCut_%d", g_unk006463b8);
-            if (AIScriptSetBaseScriptStateByName(&WORLD->script_processors[0], state) != 0) {
-                AIScriptProcess(WORLD->ai_sys, NULL, NULL, &WORLD->script_processors[0], FRAMETIME);
-            }
-            g_unk006463b9 = 0;
-            g_unk00669c5c = 0.0f;
-            g_unk00669c59 = 1;
-            pending = 1;
-        } else if (g_unk006463b9 == 0) {
-            if (MiniCutCam != 0) {
-                g_unk006463b9 = 1;
-            }
-        } else if (g_unk006463b9 > 0) {
-            if (MiniCutCam == 0) {
-                if (g_unk006463b9 == 1) {
-                    object = Obj;
-                    for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
-                        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                            (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->id != CHARACTER_ATAT &&
-                            object->player_index == -1 && (object->character_data->model_flags & 4) != 0) {
-                            KillGameObject(object, 4);
-                        }
-                    }
-                    memset(melee.background_creatures, 0, sizeof(melee.background_creatures));
-                    g_unk006463b9 = 2;
-                }
-                if (HothBattle_StartNewWave() == 0) {
-                    return;
-                }
-                g_unk006463b9 = -1;
-                g_unk00669c58 = g_unk006463b8;
-                pending = 1;
-            }
-        }
-    }
-    for (type = 0; type < melee.creature_count; type++) {
-        SpawnMeleeCreatureType(type);
-    }
-    HothBattle_ManageBackgroundCreatures();
-    if (g_unk00669c58 == 3 && melee.waves[0].creatures[0] != NULL && melee.waves[0].creatures[1] != NULL) {
-        node = AIAntinodeCreateSingleFrame(&melee.waves[0].creatures[0]->position, melee.waves[0].creatures[type]->bounds_radius * 3.0f);
-        node->ignore_mask = ~(1 << melee.waves[0].creatures[1]->object_id);
-        node = AIAntinodeCreateSingleFrame(&melee.waves[0].creatures[1]->position, melee.waves[0].creatures[type]->bounds_radius * 3.0f);
-        node->ignore_mask = ~(1 << melee.waves[0].creatures[0]->object_id);
-    }
-    for (wave = 0; wave < 4; wave++) {
-        count = 0;
-        for (i = 0; i < 4; i++) {
-            object = melee.waves[wave].creatures[i];
-            if (object != NULL) {
-                if ((object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->dead == 0) {
-                    count++;
-                } else {
-                    melee.waves[wave].active_count--;
-                    melee.waves[wave].remaining_count--;
-                    melee.waves[wave].creatures[i] = NULL;
-                    PlaySfxAndSetPitch("TrueJedi_100pc", NULL, 1.5f);
-                }
-            }
-        }
-        if (melee.waves[wave].active_count != count) {
-            melee.waves[wave].active_count = count;
-        }
-        if (melee.waves[wave].remaining_count > 0) {
-            pending = 1;
-        }
-    }
-    if (MiniCutCam == 0 && pending == 0 && g_unk0066a380 == 0 && g_unk006463b8 == g_unk00669c58) {
-        g_unk006463b8++;
-    }
-}
-
-void HothBattleE_Update(WORLDINFO *world) {
-    UpdateMiniSnowTroopers(world);
-    HothBattleE_UpdateWave();
-}
-
-GAMEPAD GamePad[64];
-static NUPAD *g_unk00669c68; /* the pad that was read last */
-static int g_unk00669c6c;    /* the pads are read in any state of the game */
-unsigned char g_unk00669c70;
-float g_unk0370fd00[2];
-u16 g_unk0370fd08[2];
-float g_unk0370fd10[2];
-u16 g_unk0370e4e8[2];
-
-void ClearGamePadDB(void) {
-    GamePad[0].bound_pad->paddata_db = 0;
-    GamePad[1].bound_pad->paddata_db = 0;
-}
-
-extern "C" void InitPads(void) {
-    memset(GamePad, 0, sizeof(GamePad));
-}
-
-extern "C" int NoPad(int index, int ready) {
-    int menu;
-    if ((ready != 0 && !GamePad[index].input_ready) || GamePad[index].bound_pad->valid) {
-        return 0;
-    }
-    menu = GetMenuID();
-    if (menu == 2 || menu == 0x10) {
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" int ReadPad(int port) {
-    GAMEPAD *gamepad = &GamePad[port];
-    NUPAD *pad = gamepad->bound_pad;
-    int mode;
-    float x;
-    float y;
-    if (newgamecam != 0) {
-        mode = 1;
-    } else if (WORLD != NULL && WORLD->area_index == 0x1c && g_unk03735f0c == 4) {
-        mode = 1;
-    } else if (g_unk00669c6c != 0 || WORLD == NULL || WORLD->level_idx == 0xb1 || WORLD->level_idx == 0xb3 ||
-               (WORLD->current_level != NULL && (WORLD->current_level->flags & LEVEL_STATUS) != 0) || WORLD->level_idx == 0xb2) {
-        mode = 2;
-    } else {
-        mode = 1;
-        if (port < PLAYERCOUNT && Player[port] != NULL) {
-            mode = 2;
-            if (!(Player[port]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                mode = 3;
-            }
-        }
-    }
-    gamepad->left_held = 0;
-    gamepad->left_pressed = 0;
-    gamepad->right_held = 0;
-    gamepad->right_pressed = 0;
-    gamepad->buttons_held = 0;
-    gamepad->buttons_pressed = 0;
-    if (pad == NULL || NuPCReadPad(pad, 0) == 0) {
-        if (mode != 1) {
-            mode = 0;
-        }
-    } else if (mode != 1) {
-        if (mode == 3) {
-            gamepad->buttons_pressed |= pad->paddata_db & PADBIT_START;
-        } else {
-            gamepad->left_held = 0;
-            x = pad->l_alg_x - 127.5f;
-            if (x < -85.0f) {
-                gamepad->left_held = PADBIT_LEFT;
-            } else if (x > 85.0f) {
-                gamepad->left_held = PADBIT_RIGHT;
-            }
-            y = pad->l_alg_y - 127.5f;
-            if (y < -85.0f) {
-                gamepad->left_held |= PADBIT_UP;
-            } else if (y > 85.0f) {
-                gamepad->left_held |= PADBIT_DOWN;
-            }
-            gamepad->left_pressed = (gamepad->left_previous ^ gamepad->left_held) & gamepad->left_held;
-            gamepad->left_previous = gamepad->left_held;
-            gamepad->right_held = 0;
-            x = pad->r_alg_x - 127.5f;
-            if (x < -85.0f) {
-                gamepad->right_held = PADBIT_LEFT;
-            } else if (x > 85.0f) {
-                gamepad->right_held = PADBIT_RIGHT;
-            }
-            y = pad->r_alg_y - 127.5f;
-            if (y < -85.0f) {
-                gamepad->right_held |= PADBIT_UP;
-            } else if (y > 85.0f) {
-                gamepad->right_held |= PADBIT_DOWN;
-            }
-            gamepad->right_pressed = (gamepad->right_previous ^ gamepad->right_held) & gamepad->right_held;
-            gamepad->right_previous = gamepad->right_held;
-            gamepad->input_ready = 1;
-            gamepad->buttons_held = pad->paddata;
-            gamepad->buttons_pressed = pad->paddata_db;
-            g_unk00669c68 = gamepad->bound_pad;
-        }
-    }
-    return mode;
-}
-
-extern "C" void ReadPads(void) {
-    int port;
-    for (port = 0; port < 2; port++) {
-        ReadPad(port);
-    }
-    g_unk00669c6c = 0;
-}
-
-extern "C" void StopPadMotors(void) {
-    NuSoundStopRumble();
-}
-
-/* Pauses the game when the pad of a player is gone. */
-static void FUN_00467e50(int index) {
-    if (Paused == 0 && NoPad(index, 1) != 0 && g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 &&
-        newgamecam == 0 && MiniCutCam == 0 && (WORLD->area_index != 0x1c || g_unk03735f0c != 4) &&
-        (WORLD->area == NULL || (WORLD->area->flags & 2) == 0) &&
-        (WORLD->current_level == NULL || (WORLD->current_level->flags & 0x20) == 0) && GetMenuID() == -1 &&
-        (CUTSTOPGAME == 0 || CutSkippable(CutStopInfo) != 0) && CutSceneWaiting == 0) {
-        PauseGame(index);
-    }
-}
-
-extern "C" void DoInput(void) {
-    int mode[2];
-    int changed;
-    int i;
-    NUPAD *pad;
-    GAMEOBJECT *object;
-    if (memcard_autosaveenabled != 0 && memcard_autosavedisabled != 0 && (WORLD->area == NULL || (WORLD->area->flags & 2) == 0) &&
-        g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f && editor_active == 0 && newgamecam == 0 &&
-        (WORLD->area_index != 0x1c || g_unk03735f0c != 4) && (CUTSTOPGAME == 0 || CutSkippable(CutStopInfo) != 0) && MiniCutCam == 0 &&
-        CutSceneWaiting == 0) {
-        if (GameMenu[GameMenuLevel].menu != -1 && MenuInMemoryCard() == 0) {
-            NewMenu(0x3f3, 0, -1);
-        } else if (Paused == 0) {
-            for (i = 0; i < 2; i++) {
-                if (Player[i] != NULL && (Player[i]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                    PauseGame(i);
-                    break;
-                }
-            }
-        }
-    }
-    for (i = 0; i < 2; i++) {
-        mode[i] = ReadPad(i);
-    }
-    changed = PlayersDropInOut();
-    for (i = 0; i < 2; i++) {
-        object = Player[i];
-        pad = GamePad[i].bound_pad;
-        if (newgamecam != 0 || (WORLD != NULL && WORLD->area_index == 0x1c && g_unk03735f0c == 4)) {
-            continue;
-        }
-        if (mode[i] == 0 || mode[i] == 1) {
-            if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && MiniCutCam == 0) {
-                FUN_00467e50(i);
-            }
-        } else if (changed == 0) {
-            if (object != NULL && (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) || object->player.character_context == 0x24)) {
-                continue;
-            }
-            if ((pad->paddata_db & PADBIT_START) && object != NULL && g_unk006439cc == -1 && new_level == -1 && Fade == -0.1f &&
-                editor_active == 0 && GameTimer.time_elapsed > 0.0f && WORLD->level_idx != 0xb1) {
-                if (Paused == 0 && GameMenu[GameMenuLevel].menu == -1 && CutSceneWaiting == 0 &&
-                    (CUTSTOPGAME == 0 || CutSkippable(CutStopInfo) != 0) && MiniCutCam == 0 && apisave_6c956c == 0 &&
-                    !(apisave_6c9574 > 0.0f) && !(apisave_6c9570 > 0.0f) && g_unk036f60d0 > 0) {
-                    PauseGame(i);
-                    changed = 1;
-                } else if (Paused != 0 && (pause_i_pad == -1 || i == pause_i_pad) && g_unk00669c70 == 0) {
-                    ResumeGame(1);
-                    RestoreOptions();
-                }
-            }
-        }
-    }
-}
-
-extern "C" float PadRotate(GAMEOBJECT *object) {
-    GAMEPAD *pad;
-    int index;
-    int current_delta;
-    int previous_delta;
-    float turn;
-    if (object == Player[0]) {
-        index = 0;
-    } else if (object == Player[1]) {
-        index = 1;
-    } else {
-        return 0.0f;
-    }
-    pad = object->player.pad;
-    if (pad->input_magnitude != 0.0f && g_unk0370fd10[index] != 0.0f && g_unk0370fd00[index] != 0.0f) {
-        current_delta = RotDiff(g_unk0370e4e8[index], pad->input_angle);
-        previous_delta = RotDiff(g_unk0370fd08[index], g_unk0370e4e8[index]);
-        if ((current_delta < 0 && previous_delta < 0 && current_delta > -0x2000 && previous_delta > -0x2000) ||
-            (current_delta > 0 && previous_delta > 0 && current_delta < 0x2000 && previous_delta < 0x2000)) {
-            turn = current_delta * (1.0f / 65536.0f);
-            return turn / FRAMETIME;
-        }
-    }
-    return 0.0f;
 }
 
 void GenericForceFieldSfxUpdate(NUHSPECIAL *special, unsigned char *off) {
@@ -1845,14 +616,15 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
     int id;
     int collected;
     int collection;
-    for (id = 0; id < CHARCOUNT; id++) {
+    CHARACTERDATA *data;
+    for (id = 0, data = CDataList; id < CHARCOUNT; id++, data++) {
         if (list != NULL && InModelList(list, id, NULL) != 0) {
             continue;
         }
-        if (CDataList[id].game_character == &g_unk0063c9d0 || CDataList[id].move_fn == Move_DEFAULT) {
+        if (data->game_character == &g_unk0063c9d0 || data->move_fn == Move_DEFAULT) {
             continue;
         }
-        if ((CDataList[id].model_flags & flags) != flags && ((flags & CHARACTER_MODEL_BOUNTY_HUNTER) == 0 || id != 0x7c)) {
+        if ((data->model_flags & flags) != flags && ((flags & CHARACTER_MODEL_BOUNTY_HUNTER) == 0 || id != 0x7c)) {
             continue;
         }
         collected = Collected(id);
@@ -2373,17 +1145,21 @@ void BlockadeRunnerB_Init(WORLDINFO *world) {
 void BlockadeRunnerB_Reset(WORLDINFO *world) {
     GIZFORCEBLOWUP *blowup;
     int arm;
-    int first = 10;
+    int first;
     int index;
     int part;
     FUN_00468420();
-    for (arm = 0; arm < 2; arm++, first += 5) {
+    for (arm = 0; arm < 2; arm++) {
+        first = 10 + arm * 5;
         if (FUN_00469520(first, 5) != 0) {
             for (index = 0; index < 5; index++) {
-                if (LevForceObj[first + index] != NULL && FindForceBlowUp(world, LevForceObj[first + index], NULL, NULL) != NULL) {
-                    LevForceObj[first + index]->flags |= 0x101;
-                    BlowUpForceObject(LevForceObj[first + index], 0, -1);
-                    NuSpecialSetVisibility(&LevForceObj[first + index]->special, 0);
+                if (LevForceObj[first + index] != NULL) {
+                    blowup = FindForceBlowUp(world, LevForceObj[first + index], NULL, NULL);
+                    if (blowup != NULL) {
+                        blowup->force->flags |= 0x101;
+                        BlowUpForceObject(blowup->force, 0, -1);
+                        NuSpecialSetVisibility(&LevForceObj[first + index]->special, 0);
+                    }
                 }
             }
         } else if (world->chain_phase[4 + arm] == 1) {
@@ -3091,46 +1867,26 @@ void MosEisleyC_Init(WORLDINFO *world) {
 
 /* The droid beam hums between the generators that still work. */
 void MosEisleyC_Update(WORLDINFO *world) {
+    int found = 0;
+    int count = 0;
     NUVEC position = v000;
     NUVEC size;
     NUINSTANIM *instance;
     NUMTX *matrix;
-    int count = 0;
-    int found = 0;
-    float scale;
-    if (LevForceObj[0] != NULL && (LevForceObj[0]->flags & 0x100) == 0) {
-        position.x += LevForceObj[0]->position.x;
-        position.y += LevForceObj[0]->position.y;
-        position.z += LevForceObj[0]->position.z;
-        count++;
-        found = 1;
-    }
-    if (LevForceObj[1] != NULL && (LevForceObj[1]->flags & 0x100) == 0) {
-        position.x += LevForceObj[1]->position.x;
-        position.y += LevForceObj[1]->position.y;
-        position.z += LevForceObj[1]->position.z;
-        count++;
-        found = 1;
-    }
-    if (LevForceObj[2] != NULL && (LevForceObj[2]->flags & 0x100) == 0) {
-        position.x += LevForceObj[2]->position.x;
-        position.y += LevForceObj[2]->position.y;
-        position.z += LevForceObj[2]->position.z;
-        count++;
-        found = 1;
-    }
-    if (LevForceObj[3] != NULL && (LevForceObj[3]->flags & 0x100) == 0) {
-        position.x += LevForceObj[3]->position.x;
-        position.y += LevForceObj[3]->position.y;
-        position.z += LevForceObj[3]->position.z;
-        count++;
-        found = 1;
+    int index;
+    for (index = 0; index < 4; index++) {
+        if (LevForceObj[index] != NULL && (LevForceObj[index]->flags & 0x100) == 0) {
+            position.x += LevForceObj[index]->position.x;
+            position.y += LevForceObj[index]->position.y;
+            position.z += LevForceObj[index]->position.z;
+            found = 1;
+            count++;
+        }
     }
     if (found != 0) {
-        scale = 1.0f / count;
-        position.x *= scale;
-        position.y *= scale;
-        position.z *= scale;
+        position.x /= count;
+        position.y /= count;
+        position.z /= count;
         PlaySfx("Droid_BeamLp", &position);
     }
     if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
@@ -3347,15 +2103,15 @@ void DeathStarRescueC_Update(WORLDINFO *world) {
     if (NuSpecialExistsFn(&LevHSpecial[0]) != 0 && LevPathNode[0] != NULL && LevPathNode[1] != NULL && LevPathNode[2] != NULL &&
         LevPathNode[3] != NULL && LevPathCnx[0] != NULL && LevPathCnx[1] != NULL) {
         NuVecMtxRotate(&direction, &direction, NuSpecialGetDrawMtx(&LevHSpecial[0]));
-        float yaw = NuAtan2(direction.x, direction.z);
-        angle = NuAngAdd((int)(yaw * 10430.378f), -0x16a8);
+        angle = (int)(NuAtan2(direction.x, direction.z) * 10430.378f);
+        angle = NuAngAdd(angle, -0x16a8);
         old = LevPathNode[0]->p;
         offset.x = 0.0f;
         offset.y = 0.1f;
         offset.z = 0.8f;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&LevPathNode[0]->p, NuSpecialGetDrawPos(&LevHSpecial[0]), &offset);
-        moved = old.x != LevPathNode[0]->p.x || LevPathNode[0]->p.y != old.y || old.z != LevPathNode[0]->p.z;
+        moved = LevPathNode[0]->p.x != old.x || LevPathNode[0]->p.y != old.y || LevPathNode[0]->p.z != old.z;
         Local_AIPathNodeMoved(world->ai_sys->aipathsys->levelpath, LevPathNode[0], moved);
         offset.x = 0.0f;
         offset.y = 0.1f;
@@ -3370,8 +2126,8 @@ void DeathStarRescueC_Update(WORLDINFO *world) {
             limited = -0x11c7;
             state = 1;
         } else {
-            limited = angle;
             state = 0;
+            limited = angle;
         }
         switch (state) {
             case 0:
@@ -5070,8 +3826,7 @@ void SarlaccPitB_Init(WORLDINFO *world) {
     char name[32];
     NUVEC *position;
     memset(&sarlaccdisco, 0, sizeof(sarlaccdisco));
-    sarlaccdisco.count = 0;
-    do {
+    for (sarlaccdisco.count = 0; sarlaccdisco.count < 16; sarlaccdisco.count++) {
         if (sarlaccdisco.count < 9) {
             sprintf(name, "dot_off_0%d", sarlaccdisco.count + 1);
         } else {
@@ -5116,8 +3871,7 @@ void SarlaccPitB_Init(WORLDINFO *world) {
                 sarlaccdisco.height = position->y;
             }
         }
-        sarlaccdisco.count++;
-    } while (sarlaccdisco.count < 16);
+    }
     sarlaccdisco.area = AISysFindArea(WORLD->ai_sys, "DISCO");
     InitRadio(world, "Speaker1", "Speaker1");
     InitRadio(world, "Speaker2", "Speaker2");
@@ -5859,7 +4613,7 @@ void DeathStar2BattleA_Update(WORLDINFO *world) {
     for (index = 0; index < 8; index += 2) {
         if (FUN_00469520(index, 2) != 0) {
             for (turret = 1; turret < 7; turret++) {
-                char name[20];
+                char name[16];
                 GIZFORCE *force;
                 sprintf(name, "star%dturret%d", index / 2 + 1, turret);
                 force = FindForceObject(world, name, 0);
@@ -6440,7 +5194,6 @@ extern "C" {
     extern float g_unk03735f20;
     extern float g_unk03735f9c;
     extern char g_unk0066a308[0x20]; /* the spline of the camera in the next level */
-    extern int g_unk00669de4;
     extern CUTINFO *newmode_cutinfo;
     extern int GameMode;
     extern unsigned char g_unk037134e8[8];
@@ -7431,11 +6184,7 @@ extern "C" {
     extern int g_unk0370e068;
     extern float g_unk037078e0; /* how long the level loads already */
     extern float g_unk03707994;
-    extern unsigned char g_unk00669c80;
     extern unsigned char *RoomVisible;
-    extern float g_unk00646460[2];
-    extern float g_unk006465f8[2];
-    extern float g_unk00646600[2];
     extern int edpp_page_on[8];
     extern COINDROP g_unk00646468[11];
     void *GameBufferAlloc(VARIPTR *buffer, VARIPTR *end, int size);
