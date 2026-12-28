@@ -761,7 +761,7 @@ unsigned int texanimbits;
 NUMTL *g_unk037106f0;
 NUMTL *g_unk037106f4;
 NUMTL *SolidMtl;
-NUMTL *g_unk03710f10;
+NUMTL *FadeMtl2;
 
 #define ANGLE_FROM_DEGREES(degrees) ((degrees) * 0x10000 / 360)
 
@@ -1798,7 +1798,7 @@ extern "C" void InitTexAnimScripts(void) {
         NuStrCpy(path, "ats\\");
         NuStrCat(path, *script);
         NuStrCat(path, ".ats");
-        NuTexAnimProgParseFile((int)path, &g_unk0066a3dc, g_unk0066a3e0, (int)DEFAULTFPS);
+        NuTexAnimProgParseFile(path, &g_unk0066a3dc, g_unk0066a3e0, (int)DEFAULTFPS);
     }
     g_unk0066a3dc.intaddr = (g_unk0066a3dc.intaddr + 15) & ~15;
 }
@@ -1817,15 +1817,15 @@ extern "C" void CreateUsefulMaterials(void) {
     g_unk037106f4->attrib.colour = 1;
     g_unk037106f4->attrib.alpha = 3;
     NuMtlUpdate(g_unk037106f4);
-    g_unk03710f10 = NuMtlCreate(1);
-    g_unk03710f10->attrib.zmode = 3;
-    g_unk03710f10->attrib.filter = 1;
-    g_unk03710f10->attrib.lighting = 2;
-    g_unk03710f10->attrib.utc = 1;
-    g_unk03710f10->attrib.vtc = 1;
-    g_unk03710f10->attrib.colour = 1;
-    g_unk03710f10->attrib.alpha = 1;
-    NuMtlUpdate(g_unk03710f10);
+    FadeMtl2 = NuMtlCreate(1);
+    FadeMtl2->attrib.zmode = 3;
+    FadeMtl2->attrib.filter = 1;
+    FadeMtl2->attrib.lighting = 2;
+    FadeMtl2->attrib.utc = 1;
+    FadeMtl2->attrib.vtc = 1;
+    FadeMtl2->attrib.colour = 1;
+    FadeMtl2->attrib.alpha = 1;
+    NuMtlUpdate(FadeMtl2);
     SolidMtl = NuMtlCreate(1);
     SolidMtl->attrib.zmode = 0;
     SolidMtl->attrib.alpha = 0;

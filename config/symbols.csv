@@ -4476,6 +4476,7 @@ address,symbol,size,ctype,unit
 0x00563ea0,nu2api/nu3d/nuanim.c:_NuError,1,,
 0x00563eb0,nu2api/nu3d/nuanim.c:_NuWarning,1,,
 0x00563ec0,_Unk_00563ec0,1,,nu2api/nu3d/nuanim.c
+0x00563ed0,nu2api/nu3d/nuanim.c:_FUN_00563ed0,11,,
 0x00563ee0,_buildBitCountTable,117,,nu2api/nu3d/nuanim.c
 0x00563f60,_NuAnimInit,10,,nu2api/nu3d/nuanim.c
 0x00563f70,_NuAnimDataWrite,599,,nu2api/nu3d/nuanim.c
@@ -4524,6 +4525,7 @@ address,symbol,size,ctype,unit
 0x00567840,_NuAnimData2LoadBuffFromPAK,69,,nu2api/nu3d/nuanim.c
 0x00567890,_NuAnimData2LoadBuff,29,,nu2api/nu3d/nuanim.c
 0x005678b0,_Unk_005678b0,1,,nu2api/nu3d/NuHGobjEval.c
+0x005678c0,nu2api/nu3d/NuHGobjEval.c:_FUN_005678c0,11,,
 0x005678d0,_NuHGobjEval,411,,nu2api/nu3d/NuHGobjEval.c
 0x00567a70,_NuHGobjEvalX,380,,nu2api/nu3d/NuHGobjEval.c
 0x00567bf0,_Unk_00567bf0,1,,nu2api/nu3d/NuHGobjEval.c
@@ -4543,6 +4545,7 @@ address,symbol,size,ctype,unit
 0x005693a0,_NuHGobjEvalAnim2,43,,nu2api/nu3d/NuHGobjEval.c
 0x005693d0,_NuHGobjEvalAnimBlend2,58,,nu2api/nu3d/NuHGobjEval.c
 0x00569410,_Unk_00569410,1,,nu2api/nu3d/nuanimbuffer.c
+0x00569420,nu2api/nu3d/nuanimbuffer.c:_FUN_00569420,11,,
 0x00569430,nu2api/nu3d/nuanimbuffer.c:_NuMtxCopy,,,
 0x00569430,nu2api/nu3d/nuanimbuffer.c:_NuMtxCopyInl,95,,
 0x00569490,_NuAnimBuffProceduralAnimation,483,,nu2api/nu3d/nuanimbuffer.c
@@ -4563,6 +4566,7 @@ address,symbol,size,ctype,unit
 0x0056af40,_NuAnimBuffInit,75,,nu2api/nu3d/nuanimbuffer.c
 0x0056af90,_NuAnimCurveExtractAllNodeCurves_3,51,,nu2api/nu3d/nuanimbuffer.c
 0x0056afd0,_NuAnimCurve2SetApplyToMatrix_3,232,,nu2api/nu3d/nuanimbuffer.c
+0x0056b0c0,nu2api/nu3d/nuanimbuffer.c:_FUN_0056b0c0,10,,
 0x0056b0d0,_NuAnimBuffEvaluate_3,1433,,nu2api/nu3d/nuanimbuffer.c
 0x0056b670,_NuAnimBuffEvaluate,920,,nu2api/nu3d/nuanimbuffer.c
 0x0056ba10,_NuAnimData2CalcMatrix,120,,nu2api/nu3d/nuanimbuffer.c
@@ -15202,7 +15206,7 @@ address,symbol,size,ctype,unit
 0x03710c9c,_g_unk03710c9c,,,
 0x03710eac,_g_unk03710eac,,,
 0x03710f0c,_GameMode,,,
-0x03710f10,_g_unk03710f10,4,,legogame/game.cpp
+0x03710f10,_FadeMtl2,4,,legogame/game.cpp
 0x03710f14,_g_unk03710f14,,,
 0x03710f20,_Old_Game,,,
 0x03711030,_g_unk03711030,,,

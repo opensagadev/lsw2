@@ -64,7 +64,7 @@ NUTEXANIMPROG *NuTexAnimProgFind(char *name);
 void NuTexAnimProgInit(NUTEXANIMPROG *p);
 void NuTexAnimProgAssembleEnd(NUTEXANIMPROG *p);
 NUTEXANIMENV *NuTexAnimEnvCreate(VARIPTR *buff, NUMTL *mtl, i16 *tids, NUTEXANIMPROG *p);
-NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int framerate);
+NUTEXANIMPROG *NuTexAnimProgParseFile(char *fname, VARIPTR *buff, VARIPTR end, int framerate);
 void NuTexAnimProgReadCFG(char *fname, VARIPTR *ptr, VARIPTR end);
 void NuTexAnimXRef(int lid, NUTEXANIMENV *ignore);
 void NuTexAnimSetSignals(unsigned int sig);

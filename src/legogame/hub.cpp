@@ -1,6 +1,5 @@
 // from saga-pc src/legogame/hub.cpp
 #include "legogame/hub.h"
-#include "legoapi/areas.h"
 #include "legoapi/doors.h"
 #include "legoapi/gamepads.h"
 #include "legoapi/characters.h"

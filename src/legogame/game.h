@@ -164,7 +164,6 @@ extern "C" {
     extern unsigned int texanimbits;
     extern struct numtl_s *g_unk037106f0;
     extern struct numtl_s *g_unk037106f4;
-    extern struct numtl_s *g_unk03710f10;
     void NewGame(void);
     void NewGameMode(int mode);
     void ResumeGame(int resume_sfx);

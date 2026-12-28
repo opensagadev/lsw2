@@ -398,7 +398,7 @@ PART *AddPart(ADDPART *ap) {
     }
     part = &Part[i_part];
     count = 0;
-    while (part->active && (part->flags & 0x200) && count < MAXPARTS) {
+    while (part->active && (Part[i_part].flags & 0x200) && count < MAXPARTS) {
         i_part++;
         if (i_part == MAXPARTS) {
             i_part = 0;

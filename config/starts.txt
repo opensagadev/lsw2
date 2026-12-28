@@ -3,3 +3,5 @@
 0x005cc283  # where the libraries start
 0x0056bef0  # NuTexAnimEnvDestroy
 0x005765f0  # after the jump table of 0x005765b0
+0x005b5da4  # the first import thunk: ends ShaderGenCompile
+0x005dc6a6  # an import thunk: ends NuFmvMtlResetDevice

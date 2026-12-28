@@ -627,7 +627,7 @@ void pftaScriptname(NUFPAR *fp) {
 }
 
 /* Assembles one script file into a program and adds it to the list. */
-NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int framerate) {
+NUTEXANIMPROG *NuTexAnimProgParseFile(char *fname, VARIPTR *buff, VARIPTR end, int framerate) {
     NUFPAR *fp;
     NUTEXANIMPROG *p;
     NUTEXANIMPROG *rv;
@@ -642,7 +642,7 @@ NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int fr
     memset(labtab, 0, sizeof(labtab));
     labtabcnt = 0;
     rv = NULL;
-    fp = NuFParOpen(fh);
+    fp = NuFParCreate(fname);
     if (fp != NULL) {
         NuFParPushCom(fp, nutexanimcomtab);
         NuTexAnimProgInit(p);
@@ -658,7 +658,7 @@ NUTEXANIMPROG *NuTexAnimProgParseFile(int fh, VARIPTR *buff, VARIPTR end, int fr
         if (buff != NULL) {
             buff->voidptr = &p->code[p->eop];
         }
-        NuFParClose(fp);
+        NuFParDestroy(fp);
         NuTexAnimProgAssembleEnd(p);
         p->succ = sys_progs;
         if (sys_progs != NULL) {
