@@ -215,7 +215,7 @@ extern "C" {
     extern int g_unk00660c5c;
     extern i16 g_unk00641c98[];
     extern int pc_app_active;
-    extern int g_unk033abd04;                 /* the window was closed */
+    extern int PcWindowQuit;                  /* the window was closed */
     extern volatile int nuvideo_global_vbcnt; // counted by the display thread; saga-pc declares it so
     extern int nurndr_tritot_this_frame;
     extern float g_unk036f60b4;
@@ -879,7 +879,7 @@ extern "C" int NuMain(int argc, char **argv) {
                 if (g_unk0066a2b0 != 0) {
                     g_unk0066b3e0 = 1;
                 }
-                if (g_unk033abd04 == 0 && g_unk0066b3e4 == 0) {
+                if (PcWindowQuit == 0 && g_unk0066b3e4 == 0) {
                     FinishLoop(2);
                 }
             }
@@ -900,7 +900,7 @@ extern "C" int NuMain(int argc, char **argv) {
                 break;
             }
             GameMode = new_mode;
-            if (g_unk033abd04 != 0) {
+            if (PcWindowQuit != 0) {
                 break;
             }
             g_unk0064bb70 = 0;
@@ -1010,7 +1010,7 @@ extern "C" int NuMain(int argc, char **argv) {
             }
             level_already_loaded = -1;
         }
-    } while (g_unk033abd04 == 0);
+    } while (PcWindowQuit == 0);
 
     if (WorldInfo[0].loaded != 0) {
         DumpWorldInfo(&WorldInfo[0]);

@@ -491,9 +491,10 @@ char *CD3DInput::ReadKey() {
     return keys;
 }
 
-/* Reads a pad. An XInput pad's state stays in xinput_state. The original's frame has 0x24 bytes more: a variable that
- * nothing uses. */
+/* Reads a pad. An XInput pad's state stays in xinput_state. Nothing uses `spare`, whose size the
+ * original's frame shows. */
 DIJOYSTATE2 *CD3DInput::ReadPad(int pad) {
+    int spare[9];
     DWORD result;
     DIDEVCAPS caps;
     HRESULT hr;
@@ -1661,6 +1662,7 @@ WNDCLASSEXA PcWindowClass;
 
 MSG win_message;
 
+extern "C" int PcWindowQuit;
 int PcWindowQuit;
 
 int pc_cursor_mode;
@@ -1699,8 +1701,10 @@ extern "C" LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam,
         case WM_DEVICECHANGE:
             switch (wparam) {
                 case 0x8000: /* DBT_DEVICEARRIVAL */
+                    nu_keyboard_owner.ResetDetectionTimer(2.0f, 3);
                     break;
                 case 7: /* DBT_DEVNODES_CHANGED */
+                    nu_keyboard_owner.ResetDetectionTimer(2.0f, 3);
                     break;
             }
             return 1;
@@ -1901,8 +1905,6 @@ int g_unk0065dec0 = 1;
 
 static void FUN_0059ad70(char *command_line) {
     char *cursor;
-    int i;
-
     g_unk0065dec0 = 1;
     GetModuleFileNameA(GetModuleHandleA(NULL), g_unk0369cf70, MAX_PATH);
     g_unk0369cdc8[0] = g_unk0369cf70;
@@ -1920,7 +1922,7 @@ static void FUN_0059ad70(char *command_line) {
         }
     }
     PcRelaunchMce = 0;
-    for (i = 0; i != g_unk0065dec0; i++) {
+    for (int i = 0; i != g_unk0065dec0; i++) {
         if (NuStrICmp(g_unk0369cdc8[i], "-RelaunchMCE") == 0) {
             PcRelaunchMce = 1;
         }
@@ -2311,10 +2313,8 @@ WNDCLASSEXA *FUN_0059bd50(void) {
     return &PcWindowClass;
 }
 
-int g_unk0369cf68;
-
 void FUN_0059bd60(int value) {
-    g_unk0369cf68 = value;
+    pc_cursor_mode = value;
 }
 
 void FUN_0059bd70(int inactive) {

@@ -247,11 +247,10 @@ extern "C" {
 
         if (bolt != NULL && bolt->owner != NULL && bolt->owner->player.torpedo != NULL) {
             packet = bolt->owner->player.torpedo;
-            if (packet->target != NULL) {
+            if (bolt->owner->player.torpedo->target != NULL) {
                 NuVecSub(&delta, &packet->target->position, &bolt->position);
-                target = packet->target;
-                if (NuVecMagSqr(&delta) < target->radius * 2.0f) {
-                    SmashForce(bolt->owner, (GIZFORCE *)target, bolt, 5, -1, 0);
+                if (NuVecMagSqr(&delta) < packet->target->radius * 2.0f) {
+                    SmashForce(bolt->owner, (GIZFORCE *)packet->target, bolt, 5, -1, 0);
                 }
             }
             packet->flags = TORPEDO_USED;

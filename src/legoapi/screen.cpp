@@ -294,16 +294,9 @@ static void DrawFadeScreenWipe(void) {
                 width = 0x2800 - x;
                 position = (int)((1.0f - edge) * 10240.0f - 1024.0f);
             }
+            NuRndrGradRect2di(position - 0x10, -0x10, 0x410, 0xe10, colours, FadeMtl2);
         } else {
-            if (!(g_unk0066b3b8 > 0.0f)) {
-                colours[0] = 0x80000000;
-                colours[1] = 0;
-                colours[2] = 0x80000000;
-                colours[3] = 0;
-                x = 0;
-                width = (int)(edge * 10240.0f);
-                position = width;
-            } else {
+            if (g_unk0066b3b8 > 0.0f) {
                 colours[0] = 0;
                 colours[1] = 0x80000000;
                 colours[2] = 0;
@@ -311,9 +304,17 @@ static void DrawFadeScreenWipe(void) {
                 x = (int)((1.0f - edge) * 10240.0f);
                 width = 0x2800 - x;
                 position = (int)((1.0f - edge) * 10240.0f - 1024.0f);
+            } else {
+                colours[0] = 0x80000000;
+                colours[1] = 0;
+                colours[2] = 0x80000000;
+                colours[3] = 0;
+                x = 0;
+                width = (int)(edge * 10240.0f);
+                position = width;
             }
+            NuRndrGradRect2di(position - 0x10, -0x10, 0x410, 0xe10, colours, FadeMtl2);
         }
-        NuRndrGradRect2di(position - 0x10, -0x10, 0x410, 0xe10, colours, FadeMtl2);
     } else if ((g_unk0064e5fc & 0xc) != 0) {
         if ((g_unk0064e5fc & 4) != 0) {
             if (g_unk0066b3b8 > 0.0f) {

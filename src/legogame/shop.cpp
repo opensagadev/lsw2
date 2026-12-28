@@ -563,9 +563,9 @@ int SelectShopItem(SHOPITEM *items, int index) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
-            if (AddToCollection(id)) {
+            bought = AddToCollection(id);
+            if (bought) {
                 ++Game.completion_points;
-                bought = 1;
             }
             break;
         case SHOPITEM_HINT:

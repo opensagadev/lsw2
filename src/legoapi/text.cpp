@@ -107,10 +107,10 @@ void LoadSingleTextFile(unsigned char *path, unsigned char **buffer) {
                     length = NuStrLenW(word);
                     if (length > 0) {
                         TTab[index] = (char *)out;
-                        i = length;
-                        do {
-                            out = NuUTF8CharFromUnicode(out, *word++);
-                        } while (--i != 0);
+                        for (i = 0; i < length; ++i) {
+                            out = NuUTF8CharFromUnicode(out, *word);
+                            ++word;
+                        }
                         *out++ = '\0';
                     }
                 }
@@ -156,11 +156,10 @@ void LoadSingleTextFile(unsigned char *path, unsigned char **buffer) {
                                 *out++ = *word;
                             } else {
                                 u16 character = *word;
-
                                 out = NuUTF8CharFromUnicode(out, character);
                             }
                             ++word;
-                        } while (--i != 0);
+                        } while (--i);
                         *out++ = '\0';
                     }
                 }
@@ -261,7 +260,7 @@ extern "C" {
                 {&apitxt_CONTINUE, 714},
                 {&apitxt_NOTENOUGHSPACE, 789},
                 {&apitxt_NODATAAVAILABLE, 1252},
-                {NULL, 0},
+                {NULL},
             };
             int i;
 

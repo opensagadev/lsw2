@@ -2107,7 +2107,7 @@ address,symbol,size,ctype,unit
 0x004c0140,_FadeOut,276,,legoapi/screen.cpp
 0x004c0260,_UpdateFade,245,,legoapi/screen.cpp
 0x004c0360,_StartFadeUp,114,,legoapi/screen.cpp
-0x004c03e0,legoapi/screen.cpp:?DrawFadeScreenWipe@@YAXXZ,463,,
+0x004c03e0,legoapi/screen.cpp:?DrawFadeScreenWipe@@YAXXZ,473,,
 0x004c05c0,_DrawFade,127,,legoapi/screen.cpp
 0x004c0640,_ReleasePauseRenderRT,17,,legoapi/screen.cpp
 0x004c0660,_FUN_004c0660,182,,legoapi/screen.cpp
@@ -2226,7 +2226,7 @@ address,symbol,size,ctype,unit
 0x004ccac0,?SpeederChaseA_Panel@@YAXPAUWORLDINFO_s@@@Z,208,,legogame/speederchase.cpp
 0x004ccb90,_ObjIsTargetSpeeder,62,,legogame/speederchase.cpp
 0x004ccbd0,_SpeedersDroppedBack,44,,legogame/speederchase.cpp
-0x004ccc00,?Action_SpeederBeingChased2@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1696,,legogame/speederchase.cpp
+0x004ccc00,?Action_SpeederBeingChased2@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1716,,legogame/speederchase.cpp
 0x004cd2c0,?Action_SpeederBeingChased@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,570,,legogame/speederchase.cpp
 0x004cd500,_SpeederChaseATATInOutMul,70,,legogame/speederchase.cpp
 0x004cd550,_Spinners_Configure,1727,,legoapi/spinners.cpp
@@ -2294,7 +2294,7 @@ address,symbol,size,ctype,unit
 0x004d8bf0,_HomeNearestTorpTarget,715,,legogame/torpedo.cpp
 0x004d8ec0,_Torpedo_InitRicochet,90,,legogame/torpedo.cpp
 0x004d8f20,_Torpedo_Ricochet,404,,legogame/torpedo.cpp
-0x004d90c0,_TorpedoHitTarget,118,,legogame/torpedo.cpp
+0x004d90c0,_TorpedoHitTarget,123,,legogame/torpedo.cpp
 0x004d9140,_TorpedoCode,1987,,legogame/torpedo.cpp
 0x004d9910,_DrawTorpedos,616,,legogame/torpedo.cpp
 0x004d9b80,_CreateTurretSys,69,,legoapi/gizturret.cpp
@@ -5772,7 +5772,7 @@ address,symbol,size,ctype,unit
 0x0059a730,_NudxInput_MenuInput,5,,nu2api/nuwin32/windows.cpp
 0x0059a740,_NudxInput_SetMenuInput,13,,nu2api/nuwin32/windows.cpp
 0x0059a750,_NudxInput_SetUsageFlags,29,,nu2api/nuwin32/windows.cpp
-0x0059a770,_WindowProc@16,420,,nu2api/nuwin32/windows.cpp
+0x0059a770,_WindowProc@16,479,,nu2api/nuwin32/windows.cpp
 0x0059a950,_PCUnmaskFloatExceptions,53,,nu2api/nuwin32/windows.cpp
 0x0059a990,_SetAccessibility,377,,nu2api/nuwin32/windows.cpp
 0x0059ab10,_PcReadRegistryLanguage,448,,nu2api/nuwin32/windows.cpp
@@ -6644,6 +6644,8 @@ address,symbol,size,ctype,unit
 0x005dd0e4,__imp__InitializeCriticalSection@4,,,
 0x005dd0ec,__imp__CreateDirectoryA@8,,,
 0x005dd0f0,__imp__TerminateThread@8,,,
+0x005dd0f4,__imp__GetModuleFileNameA@12,,,
+0x005dd0f8,__imp__GetModuleHandleA@4,,,
 0x005dd0fc,__imp__VerifyVersionInfoA@16,,,
 0x005dd104,__imp__MultiByteToWideChar@24,,,
 0x005dd108,__imp__ReleaseMutex@4,,,
@@ -6679,6 +6681,9 @@ address,symbol,size,ctype,unit
 0x005dd1dc,__imp__MessageBoxA@16,,,
 0x005dd1e0,__imp__SystemParametersInfoA@16,,,
 0x005dd1e4,__imp__SetCursor@4,,,
+0x005dd1e8,__imp__DestroyWindow@4,,,
+0x005dd1ec,__imp__PostQuitMessage@4,,,
+0x005dd1f0,__imp__DefWindowProcA@16,,,
 0x005dd1f4,__imp__GetDesktopWindow@0,,,
 0x005dd1f8,__imp__GetWindowRect@8,,,
 0x005dd1fc,__imp__SendMessageA@16,,,
@@ -9151,6 +9156,8 @@ address,symbol,size,ctype,unit
 0x005eca68,??_C@_06NCENFGPH@?$CFs?4bur?$AA@,,,
 0x005eca70,??_C@_06FHNHFEIA@?$CFs?4rtl?$AA@,,,
 0x005eca77,??_C@_00CNPNBAHC@?$AA@,,,
+0x005eca78,__real@43b30000,,,
+0x005eca7c,__real@44800000,,,
 0x005eca80,__real@45608000,,,
 0x005eca84,__real@46205000,,,
 0x005eca88,??_C@_05CEEECHPI@ball4?$AA@,,,
@@ -9339,6 +9346,15 @@ address,symbol,size,ctype,unit
 0x005ed578,??_C@_07NELDANLI@J1?5HAUT?$AA@,,,
 0x005ed580,??_C@_09HONHKLLC@J1?5DROITE?$AA@,,,
 0x005ed58c,??_C@_09JKKMPEEJ@J1?5GAUCHE?$AA@,,,
+0x005ed598,??_C@_0BH@IBANEELK@stuff?2text?2english?4txt?$AA@,,,
+0x005ed5b0,??_C@_0BH@PHOMBIO@stuff?2text?2russian?4txt?$AA@,,,
+0x005ed5c8,??_C@_0BG@GCPPJEGA@stuff?2text?2polish?4txt?$AA@,,,
+0x005ed5e0,??_C@_0BI@KICNANNA@stuff?2text?2japanese?4txt?$AA@,,,
+0x005ed5f8,??_C@_0BG@EMOPDLBM@stuff?2text?2danish?4txt?$AA@,,,
+0x005ed610,??_C@_0BH@LNEALLKK@stuff?2text?2spanish?4txt?$AA@,,,
+0x005ed628,??_C@_0BH@ODFIILMJ@stuff?2text?2italian?4txt?$AA@,,,
+0x005ed640,??_C@_0BG@DEEACMAC@stuff?2text?2german?4txt?$AA@,,,
+0x005ed658,??_C@_0BG@DHFELDDM@stuff?2text?2french?4txt?$AA@,,,
 0x005ed670,??_C@_07NCNPLILN@?$CFi?4?$CF?42i?$AA@,,,
 0x005ed678,??_C@_07EKJIPIDA@?$CFi?3?$CF?42i?$AA@,,,
 0x005ed680,??_C@_0N@PMNPDFCG@?$CFi?3?$CF?42i?4?$CF?42i?$AA@,,,
@@ -9588,10 +9604,12 @@ address,symbol,size,ctype,unit
 0x005ee798,??_C@_08NBBNIPF@New?5Save?$AA@,,,
 0x005ee7bc,??_C@_0CA@DPKMBBMF@Do?5you?5want?5to?5cancel?5the?5Load?$DP?$AA@,,,
 0x005ee7dc,??_C@_0CA@LOBABKPL@Do?5you?5want?5to?5cancel?5the?5Save?$DP?$AA@,,,
+0x005ee7fc,??_C@_0BP@OCCHCGCC@Do?5you?5want?5to?5start?5the?5game?$DP?$AA@,,,
 0x005ee81c,??_C@_0CI@GFPNHIKP@Do?5you?5wish?5to?5overwrite?5previou@,,,
 0x005ee844,??_C@_0O@ECDHAIBI@Confirm?5Save?$DP?$AA@,,,
 0x005ee854,??_C@_0O@MDILADCG@Confirm?5Load?$DP?$AA@,,,
 0x005ee864,??_C@_0P@GJPOIHAC@Load?5Corrupted?$AA@,,,
+0x005ee874,??_C@_0BE@JEOJLLF@Overwriting?5data?4?4?4?$AA@,,,
 0x005ee888,??_C@_0O@CIAGOFDH@Formatting?4?4?4?$AA@,,,
 0x005ee898,??_C@_0M@BNACEGJA@Deleting?4?4?4?$AA@,,,
 0x005ee8a4,??_C@_0M@LPICDMCJ@Game?5Loaded?$AA@,,,
@@ -9599,6 +9617,7 @@ address,symbol,size,ctype,unit
 0x005ee8bc,??_C@_0M@IMBHIFMA@Delete?5Game?$AA@,,,
 0x005ee8c8,??_C@_09EOPBCAJJ@Load?5Game?$AA@,,,
 0x005ee8d4,??_C@_09IAJPBCOI@Save?5Game?$AA@,,,
+0x005ee8e0,??_C@_08LJHDLOLO@Continue?$AA@,,,
 0x005ee8ec,??_C@_08GLJJFICE@No?5Space?$AA@,,,
 0x005ee8f8,??_C@_05LGDANENA@Empty?$AA@,,,
 0x005ee900,??_C@_07FHKFELEN@Present?$AA@,,,
@@ -10441,12 +10460,14 @@ address,symbol,size,ctype,unit
 0x005f471c,nu2api/nuwin32/windows.cpp:$SG120e76ef.0,,,
 0x005f472c,nu2api/nuwin32/windows.cpp:$SG671d6588.0,,,
 0x005f4738,nu2api/nuwin32/windows.cpp:$SGb2eba932.0,,,
+0x005f4748,nu2api/nuwin32/windows.cpp:$SG1a0dbb54.1,,,
 0x005f4758,nu2api/nuwin32/windows.cpp:$SG1a0dbb54.0,,,
 0x005f4768,_CLSID_WbemLocator,16,,nu2api/nuwin32/windows.cpp
 0x005f4778,_IID_IWbemLocator,16,,nu2api/nuwin32/windows.cpp
 0x005f4788,__real@42fe0000,,,
 0x005f480c,nu2api/nuwin32/windows.cpp:$SG96e272fa.0,,,
 0x005f482c,nu2api/nuwin32/windows.cpp:$SGcdbe0c96.0,,,
+0x005f4838,nu2api/nuwin32/windows.cpp:$SG454f91a0.0,,,
 0x005f4848,nu2api/nuwin32/windows.cpp:$SG59565beb.0,,,
 0x005f4864,nu2api/nuwin32/windows.cpp:$SG7f2b8865.0,,,
 0x005f48a0,nu2api/nuwin32/windows.cpp:$SGbac4b47f.1,,,
@@ -12373,6 +12394,7 @@ address,symbol,size,ctype,unit
 0x006504a0,_apitxt_PRESENT,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504a4,_apitxt_EMPTY,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504a8,_apitxt_NOSPACE,4,,gameapi/gui/gamemenu/apimenu.c
+0x006504ac,_apitxt_CONTINUE,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504b0,_apitxt_SAVEGAME,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504b4,_apitxt_LOADGAME,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504b8,_apitxt_DELETEGAME,4,,gameapi/gui/gamemenu/apimenu.c
@@ -12380,10 +12402,12 @@ address,symbol,size,ctype,unit
 0x006504c0,_apitxt_GAMELOADED,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504c4,_apitxt_DELETING,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504c8,_apitxt_FORMATTING,4,,gameapi/gui/gamemenu/apimenu.c
+0x006504cc,_apitxt_GAMEOVERWRITING,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504d0,_apitxt_CORRUPTLOAD,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504d4,_apitxt_CONFIRMLOAD,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504d8,_apitxt_CONFIRMSAVE,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504dc,_apitxt_CONFIRMOVERWRITE,4,,gameapi/gui/gamemenu/apimenu.c
+0x006504e0,_apitxt_DOYOUWANTTOSTART,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504e4,_apitxt_DOYOUWANTTOABORT,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504e8,_apitxt_DOYOUWANTTOABORTLOAD,4,,gameapi/gui/gamemenu/apimenu.c
 0x006504f0,_apitxt_NEWSAVE,4,,gameapi/gui/gamemenu/apimenu.c
@@ -14405,7 +14429,7 @@ address,symbol,size,ctype,unit
 0x033abcf8,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_bink_sleep_owed,4,,
 0x033abcfc,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_bink_timer_ready,4,,
 0x033abd00,_pc_render_flags,,,
-0x033abd04,_g_unk033abd04,,,
+0x033abd04,_PcWindowQuit,4,,nu2api/nuwin32/windows.cpp
 0x033abd08,_pc_hinstance,,,
 0x033abd0c,?pc_hwnd@@3PAUHWND__@@A,4,,nu2api/nufmv/pc/Bink/dsplay_bink.cpp
 0x033abd10,_pc_show_command,,,
@@ -14576,7 +14600,7 @@ address,symbol,size,ctype,unit
 0x0369cf5c,_g_unk0369cf5c,,,
 0x0369cf60,?PcRelaunchMce@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0369cf64,?g_unk0369cf64@@3P6AXXZA,4,,nu2api/nuwin32/windows.cpp
-0x0369cf68,?g_unk0369cf68@@3HA,4,,nu2api/nuwin32/windows.cpp
+0x0369cf68,?pc_cursor_mode@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0369cf6c,?g_unk0369cf6c@@3HA,4,,nu2api/nuwin32/windows.cpp
 0x0369cf70,nu2api/nuwin32/windows.cpp:_g_unk0369cf70,260,,
 0x0369d078,nu2api/nuwin32/windows.cpp:_g_unk0369d078,260,,

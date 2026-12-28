@@ -179,10 +179,15 @@ void SpeederChaseA_Panel(WORLDINFO *world) {
 extern "C" {
 
     int ObjIsTargetSpeeder(GAMEOBJECT *object) {
-        if (object->id != 0x19 || WORLD->level_idx != LEVEL_SPEEDERCHASEA || object->player.rider == NULL) {
+        if (object->id != 0x19) {
             return 0;
+        } else if (WORLD->level_idx != LEVEL_SPEEDERCHASEA) {
+            return 0;
+        } else if (object->player.rider == NULL) {
+            return 0;
+        } else {
+            return object->player_index == -1;
         }
-        return object->player_index == -1;
     }
 
     int SpeedersDroppedBack(void) {
@@ -219,8 +224,8 @@ int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
             set_speedermode = 0;
             processor->action_data1 = 0;
             processor->action_timer = 0.0f;
-            speeder_hitpoints_lost = 0;
             speeder_mode_ahead_timer = 0.0f;
+            speeder_hitpoints_lost = 0;
             processor->action_data2 = object->current_hp;
         }
         if (processor->action_data1 > 4) {
@@ -285,14 +290,18 @@ int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
             if (error > 1.0f) {
                 error = 1.0f;
             }
-            error = speedervals[processor->action_data1].behind_speed * error + (1.0f - error);
+            float rest = 1.0f - error;
+            error *= speedervals[processor->action_data1].behind_speed;
+            error += rest;
             seek = speedervals[processor->action_data1].behind_seek;
         } else {
             error = error / speedervals[processor->action_data1].ahead_range;
             if (error > 1.0f) {
                 error = 1.0f;
             }
-            error = speedervals[processor->action_data1].ahead_speed * error + (1.0f - error);
+            float rest = 1.0f - error;
+            error *= speedervals[processor->action_data1].ahead_speed;
+            error += rest;
             seek = speedervals[processor->action_data1].ahead_seek;
         }
         object->run_speed_override = SeekValF(object->run_speed_override, error * base_speed, seek);
@@ -345,7 +354,8 @@ int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
                 break;
             case 1:
                 if (players_going_forward == 0) {
-                    goto reset;
+                    SpeederChase_SetMode(processor, 0);
+                    return 0;
                 }
                 if (distance < 0.0f) {
                     SpeederChase_SetMode(processor, 2);
@@ -373,7 +383,6 @@ int Action_SpeederBeingChased2(AISYS *system, AISCRIPTPROCESS *processor, AIPACK
                         }
                     }
                 } else {
-                reset:
                     SpeederChase_SetMode(processor, 0);
                     return 0;
                 }
