@@ -1980,8 +1980,8 @@ static void FUN_0048cf30(GAMEOBJECT *object, int pressed) {
                     CurrentAnim(&object->anim_packet) == object->player.context_animation) {
                     object->player.context_timer -= FRAMETIME;
                     if (object->player.context_timer <= 0.0f) {
-                        object->player.character_context = CHARACTER_CONTEXT_NONE;
                         object->player.context_timer = 0.0f;
+                        object->player.character_context = CHARACTER_CONTEXT_NONE;
                         object->player.teleport->active &= ~1;
                         done = 1;
                     }
@@ -4919,10 +4919,12 @@ extern "C" void EndForce(GAMEOBJECT *object, int unknown) {
                 index = force->config->group_index;
                 group = &WORLD->force_groups[index];
                 if (Level == 99 && (index == 15 || index == 13 || index == 11)) {
-                    animation = NuSpecialGetInstAnim(&group->forces[0]->special);
+                    force = group->forces[0];
+                    animation = NuSpecialGetInstAnim(&force->special);
                     if (animation->ltime == 128.0f && !animation->playing) {
                         for (i = 0; i < group->count; i++) {
-                            animation = NuSpecialGetInstAnim(&group->forces[i]->special);
+                            force = group->forces[i];
+                            animation = NuSpecialGetInstAnim(&force->special);
                             if (animation != NULL) {
                                 animation->ltime -= FRAMETIME;
                             }
@@ -11672,6 +11674,22 @@ void FindForcePushTarget(GAMEOBJECT *object, int pressed, int kind) {
     PlaySfx("JForcePush", &object->collision_position);
 }
 
+/* The animated matrix of a special, or that of its instance when nothing animates it. */
+static inline NUMTX *SpecialMatrix(NUHSPECIAL *special) {
+    NUINSTANIM *animation = NuSpecialGetInstAnim(special);
+    if (animation != NULL) {
+        return &animation->mtx;
+    }
+    return NuSpecialGetInstanceMtx(special);
+}
+
+static inline int UsingForce(GAMEOBJECT *object) {
+    if (object->player.unknown_e20_22) {
+        return 1;
+    }
+    return 0;
+}
+
 void ForceThrowCode(GAMEOBJECT *object, int pressed, int model) {
     ADDPART params;
     NUVEC momentum;
@@ -11685,7 +11703,7 @@ void ForceThrowCode(GAMEOBJECT *object, int pressed, int model) {
     float nearest;
     float distance;
     int i;
-    int disabled;
+    int using_force;
     if (object->player.character_context == CONTEXT_FORCE_THROW) {
         if (object->character_model->action_animations[object->player.context_animation] != NULL &&
             CurrentAnim(&object->anim_packet) != object->player.context_animation) {
@@ -11708,12 +11726,12 @@ void ForceThrowCode(GAMEOBJECT *object, int pressed, int model) {
             params = Default_ADDPART;
             params.mtx = object->player.throw_matrix;
             params.mom = &momentum;
-            params.owner = object;
             params.radius = 0.15f;
             params.collide_radius = 0.15f;
             params.gravity = gravity;
             params.hspecial = object->player.throw_special;
             params.flags = 0xc39b;
+            params.owner = object;
             params.ignore_id = object->id;
             params.owner_flags = ObjHitObj_Flags(object);
             params.CollideFn = PartCollide_3D;
@@ -11744,9 +11762,9 @@ void ForceThrowCode(GAMEOBJECT *object, int pressed, int model) {
          object->player.character_context != CONTEXT_WEAPON_IN && object->player.character_context != CONTEXT_WEAPON_OUT)) {
         return;
     }
-    disabled = object->player.unknown_e20_22;
+    using_force = UsingForce(object);
     object->player.throw_highlight = NULL;
-    if (disabled || object->player_index != -1 || !(object->character_data->model_flags & CHARACTER_MODEL_BADDIE) ||
+    if (using_force || object->player_index != -1 || !(object->character_data->model_flags & CHARACTER_MODEL_BADDIE) ||
         !object->player.pad->use_force) {
         return;
     }
@@ -11754,14 +11772,11 @@ void ForceThrowCode(GAMEOBJECT *object, int pressed, int model) {
     if (force == NULL || !(force->config->flags & 0x20) || !(force->config->flags & 8)) {
         return;
     }
-    if (force->flags & 0x103) {
+    if (object->player.gizforce_target->flags & 0x103) {
         return;
     }
     special = (force->flags & 0x104) == 0x104 ? &force->second_special : &force->special;
-    matrix = (NUMTX *)NuSpecialGetInstAnim(special);
-    if (matrix == NULL) {
-        matrix = NuSpecialGetInstanceMtx(special);
-    }
+    matrix = SpecialMatrix(special);
     object->player.throw_highlight = force;
     FUN_004a29d0(object, force);
     if (!(pressed && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) && !object->player.pad->use_force) {

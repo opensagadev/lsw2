@@ -1782,7 +1782,7 @@ address,symbol,size,ctype,unit
 0x004940c0,legogame/move.cpp:?JediLightCode@@YAXPAUGameObject_s@@@Z,1038,,
 0x004944d0,legogame/move.cpp:?LightSabreComboCode@@YAXPAUGameObject_s@@HHHH@Z,2968,,
 0x00495070,legogame/move.cpp:?SwipeCode@@YAXPAUGameObject_s@@HH@Z,712,,
-0x00495340,_EndForce,315,,legogame/move.cpp
+0x00495340,_EndForce,314,,legogame/move.cpp
 0x00495480,?ForceLightning_Origin@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,210,,legogame/move.cpp
 0x00495560,?PartImpact_ThermalDetonator@@YAXPAUPART_s@@@Z,240,,legogame/move.cpp
 0x00495650,?PartUpdate_ThermalDetonator@@YAXPAUPART_s@@@Z,94,,legogame/move.cpp
@@ -1894,7 +1894,7 @@ address,symbol,size,ctype,unit
 0x004a3b60,legogame/move.cpp:?ForceDeflectCode@@YAXPAUGameObject_s@@HH@Z,1081,,
 0x004a3fa0,legogame/move.cpp:?ForcePushCode@@YAXPAUGameObject_s@@H@Z,1809,,
 0x004a46c0,?FindForcePushTarget@@YAXPAUGameObject_s@@HH@Z,1576,,legogame/move.cpp
-0x004a4cf0,?ForceThrowCode@@YAXPAUGameObject_s@@HH@Z,1284,,legogame/move.cpp
+0x004a4cf0,?ForceThrowCode@@YAXPAUGameObject_s@@HH@Z,1285,,legogame/move.cpp
 0x004a5200,_FUN_004a5200,,,
 0x004a5200,_GameObjectStuffAfterAnimation,2818,,legogame/move.cpp
 0x004a5d10,legogame/move.cpp:?ZapCode@@YAXPAUGameObject_s@@HH@Z,1958,,
