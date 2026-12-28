@@ -1141,7 +1141,7 @@ address,symbol,size,ctype,unit
 0x0045fd10,?Action_CreateRider@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,280,,legogame/gameaiscript.cpp
 0x0045fe30,?Action_AddTorpedoPacket@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,522,,legogame/gameaiscript.cpp
 0x00460040,?Action_ThrowThermal@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,206,,legogame/gameaiscript.cpp
-0x00460110,?Action_EngageTurret@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,2010,,legogame/gameaiscript.cpp
+0x00460110,?Action_EngageTurret@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1975,,legogame/gameaiscript.cpp
 0x004608d0,?Action_UseTimeBasedUpdate@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,153,,legogame/gameaiscript.cpp
 0x00460970,?Action_WalkBackwards@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,210,,legogame/gameaiscript.cpp
 0x00460a50,?Action_ForceLightning@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,448,,legogame/gameaiscript.cpp
@@ -1503,7 +1503,7 @@ address,symbol,size,ctype,unit
 0x00478a00,_UpdateLevelLoad,882,,legogame/levels.cpp
 0x00478d80,_ConveyorCode,131,,legogame/levels.cpp
 0x00478e10,_StreamingDoorOverride,130,,legogame/levels.cpp
-0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,481,,legogame/levels.cpp
+0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,487,,legogame/levels.cpp
 0x004790c0,?MosEisleyD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479120,?DeathStarRescueB_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479180,?DeathStarRescueC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
@@ -8339,6 +8339,8 @@ address,symbol,size,ctype,unit
 0x005e653c,??_C@_0N@GJAGPKAI@clear_layer?$DN?$AA@,,,
 0x005e654c,??_C@_0L@KPCGENAH@set_layer?$DN?$AA@,,,
 0x005e6558,??_C@_07NBECNMFA@torpedo?$AA@,,,
+0x005e6560,??_C@_06GGDACGEK@turret?$AA@,,,
+0x005e6568,??_C@_08MMKEDBMK@minrange?$AA@,,,
 0x005e6574,??_C@_0BB@PGCHANHM@ForceLightningLp?$AA@,,,
 0x005e6588,??_C@_07JKCAGDMG@randxz?$DN?$AA@,,,
 0x005e6590,__real@37800000,,,

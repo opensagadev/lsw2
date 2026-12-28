@@ -6497,7 +6497,9 @@ static void StoreRoomVisibility(NUGSCN *scene) {
         room = scene->portalinfo.rooms;
         visible = RoomVisible;
         for (count = scene->portalinfo.nrooms; count != 0; count--) {
-            *visible = (room++)->is_visible;
+            // Exact, but this spelling is a guess: the original reads is_visible from the byte at 0x10, the bit field
+            // loads the whole word.
+            *visible = (*((unsigned char *)(room++) + 0x10) >> 2) & 1;
             visible++;
         }
     }
@@ -6717,9 +6719,9 @@ void TatooineE_Update(WORLDINFO *world) {
             position = *NuSpecialGetDrawPos(&LevForceObj[0]->special);
             position.y += 0.25f;
             for (count = index == 10 ? 10 : 1; count != 0; count--) {
-                velocity.x = (float)qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
-                velocity.y = (float)qrand() * (1.0f / 65535.0f) * 2.0f + 3.0f;
-                velocity.z = (float)qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
+                velocity.x = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
+                velocity.y = (qrand() * (1.0f / 65535.0f)) * 2.0f + 3.0f;
+                velocity.z = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
                 AddPickups(g_unk00646468[index].coins, 0, 0, &position, &velocity, 10.0f, -1, 0.5f, 2000000.0f, 0, 0, 1);
             }
         }

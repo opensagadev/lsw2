@@ -8677,7 +8677,9 @@ int Action_EngageTurret(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
         if (turret == NULL) {
             if (random != 0) {
                 for (j = 0; j < WORLD->turret_sys->count; ++j) {
-                    turret = &WORLD->turret_sys->turrets[(int)(NuFloatRand(&GAMERAND) * WORLD->turret_sys->count)];
+                    int index = (int)(NuFloatRand(&GAMERAND) * WORLD->turret_sys->count);
+
+                    turret = &WORLD->turret_sys->turrets[index];
                     position = GetTurretPos(turret);
                     if (((turret->flags == 0) & 0x80) && NuSpecialGetVisibilityFn(&turret->special) != 0) {
                         break;
@@ -8685,14 +8687,14 @@ int Action_EngageTurret(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
                 }
             } else {
                 for (j = 0; j < WORLD->turret_sys->count; ++j) {
-                    NUVEC *candidate = GetTurretPos(&WORLD->turret_sys->turrets[j]);
+                    GIZTURRET *nearby = &WORLD->turret_sys->turrets[j];
+                    NUVEC *candidate = GetTurretPos(nearby);
 
                     if (candidate != NULL) {
                         float distance = NuVecDistSqr(&packet->apiobj->pos, candidate, NULL);
 
-                        if (distance < nearest_distance && !WORLD->turret_sys->turrets[j].destroyed &&
-                            NuSpecialGetVisibilityFn(&WORLD->turret_sys->turrets[j].special) != 0) {
-                            turret = &WORLD->turret_sys->turrets[j];
+                        if (distance < nearest_distance && !nearby->destroyed && NuSpecialGetVisibilityFn(&nearby->special) != 0) {
+                            turret = nearby;
                             position = GetTurretPos(turret);
                             nearest_distance = distance;
                         }
@@ -8774,7 +8776,7 @@ int Action_EngageTurret(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
         return 1;
     }
     if (processor->action_timer <= 0.0f) {
-        processor->action_timer = (float)((double)(NuRandFloat() * processor->action_data5) + processor->action_data5 * 0.5f);
+        processor->action_timer = (NuRandFloat() * processor->action_data5) + (processor->action_data5 * 0.5f);
         object->player.pad->buttons_pressed |= 0x80;
         object->script_target_position = processor->action_pos;
         object->player.attack_target_position = processor->action_pos;
