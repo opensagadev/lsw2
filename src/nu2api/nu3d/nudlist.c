@@ -612,9 +612,9 @@ int NuDisplayListAddRenderScene(void) {
     int nitems;
     int i;
 
-    nsort_pris = 0;
     display_list_buffer->intaddr = (display_list_buffer->intaddr + 0xf) & ~0xf;
     buff = display_list_buffer;
+    nsort_pris = 0;
     scene = buff->voidptr;
     buff->intaddr += global_dlist_manager.nsort_pris * 4 + 4;
     for (pri = global_dlist_manager.sort_list; pri != NULL; pri = pri->sys_next) {

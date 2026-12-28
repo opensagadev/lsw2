@@ -853,7 +853,10 @@ int NuFileRead(NUFILE fh, void *data, int size) {
         }
         bytes = 0;
         datac = (char *)data;
-        while (0 < size && info->read_pos < info->file_length) {
+        while (size > 0) {
+            if (info->read_pos >= info->file_length) {
+                return bytes;
+            }
             if (info->read_pos < info->buff_start || info->read_pos >= info->buff_start + info->buff_length) {
                 if (info->read_pos != info->file_pos) {
                     NuPSFileLSeek(info->fh, info->read_pos, 0);
@@ -870,8 +873,8 @@ int NuFileRead(NUFILE fh, void *data, int size) {
             if (blocksize != 0) {
                 memcpy(datac, info->buff->data + info->read_pos - info->buff_start, blocksize);
             }
-            bytes += blocksize;
             datac += blocksize;
+            bytes += blocksize;
             size -= blocksize;
             info->read_pos += blocksize;
         }

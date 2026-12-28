@@ -567,7 +567,7 @@ static int eduicbRenderSel(EDUIMENU *menu, EDUIITEM *item, int x, int y, int w, 
     item->xp = x;
     item->yp = y;
     h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
     NuRndrRect2di(x << 4, y << 3, w << 4, h << 3, item->attr.bcol[item->highlight], uimtls[ui_bgmtl]);
     NuQFntSet(system_qfont);
     NuQFntSetColour(system_qfont, item->attr.acol[item->highlight]);
@@ -1282,8 +1282,8 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     item->yp = y;
     tx = ((EDUIITEM_TEXTUREPICK *)item)->x[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
     ty = ((EDUIITEM_TEXTUREPICK *)item)->y[((EDUIITEM_TEXTUREPICK *)item)->which] - 0.5 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    tw = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
-    th = 1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom;
+    tw = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
+    th = (1.0 / ((EDUIITEM_TEXTUREPICK *)item)->zoom);
     tx = MIN(1.0f - tw, MAX(0.0f, tx));
     ty = MIN(1.0f - th, MAX(0.0f, ty));
     for (i = 0; i < 2; i++) {
@@ -1311,7 +1311,7 @@ static int eduicbRenderTexturePick(EDUIMENU *menu, EDUIITEM *item, int x, int y,
     NuQFntPrintEx(system_qfont, (w + x * 2) << 3, yoff + (y << 3), 2, "%1.03f,%1.03f",
                   ((EDUIITEM_TEXTUREPICK *)item)->x[((EDUIITEM_TEXTUREPICK *)item)->which] * 256.0f,
                   ((EDUIITEM_TEXTUREPICK *)item)->y[((EDUIITEM_TEXTUREPICK *)item)->which] * 256.0f);
-    return h + w;
+    return (h + w);
 }
 
 /* Sets a slider's value, (optionally) showing it for a while and calling its callback. */
@@ -1558,7 +1558,7 @@ void eduiMenuRender(EDUIMENU *m) {
     NuQFntSet(system_qfont);
     NuQFntSetScale(system_qfont, 0.9f, 0.9f);
     h = (int)(NuQFntHeight(system_qfont) * 0.15625f);
-    yoff = (int)(NuQFntHeight(system_qfont) * 0.125f + NuQFntBaseline(system_qfont));
+    yoff = (int)((NuQFntHeight(system_qfont)) * 0.125f + NuQFntBaseline(system_qfont));
     if (m->title) {
         NuRndrRect2di(m->x << 4, y << 3, m->w << 4, h << 3, 0x80000000, uimtls[ui_bgmtl]);
         NuQFntSet(system_qfont);
