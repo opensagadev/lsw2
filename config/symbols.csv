@@ -308,7 +308,7 @@ address,symbol,size,ctype,unit
 0x004127a0,legogame/config.cpp:?ConfigureModelLayers@@YAHPAD0PAI@Z,148,,
 0x00412840,_RedirectTextFile,209,,legogame/config.cpp
 0x00412920,legogame/config.cpp:?ReDirectDirectoryHack@@YAHHPAD@Z,53,,
-0x00412960,_ConfigureCharacter,6753,,legogame/config.cpp
+0x00412960,_ConfigureCharacter,6746,,legogame/config.cpp
 0x004143c0,legogame/config.cpp:?FUN_004143c0@@YAXXZ,177,,
 0x00414480,_ConfigureAllCharacters,1062,,legogame/config.cpp
 0x004148b0,legogame/config.cpp:?FUN_004148b0@@YAPAUBLOWUPTYPE@@PAU1@HPAD@Z,53,,

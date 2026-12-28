@@ -122,9 +122,11 @@ extern "C" void AITriggerSetSysProcess(AITRIGGERSETSYS *system) {
                 }
             }
         }
-        int players = 1;
+        int players;
         if (player2) {
-            players++;
+            players = 2;
+        } else {
+            players = 1;
         }
         if (set->occupied && !complete) {
             count = players;

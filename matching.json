@@ -3,7 +3,7 @@
   "functions": [
     {"name": "AITriggerSetSysReset", "symbol": "_AITriggerSetSysReset", "address": "0x00401000", "units": ["src/legogame/aitrigger.cpp"], "target_size": 75, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AITriggerSetCreate", "symbol": "_AITriggerSetCreate", "address": "0x00401050", "units": ["src/legogame/aitrigger.cpp"], "target_size": 84, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "AITriggerSetSysProcess", "symbol": "_AITriggerSetSysProcess", "address": "0x004010b0", "units": ["src/legogame/aitrigger.cpp"], "target_size": 1464, "exact_match": false, "status": "different", "objdiff_percent": 98.2},
+    {"name": "AITriggerSetSysProcess", "symbol": "_AITriggerSetSysProcess", "address": "0x004010b0", "units": ["src/legogame/aitrigger.cpp"], "target_size": 1464, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_00401670", "symbol": "_FUN_00401670", "address": "0x00401670", "units": ["src/legogame/aitrigger.cpp"], "target_size": 126, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AISysGetPathPos2", "symbol": "_AISysGetPathPos2", "address": "0x004016f0", "units": ["src/legogame/aitrigger.cpp"], "target_size": 298, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AITriggerSetSysCreate", "symbol": "_AITriggerSetSysCreate", "address": "0x00401820", "units": ["src/legogame/aitrigger.cpp"], "target_size": 36, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -84,8 +84,8 @@
     {"name": "InitCables", "symbol": "_InitCables", "address": "0x004091d0", "units": ["src/legogame/cable.cpp"], "target_size": 17, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "CreateCable", "symbol": "_CreateCable", "address": "0x004091f0", "units": ["src/legogame/cable.cpp"], "target_size": 140, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_00409280", "symbol": "?FUN_00409280@@YAXPAUGameObject_s@@@Z", "address": "0x00409280", "units": ["src/legogame/cable.cpp"], "target_size": 66, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "UpdateCables", "symbol": "_UpdateCables", "address": "0x004092d0", "units": ["src/legogame/cable.cpp"], "target_size": 3560, "exact_match": false, "status": "different", "objdiff_percent": 82.0},
-    {"name": "DrawCables", "symbol": "_DrawCables", "address": "0x0040a0c0", "units": ["src/legogame/cable.cpp"], "target_size": 2185, "exact_match": false, "status": "different", "objdiff_percent": 87.1},
+    {"name": "UpdateCables", "symbol": "_UpdateCables", "address": "0x004092d0", "units": ["src/legogame/cable.cpp"], "target_size": 3560, "exact_match": false, "status": "different", "objdiff_percent": 97.1},
+    {"name": "DrawCables", "symbol": "_DrawCables", "address": "0x0040a0c0", "units": ["src/legogame/cable.cpp"], "target_size": 2185, "exact_match": false, "status": "different", "objdiff_percent": 88.0},
     {"name": "CableTargetGameObject", "symbol": "_CableTargetGameObject", "address": "0x0040a950", "units": ["src/legogame/cable.cpp"], "target_size": 414, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_0040aaf0", "symbol": "?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z", "address": "0x0040aaf0", "units": ["src/legogame/camera.cpp"], "target_size": 772, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "GameCameraMakeMiniCut", "symbol": "_GameCameraMakeMiniCut", "address": "0x0040ae00", "units": ["src/legogame/camera.cpp"], "target_size": 248, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -303,7 +303,7 @@
     {"name": "ConfigureModelLayers", "symbol": "?ConfigureModelLayers@@YAHPAD0PAI@Z", "address": "0x004127a0", "units": ["src/legogame/config.cpp"], "target_size": 148, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "RedirectTextFile", "symbol": "_RedirectTextFile", "address": "0x00412840", "units": ["src/legogame/config.cpp"], "target_size": 209, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ReDirectDirectoryHack", "symbol": "?ReDirectDirectoryHack@@YAHHPAD@Z", "address": "0x00412920", "units": ["src/legogame/config.cpp"], "target_size": 53, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "ConfigureCharacter", "symbol": "_ConfigureCharacter", "address": "0x00412960", "units": ["src/legogame/config.cpp"], "target_size": 6749, "exact_match": false, "status": "different", "objdiff_percent": 84.6},
+    {"name": "ConfigureCharacter", "symbol": "_ConfigureCharacter", "address": "0x00412960", "units": ["src/legogame/config.cpp"], "target_size": 6749, "exact_match": false, "status": "different", "objdiff_percent": 87.9},
     {"name": "FUN_004143c0", "symbol": "?FUN_004143c0@@YAXXZ", "address": "0x004143c0", "units": ["src/legogame/config.cpp"], "target_size": 177, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ConfigureAllCharacters", "symbol": "_ConfigureAllCharacters", "address": "0x00414480", "units": ["src/legogame/config.cpp"], "target_size": 1062, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004148b0", "symbol": "?FUN_004148b0@@YAPAUBLOWUPTYPE@@PAU1@HPAD@Z", "address": "0x004148b0", "units": ["src/legogame/config.cpp"], "target_size": 53, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6201,12 +6201,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1740814,
-    "exact_match_bytes": 1559694,
-    "exact_match_percent": 89.5956719098077,
-    "fuzzy_coverage_percent": 98.42856152351716,
+    "exact_match_bytes": 1561158,
+    "exact_match_percent": 89.67977049816925,
+    "fuzzy_coverage_percent": 98.47487859127972,
     "functions": 6196,
-    "exact_functions": 6059,
-    "different_functions": 111,
+    "exact_functions": 6060,
+    "different_functions": 110,
     "unwritten_functions": 26
   }
 }

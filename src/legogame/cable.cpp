@@ -96,54 +96,34 @@ extern "C" void UpdateCables(void) {
     NUVEC closest;
     NUVEC offset;
     NUVEC delta;
-    NUVEC *last_position;
-    NUVEC *next_position;
-    NUVEC *previous_position;
-    NUVEC *opposite_position;
-    NUVEC *previous_opposite_position;
     CABLE *cable;
-    GAMEOBJECT *object;
     float along0;
     float along1;
-    float ground;
-    float distance;
-    float nearest;
-    float range;
-    float remaining;
-    int grounded;
-    int release;
-    int snapped;
-    int obstructed;
-    int count;
-    int selected;
-    int last;
-    int next;
-    int previous;
-    int direction;
-    int angle;
-    int next_angle;
-    int turn;
     int index;
-    int i;
 
     cable = g_unk03735fe0;
     for (index = 0; index < MAX_CABLES; index++, cable++) {
+        int release;
+        int snapped;
+        int count;
+        int i;
+        float distance;
         if (!cable->active) {
             continue;
         }
         if (cable->released) {
-            grounded = 1;
+            int grounded = 1;
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; i++) {
-                ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
+                float ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
                 if (ground == 2000000.0f) {
                     ground = cable->points[i].y;
                 }
                 cable->velocities[i].x -= cable->velocities[i].x * cable_damping * FRAMETIME;
                 cable->velocities[i].y -= cable_gravity * FRAMETIME;
-                cable->velocities[i].z -= cable->velocities[i].z * cable_damping * FRAMETIME;
-                cable->points[i].x += cable->velocities[i].x * FRAMETIME;
-                cable->points[i].y += cable->velocities[i].y * FRAMETIME;
+                cable->velocities[i].z -= cable->velocities[i].z * (cable_damping * FRAMETIME);
+                cable->points[i].x += FRAMETIME * cable->velocities[i].x;
+                cable->points[i].y += FRAMETIME * cable->velocities[i].y;
                 cable->points[i].z += cable->velocities[i].z * FRAMETIME;
                 if (cable->points[i].y < ground) {
                     cable->points[i].y = ground;
@@ -181,9 +161,11 @@ extern "C" void UpdateCables(void) {
                 release = 1;
             } else {
                 if (cable->target->id == 0x2a) {
+                    int last;
+                    NUVEC *last_position;
                     if (cable->wrap_count == 0) {
-                        selected = 0;
-                        nearest = 1.0e9f;
+                        int selected = 0;
+                        float nearest = 1.0e9f;
                         for (i = 0; i < 4; i++) {
                             distance = NuVecDistSqr(&path[0], CABLE_LEG(cable, i), &delta);
                             if (distance < nearest) {
@@ -197,7 +179,14 @@ extern "C" void UpdateCables(void) {
                     last = cable->wrap_indices[cable->wrap_count - 1];
                     last_position = CABLE_LEG(cable, last);
                     if (cable->wrap_count > 1) {
-                        previous = cable->wrap_indices[cable->wrap_count - 2];
+                        int next;
+                        int direction;
+                        int angle;
+                        int next_angle;
+                        int turn;
+                        NUVEC *next_position;
+                        NUVEC *previous_position;
+                        int previous = cable->wrap_indices[cable->wrap_count - 2];
                         next = (last + 1) % 4;
                         if (next == previous) {
                             next = (last + 3) % 4;
@@ -207,7 +196,7 @@ extern "C" void UpdateCables(void) {
                         }
                         next_position = CABLE_LEG(cable, next);
                         previous_position = CABLE_LEG(cable, previous);
-                        NuVecSub(&delta, &path[0], last_position);
+                        NuVecSub(&delta, &path[0], CABLE_LEG(cable, last));
                         angle = NuAtan2D(delta.x, delta.z);
                         NuVecSub(&delta, next_position, last_position);
                         next_angle = NuAtan2D(delta.x, delta.z);
@@ -233,12 +222,12 @@ extern "C" void UpdateCables(void) {
                             }
                         }
                     } else {
-                        next = (last + 1) % 4;
-                        next_position = CABLE_LEG(cable, next);
-                        opposite_position = CABLE_LEG(cable, (last + 2) % 4);
-                        previous = (last + 3) % 4;
-                        previous_position = CABLE_LEG(cable, previous);
-                        previous_opposite_position = CABLE_LEG(cable, (previous + 3) % 4);
+                        int next = (last + 1) % 4;
+                        NUVEC *next_position = CABLE_LEG(cable, next);
+                        NUVEC *opposite_position = CABLE_LEG(cable, (last + 2) % 4);
+                        int previous = (last + 3) % 4;
+                        NUVEC *previous_position = CABLE_LEG(cable, previous);
+                        NUVEC *previous_opposite_position = CABLE_LEG(cable, (previous + 3) % 4);
                         if (XZLinesIntersect(&path[0], last_position, next_position, opposite_position, &along0, &along1)) {
                             cable->wrap_indices[cable->wrap_count] = next;
                             cable->wrap_count++;
@@ -258,12 +247,12 @@ extern "C" void UpdateCables(void) {
                             path[count] = *CABLE_LEG(cable, cable->wrap_indices[i]);
                             count++;
                             if (cable->target->id == 0x2a && i > 1) {
-                                offset.x = 0.0f;
-                                offset.y = (i - 1) * 0.02f;
-                                offset.z = 0.0f;
-                                NuVecMtxRotate(&offset, &offset,
+                                delta.x = 0.0f;
+                                delta.y = (i - 1) * 0.02f;
+                                delta.z = 0.0f;
+                                NuVecMtxRotate(&delta, &delta,
                                                &cable->target->player.locator_matrices[atat_locators[cable->wrap_indices[i]]]);
-                                NuVecAdd(&path[count - 1], &path[count - 1], &offset);
+                                NuVecAdd(&path[count - 1], &path[count - 1], &delta);
                             }
                         }
                     }
@@ -284,9 +273,9 @@ extern "C" void UpdateCables(void) {
                 }
             }
             if (!release) {
-                obstructed = 0;
+                int obstructed = 0;
                 for (i = 0; i < HIGHGAMEOBJECT; i++) {
-                    object = &Obj[i];
+                    GAMEOBJECT *object = &Obj[i];
                     if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
                         object->dead || (object->player.flags_e20 & 0x40) || (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                         continue;
@@ -300,8 +289,8 @@ extern "C" void UpdateCables(void) {
                     if (object == cable->source || object == cable->target) {
                         continue;
                     }
-                    nearest = NuLineToPointDistSqrEx(&path[0], &path[1], &object->collision_position, &closest);
-                    range = object->bounds_half_height + object->bounds_radius;
+                    float nearest = NuLineToPointDistSqrEx(&path[0], &path[1], &object->collision_position, &closest);
+                    float range = object->bounds_half_height + object->bounds_radius;
                     if (nearest < range * range && closest.y < object->bounds_half_height + object->collision_position.y &&
                         closest.y > object->collision_position.y - object->bounds_half_height) {
                         offset.x = object->collision_position.x - closest.x;
@@ -362,9 +351,9 @@ extern "C" void UpdateCables(void) {
                                 }
                             }
                         } else {
-                            cable->points[0] = path[0];
                             cable->max_length += FRAMETIME * cable_speed;
-                            remaining = cable->max_length;
+                            cable->points[0] = path[0];
+                            float remaining = cable->max_length;
                             cable->point_count = 1;
                             for (i = 0; i < count - 1; i++) {
                                 distance = NuVecDist(&path[i + 1], &path[i], &delta);
@@ -477,11 +466,11 @@ extern "C" void DrawCables(void) {
             for (i = 0; i < cable->point_count - 1; i++) {
                 fraction = NuFdiv(distance_along, cable->total_length);
                 vertices[0].pnt = cable->points[i];
-                vertices[0].pnt.y = fraction * height + cable->points[0].y;
+                vertices[0].pnt.y = (fraction * height) + cable->points[0].y;
                 distance_along += cable->segment_lengths[i];
                 fraction = NuFdiv(distance_along, cable->total_length);
                 vertices[1].pnt = cable->points[i + 1];
-                vertices[1].pnt.y = fraction * height + cable->points[0].y;
+                vertices[1].pnt.y = (fraction * height) + cable->points[0].y;
                 if (solid_cable) {
                     DrawRopeSingle(&vertices[0].pnt, &vertices[1].pnt, 1.0f, ropemtl, fraction, fraction, 10.0f, 5.0f);
                 } else {
@@ -501,7 +490,7 @@ extern "C" void DrawCables(void) {
                 previous = endpoint;
                 fraction = NuFdiv(distance_along + cable->segment_lengths[i], cable->total_length);
                 endpoint = cable->points[i + 1];
-                endpoint.y = fraction * height + cable->points[0].y;
+                endpoint.y = (fraction * height) + cable->points[0].y;
                 ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
                 if (ground_end == 2000000.0f) {
                     ground_end = endpoint.y;
@@ -513,7 +502,9 @@ extern "C" void DrawCables(void) {
                 cursor = previous;
                 for (along = 0.0f; along + step_length * 0.5f < cable->segment_lengths[i]; along += step_length) {
                     vertices[0].pnt = cursor;
-                    vertices[0].pnt.y -= NU_SIN_LUT_F(NuFdiv(distance_along + along, cable->total_length) * 32768.0f) * cable->slack;
+                    fraction = NuFdiv(distance_along + along, cable->total_length);
+                    fraction = NU_SIN_LUT_F(fraction * 32768.0f) * cable->slack;
+                    vertices[0].pnt.y -= fraction;
                     ground = NuFdiv(along, cable->segment_lengths[i]);
                     ground = (1.0f - ground) * ground_start + ground * ground_end + 0.05f;
                     if (vertices[0].pnt.y < ground) {

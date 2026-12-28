@@ -2314,6 +2314,7 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     int length;
     int count;
     int i;
+    int done;
     int j;
     char saved;
     char section_saved;
@@ -2573,6 +2574,7 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                 body = section + NuStrLen(start);
                 next = NuStrIStr(body, start);
                 section_end = NuStrIStr(body, end);
+                done = 0;
                 if (section_end != NULL && (next == NULL || next >= section_end)) {
                     i = ExtractConfigString(body, name, 47, 0, 0, 0);
                     if (i > 0 && body[i] == '"') {
@@ -2753,14 +2755,13 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             value++;
                             *section_end = section_saved;
                             section = section_end + NuStrLen(end);
+                            done = 1;
                         } else {
                             *section_end = section_saved;
-                            section += NuStrLen(start);
                         }
-                    } else {
-                        section += NuStrLen(start);
                     }
-                } else {
+                }
+                if (!done) {
                     section += NuStrLen(start);
                 }
                 section = NuStrIStr(section, start);
@@ -2792,10 +2793,10 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     if (!reload && g_unk00660c78 && g_unk00660c9c != NULL) {
         time = CharConfigDivide(-g_unk00660c9c->jump_speed, g_unk00660c9c->gravity);
         g_unk00660c9c->jump_duration = time + time;
-        g_unk00660c9c->jump_height = time * g_unk00660c9c->jump_speed + time * g_unk00660c9c->gravity * time * 0.5f;
+        g_unk00660c9c->jump_height = (time * g_unk00660c9c->jump_speed) + (time * g_unk00660c9c->gravity * time * 0.5f);
         time = CharConfigDivide(-g_unk00660c9c->second_jump_speed, g_unk00660c9c->gravity);
         g_unk00660c9c->second_jump_duration = time + time;
-        g_unk00660c9c->second_jump_height = time * g_unk00660c9c->second_jump_speed + time * g_unk00660c9c->gravity * time * 0.5f;
+        g_unk00660c9c->second_jump_height = (time * g_unk00660c9c->second_jump_speed) + (time * g_unk00660c9c->gravity * time * 0.5f);
     }
     g_unk00660d10 = 0;
     return redirected;
