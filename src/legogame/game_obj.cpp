@@ -1905,14 +1905,6 @@ extern "C" void ManageGameObjects(void) {
     }
 }
 
-/* A quotient that is 0 when either operand is 0. */
-static float GameObjFdiv(float numerator, float denominator) {
-    if (numerator == 0.0f || denominator == 0.0f) {
-        return 0.0f;
-    }
-    return numerator / denominator;
-}
-
 void UpdateGameObjects(void) {
     NUVEC position;
     NUVEC offset;
@@ -2041,11 +2033,13 @@ void UpdateGameObjects(void) {
             if (object->model_draw_result != 0) {
                 if ((object->flags_ef4 & 0x20) == 0 && g_unk0066b6e0[0] <= 0.0f) {
                     PlaySfx("veh_tie_by", &object->collision_position);
-                    g_unk0066b6e0[0] = (qrand() * (1.0f / 65535.0f)) * 0.5f + 0.5f;
+                    phase = qrand() * (1.0f / 65535.0f);
+                    g_unk0066b6e0[0] = (phase * 0.5f) + 0.5f;
                 }
             } else if ((object->flags_ef4 & 0x20) != 0 && g_unk0066b6e0[1] <= 0.0f) {
                 PlaySfx("veh_tie_by", &object->collision_position);
-                g_unk0066b6e0[1] = (qrand() * (1.0f / 65535.0f)) * 0.5f + 0.5f;
+                phase = qrand() * (1.0f / 65535.0f);
+                g_unk0066b6e0[1] = (phase * 0.5f) + 0.5f;
             }
         }
     }
@@ -2114,8 +2108,10 @@ void UpdateGameObjects(void) {
                 FRAMETIME = object->ai_elapsed_time;
                 TerrainPlayer(object);
                 FRAMETIME = frame_time;
+                value = object->position.y - object->start_position.y;
                 object->ai_update_position = object->position;
-                object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
+                base = object->ai_elapsed_time;
+                object->ai_vertical_velocity = value == 0.0f || base == 0.0f ? 0.0f : value / base;
             } else {
                 ResetCode(object);
                 object->position.x += object->velocity.x * FRAMETIME;
@@ -2172,12 +2168,15 @@ void UpdateGameObjects(void) {
             object->player.pre_terrain_speed = NuFsqrt(velocity->x * velocity->x + velocity->y * velocity->y + velocity->z * velocity->z);
         }
         TerrainPlayer(object);
+        value = object->position.y - object->start_position.y;
         object->ai_update_position = object->position;
-        object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
+        base = object->ai_elapsed_time;
+        object->ai_vertical_velocity = value == 0.0f || base == 0.0f ? 0.0f : value / base;
         AnimatePlayer(object);
         if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
-            object->player.post_terrain_speed = NuFsqrt(object->velocity.y * object->velocity.y + object->velocity.z * object->velocity.z +
-                                                        object->velocity.x * object->velocity.x);
+            object->player.post_terrain_speed =
+                NuFsqrt((object->velocity.y * object->velocity.y + object->velocity.z * object->velocity.z) +
+                        object->velocity.x * object->velocity.x);
         }
         if (object->player.previous_sock_position != NULL) {
             *object->player.previous_sock_position = object->sock_position;
@@ -2359,11 +2358,7 @@ void UpdateGameObjects(void) {
             } else {
                 position = object->upper_position;
             }
-            if (object->id == 0x2a) {
-                position.y += 0.35f * object->bounds_half_height;
-            } else {
-                position.y += 0.5f * object->bounds_half_height;
-            }
+            position.y += (object->id == 0x2a ? 0.35f : 0.5f) * object->bounds_half_height;
         } else {
             position.x = object->collision_position.x;
             position.y = object->bounds_half_height * 1.5f + object->collision_position.y;

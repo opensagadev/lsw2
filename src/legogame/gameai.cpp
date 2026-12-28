@@ -106,10 +106,6 @@ void GameCreatureOpponentSelection(AISYS *system, int count, APIOBJECT **objects
     APIOBJECT *baddy;
     GAMEOBJECT *baddy_object;
     i16 baddy_id;
-    u64 bit;
-    u64 goody_knows;
-    u64 baddy_knows;
-    GAMEOBJECT *owner;
     if (system == NULL || goody_count == 0) {
         return;
     }
@@ -158,9 +154,9 @@ void GameCreatureOpponentSelection(AISYS *system, int count, APIOBJECT **objects
     }
     while (budget > 0 && !complete) {
         while (system->goody_ix < goody_count && budget > 0) {
-            best_distance = 1.0e9f;
             goody = goodies[system->goody_ix];
             best_baddy = NULL;
+            best_distance = 1.0e9f;
             i = 0;
             if (baddy_count > 0) {
                 budget -= baddy_count;
@@ -317,28 +313,22 @@ void GameCreatureOpponentSelection(AISYS *system, int count, APIOBJECT **objects
     system->goody_ix = 0;
     nbaddies_can_see_players = 0;
     for (j = 0; j < goody_count; ++j) {
-        object = goodies[j];
+        goody = goodies[j];
         for (i = 0; i < baddy_count; ++i) {
             baddy = baddies[i];
-            bit = (u64)1 << baddy->objid;
-            goody_knows = bit & object->ai->knows_about;
-            if (goody_knows != 0 && (WORLD->object_sys->line_of_sight[object->objid] & bit) != 0) {
-                ((GAMEOBJECT *)object->objptr)->seen_opponents |= bit;
-            } else {
-                owner = ((GAMEOBJECT *)object->objptr);
-                if ((owner->seen_opponents & bit) != 0 && goody_knows == 0) {
-                    owner->seen_opponents &= ~bit;
-                }
+            if ((goody->ai->knows_about & ((u64)1 << baddy->objid)) &&
+                (WORLD->object_sys->line_of_sight[goody->objid] & ((u64)1 << baddy->objid))) {
+                ((GAMEOBJECT *)goody->objptr)->seen_opponents |= (u64)1 << baddy->objid;
+            } else if ((((GAMEOBJECT *)goody->objptr)->seen_opponents & ((u64)1 << baddy->objid)) &&
+                       !(goody->ai->knows_about & ((u64)1 << baddy->objid))) {
+                ((GAMEOBJECT *)goody->objptr)->seen_opponents &= ~((u64)1 << baddy->objid);
             }
-            bit = (u64)1 << object->objid;
-            baddy_knows = baddy->ai->knows_about & bit;
-            if (baddy_knows != 0 && (WORLD->object_sys->line_of_sight[baddy->objid] & bit) != 0) {
-                ((GAMEOBJECT *)baddy->objptr)->seen_opponents |= bit;
-            } else {
-                owner = ((GAMEOBJECT *)baddy->objptr);
-                if ((owner->seen_opponents & bit) != 0 && baddy_knows == 0) {
-                    owner->seen_opponents &= ~bit;
-                }
+            if ((baddy->ai->knows_about & ((u64)1 << goody->objid)) &&
+                (WORLD->object_sys->line_of_sight[baddy->objid] & ((u64)1 << goody->objid))) {
+                ((GAMEOBJECT *)baddy->objptr)->seen_opponents |= (u64)1 << goody->objid;
+            } else if ((((GAMEOBJECT *)baddy->objptr)->seen_opponents & ((u64)1 << goody->objid)) &&
+                       !(baddy->ai->knows_about & ((u64)1 << goody->objid))) {
+                ((GAMEOBJECT *)baddy->objptr)->seen_opponents &= ~((u64)1 << goody->objid);
             }
         }
     }
@@ -1571,18 +1561,18 @@ int MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *object) {
 }
 
 int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
-    GAMEOBJECT *owner = (GAMEOBJECT *)object->objptr;
     AIPATHCNX *cnx = NULL;
     int index = 0;
     AIPATHNODE *from = NULL;
     AIPATHNODE *to = NULL;
     int ready = 0;
-    unsigned int flags;
+    GAMEOBJECT *owner = (GAMEOBJECT *)object->objptr;
     unsigned int capabilities;
     NUVEC offset;
     float radius;
     float distance;
     float jump_distance;
+    float node_distance;
     GAMEOBJECT *other;
     int far_end;
     int blocked;
@@ -1590,15 +1580,15 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
     if (owner->id == 0x7f) {
         return 0;
     }
-    flags = packet->pathinfo.cnx->flags[packet->pathinfo.dir];
-    if (flags != 0 && (flags & 0x40000000) == 0) {
-        capabilities = packet->capabilities & flags;
-        if ((flags & 0x8000) != 0 && (owner->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) == 0 &&
-            owner->takeover_target == NULL && owner->player.character_context != 0x3e && (capabilities & ~0x8000) == 0) {
+    if (packet->pathinfo.cnx->flags[packet->pathinfo.dir] != 0 && (packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x40000000) == 0) {
+        capabilities = packet->capabilities & packet->pathinfo.cnx->flags[packet->pathinfo.dir];
+        if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x8000) != 0 &&
+            (owner->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) == 0 && owner->takeover_target == NULL &&
+            owner->player.character_context != 0x3e && (capabilities & ~0x8000) == 0) {
             AIScriptSetBaseScriptStateByName(&object->ai->processor, "TakeOverJump");
             return 1;
         }
-        if (capabilities == 0 || (flags & 0x98000000) != 0) {
+        if (capabilities == 0 || (packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x98000000) != 0) {
             packet->goalp = object->pos;
             packet->goalr = 0.0f;
             object->push_priority |= 0x2000;
@@ -1606,10 +1596,10 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
         } else {
             if (packet->pathinfo.onpath && (capabilities & 4) != 0) {
                 cnx = packet->pathinfo.cnx;
-                index = cnx->ix[packet->pathinfo.dir == 0];
                 from = &packet->pathinfo.path->nodes[cnx->ix[packet->pathinfo.dir]];
+                index = cnx->ix[packet->pathinfo.dir == 0];
                 to = &packet->pathinfo.path->nodes[index];
-                if ((flags & 0x800) != 0) {
+                if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x800) != 0) {
                     offset.x = to->p.x - from->p.x;
                     offset.y = 0.0f;
                     offset.z = to->p.z - from->p.z;
@@ -1649,7 +1639,9 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
                     index = cnx->ix[packet->pathinfo.dir == 0];
                     to = &packet->pathinfo.path->nodes[index];
                     distance = NuVecXZDistSqr(&object->pos, &to->p, &offset);
-                    if (!(distance < to->r2)) {
+                    if (distance < to->r2) {
+                        packet->jumpmode = 0;
+                    } else {
                         if ((cnx->flags[packet->pathinfo.dir] & 0x200) == 0 && packet->insidenodeix != index &&
                             (packet->pathinfo.path->occupied[index / 8] & (1 << (index % 8))) != 0) {
                             if (TryToTeleportToNextNode(owner, to) != 0) {
@@ -1667,8 +1659,6 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
                                 packet->jumpmode = 0;
                             }
                         }
-                    } else {
-                        packet->jumpmode = 0;
                     }
                 } else {
                     packet->jumpmode = 0;
@@ -1695,8 +1685,8 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
                         jump_distance = g_unk006457d8;
                     }
                     if ((packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0x800) != 0) {
-                        packet->stuck_dont_jump_now = 1;
                         packet->jumpmode = 1;
+                        packet->stuck_dont_jump_now = 1;
                     }
                     switch (packet->jumpmode) {
                         case 1:
@@ -1864,11 +1854,21 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
                 NuVecAdd(&packet->goalp, &packet->goalp, &offset);
                 packet->goalr = 0.0f;
                 distance = NuVecXZDistSqr(&object->pos, &packet->goalp, &offset);
-                if (!(distance < g_unk006457d4 * g_unk006457d4) ||
-                    (packet->dest_pathinfo.cnx == cnx && (far_end != 0 ? packet->dest_pathinfo.dist < 1.0f - to->r / cnx->xzdist
-                                                                       : to->r / cnx->xzdist < packet->dest_pathinfo.dist))) {
-                    packet->jumpmode = 0;
-                } else {
+                if (distance < g_unk006457d4 * g_unk006457d4) {
+                    if (packet->dest_pathinfo.cnx == cnx) {
+                        node_distance = to->r / cnx->xzdist;
+                        if (far_end != 0) {
+                            if (packet->dest_pathinfo.dist < 1.0f - node_distance) {
+                                packet->jumpmode = 0;
+                                object->push_priority |= 0x2000;
+                                return 1;
+                            }
+                        } else if (packet->dest_pathinfo.dist > node_distance) {
+                            packet->jumpmode = 0;
+                            object->push_priority |= 0x2000;
+                            return 1;
+                        }
+                    }
                     if (packet->pathinfo.dir == far_end) {
                         return 0;
                     }
@@ -1884,6 +1884,8 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
                             }
                             break;
                     }
+                } else {
+                    packet->jumpmode = 0;
                 }
                 object->push_priority |= 0x2000;
                 return 1;
@@ -1966,7 +1968,9 @@ int PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *object, int ground) {
     }
     if (packet->can_teleport && !owner->tag_disabled && drop_back_in_timer > 0.0f &&
         (packet->pathinfo.cnx->flags[packet->pathinfo.dir] & 0xd8000000) == 0) {
-        TryToTeleportToNextNode(owner, &packet->pathinfo.path->nodes[packet->pathinfo.cnx->ix[packet->pathinfo.dir == 0]]);
+        if (TryToTeleportToNextNode(owner, &packet->pathinfo.path->nodes[packet->pathinfo.cnx->ix[packet->pathinfo.dir == 0]]) != 0) {
+            return 0;
+        }
     }
     return 0;
 }

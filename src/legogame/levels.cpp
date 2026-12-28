@@ -758,7 +758,7 @@ static int FUN_00468f90(int character) {
 extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area, int level, int unknown) {
     int characters[2];
     i16 minikits[CHARCOUNT + 1];
-    unsigned char flags;
+
     i16 *extra;
     int index;
     int id;
@@ -767,22 +767,25 @@ extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area
     g_unk03707524 = 0;
     g_unk03707760 = 0;
     if (character_1 == -1) {
-        character_1 = -1;
         character_2 = -1;
+        character_1 = -1;
     }
     characters[0] = character_1;
     characters[1] = character_2;
     if (GAMEDEMO != 0) {
         CollectDemoCharacters();
     }
-    flags = AData[area].flags;
-    if ((flags & 5) == 5) {
+    if ((AData[area].flags & 5) == 5) {
         for (index = 0; index < 2; index++) {
             if (characters[index] != -1) {
                 FUN_00468f90(characters[index]);
             }
         }
-        GetMiniKitIDs(makefreeplaymodellist, minikits, NULL, NULL, NULL);
+        if (makefreeplaymodellist != 0) {
+            GetMiniKitIDs(1, minikits, NULL, NULL, NULL);
+        } else {
+            GetMiniKitIDs(0, minikits, NULL, NULL, NULL);
+        }
         for (index = 0; minikits[index] != -1; index++) {
             FUN_00468f90(minikits[index]);
         }
@@ -794,16 +797,16 @@ extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area
         FUN_00468f90(0xa2);
         FUN_00468f90(0xa3);
         FreePlayPlayers[0] = 0xa2;
+        FreePlayPlayers[1] = 0xa3;
         FreePlayCharacterCount = 2;
-        FreePlayPlayers[1] = FreePlayPlayers[0];
         FreePlayPlayers[2] = -1;
     } else {
         for (index = 0; index < 2; index++) {
-            id = characters[index];
-            if (id == -1 && Player[index] != NULL) {
-                id = Player[index]->id;
+            if (characters[index] != -1) {
+                FUN_00468f90(characters[index]);
+            } else if (Player[index] != NULL) {
+                FUN_00468f90(Player[index]->id);
             }
-            FUN_00468f90(id);
         }
         if (g_unk0066a258 != 0 || FreePlayCharacterCount == 1) {
             FreePlayPlayers[1] = FreePlayPlayers[0];
@@ -813,13 +816,12 @@ extern "C" void MakeFreePlayModelList(int character_1, int character_2, int area
         }
     }
     if (area != -1 && AData[area].free_play_characters != NULL) {
-        for (extra = AData[area].free_play_characters; *extra != -1; extra++) {
+        for (extra = AData[area].free_play_characters; *extra != -1; extra++, g_unk03707524++) {
             FUN_00468f90(*extra);
-            g_unk03707524++;
         }
     }
-    if ((flags & 1) != 0) {
-        if ((flags & 4) != 0) {
+    if ((AData[area].flags & 1) != 0) {
+        if ((AData[area].flags & 4) != 0) {
             if (FreePlayPlayers[1] == -1 || (CDataList[FreePlayPlayers[1]].model_flags & CHARACTER_MODEL_MINIKIT) == 0) {
                 FreePlayPlayers[1] = FreePlayPlayers[0];
             }
@@ -4787,11 +4789,11 @@ void DeathStar2BattleD_AlwaysUpdate(WORLDINFO *world) {
 
 /* The floor that the Emperor electrifies: its parts, the routes on it, and if the routes are open. */
 static NUHSPECIAL *hspecial_efloor;
-static int EmperorFloorRouteOn;
+int EmperorFloorRouteOn;
 static float EmperorFloorRadius = 0.35f;
 static float EmperorFloorJitter = 0.2f;
 static float EmperorFloorPush = 0.2f;
-static float EmperorFloorSafeXMinimum = 1.5f;
+float EmperorFloorSafeXMinimum = 1.5f;
 
 void EmperorA_Init(WORLDINFO *world) {
     g_unk0066a2a0 = 1;
@@ -4857,7 +4859,6 @@ void EmperorA_Reset(WORLDINFO *world) {
 
 void EmperorA_Update(WORLDINFO *world) {
     NUINSTANIM *animation;
-    GAMEOBJECT *object;
     NUVEC *position;
     NUVEC floor_end;
     NUVEC player_end;
@@ -4865,7 +4866,6 @@ void EmperorA_Update(WORLDINFO *world) {
     float dx;
     float dz;
     float height;
-    float random;
     float distance;
     int floor_active;
     int changed;
@@ -4897,11 +4897,10 @@ void EmperorA_Update(WORLDINFO *world) {
             }
         }
     }
-    if (Player[0]->player.character_context == 0x44) {
-        Player[0]->player.character_context = -1;
-    }
-    if (Player[1]->player.character_context == 0x44) {
-        Player[1]->player.character_context = -1;
+    for (index = 0; index < 2; index++) {
+        if (Player[index]->player.character_context == 0x44) {
+            Player[index]->player.character_context = -1;
+        }
     }
     if (Player[1]->player.character_context == 0x44) {
         Player[1]->player.character_context = -1;
@@ -4955,12 +4954,9 @@ void EmperorA_Update(WORLDINFO *world) {
                                     }
                                     player_end.x = Player[index]->collision_position.x;
                                     height = Player[index]->upper_position.y - Player[index]->lower_position.y;
-                                    random = qrand() * (1.0f / 65535.0f);
-                                    random *= height;
-                                    object = Player[index];
-                                    random = random * 0.5f + height * 0.25f;
-                                    player_end.y = random + object->lower_position.y;
-                                    player_end.z = object->collision_position.z;
+                                    player_end.y = Player[index]->lower_position.y +
+                                                   (((qrand() * (1.0f / 65535.0f)) * height) * 0.5f + height * 0.25f);
+                                    player_end.z = Player[index]->collision_position.z;
                                     distance = NuVecDist(&player_end, &floor_end, &delta);
                                     NuLgtLaser(g_unk0066abd8, g_unk0064ceec, g_unk0064cef0, g_unk0064cef4, &floor_end, &delta, 0xff808040,
                                                g_unk0064cef8, distance);
@@ -4973,19 +4969,14 @@ void EmperorA_Update(WORLDINFO *world) {
                 }
             }
             if (floor_active != 0) {
-                if (!Player[0]->dead && Player[0]->invulnerable_timer <= 0.0f &&
-                    (((u64)1 << Player[0]->object_id) & LevArea[0]->checks) != 0 &&
-                    Player[0]->collision_position.x < EmperorFloorSafeXMinimum) {
-                    Player[0]->flags_ef0 |= 0x80000000;
-                    Player[0]->last_safe_position.x = EmperorFloorSafeXMinimum;
-                    Player[0]->respawn_position.x = EmperorFloorSafeXMinimum;
-                }
-                if (!Player[1]->dead && Player[1]->invulnerable_timer <= 0.0f &&
-                    (((u64)1 << Player[1]->object_id) & LevArea[0]->checks) != 0 &&
-                    Player[1]->collision_position.x < EmperorFloorSafeXMinimum) {
-                    Player[1]->flags_ef0 |= 0x80000000;
-                    Player[1]->last_safe_position.x = EmperorFloorSafeXMinimum;
-                    Player[1]->respawn_position.x = EmperorFloorSafeXMinimum;
+                for (index = 0; index < 2; index++) {
+                    if (!Player[index]->dead && Player[index]->invulnerable_timer <= 0.0f &&
+                        (((u64)1 << Player[index]->object_id) & LevArea[0]->checks) != 0 &&
+                        Player[index]->collision_position.x < EmperorFloorSafeXMinimum) {
+                        Player[index]->flags_ef0 |= 0x80000000;
+                        Player[index]->last_safe_position.x = EmperorFloorSafeXMinimum;
+                        Player[index]->respawn_position.x = EmperorFloorSafeXMinimum;
+                    }
                 }
             }
             break;
@@ -5053,7 +5044,9 @@ void EmperorA_Update(WORLDINFO *world) {
     for (index = 5; index < 9; index++) {
         animation = NuSpecialGetInstAnim(&LevHSpecial[index + 2]);
         if (animation != NULL) {
-            if (NuAnimEndFrameOld(world->current_gscn->instanimdata[animation->anim_ix]) <= animation->ltime && LevFlag[index] == 0) {
+            NUANIMDATA *data = world->current_gscn->instanimdata[animation->anim_ix];
+            float time = animation->ltime;
+            if (NuAnimEndFrameOld(data) <= time && LevFlag[index] == 0) {
                 PlaySfx("env_padlight_on", NuSpecialGetDrawPos(&LevHSpecial[index + 2]));
                 LevFlag[index] = 1;
             } else if (animation->ltime == 1.0f) {
@@ -5837,7 +5830,7 @@ extern "C" {
     extern int waiting_for_level;
     extern int AreaDataLoaded;
     extern int loadareadata_loadlevel;
-    extern int loadareacharacters_loadedlevel;
+    extern int g_unk0066a340;
     void GameLoadCharacterModels(APICHARACTERMODELLIST *list, int area, int unknown);
     void LoadCharacterScene_Area(int id, CHARSCENE *scene);
 
@@ -5866,7 +5859,7 @@ extern "C" {
     extern float RenderBackdropBottomG;
     extern float RenderBackdropBottomB;
     extern int g_unk0370640c;
-    extern int g_unk00641be0[2];
+    extern int g_unk0066b3c0;
     int PCProcessMessages(void);
     void PCCheckDevice(void);
     void ReadPads(void);
@@ -5877,7 +5870,6 @@ extern "C" {
 
 extern char *debris_name[];
 extern "C" int g_unk0066b3e0;
-extern int g_unk0066b3c0;
 extern struct nusound_filename_info_s *g_unk03700444;
 extern ICONLIST g_unk03713550[3];
 
@@ -6218,7 +6210,7 @@ void LoadAreaCharacters(void) {
     g_unk0066b3e8 = 0;
     g_unk0066b3ec = 0;
     loadareadata_loadlevel = 0;
-    loadareacharacters_loadedlevel = 0;
+    g_unk0066a340 = 0;
     if ((g_unk0066a394 == 0 && g_unk0064c8e0 != 0 && Area != -1 && Area != g_unk03707784 && !(AData[Area].flags & 2) &&
          new_level_from_menu == 0 && (g_unk03707784 == 0x1c || (GAMEDEMO != 0 && (LastLData == 0xb1 || LastLData == 0xb3)))) ||
         (!(AData[Area].flags & 2) && !(BonusArea != 0 && (LDataList[LastLData].flags & LEVEL_STATUS) && Area == g_unk03707784) &&
@@ -6327,7 +6319,7 @@ void LoadAreaCharacters(void) {
         SoundKillAll();
         SetMusicVolume(music_volume);
         if (loadareadata_loadlevel != 0) {
-            loadareacharacters_loadedlevel = 1;
+            g_unk0066a340 = 1;
             loadareadata_loadlevel = 0;
         }
     } else {
@@ -6340,9 +6332,9 @@ void LoadAreaCharacters(void) {
         LoadAreaData(NULL);
         MainRenderTime = 1.0f;
         if (Level == LEVEL_MAP) {
-            list[0].character = g_unk00641be0[0];
+            list[0].character = PlayerID[0];
             list[0].load = 1;
-            list[1].character = g_unk00641be0[1];
+            list[1].character = PlayerID[1];
             list[1].load = 1;
             list[2].character = -1;
             LoadIconScenes(list, 0);

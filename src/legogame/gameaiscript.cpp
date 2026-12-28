@@ -5896,7 +5896,6 @@ int Action_CnxController(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
             char *match;
             unsigned int *flag_target;
             int is_on;
-            char *value;
             if (NuStrIStr(params[index], "on_frames") != NULL) {
                 continue;
             }
@@ -5954,11 +5953,11 @@ int Action_CnxController(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
                 if (NuStrIStr(params[index], "on_flag") != NULL) {
                     is_on = 1;
                     flag_target = &on_flags;
-                    value = match + 8;
+                    match += 8;
                 } else {
                     is_on = 0;
                     flag_target = &off_flags;
-                    value = match + 9;
+                    match += 9;
                 }
                 if (NuStrIStr(params[index], "OBSTACLE_OPEN") != NULL) {
                     if (is_on) {
@@ -5973,7 +5972,7 @@ int Action_CnxController(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
                         off_obstacle_open = 0;
                     }
                 } else {
-                    *flag_target |= ParseAIPathCnxFlag(value);
+                    *flag_target |= ParseAIPathCnxFlag(match);
                 }
             }
         }

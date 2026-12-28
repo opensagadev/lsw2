@@ -754,7 +754,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2417,,legogame/game_obj.cpp
-0x00443f80,_UpdateGameObjects,6141,,legogame/game_obj.cpp
+0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -767,7 +767,7 @@ address,symbol,size,ctype,unit
 0x00447ee0,_SpawnCreatureFromCrate,349,,legogame/game_obj.cpp
 0x00448040,legogame/gameai.cpp:?CanSeeOrHearOpponent@@YAHPAUAPIOBJECT_s@@0M_KMM@Z,231,,
 0x00448130,_AlertSurroundingCreatures,51,,legogame/gameai.cpp
-0x00448170,?GameCreatureOpponentSelection@@YAXPAUAISYS_s@@HPAPAUAPIOBJECT_s@@H1H1_KM@Z,3854,,legogame/gameai.cpp
+0x00448170,?GameCreatureOpponentSelection@@YAXPAUAISYS_s@@HPAPAUAPIOBJECT_s@@H1H1_KM@Z,3839,,legogame/gameai.cpp
 0x00449070,_MakeBaddiesForgetAboutParty,1067,,legogame/gameai.cpp
 0x004494a0,_CanFightLikeAJedi,59,,legogame/gameai.cpp
 0x004494e0,legogame/gameai.cpp:?TestWalkAround@@YAXPAUAPIOBJECT_s@@0PAUnuvec_s@@M@Z,266,,
@@ -795,7 +795,7 @@ address,symbol,size,ctype,unit
 0x0044b870,_GameFindAlternativeSpecialObject,200,,legogame/gameai.cpp
 0x0044b940,legogame/gameai.cpp:?TryToTeleportToNextNode@@YAHPAUGameObject_s@@PAUAIPATHNODE_s@@@Z,433,,
 0x0044bb00,_MidSpecialMove,996,,legogame/gameai.cpp
-0x0044bef0,_PreparingForSpecialMove,4168,,legogame/gameai.cpp
+0x0044bef0,_PreparingForSpecialMove,4088,,legogame/gameai.cpp
 0x0044cef0,_AIPathCnxControlSysReset,104,,legogame/gameai.cpp
 0x0044cf60,_AIPathCnxControllerCreate,407,,legogame/gameai.cpp
 0x0044d100,_AIPathCnxControllerSetOnRange,244,,legogame/gameai.cpp
@@ -1066,7 +1066,7 @@ address,symbol,size,ctype,unit
 0x0045a1c0,?Action_DisableNarrowSocks@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,62,,legogame/gameaiscript.cpp
 0x0045a200,?Action_CycleCharacter@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,614,,legogame/gameaiscript.cpp
 0x0045a470,legogame/gameaiscript.cpp:?ParseAIPathCnxFlag@@YAIPAD@Z,365,,
-0x0045a5e0,?Action_CnxController@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1185,,legogame/gameaiscript.cpp
+0x0045a5e0,?Action_CnxController@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,1202,,legogame/gameaiscript.cpp
 0x0045aaa0,?Action_SetPath@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,383,,legogame/gameaiscript.cpp
 0x0045ac20,?Action_GoToLevelPath@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,348,,legogame/gameaiscript.cpp
 0x0045ad80,?Action_MoveAwayFromLastAttacker@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,255,,legogame/gameaiscript.cpp
@@ -1268,7 +1268,7 @@ address,symbol,size,ctype,unit
 0x00468db0,_GetVehicleIDs,162,,legogame/levels.cpp
 0x00468e60,_GetMiniKitIDs,297,,legogame/levels.cpp
 0x00468f90,legogame/levels.cpp:?FUN_00468f90@@YAHH@Z,100,,
-0x00469000,_MakeFreePlayModelList,1041,,legogame/levels.cpp
+0x00469000,_MakeFreePlayModelList,1196,,legogame/levels.cpp
 0x004694b0,_FindStatusLevel,60,,legogame/levels.cpp
 0x004694f0,_GoToNewLevel,34,,legogame/levels.cpp
 0x00469520,legogame/levels.cpp:?FUN_00469520@@YAHHH@Z,47,,
@@ -1456,7 +1456,7 @@ address,symbol,size,ctype,unit
 0x00474460,?DeathStar2BattleD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,20,,legogame/levels.cpp
 0x00474480,?EmperorA_Init@@YAXPAUWORLDINFO_s@@@Z,552,,legogame/levels.cpp
 0x004746b0,?EmperorA_Reset@@YAXPAUWORLDINFO_s@@@Z,582,,legogame/levels.cpp
-0x00474900,?EmperorA_Update@@YAXPAUWORLDINFO_s@@@Z,2927,,legogame/levels.cpp
+0x00474900,?EmperorA_Update@@YAXPAUWORLDINFO_s@@@Z,2911,,legogame/levels.cpp
 0x00475460,?EmperorA_Panel@@YAXPAUWORLDINFO_s@@@Z,48,,legogame/levels.cpp
 0x00475490,?BonusA_Init@@YAXPAUWORLDINFO_s@@@Z,528,,legogame/levels.cpp
 0x004756a0,?BonusA_Update@@YAXPAUWORLDINFO_s@@@Z,597,,legogame/levels.cpp
@@ -8044,6 +8044,7 @@ address,symbol,size,ctype,unit
 0x005e459c,??_C@_08HFIJCLPO@player_2?$AA@,,,
 0x005e45a8,??_C@_06BALNJMNP@player?$AA@,,,
 0x005e45b0,??_C@_04KCANNCK@LEGO?$AA@,,,
+0x005e45b8,??_C@_0N@BLJGLADP@TakeOverJump?$AA@,,,
 0x005e45c8,??_C@_05KOHFLOFG@Level?$AA@,,,
 0x005e45d0,??_C@_07PPCPOAIE@Level?$CFd?$AA@,,,
 0x005e4878,??_C@_0N@LOOMLHEN@FollowPlayer?$AA@,,,
@@ -8229,8 +8230,21 @@ address,symbol,size,ctype,unit
 0x005e604c,??_C@_09KAKHFHLD@R2D2GLIDE?$AA@,,,
 0x005e6058,??_C@_07LAGNLOHJ@DBLJUMP?$AA@,,,
 0x005e6060,??_C@_04BFLEPEFN@JUMP?$AA@,,,
+0x005e6068,??_C@_09CAOOIMME@lastframe?$AA@,,,
+0x005e6074,??_C@_0M@LNFACPKO@lastframe?91?$AA@,,,
 0x005e6080,??_C@_02LBCDJBAJ@to?$AA@,,,
+0x005e6084,??_C@_0BA@NHDLJHFH@OBSTACLE_CLOSED?$AA@,,,
+0x005e6094,??_C@_0O@GNIBEOBN@OBSTACLE_OPEN?$AA@,,,
+0x005e60a4,??_C@_08JNDNFJME@off_flag?$AA@,,,
+0x005e60b0,??_C@_07LBGMIJDK@on_flag?$AA@,,,
 0x005e60b8,??_C@_08JHCFMDI@bothways?$AA@,,,
+0x005e60c4,??_C@_0N@EHGMMPJE@CheckVisible?$AA@,,,
+0x005e60d4,??_C@_09EKHDEEGC@pathname?$DN?$AA@,,,
+0x005e60e0,??_C@_0M@HGFGLNE@fakeanimid?$DN?$AA@,,,
+0x005e60ec,??_C@_08PNEHPKKG@buildit?$DN?$AA@,,,
+0x005e60f8,??_C@_09EJLELPDA@cutscene?$DN?$AA@,,,
+0x005e6104,??_C@_04JMDINBLO@obj?$DN?$AA@,,,
+0x005e610c,??_C@_09KNKCPEOA@on_frames?$AA@,,,
 0x005e6118,??_C@_04LNEJFJGI@path?$AA@,,,
 0x005e6120,??_C@_0P@JDOPCLCL@path?$DNLevelPath?$AA@,,,
 0x005e6130,??_C@_04POCOPAPC@face?$AA@,,,
@@ -11975,6 +11989,7 @@ address,symbol,size,ctype,unit
 0x006466c4,legogame/levels.cpp:_EmperorFloorRadius,4,,
 0x006466c8,legogame/levels.cpp:_EmperorFloorJitter,4,,
 0x006466cc,legogame/levels.cpp:_EmperorFloorPush,4,,
+0x006466d0,?EmperorFloorSafeXMinimum@@3MA,4,,legogame/levels.cpp
 0x006466f8,_LDataList,,,
 0x0064bb58,_Level,,,
 0x0064bb5c,_new_level,,,
@@ -13276,6 +13291,7 @@ address,symbol,size,ctype,unit
 0x0066a288,legogame/levels.cpp:_g_unk0066a288,4,,
 0x0066a290,legogame/levels.cpp:_g_unk0066a290,8,,
 0x0066a298,legogame/levels.cpp:_hspecial_efloor,4,,
+0x0066a29c,?EmperorFloorRouteOn@@3HA,4,,legogame/levels.cpp
 0x0066a2a0,_g_unk0066a2a0,,,
 0x0066a2a8,legogame/levels.cpp:_g_unk0066a2a8,1,,
 0x0066a2ac,_g_unk0066a2ac,,,
