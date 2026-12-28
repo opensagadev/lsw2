@@ -405,11 +405,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
     float height = (object->character_data->top + object->character_data->bottom) * object->character_data->model_scale * 0.5f;
 
     if (object->dead || object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
-        if (object->dead) {
-            *position = object->position;
-        } else {
-            *position = object->previous_position;
-        }
+        *position = object->dead ? object->position : object->previous_position;
         position->y += height;
         if (VehicleArea && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && object->invulnerable_timer > 0.0f) {
             float blend = 1.0f - object->invulnerable_timer * 0.5f;
@@ -1197,7 +1193,7 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
             }
             position = g_unk0063c0fc.target;
             target = g_unk0063c0fc.target;
-            target.y = (target.y + g_unk0063c0fc.unknown_18);
+            target.y += g_unk0063c0fc.unknown_18;
             NuVecRotateX(&direction, &v001, g_unk0063c0fc.pitch);
             NuVecRotateY(&direction, &direction, g_unk0063c0fc.yaw);
             position.x += g_unk0063c0fc.distance * direction.x;

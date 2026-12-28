@@ -90,7 +90,7 @@ address,symbol,size,ctype,unit
 0x004091f0,_CreateCable,140,,legogame/cable.cpp
 0x00409280,legogame/cable.cpp:?FUN_00409280@@YAXPAUGameObject_s@@@Z,66,,
 0x004092d0,_UpdateCables,3561,,legogame/cable.cpp
-0x0040a0c0,_DrawCables,2195,,legogame/cable.cpp
+0x0040a0c0,_DrawCables,2188,,legogame/cable.cpp
 0x0040a950,_CableTargetGameObject,414,,legogame/cable.cpp
 0x0040aaf0,legogame/camera.cpp:?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z,756,,
 0x0040ae00,_GameCameraMakeMiniCut,248,,legogame/camera.cpp
@@ -101,7 +101,7 @@ address,symbol,size,ctype,unit
 0x0040b2c0,_GameCam_Judder,280,,legogame/camera.cpp
 0x0040b3e0,_GameCam_Blend,256,,legogame/camera.cpp
 0x0040b4e0,legogame/camera.cpp:?PerspectMidPoint@@YAXPAUnuvec_s@@000@Z,85,,
-0x0040b540,legogame/camera.cpp:?PlayerCamPos@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,1191,,
+0x0040b540,legogame/camera.cpp:?PlayerCamPos@@YAXPAUGameObject_s@@PAUnuvec_s@@1@Z,1175,,
 0x0040b9f0,legogame/camera.cpp:?MakePlayPlane@@YAXPAUPLAYPLANE_s@@PAUnuvec_s@@111@Z,126,,
 0x0040ba70,_FUN_0040ba70,419,,legogame/camera.cpp
 0x0040bc20,_ViewCamSetActive,75,,legogame/camera.cpp

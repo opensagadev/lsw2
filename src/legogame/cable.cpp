@@ -443,7 +443,7 @@ extern "C" void DrawCables(void) {
     float subdivisions;
     float ground_start;
     float ground_end;
-    float phase;
+    float ground;
     float count;
     float step_length;
     float along;
@@ -451,7 +451,7 @@ extern "C" void DrawCables(void) {
     int i;
 
     nsegments_drawn = 0;
-    vertices[0].diffuse = vertices[1].diffuse = ExtrasCheats[4].on ? 0xff103f10 : 0xff000000;
+    vertices[1].diffuse = vertices[0].diffuse = ExtrasCheats[4].on ? 0xff103f10 : 0xff000000;
     cable = g_unk03735fe0;
     for (index = 0; index < MAX_CABLES; index++, cable++) {
         if (!cable->active) {
@@ -460,7 +460,7 @@ extern "C" void DrawCables(void) {
         distance_along = 0.0f;
         height = cable->points[cable->point_count - 1].y - cable->points[0].y;
         if (cable->released) {
-            cable->slack += slack_factor * FRAMETIME * cable_slack;
+            cable->slack += cable_slack * FRAMETIME * slack_factor;
             if (cable->slack > cable_slack) {
                 cable->slack = cable_slack;
             }
@@ -514,26 +514,26 @@ extern "C" void DrawCables(void) {
                 for (along = 0.0f; along + step_length * 0.5f < cable->segment_lengths[i]; along += step_length) {
                     vertices[0].pnt = cursor;
                     vertices[0].pnt.y -= NU_SIN_LUT_F(NuFdiv(distance_along + along, cable->total_length) * 32768.0f) * cable->slack;
-                    fraction = NuFdiv(along, cable->segment_lengths[i]);
-                    fraction = (1.0f - fraction) * ground_start + fraction * ground_end + 0.05f;
-                    if (vertices[0].pnt.y < fraction) {
-                        vertices[0].pnt.y = fraction;
+                    ground = NuFdiv(along, cable->segment_lengths[i]);
+                    ground = (1.0f - ground) * ground_start + ground * ground_end + 0.05f;
+                    if (vertices[0].pnt.y < ground) {
+                        vertices[0].pnt.y = ground;
                     }
                     NuVecAdd(&cursor, &cursor, &step);
                     vertices[1].pnt = cursor;
-                    phase = NuFdiv(distance_along + along + step_length, cable->total_length);
-                    if (phase > 1.0f) {
-                        phase = 1.0f;
+                    fraction = NuFdiv(distance_along + along + step_length, cable->total_length);
+                    if (fraction > 1.0f) {
+                        fraction = 1.0f;
                     }
-                    phase = NU_SIN_LUT_F(phase * 32768.0f) * cable->slack;
-                    vertices[1].pnt.y -= phase;
-                    fraction = NuFdiv(along + step_length, cable->segment_lengths[i]);
-                    fraction = (1.0f - fraction) * ground_start + fraction * ground_end + 0.05f;
-                    if (vertices[1].pnt.y < fraction) {
-                        vertices[1].pnt.y = fraction;
+                    fraction = NU_SIN_LUT_F(fraction * 32768.0f) * cable->slack;
+                    vertices[1].pnt.y -= fraction;
+                    ground = NuFdiv(along + step_length, cable->segment_lengths[i]);
+                    ground = (1.0f - ground) * ground_start + ground * ground_end + 0.05f;
+                    if (vertices[1].pnt.y < ground) {
+                        vertices[1].pnt.y = ground;
                     }
                     if (solid_cable) {
-                        DrawRopeSingle(&vertices[0].pnt, &vertices[1].pnt, 1.0f, ropemtl, phase, phase, 10.0f, 5.0f);
+                        DrawRopeSingle(&vertices[0].pnt, &vertices[1].pnt, 1.0f, ropemtl, fraction, fraction, 10.0f, 5.0f);
                     } else {
                         NuRndrLine3d(vertices, g_unk037106f0, NULL);
                     }
