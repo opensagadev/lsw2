@@ -55,7 +55,7 @@ extern "C" {
     void ThermalDetonate(NUVEC *position);
     int TerrainPlatId(void);
     extern NUHSPECIAL LevHSpecial[];
-    extern BOLT *g_unk00669ac8; /* the bolt that ObjHitObj is called for */
+    extern BOLT *objhitobj_bolt; /* the bolt that ObjHitObj is called for */
     extern int g_unk006620bc;
     extern int g_unk00660c48;   /* the next AddBolt does not add the speed of the owner */
     extern int g_unk03737330;   /* the sound of the last bolt */
@@ -357,7 +357,7 @@ static int BoltHitGameObject(BOLT *bolt, GAMEOBJECT *object, NUVEC *points, floa
             if (!(bolt->owner && (bolt->owner->flags_1fc & APIOBJECT_FLAG_IN_USE) &&
                   !(real && (real->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) && (bolt->owner->flags_1f8 & APIOBJECT_SIDE_BADDIE) &&
                   (bolt->owner->flags_1f8 & APIOBJECT_SIDE_BADDIE) == (target->flags_1f8 & APIOBJECT_SIDE_BADDIE))) {
-                g_unk00669ac8 = bolt;
+                objhitobj_bolt = bolt;
                 if (object->id == 0xa0 && bolt->type_id == 0x1a) {
                     ObjHitObj(bolt->owner, object, -1, bolt->hit_flags);
                 } else {

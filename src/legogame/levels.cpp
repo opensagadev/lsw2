@@ -1548,11 +1548,11 @@ void TatooineBInit(WORLDINFO *world) {
         sprintf(name, "gateopen_t%d", i);
         NuSpecialFind(world->current_gscn, &LevHSpecial[special++], name, 1);
     }
+    force = LevForceObj;
     g_unk037072e0[0] = 0;
     g_unk037072e0[1] = 0;
     g_unk037072e0[2] = 0;
     g_unk037072e0[3] = 0;
-    force = LevForceObj;
     for (int i = 1; i < 6; i++, force++) {
         sprintf(name, "wallmachine%d_handle", i);
         *force = FindForceObject(world, name, 0);
@@ -6081,9 +6081,13 @@ void LoadAreaData(BGPROCINFO *info) {
         list = FreePlayCharacters;
         story = g_unk037065a0;
         makefreeplaymodellist = 0;
-    } else if (area != -1 && area == g_unk03707784) {
-        list = NULL;
-        story = NULL;
+    } else if (area != -1) {
+        if (area != g_unk03707784) {
+            FUN_004776e0(area, &list, &story);
+        } else {
+            list = NULL;
+            story = NULL;
+        }
     } else {
         FUN_004776e0(area, &list, &story);
     }
@@ -6258,10 +6262,11 @@ void LoadAreaCharacters(void) {
                 (NuSoundLoadingSfx() == 0 || !(LoadTime < AreaCrawlSoundWaitTime))) {
                 if ((GamePad[0].buttons_pressed & PADBIT_START) || (GamePad[1].buttons_pressed & PADBIT_START)) {
                     skip = 1;
+                    prompt_time += FRAMETIME;
                 } else {
                     prompt = 1;
+                    prompt_time += FRAMETIME;
                 }
-                prompt_time += FRAMETIME;
             }
             g_unk03710eac += FRAMETIME;
             LoadTime += FRAMETIME;

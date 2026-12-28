@@ -2345,9 +2345,10 @@ void Map_Update(WORLDINFO *world) {
                         for (j = 0; j < 8; j++) {
                             object = Player[j];
                             if (object != NULL && object->player_controlled) {
-                                dx = object->position.x - points[0].x;
-                                dz = object->position.z - points[0].z;
-                                distance = dx * normal.x + dz * normal.z;
+                                NUVEC delta;
+                                delta.x = object->position.x - points[0].x;
+                                delta.z = object->position.z - points[0].z;
+                                distance = delta.x * normal.x + delta.z * normal.z;
                                 side = NuFabs(distance);
                                 if (side < 0.75f) {
                                     dx = object->position.x - (points[1].x + points[0].x) * 0.5f;

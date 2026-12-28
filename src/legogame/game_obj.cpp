@@ -98,9 +98,9 @@ BIKEPART KillPartsBikes[4];
 /* What the next ObjHitObj is not to do, and the bolt that hits. */
 extern "C" {
     int objhitobj_nohurtsfx;
+    BOLT *objhitobj_bolt;
     int objhitobj_noimpactsfx;
 }
-BOLT *objhitobj_bolt;
 int g_unk00669acc;
 int KillPartsPreviousVariant;
 
@@ -2853,9 +2853,9 @@ void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, 
                 NuVecScale(&velocity, &velocity, 3.0f);
                 velocity.y += 5.0f;
                 params = Default_ADDPART;
-                velocity.x += object->velocity.x * 0.5f;
-                velocity.y += object->velocity.y * 0.5f;
-                velocity.z += object->velocity.z * 0.5f;
+                velocity.x = velocity.x + (object->velocity.x * 0.5f);
+                velocity.y = velocity.y + (object->velocity.y * 0.5f);
+                velocity.z = velocity.z + (object->velocity.z * 0.5f);
                 params.mtx = &matrix;
                 params.mom = &velocity;
                 params.radius = 0.2f;
@@ -2910,9 +2910,9 @@ void KillParts(GAMEOBJECT *object, int animation, int excluded_layer, int mode, 
                 NuVecScale(&velocity, &velocity, 4.0f);
                 velocity.y += 6.0f;
                 params = Default_ADDPART;
-                velocity.x += object->velocity.x * 0.5f;
-                velocity.y += object->velocity.y * 0.5f;
-                velocity.z += object->velocity.z * 0.5f;
+                velocity.x = velocity.x + (object->velocity.x * 0.5f);
+                velocity.y = velocity.y + (object->velocity.y * 0.5f);
+                velocity.z = velocity.z + (object->velocity.z * 0.5f);
                 params.mtx = &matrix;
                 params.mom = &velocity;
                 params.radius = 0.4f;
@@ -3002,7 +3002,8 @@ int ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, int damage, unsigned cha
     int result = 0;
     int no_hurt = objhitobj_nohurtsfx;
     int no_impact = objhitobj_noimpactsfx;
-    float random = qrand() / 65535.0f;
+    float random = qrand();
+    random /= 65535.0f;
     BOLT *bolt = objhitobj_bolt;
     GAMEOBJECT *hitter;
     GAMEOBJECT *victim;

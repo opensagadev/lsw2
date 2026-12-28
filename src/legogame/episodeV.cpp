@@ -38,7 +38,7 @@ extern "C" {
     extern NUGSPLINE *g_unk03707ac0;
     extern NUVEC v000;
     extern int objhitobj_noimpactsfx;
-    extern int g_unk00669ac0;
+    extern int objhitobj_nohurtsfx;
     extern int g_unk0066a380; /* no creatures are made */
     int IsSRHacked4(void);
     int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
@@ -540,16 +540,16 @@ void DeathStar2BattleFire_Update(WORLDINFO *world) {
                 }
             }
             if (difference.z < 0.0f) {
-                no_hurt = g_unk00669ac0;
+                no_hurt = objhitobj_nohurtsfx;
                 if (Player[i]->dead) {
                     fireSpeedScale = 0.2f;
                 }
                 AddVariableShotDebrisEffectTimed3(world->game_debris_sys->entries[112].effect, &nearest->position, &nearest->velocity, 40,
                                                   FRAMETIME, NULL, 0);
-                g_unk00669ac0 = 1;
+                objhitobj_nohurtsfx = 1;
                 objhitobj_noimpactsfx = 1;
                 ObjHitObj(NULL, Player[i], 1, 0);
-                g_unk00669ac0 = no_hurt;
+                objhitobj_nohurtsfx = no_hurt;
             }
         }
     }

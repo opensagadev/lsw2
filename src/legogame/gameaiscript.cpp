@@ -3245,8 +3245,9 @@ int Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
         weighted_term = (1.0f - NuRandFloat()) * 0.0f;
         base_dx = NuRandFloat() * 0.0f + weighted_term;
         weighted_term = (1.0f - NuRandFloat()) * 0.0f;
+        dx = NuRandFloat();
+        base_dy = dx * 0.0f + weighted_term;
         heading = sock_position.heading;
-        base_dy = NuRandFloat() * 0.0f + weighted_term;
         random_angle = NuRand(NULL) % 65536;
         for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
             if (party != 0) {
@@ -3420,7 +3421,7 @@ int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     GAMEOBJECT *object;
     float initial_fire_fraction;
     int explicit_fire_range = 0;
-    int index = 0;
+    int index;
     char *value;
     GAMEOBJECT *opponent = NULL;
     NUVEC difference;
@@ -3433,12 +3434,13 @@ int Action_EngageOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     }
 
     object = ((GAMEOBJECT *)packet->apiobj->objptr);
+    index = 0;
     if (first_time != 0) {
         processor->action_data5 = g_unk006457f0;
         packet->goalrange = g_unk006457ec;
         initial_fire_fraction = NuRandFloat();
 
-        for (index = 0; index < count; ++index) {
+        for (; index < count; ++index) {
             value = NuStrIStr(params[index], "firerange");
             if (value != NULL) {
                 processor->action_data4 = AIParamToFloat(&packet->processor, value + 10);
