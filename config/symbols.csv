@@ -602,7 +602,7 @@ address,symbol,size,ctype,unit
 0x00431b30,_DrawForceImHere,760,,legogame/gizforce.cpp
 0x00431e30,_Force_FixUpBlowUpsAndTurrets,166,,legogame/gizforce.cpp
 0x00431ee0,_ConstantForceRumble,157,,legogame/gizforce.cpp
-0x00431f80,?SetupForceGlobalArray@@YAXPAUWORLDINFO_s@@@Z,1552,,legogame/gizforce.cpp
+0x00431f80,?SetupForceGlobalArray@@YAXPAUWORLDINFO_s@@@Z,1502,,legogame/gizforce.cpp
 0x00432560,_InitForce,136,,legogame/gizforce.cpp
 0x004325f0,_BlowUpForceObject,1436,,legogame/gizforce.cpp
 0x00432b90,?FinishForceObject@@YAXPAUgizforce_s@@@Z,177,,legogame/gizforce.cpp
@@ -619,7 +619,7 @@ address,symbol,size,ctype,unit
 0x004350e0,_ResetForce,3652,,legogame/gizforce.cpp
 0x00435f30,_ResetBlowUps,296,,legogame/gizforce.cpp
 0x00436060,_FUN_00436060,,,
-0x00436060,_UpdateForce,4764,,legogame/gizforce.cpp
+0x00436060,_UpdateForce,4715,,legogame/gizforce.cpp
 0x004372d0,_DemoCoinCode,270,,legogame/game.cpp
 0x004373e0,_AdaptiveDifficultyChange,120,,legogame/game.cpp
 0x00437460,_AdaptiveDifficultyUpdate,196,,legogame/game.cpp
@@ -7248,11 +7248,13 @@ address,symbol,size,ctype,unit
 0x005e1248,??_C@_09PIBGEEMO@LegShakeL?$AA@,,,
 0x005e1254,__real@42b40000,,,
 0x005e1258,__real@477fff00,,,
+0x005e125c,??_C@_07BMBPNLPI@_shadow?$AA@,,,
 0x005e1264,??_C@_0L@GKNAPDAF@exp_debris?$AA@,,,
 0x005e1270,??_C@_0N@DEPMFDHJ@SaberSmack01?$AA@,,,
 0x005e1280,??_C@_0M@FPPMINE@imp_impacts?$AA@,,,
 0x005e128c,??_C@_0N@EBMKNCBE@wpn_bib_stab?$AA@,,,
 0x005e129c,??_C@_0BA@DDGCNEDB@Grv_GuardImpact?$AA@,,,
+0x005e12ac,__real@c9742400,,,
 0x005e12b0,__real@4e6e6b28,,,
 0x005e12b4,??_C@_0L@IJCDPJME@Dso_screen?$AA@,,,
 0x005e12c0,??_C@_06LPLGMLP@screen?$AA@,,,

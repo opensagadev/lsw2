@@ -727,7 +727,8 @@ extern "C" void DrawBlowUpStuff(WORLDINFO *world) {
         for (i = 0; i < world->blownup_count; i++) {
             blowup = (GIZFORCEBLOWUP *)world->blownups[i];
             if (blowup->respawn_time > 0.0f && blowup->respawn_time < 0.5f) {
-                NuSpecialDrawAt(&blowup->force->special, NuSpecialGetDrawMtx(&blowup->force->special));
+                NUMTX *mtx = NuSpecialGetDrawMtx(&blowup->force->special);
+                NuSpecialDrawAt(&blowup->force->special, mtx);
             }
         }
     }
@@ -1537,19 +1538,21 @@ void SetupForceGlobalArray(WORLDINFO *world) {
     int index;
     int i;
     GIZFORCESTACK *stack;
-    int j;
+    i16 j;
 
     if (world->unknown_7e8 != 0 || world->current_gscn == NULL) {
         return;
     }
-    for (force = world->forces; force != &world->forces[MAX_FORCES]; force++) {
+    force = world->forces;
+    while (force != world->forces + MAX_FORCES) {
+        sfx = force->process_sfx;
         blow_up_sfx = force->complete_sfx;
         return_sfx = force->return_sfx;
-        sfx = force->process_sfx;
         memset(force, 0, sizeof(GIZFORCE));
         force->process_sfx = sfx;
         force->complete_sfx = blow_up_sfx;
         force->return_sfx = return_sfx;
+        force++;
     }
     world->force_count = 0;
     force = world->forces;
@@ -1624,7 +1627,7 @@ void SetupForceGlobalArray(WORLDINFO *world) {
         if (GetObjDecalName(name, object_name) && NuSpecialFind(world->current_gscn, &special, name, 1)) {
             force->decal_special = special;
             NuSpecialSetVisibility(&special, 0);
-            force->unknown_21_1 = 0;
+            force->flags &= 0xfdff;
         }
         if (force->config->type == FORCE_TYPE_BLEND) {
             memset(name, 0, sizeof(name));
@@ -2998,8 +3001,8 @@ extern "C" void ResetForce(WORLDINFO *world) {
             }
             if (j > 0) {
                 scale = 1.0f / j;
-                force->group->position.x = x * scale;
-                force->group->position.y = y * scale;
+                force->group->position.x = (float)(x * scale);
+                force->group->position.y = (float)(y * scale);
                 force->group->position.z = z * scale;
             }
             done[force->config->group_index] = 1;
@@ -3094,6 +3097,7 @@ extern "C" void UpdateForce(WORLDINFO *world) {
     int i;
     int j;
     int k;
+    int index;
 
     if (world->unknown_7e8 != 0) {
         return;
@@ -3103,8 +3107,8 @@ extern "C" void UpdateForce(WORLDINFO *world) {
     NuMemSet128(positions, 0, 0x90);
     NuMemSet128(g_unk03712160, 0, sizeof(g_unk03712160) / 16);
     for (i = 0; i < world->force_count; i++) {
-        force = &world->forces[i];
-        config = world->forces[i].config;
+        force = world->forces + i;
+        config = force->config;
         if ((force->flags & 0x2000) != 0) {
             continue;
         }
@@ -3220,8 +3224,8 @@ extern "C" void UpdateForce(WORLDINFO *world) {
                 if ((force->flags & 0x80) != 0) {
                     if (!animation->playing && animation->ltime <= 1.0f && (force->flags & 2) == 0) {
                         force->flags &= 0xfffe;
-                        animation->playing = 1;
                         animation->tfactor = animation->fparam1;
+                        animation->playing = 1;
                         if (CONFIG_IS_STACK(config)) {
                             force->playback = 1.0f;
                         }
@@ -3397,15 +3401,16 @@ extern "C" void UpdateForce(WORLDINFO *world) {
         }
         group = force->group;
         if (group != NULL) {
-            positions[config->group_index].x += force->position.x;
-            positions[config->group_index].y += force->position.y;
-            positions[config->group_index].z += force->position.z;
-            counts[config->group_index]++;
-            if (counts[config->group_index] == force->group->count) {
+            index = config->group_index;
+            positions[index].x += force->position.x;
+            positions[index].y += force->position.y;
+            positions[index].z += force->position.z;
+            counts[index]++;
+            if (counts[index] == force->group->count) {
                 scale = 1.0f / group->count;
-                group->position.x = scale * positions[config->group_index].x;
-                group->position.y = scale * positions[config->group_index].y;
-                group->position.z = scale * positions[config->group_index].z;
+                group->position.x = scale * positions[index].x;
+                group->position.y = scale * positions[index].y;
+                group->position.z = scale * positions[index].z;
             }
         }
         ForceUpdateSfx(i, force, played);

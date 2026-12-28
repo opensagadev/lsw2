@@ -517,7 +517,6 @@ extern "C" void DrawStreaks(void) {
     STREAK_NODE *node;
     unsigned int colour;
     int count;
-    int i;
 
     for (header = streakhdrs_used; header != NULL; header = header->next) {
         count = 0;
@@ -533,7 +532,7 @@ extern "C" void DrawStreaks(void) {
             vertices[count + 1].diffuse = colour;
             count += 2;
             if (node->next != NULL) {
-                for (i = 1; i < node->next->segment_count; i++) {
+                for (int i = 1; i < node->next->segment_count; i++) {
                     colour = header->colour;
                     ((unsigned char *)&colour)[3] =
                         (unsigned char)STREAK_MIN(255.0f, (int)(colour >> 24) * STREAK_MAX(0.0f, node->remaining_time) * StreakAlphaScale);
@@ -551,7 +550,7 @@ extern "C" void DrawStreaks(void) {
                 }
             }
         }
-        for (i = 0; i < count; i += 2) {
+        for (int i = 0; i < count; i += 2) {
             vertices[i + 1].tc[1] = vertices[i].tc[1] = (float)i / (float)count * 0.99f;
         }
         NuRndrTriStrip3dClip(vertices, count, NULL, header->mode ? streakmtl_ref : streakmtl);
