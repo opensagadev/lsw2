@@ -418,19 +418,6 @@ extern "C" void Obstacle_SetRepeating(OBSTACLE *obstacle, int repeating) {
     }
 }
 
-static PUSH_BLOCK *PushBlock_Find(WORLDINFO *world, char *name) {
-    int i;
-
-    if (world->push_blocks != NULL) {
-        for (i = 0; i < world->push_block_count; i++) {
-            if (NuStrCmp(world->push_blocks[i].force->name, name) == 0) {
-                return &world->push_blocks[i];
-            }
-        }
-    }
-    return NULL;
-}
-
 extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
     char start[64];
     char end[64];
@@ -883,7 +870,15 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                             length = NuStrLen(key);
                             next = found + length;
                             number = ExtractConfigString(next, push_name, 15, 0, 0, 0);
-                            block = PushBlock_Find(world, push_name);
+                            block = NULL;
+                            if (world->push_blocks != NULL) {
+                                for (number = 0; number < world->push_block_count; number++) {
+                                    if (NuStrCmp(world->push_blocks[number].force->name, push_name) == 0) {
+                                        block = &world->push_blocks[number];
+                                        break;
+                                    }
+                                }
+                            }
                             if (block != NULL) {
                                 if (x_only) {
                                     block->x_axis_only = 1;
@@ -944,9 +939,9 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                 for (number = 0; number < obstacle->anim_set->num_objects; number++, object++) {
                     object->instanim = NuSpecialGetInstAnim(&object->special);
                     NuSpecialGetBounds(&object->special, &minimum, &maximum);
-                    ((OBSTACLEOBJECT *)object->data)->center.x = (maximum.x + minimum.x) * 0.5f;
-                    ((OBSTACLEOBJECT *)object->data)->center.y = (maximum.y + minimum.y) * 0.5f;
-                    ((OBSTACLEOBJECT *)object->data)->center.z = (maximum.z + minimum.z) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->center.x = (minimum.x + maximum.x) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->center.y = (minimum.y + maximum.y) * 0.5f;
+                    ((OBSTACLEOBJECT *)object->data)->center.z = (minimum.z + maximum.z) * 0.5f;
                     ((OBSTACLEOBJECT *)object->data)->radius = maximum.x - ((OBSTACLEOBJECT *)object->data)->center.x;
                     data = (OBSTACLEOBJECT *)object->data;
                     ratio = data->radius != 0.0f ? (maximum.y - data->center.y) / data->radius : 0.0f;
@@ -976,7 +971,7 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                         }
                         corner.x = data->center.x + data->radius;
                         corner.y = data->center.y + data->half_height;
-                        corner.z = data->center.z + data->radius;
+                        corner.z = data->radius + data->center.z;
                         if (solid_count > 0) {
                             if (corner.x > high.x) {
                                 high.x = corner.x;
@@ -1000,7 +995,7 @@ extern "C" void Obstacles_Configure(WORLDINFO *world, char *text) {
                     low.x = data->center.x - data->radius;
                     low.y = data->center.y - data->half_height;
                     low.z = data->center.z - data->radius;
-                    high.x = data->center.x + data->radius;
+                    high.x = data->radius + data->center.x;
                     high.y = data->center.y + data->half_height;
                     high.z = data->center.z + data->radius;
                 } else {

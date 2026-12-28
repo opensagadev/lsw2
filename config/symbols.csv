@@ -1872,7 +1872,7 @@ address,symbol,size,ctype,unit
 0x0049c860,_TagCheck,1339,,legogame/move.cpp
 0x0049cda0,_ShoveObjectSysReset,11,,legogame/move.cpp
 0x0049cdb0,_AddShoveObject,123,,legogame/move.cpp
-0x0049ce30,_ShoveSystemCheckGameObject,700,,legogame/move.cpp
+0x0049ce30,_ShoveSystemCheckGameObject,702,,legogame/move.cpp
 0x0049d0f0,_MovingBackwards,88,,legogame/move.cpp
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x0049d150,_PushAway,726,,legogame/move.cpp
@@ -1890,7 +1890,7 @@ address,symbol,size,ctype,unit
 0x004a27b0,_TakeOverGameObject,50,,legogame/move.cpp
 0x004a27f0,_ReStoreStatusTakeOverObjectSys,477,,legogame/move.cpp
 0x004a29d0,legogame/move.cpp:?FUN_004a29d0@@YAXPAUGameObject_s@@PAUgizforce_s@@@Z,66,,
-0x004a2a20,legogame/move.cpp:?ForceCode@@YAXPAUGameObject_s@@HHH@Z,4398,,
+0x004a2a20,legogame/move.cpp:?ForceCode@@YAXPAUGameObject_s@@HHH@Z,4366,,
 0x004a3b60,legogame/move.cpp:?ForceDeflectCode@@YAXPAUGameObject_s@@HH@Z,1081,,
 0x004a3fa0,legogame/move.cpp:?ForcePushCode@@YAXPAUGameObject_s@@H@Z,1809,,
 0x004a46c0,?FindForcePushTarget@@YAXPAUGameObject_s@@HH@Z,1576,,legogame/move.cpp
@@ -1945,7 +1945,7 @@ address,symbol,size,ctype,unit
 0x004abf60,_Obstacle_SetToEnd,28,,legoapi/obstacles.cpp
 0x004abf80,_Obstacle_SetToStart,34,,legoapi/obstacles.cpp
 0x004abfb0,_Obstacle_SetRepeating,21,,legoapi/obstacles.cpp
-0x004abfd0,_Obstacles_Configure,6183,,legoapi/obstacles.cpp
+0x004abfd0,_Obstacles_Configure,6315,,legoapi/obstacles.cpp
 0x004ad870,_Obstacles_Init,773,,legoapi/obstacles.cpp
 0x004adb80,_Obstacles_FixUp,131,,legoapi/obstacles.cpp
 0x004adc10,_Obstacle_TriggersFinished,144,,legoapi/obstacles.cpp
@@ -11865,6 +11865,9 @@ address,symbol,size,ctype,unit
 0x0064d598,legogame/move.cpp:_testlaser_sizel,4,,
 0x0064d59c,legogame/move.cpp:_testlaser_sizewab,4,,
 0x0064d5a0,legogame/move.cpp:_testlaser_endw,4,,
+0x0064d5a4,_shovemom,,,
+0x0064d5a8,_shovemax,,,
+0x0064d5ac,_shove_extra,,,
 0x0064d5b4,_g_unk0064d5b4,,,
 0x0064d5b8,_g_unk0064d5b8,,,
 0x0064d5bc,_g_unk0064d5bc,,,

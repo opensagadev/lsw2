@@ -926,9 +926,9 @@ extern "C" float GetVehicleSpeedMul(GAMEOBJECT *object, float speed) {
                     object->character_data->game_character->run_speed;
         }
     } else {
-        speed = (speed - object->character_data->game_character->idle_speed) /
-                (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed) *
-                object->character_data->game_character->run_speed;
+        CHARACTERDATA *data = object->character_data;
+        speed = (speed - data->game_character->idle_speed) / (data->game_character->run_speed - data->game_character->idle_speed) *
+                data->game_character->run_speed;
     }
     if (speed < 0.0f) {
         speed = 0.0f;
@@ -6024,8 +6024,8 @@ extern "C" PART *TargetPart(GAMEOBJECT *object, NUVEC *origin, NUVEC *direction,
     float dot;
     u16 angle;
     int i;
-    forward = *direction;
     current = NULL;
+    forward = *direction;
     type = GetBoltTypeByID(bolt, WORLD);
     part = Part;
     best = NULL;
@@ -8161,11 +8161,11 @@ extern "C" void ShoveSystemCheckGameObject(GAMEOBJECT *object) {
                     if (depth > shovemax) {
                         depth = shovemax;
                     }
-                    depth *= shovemom;
-                    depth /= shovemax;
-                    speed = 1.0f / distance;
-                    object->movement_direction.x = depth * offset.x * speed;
-                    object->movement_direction.z = depth * offset.z * speed;
+                    speed = depth * shovemom;
+                    speed /= shovemax;
+                    distance = 1.0f / distance;
+                    object->movement_direction.x = speed * offset.x * distance;
+                    object->movement_direction.z = speed * offset.z * distance;
                     object->excluded_platform_id = shove->platform;
                 }
             }
@@ -8442,11 +8442,9 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     NUVEC position;
     NUVEC *focus;
     NUVEC seek;
-    float turn_rate;
     float speed;
     float scale;
     float distance;
-    float water_scale;
     float stop_frame;
     float *frame;
     float velocity;
@@ -8484,7 +8482,7 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             PlaySfx("GrapWindLp", &object->collision_position);
         }
     }
-    turn_rate = 8.0f;
+    speed = 8.0f;
     input_angle = GetInputAngle(object, pad);
     object->player.unknown_e20_30 = 1;
     object->player.unknown_660 = input_angle;
@@ -8670,9 +8668,9 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         direct = 0;
     }
     if (object->player.character_context != CONTEXT_FORCE_PUSHED && object->player.character_context != CONTEXT_SLIDE) {
-        turn_rate = object->character_data->game_character->turn_rate * 8.0f;
+        speed = object->character_data->game_character->turn_rate * 8.0f;
         if (object->id == 42 && WORLD->level_idx == 140) {
-            turn_rate += turn_rate;
+            speed += speed;
         }
     }
     if ((object->flags_ef0 & 0x1000) && !(CInfo[object->player.character_context].flags & 1)) {
@@ -8681,11 +8679,11 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     if (object->flags_ef0 & 0x80) {
         object->movement_angle = object->facing_angle = object->movement_facing_angle;
     } else if ((object->character_data->game_character->flags & CHARACTER_GAME_TURNING_CIRCLE) && !direct) {
-        object->facing_angle = TurnRot(object->facing_angle, object->movement_facing_angle, (int)(turn_rate * 16384.0f));
+        object->facing_angle = TurnRot(object->facing_angle, object->movement_facing_angle, (int)(speed * 16384.0f));
         object->movement_angle = SeekRot(object->movement_angle, object->facing_angle, 10.0f);
         object->movement_facing_angle = object->facing_angle;
     } else {
-        object->facing_angle = SeekRot(object->facing_angle, object->movement_facing_angle, turn_rate);
+        object->facing_angle = SeekRot(object->facing_angle, object->movement_facing_angle, speed);
         object->movement_angle = object->facing_angle;
     }
 
@@ -8792,13 +8790,13 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         object->target_velocity.x = (position.x - object->position.x) * 3.0f;
         object->target_velocity.z = (position.z - object->position.z) * 3.0f;
     } else if (object->player.character_context == CONTEXT_FORCE_PUSHED) {
-        if (object->player.force_target != NULL && !(object->player.force_target->player.flags_e20 & 0x100)) {
+        if (object->player.force_target == NULL || (object->player.force_target->player.flags_e20 & 0x100)) {
+            object->target_velocity.x = object->target_velocity.z = 0.0f;
+        } else {
             angle = NuAtan2D(object->collision_position.x - object->player.force_target->collision_position.x,
                              object->collision_position.z - object->player.force_target->collision_position.z);
             object->target_velocity.x = NU_SIN_LUT(angle) * g_unk0064ced8;
             object->target_velocity.z = NU_COS_LUT(angle) * g_unk0064ced8;
-        } else {
-            object->target_velocity.x = object->target_velocity.z = 0.0f;
         }
     } else if (object->player.character_context == CONTEXT_JETPACK_LAND || object->player.character_context == CONTEXT_FALL_LAND ||
                object->player.character_context == CONTEXT_LAND || object->player.character_context == 3 ||
@@ -8830,17 +8828,17 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     } else if (object->player.character_context == CONTEXT_JUMP &&
                (object->player.action_movement_state == 2 || object->player.action_movement_state == 6)) {
         if (object->player.action_movement_state == 6) {
-            turn_rate = object->player.unknown_5b0;
+            scale = object->player.unknown_5b0;
         } else {
-            turn_rate = (object->player.flags_e20 & 0x8000000) ? -object->character_data->game_character->run_speed
-                                                               : object->character_data->game_character->run_speed;
+            scale = (object->player.flags_e20 & 0x8000000) ? -object->character_data->game_character->run_speed
+                                                           : object->character_data->game_character->run_speed;
         }
-        object->target_velocity.x = NU_SIN_LUT(object->movement_facing_angle) * turn_rate;
-        object->target_velocity.z = NU_COS_LUT(object->movement_facing_angle) * turn_rate;
+        object->target_velocity.x = NU_SIN_LUT(object->movement_facing_angle) * scale;
+        object->target_velocity.z = NU_COS_LUT(object->movement_facing_angle) * scale;
     } else if (object->player.character_context == 22) {
-        turn_rate = AnimSpeed(object->character_model, object->player.context_animation);
-        object->target_velocity.x = NU_SIN_LUT(object->movement_facing_angle) * turn_rate;
-        object->target_velocity.z = NU_COS_LUT(object->movement_facing_angle) * turn_rate;
+        scale = AnimSpeed(object->character_model, object->player.context_animation);
+        object->target_velocity.x = NU_SIN_LUT(object->movement_facing_angle) * scale;
+        object->target_velocity.z = NU_COS_LUT(object->movement_facing_angle) * scale;
     } else if (object->player.character_context == CHARACTER_CONTEXT_INTERFACE) {
         if (object->player.obstacle != NULL) {
             if ((object->player.obstacle->flags & 0x800) && object->player.obstacle->lever->len > 3 &&
@@ -8886,16 +8884,16 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                     CurrentAnim(&object->anim_packet) == 0) ||
                    (object->id == 122 && (CurrentAnim(&object->anim_packet) == 0 || CurrentAnim(&object->anim_packet) == 66))) {
             if (object->water_intersects && object->id != 5 && object->id != 222) {
-                turn_rate = (object->water_height - object->collision_min.y) / object->bounds_half_height;
-                if (turn_rate < 0.0f) {
-                    water_scale = 0.0f;
-                } else if (turn_rate > 0.5f) {
-                    water_scale = g_unk0064cebc;
+                scale = (object->water_height - object->collision_min.y) / object->bounds_half_height;
+                if (scale < 0.0f) {
+                    scale = 0.0f;
+                } else if (scale > 0.5f) {
+                    scale = g_unk0064cebc;
                 } else {
-                    water_scale = 1.0f - (1.0f - g_unk0064cebc) * turn_rate * 2.0f;
+                    scale = 1.0f - (1.0f - g_unk0064cebc) * scale * 2.0f;
                 }
             } else {
-                water_scale = 1.0f;
+                scale = 1.0f;
             }
             if (!(object->flags_ef0 & 0x400000) && FUN_004891d0(CurrentAnim(&object->anim_packet))) {
                 speed = 0.0f;
@@ -8965,14 +8963,13 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             }
             angle = (object->character_data->game_character->flags & CHARACTER_GAME_TURNING_CIRCLE) && !direct ? object->facing_angle
                                                                                                                : input_angle;
-            object->target_velocity.x = NU_SIN_LUT(angle) * speed * water_scale;
-            object->target_velocity.z = NU_COS_LUT(angle) * speed * water_scale;
+            object->target_velocity.x = NU_SIN_LUT(angle) * speed * scale;
+            object->target_velocity.z = NU_COS_LUT(angle) * speed * scale;
         } else if (object->anim_packet.blending &&
                    (speed = AnimSpeed(object->character_model, object->anim_packet.blend_source_animation)) != 0.0f &&
                    ((object->character_model->animations[object->anim_packet.blend_source_animation]->flags & 2) ||
-                    !(NuAnimEndFrame(
-                          (NUANIMDATA2 *)object->character_model->action_animations[object->anim_packet.blend_source_animation]) <=
-                      object->anim_packet.blend_source_time))) {
+                    NuAnimEndFrame((NUANIMDATA2 *)object->character_model->action_animations[object->anim_packet.blend_source_animation]) >
+                        object->anim_packet.blend_source_time)) {
             if ((object->anim_packet.blend_source_animation >= 46 && object->anim_packet.blend_source_animation <= 61) ||
                 ((stop_frame = AnimStopFrame(object->character_model, object->anim_packet.blend_source_animation)) > 0.0f &&
                  stop_frame <= object->anim_packet.blend_source_time)) {
@@ -9008,17 +9005,17 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     seek.y = object->character_data->game_character->acceleration;
     seek.z = seek.x;
     if (object->ground_flags && object->floor_surface != -1) {
-        turn_rate = TerSurface[object->floor_surface].movement_scale;
-        if (turn_rate != 1.0f) {
-            seek.x *= turn_rate;
-            seek.z *= turn_rate;
+        scale = TerSurface[object->floor_surface].movement_scale;
+        if (scale != 1.0f) {
+            seek.x *= scale;
+            seek.z *= scale;
         }
     }
     if (object->player.character_context == 44) {
         if (object->player.turn_braking < 1.0f) {
-            turn_rate = 1.0f - object->player.turn_braking;
-            object->target_velocity.x *= turn_rate;
-            object->target_velocity.z *= turn_rate;
+            scale = 1.0f - object->player.turn_braking;
+            object->target_velocity.x *= scale;
+            object->target_velocity.z *= scale;
             if (object->player.wall_run_state == 2) {
                 object->target_velocity.x *= 0.5f;
                 object->target_velocity.z *= 0.5f;
@@ -9049,25 +9046,25 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             velocity = NuVecMag(&object->velocity);
             target = NuVecMag(&object->target_velocity);
             if (target > 0.0f) {
-                turn_rate = velocity / target;
-                if (turn_rate > 1.0f) {
-                    turn_rate = 1.0f - (turn_rate - 1.0f);
+                scale = velocity / target;
+                if (scale > 1.0f) {
+                    scale = 1.0f - (scale - 1.0f);
                 }
             } else {
-                turn_rate = 0.0f;
+                scale = 0.0f;
             }
-            if (turn_rate < 0.7f) {
-                turn_rate = 5.0f;
-            } else if (turn_rate < 0.8f) {
-                turn_rate = 4.0f;
-            } else if (turn_rate < 0.9f) {
-                turn_rate = 3.0f;
-            } else if (turn_rate < 1.0f) {
-                turn_rate = 2.0f - (turn_rate - 0.9f) / 0.1f;
+            if (scale < 0.7f) {
+                scale = 5.0f;
+            } else if (scale < 0.8f) {
+                scale = 4.0f;
+            } else if (scale < 0.9f) {
+                scale = 3.0f;
+            } else if (scale < 1.0f) {
+                scale = 2.0f - (scale - 0.9f) / 0.1f;
             } else {
-                turn_rate = 1.0f;
+                scale = 1.0f;
             }
-            object->player.unknown_5c8[3] = SeekLinearF(object->player.unknown_5c8[3], turn_rate, FRAMETIME * 5.0f);
+            object->player.unknown_5c8[3] = SeekLinearF(object->player.unknown_5c8[3], scale, FRAMETIME * 5.0f);
             if (object->player.unknown_5c8[3] > 1.0f) {
                 seek.x *= object->player.unknown_5c8[3];
                 seek.z *= object->player.unknown_5c8[3];
@@ -10861,10 +10858,6 @@ static void FUN_004a29d0(GAMEOBJECT *object, GIZFORCE *force) {
 }
 
 /* A force object that is put on others. */
-#define FORCE_IS_STACKED(force)                                                                                                            \
-    ((force)->config->type == 0x40 || (force)->config->type == 0x10 || (force)->config->type == 0x20 || (force)->config->type == 0x80 ||   \
-     (force)->config->type == 0x100 || (force)->config->type == 0x200)
-
 static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
     GIZFORCE *forces[384];
     int indices[384];
@@ -10886,7 +10879,6 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
     float x;
     float y;
     float z;
-    WORLDINFO *world;
     float end;
     int waiting_index = 0;
     int waiting_type = -1;
@@ -10952,7 +10944,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
                 (((object->character_data->model_flags & CHARACTER_MODEL_JEDI) && object->player.gizforce_target->config->light_side) ||
                  ((object->character_data->model_flags & g_unk006463d4) == g_unk006463d4 &&
                   (object->player.gizforce_target->config->flags & 9)))) {
-                stacked = FORCE_IS_STACKED(object->player.gizforce_target);
+                stacked = FORCE_IS_STACK(object->player.gizforce_target);
                 if (stacked) {
                     if (object->player.gizforce_target->height != -1 &&
                         WORLD->force_stacks[object->player.gizforce_target->config->group_index].first != NULL) {
@@ -11004,17 +10996,22 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
                     object->player.gizforce_target->offset.y = 0.0f;
                     object->player.gizforce_target->offset.z = 0.0f;
                     break;
-                case 0x80:
-                default:
-                    object->player.gizforce_target->offset.x = 0.0f;
-                    value = &object->player.gizforce_target->offset.y;
-                    object->player.gizforce_target->offset.z = 0.0f;
-                    break;
                 case 0x100:
                 case 0x200:
                     object->player.gizforce_target->offset.x = 0.0f;
                     object->player.gizforce_target->offset.y = 0.0f;
                     value = &object->player.gizforce_target->offset.z;
+                    break;
+                case 0x40:
+                case 0x80:
+                    object->player.gizforce_target->offset.x = 0.0f;
+                    value = &object->player.gizforce_target->offset.y;
+                    object->player.gizforce_target->offset.z = 0.0f;
+                    break;
+                default:
+                    object->player.gizforce_target->offset.x = 0.0f;
+                    value = &object->player.gizforce_target->offset.y;
+                    object->player.gizforce_target->offset.z = 0.0f;
                     break;
             }
             if (object->player.gizforce_target->config->type != 0x40 && object->player.gizforce_target->config->type != 0x80) {
@@ -11039,9 +11036,13 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
     }
     force = NULL;
     if (object->player.pad->runtime_flags & 4) {
-        force = object->player.gizforce_target;
-        if (force != NULL && (force->config->flags & 0x20) && (force->config->flags & 8) && !(force->flags & 0x103)) {
-            force = NULL;
+        if (object->player.gizforce_target != NULL) {
+            if ((object->player.gizforce_target->config->flags & 0x20) && (object->player.gizforce_target->config->flags & 8) &&
+                !(object->player.gizforce_target->flags & 0x103)) {
+                force = NULL;
+            } else {
+                force = object->player.gizforce_target;
+            }
         }
     }
     if (force == NULL) {
@@ -11066,7 +11067,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
             if ((g_unk0064d514 & force->config->type) || (force->flags & 0x102) || (force->config->type != 0x2000 && busy)) {
                 continue;
             }
-            if (!FORCE_IS_STACKED(force) && (force->flags & 1) && !(force->config->flags & 0x1000) && force->config->time == 0.0f) {
+            if (!FORCE_IS_STACK(force) && (force->flags & 1) && !(force->config->flags & 0x1000) && force->config->time == 0.0f) {
                 continue;
             }
             if ((force->flags & 1) && force->config->time > 0.0f) {
@@ -11091,8 +11092,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
             if ((force->config->flags & 0x800) || (force->platform != -1 && force->platform == object->supporting_platform_id)) {
                 continue;
             }
-            world = WORLD;
-            if (FORCE_IS_STACKED(force) && world->force_stacks[force->config->group_index].state == 3) {
+            if (FORCE_IS_STACK(force) && WORLD->force_stacks[force->config->group_index].state == 3) {
                 continue;
             }
             radius_squared =
@@ -11108,7 +11108,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
                 continue;
             }
             if (force->config->type == 0x2000) {
-                blowup = FindForceBlowUp(world, force, NULL, NULL);
+                blowup = FindForceBlowUp(WORLD, force, NULL, NULL);
                 if (blowup != NULL) {
                     if ((blowup->flags & 0x400) && (!(object->character_data->game_character->flags & CHARACTER_GAME_CAN_TAKE_OVER) ||
                                                     object->player.takeover_source == NULL)) {
@@ -11197,7 +11197,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
         }
     }
     if (force != NULL) {
-        if (FORCE_IS_STACKED(force) && force->height != -1 && WORLD->force_stacks[force->config->group_index].first != NULL) {
+        if (FORCE_IS_STACK(force) && force->height != -1 && WORLD->force_stacks[force->config->group_index].first != NULL) {
             force = WORLD->force_stacks[force->config->group_index].first;
         }
         object->player.force_in_reach = force;
