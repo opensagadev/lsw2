@@ -3581,7 +3581,7 @@
     {"name": "PcCtlMouseKeyUsed", "symbol": "_PcCtlMouseKeyUsed", "address": "0x0053e650", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 268, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PcPadMask", "symbol": "_PcPadMask", "address": "0x0053e760", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 417, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuInputPadBound", "symbol": "_NuInputPadBound", "address": "0x0053e910", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 58, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "PcCtlClearDuplicates", "symbol": "_PcCtlClearDuplicates", "address": "0x0053e950", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 90, "exact_match": false, "status": "different", "objdiff_percent": 48.3},
+    {"name": "PcCtlClearDuplicates", "symbol": "_PcCtlClearDuplicates", "address": "0x0053e950", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 90, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PcCtlPickTable", "symbol": "_PcCtlPickTable", "address": "0x0053e9b0", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 61, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "PcCtlInitText", "symbol": "_PcCtlInitText", "address": "0x0053e9f0", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 751, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "MenuDrawControlText", "symbol": "_MenuDrawControlText", "address": "0x0053ece0", "units": ["src/gameapi/gui/gamemenu/apiinput.c"], "target_size": 533, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -6201,12 +6201,12 @@
   "data": [],
   "progress": {
     "mapped_code_bytes": 1740814,
-    "exact_match_bytes": 1565627,
-    "exact_match_percent": 89.93648948135757,
-    "fuzzy_coverage_percent": 98.57410332177935,
+    "exact_match_bytes": 1565717,
+    "exact_match_percent": 89.94165947654373,
+    "fuzzy_coverage_percent": 98.5767762092906,
     "functions": 6196,
-    "exact_functions": 6072,
-    "different_functions": 98,
+    "exact_functions": 6073,
+    "different_functions": 97,
     "unwritten_functions": 26
   }
 }

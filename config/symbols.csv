@@ -3671,7 +3671,7 @@ address,symbol,size,ctype,unit
 0x0053e650,_PcCtlMouseKeyUsed,268,,gameapi/gui/gamemenu/apiinput.c
 0x0053e760,_PcPadMask,417,,gameapi/gui/gamemenu/apiinput.c
 0x0053e910,_NuInputPadBound,58,,gameapi/gui/gamemenu/apiinput.c
-0x0053e950,_PcCtlClearDuplicates,93,,gameapi/gui/gamemenu/apiinput.c
+0x0053e950,_PcCtlClearDuplicates,90,,gameapi/gui/gamemenu/apiinput.c
 0x0053e9b0,_PcCtlPickTable,61,,gameapi/gui/gamemenu/apiinput.c
 0x0053e9f0,_PcCtlInitText,751,,gameapi/gui/gamemenu/apiinput.c
 0x0053ece0,_MenuDrawControlText,533,,gameapi/gui/gamemenu/apiinput.c
