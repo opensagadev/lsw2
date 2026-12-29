@@ -3,10 +3,6 @@
 
     tools/progress.py            print the summary. Reads tracked files only, so
                                  it prints the same with or without the exe
-    tools/progress.py --readme   write the numbers into README.md and
-                                 docs/badges/ (make proof)
-    tools/progress.py --check    fail when README.md or docs/badges/ do not have
-                                 today's numbers (CI)
     tools/progress.py --todo     write build/todo.md: every named function that
                                  is not matched yet (make todo)
     tools/progress.py --refresh  (make refresh) first re-measure sizes.tsv
@@ -35,7 +31,6 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 Library functions, those with a name in functions.tsv, are excluded from the denominator.
 """
 import csv
-import json
 import os
 import sys
 from pathlib import Path
@@ -77,6 +72,9 @@ UNPROVEN = ""
 GAME_FOLDER = "game"
 HEADER = "common.h"  # what a new source file includes
 AFTERWARDS = ""
+BESIDE_BADGES = (f"[![build](https://img.shields.io/github/actions/workflow/status/{settings.REPOSITORY}/build.yml"
+                 "?branch=main&style=for-the-badge&label=build)]"
+                 f"(https://github.com/{settings.REPOSITORY}/actions/workflows/build.yml)") if settings.REPOSITORY else ""
 FOUND_BY = {"confirmed": "checked by hand", "saga-pc": "from saga-pc's byte match", "saga-pc-guess": "from saga-pc's byte match"}
 
 
@@ -100,44 +98,7 @@ def read_names():
 
 sys.modules.setdefault("progress", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.counting import *  # noqa: E402,F403
-from annotated.counting import (MATCHED, NAMED, STUB, UNKNOWN, start, write_todo)  # noqa: E402
-
-
-# --- the numbers in README.md ---------------------------------------------------
-README = ROOT / "README.md"
-MATCHING = ROOT / "matching.json"
-
-
-def readme_files(funcs, lib, by, total, pct):
-    """{path in the repository: text} of everything that shows the numbers."""
-    from report import badges
-    functions = sum(1 for a in funcs if a not in lib)
-    named = by[NAMED][0]
-    fuzzy = json.loads(MATCHING.read_text())["progress"]["fuzzy_coverage_percent"]
-    shown = [badges.percent("fuzzy", "fuzzy match", fuzzy),
-             badges.percent("exact", "exact match", pct),
-             badges.count("functions", "functions matched", by[MATCHED][0], functions)]
-    runs = f"{settings.REPOSITORY}/actions/workflows/build.yml"
-    link = (f" [![build](https://img.shields.io/github/actions/workflow/status/{settings.REPOSITORY}/build.yml"
-            f"?branch=main&style=for-the-badge&label=build)](https://github.com/{runs})") if settings.REPOSITORY else ""
-    block = f"""{badges.images(shown)}{link}
-
-<details>
-<summary>What the numbers mean, and more detail</summary>
-
-- **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
-  is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: {by[MATCHED][1]:,} of {total:,} bytes of game code sit in functions that compile to the
-  original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, {by[MATCHED][0]:,} of {functions:,} game functions. Statically linked libraries are
-  not counted.
-- {by[STUB][0]:,} more are written but not exact, {named:,} are not written but have a name, and
-  {by[UNKNOWN][0]:,} have no name yet.
-- What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
-
-</details>
-"""
-    return {"README.md": badges.replace(README.read_text(), "progress", block), **badges.files(shown)}
+from annotated.counting import UNKNOWN, start, write_todo  # noqa: E402
 
 
 def write_todo_list(funcs, state, names, by):
@@ -161,18 +122,9 @@ def write_todo_list(funcs, state, names, by):
 
 
 def main(argv):
-    funcs, lib, names, state, total, by, pct = start(argv, lambda funcs, lib, by: [])
+    funcs, _, names, state, _, by, _ = start(argv, lambda funcs, lib, by: [])
     if "--todo" in argv:
         write_todo_list(funcs, state, names, by)
-    if "--readme" in argv or "--check" in argv:
-        from report import badges
-        files = readme_files(funcs, lib, by, total, pct)
-        if "--check" in argv:
-            if stale := badges.stale(ROOT, files):
-                sys.exit(f"progress: {', '.join(stale)} not up to date: run make proof and commit what it wrote")
-            return
-        for name in badges.write(ROOT, files):
-            print(f"wrote {name}")
 
 
 if __name__ == "__main__":

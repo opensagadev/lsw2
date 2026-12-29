@@ -1,20 +1,15 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 98.577%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 89.942%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,073 / 6,196" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 86.978%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 80.764%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,396 / 6,521" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
-<summary>What the numbers mean, and more detail</summary>
+<summary>What the numbers mean</summary>
 
-- **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
-  is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 1,565,717 of 1,740,814 bytes of game code sit in functions that compile to the
-  original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 6,073 of 6,196 game functions. Statically linked libraries are
-  not counted.
-- 97 more are written but not exact, 0 are not written but have a name, and
-  26 have no name yet.
-- What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 1,953,522 of 2,418,809 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 88.89%, data alone: 51.04%.
+- **Functions**: 6,396 of 6,521 are exact, 97 are written but not exact, 28 are not written. 325 of them are from the libraries that the original is linked with, such as the C runtime; 323 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
 <!-- /progress -->

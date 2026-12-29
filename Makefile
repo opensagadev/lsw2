@@ -37,7 +37,6 @@ proof:
 	tools/decomp.py results
 	tools/match.py > build/match.log 2>&1 || { grep -E "^(DIFF|MISS|  wrong)" build/match.log || tail -20 build/match.log; exit 1; }
 	@tail -1 build/match.log
-	tools/progress.py --readme
 
 # is the exe in res/orig/ the right one?
 verify:
@@ -118,7 +117,6 @@ refresh: verify
 	tools/decomp.py linkmap > build/linkmap.md && mv build/linkmap.md docs/mapping/linkmap.md
 	tools/progress.py --refresh
 	tools/decomp.py results
-	tools/progress.py --readme
 	@git status --short -- config docs README.md matching.json
 
 # once per clone: pre-commit hook (format + match check) and a submodule that

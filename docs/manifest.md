@@ -62,13 +62,12 @@ exception like one in `ASM`: ask the owner first.
 
 ## What is counted
 
-**Exact match** is matched bytes over bytes of game code: every function that `config/functions.tsv` lists in the game's
-part of `.text` (`code` in `config/game.json`) and that is not a library's, corrected by
-`config/sizes.tsv` where that list has a size wrong. A matched function counts the bytes it compiles to. A
-function that is not exact counts nothing. **Functions matched** is the same by count. **Fuzzy match** also counts the
-part that lines up of each function that is written but not exact: its score in `matching.json`.
+The code and the data of the original's file, those of the C runtime and DirectX included. **Exact match** is the share, by
+size, that sits in functions and variables that are the original's byte for byte. One that is not exact counts nothing.
+**Functions matched** is the same by count. **Fuzzy match** also counts the equal part of each one that is written but not exact:
+its score in `matching.json`. Left out are the padding between functions and variables, and the tables that the linker makes.
 
-`make proof` writes the numbers into the README; `make progress` prints them.
+`make proof` writes the numbers into the README; `make progress` prints how far the game's own functions are.
 
 ## Files
 
@@ -94,8 +93,7 @@ input changed, read the diff, and commit it on its own.
 | `config/sagapc-names.csv` | only after `make reference`: exe, saga-pc, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
 | `docs/mapping/linkmap.md` | exe, `functions.tsv` | `tools/decomp.py linkmap` |
 | `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
-| `matching.json` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
-| the README numbers, `docs/badges/` | all of the above | `tools/progress.py --readme` (`make proof`) |
+| `matching.json`, the README numbers, `docs/badges/` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
 
 The tools that look for a match also need to know where each operand of the original points. They write that into
 `build/manifest.tsv` and `build/consts.tsv` from the executable by themselves, and it is not committed.
