@@ -1,6 +1,6 @@
 # Format and source checks, then compile src/ and compare it with config/retail-hashes.csv
-# (make check, docs/manifest.md), link it, then the numbers README.md shows. There is no
-# game exe here, ever.
+# (make check, docs/manifest.md), check matching.json and the numbers README.md shows, and link
+# it. There is no game exe here, ever.
 name: Build
 
 on:
@@ -67,6 +67,10 @@ jobs:
       - name: matching.json
         run: tools/decomp.py results --check
 
+      # A new version of decomp-tools that stopped checking would pass everything above.
+      - name: shared tools find mistakes
+        run: tools/decomp.py selfcheck
+
       - name: link
         run: make link
 
@@ -75,6 +79,3 @@ jobs:
           name: matching
           path: build/*.exe
           if-no-files-found: error
-
-      - name: README numbers
-        run: python3 tools/progress.py --check
