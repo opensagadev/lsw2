@@ -8151,6 +8151,7 @@ address,symbol,size,ctype,unit
 0x005e43f4,??_C@_06FKILMHEK@stuff?2?$AA@,7,,
 0x005e43fc,__real@3ecccccd,4,,
 0x005e4400,??_C@_06DDHCMCEP@?$CFs?4par?$AA@,7,,
+0x005e4408,??_C@_09LBNMLPDL@SabFField?$AA@,10,,
 0x005e4414,??_C@_0L@DPAJPPBB@CRATE_PART?$AA@,11,,
 0x005e4420,??_C@_09OIFHBGMD@CRATE_POP?$AA@,10,,
 0x005e442c,__real@c1ae0000,4,,

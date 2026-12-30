@@ -717,10 +717,10 @@ static void BinkDrawQuad(IDirect3DDevice9 *device, float x, float y, float xscal
     v[0].u = 0.0f;
     v[0].v = 0.0f;
     v[1] = v[0];
-    v[1].x = w * xscale + x;
+    v[1].x = (w * xscale) + x;
     v[1].u = 1.0f;
     v[2] = v[0];
-    v[2].y = h * yscale + y;
+    v[2].y = (h * yscale) + y;
     v[2].v = 1.0f;
     v[3] = v[1];
     v[3].y = v[2].y;
