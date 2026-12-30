@@ -2006,7 +2006,7 @@ static void FUN_0048cf30(GAMEOBJECT *object, int pressed) {
                 to = &points[end];
                 target.x = (to->x - from->x) * progress + from->x;
                 target.y = (to->y - from->y) * progress + from->y;
-                target.z = (to->z - from->z) * progress + from->z;
+                target.z = ((to->z - from->z) * progress + from->z);
                 SeekVec(&object->position, &object->position, &target, 10.0f);
                 object->velocity = v000;
                 object->floor_height = ground = GameShadow(NULL, &object->position, 5.0f, -1);

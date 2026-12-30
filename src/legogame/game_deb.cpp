@@ -955,7 +955,7 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
             for (i = 0; i < count; i++) {
                 matrix._30 = (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation + object->collision_position.x;
                 matrix._31 = object->water_height;
-                matrix._32 = (qrand() * (1.0f / 65535.0f) - 0.5f) * RipplePerturbation + object->collision_position.z;
+                matrix._32 = ((qrand() * (1.0f / 65535.0f)) - 0.5f) * RipplePerturbation + object->collision_position.z;
                 RippleRandomRadius = (float)(object->bounds_radius + object->bounds_radius) + object->bounds_radius;
                 AddRipple(RippleSet, &matrix, size, RippleRandomRadius, WORLD->ripple_effects[g_unk037007c4[0]].lifetime, 0.0f,
                           WORLD->ripple_effects[g_unk037007c4[0]].start_color, WORLD->ripple_effects[g_unk037007c4[0]].end_color, 7,
