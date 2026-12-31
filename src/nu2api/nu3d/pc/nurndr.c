@@ -70,6 +70,7 @@ float curlightfade;
 float curlightfadefar;
 
 float nurndr_alpha = -1.0f;
+int g_unk0065d164 = 1;
 
 int g_unk02b49488[256];
 
@@ -602,6 +603,7 @@ void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
     int oldcol;
     int end;
     int ix;
+    int prev;
     int i;
     int n;
 
@@ -613,11 +615,12 @@ void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
     mask = cnt - 1;
     for (i = head; i > end; i--) {
         ix = i & mask;
-        if (pts[ix].a.x != -10000.0f) {
+        if (pts[i & mask].a.x != -10000.0f) {
             if (last != -1) {
                 oldcol = col;
-                if (pts[(i - 1) & mask].a.x != -10000.0f && i - 1 > end) {
-                    if (pts[(i - 2) & mask].a.x != -10000.0f && first == 0) {
+                prev = i - 1;
+                if (pts[prev & mask].a.x != -10000.0f && prev > end) {
+                    if (pts[(prev - 1) & mask].a.x != -10000.0f && first == 0) {
                         col = (((pts[ix].colour >> 24) * alpha) >> 7) << 24;
                     } else {
                         col = (((pts[ix].colour >> 24) * alpha) >> 8) << 24;
@@ -627,7 +630,7 @@ void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
                 }
                 first = 0;
                 p0 = &pts[last];
-                p1 = &pts[ix];
+                p1 = &pts[i & mask];
                 vtx[n].pnt = p0->a;
                 vtx[n + 1].pnt = p1->a;
                 vtx[n + 2].pnt.x = (p0->b.x - p0->a.x) * 0.25f + p0->a.x;
@@ -2078,6 +2081,10 @@ void NuRndrInitEx(int streambuffersize, VARIPTR *buff, VARIPTR buffend) {
 }
 
 int pc_shadstore_enabled = 1;
+int g_unk0065d150 = 1;
+int g_unk0065d154 = 1;
+int PS2_VCNTR_X = 320;
+int PS2_VCNTR_Y = 240;
 
 int pc_shadstore_id;
 
@@ -2279,6 +2286,9 @@ typedef __declspec(align(16)) union pcvu4_s {
 static NUVEC specular_dir = {0.0f, 0.0f, 1.0f};
 
 static NUCOLOUR4 specular_intensity = {1.0f, 1.0f, 1.0f, 0.0f};
+float g_unk006545a8 = 1.0f;
+float g_unk006545ac = 1.0f;
+int g_unk006545b0 = 1;
 
 NUVEC camvec = {0.0f, 0.0f, -1.0f};
 

@@ -1,5 +1,6 @@
 // from matohero src/gameapi/edtools/edcam.c
 #include "gameapi/edtools/edcam.h"
+#include "gameapi/edtools/edui.h"
 
 #include "gameapi/edtools/edmain.h"
 #include "nu2api/numath/nufloat.h"
@@ -49,6 +50,7 @@ static EDCAM gp_cam = {
 };
 
 static EDCAM *ed_cam = &gp_cam;
+static EDUIATTR g_unk006536e4 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 int PadFlyMode;
 

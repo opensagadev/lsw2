@@ -288,7 +288,7 @@ typedef struct PLAYERPACKET {
     unsigned char shot_latched;          /* 0x68c, the bolt of this shot has gone */
     unsigned char jump_variant_state;    /* 0x68d */
     unsigned char weapon_draw_state;     /* 0x68e */
-    signed char unknown_68f;             /* 0x68f, -1 at a reset */
+    unsigned char unknown_68f;           /* 0x68f, 0xff at a reset */
     unsigned char sabre_flags;           /* 0x690, SABRE_ */
     unsigned char sabre_damage;          /* 0x691 */
     unsigned char unknown_692;           /* 0x692 */

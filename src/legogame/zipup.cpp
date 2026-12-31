@@ -22,6 +22,8 @@ NUMTL *ropemtl;
 static float ZipUpRopeHalfWidth = 0.01f;
 static unsigned int ropedif = 0xff505050;
 static unsigned int ZipUpRopeCheatColour = 0xff103f10;
+int g_unk0064f774 = 17;
+float g_unk0064f778 = 0.25f;
 static float ROPELEN;
 static int ZipUpRopeModulation;
 

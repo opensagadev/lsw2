@@ -39,6 +39,9 @@ float alert_time = 10.0f;
 float g_unk006457b4 = 0.5f;
 int GameAiLosDivisor = 2;
 float DEFENDTIME = 4.0f;
+extern "C" {
+    float DropBackInDelay = 2.0f;
+}
 float g_unk006457c4 = 1.0f;
 float jump_stuck_time = 0.1f;
 float draw_attention_distance = 2.0f;

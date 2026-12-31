@@ -8,7 +8,17 @@
 #include "nu2api/numath/nuvu0.h"
 #include "nu2api/numath/nutrig.h"
 
+i32 g_unk006543d0 = 1;
+float g_unk006543d4 = 0.1f;
+
 void *__stdcall D3DXMatrixLookAtLH(void *out, NUVEC *eye, NUVEC *at, NUVEC *up);
+
+float FUN_00554920(float f) {
+    float rv;
+
+    *(int *)&rv = *(int *)&f & 0x7fffffff;
+    return rv;
+}
 
 void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
     NUVEC up = {0.0f, 1.0f, 0.0f};
@@ -113,8 +123,6 @@ NUMTX *NuCameraGetProjMtx(NUMTX *mtx) {
     return mtx;
 }
 
-extern i32 g_unk006543d0;
-
 typedef __declspec(align(16)) union pcvu4_s {
     unsigned int u[4];
     float f[4];
@@ -211,46 +219,62 @@ int NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *wm, float farclip, in
 
         memset(oc, 0, sizeof(oc));
         for (i = 0; i < 8; i++) {
-            PC_CLIP_OUTCODE(i)
+            if (dest[i].z < global_camera.nearclip) {
+                oc[i] |= NUCAMERA_OUT_NEAR;
+            }
+            if (dest[i].z > farclip) {
+                oc[i] |= NUCAMERA_OUT_FAR;
+            }
+            if (dest[i].x < -(dest[i].z * zx)) {
+                oc[i] |= NUCAMERA_OUT_LEFT;
+            }
+            if (dest[i].x > dest[i].z * zx) {
+                oc[i] |= NUCAMERA_OUT_RIGHT;
+            }
+            if (dest[i].y < -(dest[i].z * zy)) {
+                oc[i] |= NUCAMERA_OUT_TOP;
+            }
+            if (dest[i].y > dest[i].z * zy) {
+                oc[i] |= NUCAMERA_OUT_BOTTOM;
+            }
         }
         if (oc[0] & oc[1] & oc[2] & oc[3] & oc[4] & oc[5] & oc[6] & oc[7]) {
             return 0;
         }
-        return ((oc[0] | oc[1] | oc[2] | oc[3] | oc[4] | oc[5] | oc[6] | oc[7]) != 0) + 1;
-    } else {
-        pc_clip_src[0].f[0] = min->x;
-        pc_clip_src[1].f[0] = min->y;
-        pc_clip_src[2].f[0] = min->z;
-        pc_clip_src[0].f[1] = max->x;
-        pc_clip_src[1].f[1] = max->y;
-        pc_clip_src[2].f[1] = max->z;
-        pc_clip_src[0].f[2] = min->x;
-        pc_clip_src[1].f[2] = min->y;
-        pc_clip_src[2].f[2] = max->z;
-        pc_clip_src[0].f[3] = max->x;
-        pc_clip_src[1].f[3] = max->y;
-        pc_clip_src[2].f[3] = min->z;
-        pc_clip_src[3].f[0] = min->x;
-        pc_clip_src[4].f[0] = max->y;
-        pc_clip_src[5].f[0] = min->z;
-        pc_clip_src[3].f[1] = min->x;
-        pc_clip_src[4].f[1] = max->y;
-        pc_clip_src[5].f[1] = max->z;
-        pc_clip_src[3].f[2] = max->x;
-        pc_clip_src[4].f[2] = min->y;
-        pc_clip_src[5].f[2] = min->z;
-        pc_clip_src[3].f[3] = max->x;
-        pc_clip_src[4].f[3] = min->y;
-        pc_clip_src[5].f[3] = max->z;
-        PCVecMtxTransformClipBlocks((float *)pc_clip_dst, (float *)pc_clip_src, (float *)&clip_test_mtx, 8, pc_clip_oc);
-        if (pc_clip_oc[0] & pc_clip_oc[1] & pc_clip_oc[2] & pc_clip_oc[3] & pc_clip_oc[4] & pc_clip_oc[5] & pc_clip_oc[6] & pc_clip_oc[7]) {
-            return 0;
-        }
-        return (pc_clip_oc[0] | pc_clip_oc[1] | pc_clip_oc[2] | pc_clip_oc[3] | pc_clip_oc[4] | pc_clip_oc[5] | pc_clip_oc[6] |
-                pc_clip_oc[7])
-                   ? 2
-                   : 1;
+        return (oc[0] | oc[1] | oc[2] | oc[3] | oc[4] | oc[5] | oc[6] | oc[7]) ? 2 : 1;
     }
+
+    pc_clip_src[0].f[0] = min->x;
+    pc_clip_src[1].f[0] = min->y;
+    pc_clip_src[2].f[0] = min->z;
+    pc_clip_src[0].f[1] = max->x;
+    pc_clip_src[1].f[1] = max->y;
+    pc_clip_src[2].f[1] = max->z;
+    pc_clip_src[0].f[2] = min->x;
+    pc_clip_src[1].f[2] = min->y;
+    pc_clip_src[2].f[2] = max->z;
+    pc_clip_src[0].f[3] = max->x;
+    pc_clip_src[1].f[3] = max->y;
+    pc_clip_src[2].f[3] = min->z;
+    pc_clip_src[3].f[0] = min->x;
+    pc_clip_src[4].f[0] = max->y;
+    pc_clip_src[5].f[0] = min->z;
+    pc_clip_src[3].f[1] = min->x;
+    pc_clip_src[4].f[1] = max->y;
+    pc_clip_src[5].f[1] = max->z;
+    pc_clip_src[3].f[2] = max->x;
+    pc_clip_src[4].f[2] = min->y;
+    pc_clip_src[5].f[2] = min->z;
+    pc_clip_src[3].f[3] = max->x;
+    pc_clip_src[4].f[3] = min->y;
+    pc_clip_src[5].f[3] = max->z;
+    PCVecMtxTransformClipBlocks((float *)pc_clip_dst, (float *)pc_clip_src, (float *)&clip_test_mtx, 8, pc_clip_oc);
+    if (pc_clip_oc[0] & pc_clip_oc[1] & pc_clip_oc[2] & pc_clip_oc[3] & pc_clip_oc[4] & pc_clip_oc[5] & pc_clip_oc[6] & pc_clip_oc[7]) {
+        return 0;
+    }
+    return (pc_clip_oc[0] | pc_clip_oc[1] | pc_clip_oc[2] | pc_clip_oc[3] | pc_clip_oc[4] | pc_clip_oc[5] | pc_clip_oc[6] | pc_clip_oc[7])
+               ? 2
+               : 1;
 }
 
 void Unk_00555580(i32 value) {

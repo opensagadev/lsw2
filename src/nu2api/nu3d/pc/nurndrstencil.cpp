@@ -1491,7 +1491,10 @@ extern "C" void PCRndrBloom(float threshold) {
     float fx;
     float fy;
     float f;
+    double u;
+    double v;
     unsigned int pass;
+    int corner;
     int n;
     int i;
     int k;
@@ -1526,8 +1529,8 @@ extern "C" void PCRndrBloom(float threshold) {
         if (i == 0) {
             hipass[0] = hipass[1] = hipass[2] = threshold;
             hipass[3] = 0.0f;
-            f = 1.0f;
-        } else if (i == 1) {
+        }
+        if (i == 1) {
             if (threshold > 0.0f && threshold < 1.0f) {
                 f = 1.0f / (1.0f - threshold);
             }
@@ -1567,8 +1570,7 @@ extern "C" void PCRndrBloom(float threshold) {
         fx += fx;
         fy = (1.0f / (512.0f / (float)n)) * pc_bloom_scale[0];
         fy += fy;
-        k = 0;
-        while (k < 4) {
+        for (k = 0, corner = 0; k < 4; k++, corner++) {
             if (i < 4) {
                 if (i % 2 == 0) {
                     ox = fx * pc_bloom_offsets_h[k][1];
@@ -1578,15 +1580,17 @@ extern "C" void PCRndrBloom(float threshold) {
                     oy = fy * pc_bloom_offsets_v[k][2];
                 }
             }
-            verts[0].uv[k][0] = ox;
-            verts[0].uv[k][1] = oy;
-            verts[1].uv[k][0] = verts[3].uv[k][0] = ox + 1.0f;
-            verts[1].uv[k][1] = oy;
-            verts[2].uv[k][0] = ox;
-            verts[2].uv[k][1] = 1.0f + oy;
-            verts[3].uv[k][1] = 1.0f + oy;
-            verts[k].colour = 0xff000000;
-            k++;
+            u = ox;
+            verts[0].uv[k][0] = u;
+            v = oy;
+            verts[0].uv[k][1] = v;
+            verts[1].uv[k][0] = ox + 1.0f;
+            verts[1].uv[k][1] = v;
+            verts[2].uv[k][0] = u;
+            verts[2].uv[k][1] = oy + 1.0f;
+            verts[3].uv[k][0] = ox + 1.0f;
+            verts[3].uv[k][1] = oy + 1.0f;
+            verts[corner].colour = 0xff000000;
         }
         NuRndrBeginScene(pc_bloom_rt[i + 1]);
         d3dClear(0, NULL, 1, 0xff000000, 1.0f, 0);

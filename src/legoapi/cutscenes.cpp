@@ -82,7 +82,7 @@ extern "C" {
     extern int g_unk0066b3e0;
     extern int g_unk00661be0;
     extern int g_unk0066a37c;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level; // shared with the thread that loads levels; saga-pc declares it so
     extern int GameMode;
     void instNuGCutSceneServiceLoad(void);
     void CompleteLevel(WORLDINFO *world);
@@ -1198,6 +1198,15 @@ static CONFIGENTRY g_unk006436b8[] = {
     {"farclip_pc=", CSC_farclip, CONFIG_INT},
     {NULL, NULL, CONFIG_NONE},
 };
+extern "C" {
+    CUTSCENEPLAYERCLIP g_unk00643860[54] = {
+        {0},         {4, 1},  {6, 2},   {10},     {16, 2},  {19},     {22, 1},  {25, 2},  {30},     {32, 1},  {34, 2},
+        {39},        {44, 2}, {47},     {55, 1},  {54, 1},  {56, 2},  {59},     {64},     {73, 2},  {76},     {81, 2},
+        {85},        {90, 1}, {91, 2},  {94},     {96, 1},  {98, 1},  {97, 2},  {111},    {115, 2}, {103},    {106, 1},
+        {108, 2},    {118},   {123},    {125, 1}, {129, 1}, {130, 2}, {133},    {134, 1}, {135, 1}, {137, 2}, {140},
+        {140, 2, 1}, {143},   {148, 2}, {163},    {164, 2}, {151},    {159, 1}, {160, 2}, {168},    {-1},
+    };
+}
 
 static void ConfigureCutScene(CUTINFO *cut, char *path) {
     char buffer[0x8000];

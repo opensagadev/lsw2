@@ -18,8 +18,6 @@ void NudxInput_SetMenuInput(int value);
 /* Memory-card state owned by the save code (the PS2's apisave.c / the PC's save
  * screens), named by address until those are decompiled. */
 extern int SAVESLOTS;
-extern int apisave_609eb4;
-extern int apisave_609eb8;
 extern int apisave_6c9604;
 extern int apisave_617170;
 extern int apisave_61716c;
@@ -330,6 +328,8 @@ MENUFNINFO MenuInfo[100] = {
     {0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0},
 };
+extern int apisave_609eb4;
+extern int apisave_609eb8;
 
 char *apitxt_ENGLISH = "English";
 

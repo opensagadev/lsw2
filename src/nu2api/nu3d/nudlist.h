@@ -110,6 +110,10 @@ void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local
 void NuDisplaySceneRndr(NUDISPLAYSCENE *scene);
 
 /* Small helpers that the files with display lists take inline. */
+static NUDISPLAYLIST *FUN_00576330(NUDYNAMICLIGHT *light) {
+    return &light->geometryDList;
+}
+
 static NUDISPLAYLIST *FUN_005764b0(void) {
     return &global_dlist_manager.dlist_2d;
 }

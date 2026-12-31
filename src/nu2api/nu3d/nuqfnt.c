@@ -15,6 +15,13 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+float qfnt_rezscale_w = 1.0f;
+float qfnt_rezscale_h = 1.0f;
+float qfnt_len_scale = 1.0f;
+float qfnt_height_scale = 1.0f;
+float qfnt_justify_squash = 1.0f;
+float qfnt_justify_stretch = 1.0f;
+
 void NuQFntSetPrintMode(NUQFNT_PRINTMODE mode) {
     NuQFntMode = mode;
 }
@@ -318,9 +325,6 @@ float NuQFntBaseline(NUQFNT *font) {
     }
     return *((VUFNT *)font)->scale_y * ((VUFNT *)font)->baseline * qfnt_height_scale;
 }
-
-extern float qfnt_justify_squash;
-extern float qfnt_justify_stretch;
 
 void NuQFntSetJustifiedTolerances(float squash, float stretch) {
     qfnt_justify_squash = 1.0f > squash ? 1.0f : squash;

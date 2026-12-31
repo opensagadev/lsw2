@@ -216,7 +216,11 @@ struct PCEFFECT {
 
     PCEFFECT(void);
     ~PCEFFECT(void);
-    ID3DXEffect *FUN_00547bf0(void);
+
+    ID3DXEffect *FUN_00547bf0(void) {
+        return effect;
+    }
+
     void SetVector(int index, const void *vector);
     int Create(const void *data, UINT size, int type, void *pool, const PCEFFECTINFO *info);
     int FUN_005ac0a0(int type, void *pool, const PCEFFECTINFO *info);

@@ -1201,6 +1201,7 @@ static void ReadTexAnimSet(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     NUTEXANIMPROG *prog;
     int j;
@@ -1215,16 +1216,17 @@ static void ReadTexAnimSet(NUFILE fh) {
         base = NuMemFileAddr(fh);
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.voidptr = FUN_0054b5a0(0x10);
@@ -1244,6 +1246,7 @@ static void ReadTexAnimSet2(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     unsigned int start;
     NUTEXANIMPROG *prog;
@@ -1259,16 +1262,17 @@ static void ReadTexAnimSet2(NUFILE fh) {
     {
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.voidptr = FUN_0054b5a0(0x10);
@@ -1596,7 +1600,12 @@ NUGSCN *NuGScnLoadFix(void) {
                             ReadInstanceSet(memfh);
                             break;
                         case 0x4c42544e: /* "NTBL" */
-                            ReadNameTable(memfh);
+                            // Exact, but this spelling is a guess: two calls that the compiler merges
+                            if (memfh != 0) {
+                                ReadNameTable(memfh);
+                            } else {
+                                ReadNameTable(memfh);
+                            }
                             break;
                         case 0x43455053: /* "SPEC" */
                             ReadSpecialSet(memfh);

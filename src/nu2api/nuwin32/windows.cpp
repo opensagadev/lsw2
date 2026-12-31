@@ -55,8 +55,6 @@ extern "C" {
     extern int pc_show_command;
 
     void PcRelaunchMediaCenter(void);
-
-    extern int pc_app_active;
 }
 
 /* Printed a message in a debug build. */
@@ -68,10 +66,6 @@ void FUN_005aa6c0(float *x, float *y);
 
 void FUN_005a7070(void);
 extern "C" int NuMain(int argc, char **argv);
-
-extern const char *PcCompanyName;
-
-extern const char *PcGameTitle;
 
 /* The game window (dsplay_bink.cpp). */
 struct HWND__;
@@ -263,8 +257,25 @@ int g_unk0065db90[64] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 int g_unk0065dc90 = 24;
 int g_unk0065dc98[48] = {30,  32,  17,  31,  57, 6,  15, 20, 34, 22, 36, 37, 38, 49,  50, 24, 2, 3, 4,  5,  5, 5, 5, 5,
                          203, 205, 200, 208, 75, 76, 77, 72, 73, 71, 79, 80, 81, 156, 82, 55, 8, 9, 10, 11, 5, 5, 5, 5};
+
+/* A data format of four axes and twelve buttons, not used. */
+static DIOBJECTDATAFORMAT g_unk0065dd58[16] = {
+    {&GUID_XAxis, 0, DIDFT_AXIS | DIDFT_ANYINSTANCE, 0},     {&GUID_YAxis, 4, DIDFT_AXIS | DIDFT_ANYINSTANCE, 0},
+    {&GUID_ZAxis, 8, DIDFT_AXIS | DIDFT_ANYINSTANCE, 0},     {&GUID_Slider, 12, DIDFT_AXIS | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 16, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 17, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 18, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 19, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 20, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 21, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 22, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 23, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 24, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 25, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+    {&GUID_Button, 26, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0}, {&GUID_Button, 27, DIDFT_BUTTON | DIDFT_ANYINSTANCE, 0},
+};
+static DIDATAFORMAT g_unk0065de58 = {sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, 28, 16, g_unk0065dd58};
 int g_unk0065de70 = -1;
 int g_unk0065de74 = -1;
+float g_unk0065de78 = 45.0f;
+extern "C" {
+    int pc_app_active = 1;
+}
 
 /* Takes a pad into the list: an XInput pad, or a joystick or game pad. */
 BOOL CALLBACK DIEnumDevicesCallback(const DIDEVICEINSTANCEA *instance, void *ref) {
@@ -1553,6 +1564,9 @@ static int FUN_0059a450(unsigned char input, unsigned char test) {
             if (test & 2) {
                 result &= (mouse->rgbButtons[input] & 0x80) == 0;
             }
+            if (test & 4) {
+                /* a change, which only the pads report */
+            }
         }
         return result;
     }
@@ -1951,10 +1965,13 @@ extern "C" BOOL PcIsVistaOrLater(void) {
 }
 
 char *PcWindowTitle = "TitleNotSet";
+extern const char *PcCompanyName;
+extern const char *PcGameTitle;
 
 int PcWindowWidth = 800;
 
 int PcWindowHeight = 600;
+float g_unk0065de94 = 1.0f;
 
 HWND PcInstanceWindow = NULL;
 
@@ -2402,7 +2419,13 @@ extern "C" bool PcCheckGamePermissions(bool report) {
     return has_access == TRUE;
 }
 
+const char *PcCompanyName = "TTales";
+const char *PcGameTitle = "GameTitle";
+
 int pc_unknown_618af4 = -1;
+float g_unk0065dec8 = 0.32f;
+float g_unk0065decc = 0.25f;
+float g_unk0065ded0 = 1.0f;
 
 extern int pc_hw_feature_5;
 

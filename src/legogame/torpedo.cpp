@@ -23,7 +23,6 @@ extern "C" {
 
     extern float g_unk0064e53c;
     extern float TorpedoGrabRange2;
-    extern float g_unk0064f754;
     void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *position, float *radius);
     extern float FRAMETIME;
     void FUN_004baef0(int a, int b, int count, NUVEC *position, NUVEC *direction, float speed, int c, float scale, float lifetime, int d,
@@ -32,6 +31,10 @@ extern "C" {
 #include "nu2api/numath/vumtx.h"
 
 TORPEDOPACKET TorpedoPackets[TORPEDO_PACKET_COUNT];
+
+extern "C" {
+    float g_unk0064f754 = 5.0f;
+}
 
 extern "C" {
 
@@ -117,7 +120,8 @@ extern "C" {
         for (i = 0; i < world->blownup_count; ++i) {
             blownup = world->blownups[i];
             blowup = blownup->blowup;
-            if ((blowup->state & 1) != 0 && (blowup->state & 2) != 0 && (blowup->flags & 0x101) == 0 && blowup->type->is_torpedo_target) {
+            if ((blowup->state & 1) != 0 && (blowup->state & 2) != 0 && (blowup->flags & 0x101) == 0 &&
+                (blowup->type->flags & 0x4000) != 0) {
                 current = NuVecDistSqr(&blowup->position, position, &delta);
                 if (current < distance && current < best_distance) {
                     best_distance = current;

@@ -31,7 +31,6 @@ typedef struct CreditEntry {
 } CreditEntry;
 
 extern "C" {
-    extern float CreditsEndTime;
     extern int COMPLETIONPOINTS;
     extern unsigned char LevFlag[];
     void ResetStarFieldColours(void);
@@ -43,6 +42,11 @@ extern "C" {
     float CreditsTime;
     float CreditsFinishedTime;
     float CreditsAlpha;
+}
+
+extern "C" {
+    float CreditsEndTime = 360.0f;
+    i16 g_unk00641c98[3] = {-1, -1, -1};
 }
 
 static void *CreditBufferAlloc(VARIPTR *buffer, VARIPTR *end, int size) {

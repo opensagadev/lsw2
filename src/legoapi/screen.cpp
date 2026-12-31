@@ -48,7 +48,7 @@ extern "C" {
     extern int new_level;
     extern int LastLData;
     extern int GAMEDEMO;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level; // shared with the thread that loads levels; saga-pc declares it so
     extern int gone_through_door_to_new_level;
     extern int cut_waiting_for_new_level;
     extern int waiting_for_new_level;
@@ -113,6 +113,7 @@ int g_unk0064e5fc = 1;
 int g_unk0064e600 = 1;
 float ScreenPauseFadeSpeed = 2.0f;
 float g_unk0064e608 = 32.0f;
+int g_unk0064e60c = -1;
 float g_unk0064e620 = 0.1425f;
 float g_unk0064e624 = 0.16624999f;
 float g_unk0064e628 = 0.4f;

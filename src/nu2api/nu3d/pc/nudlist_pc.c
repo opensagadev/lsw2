@@ -21,8 +21,10 @@ void Nu360DLTransformCallback(void *data);
 void Nu360DLCameraCallback(void *data);
 void Nu360DLLightsCallback(void *data);
 void Nu360DLSkinMtxCallback(void *data);
+void Nu360DLKonstCallback(void *data);
+void Nu360DLDebrisCallback(void *data);
 
-NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
+NUDISPLAYLISTITEMFN DisplayListFnTable[40] = {
     Nu360DLMtlCallback,
     NULL,
     Nu360DLGeomCallback,
@@ -56,6 +58,13 @@ NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
     NULL,
     NULL,
     NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Nu360DLKonstCallback,
+    NULL,
+    Nu360DLDebrisCallback,
 };
 
 void Unk_0056d5e0(void) {

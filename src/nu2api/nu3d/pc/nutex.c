@@ -572,19 +572,20 @@ int NuTexReadBitmapMM2(char *fname, int mmcnt, NUTEX *tex) {
                     }
                     break;
             }
-            width = info.biWidth;
-            height = info.biHeight;
-            tex->width = width;
-            tex->height = height;
+            tex->width = info.biWidth;
+            tex->height = info.biHeight;
             tex->mmcnt = mmcnt;
-            linesize = (NuTexPixelBits(tex->type) * width + 7) / 8;
+            linesize = (NuTexPixelBits(tex->type) * tex->width + 7) / 8;
+            width = tex->width;
+            height = tex->height;
+            level = tex->mmcnt + 1;
             size = 0;
-            level = mmcnt + 1;
             do {
                 size += NuTexPixelBits(tex->type) * height * width / 8;
+                level--;
                 width >>= 1;
                 height >>= 1;
-            } while (--level != 0);
+            } while (level != 0);
             tex->bits = NuMemAllocFn(size, ".\\pc\\nutex.c", 1674);
             if (palsize != 0) {
                 tex->pal = NuMemAllocFn(palsize, ".\\pc\\nutex.c", 1677);
@@ -1089,8 +1090,11 @@ void NuTexSetMtl(NUMTL *mtl) {
         d3dSetTexture(1, NULL);
         if (mtl->tid & (short)0x8000) {
             d3dSetTexture(0, mtl->anim_textures[mtl->tid & 0x7fff]);
-        } else {
+        } else if (mtl != NULL) {
             NuTexSetStageTexture(0, mtl->tid);
+        } else {
+            // Exact, but this spelling is a guess: the untextured case of nurndr.c, never reached here
+            NuTexSetStageTexture(0, 0);
         }
         if (mtl->attrib.lighting == 2) {
             d3dSetTextureStageState(0, 1, 5);

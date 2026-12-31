@@ -1,4 +1,10 @@
 // from matohero src/gameapi/edtools/edui.c
+/* The system headers come first: the compiler numbers names in the order they are declared and orders the two calls in
+ * `NuStrLen(a) < NuStrLen(b)` by that number, so the original declared about this many before nustring.h. */
+#include <windows.h>
+#include <shlobj.h>
+#include <d3dx9.h>
+
 #include "gameapi/edtools/edui.h"
 
 #include <stdio.h>
@@ -25,12 +31,16 @@ static char *textlow[4] = {"1234567890", "qwertyuiop", "asdfghjkl_", "zxcvbnm<>?
 static char *TextPickCopyHelp = "Copy L2+R2 Paste L1+R1";
 
 static int cursor_period = 32;
+int showcurve = 1;
+int depth = 10;
+int depth1 = 3;
 
 int edui_filepick_listsize = 8;
 
 static int rep_timer = 30;
 
 static float dynascale = 1.0f;
+int g_unk00653738 = 30;
 
 static float tp_right_rept;
 
@@ -511,13 +521,8 @@ void eduiMenuHighlight(EDUIMENU *menu, EDUIITEM *item) {
 
 /* Sets an item's text, reallocating when the new text is longer. */
 int eduiItemSetText(EDUIITEM *i, char *txt) {
-    char *cur;
-    int fl;
-
-    cur = i->txt;
-    if (cur) {
-        fl = NuStrLen(txt);
-        if (NuStrLen(cur) < fl) {
+    if (i->txt) {
+        if (NuStrLen(i->txt) < NuStrLen(txt)) {
             NuMemFreeFn(i->txt, ".\\edtools\\edui.c", 1178);
             i->txt = NULL;
         }

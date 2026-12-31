@@ -136,6 +136,14 @@ static int g_unk0338242c;
 static int unknown_348c8b0[NUMTL_RENDERPLANES];
 
 static int g_unk00654fd4 = 0x400;
+int g_unk00654fd8 = 1;
+int g_unk00654fdc = 1;
+int g_unk00654fe0 = 1;
+int PS2_VREZ_W = 640;
+int PS2_VREZ_H = 224;
+int PS2_SREZ_W = 4096;
+int PS2_SREZ_H = 4096;
+int g_unk00654ff4[10] = {255, 255, 1024, 1039, 1536, 1664, 1664, 1792, 1920, 2048};
 
 int g_unk0338240c;
 
@@ -1079,6 +1087,9 @@ void NuMtlSetRenderStates(NUMTL *mtl) {
         d3dSetRenderState(19, 2);
         d3dSetRenderState(20, 1);
         NuRndrFogRestore();
+    } else if (mtl->attrib.alpha == 7) {
+        // Exact, but this spelling is a guess: two modes that set nothing
+    } else if (mtl->attrib.alpha == 8) {
     }
     d3dSetRenderState(15, 0);
     /* D3DRS_CULLMODE (22): D3DCULL_NONE, CW, CCW */

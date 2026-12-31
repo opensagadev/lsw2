@@ -944,6 +944,7 @@ void NuAnimBuffEvaluate(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array
     NUANGVEC rf;
     static NUVEC scale_array[256];
     NUJOINTDATA *jointdata;
+    NUVEC *parent;
     char curvesetflags;
     NUANIMBUFF *anim_buff;
 
@@ -981,9 +982,10 @@ void NuAnimBuffEvaluate(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, NUMTX *mtx_array
         scale->y = ajoint->s.y;
         scale->z = ajoint->s.z;
         NuMtxPreScaleVU0(&LOCAL_T, scale);
-        scale->x *= parentscale->x;
+        parent = parentscale; // Exact, but this spelling is a guess: the second pointer sets the order of the reads.
+        scale->x *= parent->x;
         scale->y *= parentscale->y;
-        scale->z *= parentscale->z;
+        scale->z *= parent->z;
         if (curvesetflags & 0x10) {
             inv_scale.x = 1.0f / parentscale->x;
             inv_scale.y = 1.0f / parentscale->y;
@@ -1041,13 +1043,18 @@ void NuAnimData2CalcMatrix(NUANIMDATA *animdata, int NodeNum, float current_fram
 void NuHGobjEvalAnim2Root_buff(NUHGOBJ *hgobj, NUANIMDATA2 *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array,
                                nuhgobjevalanimblendrootfn *rootfn, void *rootdata) {
     NUVEC loc_off;
+    int start;
 
     loc_off.x = 0.0f;
     loc_off.y = 0.0f;
     loc_off.z = 0.0f;
-    NuAnimBuffAccumulate(NULL, animdata, time, 1, 0.0f, 0, hgobj);
+    start = 0; // Exact, but this spelling is a guess: a plain 0 is pushed as a constant.
+    NuAnimBuffAccumulate(NULL, animdata, time, 1, 0.0f, start, hgobj);
     if (njanims != 0) {
         NuAnimBuffProceduralAnimation(NULL, hgobj, njanims, janim);
     }
     NuAnimBuffEvaluate(NULL, hgobj, mtx_array, animdata, rootfn, &loc_off, rootdata);
+}
+
+void Unk_0056bb60(void) {
 }

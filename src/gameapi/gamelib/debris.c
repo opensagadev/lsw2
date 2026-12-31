@@ -43,6 +43,11 @@ static unsigned int debrisseed = 0x5c0999;
 float debris_thinning_level = 1.0f;
 
 int debris_detail_level = 4;
+uv1deb *GenDebDummy(debkeydatatype *key, debinftype *effect, float time);
+DEBGENFN gensorttab[13] = {GenDebIndex,          GenDebDummy,        GenDebDummy,         GenDebDummy,
+                           GenDebDummy,          GenDebDummy,        GenDebIndexRadial,   GenDebIndexRadialRotor,
+                           GenDebIndexSpheroid,  GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
+                           GenDebIndexRadialStar};
 
 float globaltime;
 
@@ -141,7 +146,6 @@ static int debris_update_this_stack;
 static int debris_sort_delay = 6;
 static int debris_update_delay = 3;
 
-uv1deb *GenDebDummy(debkeydatatype *key, debinftype *effect, float time);
 void SortDebrisRenderStack(void);
 void UpdateDebrisRenderStackPriority(void);
 void DebrisSetRenderGroup(int group);
@@ -1303,8 +1307,8 @@ void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *
     uv1deb *deb;
     int i;
     int j;
-    int chunks_needed;
-    int new_total_chunks;
+    int new_total_chunks = 0;
+    int chunks_needed = 0;
     DEBRIS_CHUNK_CONTROL *controlfound;
     int dkeyindex;
     debkeydatatype *dkey;
@@ -1323,6 +1327,7 @@ void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *
         if (debinfo->drawflag != 4) {
             NUVEC4 pos4;
             NUVEC4 extent;
+
             pos4.x = pos->x;
             pos4.y = pos->y;
             pos4.z = pos->z;
@@ -1401,19 +1406,13 @@ void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *
             return;
         }
         if (debinfo->mat == 7) {
-            /* The PS2's form: the sum is written in the test and again in the
-             * division (the PS2 reloads debcount for it); MSVC reads debcount once
-             * in each arm, as the original does (0x4e6022, 0x4e6238). */
             if (dkey->debcount + tnumdeb > dkey->count * 12) {
                 if (dkey->count < 0) {
                     dkey->count = 0;
                 }
                 new_total_chunks = (dkey->debcount + tnumdeb + 11) / 12;
                 chunks_needed = new_total_chunks - dkey->count;
-                if (freedebchkptrg + chunks_needed >= debrischunksglass) {
-                    return;
-                }
-                if (new_total_chunks > 32) {
+                if (freedebchkptrg + chunks_needed >= debrischunksglass || new_total_chunks > 32) {
                     return;
                 }
                 for (i = 0; i < chunks_needed; i++) {
@@ -1446,10 +1445,7 @@ void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *
                 }
                 new_total_chunks = (dkey->debcount + tnumdeb + 31) / 32;
                 chunks_needed = new_total_chunks - dkey->count;
-                if (freedebchkptr + chunks_needed >= debrischunks) {
-                    return;
-                }
-                if (new_total_chunks > 32) {
+                if (freedebchkptr + chunks_needed >= debrischunks || new_total_chunks > 32) {
                     return;
                 }
                 for (i = 0; i < chunks_needed; i++) {
@@ -1500,8 +1496,6 @@ void AddVariableShotDebrisEffectTimed5(int type, NUVEC *pos, NUVEC *mom, NUVEC *
                     emitdt = nextemit - endtime;
                     NuVecAddScale((NUVEC *)&dkey->toffx, pos, emitmom, emitdt);
                 } else {
-                    /* x, y, z in the original's order (0x4e65c2-0x4e65d6): each read of
-                     * pos comes before the next store to dkey. */
                     dkey->toffx = pos->x;
                     dkey->toffy = pos->y;
                     dkey->toffz = pos->z;
@@ -3290,135 +3284,135 @@ void DebrisDraw(int pause, int which) {
     int j;
     NUVEC tv;
     int drawflag;
-    int varkeyflag;
     debinftype *dt;
     debkeydatatype *dk;
+    volatile int t = which; // volatile as in The Complete Saga's source: written to the stack and read back
     particlechunkrendertype *ChunkToRender;
-    int renderedDebrisThisPass;
+    int renderedDebrisThisPass = 0;
     float ltime;
     float dist;
 
-    renderedDebrisThisPass = 0;
+    if (which == 4) {
+        which = t;
+    }
     _NuTimeBarSlotBegin(0, 12, "deb");
     DebMat[7]->tid = debris_rt;
     ChunkToRender = ParticleChunkRenderStack[which];
-    if (ChunkToRender != NULL) {
-        do {
-            if (ChunkToRender->chunk.pointer == NULL) {
-                goto next_chunk;
-            }
+    while (ChunkToRender != NULL) {
+        if (ChunkToRender->chunk.pointer != NULL) {
             dt = ChunkToRender->debinfo;
             dk = ChunkToRender->debdata;
             if (DebrisCutSceneMode != 0 && dt->csdisable != 0) {
-                goto next_chunk;
+                ChunkToRender = ChunkToRender->next;
+                continue;
             }
             if (DebrisSuspendDrawObjectSwitch != -1 && dk != NULL && dk->trigger_id == DebrisSuspendDrawObjectSwitch) {
-                goto next_chunk;
+                ChunkToRender = ChunkToRender->next;
+                continue;
             }
             if (dt->DmaDebTypePointer == NULL) {
                 GenericDebinfoDmaTypeUpdate(dt);
-                if (dt->DmaDebTypePointer == NULL) {
-                    goto next_chunk;
-                }
             }
-            drawflag = 1;
-            if (dk != NULL) {
-                varkeyflag = 0;
-                for (j = 0; j < 8; j++) {
-                    if (dt->variable_key[j] != -1 && &debkeydata[dt->variable_key[j]] == dk) {
-                        varkeyflag = 1;
-                        goto keyed;
+            if (dt->DmaDebTypePointer != NULL) {
+                drawflag = 1;
+                if (dk != NULL) {
+                    int varkeyflag = 0;
+                    for (j = 0; j < 8; j++) {
+                        if (dt->variable_key[j] != -1 && &debkeydata[dt->variable_key[j]] == dk) {
+                            varkeyflag = 1;
+                            break;
+                        }
                     }
-                }
-                if (dt->drawcutoff > 0.0f && dt->repeatflag == 0 && dk->camdist > dt->drawcutoff) {
-                    drawflag = 0;
-                }
-            keyed:
-                if (dk->drawflag == 0) {
-                    drawflag = 0;
-                }
-                if (which != 4) {
-                    if (drawflag == 0) {
-                        goto next_chunk;
+                    if (!varkeyflag && dt->drawcutoff > 0.0f && dt->repeatflag == 0 && dk->camdist > dt->drawcutoff) {
+                        drawflag = 0;
                     }
-                    if (dt->gensort == 0 && dt->repeatflag == 0 && varkeyflag == 0) {
+                    if (dk->drawflag == 0) {
+                        drawflag = 0;
+                    }
+                    if (which != 4 && drawflag && dt->gensort == 0 && dt->repeatflag == 0 && !varkeyflag) {
                         if (dk->cliprad == 0.0f || *edbits_editor_enabled != 0) {
                             DebrisDrawCalculateClipBoxes(dt, dk);
                         }
-                        if (edbits_editmode == 0 && dk->gscene != NULL && dk->room_id != -1 &&
-                            NuPortalClipTest(dk->gscene, (NUVEC *)&dk->x, dk->cliprad, dk->room_id) == 0) {
-                            drawflag = 0;
+                        if (edbits_editmode == 0 && dk->gscene != NULL && dk->room_id != -1) {
+                            if (NuPortalClipTest(dk->gscene, (NUVEC *)&dk->x, dk->cliprad, dk->room_id) == 0) {
+                                drawflag = 0;
+                            }
                         }
                         if (NuCameraClipTestExtents(&dk->clipminvec, &dk->clipmaxvec, &dk->clipmtx, 0.0f, 0) == 0) {
-                            goto next_chunk;
+                            drawflag = 0;
                         }
                     }
+                    if (drawflag) {
+                        mtx._00 = dk->rotmtx._00;
+                        mtx._01 = dk->rotmtx._01;
+                        mtx._02 = dk->rotmtx._02;
+                        mtx._03 = dk->rotmtx._03;
+                        mtx._10 = dk->rotmtx._10;
+                        mtx._11 = dk->rotmtx._11;
+                        mtx._12 = dk->rotmtx._12;
+                        mtx._13 = dk->rotmtx._13;
+                        mtx._20 = dk->rotmtx._20;
+                        mtx._21 = dk->rotmtx._21;
+                        mtx._22 = dk->rotmtx._22;
+                        mtx._23 = dk->rotmtx._23;
+                        mtx._30 = dk->rotmtx._30;
+                        mtx._31 = dk->rotmtx._31;
+                        mtx._32 = dk->rotmtx._32;
+                        mtx._33 = dk->rotmtx._33;
+                        tv.x = dk->x;
+                        tv.y = dk->y;
+                        tv.z = dk->z;
+                    }
+                } else {
+                    if (dt->drawcutoff > 0.0f && dt->repeatflag == 0) {
+                        if (CutoffCameraVec == NULL) {
+                            dist = 0.0f;
+                        } else {
+                            dist = NuVecDist((NUVEC *)&ChunkToRender->x, CutoffCameraVec, NULL);
+                        }
+                        if (dist > dt->drawcutoff) {
+                            drawflag = 0;
+                        }
+                    }
+                    if (drawflag) {
+                        mtx = ChunkToRender->rotmtx;
+                        tv.x = ChunkToRender->x;
+                        tv.y = ChunkToRender->y;
+                        tv.z = ChunkToRender->z;
+                    }
                 }
-                if (drawflag == 0) {
-                    goto next_chunk;
-                }
-                mtx._00 = dk->rotmtx._00;
-                mtx._01 = dk->rotmtx._01;
-                mtx._02 = dk->rotmtx._02;
-                mtx._03 = dk->rotmtx._03;
-                mtx._10 = dk->rotmtx._10;
-                mtx._11 = dk->rotmtx._11;
-                mtx._12 = dk->rotmtx._12;
-                mtx._13 = dk->rotmtx._13;
-                mtx._20 = dk->rotmtx._20;
-                mtx._21 = dk->rotmtx._21;
-                mtx._22 = dk->rotmtx._22;
-                mtx._23 = dk->rotmtx._23;
-                mtx._30 = dk->rotmtx._30;
-                mtx._31 = dk->rotmtx._31;
-                mtx._32 = dk->rotmtx._32;
-                mtx._33 = dk->rotmtx._33;
-                tv.x = dk->x;
-                tv.y = dk->y;
-                tv.z = dk->z;
-            } else {
-                if (dt->drawcutoff > 0.0f && dt->repeatflag == 0) {
-                    if (CutoffCameraVec == NULL) {
-                        dist = 0.0f;
+                if (drawflag) {
+                    renderedDebrisThisPass = 1;
+                    NuMtxTranslate(&mtx, &tv);
+                    if (which == 4) {
+                        NuMtxMulVU0(&mtx, &mtx, NuCameraGetMtx());
+                        ltime = renderpanelglobaltime;
+                        dt->timeused = panelglobaltime;
                     } else {
-                        dist = NuVecDist((NUVEC *)&ChunkToRender->x, CutoffCameraVec, NULL);
+                        ltime = renderglobaltime;
+                        dt->timeused = globaltime;
                     }
-                    if (dist > dt->drawcutoff) {
-                        goto next_chunk;
+                    if (dt->mat == 7) {
+                        NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
+                                        DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 4, dt->distortx, dt->distorty, dt->cutoff,
+                                        dt->camcutoff);
+                    } else if (dt->repeatflag != 0) {
+                        NuRndrSetDebBox(&dt->repeatbox);
+                        NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
+                                        DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 6, dt->distortx, dt->distorty, dt->cutoff,
+                                        dt->camcutoff);
+                    } else {
+                        NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
+                                        DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 0, dt->distortx, dt->distorty, dt->cutoff,
+                                        dt->camcutoff);
                     }
                 }
-                mtx = ChunkToRender->rotmtx;
-                tv.x = ChunkToRender->x;
-                tv.y = ChunkToRender->y;
-                tv.z = ChunkToRender->z;
             }
-            renderedDebrisThisPass = 1;
-            NuMtxTranslate(&mtx, &tv);
-            if (which == 4) {
-                NuMtxMulVU0(&mtx, &mtx, NuCameraGetMtx());
-                ltime = renderpanelglobaltime;
-                dt->timeused = panelglobaltime;
-            } else {
-                ltime = renderglobaltime;
-                dt->timeused = globaltime;
-            }
-            if (dt->mat == 7) {
-                NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
-                                DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 4, dt->distortx, dt->distorty, dt->cutoff, dt->camcutoff);
-            } else if (dt->repeatflag != 0) {
-                NuRndrSetDebBox(&dt->repeatbox);
-                NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
-                                DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 6, dt->distortx, dt->distorty, dt->cutoff, dt->camcutoff);
-            } else {
-                NuPartDrawChunk(ChunkToRender->chunk.pointer, (PartHeader *)ChunkToRender->debinfo->DmaDebTypePointer,
-                                DebMat[ChunkToRender->debinfo->mat], ltime, &mtx, 0, dt->distortx, dt->distorty, dt->cutoff, dt->camcutoff);
-            }
-        next_chunk:
-            ChunkToRender = ChunkToRender->next;
-        } while (ChunkToRender != NULL);
-        if (renderedDebrisThisPass) {
-            debris_draw_toggle = debris_draw_toggle == 0;
         }
+        ChunkToRender = ChunkToRender->next;
+    }
+    if (renderedDebrisThisPass) {
+        debris_draw_toggle = debris_draw_toggle == 0;
     }
     _NuTimeBarSlotEnd(0, 12);
 }

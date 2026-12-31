@@ -86,19 +86,6 @@ typedef struct UNK661918_s {
 extern "C" {
     extern CHARACTERDATA CDataList[MAX_CHARACTERS];
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
-    extern unsigned char g_unk00640fb8[5];
-    extern unsigned char g_unk00640fc0[5];
-    extern unsigned char g_unk00640fc8[3];
-    extern unsigned char g_unk00640fcc[3];
-    extern unsigned char g_unk00640fd0[3];
-    extern unsigned char g_unk00640fd4[3];
-    extern unsigned char g_unk00640fd8[3];
-    extern unsigned char g_unk00640fdc[3];
-    extern unsigned char g_unk00640fe0[3];
-    extern unsigned char g_unk00640fe4[3];
-    extern unsigned char g_unk00640fe8[3];
-    extern unsigned char g_unk00640fec[3];
-    extern unsigned char g_unk00640ff0[3];
     extern ANIMREDIRECT g_unk00640e70[];
     extern int g_unk0063c9b8;
     extern int nopakfile;
@@ -121,12 +108,6 @@ extern "C" {
     extern float DEFAULTFPS;
     extern float EShadY;
     extern NUVEC ShadNorm;
-    extern float TOGGLEHOLDTIME;
-    extern float g_unk00641010;
-    extern float g_unk00641014;
-    extern float g_unk00641018;
-    extern float g_unk0064101c;
-    extern float g_unk00641030;
     extern int g_unk036f60ec;
     extern float g_unk036f60c8;
     extern APICHARACTERMODELLIST *g_unk0066a334;
@@ -154,8 +135,6 @@ extern "C" {
 
     extern float ALLOWJUMPTIME;
     extern float FORCEGLOWTIME;
-    extern float g_unk0063c9c0;
-    extern float g_unk0063c9c4;
     extern int drawcharactermodel_locatorsupdated;
     extern int PLAYERCOUNT;
     extern i16 g_unk03706680[];
@@ -164,14 +143,12 @@ extern "C" {
     extern int Area;
     extern int g_unk03707784;
     extern int netclient;
-    extern float g_unk00640ff8;
     extern int newgamecam;
     extern unsigned char g_unk03735f0c;
     extern float g_unk037063e0[2];
     extern u16 g_unk037063f4[2];
     extern int g_unk0066a384; /* a button lifts the player */
     extern int g_unk00661b8c;
-    extern float g_unk00641000; /* the time between two changes while the button is held */
     extern i16 DemoCoinTriggerID[3];
     extern int DemoCoinTrigger;
     extern int Done_AnyToggle;
@@ -212,13 +189,10 @@ extern "C" {
     extern GAMEOBJECT *CarWashHack;
     extern unsigned char g_unk00643a86; /* every sabre is purple */
     extern unsigned char g_unk00643a0e;
-    extern int g_unk00641024;
-    extern int g_unk00641028;
     extern PLAYERCHARACTERCONFIG *g_unk00661b98;
     extern CHARACTER_MODEL_LAYERS *g_unk00661b9c;
     extern int g_unk00661ba0;
     extern int g_unk00661ba4;
-    extern float g_unk0064102c;
     extern int casting_shadowmap;
     extern int drawcharactermodel_keepmergeaction;
     extern int movegamecamera_forcesock;
@@ -244,10 +218,6 @@ extern "C" {
     int GetThrowLocator(GAMEOBJECT *object);
     float AnimListFrame(CHARACTER_MODEL_LAYERS *model, int animation, int index);
     extern int IgnoreWallSplines;
-    extern float g_unk0063c9c8;
-    extern float g_unk0063c9cc;
-    extern float g_unk0064100c;
-    extern int g_unk00641020;
     extern int g_unk0066a388;
     void TerrainSetImpactData(void *records, int *count, int max_records);
     void TerrainSetPlatConnectTol(float tolerance);
@@ -333,6 +303,269 @@ extern "C" void DumpIconScenes(void) {
             g_unk03713120[i] = NULL;
         }
     }
+}
+
+extern "C" {
+    float g_unk0063c9c0 = 20.0f;
+    float g_unk0063c9c4 = 50.0f;
+    float g_unk0063c9c8 = 2.5f;
+    float g_unk0063c9cc = 15.0f;
+    PLAYERCHARACTERCONFIG g_unk0063c9d0 = {0.1f,
+                                           0.0f,
+                                           1.0f,
+                                           2.0f,
+                                           3.0f,
+                                           0.75f,
+                                           -5.0f,
+                                           -5.0f,
+                                           -5.0f,
+                                           0.0f,
+                                           2.0f,
+                                           0.5f,
+                                           1.0f,
+                                           2.0f,
+                                           0.5f,
+                                           1.0f,
+                                           1.0f,
+                                           0.0f,
+                                           0.0f,
+                                           0.0f,
+                                           0.0f,
+                                           0.0f,
+                                           0.3375f,
+                                           1.0471976f,
+                                           0.34906587f,
+                                           10.0f,
+                                           -1.8325958f,
+                                           0.0f,
+                                           6.0f,
+                                           3.0f,
+                                           0.5f,
+                                           -0.5f,
+                                           1.0f,
+                                           1.0f,
+                                           1.0f,
+                                           1.0f,
+                                           1.0f,
+                                           0.0f,
+                                           99.0f,
+                                           0,
+                                           0,
+                                           0x1,
+                                           0x1,
+                                           0x1,
+                                           0x1,
+                                           0x1,
+                                           2.75f,
+                                           5.5f,
+                                           {10.0f, 5.0f},
+                                           {4, 2},
+                                           {-1, -1, -1, -1, -1, -1},
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           1250,
+                                           0,
+                                           0,
+                                           1,
+                                           0,
+                                           255,
+                                           0,
+                                           {-1, -1, -1, -1},
+                                           {-1, -1, -1, -1},
+                                           {{-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}},
+                                           {-1, -1},
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           -1,
+                                           255,
+                                           -1,
+                                           -1,
+                                           -1};
+    unsigned char g_unk00640fb8[5] = {0, 0, 0, 7, 14};
+    unsigned char g_unk00640fc0[5] = {20, 20, 8, 8, 4};
+    unsigned char g_unk00640fc8[3] = {3, 9, 19};
+    unsigned char g_unk00640fcc[3] = {1, 12, 15};
+    unsigned char g_unk00640fd0[3] = {2, 13, 16};
+    unsigned char g_unk00640fd4[3] = {6, 10, 17};
+    unsigned char g_unk00640fd8[3] = {5, 11, 18};
+    unsigned char g_unk00640fdc[3] = {0, 3, 6};
+    unsigned char g_unk00640fe0[3] = {1, 4, 7};
+    unsigned char g_unk00640fe4[3] = {2, 5, 8};
+    unsigned char g_unk00640fe8[3] = {1, 5, 7};
+    unsigned char g_unk00640fec[3] = {2, 3, 6};
+    unsigned char g_unk00640ff0[3] = {0, 4, 8};
+    i16 g_unk00640ff4[2] = {38, 38};
+    float g_unk00640ff8 = 0.05f;
+    float TOGGLEHOLDTIME = 1.0f;
+    /* the time between two changes while the button is held */
+    float g_unk00641000 = 0.25f;
+    int g_unk00641004 = 1638;
+    int g_unk00641008 = 1638;
+    float g_unk0064100c = 0.01f;
+    float g_unk00641010 = 10.0f;
+    float g_unk00641014 = 10.0f;
+    float g_unk00641018 = 4.0f;
+    float g_unk0064101c = 16384.0f;
+    int g_unk00641020 = 1;
+    int g_unk00641024 = -65;
+    int g_unk00641028 = -1;
+    float g_unk0064102c = 2000000.0f;
+    float g_unk00641030 = 25.0f;
+    static COLLECT_ITEM g_unk00641038[129] = {
+        {18, 1, -1, 0, 0, "------"},
+        {202, 1, -1, 0, 0, "------"},
+        {185, 1, -1, 0, 0, "------"},
+        {3, 1, -1, 0, 0, "------"},
+        {7, 1, -1, 0, 0, "------"},
+        {23, 1, -1, 0, 0, "------"},
+        {51, 1, -1, 0, 0, "------"},
+        {28, 1, -1, 0, 0, "------"},
+        {11, 1, -1, 0, 0, "------"},
+        {29, 1, -1, 0, 0, "------"},
+        {24, 1, -1, 0, 0, "------"},
+        {138, 1, -1, 0, 0, "------"},
+        {19, 1, -1, 0, 0, "------"},
+        {152, 1, -1, 0, 0, "------"},
+        {153, 1, -1, 0, 0, "------"},
+        {22, 1, -1, 0, 0, "------"},
+        {5, 1, -1, 0, 0, "------"},
+        {30, 1, -1, 0, 0, "------"},
+        {52, 1, -1, 0, 0, "------"},
+        {20, 1, -1, 0, 0, "------"},
+        {124, 1, -1, 0, 0, "------"},
+        {196, 1, -1, 0, 0, "------"},
+        {136, 1, -1, 0, 0, "------"},
+        {157, 1, -1, 0, 0, "------"},
+        {158, 1, -1, 0, 0, "------"},
+        {21, 1, -1, 0, 0, "------"},
+        {201, 1, -1, 0, 0, "------"},
+        {218, 1, -1, 0, 0, "------"},
+        {35, 1, -1, 10, 0, "------"},
+        {31, 1, -1, 0, 0, "TCG472"},
+        {34, 1, -1, 0, 0, "------"},
+        {27, 1, -1, 0, 0, "------"},
+        {33, 1, -1, 0, 0, "ABS621"},
+        {8, 2, 0, 10, 0, "------"},
+        {15, 2, 0, 10, 3420644613, "------"},
+        {48, 2, 0, 10, 1705678317, "------"},
+        {4, 2, 1, 10, 4122829286, "------"},
+        {17, 2, 1, 10, 4117896548, "------"},
+        {46, 2, 2, 10, 851128609, "------"},
+        {165, 2, 2, 10, 60629816, "------"},
+        {166, 2, 2, 10, 3830019540, "------"},
+        {43, 2, 3, 10, 2338021110, "------"},
+        {44, 2, 3, 10, 421751481, "------"},
+        {45, 2, 3, 10, 3450270548, "------"},
+        {9, 2, 3, 10, 4042675068, "------"},
+        {126, 2, 4, 10, 2580131981, "------"},
+        {137, 2, 10, 10, 3683162674, "------"},
+        {102, 2, 10, 10, 382845194, "------"},
+        {53, 2, 10, 10, 365656064, "------"},
+        {40, 2, 10, 10, 1033220648, "------"},
+        {199, 2, 10, 10, 2981614599, "------"},
+        {187, 2, 14, 10, 2688740514, "------"},
+        {154, 2, 14, 10, 2309628577, "------"},
+        {188, 2, 14, 10, 3479491894, "------"},
+        {200, 2, 14, 10, 4229551212, "------"},
+        {97, 2, 18, 10, 1415687409, "------"},
+        {180, 2, 18, 10, 3793196655, "------"},
+        {191, 2, 18, 10, 1679226792, "------"},
+        {181, 2, 19, 10, 3821585469, "------"},
+        {2, 2, 19, 10, 768082140, "------"},
+        {194, 2, 21, 10, 2618679585, "------"},
+        {189, 2, 22, 10, 3450443400, "------"},
+        {1, 2, 22, 10, 245028577, "------"},
+        {206, 2, 23, 10, 3734491248, "------"},
+        {12, 0, -1, 10, 2144584651, "------"},
+        {190, 3, -1, 10, 1626096578, "------"},
+        {221, 3, -1, 10, 3088950988, "------"},
+        {222, 3, -1, 10, 1576949184, "------"},
+        {192, 3, -1, 10, 872812869, "------"},
+        {207, 2, 18, 10, 615336647, "------"},
+        {208, 2, 18, 10, 3737480709, "------"},
+        {220, 2, 19, 10, 4021621556, "------"},
+        {32, 2, 5, 10, 3138205592, "------"},
+        {123, 2, 5, 10, 3071163516, "------"},
+        {177, 2, 5, 10, 1045143651, "------"},
+        {204, 2, 11, 10, 2230192932, "------"},
+        {193, 2, 11, 10, 2558635108, "------"},
+        {6, 5, -1, 0, 0, "------"},
+        {162, 0, -1, 0, 0, "------"},
+        {163, 0, -1, 0, 0, "------"},
+        {0, 4, -1, 0, 0, "------"},
+        {69, 4, -1, 0, 0, "------"},
+        {70, 4, -1, 0, 0, "------"},
+        {54, 4, -1, 0, 0, "------"},
+        {55, 4, -1, 0, 0, "------"},
+        {56, 4, -1, 0, 0, "------"},
+        {57, 4, -1, 0, 0, "------"},
+        {58, 4, -1, 0, 0, "------"},
+        {59, 4, -1, 0, 0, "------"},
+        {60, 4, -1, 0, 0, "------"},
+        {61, 4, -1, 0, 0, "------"},
+        {62, 4, -1, 0, 0, "------"},
+        {63, 4, -1, 0, 0, "------"},
+        {64, 4, -1, 0, 0, "------"},
+        {65, 4, -1, 0, 0, "------"},
+        {66, 4, -1, 0, 0, "------"},
+        {67, 4, -1, 0, 0, "------"},
+        {68, 4, -1, 0, 0, "------"},
+        {71, 4, -1, 0, 0, "------"},
+        {72, 4, -1, 0, 0, "------"},
+        {73, 4, -1, 0, 0, "------"},
+        {74, 4, -1, 0, 0, "------"},
+        {75, 4, -1, 0, 0, "------"},
+        {76, 4, -1, 0, 0, "------"},
+        {77, 4, -1, 0, 0, "------"},
+        {78, 4, -1, 0, 0, "------"},
+        {79, 4, -1, 0, 0, "------"},
+        {80, 4, -1, 0, 0, "------"},
+        {81, 4, -1, 0, 0, "------"},
+        {82, 4, -1, 0, 0, "------"},
+        {83, 4, -1, 0, 0, "------"},
+        {84, 4, -1, 0, 0, "------"},
+        {85, 4, -1, 0, 0, "------"},
+        {86, 4, -1, 0, 0, "------"},
+        {87, 4, -1, 0, 0, "------"},
+        {88, 4, -1, 0, 0, "------"},
+        {89, 4, -1, 0, 0, "------"},
+        {90, 4, -1, 0, 0, "------"},
+        {91, 4, -1, 0, 0, "------"},
+        {92, 4, -1, 0, 0, "------"},
+        {93, 4, -1, 0, 0, "------"},
+        {94, 4, -1, 0, 0, "------"},
+        {95, 4, -1, 0, 0, "------"},
+        {96, 4, -1, 0, 0, "------"},
+        {98, 4, -1, 0, 0, "------"},
+        {99, 4, -1, 0, 0, "------"},
+        {-1},
+        {0},
+        {0},
+    };
+    static COLLECT_ITEM g_unk00641848[36] = {
+        {144, 6, -1, 0, 0, "------"}, {141, 6, -1, 0, 0, "------"}, {147, 6, -1, 0, 0, "------"}, {36, 6, -1, 0, 0, "------"},
+        {145, 6, -1, 0, 0, "------"}, {139, 6, -1, 0, 0, "------"}, {143, 6, -1, 0, 0, "------"}, {146, 6, -1, 0, 0, "------"},
+        {140, 6, -1, 0, 0, "------"}, {37, 6, -1, 0, 0, "------"},  {135, 6, -1, 0, 0, "------"}, {150, 6, -1, 0, 0, "------"},
+        {149, 6, -1, 0, 0, "------"}, {148, 6, -1, 0, 0, "------"}, {151, 6, -1, 0, 0, "------"}, {142, 6, -1, 0, 0, "------"},
+        {38, 6, -1, 0, 0, "------"},  {134, 6, -1, 0, 0, "------"}, {105, 6, -1, 0, 0, "------"}, {106, 6, -1, 0, 0, "------"},
+        {107, 6, -1, 0, 0, "------"}, {108, 6, -1, 0, 0, "------"}, {109, 6, -1, 0, 0, "------"}, {110, 6, -1, 0, 0, "------"},
+        {111, 6, -1, 0, 0, "------"}, {112, 6, -1, 0, 0, "------"}, {113, 6, -1, 0, 0, "------"}, {114, 6, -1, 0, 0, "------"},
+        {115, 6, -1, 0, 0, "------"}, {116, 6, -1, 0, 0, "------"}, {117, 6, -1, 0, 0, "------"}, {118, 6, -1, 0, 0, "------"},
+        {119, 6, -1, 0, 0, "------"}, {120, 6, -1, 0, 0, "------"}, {121, 6, -1, 0, 0, "------"}, {-1},
+    };
 }
 
 static int RedirectAnim(CHARACTERANIM_CONFIG *anim, char *path) {
@@ -678,7 +911,7 @@ extern "C" void ResetPlayerPacket(PLAYERPACKET *packet, CHARACTERDATA *character
         packet->sabre_streaks[i][0] = NULL;
         packet->sabre_streaks[i][1] = NULL;
     }
-    packet->unknown_68f = -1;
+    packet->unknown_68f = 0xff;
     packet->force_in_reach = NULL;
     packet->throw_highlight = NULL;
     packet->terrain_origin_floor_offset = 0.0f;
@@ -1296,19 +1529,19 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     movement = obj->velocity;
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[0].point, &g_unk03735c40[0].normal, NULL, 0.0f, NULL)) {
         DeflectPlayer(&g_unk03735c40[0].normal, &movement, &movement, 0);
-        movement.x += g_unk03735c40[0].normal.x * speed;
+        movement.x += (g_unk03735c40[0].normal.x * speed);
         movement.z += g_unk03735c40[0].normal.z * speed;
         constrained = 1;
     }
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[2].point, &g_unk03735c40[2].normal, NULL, -obj->bounds_radius, NULL)) {
         DeflectPlayer(&g_unk03735c40[2].normal, &obj->velocity, &movement, 0);
-        movement.x += g_unk03735c40[2].normal.x * speed;
+        movement.x += (g_unk03735c40[2].normal.x * speed);
         movement.z += g_unk03735c40[2].normal.z * speed;
         constrained = 1;
     } else if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[1].point, &g_unk03735c40[1].normal, NULL, -obj->bounds_radius,
                                NULL)) {
         DeflectPlayer(&g_unk03735c40[1].normal, &obj->velocity, &movement, 0);
-        movement.x += g_unk03735c40[1].normal.x * speed;
+        movement.x += (g_unk03735c40[1].normal.x * speed);
         movement.z += g_unk03735c40[1].normal.z * speed;
         constrained = 1;
     }
@@ -1323,13 +1556,13 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     }
     if (i != -1) {
         DeflectPlayer(&g_unk03735c40[i].normal, &obj->velocity, &movement, 0);
-        movement.x += g_unk03735c40[i].normal.x * speed;
+        movement.x += (g_unk03735c40[i].normal.x * speed);
         movement.z += g_unk03735c40[i].normal.z * speed;
         constrained = 1;
     }
     if (constrained) {
-        obj->movement_direction_x = movement.x;
         obj->movement_direction_z = movement.z;
+        obj->movement_direction_x = movement.x;
         obj->player.keep_time = keep_time + FRAMETIME;
         CancelSpecialAttack(obj);
     } else {
@@ -2378,7 +2611,7 @@ extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
 }
 
 static __inline void SetPurpleSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    *hilt = models[0] = 0xb;
+    models[0] = *hilt = 0xb;
     if (!obj->dead) {
         models[1] = 0x27;
         models[2] = 0x28;
@@ -2389,7 +2622,7 @@ static __inline void SetPurpleSabre(GAMEOBJECT *obj, int *models, int *hilt) {
 }
 
 static __inline void SetBlueSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    *hilt = models[0] = 0xb;
+    models[0] = *hilt = 0xb;
     if (g_unk00643a86) {
         SetPurpleSabre(obj, models, hilt);
     } else if (!obj->dead) {
@@ -2402,7 +2635,7 @@ static __inline void SetBlueSabre(GAMEOBJECT *obj, int *models, int *hilt) {
 }
 
 static __inline void SetGreenSabre(GAMEOBJECT *obj, int hand, int *models, int *hilt) {
-    *hilt = models[0] = 0xb;
+    models[0] = *hilt = 0xb;
     if (g_unk00643a86) {
         SetPurpleSabre(obj, models, hilt);
     } else if (obj->id == 0x37 && (hand == 0 || hand == 3)) {
@@ -2417,7 +2650,7 @@ static __inline void SetGreenSabre(GAMEOBJECT *obj, int hand, int *models, int *
 }
 
 static __inline void SetRedSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    *hilt = models[0] = 0xb;
+    models[0] = *hilt = 0xb;
     if (g_unk00643a86) {
         SetPurpleSabre(obj, models, hilt);
     } else if (!obj->dead) {
@@ -2430,7 +2663,7 @@ static __inline void SetRedSabre(GAMEOBJECT *obj, int *models, int *hilt) {
 }
 
 static __inline void SetDoubleSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    *hilt = models[0] = 0xc;
+    models[0] = *hilt = 0xc;
     if (g_unk00643a86) {
         SetPurpleSabre(obj, models, hilt);
     } else if (!obj->dead) {
@@ -2681,8 +2914,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                     }
                     blade_mtx = saved_mtx;
                     mirrored = 1;
-                    scale.x = 1.0f;
-                    scale.z = 1.0f;
+                    scale.x = scale.z = 1.0f;
                     scale.y = -1.0f;
                     NuMtxPreScale(&blade_mtx, &scale);
                 }
@@ -5109,3 +5341,385 @@ extern "C" void InitAICreatures(AISYS *aisys) {
 
 /* The characters the player owns, ended by -1. */
 i16 g_unk00641a88[MAX_COLLECTED + 2] = {0x12, 0xca, 0xa2, 0xa3, -1};
+extern "C" {
+    COLLECT MasterCollection = {g_unk00641038, 14, 14};
+    COLLECT g_unk00641b98 = {NULL, 20, 14};
+    COLLECT g_unk00641ba4 = {NULL, 5, 5};
+    COLLECT g_unk00641bb0 = {g_unk00641848, 7, 6};
+    float g_unk00641bbc = -0.58f;
+    float g_unk00641bc0 = -0.58f;
+    float g_unk00641bc4 = -0.51f;
+    float g_unk00641bc8 = 0.15f;
+    float g_unk00641bcc = -0.2f;
+    float g_unk00641bd0 = 0.675f;
+    float g_unk00641bd4 = 0.675f;
+    float g_unk00641bd8 = 0.675f;
+    float g_unk00641bdc = 0.5675f;
+}
+
+extern "C" {}
+void Move_JEDI(GAMEOBJECT *object);
+void Animate_JEDI(GAMEOBJECT *object);
+void Move_BLASTER(GAMEOBJECT *object);
+void Animate_BLASTER(GAMEOBJECT *object);
+void PostAnimate_FETT(GAMEOBJECT *object);
+void Move_ASTROMECH(GAMEOBJECT *object);
+void Animate_ASTROMECH(GAMEOBJECT *object);
+void PostAnimate_ASTROMECH(GAMEOBJECT *object);
+void Animate_FIGHTER(GAMEOBJECT *object);
+void Move_PROTOCOL(GAMEOBJECT *object);
+void Animate_PROTOCOL(GAMEOBJECT *object);
+void Move_DROID(GAMEOBJECT *object);
+void Animate_DROID(GAMEOBJECT *object);
+void Move_WALKER(GAMEOBJECT *object);
+void Animate_WALKER(GAMEOBJECT *object);
+void Move_TRAININGREMOTE(GAMEOBJECT *object);
+void Animate_TRAININGREMOTE(GAMEOBJECT *object);
+void Move_BARMAN(GAMEOBJECT *object);
+void Animate_BARMAN(GAMEOBJECT *object);
+void Move_GENERAL(GAMEOBJECT *object);
+void Animate_GENERAL(GAMEOBJECT *object);
+void Move_ATAT(GAMEOBJECT *object);
+void Animate_ATAT(GAMEOBJECT *object);
+void Move_DRAGBOMB(GAMEOBJECT *object);
+extern "C" {}
+void Move_DROIDEKA(GAMEOBJECT *object);
+void Animate_DROIDEKA(GAMEOBJECT *object);
+void Move_BATTLEDROID(GAMEOBJECT *object);
+void Animate_BATTLEDROID(GAMEOBJECT *object);
+void Move_SUPERBATTLEDROID(GAMEOBJECT *object);
+void Animate_SUPERBATTLEDROID(GAMEOBJECT *object);
+void Move_GEONOSIAN(GAMEOBJECT *object);
+void Animate_GEONOSIAN(GAMEOBJECT *object);
+void Animate_BEAST(GAMEOBJECT *object);
+void Move_CRITTER(GAMEOBJECT *object);
+void Animate_CRITTER(GAMEOBJECT *object);
+void Animate_CANNON(GAMEOBJECT *object);
+void Move_WEIRDO(GAMEOBJECT *object);
+void Animate_WEIRDO(GAMEOBJECT *object);
+/* What the character's text file sets later: radius, extents, scale and flags. */
+#define CHARACTER_SIZE                                                                                                                     \
+    1.0f, 0.5f, -0.5f, 0.5f, 1.0f, 0, {                                                                                                    \
+        0                                                                                                                                  \
+    }
+
+extern "C" {
+    void Move_BEAST(GAMEOBJECT *object);
+
+    CHARACTERDATA CDataList[240] = {
+        {105, 0, "obiwankenobi", "obiwankenobi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 203, 0x3},
+        {106, 0, "theemperor", "theemperor", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 175, 0x3},
+        {136, 0, "bobafett", "bobafett", NULL, Move_BLASTER, Animate_BLASTER, PostAnimate_FETT, NULL, NULL, CHARACTER_SIZE, 95, 0x8},
+        {103, 0, "r2d2", "r2d2", NULL, Move_ASTROMECH, Animate_ASTROMECH, PostAnimate_ASTROMECH, NULL, NULL, CHARACTER_SIZE, 101, 0x4004},
+        {108, 0, "TuskenRaider", "TuskenRaider", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 153},
+        {109, 0, "Yoda", "Yoda", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 147, 0x3},
+        {189, 0, "slave1", "slave1", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 363},
+        {104, 0, "ProtocolDroids", "C3PO", NULL, Move_PROTOCOL, Animate_PROTOCOL, NULL, NULL, NULL, CHARACTER_SIZE, 105},
+        {102, 0, "RebelScum", "RebelScum", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 137, 0x9},
+        {134, 0, "ImperialOfficer", "ImperialOfficer", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 159, 0x9},
+        {-1, 0, "Speeder_Land", "Speeder_Land", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {124, 0, "Chewbacca", "Chewbacca", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 143, 0x9},
+        {110, 0, "GonkDroid", "GonkDroid", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 149},
+        {-1, 0, "clonewalker", "clonewalker", NULL, Move_WALKER, Animate_WALKER, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "trainingremote", "trainingremote", NULL, Move_TRAININGREMOTE, Animate_TRAININGREMOTE, NULL, NULL, NULL, CHARACTER_SIZE,
+         -1},
+        {111, 0, "stormtrooper", "stormtrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 145, 0x9},
+        {-1, 0, "barman", "barman", NULL, Move_BARMAN, Animate_BARMAN, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {125, 0, "jawa", "jawa", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 161},
+        {100, 0, "PrincessLeia", "PrincessLeia", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 135, 0x1},
+        {101, 0, "PrincessLeia", "PrincessLeia_Hoth", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 133, 0x1},
+        {112, 0, "LukeSkywalker_Jedi", "LukeSkywalker_Bespin", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 115, 0x3},
+        {113, 0, "LukeSkywalker_Jedi", "LukeSkywalker_Endor", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 117, 0x3},
+        {114, 0, "LukeSkywalker_Jedi", "LukeSkywalker_Jedi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 113, 0x3},
+        {115, 0, "LukeSkywalker", "LukeSkywalker_Tatooine", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 111,
+         0x1},
+        {128, 0, "LukeSkywalker", "LukeSkywalker_StormTrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 109,
+         0x1},
+        {-1, 0, "SpeederBike", "SpeederBike", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 371},
+        {-1, 0, "SpeederBike", "SpeederBike_Snow", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {120, 0, "SnowSpeeder", "SnowSpeeder", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 355},
+        {116, 0, "HanSolo", "HanSolo", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 123, 0x1},
+        {129, 0, "HanSolo", "HanSolo_StormTrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 125, 0x1},
+        {117, 0, "LandoCalrissian", "LandoCalrissian", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 93, 0x1},
+        {118, 0, "XWing", "XWing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 351},
+        {123, 0, "TieFighter", "TieFighter", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 359},
+        {121, 0, "MillenniumFalcon", "MillenniumFalcon", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 357},
+        {119, 0, "YWing", "YWing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 353},
+        {107, 0, "darthvader", "darthvader", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 97, 0x3},
+        {380, 0, "minikits\\mini_millennium_falcon", "mini_millennium_falcon", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 413},
+        {381, 0, "minikits\\mini_x_wing", "mini_x_wing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 415},
+        {382, 0, "minikits\\mini_tie_interceptor", "mini_tie_interceptor", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 417},
+        {147, 0, "MouseDroid", "MouseDroid", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 189},
+        {126, 0, "stormtrooper", "snowtrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 165, 0x9},
+        {236, 0, "ProbeDroid", "ProbeDroid", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 411},
+        {-1, 0, "ATAT", "ATAT", NULL, Move_ATAT, Animate_ATAT, NULL, NULL, NULL, CHARACTER_SIZE, 407},
+        {127, 0, "stormtrooper", "beachtrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 167, 0x9},
+        {130, 0, "stormtrooper", "deathstartrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 155, 0x9},
+        {131, 0, "stormtrooper", "tiefighterpilot", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 163, 0x9},
+        {132, 0, "stormtrooper", "sandtrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 169, 0x9},
+        {133, 0, "stormtrooper", "scouttrooper", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 171, 0x9},
+        {135, 0, "imperialofficer", "imperialshuttlepilot", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 157,
+         0x9},
+        {-1, 0, "dragbomb", "dragbomb", NULL, Move_DRAGBOMB, Animate_DEFAULT, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x9},
+        {-1, 0, "grabber", "grabber", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {137, 0, "benkenobi", "benkenobi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 99, 0x3},
+        {138, 0, "PrincessLeia", "PrincessLeia_Bespin", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 151, 0x1},
+        {190, 0, "rebelscum", "rebelpilot", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 139, 0x9},
+        {140, 0, "jangofett", "jangofett", NULL, Move_BLASTER, Animate_BLASTER, PostAnimate_FETT, NULL, NULL, CHARACTER_SIZE, 173, 0x8},
+        {141, 0, "grievous", "grievous", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 177, 0x3},
+        {142, 0, "darthmaul", "darthmaul", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 179, 0x3},
+        {143, 0, "MaceWindu", "MaceWindu", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 181, 0x3},
+        {144, 0, "MaceWindu", "MaceWindu_Ep3", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 183, 0x3},
+        {145, 0, "bodyguard", "bodyguard", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 185, 0x3},
+        {146, 0, "destroyer", "destroyer", NULL, Move_DROIDEKA, Animate_DROIDEKA, NULL, NULL, NULL, CHARACTER_SIZE, 187},
+        {148, 0, "r2d2", "r4_p17", NULL, Move_ASTROMECH, Animate_ASTROMECH, PostAnimate_ASTROMECH, NULL, NULL, CHARACTER_SIZE, 103, 0x4004},
+        {149, 0, "battledroid", "battledroid", NULL, Move_BATTLEDROID, Animate_BATTLEDROID, NULL, NULL, NULL, CHARACTER_SIZE, 191},
+        {150, 0, "battledroid", "battledroid_commander", NULL, Move_BATTLEDROID, Animate_BATTLEDROID, NULL, NULL, NULL, CHARACTER_SIZE,
+         193},
+        {151, 0, "battledroid", "battledroid_geonosian", NULL, Move_BATTLEDROID, Animate_BATTLEDROID, NULL, NULL, NULL, CHARACTER_SIZE,
+         195},
+        {152, 0, "battledroid", "battledroid_security", NULL, Move_BATTLEDROID, Animate_BATTLEDROID, NULL, NULL, NULL, CHARACTER_SIZE, 197},
+        {153, 0, "ProtocolDroids", "tc14", NULL, Move_PROTOCOL, Animate_PROTOCOL, NULL, NULL, NULL, CHARACTER_SIZE, 107},
+        {154, 0, "Chewbacca", "Wookie", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 199, 0x9},
+        {155, 0, "Palpatine", "Palpatine", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 201, 0x1},
+        {156, 0, "obiwankenobi", "obiwankenobi_ep3", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 205, 0x3},
+        {157, 0, "obiwankenobi", "obiwankenobi_jedimaster", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 207, 0x3},
+        {158, 0, "Padme", "Padme", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 209, 0x1},
+        {159, 0, "Padme", "PadmeBattle", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 211, 0x1},
+        {160, 0, "Padme", "PadmeClawed", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 213, 0x1},
+        {161, 0, "PadmeGeo", "PadmeGeo", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 215, 0x1},
+        {162, 0, "Amidala", "Amidala", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 217, 0x1},
+        {163, 0, "superbattledroid", "superbattledroid", NULL, Move_SUPERBATTLEDROID, Animate_SUPERBATTLEDROID, NULL, NULL, NULL,
+         CHARACTER_SIZE, 219},
+        {164, 0, "GenericJedi", "KiAdiMundi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 221, 0x3},
+        {165, 0, "GenericJedi", "KitFisto", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 223, 0x3},
+        {166, 0, "GenericJedi", "Luminara", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 225, 0x3},
+        {167, 0, "GenericJedi", "ShaakTi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 227, 0x3},
+        {168, 0, "clone", "clone", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 229, 0x9},
+        {169, 0, "clone", "clone_ep3", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 231, 0x9},
+        {170, 0, "clone", "clone_ep3_pilot", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 233, 0x9},
+        {171, 0, "clone", "clone_ep3_sand", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 235, 0x9},
+        {172, 0, "clone", "clone_ep3_swamp", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 237, 0x9},
+        {173, 0, "clone", "clone_ep3_walker", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 239, 0x9},
+        {174, 0, "disguisedclone", "disguisedclone", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 241, 0x9},
+        {175, 0, "Anakin_Boy", "Anakin_Boy", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 243, 0x11},
+        {176, 0, "BobaFett_Boy", "BobaFett_Boy", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 245, 0x11},
+        {177, 0, "Geonosian", "Geonosian", NULL, Move_GEONOSIAN, Animate_GEONOSIAN, NULL, NULL, NULL, CHARACTER_SIZE, 247},
+        {178, 0, "anakin", "anakin_jedi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 249, 0x3},
+        {179, 0, "anakin", "anakin_padawan", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 251, 0x3},
+        {181, 0, "captainpanaka", "captainpanaka", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 253, 0x9},
+        {182, 0, "jarjarbinks", "jarjarbinks", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 255, 0x1},
+        {183, 0, "pkdroid", "pkdroid", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 257},
+        {184, 0, "royalguard", "royalguard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 259, 0x9},
+        {185, 0, "gamorreanguard", "gamorreanguard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 261, 0x1},
+        {186, 0, "CountDooku", "CountDooku", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 263, 0x3},
+        {187, 0, "QuiGonJinn", "QuiGonJinn", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 265, 0x3},
+        {191, 0, "hanincarbonite", "hanincarbonite", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 267, 0x1},
+        {-1, 0, "bantha", "bantha", NULL, Move_BEAST, Animate_BEAST, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {192, 0, "rebelscum", "rebelhoth", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 269, 0x9},
+        {-1, 0, "tauntaun", "tauntaun", NULL, Move_BEAST, Animate_BEAST, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "wampa", "wampa", NULL, Move_BEAST, Animate_BEAST, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {580, 0, "minikits\\mini_republic_cruiser", "mini_republic_cruiser", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 373},
+        {581, 0, "minikits\\mini_gungan_bongo", "mini_gungan_bongo", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 375},
+        {582, 0, "minikits\\mini_royal_starship", "mini_royal_starship", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 377},
+        {583, 0, "minikits\\mini_sebulba_pod", "mini_sebulba_pod", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         379},
+        {584, 0, "minikits\\mini_naboo_starfighter", "mini_naboo_starfighter", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 381},
+        {585, 0, "minikits\\mini_sith_infiltrator", "mini_sith_infiltrator", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 383},
+        {586, 0, "minikits\\mini_jedi_starfighter", "mini_jedi_starfighter", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 385},
+        {587, 0, "minikits\\mini_droideka", "mini_droideka", NULL, Move_DROIDEKA, Animate_DROIDEKA, NULL, NULL, NULL, CHARACTER_SIZE, 387},
+        {588, 0, "minikits\\mini_gunship", "mini_gunship", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 389},
+        {589, 0, "minikits\\mini_atte", "mini_atte", NULL, Move_ATAT, Animate_ATAT, NULL, NULL, NULL, CHARACTER_SIZE, 391},
+        {590, 0, "minikits\\mini_solar_sailor", "mini_solar_sailor", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 393},
+        {591, 0, "minikits\\mini_dropship", "mini_dropship", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 395},
+        {592, 0, "minikits\\mini_emergency_ship", "mini_emergency_ship", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 397},
+        {593, 0, "minikits\\mini_e3_jedi_starfighter", "mini_e3_jedi_starfighter", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 399},
+        {594, 0, "minikits\\mini_wookie_cat", "mini_wookie_cat", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         401},
+        {595, 0, "minikits\\mini_e3_x_wing", "mini_e3_x_wing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 403},
+        {596, 0, "minikits\\mini_v_wing", "mini_v_wing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 405},
+        {-1, 0, "rancor", "rancor", NULL, Move_BEAST, Animate_BEAST, NULL, NULL, NULL, CHARACTER_SIZE, 349},
+        {193, 0, "TieInterceptor", "TieInterceptor", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 361},
+        {194, 0, "PrincessLeia", "PrincessLeia_Boushh", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 271, 0x1},
+        {-1, 0, "robot_base", "robot_base", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {195, 0, "ImperialOfficer", "GrandMoffTarkin", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 275, 0x3},
+        {-1, 0, "bat", "bat", NULL, Move_CRITTER, Animate_CRITTER, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0xffffffff},
+        {-1, 0, "snake", "snake", NULL, Move_CRITTER, Animate_CRITTER, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x4000},
+        {-1, 0, "cannon", "cannon", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "grabbercontrol", "grabbercontrol", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "magnet", "magnet", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "dewback", "dewback", NULL, Move_BEAST, Animate_BEAST, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "heavyrepeatingcannon", "heavyrepeatingcannon", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {383, 0, "minikits\\mini_imperial_shuttle", "mini_imperial_shuttle", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 419},
+        {384, 0, "minikits\\mini_slave1", "mini_slave1", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 421},
+        {196, 0, "HanSolo", "HanSolo_Skiff", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 127, 0x1},
+        {197, 0, "HanSolo", "HanSolo_Hood", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 129, 0x1},
+        {198, 0, "HanSolo", "HanSolo_Hoth", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 131, 0x1},
+        {385, 0, "minikits\\mini_tie_advanced", "mini_tie_advanced", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         423},
+        {386, 0, "minikits\\mini_tie_fighter", "mini_tie_fighter", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         425},
+        {387, 0, "minikits\\mini_sand_crawler", "mini_sand_crawler", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         427},
+        {388, 0, "minikits\\mini_atst", "mini_atst", NULL, Move_WALKER, Animate_WALKER, NULL, NULL, NULL, CHARACTER_SIZE, 429},
+        {389, 0, "minikits\\mini_atat", "mini_atat", NULL, Move_ATAT, Animate_ATAT, NULL, NULL, NULL, CHARACTER_SIZE, 431},
+        {390, 0, "minikits\\mini_star_destroyer", "mini_star_destroyer", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 433},
+        {391, 0, "minikits\\mini_y_wing", "mini_y_wing", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 435},
+        {392, 0, "minikits\\mini_snow_speeder", "mini_snow_speeder", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         437},
+        {393, 0, "minikits\\mini_land_speeder", "mini_land_speeder", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 439},
+        {394, 0, "minikits\\mini_sail_barge", "mini_sail_barge", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         441},
+        {395, 0, "minikits\\mini_desert_skiff", "mini_desert_skiff", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, 443},
+        {396, 0, "minikits\\mini_cloud_car", "mini_cloud_car", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 445},
+        {397, 0, "minikits\\mini_tie_bomber", "mini_tie_bomber", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE,
+         447},
+        {199, 0, "LukeSkywalker", "LukeSkywalker_Pilot", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 119, 0x1},
+        {200, 0, "LukeSkywalker_Jedi", "LukeSkywalker_Dagobah", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 121, 0x3},
+        {201, 0, "ugnaught", "ugnaught", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 277},
+        {-1, 0, "catapult", "catapult", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, 449},
+        {-1, 0, "service_car", "service_car", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {202, 0, "PrincessLeia", "PrincessLeia_Slave", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 279, 0x1},
+        {203, 0, "PrincessLeia", "PrincessLeia_Endor", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 281, 0x1},
+        {-1, 0, "GrabberR2Control", "GrabberR2Control", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "atst", "atst", NULL, Move_WALKER, Animate_WALKER, NULL, NULL, NULL, CHARACTER_SIZE, 409},
+        {211, 0, "womprat", "womprat", NULL, Move_CRITTER, Animate_CRITTER, NULL, NULL, NULL, CHARACTER_SIZE, 291},
+        {204, 0, "weirdo", "weirdo1", NULL, Move_WEIRDO, Animate_WEIRDO, NULL, NULL, NULL, CHARACTER_SIZE, 293},
+        {205, 0, "Weirdo", "Weirdo2", NULL, Move_WEIRDO, Animate_WEIRDO, NULL, NULL, NULL, CHARACTER_SIZE, 293},
+        {-1, 0, "moseisleycitizen", "moseisleycitizen", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x1},
+        {206, 0, "greedo", "greedo", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 283, 0x1},
+        {207, 0, "imperialspy", "imperialspy", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 285, 0x1},
+        {-1, 0, "cantinaband", "cantinaband", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x1},
+        {398, 0, "minikits\\mini_super_star_destroyer", "mini_super_star_destroyer", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL,
+         CHARACTER_SIZE, -1},
+        {180, 0, "naffdroid1", "naffdroid1", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 337},
+        {188, 0, "naffdroid2", "naffdroid2", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 339},
+        {213, 0, "naffdroid3", "naffdroid3", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 341},
+        {214, 0, "naffdroid4", "naffdroid4", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, 343},
+        {-1, 0, "drevazan", "drevazan", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "sentrydroid", "sentrydroid", NULL, Move_TRAININGREMOTE, Animate_TRAININGREMOTE, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "moscannon", "moscannon", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "pondababa", "pondababa", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {208, 0, "TieFighterDarth", "TieFighterDarth", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 365},
+        {-1, 0, "jabba", "jabba", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "BomarrMonk", "BomarrMonk", NULL, Move_DROID, Animate_DROID, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {209, 0, "bibfortuna", "bibfortuna", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 287, 0x1},
+        {210, 0, "skiffguard", "skiffguard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 289, 0x1},
+        {-1, 0, "mooncar", "mooncar", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "tractor", "tractor", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "towncar", "towncar", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {212, 0, "RebelScum", "RebelFriend", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 141, 0x9},
+        {-1, 0, "cloudcar", "cloudcar", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {215, 0, "lobot", "lobot", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 295, 0x1},
+        {216, 0, "bespinguard", "bespinguard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 297, 0x1},
+        {217, 0, "imperialguard", "imperialguard", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 299, 0x3},
+        {218, 0, "benkenobi", "ghostbenkenobi", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 301, 0x3},
+        {219, 0, "skiffguard", "palaceguard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 303, 0x1},
+        {220, 0, "ig88", "ig88", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 305, 0x1},
+        {221, 0, "imperialshuttle", "imperialshuttle", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 369},
+        {222, 0, "ewok", "ewok", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 307, 0x1},
+        {-1, 0, "troopercannon", "troopercannon", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {223, 0, "LandoCalrissian", "Lando_PalaceGuard", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 311, 0x1},
+        {-1, 0, "moseisleycitizen", "cantinaaliens", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x1},
+        {-1, 0, "snowmob", "snowmob", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {224, 0, "LukeSkywalker", "LukeSkywalker_Hoth", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 313, 0x1},
+        {225, 0, "PrincessLeia", "PrincessLeia_Prisoner", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 315, 0x1},
+        {226, 0, "HanSolo", "HanSolo_Endor", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 317, 0x1},
+        {227, 0, "RebelScum", "CaptainAntilles", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 319, 0x9},
+        {-1, 0, "curtains", "curtains", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {228, 0, "TieBomber", "TieBomber", NULL, Move_FIGHTER, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, 367},
+        {-1, 0, "biggun", "biggun", NULL, Move_CANNON, Animate_CANNON, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {229, 0, "admiralackbar", "admiralackbar", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 321, 0x9},
+        {230, 0, "greedo", "bossk", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 323, 0x1},
+        {231, 0, "greedo", "dengar", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 325, 0x1},
+        {-1, 0, "republicgunship", "republicgunship", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "geonosianfighter", "geonosianfighter", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "dookusspeeder", "dookusspeeder", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "anakin", "anakin_vader", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "anakin", "anakin_jedi_scarred", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "padme", "padmeuptheduff_mustafar", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "royalnaboostarship", "royalnaboostarship", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "jedistarfighter_ep3", "jedistarfighter_yellow_ep3", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "wookieflyer", "wookieflyer", NULL, Move_SPEEDERBIKE, Animate_FIGHTER, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {232, 0, "ewok", "wicket", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 309, 0x1},
+        {237, 0, "rebelscum", "engineer", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 345, 0x9},
+        {233, 0, "4lom", "4lom", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 327, 0x1},
+        {234, 0, "anakin", "anakin_ghost", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 329, 0x3},
+        {235, 0, "yoda", "yoda_ghost", NULL, Move_JEDI, Animate_JEDI, NULL, NULL, NULL, CHARACTER_SIZE, 331, 0x3},
+        {239, 0, "stormtrooper", "atat_driver", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 333, 0x9},
+        {-1, 0, "tennumb", "tennumb", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "atst", "atst_lowres", NULL, Move_WALKER, Animate_WALKER, NULL, NULL, NULL, CHARACTER_SIZE, 409},
+        {238, 0, "skeleton", "skeleton", NULL, Move_GENERAL, Animate_GENERAL, NULL, NULL, NULL, CHARACTER_SIZE, 335, 0x1},
+        {-1, 0, "2_1B", "2_1B", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {240, 0, "stormtrooper", "imperialengineer", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, 347, 0x9},
+        {-1, 0, "admiralackbar", "moncalamari", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "imperialofficer", "generalveers", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "sarlacc", "sarlacc", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "cloudcitycitizen", "cloudcitycitizen", NULL, Move_BLASTER, Animate_BLASTER, NULL, NULL, NULL, CHARACTER_SIZE, -1, 0x1},
+        {-1, 0, "rebelscum", "rebelgeneral", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "landocalrissian", "lando_general", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "landocalrissian", "lando_waistcoat", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "niennumb", "niennumb", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "lukeskywalker_jedi", "lukeskywalker_pyjamas", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "lukeskywalker_jedi", "lukeskywalker_ceremony", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+        {-1, 0, "skiffshadow", "skiffshadow", NULL, NULL, NULL, NULL, NULL, NULL, CHARACTER_SIZE, -1},
+    };
+    ANIMREDIRECT g_unk00640e70[41] = {
+        {"ride_bantha_new_blasterchar", 114},
+        {"ride_bantha_new_jedichar", 114},
+        {"ride_bantha_old_blasterchar", 114},
+        {"ride_bantha_old_jedichar", 114},
+        {"ride_dewback_new_blasterchar", 115},
+        {"ride_dewback_new_jedichar", 115},
+        {"ride_dewback_old_blasterchar", 115},
+        {"ride_dewback_old_jedichar", 115},
+        {"ride_landspeeder_new_blasterchar", 116},
+        {"ride_landspeeder_new_jedichar", 116},
+        {"ride_landspeeder_old_blasterchar", 116},
+        {"ride_landspeeder_old_jedichar", 116},
+        {"ride_tauntaun_new_blasterchar", 117},
+        {"ride_tauntaun_new_jedichar", 117},
+        {"ride_tauntaun_old_blasterchar", 117},
+        {"ride_tauntaun_old_jedichar", 117},
+        {"ride_speederbike_new_blasterchar", 118},
+        {"ride_speederbike_new_jedichar", 118},
+        {"ride_speederbike_old_blasterchar", 118},
+        {"ride_speederbike_old_jedichar", 118},
+        {"ride_hrc_new_blasterchar", 119},
+        {"ride_hrc_new_jedichar", 119},
+        {"ride_hrc_old_blasterchar", 119},
+        {"ride_hrc_old_jedichar", 119},
+        {"throw_new_blasterchar", 103},
+        {"throw_new_jedichar", 103},
+        {"throw_old_blasterchar", 103},
+        {"throw_old_jedichar", 103},
+        {"ride_generic_new_blasterchar", 110},
+        {"ride_generic_new_jedichar", 110},
+        {"ride_generic_old_blasterchar", 110},
+        {"ride_generic_old_jedichar", 110},
+        {"splat_new_blasterchar", 140},
+        {"splat_new_jedichar", 140},
+        {"splat_old_blasterchar", 140},
+        {"splat_old_jedichar", 140},
+        {"ride_tcannon_new_blasterchar", 141},
+        {"ride_tcannon_new_jedichar", 141},
+        {"ride_tcannon_old_blasterchar", 141},
+        {"ride_tcannon_old_jedichar", 141},
+        {0},
+    };
+}

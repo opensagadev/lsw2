@@ -74,6 +74,43 @@ extern "C" {
 }
 
 static int g_unk00660c40;
+extern "C" {}
+void EndBolt_PhotonTorpedo(BOLT *bolt);
+void EndBolt_EwokTorpedo(BOLT *bolt);
+extern "C" {
+
+    BOLTTYPE g_unk0063b060[GLOBAL_BOLT_TYPES] = {
+        {"red", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"green", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, 27, -1, 1, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"blue", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, 29, -1, 2, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"trainingremote", 4.0f, 0.5f, 0.0f, 0.125f, 1.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"walker", 8.0f, 1.0f, 0.0f, 0.125f, 3.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster", 128},
+        {"spaceship", 40.0f, 0.75f, 0.0f, 0.125f, 8.0f, 0.1f, 25, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"xwing", 40.0f, 0.75f, 0.0f, 0.125f, 5.0f, 0.1f, 45, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"falcon", 40.0f, 0.75f, 0.0f, 0.125f, 5.0f, 0.1f, 45, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"falcon_a", 45.0f, 1.5f, 0.0f, 0.125f, 5.0f, 0.1f, 45, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 66176},
+        {"falcon360", 40.0f, 0.75f, 0.0f, 0.125f, 5.0f, 0.1f, 45, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 8832},
+        {"speederbike", 15.0f, 0.75f, 0.0f, 0.125f, 2.5f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster", 128},
+        {"snowspeeder", 30.0f, 0.75f, 0.0f, 0.125f, 5.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"tiefighter", 40.0f, 0.75f, 0.0f, 0.125f, 5.0f, 0.1f, 47, -1, 87, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"tiefighter_d", 60.0f, 1.0f, 0.0f, 0.125f, 5.0f, 0.1f, 47, -1, 87, 1, 0, 0, NULL, NULL, "Blaster", 644},
+        {"photontorpedo", 20.0f, 2.0f, -2.5f, 0.1f, 3.0f, 0.4f, 53, -1, 69, 10, 0, 0, NULL, EndBolt_PhotonTorpedo, "Blaster", 19844},
+        {"dd_double", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, 31, -1, 0, 2, 0, 0, NULL, NULL, "Blaster", 4096},
+        {"dd_deflected", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster", 4096},
+        {"geonosian", 4.0f, 2.0f, 0.0f, 0.1f, 1.0f, 0.1f, 49, -1, 1, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"cannon", 8.0f, 2.0f, 0.0f, 0.125f, 2.0f, 0.1f, 25, -1, 0, 1, 0, 0, NULL, NULL, "Blaster"},
+        {"minikitred", 12.0f, 0.75f, 0.0f, 0.125f, 2.0f, 0.1f, 45, -1, 0, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"minifalcon360", 12.0f, 0.75f, 0.0f, 0.125f, 2.0f, 0.1f, 45, -1, 86, 1, 0, 0, NULL, NULL, "Blaster", 8832},
+        {"minikitgreen", 12.0f, 0.75f, 0.0f, 0.125f, 2.0f, 0.1f, 47, -1, 1, 1, 0, 0, NULL, NULL, "Blaster", 640},
+        {"atat", 30.0f, 1.0f, 0.0f, 0.125f, 5.0f, 0.1f, 25, -1, 86, 2, 0, 0, NULL, NULL, "Blaster", 640},
+        {"bobafett", 6.0f, 1.34f, 0.0f, 0.125f, 2.0f, 0.1f, 25, -1, 0, 2, 0, 0, NULL, NULL, "Blaster"},
+        {"ewokpebble", 4.0f, 2.0f, -6.0f, 0.06f, 1.0f, 0.0f, 527, -1, 113, 1, 0, 0, NULL, NULL, "Blaster", 264452},
+        {"wicketpebble", 4.0f, 2.0f, -6.0f, 0.06f, 1.0f, 0.0f, 530, -1, 113, 1, 0, 0, NULL, NULL, "Blaster", 264452},
+        {"boulder", 6.0f, 1.34f, -6.0f, 0.18f, 1.0f, 0.0f, 526, -1, 113, 1, 0, 0, NULL, NULL, "Blaster", 264580},
+        {"ewoktorpedo", 4.0f, 2.0f, -6.0f, 0.06f, 1.0f, 0.0f, 528, -1, 113, 1, 0, 0, NULL, EndBolt_EwokTorpedo, "Blaster", 2308},
+        {"wickettorpedo", 4.0f, 2.0f, -6.0f, 0.06f, 1.0f, 0.0f, 531, -1, 113, 1, 0, 0, NULL, EndBolt_EwokTorpedo, "Blaster", 2308},
+    };
+}
 static float MiniKitBoltPush = 1.0f;
 
 static void MtxSetRotationXY(NUMTX *mtx, int xrot, int yrot) {

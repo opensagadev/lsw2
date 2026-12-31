@@ -14,8 +14,7 @@ extern "C" {
 #include "nu2api/nufmv/nufmv.h"
 
 extern "C" {
-    extern int g_unk0066bed0;     /* the console shows PAL pictures */
-    extern char *g_unk00643940[]; /* the names of the movies */
+    extern int g_unk0066bed0; /* the console shows PAL pictures */
     extern float g_unk036f60b4;
     extern unsigned char PlayerActive[2];
     void ReadPads(void);
@@ -24,6 +23,11 @@ extern "C" {
 }
 
 int movie_skipped;
+
+extern "C" {
+    /* the names of the movies */
+    char *g_unk00643940[2] = {"demointro", "nvidia"};
+}
 
 /* Runs with each frame of a movie; a button or a key ends it. */
 NUFMV_CMD cbPlayVideo(void) {

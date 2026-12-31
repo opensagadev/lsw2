@@ -70,7 +70,6 @@ extern "C" {
     int MenuInCriticalMemoryCard(void);
     extern GAMECAMERA *g_unk0063c07c;
     extern float g_unk00641d1c;
-    extern float g_unk0064d600;
     extern int g_unk0064f714;
     extern int g_unk0066a390;
     extern int g_unk0066a398;
@@ -87,7 +86,7 @@ extern "C" {
     extern int CUTSTOPGAME;
     extern int customise_quit;
     extern int shop_quit;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level; // shared with the thread that loads levels; saga-pc declares it so
     extern float smarttextex_longestwidth;
     extern int Done_AnyToggle;
     extern int Done_AnyBuildIt;
@@ -147,6 +146,9 @@ float TAGNAMESPACE = 0.5f;
 float TAGNAMESPACE_WS = 0.7f;
 float TAGNAMEXOFFSET = 0.075f;
 float TAGNAMEYOFFSET = -0.125f;
+extern "C" {
+    float g_unk0064d600 = 0.075f;
+}
 float DROPINX = 0.685f;
 float DROPINALPHA = 0.25f;
 float PANEL_COINX = 0.65f;
@@ -197,6 +199,9 @@ float MELEEICONSCALE = 0.8f;
 float MELEEICONY = 0.475f;
 float MELEEICONDX = 0.15f;
 float MELEEICONDY = -0.175f;
+float g_unk0064d6f4 = 0.75f;
+float g_unk0064d6f8 = 1.0f;
+float g_unk0064d6fc = 1.0f;
 float WS_SCRDIVX = 740.0f;
 float WS_SCRDIVY = 387.5f;
 

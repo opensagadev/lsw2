@@ -8,7 +8,6 @@
 #include "legoapi/gamemessages.h"
 #include "legoapi/levels.h"
 #include "legoapi/screen.h"
-#include "legoapi/text.h"
 #include "legoapi/timing.h"
 #include "legoapi/obstacles.h"
 #include "legoapi/utilities.h"
@@ -148,8 +147,8 @@ extern "C" {
     extern int g_unk0066a8c4;
     extern int hub_startoutsidebonusdoor_area;
     extern float g_unk036f60c8;
-    extern float g_unk0064c984; /* how near the shopkeeper a player sees his coins, squared */
-    extern float g_unk0064c988; /* how long he stands at a minikit before the viewer opens */
+    extern float g_unk0064c984;
+    extern float g_unk0064c988;
     extern float g_unk0064c92c;
     extern float g_unk0064c9c8;
     extern int shop_quit;
@@ -209,6 +208,7 @@ extern ICONPOSITION g_unk03724000[];
 extern "C" {
     NUVEC g_unk0064c91c = {-1.0f, 0.65f, 3.25f};
     float stats_xscale = 1.0f;
+    float g_unk0064c92c = 0.9f;
     float HubTrueJediLabelOffset = 0.235f;
     float HubTrueJediLabelScale = 0.45f;
     float HubTrueJediLabelWidth = 0.4f;
@@ -230,11 +230,22 @@ extern "C" {
     float g_unk0064c974 = 0.6f;
     float g_unk0064c978 = -0.6f;
     float g_unk0064c97c = 0.3f;
+    float PANEL_REDBRICKSCALE = 0.4f;
+    /* how near the shopkeeper a player sees his coins, squared */
+    float g_unk0064c984 = 6.25f;
+    /* how long he stands at a minikit before the viewer opens */
+    float g_unk0064c988 = 2.0f;
     char *HubAreaNames[3] = {"MAINROOM", "JABBASROOM", "OUTSIDE"};
+    int g_unk0064c998[3] = {9, 2, 9};
+    float g_unk0064c9a4 = 5.0f;
     signed char g_unk0064c9a8[8] = {0, 1, 34, 4, 16}; /* the chain of obstacles that each model of the hub opens */
     float g_unk0064c9b0 = 0.01f;
+    float g_unk0064c9b4 = 0.275f;
+    float g_unk0064c9b8 = 0.3f;
+    float g_unk0064c9bc = 0.5f;
     int g_unk0064c9c0 = 127;
     int g_unk0064c9c4 = 255;
+    float g_unk0064c9c8 = -0.525f;
     float MAPEPISODETITLEY = -0.595f;
     float HubEpisodeTitleSize = 0.5f;
     float g_unk0064c9d4 = -0.745f;

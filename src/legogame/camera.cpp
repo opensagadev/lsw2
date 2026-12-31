@@ -13,6 +13,7 @@
 #include "legoapi/edsplines.h"
 #include "legoapi/screen.h"
 #include "legoapi/world.h"
+#include "legogame/movetables.h"
 #include "legogame/cable.h"
 #include "legogame/customise.h"
 #include "legogame/game_obj.h"
@@ -36,14 +37,6 @@ extern "C" {
 
 #include <stdlib.h>
 #include <string.h>
-
-/* A sock that is not narrow for a part of its length. */
-typedef struct NARROWSOCKEXCEPTION {
-    i16 level; /* -1 ends the list */
-    i16 sock;
-    float start;
-    float end;
-} NARROWSOCKEXCEPTION;
 
 /* The two ends of one edge of what the camera sees. */
 typedef struct PLAYCORNER {
@@ -72,7 +65,6 @@ extern "C" {
     extern float Fade;
     extern float PANEL3DMULX;
     extern float PANEL3DMULY;
-    extern NARROWSOCKEXCEPTION g_unk0063c138[];
     extern float g_unk03735fb8;
     extern float g_unk03735c20;
     extern int g_unk03735c24;
@@ -154,6 +146,9 @@ static NUVEC *g_unk00660c54;
 extern "C" int g_unk00660c64 = 0; /* the camera looks at both players, also at one that does not play */
 static int g_unk00660c68;
 static int g_unk00660c6c;
+extern "C" {
+    GAMECAMERA *g_unk0063c07c = GameCam;
+}
 float camstopblend = 1.0f;
 static float g_unk0063c084 = 1.0f;
 static float newgamecam_duration = 10.0f;
@@ -163,6 +158,8 @@ static float g_unk0063c094 = 5.0f; /* how near a walker lifts the camera, and ho
 static float g_unk0063c098 = 4.0f;
 static float g_unk0063c09c = 5.0f;
 static float g_unk0063c0a0 = 1.5f;
+float g_unk0063c0a4 = 3.0f;
+float g_unk0063c0a8 = 1.75f;
 static int g_unk0063c0ac = 10; /* the degrees that the pad turns the camera by */
 static int g_unk0063c0b0 = 15;
 static float g_unk0063c0b4 = 0.1f;
@@ -174,6 +171,13 @@ static NUVEC g_unk0063c0c8[4] = {{-0.85f, 0.85f, 1.0f}, {0.85f, 0.85f, 1.0f}, {-
 static float g_unk0063c0f8 = 5.0f;
 static VIEWCAM g_unk0063c0fc = {0, {1.0e9f, 0.0f, 0.0f}, -0x2000, -0x733c, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
 static float g_unk0063c124 = 0.5f;
+float g_unk0063c128 = 0.35f;
+float g_unk0063c12c = 0.1f;
+float g_unk0063c130 = 0.35f;
+float g_unk0063c134 = 0.1f;
+extern "C" {
+    NARROWSOCKEXCEPTION g_unk0063c138[4] = {{54, 1, 67.5f, 999.0f}, {153, 0, 67.5f, 999.0f}, {154, 0, 30.0f, 999.0f}, {-1}};
+}
 PLAYPLANE g_unk03735c40[6];
 
 /* The right sticks of the players turn the camera a little. */
@@ -733,7 +737,6 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
     int pitch;
     int yaw;
     int roll;
-    int count;
     int i;
     NUVEC player_focus[2];
     NUVEC player_positions[2];
@@ -742,9 +745,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
     int player_lean[2];
     int vehicle_player[2];
     u16 player_yaw[2];
-    MiniCutCam = 0;
-
-    float nearest_distance = 0.0f;
+    int count = 0;
+    float nearest_distance;
     float roll_seek_override = 0.0f;
     float blend_duration = 0.5f;
     float camera_shake = 0.0f;
@@ -753,6 +755,7 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
     float speeder_speed = 0.0f;
 
     nucamera_farclip_hack = WORLD->current_level->farclip_hack;
+    MiniCutCam = 0;
     menu_id = GetMenuID();
     if (MainRenderTime < 1.0f) {
         camera->render_mtx = numtx_identity;

@@ -88,8 +88,6 @@ extern "C" {
     extern int g_unk0370fed8[2];
     extern int DemoCoinTrigger; /* how many characters the coins of the demo brought */
     extern int PlayerID[2];
-    extern i16 DemoCoinTriggerID[3];
-    extern unsigned int DemoCoinTriggerTotal[3];
     extern CHARACTERDATA CDataList[];
     extern int g_unk0066bed0; /* the console shows PAL pictures */
     extern float g_unk036f60b4;
@@ -189,9 +187,34 @@ typedef struct SPLINETABLE {
 #define SPLINE_COUNT 22
 #define OBJECT_COUNT 0x220
 
+extern "C" {
+    i16 DemoCoinTriggerID[3] = {46, 17, 165};
+    unsigned int DemoCoinTriggerTotal[3] = {50000, 80000, 150000};
+}
 float g_unk006439bc = 0.1f;  /* how near the end of a level of difficulty counts */
 float g_unk006439c0 = 30.0f; /* and for how many seconds */
+extern "C" {
+    struct nunrand_s GAMERAND = {0x1f3ad27f};
+}
 int qseed = 0x3039;
+extern "C" {
+    int new_mode = -1;
+    EXTRASCHEAT ExtrasCheats[26] = {
+        {674, 0, -1, 2059293282, {128, 241, 93}, 250000, "shop_tool25"},  {672, 0, -1, 3170523652, {128, 241, 93}, 30000, "shop_tool1"},
+        {671, 0, -1, 2713303820, {128, 241, 93}, 10000, "shop_tool2"},    {668, 0, -1, 96928720, {128, 241, 93}, 10000, "shop_tool3"},
+        {677, 0, -1, 1382646398, {128, 241, 93}, 5000, "shop_tool4"},     {669, 0, -1, 871423405, {128, 241, 93}, 10000, "shop_tool5"},
+        {678, 0, -1, 933946690, {128, 241, 93}, 5000, "shop_tool6"},      {682, 0, -1, 1343987654, {128, 241, 93}, 30000, "shop_tool7"},
+        {685, 0, -1, 161968705, {128, 241, 93}, 25000, "shop_tool8"},     {667, 0, -1, 390352534, {128, 241, 93}, 26000, "shop_tool9"},
+        {687, 0, -1, 539242021, {128, 241, 93}, 40000, "shop_tool10"},    {664, 0, -1, 2248485487, {128, 241, 93}, 900000, "shop_tool11"},
+        {666, 0, -1, 1611189978, {128, 241, 93}, 2000000, "shop_tool13"}, {681, 0, -1, 895774193, {128, 241, 93}, 20000, "shop_tool12"},
+        {684, 0, -1, 4255185557, {128, 241, 93}, 40000, "shop_tool14"},   {670, 0, -1, 4174604840, {128, 241, 93}, 6000000, "shop_tool15"},
+        {683, 0, -1, 1959207862, {128, 241, 93}, 290000, "shop_tool16"},  {665, 0, -1, 1001519881, {128, 241, 93}, 500000, "shop_tool17"},
+        {676, 0, -1, 933594506, {128, 241, 93}, 12000000, "shop_tool18"}, {688, 0, -1, 1963095400, {128, 241, 93}, 15000, "shop_tool19"},
+        {673, 0, -1, 3015295118, {128, 241, 93}, 75000, "shop_tool20"},   {679, 0, -1, 1973122011, {128, 241, 93}, 20000000, "shop_tool21"},
+        {689, 0, -1, 1186931199, {128, 241, 93}, 50000, "shop_tool22"},   {686, 0, -1, 1155723845, {128, 241, 93}, 90000, "shop_tool23"},
+        {680, 0, -1, 69556847, {128, 241, 93}, 30000000, "shop_tool24"},  {690, 0, -1, 0, {128, 241, 93}, 0, "shop_tool1"},
+    };
+}
 SPLINETABLE SplineTable[SPLINE_COUNT] = {
     {NULL, "start", 2, 0, -1, -1},        {NULL, "start_cam", 2, 0, -1, -1},        {NULL, "point_cam", 2, 2, -1, -1},
     {NULL, "finish_line", 2, 2, -1, -1},  {NULL, "cam_start", 2, 2, -1, -1},        {NULL, "split", 2, 2, -1, -1},

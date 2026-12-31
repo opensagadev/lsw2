@@ -25,14 +25,6 @@ extern "C" {
     extern CHARACTERDATA CDataList[];
     extern void *bonus_savecharacterbufferptr;
     extern void *characterbuffer_ptr;
-    extern float PANEL_MINIKITY;
-    extern float PANEL_MINIKITSCALE;
-    extern float PANEL_MINIKITCOUNTSCALE;
-    extern float PANEL_MINIKITCOUNTY;
-    extern float KITPOSY;
-    extern float KITPOS2Y;
-    extern float MINIKITMSGTIME;
-    extern int pickup_hint;
     extern float pickup_hint_wait;
 
     int Collected(int character);
@@ -132,6 +124,23 @@ extern "C" void DumpMiniKits(WORLDINFO *world) {
             }
         }
     }
+}
+
+extern "C" {
+    char MiniKitDirectionNames[6][5] = {"NegX", "PosX", "NegY", "PosY", "NegZ", "PosZ"};
+    float g_unk0064cd74 = 1.0f;
+    float g_unk0064cd78 = 0.25f;
+    int g_unk0064cd7c = -1;
+    float g_unk0064cd80 = 1.0f;
+    int g_unk0064cd84 = -1;
+    float MINIKITMSGTIME = 1.0f;
+    int pickup_hint = -1;
+    float KITPOSY = -0.75f;
+    float KITPOS2Y = -1.25f;
+    float PANEL_MINIKITSCALE = 0.25f;
+    float PANEL_MINIKITY = 0.075f;
+    float PANEL_MINIKITCOUNTSCALE = 0.5f;
+    float PANEL_MINIKITCOUNTY = -0.045f;
 }
 
 void GameMsgUpdate_MiniKit(GAMEMESSAGE *message) {

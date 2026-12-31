@@ -11,6 +11,9 @@ extern "C" {
 }
 
 static char RippleEffectNames[2][16] = {"WATEREFFECT", "FORCEFIELD"};
+float g_unk0064e584 = -0.5f;
+float g_unk0064e588 = -0.5f;
+float g_unk0064e58c = 0.5f;
 
 extern "C" int LookupRippleEffectIndex(char *name) {
     int i;

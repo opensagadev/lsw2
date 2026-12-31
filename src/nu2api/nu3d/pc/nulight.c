@@ -54,6 +54,9 @@ int nulight_nfree = 8;
 int nulight_free = -1;
 
 int nulight_used = -1;
+float g_unk006562d8 = 24.0f;
+float g_unk006562dc = 24.0f;
+int NuLgtSeed = 12345;
 
 int g_unk03387e44;
 
@@ -93,6 +96,7 @@ static int fog_blur;
 static int fog_haze;
 
 static float fog_density = 0.015f;
+float g_unk006562c4 = -1.180104e-38f;
 
 void NuLightFogG(float fognear, float fogfar, unsigned int colour, int blur, int haze, int mode, float density) {
     fog_near = fognear;

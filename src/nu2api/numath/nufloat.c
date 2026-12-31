@@ -2,6 +2,8 @@
 #include "nu2api/numath/nufloat.h"
 
 static float fetol = 0.01f;
+float g_unk0065da4c = 2.0f;
+float g_unk0065da50 = 2.0f;
 
 float NuFsign(float f) {
     if (*(unsigned int *)&f & 0x80000000) {

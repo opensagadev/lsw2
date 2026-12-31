@@ -27,13 +27,6 @@ extern "C" {
     extern TIMER BonusTimer;
     extern int BonusWinFlag;
     extern float JoinInTime;
-    extern float MISSIONICONSIZE1;
-    extern float MISSIONICONSIZE2;
-    extern float MISSIONICONGAP;
-    extern float MISSIONICONDX;
-    extern float MISSIONICONY;
-    extern float MISSIONNAMEY;
-    extern float MISSIONNAMESIZE;
     extern float MAPEPISODETITLEY;
     extern float MissionIconScale[MISSION_COUNT];
     extern float MissionIconX[MISSION_COUNT];
@@ -53,6 +46,24 @@ extern "C" void EndMissionsMenu(void) {
     MenuSaveMemory(&GameMenu[GameMenuLevel]);
     MenuReset();
     JoinInTime = 0.0f;
+}
+
+extern "C" {
+    MISSIONDATA Mission[10] = {
+        {3, 3, 35, 301, 250000, 50000, 180},   {51, 12, 36, 304, 250000, 50000, 180},  {11, 23, 37, 307, 250000, 50000, 180},
+        {18, 34, 38, 310, 250000, 50000, 180}, {206, 79, 39, 313, 250000, 50000, 180}, {5, 144, 40, 316, 250000, 50000, 180},
+        {7, 105, 41, 319, 250000, 50000, 180}, {30, 107, 42, 322, 250000, 50000, 180}, {23, 21, 43, 325, 250000, 50000, 180},
+        {28, 77, 44, 328, 250000, 50000, 180},
+    };
+    float MISSIONICONSIZE1 = 0.125f;
+    float MISSIONICONSIZE2 = 0.2f;
+    float MISSIONICONGAP = 0.035f;
+    float MISSIONICONDX = 0.12f;
+    float MISSIONICONY = -0.725f;
+    float MISSIONNAMEY = -0.525f;
+    float MISSIONNAMESIZE = 0.625f;
+    float g_unk0064ceb4 = 0.0f;
+    float g_unk0064ceb8 = 0.85f;
 }
 
 static void UpdateMissionIconX(int instant) {

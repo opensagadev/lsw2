@@ -5694,3 +5694,6 @@ void edppInit(void) {
                         eduiItemSelCreate(1, &attr, 0, 0, edptlcbJumpToGameLocation, "Jump To Game Location"));
     }
 }
+
+EDREG edptldesc = {NULL,     NULL,      "Particle Positioner", edppInit, edppClose, edppEnter, NULL, NuEmptyFolded, NULL, NULL, 0x706c7470,
+                   edppProc, edppRender};

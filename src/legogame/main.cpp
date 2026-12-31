@@ -79,7 +79,6 @@ extern "C" {
 
     extern int do_multiframe_update;
 
-    extern int NuMainRendererControl;
     extern int g_unk0066a410; /* only the debris goes on */
     extern float AddCoinDelay[2];
     extern int g_unk0064bb68;
@@ -90,10 +89,8 @@ extern "C" {
     extern float ChatterWait;
     extern float g_unk0066b6e0[2];
     extern GAMECAMERA *g_unk0063c07c;
-    extern int drawgameobjects;
     extern int g_unk03706518; /* Paused as it was before the picture is taken */
     extern float MainRenderTime;
-    extern float g_unk0064c8d8;
     extern struct numtl_s *g_unk03710f14;
     extern RIPPLE_SET *RippleSet;
     extern NUVEC plr_lastpos;
@@ -188,12 +185,10 @@ extern "C" {
     extern int new_level_from_menu;
     extern int GameMode;
     extern unsigned int BonusCoinTotal;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level; // shared with the thread that loads levels; saga-pc declares it so
     extern int waiting_for_new_level;
     extern int g_unk0064bb64; /* the level that is not the one that is played */
     extern int g_unk0064bb70; /* cleared when only the mode changes */
-    extern int g_unk0064c8e0; /* levels load in the background */
-    extern float g_unk0064c910;
     extern int g_unk0066a2b0;
     extern int g_unk0066a2c4; /* how often the level changed in the area */
     extern int g_unk0066a340;
@@ -269,6 +264,21 @@ extern int g_unk00643688;
 void DrawGameObjects(void);
 extern float brickimpactwait;
 extern float coinimpactwait;
+
+extern "C" {
+    /* the title that the memory card shows for the saves, in Shift-JIS */
+    char g_unk0064c860[68] = "\202k\202d\202f\202n\202r\202\224\202\201\202\222\201@\202v\202\201\202\222\202\223\201@\202h\202h";
+    char *g_unk0064c8a4 = "lego.ico";
+    char g_unk0064c8a8[3][16] = {" ", " ", ""};
+    float g_unk0064c8d8 = 0.9f;
+    int NuMainRendererControl = 1;
+    /* levels load in the background */
+    int g_unk0064c8e0 = 1;
+    int pause_i_pad = -1;
+    float g_unk0064c8e8 = 2.5f;
+    int drawgameobjects = 1;
+    float g_unk0064c910 = 1.0f;
+}
 
 void EndPerm(void) {
     VARIPTR aligned;

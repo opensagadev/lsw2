@@ -159,6 +159,7 @@ struct PCTARGETVERTEX {
 
 /* The middle grey of the tone mapping. */
 float g_unk0065f324 = 1.0f;
+unsigned char g_unk0065f328 = 1;
 float g_unk036f54c0;
 
 /* Where a down-sampling pass reads its 16 texels. */

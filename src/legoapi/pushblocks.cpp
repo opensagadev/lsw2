@@ -27,6 +27,8 @@ extern "C" {
     void AddShoveObject(NUHSPECIAL *special, u16 platform);
 }
 
+int g_unk0064e544 = 1;
+
 static __inline float PushblocksFabs(float value) {
     float result;
     *(int *)&result = *(int *)&value & 0x7fffffff;

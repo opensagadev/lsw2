@@ -12,6 +12,9 @@ char *fullcodename(int index);
 
 int saveload_status;
 
+int apisave_61716c = 2;
+int apisave_617170 = 2048;
+int apisave_617174 = 1;
 int saveload_autosave = -1;
 
 int saveload_savepresent;

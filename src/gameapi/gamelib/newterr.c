@@ -127,6 +127,7 @@ static int PlatSkinMaxStore;
 static unsigned char *PlatSkinMem;
 static int PlatSkinMaxSize;
 int SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
+char *TerrErrorNames[7] = {"ERR_UNKNOWN", "ERR_NOTERR", "ERR_MAXTERLIST", "ERR_MAXTERR", "ERR_INOUT", "ERR_PLATSKINMAX", "ERR_NOINSTANCE"};
 static TERRAIN_POLYGON_INFO *TerrainCastAuxPolygon = 0;
 float EShadY = 0;
 int terrhitflags;

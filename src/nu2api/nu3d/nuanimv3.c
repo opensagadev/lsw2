@@ -518,6 +518,8 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
     float Dif;
     char *DestCurveSetFlags;
     int IFrame;
+    int NJ;
+    int IKeyBlock;
     int ISubKey;
     float *Results;
     unsigned short *KeyTypes;
@@ -529,7 +531,7 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
     int j;
     unsigned char *curvesetflags;
     unsigned char *curvesetflagsEND;
-    char CurveSetFlag;
+    unsigned char CurveSetFlag;
     unsigned int KeyType;
     unsigned int IValue1;
     unsigned int IValue0;
@@ -554,77 +556,66 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
     }
     Results = (float *)AnimBuf->joints;
     IFrame = Frame;
+    IKeyBlock = IFrame / 4;
+    ISubKey = IFrame & 3;
+    FrameFrac = Frame - IFrame;
+    CurveSize = AHdr->CurveGroupSize;
+    KeyTypes = ANI3_PTR(AHdr, KeyTypes, unsigned short *);
     CurveScalesMins = ANI3_PTR(AHdr, CurveScalesMins, ANI3_SCALEMIN *);
     Constants = ANI3_PTR(AHdr, Constants, unsigned short *) - 16;
-    FrameFrac = Frame - IFrame;
-    KeyTypes = ANI3_PTR(AHdr, KeyTypes, unsigned short *);
-    ISubKey = IFrame & 3;
-    CurveSize = AHdr->CurveGroupSize;
-    Keys = (unsigned char *)ANI3_PTR(AHdr, Keys, void *) + IFrame / 4 * CurveSize;
-    if (AHdr->NumNodes < NumJoints) {
-        NumJoints = AHdr->NumNodes;
+    Keys = (unsigned char *)ANI3_PTR(AHdr, Keys, void *) + IKeyBlock * CurveSize;
+    NJ = NumJoints;
+    if (AHdr->NumNodes < NJ) {
+        NJ = AHdr->NumNodes;
     }
     curvesetflagsEND = curvesetflags + StartJoint;
     DestCurveSetFlags = AnimBuf->CurveSetFlags + StartJoint;
     if (StartJoint != 0) {
         Trans1 = NULL;
     }
-    for (; curvesetflagsEND > curvesetflags; curvesetflags++) {
-        TriXYZ = 0;
-        do {
+    for (; curvesetflags < curvesetflagsEND; curvesetflags++) {
+        for (TriXYZ = 0; TriXYZ < 3; TriXYZ++) {
             if ((CurveSetMask[TriXYZ] & *curvesetflags) == 0) {
-                Results = Results + 3;
+                Results += 3;
                 KeyTypes += 3;
             } else {
-                KeyType = *KeyTypes++;
-                if (KeyType < 16) {
-                    Keys += KeyStructSizes[KeyType];
-                    CurveScalesMins++;
-                }
-                KeyType = *KeyTypes++;
-                if (KeyType < 16) {
-                    Keys += KeyStructSizes[KeyType];
-                    CurveScalesMins++;
-                }
-                KeyType = *KeyTypes++;
-                if (KeyType < 16) {
-                    Keys += KeyStructSizes[KeyType];
-                    CurveScalesMins++;
+                for (j = 0; j < 3; j++) {
+                    KeyType = *KeyTypes++;
+                    if (KeyType < 16) {
+                        Keys += KeyStructSizes[KeyType];
+                        CurveScalesMins++;
+                    }
                 }
                 Results += 3;
             }
-            TriXYZ++;
-        } while (3 > TriXYZ);
+        }
     }
-    curvesetflagsEND += NumJoints;
+    curvesetflagsEND += NJ;
     for (; curvesetflags < curvesetflagsEND; curvesetflags++) {
         CurveSetFlag = *curvesetflags;
-        *DestCurveSetFlags |= CurveSetFlag;
-        DestCurveSetFlags++;
-        for (TriXYZ = 0; 3 > TriXYZ; TriXYZ++) {
+        *DestCurveSetFlags++ |= CurveSetFlag;
+        for (TriXYZ = 0; TriXYZ < 3; TriXYZ++) {
             if ((CurveSetMask[TriXYZ] & CurveSetFlag) == 0) {
                 if (TriXYZ != 2) {
-                    Results[0] = Results[0] * InvBlend;
-                    Results[1] = InvBlend * Results[1];
-                    Results[2] = InvBlend * Results[2];
+                    Results[0] *= InvBlend;
+                    Results[1] *= InvBlend;
+                    Results[2] *= InvBlend;
                     if (Trans1 != NULL) {
-                        Trans1->z = 0.0f;
-                        Trans1->y = 0.0f;
-                        Trans1->x = 0.0f;
+                        Trans1->x = Trans1->y = Trans1->z = 0.0f;
                         Trans1 = NULL;
-                        Results += 3;
-                        KeyTypes += 3;
-                        continue;
                     }
                 } else {
-                    Results[0] = ABlend + InvBlend * Results[0];
-                    Results[1] = InvBlend * Results[1] + ABlend;
-                    Results[2] = ABlend + Results[2] * InvBlend;
+                    Results[0] = Results[0] * InvBlend + ABlend;
+                    Results[1] = Results[1] * InvBlend + ABlend;
+                    Results[2] = Results[2] * InvBlend + ABlend;
                 }
+                Results += 3;
+                KeyTypes += 3;
             } else {
                 for (j = 0; j < 3; j++) {
-                    V4_JOINT_CURVE_C((&Result), *KeyTypes)
-                    KeyTypes++;
+                    float *Dst = &Result;
+                    KeyType = *KeyTypes++;
+                    V4_JOINT_CURVE_C(Dst, KeyType)
                     Dif = Result - *Results;
                     if (TriXYZ == 1 && (Dif > 3.14159274f || Dif < -3.14159274f)) {
                         int v;
@@ -648,10 +639,7 @@ int ANI_SimpleAni3PlayerV4Joint_Blend(ANI3_ANIMHEADER *AHdr, float Frame, NUANIM
                     *Results += Dif * ABlend;
                     Results++;
                 }
-                continue;
             }
-            Results = Results + 3;
-            KeyTypes += 3;
         }
     }
     return 0;

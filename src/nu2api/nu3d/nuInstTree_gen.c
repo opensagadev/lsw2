@@ -136,30 +136,33 @@ int NuCameraIntersectsAABB(NUVEC4 *Pos, NUVEC4 *Extents, float FarClip, int Clip
     Dist += NearPlane.w;
     FarDist = Dist - FarClip;
     NearDist = Dist - global_camera.nearclip;
-    if (FarDist > Radius || NearDist < -Radius) {
-        return 0;
-    }
-    VuVec4MtxTransform(&Distances.v4, (NUVEC *)Pos, &FrustrumPlanes.m);
-    VuVecMtxTransform(&Radii.v, (NUVEC *)Extents, &AbsFrustrumPlanes.m);
-    if (Distances.x > Radii.x || Distances.y > Radii.y || Distances.z > Radii.z || Distances.w > Radii.w) {
-        return 0;
-    }
-    if (Distances.x > -Radii.x || Distances.y > -Radii.y || Distances.z > -Radii.z || Distances.w > -Radii.w) {
-        if (ClipScissorRegion == 0) {
-            return 2;
+    if (!(FarDist > Radius || NearDist < -Radius)) {
+        VuVec4MtxTransform(&Distances.v4, (NUVEC *)Pos, &FrustrumPlanes.m);
+        VuVecMtxTransform(&Radii.v, (NUVEC *)Extents, &AbsFrustrumPlanes.m);
+        if (!(Distances.x > Radii.x) && !(Distances.y > Radii.y) && !(Distances.z > Radii.z) && !(Distances.w > Radii.w)) {
+            if (Distances.x > -Radii.x || Distances.y > -Radii.y || Distances.z > -Radii.z || Distances.w > -Radii.w) {
+                if (ClipScissorRegion == 0) {
+                    return 2;
+                }
+                VuVec4MtxTransform(&Distances.v4, (NUVEC *)Pos, &ScissorPlanes.m);
+                VuVecMtxTransform(&Radii.v, (NUVEC *)Extents, &AbsScissorPlanes.m);
+                if (Distances.x > Radii.x || Distances.y > Radii.y || Distances.z > Radii.z || Distances.w > Radii.w) {
+                    return 0;
+                }
+                if (Distances.x > -Radii.x || Distances.y > -Radii.y || Distances.z > -Radii.z || Distances.w > -Radii.w) {
+                    return 2;
+                }
+                return 1;
+            }
+            if (ClipScissorRegion == 0) {
+                if (FarDist > -Radius || NearDist < Radius) {
+                    return 2;
+                }
+            }
+            return 1;
         }
-        VuVec4MtxTransform(&Distances.v4, (NUVEC *)Pos, &ScissorPlanes.m);
-        VuVecMtxTransform(&Radii.v, (NUVEC *)Extents, &AbsScissorPlanes.m);
-        if (Distances.x > Radii.x || Distances.y > Radii.y || Distances.z > Radii.z || Distances.w > Radii.w) {
-            return 0;
-        }
-        if (Distances.x > -Radii.x || Distances.y > -Radii.y || Distances.z > -Radii.z || Distances.w > -Radii.w) {
-            return 2;
-        }
-    } else if (ClipScissorRegion == 0 && (FarDist > -Radius || NearDist < Radius)) {
-        return 2;
     }
-    return 1;
+    return 0;
 }
 
 static void ClipInstTree(NuInstanceTree *Tree, int RootIndex, NUDISPLAYSCENE *ds, unsigned char *occlusionflags) {
