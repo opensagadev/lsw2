@@ -37,7 +37,6 @@ VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = settings.NAME
-VERSION = "original"  # the build res/orig/ holds; a game with a second one gives it another name
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
 COMPLETE = False  # most functions are not written yet
 LABEL = ""

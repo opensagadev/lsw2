@@ -96,7 +96,7 @@ input changed, read the diff, and commit it on its own.
 | `matching.json`, the README numbers, `docs/badges/` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
 
 The tools that look for a match also need to know where each operand of the original points. They write that into
-`build/manifest.tsv` and `build/consts.tsv` from the executable by themselves, and it is not committed.
+`build/manifest.tsv` from the executable by themselves, and it is not committed.
 
 `make ghidra-import` seeds Ghidra with the starts and sizes in `src/`, so `functions.tsv` and the hashes
 follow matched code between two refreshes. That is why their diffs are read before they are committed.
