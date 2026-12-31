@@ -1499,16 +1499,16 @@ extern "C" void PCRndrBloom(float threshold) {
     int i;
     int k;
 
-    effect = pc_effects[8].effect;
+    effect = pc_effects[91].effect;
     d3dSetVertexDeclaration(pc_bloom_vertex_declaration);
     effect->SetTechnique("TECHNIQUE_CHEAP_BLOOM");
     gaussian0b[0] = gaussian0b[1] = gaussian0b[2] = gaussian0b[3] = 1.0f / 6.0f;
     gaussian1b[0] = gaussian1b[1] = gaussian1b[2] = gaussian1b[3] = 1.0f / 3.0f;
     hipassb[0] = hipassb[1] = hipassb[2] = 0.0f;
     hipassb[3] = 1.0f;
-    pc_effects[8].SetVector(PCFX_GAUSSIAN0, gaussian0b);
-    pc_effects[8].SetVector(PCFX_GAUSSIAN1, gaussian1b);
-    pc_effects[8].SetVector(PCFX_HIPASS, hipassb);
+    pc_effects[91].SetVector(PCFX_GAUSSIAN0, gaussian0b);
+    pc_effects[91].SetVector(PCFX_GAUSSIAN1, gaussian1b);
+    pc_effects[91].SetVector(PCFX_HIPASS, hipassb);
     d3dSetRenderState(0x89, 0);
     d3dSetRenderState(8, 3);
     d3dSetRenderState(15, 0);
@@ -1540,9 +1540,9 @@ extern "C" void PCRndrBloom(float threshold) {
         }
         gaussian0[0] = gaussian0[1] = gaussian0[2] = gaussian0[3] = (1.0f / 6.0f) * (f * weights[i]);
         gaussian1[0] = gaussian1[1] = gaussian1[2] = gaussian1[3] = (f * weights[i]) * (1.0f / 3.0f);
-        pc_effects[8].SetVector(PCFX_GAUSSIAN0, gaussian0);
-        pc_effects[8].SetVector(PCFX_GAUSSIAN1, gaussian1);
-        pc_effects[8].SetVector(PCFX_HIPASS, hipass);
+        pc_effects[91].SetVector(PCFX_GAUSSIAN0, gaussian0);
+        pc_effects[91].SetVector(PCFX_GAUSSIAN1, gaussian1);
+        pc_effects[91].SetVector(PCFX_HIPASS, hipass);
         verts[0].x = -1.0f;
         verts[0].y = 1.0f;
         verts[0].z = 1.0f;

@@ -193,7 +193,6 @@ extern "C" {
     static float g_unk0064d57c = 0.2f;
     extern int dagobah_training;
     extern float Fade;
-    extern int CUTCAM;
     extern float ICONSIZE;
     extern int g_unk037007e4;
     void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z);
@@ -8228,7 +8227,7 @@ extern "C" void TagCheck(GAMEOBJECT *object) {
             }
         } else if (object->player.pad->buttons_pressed & 0x10) {
             other = NULL;
-            if (CUTCAM) {
+            if (CUTSKIPLOCK) {
                 object->player.hud_icon_timer = 2.0f;
                 object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
             } else if (WORLD->level_idx != 176) {

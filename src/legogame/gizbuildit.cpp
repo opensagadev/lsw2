@@ -35,7 +35,7 @@ extern "C" {
 
 extern "C" {
     extern ADDPART Default_ADDPART;
-    extern int g_unk03706058;
+    extern int Done_AnyBuildIt;
     extern NUHSPECIAL LevHSpecial[];
 
     void PlaySfx(char *name, NUVEC *position);
@@ -1147,7 +1147,7 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
         if (buildit->complete == 1) {
             buildit->time += FRAMETIME;
             if (buildit->time >= 0.6f) {
-                g_unk03706058 = 1;
+                Done_AnyBuildIt = 1;
                 BuildIt_Finish(buildit);
                 if (buildit->character[0]) {
                     position = buildit->position;
