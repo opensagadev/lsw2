@@ -45,7 +45,12 @@ ALLOWED = {}
 # function, from its first line to the closing brace, so asm can neither
 # grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
 # {address: the digest of its pinned text}
-ASM = {}
+ASM = {
+    # PCVecMtxTransformClipBlocks: saves every register it uses itself, inside the frame the compiler made.
+    0x00555980: "d927f27737b08c0d25d3bfcaed0b1d8fd84990d1688e8fd0e1d2f5dc19c0c044",
+    # CpuDetectFeatures: pushfd, popfd and cpuid, which the compiler never generates from C; the source is saga-pc's.
+    0x005aa9d0: "ed234d7b0d2493507f2545df18d7b1c020cecd58cd706d822afa3412b32bee71",
+}
 
 # Files whose matched functions are not one contiguous run of the exe, though
 # the linker lays a translation unit out contiguously: {file: why}. Inlines and

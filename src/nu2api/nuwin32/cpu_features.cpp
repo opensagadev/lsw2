@@ -1,11 +1,16 @@
 // from saga-pc src/nu2api/nuwin32/cpu_features.cpp
 #include "nu2api/nucore/nutypes.h"
 
-/* What CpuDetectFeatures (not written: assembler) finds out about the processor. The CpuUnset ones it never sets. */
+#include <excpt.h>
+
+/* What CpuDetectFeatures finds out about the processor. The CpuUnset ones it never sets. */
 extern "C" {
+    u32 CpuVendor = 0;
     u32 CpuHas3dnow = 0;
     i32 PCClipUseSSE = 0;
     u32 CpuHasSse2 = 0;
+    u32 CpuExtendedLeafMax = 0;
+    u32 CpuExtendedFeatures = 0;
     u32 CpuUnsetValue0 = 0;
     u32 CpuHasCpuid = 0;
     u32 CpuBasicLeafMax = 0;
@@ -13,6 +18,7 @@ extern "C" {
     u32 CpuFamily = 0;
     u32 CpuModel = 0;
     u32 CpuStepping = 0;
+    u8 CpuBrandIndex = 0;
     u32 CpuUnsetValue1 = 0;
     u32 CpuHasFpu = 0;
     u32 CpuHasVme = 0;
@@ -34,8 +40,218 @@ extern "C" {
     u32 CpuUnsetFeature2 = 0;
     u32 CpuUnsetFeature3 = 0;
     u32 CpuInitialized = 0;
+}
 
-    void CpuDetectFeatures(void);
+static char CpuVendorAmd[16] = "AuthenticAMD";
+static char CpuVendorCyrix[16] = "CyrixInstead";
+static char CpuVendorName[16] = "????????????";
+static char CpuVendorNoCpuid[16] = "__No_CPUID__";
+static char CpuVendorIntel[16] = "GenuineIntel";
+
+/* Detects the CPU with a hand-written inline assembly block; the shifts by
+   zero come from its uniform field-extraction pattern. */
+extern "C" void CpuDetectFeatures(void) {
+    __asm {
+        pushfd
+        pop eax
+        mov ecx, eax
+        xor eax, 0x200000
+        push eax
+        popfd
+        pushfd
+        pop eax
+        xor eax, ecx
+        jne has_cpuid
+        mov CpuHasCpuid, 0
+        mov CpuBasicLeafMax, 0
+        mov ebx, dword ptr CpuVendorNoCpuid[0]
+        mov edx, dword ptr CpuVendorNoCpuid[4]
+        mov ecx, dword ptr CpuVendorNoCpuid[8]
+        mov dword ptr CpuVendorName[0], ebx
+        mov dword ptr CpuVendorName[4], edx
+        mov dword ptr CpuVendorName[8], ecx
+        jmp done
+    has_cpuid:
+        mov CpuHasCpuid, 1
+        mov eax, 0
+        cpuid
+        mov CpuBasicLeafMax, eax
+        mov dword ptr CpuVendorName[0], ebx
+        mov dword ptr CpuVendorName[4], edx
+        mov dword ptr CpuVendorName[8], ecx
+        cmp ebx, dword ptr CpuVendorIntel[0]
+        jne not_intel
+        cmp edx, dword ptr CpuVendorIntel[4]
+        jne not_intel
+        cmp ecx, dword ptr CpuVendorIntel[8]
+        jne not_intel
+        mov CpuVendor, 1
+        jmp vendor_known
+    not_intel:
+        cmp ebx, dword ptr CpuVendorAmd[0]
+        jne not_amd
+        cmp edx, dword ptr CpuVendorAmd[4]
+        jne not_amd
+        cmp ecx, dword ptr CpuVendorAmd[8]
+        jne not_amd
+        mov CpuVendor, 2
+        jmp vendor_known
+    not_amd:
+        cmp ebx, dword ptr CpuVendorCyrix[0]
+        jne not_cyrix
+        cmp edx, dword ptr CpuVendorCyrix[4]
+        jne not_cyrix
+        cmp ecx, dword ptr CpuVendorCyrix[8]
+        jne not_cyrix
+        mov CpuVendor, 3
+        jmp vendor_known
+    not_cyrix:
+        mov CpuVendor, 0
+    vendor_known:
+        cmp eax, 0
+        je done
+        mov eax, 1
+        cpuid
+        mov edi, eax
+        and edi, 0x3000
+        shr edi, 12
+        mov CpuProcessorType, edi
+        mov edi, eax
+        and edi, 0xf00
+        shr edi, 8
+        mov CpuFamily, edi
+        mov edi, eax
+        and edi, 0xf0
+        shr edi, 4
+        mov CpuModel, edi
+        mov edi, eax
+        and edi, 0xf
+        shr edi, 0
+        mov CpuStepping, edi
+        mov CpuBrandIndex, bl
+        mov edi, edx
+        and edi, 0x1
+        shr edi, 0
+        mov CpuHasFpu, edi
+        mov edi, edx
+        and edi, 0x2
+        shr edi, 1
+        mov CpuHasVme, edi
+        mov edi, edx
+        and edi, 0x1
+        shr edi, 0
+        mov CpuHasFpu, edi
+        mov edi, edx
+        and edi, 0x4
+        shr edi, 2
+        mov CpuHasDe, edi
+        mov edi, edx
+        and edi, 0x8
+        shr edi, 3
+        mov CpuHasPse, edi
+        mov edi, edx
+        and edi, 0x10
+        shr edi, 4
+        mov CpuHasTsc, edi
+        mov edi, edx
+        and edi, 0x20
+        shr edi, 5
+        mov CpuHasMsr, edi
+        mov edi, edx
+        and edi, 0x40
+        shr edi, 6
+        mov CpuHasPae, edi
+        mov edi, edx
+        and edi, 0x80
+        shr edi, 7
+        mov CpuHasMce, edi
+        mov edi, edx
+        and edi, 0x100
+        shr edi, 8
+        mov CpuHasCmpxchg8b, edi
+        mov edi, edx
+        and edi, 0x200
+        shr edi, 9
+        mov CpuHasApic, edi
+        mov edi, edx
+        and edi, 0x1000
+        shr edi, 12
+        mov CpuHasPge, edi
+        mov edi, edx
+        and edi, 0x2000
+        shr edi, 13
+        mov CpuHasMca, edi
+        mov edi, edx
+        and edi, 0x4000
+        shr edi, 14
+        mov CpuHasCmov, edi
+        mov edi, edx
+        and edi, 0x8000
+        shr edi, 15
+        mov CpuHasPat, edi
+        mov edi, edx
+        and edi, 0x800000
+        shr edi, 23
+        mov CpuHasMmx, edi
+        mov eax, CpuVendor
+        cmp eax, 1
+        je intel_features
+        cmp eax, 2
+        je amd_features
+        cmp eax, 3
+        je cyrix_features
+        jmp done
+    intel_features:
+        mov edi, edx
+        and edi, 0x2000000
+        shr edi, 25
+        mov PCClipUseSSE, edi
+        mov edi, edx
+        and edi, 0x4000000
+        shr edi, 26
+        mov CpuHasSse2, edi
+        jmp done
+    amd_features:
+        mov edi, edx
+        and edi, 0x2000000
+        shr edi, 25
+        mov PCClipUseSSE, edi
+        mov eax, 0x80000000
+        cpuid
+        mov CpuExtendedLeafMax, eax
+        test eax, eax
+        je done
+        mov eax, 0x80000001
+        cpuid
+        mov CpuExtendedFeatures, edx
+        mov edi, edx
+        and edi, 0x80000000
+        shr edi, 31
+        mov CpuHas3dnow, edi
+        jmp done
+    cyrix_features:
+        mov eax, 0x80000000
+        cpuid
+        mov CpuExtendedLeafMax, eax
+        cmp eax, 0x80000000
+        jl done
+        mov eax, 0x80000001
+        cmp eax, CpuExtendedLeafMax
+        ja done
+        cpuid
+        mov CpuExtendedFeatures, edx
+        jmp done
+    done:
+    }
+    if (CpuVendor == 2 && PCClipUseSSE != 0) {
+        // Executing an SSE instruction faults when the OS has not enabled SSE state saving.
+        __try {
+            __asm orps xmm0, xmm0
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            PCClipUseSSE = 0;
+        }
+    }
+    CpuInitialized = 1;
 }
 
 extern "C" u32 CpuGetHasCpuid(void) {

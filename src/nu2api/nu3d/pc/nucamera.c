@@ -128,9 +128,16 @@ typedef __declspec(align(16)) union pcvu4_s {
     float f[4];
 } PCVU4;
 
+PCVU4 pcvu_out_near = {{0x20, 0x20, 0x20, 0x20}};
+PCVU4 pcvu_out_far = {{0x10, 0x10, 0x10, 0x10}};
+PCVU4 pcvu_out_left = {{1, 1, 1, 1}};
+PCVU4 pcvu_out_right = {{2, 2, 2, 2}};
+PCVU4 pcvu_out_top = {{8, 8, 8, 8}};
+PCVU4 pcvu_out_bottom = {{4, 4, 4, 4}};
+PCVU4 pcvu_minus_one = {{0xbf800000, 0xbf800000, 0xbf800000, 0xbf800000}};
+PCVU4 g_unk00654480 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 PCVU4 pcvu_one = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 
-/* Four points at a time, in assembly. */
 void PCVecMtxTransformClipBlocks(float *dst, float *src, float *mtx, int n, unsigned int *oc);
 
 _VUMTX clip_test_mtx;
@@ -340,6 +347,134 @@ void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *mtx, int count) {
         out->z = (vectors->x * mtx->_02) + (vectors->y * mtx->_12) + (vectors->z * mtx->_22) + mtx->_32;
         out++;
         vectors++;
+    }
+}
+
+/* Transforms points by a matrix four at a time (4 x, 4 y and 4 z in and out) and builds their frustum outcodes. It was
+ * inline assembly in the original: it saves every register that it uses itself, inside the frame the compiler made. */
+void PCVecMtxTransformClipBlocks(float *dst, float *src, float *mtx, int n, unsigned int *oc) {
+    n = (n + 3) >> 2;
+    if (n > 0) {
+        __asm {
+            push esi
+            push edi
+            push ebx
+            push ecx
+            push edx
+            mov edi, dst
+            mov esi, src
+            mov ebx, oc
+            mov ecx, mtx
+            mov edx, n
+            movaps xmm4, [ecx]
+            movaps xmm5, [ecx + 0x10]
+            movaps xmm6, [ecx + 0x20]
+            movaps xmm7, [ecx + 0x30]
+        top:
+            movaps xmm0, [esi]
+            movaps xmm1, xmm4
+            shufps xmm1, xmm1, 0x0
+            mulps xmm1, xmm0
+            movaps xmm0, [esi + 0x10]
+            movaps xmm2, xmm5
+            shufps xmm2, xmm2, 0x0
+            mulps xmm2, xmm0
+            movaps xmm0, [esi + 0x20]
+            movaps xmm3, xmm6
+            shufps xmm3, xmm3, 0x0
+            mulps xmm3, xmm0
+            movaps xmm0, xmm7
+            shufps xmm0, xmm0, 0x0
+            addps xmm0, xmm1
+            addps xmm0, xmm2
+            addps xmm0, xmm3
+            movaps [edi], xmm0
+            add edi, 0x10
+            movaps xmm0, [esi]
+            movaps xmm1, xmm4
+            shufps xmm1, xmm1, 0x55
+            mulps xmm1, xmm0
+            movaps xmm0, [esi + 0x10]
+            movaps xmm2, xmm5
+            shufps xmm2, xmm2, 0x55
+            mulps xmm2, xmm0
+            movaps xmm0, [esi + 0x20]
+            movaps xmm3, xmm6
+            shufps xmm3, xmm3, 0x55
+            mulps xmm3, xmm0
+            movaps xmm0, xmm7
+            shufps xmm0, xmm0, 0x55
+            addps xmm0, xmm1
+            addps xmm0, xmm2
+            addps xmm0, xmm3
+            movaps [edi], xmm0
+            add edi, 0x10
+            movaps xmm0, [esi]
+            movaps xmm1, xmm4
+            shufps xmm1, xmm1, 0xaa
+            mulps xmm1, xmm0
+            movaps xmm0, [esi + 0x10]
+            movaps xmm2, xmm5
+            shufps xmm2, xmm2, 0xaa
+            mulps xmm2, xmm0
+            movaps xmm0, [esi + 0x20]
+            movaps xmm3, xmm6
+            shufps xmm3, xmm3, 0xaa
+            mulps xmm3, xmm0
+            movaps xmm0, xmm7
+            shufps xmm0, xmm0, 0xaa
+            addps xmm0, xmm1
+            addps xmm0, xmm2
+            addps xmm0, xmm3
+            movaps [edi], xmm0
+            add edi, 0x10
+            movaps xmm3, xmm0
+            movss xmm1, global_camera.nearclip
+            shufps xmm1, xmm1, 0x0
+            cmpltps xmm0, xmm1
+            andps xmm0, pcvu_out_near
+            movaps xmm2, xmm0
+            movaps xmm0, xmm3
+            cmpnleps xmm0, pcvu_one
+            andps xmm0, pcvu_out_far
+            orps xmm2, xmm0
+            movss xmm1, zx
+            shufps xmm1, xmm1, 0x0
+            mulps xmm1, xmm3
+            mulps xmm1, pcvu_minus_one
+            movaps xmm0, [edi - 0x30]
+            cmpltps xmm0, xmm1
+            andps xmm0, pcvu_out_left
+            orps xmm2, xmm0
+            mulps xmm1, pcvu_minus_one
+            movaps xmm0, [edi - 0x30]
+            cmpnleps xmm0, xmm1
+            andps xmm0, pcvu_out_right
+            orps xmm2, xmm0
+            movss xmm1, zy
+            shufps xmm1, xmm1, 0x0
+            mulps xmm1, xmm3
+            mulps xmm1, pcvu_minus_one
+            movaps xmm0, [edi - 0x20]
+            cmpltps xmm0, xmm1
+            andps xmm0, pcvu_out_top
+            orps xmm2, xmm0
+            mulps xmm1, pcvu_minus_one
+            movaps xmm0, [edi - 0x20]
+            cmpnleps xmm0, xmm1
+            andps xmm0, pcvu_out_bottom
+            orps xmm2, xmm0
+            movaps [ebx], xmm2
+            add ebx, 0x10
+            add esi, 0x30
+            dec edx
+            jne top
+            pop edx
+            pop ecx
+            pop ebx
+            pop edi
+            pop esi
+        }
     }
 }
 
