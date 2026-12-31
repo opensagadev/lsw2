@@ -7,23 +7,26 @@ unsigned char PortalVisiFlags[625];
 
 void clipRoomAgainstFrustrum_nodisplaylist(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM *frust) {
     unsigned int i;
-    unsigned int inst;
+    i16 inst;
     int pvis;
     NUINSTANCE *instance;
+    NUINSTANCE **insts = &gsc->instances;
+    int bound;
 
     for (i = 0; i < room->ninstances; i++) {
         inst = room->instances[i];
-        instance = &gsc->instances[inst];
-        if (gsc->instances[inst].anim != NULL || gsc->instances[inst].flags.isspecial) {
+        bound = inst;
+        instance = &(*insts)[inst];
+        if (instance->anim != NULL || (*insts)[inst].flags.isspecial) {
             instance->flags.visitest = 1;
-        } else if (!gsc->instances[inst].flags.visitest) {
-            pvis = clipTestSphere(&gsc->bounds.spheres[inst], frust);
+        } else if (!instance->flags.visitest) {
+            pvis = clipTestSphere(&gsc->bounds.spheres[bound], frust);
             switch (pvis) {
                 case 1:
                     instance->flags.visitest = 1;
                     break;
                 case 2:
-                    if (clipTestBox(&gsc->bounds.boxes[inst * 2], &gsc->bounds.boxes[inst * 2 + 1], frust->planes, frust->nplanes)) {
+                    if (clipTestBox(&gsc->bounds.boxes[bound * 2], &gsc->bounds.boxes[bound * 2 + 1], frust->planes, frust->nplanes)) {
                         instance->flags.visitest = 1;
                     }
                     break;

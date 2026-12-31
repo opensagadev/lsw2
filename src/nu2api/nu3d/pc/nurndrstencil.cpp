@@ -574,7 +574,9 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
     _VUVEC *p;
     int nfaces;
     int nv;
+    int count;
     NUVEC4 *vp;
+    NUVEC4 *last;
     NUVEC4 dst;
 
     p = (_VUVEC *)(((INT_PTR)buf + 15) & ~15);
@@ -587,7 +589,7 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
         p[0].v4 = *norms;
         p[0].w = 1.0f;
         NuVec4MtxRotateVU0(&p[0].v4, &p[0].v4, &m->m);
-        if (!(p[0].x * ext->x + p[0].y * ext->y + p[0].z * ext->z > 0.0f)) {
+        if (!((p[0].x * ext->x) + p[0].y * ext->y + p[0].z * ext->z > 0.0f)) {
             NUVEC4 src;
 
             nv = *(int *)&norms->w;
@@ -620,51 +622,65 @@ extern "C" void PCStencilPols(NUMTX *mtx, NUVEC4 *norms, NUVEC4 *verts, NUVEC *e
                 src = verts[3];
                 src.w = 1.0f;
                 NuVec4MtxTransformH(&dst, &src, &m->m);
+                pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+                pc_stencil_vertex_count++;
+            } else {
+                pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
+                pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
+                pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
+                pc_stencil_vertex_count++;
             }
-            pc_stencil_vertices[pc_stencil_vertex_count].x = dst.x;
-            pc_stencil_vertices[pc_stencil_vertex_count].y = dst.y;
-            pc_stencil_vertices[pc_stencil_vertex_count].z = dst.z;
-            pc_stencil_vertex_count++;
             vp = verts;
-            for (nv = *(int *)&norms->w; nv > 0; nv--) {
-                pc_stencil_stat += 6;
-                p[0].v4 = *vp;
-                p[0].w = 1.0f;
-                NuVec4MtxTransformH(&p[0].v4, &p[0].v4, &m->m);
-                p[1].v4 = nv == 1 ? *verts : vp[1];
-                p[1].w = 1.0f;
-                NuVec4MtxTransformH(&p[1].v4, &p[1].v4, &m->m);
-                p[2].x = p[0].x + ext->x;
-                p[2].w = 1.0f;
-                p[3].w = 1.0f;
-                p[2].y = p[0].y + ext->y;
-                p[2].z = ext->z + p[0].z;
-                p[3].x = p[1].x + ext->x;
-                p[3].y = p[1].y + ext->y;
-                p[3].z = p[1].z + ext->z;
-                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
-                pc_stencil_vertices[pc_stencil_vertex_count].x = p[0].x;
-                pc_stencil_vertices[pc_stencil_vertex_count].y = p[0].y;
-                pc_stencil_vertices[pc_stencil_vertex_count].z = p[0].z;
-                pc_stencil_vertex_count++;
-                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
-                pc_stencil_vertices[pc_stencil_vertex_count].x = p[2].x;
-                pc_stencil_vertices[pc_stencil_vertex_count].y = p[2].y;
-                pc_stencil_vertices[pc_stencil_vertex_count].z = p[2].z;
-                pc_stencil_vertex_count++;
-                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
-                pc_stencil_vertices[pc_stencil_vertex_count].x = p[3].x;
-                pc_stencil_vertices[pc_stencil_vertex_count].y = p[3].y;
-                pc_stencil_vertices[pc_stencil_vertex_count].z = p[3].z;
-                pc_stencil_vertex_count++;
-                pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
-                pc_stencil_vertices[pc_stencil_vertex_count].x = p[1].x;
-                pc_stencil_vertices[pc_stencil_vertex_count].y = p[1].y;
-                pc_stencil_vertices[pc_stencil_vertex_count].z = p[1].z;
-                pc_stencil_vertex_count++;
-                vp++;
+            count = *(int *)&norms->w;
+            if (count > 0) {
+                do {
+                    pc_stencil_stat += 6;
+                    p[0].v4 = *vp;
+                    p[0].w = 1.0f;
+                    NuVec4MtxTransformH(&p[0].v4, &p[0].v4, &m->m);
+                    if (count == 1) {
+                        p[1].v4 = *verts;
+                    } else {
+                        p[1].v4 = vp[1];
+                    }
+                    p[1].w = 1.0f;
+                    NuVec4MtxTransformH(&p[1].v4, &p[1].v4, &m->m);
+                    p[2].x = p[0].x + ext->x;
+                    p[2].w = 1.0f;
+                    p[2].y = p[0].y + ext->y;
+                    p[2].z = ext->z + p[0].z;
+                    p[3].x = p[1].x + ext->x;
+                    p[3].y = p[1].y + ext->y;
+                    p[3].z = p[1].z + ext->z;
+                    p[3].w = 1.0f;
+                    pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                    pc_stencil_vertices[pc_stencil_vertex_count].x = p[0].x;
+                    pc_stencil_vertices[pc_stencil_vertex_count].y = p[0].y;
+                    pc_stencil_vertices[pc_stencil_vertex_count].z = p[0].z;
+                    pc_stencil_vertex_count++;
+                    pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                    pc_stencil_vertices[pc_stencil_vertex_count].x = p[2].x;
+                    pc_stencil_vertices[pc_stencil_vertex_count].y = p[2].y;
+                    pc_stencil_vertices[pc_stencil_vertex_count].z = p[2].z;
+                    pc_stencil_vertex_count++;
+                    pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                    pc_stencil_vertices[pc_stencil_vertex_count].x = p[3].x;
+                    pc_stencil_vertices[pc_stencil_vertex_count].y = p[3].y;
+                    pc_stencil_vertices[pc_stencil_vertex_count].z = p[3].z;
+                    pc_stencil_vertex_count++;
+                    pc_stencil_vertices[pc_stencil_vertex_count].diffuse = 0xffffffff;
+                    pc_stencil_vertices[pc_stencil_vertex_count].x = p[1].x;
+                    pc_stencil_vertices[pc_stencil_vertex_count].y = p[1].y;
+                    pc_stencil_vertices[pc_stencil_vertex_count].z = p[1].z;
+                    pc_stencil_vertex_count++;
+                    count--;
+                    vp += 1;
+                } while (count > 0);
             }
-            p[8].v4 = p[1].v4;
+            last = &p[1].v4;
+            p[8].v4 = *last;
         }
         verts += *(int *)&norms->w;
         norms += 1;
@@ -723,10 +739,10 @@ extern "C" void PCStencilBuild(unsigned int mask, unsigned int state) {
             if ((pc_shadstore[i].shade & mask) != state) {
                 goto inactive;
             }
-            fade = pc_shadstore[i].fade;
             far_ = pc_shadstore[i].fadefar;
             y = 1e7f;
             y2 = -1e7f;
+            fade = pc_shadstore[i].fade;
 
             d2 = (pc_shadstore[i].mtx._30 - global_camera.mtx._30) * (pc_shadstore[i].mtx._30 - global_camera.mtx._30) +
                  (pc_shadstore[i].mtx._31 - global_camera.mtx._31) * (pc_shadstore[i].mtx._31 - global_camera.mtx._31) +
@@ -912,12 +928,12 @@ PCFACEONVERT pc_faceon_verts[6000];
 extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     NUFACEONGEOM *fgeom;
     ID3DXEffect *effect;
-    NUMTL *mtl;
+    NUMTL *mtl = NULL;
     NUMTX face;
-    NUVEC rot;
     NUVEC pos;
+    NUVEC rot;
     unsigned int passes;
-    DWORD state_alpha;
+    DWORD state;
     DWORD state_z;
     float magsqr;
     float magsqr2;
@@ -935,11 +951,11 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     float rx;
     float ry;
     float rz;
-    float uvx;
+    float ux;
     float uy;
     float uz;
-    float ux;
-    float vx;
+    float width;
+    float height;
 
     nverts = 0;
     fgeom = (NUFACEONGEOM *)item->unknown_24;
@@ -950,8 +966,8 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
     mtx._30 = 0.0f;
     mtx._31 = 0.0f;
     mtx._32 = 0.0f;
-    scale = (float)(sqrt((magsqr2 + magsqr) * 0.5f));
-    scale *= 0.5f;
+    scale = (magsqr2 + magsqr) * 0.5f;
+    scale = sqrtf(scale) * 0.5f;
     unsigned int pass;
     if (pc_effects[item->effect].effect != NULL) {
         PCSetVertexDeclaration(0x14);
@@ -977,38 +993,42 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
                     sprite = fgeom->faceons;
                     n = fgeom->nfaceons;
                     while (n > 0) {
-                        ux = scale * sprite->width;
-                        vx = scale * sprite->height;
+                        width = scale * sprite->width;
+                        height = scale * sprite->height;
                         NuVecMtxRotate(&rot, &sprite->pos, &mtx);
                         pos.x = rot.x + ((NUMTX *)item->unknown_1c)->_30;
                         pos.y = rot.y + ((NUMTX *)item->unknown_1c)->_31;
                         pos.z = rot.z + ((NUMTX *)item->unknown_1c)->_32;
                         NuMtxCalcCheapFaceOn(&face, &pos);
-                        rx = face._00 * ux;
-                        uvx = face._10 * vx;
-                        ry = face._01 * ux;
-                        uy = face._11 * vx;
-                        rz = face._02 * ux;
-                        uz = face._12 * vx;
-                        t.x = p0x = (face._30 - rx) + uvx;
-                        t.y = p0y = (face._31 - ry) + uy;
-                        t.z = p0z = (face._32 - rz) + uz;
+                        rx = face._00 * width;
+                        ux = face._10 * height;
+                        ry = face._01 * width;
+                        uy = face._11 * height;
+                        rz = face._02 * width;
+                        uz = face._12 * height;
+                        // The corners are built about the sprite's world position, face's translation row
+                        t.x = p0x = face._30 - rx + ux;
+                        t.y = p0y = face._31 - ry + uy;
+                        t.z = p0z = face._32 - rz + uz;
                         ADD_VERT(t, 1.0f, 0.0f);
-                        t.x = p1x = (rx - uvx) + face._30;
-                        t.y = p1y = (ry - uy) + face._31;
-                        t.z = p1z = (rz - uz) + face._32;
+                        t.x = p1x = rx - ux + face._30;
+                        t.y = p1y = ry - uy + face._31;
+                        t.z = p1z = rz - uz + face._32;
                         ADD_VERT(t, 0.0f, 1.0f);
-                        t.x = (face._30 + uvx) + rx;
-                        t.y = (face._31 + uy) + ry;
-                        t.z = (face._32 + uz) + rz;
+                        t.x = face._30 + ux + rx;
+                        t.y = face._31 + uy + ry;
+                        t.z = face._32 + uz + rz;
                         ADD_VERT(t, 0.0f, 0.0f);
                         t.x = p0x;
                         t.y = p0y;
                         t.z = p0z;
                         ADD_VERT(t, 1.0f, 0.0f);
-                        t.x = face._30 - (uvx + rx);
-                        t.y = face._31 - (uy + ry);
-                        t.z = face._32 - (uz + rz);
+                        t.x = face._30;
+                        t.y = face._31;
+                        t.z = face._32;
+                        t.x -= ux + rx;
+                        t.y -= uy + ry;
+                        t.z -= uz + rz;
                         ADD_VERT(t, 1.0f, 1.0f);
                         t.x = p1x;
                         t.y = p1y;
@@ -1024,18 +1044,18 @@ extern "C" void PCRndrDrawItemFaceOn(NURNDRITEM *item) {
                             d3dSetRenderState(25, 7);
                             d3dSetRenderState(24, 0x80);
                         }
-                        d3dGetRenderState(14, &state_z);
+                        d3dGetRenderState(14, &state);
                         d3dSetRenderState(14, 1);
                         d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
-                        d3dSetRenderState(14, state_z);
+                        d3dSetRenderState(14, state);
                     } else {
                         d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
                         if (mtl->attrib.alpha != 0 && mtl->attrib.atst != 1) {
-                            d3dGetRenderState(168, &state_alpha);
+                            d3dGetRenderState(168, &state);
                             d3dGetRenderState(14, &state_z);
                             NuMtlSetAlphaFail(mtl);
                             d3dDrawPrimitiveUP(4, nverts / 3, pc_faceon_verts, NuPCVertexSize(0x51));
-                            d3dSetRenderState(168, state_alpha);
+                            d3dSetRenderState(168, state);
                             d3dSetRenderState(14, state_z);
                         }
                     }

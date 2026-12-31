@@ -553,8 +553,8 @@ void NuGHGFixupGobj(VARIPTR start, NUGOBJPC *gobj, NUHGOBJ *hgo) {
                             geom->blend->offsets != NULL ? (int *)((char *)geom->blend->offsets + (int)geom->blend + 4) : NULL;
                         for (i = 0; i < geom->blend->count; i++) {
                             offp = &geom->blend->offsets[i];
-                            if (*offp != 0) {
-                                *offp = i * 4 + (int)geom->blend->offsets + geom->blend->offsets[i];
+                            if (geom->blend->offsets[i] != 0) {
+                                *offp = geom->blend->offsets[i] + (int)geom->blend->offsets + i * 4;
                             }
                         }
                     }
@@ -736,8 +736,8 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
             }
         }
     }
+    layer = (NULAYERDATA *)(f[0x4c / 4] + base);
     hgo->layers = (NULAYERDATA *)(f[0x4c / 4] + base);
-    layer = hgo->layers;
     hgo->num_layers = (unsigned char)f[0x48 / 4];
     for (i = 0; i < hgo->num_layers; i++) {
         if (layer->name != NULL) {
@@ -817,8 +817,7 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
     hgo->shadow_data = NULL;
     hgo->nshadow_data_pc = 0;
     if (f[0x50 / 4] != 0) {
-        hgo->shadow_data = (NUSHADOWDATA *)(f[0x50 / 4] + base);
-        shad = hgo->shadow_data;
+        shad = hgo->shadow_data = (NUSHADOWDATA *)(f[0x50 / 4] + base);
         nshadow = 0;
         while ((signed char)shad->joint != -1) {
             nshadow++;

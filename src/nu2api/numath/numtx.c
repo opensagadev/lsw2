@@ -454,19 +454,19 @@ static __inline float InvHFabs(float f) {
 }
 
 void NuMtxInvRSS(NUMTX *inv, NUMTX *T) {
-    NUMTX gm;
+    float det;
     float invdet;
-    float det = (T->_00 * (T->_11 * T->_22 - T->_12 * T->_21)) - (T->_01 * (T->_10 * T->_22 - T->_12 * T->_20)) +
-                (T->_02 * (T->_10 * T->_21 - T->_11 * T->_20));
+    NUMTX gm;
 
+    det = (T->_00 * (T->_11 * T->_22 - T->_12 * T->_21)) - (T->_01 * (T->_10 * T->_22 - T->_12 * T->_20)) +
+          (T->_02 * (T->_10 * T->_21 - T->_11 * T->_20));
     invdet = 1.0f / det;
-
     gm._00 = (T->_11 * T->_22 - T->_12 * T->_21) * invdet;
     gm._10 = (T->_10 * T->_22 - T->_12 * T->_20) * -invdet;
     gm._20 = (T->_10 * T->_21 - T->_11 * T->_20) * invdet;
     gm._01 = (T->_01 * T->_22 - T->_02 * T->_21) * -invdet;
     gm._11 = (T->_00 * T->_22 - T->_02 * T->_20) * invdet;
-    gm._21 = (T->_00 * T->_21 - T->_01 * T->_20) * -invdet;
+    gm._21 = -((T->_00 * T->_21 - T->_01 * T->_20) * invdet);
     gm._02 = (T->_01 * T->_12 - T->_02 * T->_11) * invdet;
     gm._12 = (T->_00 * T->_12 - T->_02 * T->_10) * -invdet;
     gm._22 = (T->_00 * T->_11 - T->_01 * T->_10) * invdet;

@@ -177,44 +177,54 @@ void NuDisplayListCreate(NUDISPLAYSCENE *dlist, VARIPTR *buff, VARIPTR buffend, 
 static __inline void DisplayListAddSortPri(NUSORTPRI *pri) {
     NUSORTPRI *plast;
     NUSORTPRI *p;
+    NUSORTPRI *next;
+    NUSORTPRI **head;
+    NUDISPLAYLISTMANAGER *dlm;
 
+    dlm = &global_dlist_manager;
+    head = &dlm->sort_list;
     plast = NULL;
-    p = global_dlist_manager.sort_list;
-    if (global_dlist_manager.sort_list == NULL) {
-        global_dlist_manager.sort_list = pri;
+    p = *head;
+    if (*head == NULL) {
+        *head = pri;
         pri->sys_next = NULL;
     } else {
         while (p != NULL && p->sort_pri < pri->sort_pri) {
             plast = p;
-            p = p->sys_next;
+            next = p->sys_next;
+            p = next;
         }
         if (plast == NULL) {
-            pri->sys_next = global_dlist_manager.sort_list;
-            global_dlist_manager.sort_list = pri;
+            pri->sys_next = *head;
+            *head = pri;
         } else {
             pri->sys_next = p;
             plast->sys_next = pri;
         }
     }
-    global_dlist_manager.nsort_pris++;
+    dlm->nsort_pris++;
 }
 
 static __inline void DisplayListRemoveSortPri(NUSORTPRI *pri) {
     NUSORTPRI *plast;
     NUSORTPRI *p;
+    NUSORTPRI **head;
+    NUDISPLAYLISTMANAGER *dlm;
 
+    dlm = &global_dlist_manager;
+    head = &dlm->sort_list;
     plast = NULL;
-    p = global_dlist_manager.sort_list;
+    p = *head;
     while (p != pri) {
         plast = p;
         p = p->sys_next;
     }
     if (plast == NULL) {
-        global_dlist_manager.sort_list = p->sys_next;
+        *head = p->sys_next;
     } else {
         plast->sys_next = p->sys_next;
     }
-    global_dlist_manager.nsort_pris--;
+    dlm->nsort_pris--;
 }
 
 NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *item, NUMTL *mtl, VARIPTR *buff, VARIPTR buffend) {
@@ -338,47 +348,62 @@ void DisplayListFindFirstMtls(NUDISPLAYSCENE *ds) {
     }
 }
 
+/* The list items of a dynamic material buffer. */
+static __inline NUDISPLAYLISTITEM *DisplayListDynamicMtlBuff(int idx) {
+    NUDISPLAYLISTMANAGER *dlm;
+
+    dlm = &global_dlist_manager;
+    return &dlm->mtlbuff.item[idx * 8];
+}
+
 /* Brings the dynamic material scene up to date with the materials released and added
  * since the last frame. */
 static void DisplayListLinkDynamicMtls(void) {
-    NUDISPLAYLISTMANAGER *dlm = &global_dlist_manager;
-    NUDISPLAYSCENE *dlist = &dlm->dyn_mtl_dlist;
-    NUMTL *mtl;
+    NUDISPLAYLISTMANAGER *dlm;
+    NUDISPLAYSCENE *dlist;
     int sp;
     int i;
-    int n;
+    int j;
+    NUMTL *mtl;
     int sort_pri;
 
+    dlm = &global_dlist_manager;
+    dlist = &dlm->dyn_mtl_dlist;
     if (dlm->nnew_materials == 0 && dlm->ndel_materials == 0) {
         return;
     }
-    for (n = 0; n < dlm->ndel_materials; n++) {
+    /* Each release gives back one use of a material. With its last use it leaves its sort
+     * priority's chain (and the sort priority the global list, with its last material),
+     * gives back its list buffer, and the materials after it close up. */
+    for (i = 0; i < dlm->ndel_materials; i++) {
         int idx;
         NUDISPLAYLISTITEM *item;
+        NUDISPLAYLISTITEM *prev;
         NUDISPLAYLIST *lost;
 
-        mtl = dlm->del_materials[n];
+        mtl = dlm->del_materials[i];
         if (mtl->dlist_mtl == NULL) {
             continue;
         }
         idx = -1;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlist->mtls[i] == mtl) {
-                idx = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlist->mtls[j] == mtl) {
+                idx = j;
                 break;
             }
         }
         if (idx == -1) {
             continue;
         }
-        if (--dlm->material_used[idx] > 0) {
+        dlm->material_used[idx]--;
+        if (dlm->material_used[idx] > 0) {
             continue;
         }
         sort_pri = (mtl->renderplane << 17) + mtl->sort_pri;
         sp = -1;
-        for (i = 0; i < dlist->nsort_pris; i++) {
-            if (dlist->sort_pris[i].sort_pri == sort_pri) {
-                sp = i;
+        for (j = 0; j < dlist->nsort_pris; j++) {
+            if (dlist->sort_pris[j].sort_pri == sort_pri) {
+                sp = j;
             }
         }
         item = mtl->dlist_mtl->mtl_item;
@@ -386,10 +411,10 @@ static void DisplayListLinkDynamicMtls(void) {
             dlist->sort_pris[sp].items = FUN_005764f0(&item[next_pos]);
             NuDisplayListSetItem(&item[next_pos], 0x84, 4, NULL);
         } else {
-            for (i = 0; i < dlist->sort_pris[sp].nmtls; i++) {
-                int first = dlist->sort_pris[sp].mtl_first;
-                NUDISPLAYLISTITEM *prev = dlist->mtls[first + i]->dlist_mtl->mtl_item;
+            for (j = 0; j < dlist->sort_pris[sp].nmtls; j++) {
+                int first_mtl = dlist->sort_pris[sp].mtl_first;
 
+                prev = dlist->mtls[first_mtl + j]->dlist_mtl->mtl_item;
                 if (FUN_005764f0(&prev[next_pos]) == item) {
                     FUN_0056d4b0(&prev[next_pos], FUN_005764f0(&item[next_pos]));
                     NuDisplayListSetItem(&item[next_pos], 0x84, 4, NULL);
@@ -397,52 +422,58 @@ static void DisplayListLinkDynamicMtls(void) {
                 }
             }
         }
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->mtl_buffers_used[i] != 0 && item == &dlm->mtlbuff.item[i * 8]) {
-                dlm->mtl_buffers_used[i] = 0;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlm->mtl_buffers_used[j] && item == (NUDISPLAYLISTITEM *)(dlm->mtlbuff.intaddr + j * 0x80)) {
+                dlm->mtl_buffers_used[j] = 0;
                 break;
             }
         }
         dlist->sort_pris[sp].nmtls--;
         if (dlist->sort_pris[sp].nmtls == 0) {
             DisplayListRemoveSortPri(&dlist->sort_pris[sp]);
-            for (i = sp; i < dlist->nsort_pris - 1; i++) {
+            for (j = sp; j < dlist->nsort_pris - 1; j++) {
+                NUSORTPRI *p = &dlist->sort_pris[j];
+
                 /* Only the first 16 bytes move up: the sort key, the items and the global
                  * links (four dword moves in the original). */
-                memcpy(&dlist->sort_pris[i], &dlist->sort_pris[i + 1], 16);
+                memcpy(p, &dlist->sort_pris[j + 1], 16);
             }
             dlist->nsort_pris--;
         }
         lost = dlist->dlist_mtls[idx];
-        for (i = idx; i < (int)dlist->nmtls - 1; i++) {
-            dlist->mtls[i] = dlist->mtls[i + 1];
-            dlist->dlist_mtls[i] = dlist->dlist_mtls[i + 1];
-            dlm->material_used[i] = dlm->material_used[i + 1];
+        for (j = idx; j < (int)dlist->nmtls - 1; j++) {
+            dlist->mtls[j] = dlist->mtls[j + 1];
+            dlist->dlist_mtls[j] = dlist->dlist_mtls[j + 1];
+            dlm->material_used[j] = dlm->material_used[j + 1];
         }
-        dlist->dlist_mtls[dlist->nmtls - 1] = lost;
-        dlm->material_used[dlist->nmtls - 1] = 0;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->material_used[i] != 0) {
-                dlist->mtls[i]->dlist_mtl->mtl_id = i;
+        dlist->dlist_mtls[(int)dlist->nmtls - 1] = lost;
+        dlm->material_used[(int)dlist->nmtls - 1] = 0;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlm->material_used[j]) {
+                dlist->mtls[j]->dlist_mtl->mtl_id = j;
             }
         }
         DisplayListFindFirstMtls(dlist);
         mtl->dlist_mtl = NULL;
     }
     dlm->ndel_materials = 0;
-    for (n = 0; n < dlm->nnew_materials; n++) {
-        NUDISPLAYLIST *last;
-        NUDISPLAYLISTITEM *item;
-        VARIPTR mtlbuff;
+    /* A new material gets a free slot, sorted by render plane and sort priority, a list
+     * built in a free buffer, and a place in its sort priority's chain, or a new sort
+     * priority. */
+    for (i = 0; i < dlm->nnew_materials; i++) {
         int idx;
-        int insert;
         int buffidx;
+        int insert;
+        NUDISPLAYLIST *last;
+        VARIPTR mtlbuff;
+        NUDISPLAYLISTITEM *item;
+        NUDISPLAYLISTITEM *prev;
 
-        mtl = dlm->new_materials[n];
+        mtl = dlm->new_materials[i];
         idx = -1;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlist->mtls[i] == mtl) {
-                idx = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlist->mtls[j] == mtl) {
+                idx = j;
                 break;
             }
         }
@@ -450,9 +481,9 @@ static void DisplayListLinkDynamicMtls(void) {
             dlm->material_used[idx]++;
             continue;
         }
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->material_used[i] == 0) {
-                idx = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (!dlm->material_used[j]) {
+                idx = j;
                 break;
             }
         }
@@ -460,27 +491,25 @@ static void DisplayListLinkDynamicMtls(void) {
             continue;
         }
         buffidx = -1;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->mtl_buffers_used[i] == 0) {
-                dlm->mtl_buffers_used[i] = 1;
-                buffidx = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (!dlm->mtl_buffers_used[j]) {
+                dlm->mtl_buffers_used[j] = 1;
+                buffidx = j;
                 break;
             }
         }
         sort_pri = (mtl->renderplane << 17) + mtl->sort_pri;
         sp = -1;
-        for (i = 0; i < dlist->nsort_pris; i++) {
-            if (dlist->sort_pris[i].sort_pri == sort_pri) {
-                sp = i;
+        for (j = 0; j < dlist->nsort_pris; j++) {
+            if (dlist->sort_pris[j].sort_pri == sort_pri) {
+                sp = j;
             }
         }
         insert = -1;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->material_used[i] != 0) {
-                int sort_pri2 = (dlist->mtls[i]->renderplane << 17) + dlist->mtls[i]->sort_pri;
-
-                if (sort_pri <= sort_pri2) {
-                    insert = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlm->material_used[j]) {
+                if (sort_pri <= (dlist->mtls[j]->renderplane << 17) + dlist->mtls[j]->sort_pri) {
+                    insert = j;
                     break;
                 }
             }
@@ -488,37 +517,35 @@ static void DisplayListLinkDynamicMtls(void) {
         if (insert == -1) {
             insert = idx;
         }
-        last = dlist->dlist_mtls[dlist->nmtls - 1];
-        for (i = (int)dlist->nmtls - 2; i >= insert; i--) {
-            dlist->mtls[i + 1] = dlist->mtls[i];
-            dlist->dlist_mtls[i + 1] = dlist->dlist_mtls[i];
-            dlm->material_used[i + 1] = dlm->material_used[i];
+        last = dlist->dlist_mtls[(int)dlist->nmtls - 1];
+        for (j = (int)dlist->nmtls - 2; j >= insert; j--) {
+            dlist->mtls[j + 1] = dlist->mtls[j];
+            dlist->dlist_mtls[j + 1] = dlist->dlist_mtls[j];
+            dlm->material_used[j + 1] = dlm->material_used[j];
         }
         dlist->dlist_mtls[insert] = last;
         dlm->material_used[insert] = 0;
-        for (i = 0; i < (int)dlist->nmtls; i++) {
-            if (dlm->material_used[i] != 0) {
-                dlist->mtls[i]->dlist_mtl->mtl_id = i;
+        for (j = 0; j < (int)dlist->nmtls; j++) {
+            if (dlm->material_used[j]) {
+                dlist->mtls[j]->dlist_mtl->mtl_id = j;
             }
         }
         dlm->material_used[insert] = 1;
         mtl->dlist_mtl = dlist->dlist_mtls[insert];
         item = mtl->dlist_mtl->mtl_item;
-        mtlbuff = dlm->mtlbuff;
-        mtlbuff.item += buffidx * 8;
+        mtlbuff.item = DisplayListDynamicMtlBuff(buffidx);
         item = NuDisplayListCreateMtlDlist(item, mtl, &mtlbuff, dlm->mtlbuffend);
         dlist->mtls[insert] = mtl;
         mtl->dlist_mtl->mtl_item = item;
         mtl->dlist_mtl->dyn_geom = &item[dyn_geom_pos];
-        mtl->dlist_mtl->dlist = &dlm->dyn_mtl_dlist;
+        mtl->dlist_mtl->dlist = dlist;
         mtl->dlist_mtl->mtl_id = insert;
         if (sp != -1) {
             if (insert == 0 || (dlist->mtls[insert - 1]->renderplane << 17) + dlist->mtls[insert - 1]->sort_pri != sort_pri) {
                 NuDisplayListSetItem(&item[next_pos], 0x8d, 1, dlist->sort_pris[sp].items);
                 dlist->sort_pris[sp].items = item;
             } else {
-                NUDISPLAYLISTITEM *prev = dlist->mtls[insert - 1]->dlist_mtl->mtl_item;
-
+                prev = dlist->mtls[insert - 1]->dlist_mtl->mtl_item;
                 NuDisplayListSetItem(&item[next_pos], 0x8d, 1, FUN_005764f0(&prev[next_pos]));
                 FUN_0056d4b0(&prev[next_pos], item);
             }
