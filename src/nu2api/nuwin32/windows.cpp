@@ -1966,8 +1966,8 @@ extern "C" BOOL PcIsVistaOrLater(void) {
 }
 
 char *PcWindowTitle = "TitleNotSet";
-extern const char *PcCompanyName;
-extern const char *PcGameTitle;
+const char *PcCompanyName = "TTales";
+const char *PcGameTitle = "GameTitle";
 
 int PcWindowWidth = 800;
 
@@ -1978,6 +1978,74 @@ HWND PcInstanceWindow = NULL;
 
 /* Registers the window class and opens the game window, unless the game is already
  * running: then brings that one forward and fails. */
+/* Windows Vista's Game Explorer (gameux.h), as the parental controls check uses it. */
+struct IGameExplorer {
+    virtual HRESULT __stdcall QueryInterface(const IID &iid, void **out) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall AddGame(BSTR binary_path, BSTR install_dir, int scope, GUID *instance) = 0;
+    virtual HRESULT __stdcall RemoveGame(GUID instance) = 0;
+    virtual HRESULT __stdcall UpdateGame(GUID instance) = 0;
+    virtual HRESULT __stdcall VerifyAccess(BSTR binary_path, BOOL *has_access) = 0; /* +0x18 */
+};
+
+extern const GUID CLSID_GameExplorer;
+extern const GUID IID_IGameExplorer;
+
+/* Whether parental controls let this user play: Game Explorer's VerifyAccess on the exe
+ * (Microsoft's sample); always yes where there's no Game Explorer (before Vista). Shows a
+ * message if not and report is set. */
+extern "C" bool PcCheckGamePermissions(bool report) {
+    IGameExplorer *explorer;
+    BOOL has_access;
+    bool cleanup_com;
+    HRESULT res;
+    has_access = TRUE;
+    res = E_FAIL;
+    cleanup_com = false;
+    explorer = NULL;
+    res = CoInitialize(NULL);
+    cleanup_com = SUCCEEDED(res);
+    res = CoCreateInstance(CLSID_GameExplorer, NULL, CLSCTX_INPROC_SERVER, IID_IGameExplorer, (void **)&explorer);
+    if (FAILED(res) || explorer == NULL) {
+        has_access = TRUE;
+    } else {
+        WCHAR binary_path[MAX_PATH] = {0};
+        BSTR path_bstr = NULL;
+
+        MultiByteToWideChar(CP_ACP, 0, PcExecutableFilename, MAX_PATH, binary_path, MAX_PATH);
+        path_bstr = SysAllocString(binary_path);
+        res = explorer->VerifyAccess(path_bstr, &has_access);
+        if (path_bstr != NULL) {
+            SysFreeString(path_bstr);
+        }
+        if (FAILED(res)) {
+            has_access = FALSE;
+        }
+    }
+    if (explorer != NULL) {
+        explorer->Release();
+    }
+    if (cleanup_com) {
+        CoUninitialize();
+    }
+    if (!has_access && report) {
+        char *caption;
+        char *message;
+
+        switch (NuLanguageGet()) {
+            default:
+
+                caption = "Insufficient Permissions";
+
+                message = "You do not have sufficient permissions to play this game.";
+                break;
+        }
+        MessageBoxA(pc_hwnd, message, caption, MB_ICONERROR);
+    }
+    return has_access == TRUE;
+}
+
 extern "C" int CreateGameWindow(HINSTANCE instance, int show) {
     HWND myWindow;
     bool already;
@@ -2351,77 +2419,9 @@ void FUN_0059bd80(void) {
     memset(g_unk0369d4fc, 0, sizeof(g_unk0369d4fc));
 }
 
-/* Windows Vista's Game Explorer (gameux.h), as the parental controls check uses it. */
-struct IGameExplorer {
-    virtual HRESULT __stdcall QueryInterface(const IID &iid, void **out) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall AddGame(BSTR binary_path, BSTR install_dir, int scope, GUID *instance) = 0;
-    virtual HRESULT __stdcall RemoveGame(GUID instance) = 0;
-    virtual HRESULT __stdcall UpdateGame(GUID instance) = 0;
-    virtual HRESULT __stdcall VerifyAccess(BSTR binary_path, BOOL *has_access) = 0; /* +0x18 */
-};
-
 const GUID CLSID_GameExplorer = {0x9a5ea990, 0x3034, 0x4d6f, {0x91, 0x28, 0x01, 0xf3, 0xc6, 0x10, 0x22, 0xbc}};
 
 const GUID IID_IGameExplorer = {0xe7b2fb72, 0xd728, 0x49b3, {0xa5, 0xf2, 0x18, 0xeb, 0xf5, 0xf1, 0x34, 0x9e}};
-
-/* Whether parental controls let this user play: Game Explorer's VerifyAccess on the exe
- * (Microsoft's sample); always yes where there's no Game Explorer (before Vista). Shows a
- * message if not and report is set. */
-extern "C" bool PcCheckGamePermissions(bool report) {
-    IGameExplorer *explorer;
-    BOOL has_access;
-    bool cleanup_com;
-    HRESULT res;
-    has_access = TRUE;
-    res = E_FAIL;
-    cleanup_com = false;
-    explorer = NULL;
-    res = CoInitialize(NULL);
-    cleanup_com = SUCCEEDED(res);
-    res = CoCreateInstance(CLSID_GameExplorer, NULL, CLSCTX_INPROC_SERVER, IID_IGameExplorer, (void **)&explorer);
-    if (FAILED(res) || explorer == NULL) {
-        has_access = TRUE;
-    } else {
-        WCHAR binary_path[MAX_PATH] = {0};
-        BSTR path_bstr = NULL;
-
-        MultiByteToWideChar(CP_ACP, 0, PcExecutableFilename, MAX_PATH, binary_path, MAX_PATH);
-        path_bstr = SysAllocString(binary_path);
-        res = explorer->VerifyAccess(path_bstr, &has_access);
-        if (path_bstr != NULL) {
-            SysFreeString(path_bstr);
-        }
-        if (FAILED(res)) {
-            has_access = FALSE;
-        }
-    }
-    if (explorer != NULL) {
-        explorer->Release();
-    }
-    if (cleanup_com) {
-        CoUninitialize();
-    }
-    if (!has_access && report) {
-        char *caption;
-        char *message;
-
-        switch (NuLanguageGet()) {
-            default:
-
-                caption = "Insufficient Permissions";
-
-                message = "You do not have sufficient permissions to play this game.";
-                break;
-        }
-        MessageBoxA(pc_hwnd, message, caption, MB_ICONERROR);
-    }
-    return has_access == TRUE;
-}
-
-const char *PcCompanyName = "TTales";
-const char *PcGameTitle = "GameTitle";
 
 int pc_unknown_618af4 = -1;
 float g_unk0065dec8 = 0.32f;

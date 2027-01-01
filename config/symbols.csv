@@ -13295,6 +13295,7 @@ address,symbol,size,ctype,unit
 0x005f4788,__real@42fe0000,4,,
 0x005f480c,nu2api/nuwin32/windows.cpp:$SG96e272fa.0,12,,
 0x005f4818,nu2api/nuwin32/windows.cpp:$SGf89f9f0f.0,8,,
+0x005f4820,nu2api/nuwin32/windows.cpp:$SGde36c9fb.0,12,,
 0x005f482c,nu2api/nuwin32/windows.cpp:$SGcdbe0c96.0,12,,
 0x005f4838,nu2api/nuwin32/windows.cpp:$SG454f91a0.0,16,,
 0x005f4848,nu2api/nuwin32/windows.cpp:$SG59565beb.0,28,,
@@ -13331,8 +13332,8 @@ address,symbol,size,ctype,unit
 0x005f49c0,nu2api/nuwin32/windows.cpp:$SGb0dff252.2,4,,
 0x005f49c4,nu2api/nuwin32/windows.cpp:$SGb0dff252.1,4,,
 0x005f49c8,nu2api/nuwin32/windows.cpp:$SGb0dff252.0,4,,
-0x005f49cc,nu2api/nuwin32/windows.cpp:_CLSID_GameExplorer,16,,
-0x005f49dc,nu2api/nuwin32/windows.cpp:_IID_IGameExplorer,16,,
+0x005f49cc,?CLSID_GameExplorer@@3U_GUID@@B,16,,nu2api/nuwin32/windows.cpp
+0x005f49dc,?IID_IGameExplorer@@3U_GUID@@B,16,,nu2api/nuwin32/windows.cpp
 0x005f4a70,nu2api/nuwin32/windows.cpp:$SG0f5afacb.0,160,,
 0x005f4b10,nu2api/nuwin32/windows.cpp:$SGbba906b8.0,152,,
 0x005f4ba8,nu2api/nuwin32/windows.cpp:$SG034c1a62.0,152,,
@@ -22081,6 +22082,7 @@ address,symbol,size,ctype,unit
 0x00684ad0,_edbits_anim_page,4,,gameapi/gamelib/edbits.c
 0x00684ad4,_edbits_editmode,,,
 0x00684ad8,_edbits_part_general_page,4,,gameapi/gamelib/edbits.c
+0x00684adc,gameapi/gamelib/edbits.c:_edbits_local_editor_enabled,4,,
 0x00684ae0,_edbits_types_error,,,
 0x00684af4,_edbits_override_backups,,,
 0x00684b00,_apisave_6c9540,,,
