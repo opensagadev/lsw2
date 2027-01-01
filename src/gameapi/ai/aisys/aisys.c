@@ -1710,8 +1710,8 @@ done:
 /* Where the right-hand edges of two connections meeting at node2 cross, rounding the
  * corner for a character of apiobj's size; 1 and *intersection if they do. */
 /* cnx3to2 is declared after node1: the original passes it in ebx, and the
- * later-declared of two tied parameters takes the register (docs/matching.md, register parameters of a
- * static function). The stack parameters keep the original's order; no dead store of t is needed. */
+ * later-declared of two tied parameters takes the register (register parameters of a static function,
+ * tools/decomp-tools/docs/matching.md). The stack parameters keep the original's order; no dead store of t is needed. */
 static int CalculateRightIntersection(APIOBJECT *apiobj, AIPATHCNX *cnx1to2, NUANG ang1to2, NUANG ang3to2, AIPATHNODE *node1,
                                       AIPATHCNX *cnx3to2, AIPATHNODE *node2, AIPATHNODE *node3, NUVEC *intersection) {
     NUANG tempang;
