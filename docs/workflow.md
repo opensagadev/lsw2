@@ -76,7 +76,7 @@ To start, it needs the DLLs beside it that the original needs. CI uploads the pr
 | a name is proven wrong | add the address to `config/rejected.txt` with the reason, then `make refresh` | |
 | `config/functions.tsv` lacks a function | give it a row (`tools/decomp.py symbols --set`); if `make check` says `has no hash there`, add it to `config/starts.txt`, then `make proof` | `make check` fails until the manifest has it |
 | a function becomes exact | delete its note; `make proof` records the match | `LINT`, naming the note |
-| matched code outside the counted ranges | add the range to `code` in `config/game.json`, then `make refresh` | `make progress` prints `NOT COUNTED` |
+| matched code outside the counted ranges | add the range to `CODE` in `tools/settings.py`, then `make refresh` | `make progress` prints `NOT COUNTED` |
 
 ## Rules for a contribution
 

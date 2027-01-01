@@ -30,7 +30,7 @@ docstring. Those marked *exe* read the original in `res/orig/`.
 - `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
 - `progress.py`: the numbers, the todo list, the README block.
 
-- `settings.py`: reads `config/game.json`, which says what the others have to know about the game.
+- `settings.py`: what the others have to know about the game.
 - `hooks/`: the git hooks `make hooks` turns on; they run the shared ones.
 
 The rest comes from [decomp-tools](https://github.com/opensagadev/decomp-tools), which other decompilations use too: the submodule

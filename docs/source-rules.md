@@ -25,7 +25,7 @@ address,symbol,size,ctype,unit
 - After a rename, a changed signature or a move to another file, run `tools/decomp.py symbols`: it updates the rows.
 - Search the file for the address before you write a function.
 - `matching.json` says which functions are exact. `make proof` writes it; never edit it by hand.
-- A body that does not compile yet stays in `#if 0` below `// TODO NAME 0x...` (`name` in `config/game.json`). It has no linker name, so it gets
+- A body that does not compile yet stays in `#if 0` below `// TODO NAME 0x...` (`NAME` in `tools/settings.py`). It has no linker name, so it gets
   no row.
 - A function without a row has no known address in the original: a helper that the functions around it need.
 - A body ported from another project says so above it: `// from PROJECT path/file.cpp`.
@@ -33,8 +33,8 @@ address,symbol,size,ctype,unit
 ## Which file
 
 The strings of `__FILE__` in the original say what its folders and files were called ([mapping/linkmap.md](mapping/linkmap.md)):
-use those. Third-party code that the game was built from goes into `src/lib/`, which Git and the format checks ignore. A script
-downloads it there ([setup.md](setup.md#third-party-code)).
+use those. Third-party code that the game was built from goes into `src/lib/`, which Git and the format checks ignore. The tools
+download it there ([setup.md](setup.md#third-party-code)).
 
 The linker lays one source file out in one address range, so the functions of a file must not
 interleave with another file's; `make check` fails with `LAYOUT` when they do. `make new` picks the

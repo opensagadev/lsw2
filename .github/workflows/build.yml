@@ -46,7 +46,7 @@ jobs:
           path: |
             build/tools
             build/downloads
-          key: matching-tools-${{ hashFiles('config/game.json', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
+          key: matching-tools-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
 
       - name: fetch or verify the compiler
         run: make vc8

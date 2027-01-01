@@ -32,7 +32,7 @@ In a git worktree the exe, the toolchain and the submodule are missing. Run
 main=/path/to/the/main/checkout
 . $main/.venv/bin/activate
 export EXE=$(ls $main/res/orig/*.exe) PATH=$main/build/tools/bin:$PATH
-export VC8=$main/build/tools/$(python3 tools/settings.py); export WINSDK6=$VC8/PlatformSDK DXSDK=$main/build/tools/dxsdk
+export VC8=$main/build/tools/$(python3 tools/decomp-tools/vc8/compilers.py tools/settings.py); export WINSDK6=$VC8/PlatformSDK DXSDK=$main/build/tools/dxsdk
 ```
 
 ## The loop
