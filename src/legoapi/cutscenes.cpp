@@ -1,6 +1,7 @@
 // from saga-pc src/legoapi/cutscenes.cpp
 #include "legogame/gamecam.h"
 #include "legogame/game.h"
+#include "legoapi/cheats.h"
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/gameobject.h"
@@ -94,7 +95,6 @@ extern "C" {
     extern int g_unk00661ba0;
     extern int g_unk00661ba4;
     extern float g_unk0064102c;
-    extern unsigned char g_unk00643a0e;
 
     int GetDisguiseObj(void);
     void FUN_00421210(GAMEOBJECT *obj, int model, int locator, NUMTX *locators, int reflect, unsigned int layers);
@@ -566,7 +566,7 @@ void CUT_DrawCharacter(instNUGCUTSCENE *icutscene, NUGCUTSCENE *cutscene, instNU
             NuRndrEndReflectionRender();
         }
     }
-    if (g_unk00643a0e) {
+    if (ExtrasCheats[3].on) {
         g_unk00641028 = id;
         g_unk00661b98 = config;
         g_unk00661b9c = model;

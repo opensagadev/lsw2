@@ -325,7 +325,6 @@ extern "C" {
     extern int g_unk03707760;
     extern int g_unk0066a258;
     extern int makefreeplaymodellist;
-    extern unsigned char g_unk006439d2;
     extern i16 g_unk0064c830[22];
     extern BONUS_MINIKIT_SAVE g_unk03711030[22];
     extern OLDGAMESAVE Old_Game;
@@ -359,7 +358,6 @@ extern "C" {
     extern u64 g_unk037078e8;
     extern u64 g_unk03707758;
     extern unsigned char LevSfxFlag[12];
-    extern unsigned char g_unk00643aae;
     extern int g_unk0066abd8;
     extern float g_unk0064ceec;
     extern float g_unk0064cef0;
@@ -677,7 +675,7 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
         if (collected == 0) {
             continue;
         }
-        if (collected == 4 && (Old_Game.missing != 0 || g_unk006439d2 == 0)) {
+        if (collected == 4 && (Old_Game.missing != 0 || ExtrasCheats[0].on == 0)) {
             continue;
         }
         if (id == 0xa2 || id == 0xa3) {
@@ -4989,7 +4987,7 @@ void EmperorA_Update(WORLDINFO *world) {
                     for (index = 0; index < 2; index++) {
                         if (!Player[index]->dead && Player[index]->invulnerable_timer <= 0.0f &&
                             (((u64)1 << Player[index]->object_id) & LevArea[0]->checks) != 0 &&
-                            (g_unk00643aae == 0 || !Player[index]->player_controlled) && Player[index]->position.y > position->y) {
+                            (ExtrasCheats[11].on == 0 || !Player[index]->player_controlled) && Player[index]->position.y > position->y) {
                             dx = Player[index]->position.x - position->x;
                             if (dx < EmperorFloorRadius && dx > -EmperorFloorRadius) {
                                 dz = Player[index]->position.z - position->z;

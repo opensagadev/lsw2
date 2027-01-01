@@ -368,6 +368,15 @@ int NuFParPushCom(NUFPAR *fp, NUFPCOMJMP *jmp) {
     return fp->compos;
 }
 
+int NuFParPushComCTX(NUFPAR *fp, NUFPCOMJMPCTX *jmp) {
+    if (fp->compos >= 7) {
+        return -1;
+    }
+    fp->compos++;
+    fp->comstack.jmp_ctx[fp->compos] = jmp;
+    return fp->compos;
+}
+
 void NuFParPopCom(NUFPAR *fp) {
     if (fp->compos >= 0) {
         fp->compos--;
@@ -393,6 +402,35 @@ int NuFParInterpretWord(NUFPAR *fp) {
         for (ix = 0; fp->comstack.jmp[fp->compos][ix].fname != NULL; ix++) {
             if (NuStrICmp(fp->comstack.jmp[fp->compos][ix].fname, twbuff) == 0) {
                 fp->comstack.jmp[fp->compos][ix].func(fp);
+                return 1;
+            }
+        }
+    }
+    if (fnInterpreterError != NULL) {
+        fnInterpreterError(fp);
+    }
+    return 0;
+}
+
+int NuFParInterpretWordCTX(NUFPAR *fp, void *ctx) {
+    int ix;
+    char twbuff[64];
+
+    if (fp->unicode) {
+        NuUnicodeToAscii(twbuff, (NUWCHAR16 *)fp->wbuff);
+    } else {
+        NuStrCpy(twbuff, fp->wbuff);
+    }
+    if (twbuff[0] == '\0') {
+        return 0;
+    }
+    if (twbuff[0] == ';') {
+        return 0;
+    }
+    if (fp->compos >= 0) {
+        for (ix = 0; fp->comstack.jmp_ctx[fp->compos][ix].fname != NULL; ix++) {
+            if (NuStrICmp(fp->comstack.jmp_ctx[fp->compos][ix].fname, twbuff) == 0) {
+                fp->comstack.jmp_ctx[fp->compos][ix].func(fp, ctx);
                 return 1;
             }
         }

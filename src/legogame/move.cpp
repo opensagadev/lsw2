@@ -188,7 +188,6 @@ extern "C" {
     void BuildItPushAwayFromEnd(GAMEOBJECT *object);
     int LevBuildIt_CanStart(WORLDINFO *world, GIZBUILDIT *buildit);
     void BuildIt_SetStepTime(GIZBUILDIT *buildit, GAMEOBJECT *object);
-    extern unsigned char g_unk00643b62;
     static float g_unk0064d578 = -0.15f;
     static float g_unk0064d57c = 0.2f;
     extern int dagobah_training;
@@ -266,7 +265,6 @@ extern "C" {
     static float g_unk0064d554 = 45.0f;
     static float g_unk0064d558 = 88.0f;
     extern int g_unk037060b8;
-    extern unsigned char g_unk00643a86;
     static float g_unk0066ac04 = 0.0f;
     int TerrainPlatId(void);
     float g_unk0066abd4 = 0.0f;
@@ -4762,7 +4760,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, int blade, int effect) {
     if (object->player.sabre_flags & SABRE_STREAK) {
         BLADE *tab;
         unsigned int colour;
-        if (g_unk00643a86) {
+        if (ExtrasCheats[9].on) {
             object->player.blade_colours[blade] = 3;
         } else if (object->id == 55 && (blade == 1 || blade == 2)) {
             object->player.blade_colours[blade] = 1;
@@ -4789,7 +4787,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, int blade, int effect) {
     if (!(object->player.sabre_flags & (SABRE_PUSH | SABRE_STREAK | SABRE_DAMAGE))) {
         return;
     }
-    if (g_unk00643a86) {
+    if (ExtrasCheats[9].on) {
         effect = 3;
     } else if (object->id == 55) {
         effect = blade == 0 || blade == 3 ? 2 : 1;
@@ -6407,7 +6405,7 @@ static void FUN_00497d70(GAMEOBJECT *object, int pressed) {
     } else if (pressed && object->player.character_context == CHARACTER_CONTEXT_NONE &&
                (locator = object->character_data->game_character->rocket_locator) != -1 &&
                object->character_model->points_of_interest[locator] != NULL &&
-               (object->player_index == -1 || (object->player_controlled && g_unk00643b62))) {
+               (object->player_index == -1 || (object->player_controlled && ExtrasCheats[20].on))) {
         if (pressed == 16 && object->player.hud_icon_timer == 2.0f) {
             object->player.hud_icon_timer = 0.0f;
             FindGameMsgsWithID(6, 1);
@@ -9915,7 +9913,7 @@ extern "C" void GameObjectStuffAfterAnimation(void) {
                             point.x = points[side].x + (points[other].x - points[side].x) * value;
                             point.y = points[side].y + (points[other].y - points[side].y) * value;
                             point.z = points[side].z + (points[other].z - points[side].z) * value;
-                            if (!g_unk00643a86 && object->id == 55 && (j == 1 || j == 2)) {
+                            if (!ExtrasCheats[9].on && object->id == 55 && (j == 1 || j == 2)) {
                                 effect = 63;
                             } else {
                                 effect = object->player.blade_index != -1 ? BladeTab[object->player.blade_index].spark_effect : -1;
@@ -10759,7 +10757,7 @@ static void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kin
             } else if (object->player.action_movement_state == 4 && object->character_model->action_animations[34] != NULL) {
                 GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
                 NewRumble(object->player.pad->bound_pad, 0.75f);
-                if (g_unk00643a86) {
+                if (ExtrasCheats[9].on) {
                     object->player.slam_effect = 3;
                 } else if (object->id == 55) {
                     object->player.slam_effect = qrand() < 0x8000 ? 1 : 2;

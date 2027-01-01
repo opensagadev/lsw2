@@ -1,6 +1,8 @@
 // from saga-pc src/legogame/hub.cpp
 #include "legogame/hub.h"
+#include "legoapi/cheats.h"
 #include "legoapi/doors.h"
+#include "legoapi/text.h"
 #include "legogame/game.h"
 #include "legogame/oldgame.h"
 #include "legoapi/gamepads.h"
@@ -91,7 +93,6 @@ extern "C" {
     void DrawCollection(COLLECT *collect, float x, float y, float size, APICHARACTERMODELLIST *list, float alpha, int not_loaded);
     char *GetCharacterName(int id, GAMEOBJECT *obj);
 
-    extern unsigned char g_unk006439d2;
     extern OLDGAMESAVE Old_Game;
     extern COLLECT g_unk00641b98; /* the characters without the vehicles */
     extern COLLECT g_unk00641ba4; /* and the vehicles */
@@ -539,7 +540,7 @@ void Map_UpdateFreePlaySelect(void) {
     int down_held;
     int left_held;
     int right_held;
-    if (!Old_Game.missing && g_unk006439d2) {
+    if (!Old_Game.missing && ExtrasCheats[0].on) {
         count = collect->extra_count;
         columns = collect->extra_columns;
     } else {

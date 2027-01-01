@@ -1,6 +1,7 @@
 // from saga-pc src/legoapi/screen.cpp
 extern "C" {
 #include "legoapi/screen.h"
+#include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
 #include "legoapi/levels.h"
 #include "legoapi/timing.h"
@@ -37,12 +38,6 @@ extern "C" {
         unsigned char widescreen;
     } OPTIONSSAVE;
 
-    /* One entry of the area list, from its flags on. */
-    typedef struct AREAFLAGS {
-        unsigned char flags;
-        unsigned char unknown_01[0x6b];
-    } AREAFLAGS;
-
     extern OPTIONSSAVE g_unk03710b24;
     extern OPTIONSSAVE TempOptions;
     extern int new_level;
@@ -55,7 +50,6 @@ extern "C" {
     extern NUGSCN *backdrop_scene;
     extern int g_unk03707784;
     extern NUMTX g_unk03735d98;
-    extern AREAFLAGS g_unk0064bba2[];
     extern int new_mode;
     extern int Area;
     extern float CutBorderScale;
@@ -979,9 +973,9 @@ extern "C" void HandlePauseRender(void) {
         pause_rndr_on = 1;
     } else if (new_level == 0xb2 && g_unk03707784 != 0x1b) {
         pause_rndr_on = 1;
-    } else if ((new_level == 0xb3 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0) ||
+    } else if ((new_level == 0xb3 && WORLD->area_index != -1 && (AData[WORLD->area_index].flags & 2) != 0) ||
                (new_level == 0xb3 && GAMEDEMO != 0) ||
-               (new_level == 0xb0 && WORLD->area_index != -1 && (g_unk0064bba2[WORLD->area_index].flags & 2) != 0)) {
+               (new_level == 0xb0 && WORLD->area_index != -1 && (AData[WORLD->area_index].flags & 2) != 0)) {
         pause_rndr_on = 1;
     } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
         pause_rndr_on = 1;

@@ -19742,14 +19742,6 @@ address,symbol,size,ctype,unit
 0x006439c8,?qseed@@3HA,4,,legogame/game.cpp
 0x006439cc,_new_mode,4,,legogame/game.cpp
 0x006439d0,_ExtrasCheats,520,,legogame/game.cpp
-0x006439d2,_g_unk006439d2,,,
-0x006439e6,_g_unk006439e6,,,
-0x00643a0e,_g_unk00643a0e,,,
-0x00643a36,_g_unk00643a36,,,
-0x00643a4a,_g_unk00643a4a,,,
-0x00643a86,_g_unk00643a86,,,
-0x00643aae,_g_unk00643aae,,,
-0x00643b62,_g_unk00643b62,,,
 0x00643bd8,?SplineTable@@3PAUSPLINETABLE@@A,352,,legogame/game.cpp
 0x00643d38,_ObjectTable,4352,,legogame/game.cpp
 0x00644e38,legogame/game.cpp:_PartSpread,4,,
@@ -19895,7 +19887,6 @@ address,symbol,size,ctype,unit
 0x0064bb6c,_level_already_loaded,4,,legogame/levels.cpp
 0x0064bb70,_g_unk0064bb70,4,,legogame/levels.cpp
 0x0064bb78,_AData,3132,,legogame/levels.cpp
-0x0064bba2,_g_unk0064bba2,,,
 0x0064c7b4,_Area,4,,legogame/levels.cpp
 0x0064c7b8,_Door_NextSock,4,,legogame/levels.cpp
 0x0064c7bc,_g_unk0064c7bc,4,,legogame/levels.cpp

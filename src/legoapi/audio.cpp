@@ -2,6 +2,7 @@
 extern "C" {
 #include <string.h>
 #include "gameapi/gamelib/audio.h"
+#include "legoapi/cheats.h"
 #include "legoapi/audio.h"
 #include "legoapi/bolts.h"
 #include "legoapi/characters.h"
@@ -48,7 +49,6 @@ extern "C" {
     extern REPEAT_SFX_ENTRY RepeatSfxQueue[32];
     extern int RepeatSfxQueueHead;
     extern u16 g_unk0066b450[];
-    extern unsigned char g_unk00643a36;
     extern float nusound_fade_start;
     extern float nusound_fade_end;
     extern signed char AutoLoadGame;
@@ -327,7 +327,7 @@ extern "C" void PlayDieSfx(GAMEOBJECT *object) {
     } else {
         PlaySfx("FallApart01", &object->collision_position);
     }
-    if (object->id == 0xb && g_unk00643a36) {
+    if (object->id == 0xb && ExtrasCheats[5].on) {
         PlaySfx("C3_Death", &object->collision_position);
     }
 }

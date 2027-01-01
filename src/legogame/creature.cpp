@@ -30,6 +30,7 @@
 
 extern "C" {
 #include "gameapi/gamelib/apiobject.h"
+#include "legoapi/cheats.h"
 #include "gameapi/gamelib/NewTerrain.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nurndr.h"
@@ -114,8 +115,6 @@ extern "C" {
     extern CHARSCENE g_unk00661ba8[3];
     extern OLDGAMESAVE Old_Game;
     extern COLLECT g_unk00641b98;
-    extern unsigned char g_unk006439d2;
-    extern unsigned char g_unk006439e6;
     extern float g_unk00641bbc;
     extern float g_unk00641bc0;
     extern float g_unk00641bc4;
@@ -187,8 +186,6 @@ extern "C" {
     void Move_DEFAULT(struct GameObject_s *obj);
     void Animate_DEFAULT(struct GameObject_s *obj);
     extern GAMEOBJECT *CarWashHack;
-    extern unsigned char g_unk00643a86; /* every sabre is purple */
-    extern unsigned char g_unk00643a0e;
     extern PLAYERCHARACTERCONFIG *g_unk00661b98;
     extern CHARACTER_MODEL_LAYERS *g_unk00661b9c;
     extern int g_unk00661ba0;
@@ -196,7 +193,6 @@ extern "C" {
     extern int casting_shadowmap;
     extern int drawcharactermodel_keepmergeaction;
     extern int movegamecamera_forcesock;
-    extern unsigned char g_unk00643a4a;
     extern unsigned char *RoomVisible; /* a flag for each room of the level: it is visible */
     void CancelSpecialAttack(GAMEOBJECT *obj);
     int OnOrInsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *plane_normal, NUVEC *corrected_point, float normal_offset,
@@ -2681,7 +2677,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                         break;
                     case 0x38:
                         models[0] = hilt = 0xc;
-                        if (g_unk00643a86) {
+                        if (ExtrasCheats[9].on) {
                             goto purple;
                         }
                         if (!obj->dead) {
@@ -2698,7 +2694,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                     case 0x62:
                     red:
                         models[0] = hilt = 0xb;
-                        if (g_unk00643a86) {
+                        if (ExtrasCheats[9].on) {
                             goto purple;
                         }
                         if (!obj->dead) {
@@ -2720,7 +2716,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                     case 0xde:
                     green:
                         models[0] = hilt = 0xb;
-                        if (g_unk00643a86) {
+                        if (ExtrasCheats[9].on) {
                             goto purple;
                         }
                         if (obj->id == 0x37 && (hand == 0 || hand == 3)) {
@@ -2749,7 +2745,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                     case 0xdd:
                     blue:
                         models[0] = hilt = 0xb;
-                        if (g_unk00643a86) {
+                        if (ExtrasCheats[9].on) {
                             goto purple;
                         }
                         if (!obj->dead) {
@@ -2902,7 +2898,7 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                         }
                     }
                 }
-                if (!mirrored && obj->id == 0x38 && g_unk00643a86) {
+                if (!mirrored && obj->id == 0x38 && ExtrasCheats[9].on) {
                     blade_mtx = saved_mtx;
                     mirrored = 1;
                     scale.x = scale.z = 1.0f;
@@ -3068,10 +3064,10 @@ static void FUN_00420f70(GAMEOBJECT *obj, int reflect) {
 
 /* The object of the extra that puts a disguise on every head. */
 extern "C" int GetDisguiseObj(void) {
-    if (g_unk00643a0e == 2) {
+    if (ExtrasCheats[3].on == 2) {
         return 0x208;
     }
-    return g_unk00643a0e == 3 ? 0x209 : 0x207;
+    return ExtrasCheats[3].on == 3 ? 0x209 : 0x207;
 }
 
 /* Draws a hat on a locator. Without an object it is the character that the globals describe. */
@@ -3555,7 +3551,7 @@ extern "C" void SetCollectionFromGameState(void) {
 extern "C" void SetCollectionGrid(COLLECT *collect) {
     g_unk00641bd4 = g_unk00641bd8;
     g_unk00641bbc = g_unk00641bc0;
-    if (collect == &g_unk00641b98 && !Old_Game.missing && g_unk006439d2) {
+    if (collect == &g_unk00641b98 && !Old_Game.missing && ExtrasCheats[0].on) {
         g_unk00641bd4 = g_unk00641bdc;
         g_unk00641bbc = g_unk00641bc4;
     }
@@ -3580,7 +3576,7 @@ extern "C" void DrawCollection(COLLECT *collect, float x, float y, float size, A
     int listed;
 
     if (collect->items && !(Fade > -0.1f)) {
-        if (!Old_Game.missing && g_unk006439d2) {
+        if (!Old_Game.missing && ExtrasCheats[0].on) {
             count = collect->extra_count;
             columns = collect->extra_columns;
         } else {
@@ -3842,7 +3838,7 @@ extern "C" int AvailableToPlayer(unsigned int flags, int variant, int unknown, i
     if (FreePlay || WORLD->level_idx == 0xb0) {
         for (i = 0; i < apicharsys->character_count; i++) {
             if (apicharsys->playermodelids[i] != -1 && ((g_unk037135c0[i].collect_index != -1 && Collected(i)) ||
-                                                        (FreePlay && (g_unk037135c0[i].flags & 0x800) && g_unk006439e6))) {
+                                                        (FreePlay && (g_unk037135c0[i].flags & 0x800) && ExtrasCheats[1].on))) {
                 if (flags) {
                     if ((CDataList[i].model_flags & flags) != flags) {
                         continue;
@@ -4589,7 +4585,7 @@ extern "C" void TogglePlayerCharacter(GAMEOBJECT *obj, int direction, int sound)
                 if (!(obj->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                     continue;
                 }
-                if (!g_unk006439e6 && (!GAMEDEMO || id != 0xa1)) {
+                if (!ExtrasCheats[1].on && (!GAMEDEMO || id != 0xa1)) {
                     continue;
                 }
             } else {
@@ -4659,7 +4655,7 @@ extern "C" int GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET 
     float opacity;
     int i;
 
-    if (obj != NULL && obj->id == 0x31 && g_unk00643a4a && WORLD->level_objects[0x5a].active) {
+    if (obj != NULL && obj->id == 0x31 && ExtrasCheats[6].on && WORLD->level_objects[0x5a].active) {
         object_mtx = *mtx;
         NuSpecialDrawAt(&WORLD->level_objects[0x5a].special, &object_mtx);
         if (!NuRndrFxItemsDisabled() && tertiary != NULL) {
@@ -4964,7 +4960,7 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
                 }
                 FUN_00421210(rider, rider->helmet + 0x214, locator, locators, rider->reflection_active, layers);
             }
-            if (g_unk00643a0e) {
+            if (ExtrasCheats[3].on) {
                 FUN_00421210(rider, 0x207, rider->character_data->game_character->head_locator, locators, rider->reflection_active, layers);
             }
             if (rider->id == 0xa2 || rider->id == 0xa3) {
@@ -5015,7 +5011,7 @@ static void DrawParaphernalia(GAMEOBJECT *obj) {
         DrawForceGlowSprite(&obj->player.glow_position, obj->player.glow_radius, obj->player.glow_model,
                             obj->player.glow_alpha / FORCEGLOWTIME);
     }
-    if (g_unk00643a0e) {
+    if (ExtrasCheats[3].on) {
         FUN_00421210(obj, 0x207, obj->character_data->game_character->head_locator, obj->player.locator_matrices, obj->reflection_active,
                      obj->layer_mask);
     }
