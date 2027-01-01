@@ -2101,7 +2101,7 @@
     {"name": "IsSRHacked3", "symbol": "_IsSRHacked3", "address": "0x004c2820", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 43, "exact_match": false, "status": "different", "objdiff_percent": 38.5},
     {"name": "KillBossCompleteLevel", "symbol": "_KillBossCompleteLevel", "address": "0x004c2850", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 74, "exact_match": false, "status": "different", "objdiff_percent": 42.6},
     {"name": "KillBossNewLevel", "symbol": "_KillBossNewLevel", "address": "0x004c28a0", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 73, "exact_match": false, "status": "different", "objdiff_percent": 42.6},
-    {"name": "KillBossPlayCutScene", "symbol": "_KillBossPlayCutScene", "address": "0x004c28f0", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 93, "exact_match": false, "status": "different", "objdiff_percent": 44.4},
+    {"name": "KillBossPlayCutScene", "symbol": "_KillBossPlayCutScene", "address": "0x004c28f0", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 92, "exact_match": false, "status": "different", "objdiff_percent": 44.4},
     {"name": "IsSRHacked4", "symbol": "_IsSRHacked4", "address": "0x004c2950", "units": ["src/legoapi/gamestructure.cpp"], "target_size": 43, "exact_match": false, "status": "different", "objdiff_percent": 0.0},
     {"name": "ChatterSfx", "symbol": "_ChatterSfx", "address": "0x004c2980", "units": ["src/legoapi/audio.cpp"], "target_size": 193, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "LevChatterSfx", "symbol": "_LevChatterSfx", "address": "0x004c2a50", "units": ["src/legoapi/audio.cpp"], "target_size": 83, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -20847,13 +20847,13 @@
     {"name": "g_unk00660c2c", "symbol": "_g_unk00660c2c", "address": "0x00660c2c", "units": ["src/nu2api/numath/nugamma.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0}
   ],
   "progress": {
-    "total_bytes": 2414484,
+    "total_bytes": 2414483,
     "exact_match_bytes": 2346639,
-    "exact_match_percent": 97.19008285000025,
-    "fuzzy_coverage_percent": 98.77796986950422,
-    "code_bytes": 1899140,
+    "exact_match_percent": 97.19012310295827,
+    "fuzzy_coverage_percent": 98.7779923910833,
+    "code_bytes": 1899139,
     "exact_code_bytes": 1853567,
-    "code_padding_bytes": 48571,
+    "code_padding_bytes": 48572,
     "data_bytes": 515344,
     "exact_data_bytes": 493072,
     "data_padding_bytes": 17411,
@@ -20864,7 +20864,7 @@
     "library_functions": 374,
     "exact_library_functions": 374,
     "executable_bytes": 3485664,
-    "executable_matched_bytes": 116256,
-    "executable_match_percent": 3.335261229998072
+    "executable_matched_bytes": 116257,
+    "executable_match_percent": 3.3352899189365353
   }
 }
