@@ -1528,15 +1528,20 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     constrained = 0;
     movement = obj->velocity;
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[0].point, &g_unk03735c40[0].normal, NULL, 0.0f, NULL)) {
-        DeflectPlayer(&g_unk03735c40[0].normal, &movement, &movement, 0);
-        movement.x += (g_unk03735c40[0].normal.x * speed);
-        movement.z += g_unk03735c40[0].normal.z * speed;
+        NUVEC *direction = &movement;
+
+        DeflectPlayer(&g_unk03735c40[0].normal, direction, direction, 0);
+        direction->x += g_unk03735c40[0].normal.x * speed;
+        direction->z += g_unk03735c40[0].normal.z * speed;
         constrained = 1;
     }
     if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[2].point, &g_unk03735c40[2].normal, NULL, -obj->bounds_radius, NULL)) {
+        float z;
+
         DeflectPlayer(&g_unk03735c40[2].normal, &obj->velocity, &movement, 0);
+        z = movement.z + g_unk03735c40[2].normal.z * speed;
         movement.x += (g_unk03735c40[2].normal.x * speed);
-        movement.z += g_unk03735c40[2].normal.z * speed;
+        movement.z = z;
         constrained = 1;
     } else if (OnOrInsidePlane(&obj->collision_position, &g_unk03735c40[1].point, &g_unk03735c40[1].normal, NULL, -obj->bounds_radius,
                                NULL)) {
@@ -1556,13 +1561,13 @@ extern "C" void KeepOnScreen(GAMEOBJECT *obj) {
     }
     if (i != -1) {
         DeflectPlayer(&g_unk03735c40[i].normal, &obj->velocity, &movement, 0);
-        movement.x += (g_unk03735c40[i].normal.x * speed);
+        movement.x += g_unk03735c40[i].normal.x * speed;
         movement.z += g_unk03735c40[i].normal.z * speed;
         constrained = 1;
     }
     if (constrained) {
-        obj->movement_direction_z = movement.z;
         obj->movement_direction_x = movement.x;
+        obj->movement_direction_z = movement.z;
         obj->player.keep_time = keep_time + FRAMETIME;
         CancelSpecialAttack(obj);
     } else {
