@@ -42,7 +42,7 @@ if not (HERE / "decomp-tools/annotated/counting.py").is_file():
 
 import settings  # noqa: E402
 
-ROOT = settings.ROOT
+ROOT = HERE.parent
 TOOLCHAIN = "build/tools"  # from make setup
 COMPILER = settings.COMPILER
 os.environ["PATH"] = f"{ROOT / TOOLCHAIN / 'bin'}{os.pathsep}{os.environ['PATH']}"  # wibo

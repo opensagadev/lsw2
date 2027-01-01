@@ -75,7 +75,6 @@ its score in `matching.json`. Left out are the padding between functions and var
 
 | file in `config/` | what |
 |---|---|
-| `game.json` | what `make init` found out about the game; `tools/settings.py` says what each entry is. Correct it where it is wrong |
 | `confirmed.txt`, `rejected.txt` | names of unwritten functions checked by hand, and names proven wrong |
 | `symbols.csv` | the address of every function and variable, under its linker name ([rules](source-rules.md#names-and-addresses)); `tools/decomp.py symbols` keeps it up to date |
 | `starts.txt` | function starts that `tools/decomp.py retail` cannot find by itself |

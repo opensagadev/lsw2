@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
 import settings  # noqa: E402
-from vc8 import compilers  # noqa: E402
+from vc8 import compilers, setup  # noqa: E402
 
 ROOT = HERE.parent
 EXE = progress.EXE
@@ -63,6 +63,7 @@ EXCEPTIONS = {
     # BinkPlayerRender, BinkPlayerBlit and three more call small functions that /Ob2 would inline
     "nu2api/nufmv/pc/Bink": {"/O2": "/O2 /Ob1"},
 }
+LIBRARIES = setup.sources(SRC / "lib", *settings.LIBRARIES)
 
 
 def vc8_bin(src):
@@ -76,7 +77,8 @@ def cflags(src):
     for place, other in EXCEPTIONS.items():
         if src.is_relative_to((SRC / place).resolve()):
             flags = [new for x in flags for new in other.get(x, x).split()]
-    return flags + [f"/IZ:{d}" for d in (SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
+    own = (*sorted(LIBRARIES.glob("*/include")), SRC)
+    return flags + [f"/IZ:{d}" for d in (*own, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 
 def open_exe():

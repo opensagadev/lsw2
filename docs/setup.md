@@ -33,9 +33,9 @@ Only for some tools:
 
 ## The compiler
 
-`compiler` in `config/game.json` names what built the original:
+`COMPILER` in `tools/settings.py` names what built the original:
 
-| `compiler` | `cl.exe` | folder |
+| `COMPILER` | `cl.exe` | folder |
 |---|---|---|
 | `vc8-sp1` | Visual C++ 2005 SP1, 14.00.50727.762 | `msvc8` |
 | `vc71-sp1` | Visual C++ 2003 SP1, 13.10.6030 | `msvc71-sp1` |
@@ -88,10 +88,10 @@ functions that are the same. Copy, never include: this game has its own layouts.
 
 ## Third-party code
 
-If the game has open source libraries built into it, do not commit them: write a script that downloads the right release into
-the ignored `src/lib/`, and run it in `make setup` and in [build.yml](../.github/workflows/build.yml).
-[lij1's](https://github.com/opensagadev/lij1/blob/main/tools/dependencies.py) does that for Ogg and Vorbis. Their code counts
-as the game's until `code` in `config/game.json` leaves it out.
+If the game has open source libraries built into it, do not commit them: name their releases in `LIBRARIES` in
+`tools/settings.py`. The tools then fetch them from the official repositories into the ignored `src/lib/` before they compile
+anything. `vc8/toolchain.json` in `tools/decomp-tools` has the releases to choose from, with the hash of every file; add one that
+is missing there. Their code counts as the game's until `CODE` in `tools/settings.py` leaves it out.
 
 ## Editor
 
