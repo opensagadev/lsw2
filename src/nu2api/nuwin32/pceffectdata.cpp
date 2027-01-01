@@ -1,3 +1,4 @@
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/pceffectdata.h"
 
 /* The effects PCCreateEffects makes, as Direct3D's effect compiler wrote them. Their source is not in the game. */

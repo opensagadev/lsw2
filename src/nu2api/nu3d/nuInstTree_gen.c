@@ -1,4 +1,6 @@
 // from bonkle src/nu2api.bionicleps2/nu3d/nuInstTree_gen.c
+#include "nu2api/nu3d/nulightparam.h"
+#include "nu2api/nu3d/nudlist.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/vuvec.h"
 #include "nu2api/nu3d/nucamera.h"

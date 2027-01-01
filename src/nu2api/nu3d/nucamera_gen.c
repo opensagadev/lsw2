@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nucamera_gen.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nucamera.h"
 
 #include <string.h>

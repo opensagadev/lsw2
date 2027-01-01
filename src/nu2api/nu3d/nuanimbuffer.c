@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nuanimbuffer.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuanimbuffer.h"
 
 #include "nu2api/nu3d/nuanim.h"

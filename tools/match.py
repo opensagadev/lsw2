@@ -56,6 +56,7 @@ EXCEPTIONS = {
     "nu2api/gamelib/pc/saveload.c": {"/O2": "/Ox"},
     # nor here: one more time ".\\pc\\nutex.c" for each allocation of nutex.c, in .data (nucore's literals are pooled)
     "nu2api/nu3d": {"/O2": "/Ox"},
+    "nu2api/numath/nugamma.c": {"/O2": "/Ox"},
     # its literals are pooled
     "nu2api/nu3d/pc/shadergen.cpp": {"/Ox": "/O2 /Ob1"},
     "nu2api/gamelib/pc/debris_pc.cpp": {"/O2": "/O2 /Op"},

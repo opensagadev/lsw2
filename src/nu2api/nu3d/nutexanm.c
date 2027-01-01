@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nutexanm.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nutexanim.h"
 
 #include "nu2api/nucore/nufile.h"

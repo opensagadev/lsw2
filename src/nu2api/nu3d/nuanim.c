@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nuanim.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuanim.h"
 
 #include "nu2api/nu3d/nuanimv3.h"
@@ -16,12 +17,6 @@
 
 static float nu2api_paused;
 static float nu2api_frametime = 1.0f / 60.0f;
-
-static void NuError(char *msg) {
-}
-
-static void NuWarning(char *msg, char *arg) {
-}
 
 static int isBitCountTable;
 

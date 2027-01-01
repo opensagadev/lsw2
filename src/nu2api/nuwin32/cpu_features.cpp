@@ -1,4 +1,5 @@
 // from saga-pc src/nu2api/nuwin32/cpu_features.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nucore/nutypes.h"
 
 #include <excpt.h>

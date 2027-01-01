@@ -1,4 +1,5 @@
 // from saga-pc src/nu2api/nu3d_includes.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuqfnt.h"
 
 #include "nu2api/nu3d/numtl.h"

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/gamelib/saveload.h"
 

@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/numtl.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/numtl.h"
 
 #include "nu2api/nucore/folded.h"

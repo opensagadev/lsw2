@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nu3d/d3dx9_api.h"
 extern "C" {

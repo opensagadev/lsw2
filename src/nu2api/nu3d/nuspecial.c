@@ -1,4 +1,5 @@
 // from bonkle src/nu2api.bionicleps2/nu3d/nuspecial.c and saga-pc src/nu2api/nu3d_includes.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuspecial.h"
 
 #include "nu2api/nu3d/nurndr.h"

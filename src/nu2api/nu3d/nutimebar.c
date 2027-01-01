@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nutimebar.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nutimebar.h"
 
 #include "nu2api/nucore/numem.h"
@@ -34,7 +35,16 @@ int NuTimeBar_PeakReset;
 /* Renders between clears of the bars' heights (tmppeak). */
 int NuTimeBar_PeakResetTime = 30;
 
-static void NuError(char *msg) {
+int TimeBarAddSet(NUTIMEBARSET *timebar) {
+    int index;
+    for (index = 0; index < 16; ++index) {
+        if (NuTimeBar_SetList[index] == NULL) {
+            NuTimeBar_SetList[index] = timebar;
+            return index - 1;
+        }
+    }
+    NuError("out of time bar set handles\n");
+    return 0;
 }
 
 /* Makes a set of maxslots slots, in buff or allocated, and gives it the first free
@@ -86,16 +96,7 @@ static int CreateTimeBar(VARIPTR *buff, VARIPTR buffend, NUCOLOUR32 *colours, in
     memset(tbset->colours, 0, maxslots * sizeof(unsigned int));
     memset(tbset->buf, 0, maxslots * sizeof(unsigned int));
     memset(tbset->txt, 0, maxslots * sizeof(unsigned int));
-    for (i = 0; i < 16; i++) {
-        if (NuTimeBar_SetList[i] == NULL) {
-            NuTimeBar_SetList[i] = tbset;
-            tbh = i - 1;
-            goto found;
-        }
-    }
-    tbh = 0;
-    NuError("NuTimeBar : Too many time bar sets");
-found:
+    tbh = TimeBarAddSet(tbset);
     if (colours != NULL) {
         memcpy(tbset->colours, colours, maxslots * sizeof(unsigned int));
     } else if (tbh == -1) {
@@ -106,18 +107,6 @@ found:
     tbset->maxslots = maxslots;
     tbset->renderreset = tbh > 0;
     return tbh;
-}
-
-int TimeBarAddSet(NUTIMEBARSET *timebar) {
-    int index;
-    for (index = 0; index < 16; ++index) {
-        if (NuTimeBar_SetList[index] == NULL) {
-            NuTimeBar_SetList[index] = timebar;
-            return index - 1;
-        }
-    }
-    NuError(__FUNCTION__);
-    return 0;
 }
 
 static void FUN_005726b0(int tbh) {

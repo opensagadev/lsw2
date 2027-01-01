@@ -4860,10 +4860,10 @@ address,symbol,size,ctype,unit
 0x00573840,_NuTimeBarInitEx,63,,nu2api/nu3d/nutimebar.c
 0x00573880,_NuTimeBarInit,56,,nu2api/nu3d/nutimebar.c
 0x005738c0,_Unk_005738c0,1,,nu2api/nu3d/nutimebar.c
-0x005738d0,_RenderBufferSelect,87,,nu2api/nu3d/pc/nurndrstat.c
-0x00573930,_RenderBufferSwap,107,,nu2api/nu3d/pc/nurndrstat.c
-0x005739a0,_NuRndrStreamInit,153,,nu2api/nu3d/pc/nurndrstat.c
-0x00573a40,_FUN_00573a40,21,,nu2api/nu3d/pc/nurndrstat.c
+0x005738d0,_RenderBufferSelect,87,,nu2api/nu3d/pc/nustream.c
+0x00573930,_RenderBufferSwap,107,,nu2api/nu3d/pc/nustream.c
+0x005739a0,_NuRndrStreamInit,153,,nu2api/nu3d/pc/nustream.c
+0x00573a40,nu2api/nu3d/pc/nurndrstat.c:_FUN_0056d490,21,,
 0x00573a60,_RndrStateClear,37,,nu2api/nu3d/pc/nurndrstat.c
 0x00573a90,_RndrStateUpdate,,,
 0x00573a90,_Unk_00573a90,1,,nu2api/nu3d/pc/nurndrstat.c
@@ -13564,7 +13564,7 @@ address,symbol,size,ctype,unit
 0x0060ac30,nu2api/nuwin32/d3dCore.cpp:$SG1d6369c9.0,8,,
 0x0060ac38,nu2api/nuwin32/d3dCore.cpp:$SG5045ba94.0,60,,
 0x0060acf4,nu2api/nuwin32/d3dCore.cpp:_g_unk0060acf4,4,,
-0x0060ad78,nu2api/nuwin32/cpu_features.cpp:$T550,,,
+0x0060ad78,nu2api/nuwin32/cpu_features.cpp:$T595,,,
 0x0060ae04,nu2api/nuwin32/pcgpu.cpp:$SGd58d5f5f.1,12,,
 0x0060ae10,nu2api/nuwin32/pcgpu.cpp:$SGd58d5f5f.0,12,,
 0x0060ae1c,nu2api/nuwin32/pcgpu.cpp:$SG83d92ca6.1,20,,
@@ -19302,7 +19302,7 @@ address,symbol,size,ctype,unit
 0x006397ec,___rtc_tzz,4,,libcmt.lib:initsect.obj
 0x006397f8,nu2api/nusound3/pc/nusound.cpp:$T60947,,,
 0x0063981c,nu2api/nusound3/pc/nusound.cpp:$T61399,,,
-0x00639864,nu2api/nuwin32/wavefile.cpp:$T57189,,,
+0x00639864,nu2api/nuwin32/wavefile.cpp:$T57234,,,
 0x0063a430,??_C@_0BB@HHEIPGME@RegQueryValueExA?$AA@,17,,libcmt.lib:pdblkup.obj
 0x0063a444,??_C@_0O@DCOGKJGG@RegOpenKeyExA?$AA@,14,,libcmt.lib:pdblkup.obj
 0x0063b000,___xc_a,4,,libcmt.lib:crt0init.obj
@@ -20594,8 +20594,8 @@ address,symbol,size,ctype,unit
 0x0065b088,nu2api/nu3d/nutimebar.c:?tmppeak_reset@?1??NuTimeBarSetRenderHorizontal@@9@9,4,,
 0x0065b08c,nu2api/nu3d/nutimebar.c:$SG9d441be4.1,4,,
 0x0065b090,nu2api/nu3d/nutimebar.c:$SG9d441be4.0,3,,
-0x0065b134,nu2api/nu3d/pc/nurndrstat.c:$SG6cf4871d.1,16,,
-0x0065b144,nu2api/nu3d/pc/nurndrstat.c:$SG6cf4871d.0,16,,
+0x0065b134,nu2api/nu3d/pc/nustream.c:$SG6cf4871d.1,16,,
+0x0065b144,nu2api/nu3d/pc/nustream.c:$SG6cf4871d.0,16,,
 0x0065b1f4,_specular_power,4,,nu2api/nu3d/pc/nurndrstat.c
 0x0065b318,_nughg_version,4,,nu2api/nu3d/pc/nuhgobj.c
 0x0065b31c,nu2api/nu3d/pc/nuhgobj.c:$SGc7289d90.26,16,,
@@ -22469,7 +22469,7 @@ address,symbol,size,ctype,unit
 0x03388104,_render_buffer_a,,,
 0x03388108,_render_buffer_used,,,
 0x0338810c,_render_buffer_peak,,,
-0x03388110,nu2api/nu3d/pc/nurndrstat.c:_render_buffer_b,4,,
+0x03388110,nu2api/nu3d/pc/nustream.c:_render_buffer_b,4,,
 0x03388114,_render_buffer_size,,,
 0x03388118,_render_buffer_current,,,
 0x0338811c,nu2api/nu3d/nugscn_gen.c:_g_unk0338811c,4,,

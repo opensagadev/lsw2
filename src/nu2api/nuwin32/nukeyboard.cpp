@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include "nu2api/nu3d/nulightparam.h"
 
 char *NuReadPCKeys(void);
 

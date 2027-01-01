@@ -1,6 +1,7 @@
 #ifndef NUDLIST_H
 #define NUDLIST_H
 
+#include "nu2api/nucore/nuerror.h"
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nurndr.h"
@@ -125,6 +126,9 @@ static void FUN_0056d470(void) {
 
 static VARIPTR *FUN_0056d490(void) {
     display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
+    if (display_list_buffer->intaddr >= display_list_buffer_end.intaddr) {
+        NuError("Display list buffer overflow.");
+    }
     return display_list_buffer;
 }
 

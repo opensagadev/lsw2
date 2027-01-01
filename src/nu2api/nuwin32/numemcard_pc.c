@@ -1,4 +1,5 @@
 /* The memory card's functions: nothing on the PC. */
+#include "nu2api/nu3d/nulightparam.h"
 
 int FUN_005af3d0(void) {
     return 0;

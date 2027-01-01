@@ -1,5 +1,6 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
 #include "common.h"
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
 extern "C" {

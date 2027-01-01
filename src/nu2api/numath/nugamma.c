@@ -1,4 +1,5 @@
 // from matohero src/nu2api/numath/nugamma.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"

@@ -4745,10 +4745,10 @@
     {"name": "NuTimeBarInitEx", "symbol": "_NuTimeBarInitEx", "address": "0x00573840", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 63, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "NuTimeBarInit", "symbol": "_NuTimeBarInit", "address": "0x00573880", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 56, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Unk_005738c0", "symbol": "_Unk_005738c0", "address": "0x005738c0", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "RenderBufferSelect", "symbol": "_RenderBufferSelect", "address": "0x005738d0", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 87, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "RenderBufferSwap", "symbol": "_RenderBufferSwap", "address": "0x00573930", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 107, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "NuRndrStreamInit", "symbol": "_NuRndrStreamInit", "address": "0x005739a0", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "FUN_00573a40", "symbol": "_FUN_00573a40", "address": "0x00573a40", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "RenderBufferSelect", "symbol": "_RenderBufferSelect", "address": "0x005738d0", "units": ["src/nu2api/nu3d/pc/nustream.c"], "target_size": 87, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "RenderBufferSwap", "symbol": "_RenderBufferSwap", "address": "0x00573930", "units": ["src/nu2api/nu3d/pc/nustream.c"], "target_size": 107, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "NuRndrStreamInit", "symbol": "_NuRndrStreamInit", "address": "0x005739a0", "units": ["src/nu2api/nu3d/pc/nustream.c"], "target_size": 153, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "FUN_0056d490", "symbol": "_FUN_0056d490", "address": "0x00573a40", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 21, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "RndrStateClear", "symbol": "_RndrStateClear", "address": "0x00573a60", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 37, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Unk_00573a90", "symbol": "_Unk_00573a90", "address": "0x00573a90", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "Unk_00573aa0", "symbol": "_Unk_00573aa0", "address": "0x00573aa0", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 1, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -20233,8 +20233,8 @@
     {"name": "tmppeak_reset", "symbol": "nu2api/nu3d/nutimebar.c:?tmppeak_reset@?1??NuTimeBarSetRenderHorizontal@@9@9", "address": "0x0065b088", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "$SG9d441be4.1", "symbol": "nu2api/nu3d/nutimebar.c:$SG9d441be4.1", "address": "0x0065b08c", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "$SG9d441be4.0", "symbol": "nu2api/nu3d/nutimebar.c:$SG9d441be4.0", "address": "0x0065b090", "units": ["src/nu2api/nu3d/nutimebar.c"], "target_size": 3, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "$SG6cf4871d.1", "symbol": "nu2api/nu3d/pc/nurndrstat.c:$SG6cf4871d.1", "address": "0x0065b134", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "$SG6cf4871d.0", "symbol": "nu2api/nu3d/pc/nurndrstat.c:$SG6cf4871d.0", "address": "0x0065b144", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "$SG6cf4871d.1", "symbol": "nu2api/nu3d/pc/nustream.c:$SG6cf4871d.1", "address": "0x0065b134", "units": ["src/nu2api/nu3d/pc/nustream.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "$SG6cf4871d.0", "symbol": "nu2api/nu3d/pc/nustream.c:$SG6cf4871d.0", "address": "0x0065b144", "units": ["src/nu2api/nu3d/pc/nustream.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "specular_power", "symbol": "_specular_power", "address": "0x0065b1f4", "units": ["src/nu2api/nu3d/pc/nurndrstat.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "nughg_version", "symbol": "_nughg_version", "address": "0x0065b318", "units": ["src/nu2api/nu3d/pc/nuhgobj.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "$SGc7289d90.26", "symbol": "nu2api/nu3d/pc/nuhgobj.c:$SGc7289d90.26", "address": "0x0065b31c", "units": ["src/nu2api/nu3d/pc/nuhgobj.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -20698,7 +20698,7 @@
     "library_functions": 374,
     "exact_library_functions": 374,
     "executable_bytes": 3485664,
-    "executable_matched_bytes": 118123,
-    "executable_match_percent": 3.3888234781091926
+    "executable_matched_bytes": 117289,
+    "executable_match_percent": 3.364896903430738
   }
 }
