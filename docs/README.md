@@ -1,35 +1,23 @@
 # Documentation
 
-Read the [rules for a contribution](workflow.md#rules-for-a-contribution) first, and
-[source-rules.md](source-rules.md), which owns the rules for how source is written, before you edit `src/`.
+Read the [rules for a contribution](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md#rules-for-a-contribution) first, and the
+[source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md) before you edit `src/`.
 
-## Getting started
+The pages that hold for every game are in [decomp-tools](https://github.com/opensagadev/decomp-tools/blob/main/docs/README.md), and in your clone in `tools/decomp-tools/docs/`:
 
-- [setup.md](setup.md): system packages, the executable you supply, the pinned toolchain and its flags,
-  the Ghidra project, and the repository layout.
-- [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, and the rules for a
-  contribution.
-- [matching.md](matching.md): how to make a function match: the loop, what to fix first, and what to try when it is
-  almost there.
-- [ci-checks.md](ci-checks.md): what CI enforces, the message each check prints and what to do about it.
-- [tools.md](tools.md): the tools, what each does and when to use it.
-- [manifest.md](manifest.md): how matches are checked without the game, what the README numbers count,
-  and which files are generated from what.
+- [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md)
+- [workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md)
+- [source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)
+- [matching a function](https://github.com/opensagadev/decomp-tools/blob/main/docs/matching.md)
+- [CI checks](https://github.com/opensagadev/decomp-tools/blob/main/docs/ci-checks.md)
+- [tools](https://github.com/opensagadev/decomp-tools/blob/main/docs/tools.md)
+- [how a match is checked, and the numbers](https://github.com/opensagadev/decomp-tools/blob/main/docs/manifest.md)
+- [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md): why code matches or not
 
-## Compiler: why code matches or not
+This folder has what is true for this repository only:
 
-The [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) are shared
-with the other games, here under `tools/decomp-tools/notes/`: look up what your diff shows, and open that one
-page. The addresses in them are other games': what the compiler does carries over, a layout or a name does
-not.
-
-## Mapping: what is where in the executable
-
+- [game.md](game.md): the filler that is allowed, and the disc protection's markers.
 - [mapping/linkmap.md](mapping/linkmap.md): source files the executable names, by address (generated).
-
-## Functions
-
-`functions/<addr>.md` is a note on one function that is stuck or was hard: what was tried, and what
-blocks it. `make brief` prints it.
-
-[credits.md](credits.md) lists the projects and sources that this one leans on.
+- [credits.md](credits.md): the projects and sources that this one leans on.
+- `functions/<addr>.md`: a note on one function that is stuck or was hard: what was tried, and what blocks it. `make brief`
+  prints it.

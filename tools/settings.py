@@ -39,7 +39,7 @@ BUILT_AT = ""
 CRT = "/MT"
 
 # its compiler flags. /Gy only changes packaging: one COMDAT section per function, so each function's size is exact.
-# docs/setup.md#flags says how to tell which flags the original had. C files get no /EHsc
+# tools/decomp-tools/docs/setup.md#flags says how to tell which flags the original had. C files get no /EHsc
 CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", CRT, "/Gd", "/Gy", "/Z7"]
 
 # files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
@@ -87,7 +87,7 @@ GAME_FOLDER = "game"
 
 # the game's own functions that were asm in its source: {address: the digest of its text}. Each entry pins one function, from
 # its first line to the closing brace, so asm can neither grow nor sit in an inexact function. Adding one needs the
-# maintainer; what it needs: docs/manifest.md, "Asm"
+# maintainer; what it needs: tools/decomp-tools/docs/manifest.md, "Asm"
 ASM = {
     # PCVecMtxTransformClipBlocks: saves every register it uses itself, inside the frame the compiler made.
     0x00555980: "d927f27737b08c0d25d3bfcaed0b1d8fd84990d1688e8fd0e1d2f5dc19c0c044",
