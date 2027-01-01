@@ -1882,7 +1882,7 @@ address,symbol,size,ctype,unit
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x0049d150,_PushAway,726,,legogame/move.cpp
 0x0049d430,_ApplyGravity,1816,,legogame/move.cpp
-0x0049db50,_MovePlayer_DIRECTIONAL,8253,,legogame/move.cpp
+0x0049db50,_MovePlayer_DIRECTIONAL,8361,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
 0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1762,,
@@ -10981,6 +10981,7 @@ address,symbol,size,ctype,unit
 0x005ec150,__real@c0a00000,4,,
 0x005ec154,__real@3c888889,4,,
 0x005ec158,__real@3f99999a,4,,
+0x005ec15c,__real@3e333333,4,,
 0x005ec160,??_C@_0L@HDIPDOCM@GrapWindLp?$AA@,11,,
 0x005ec16c,??_C@_0L@INHDLODM@AT_AT_Fall?$AA@,11,,
 0x005ec178,??_C@_0P@HOOELCGC@AT_AT_Activate?$AA@,15,,
