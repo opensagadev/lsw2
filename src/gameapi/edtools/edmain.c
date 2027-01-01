@@ -26,23 +26,6 @@ int ed_main_menu_h = 320;
 float edmain_default_camera_speed = 1.0f;
 int edmain_auto_speed = 1;
 
-#include "nu2api/nucore/nupad.h"
-extern int edpart_count;
-extern EDUIMENU *edpart_active_menu;
-void edpartDoInput(NUPAD *pad);
-void edpartDetermineNearest(float ndist);
-
-int edpartProc(float frametime, NUPAD *ctlpad) {
-    edpart_count = edpart_count + 5;
-    if (edpart_active_menu != NULL) {
-        eduiMenuProcess(edpart_active_menu, frametime, ctlpad);
-        return 0;
-    }
-    edpartDoInput(ctlpad);
-    edpartDetermineNearest(1.0f);
-    return (ctlpad->paddata_db >> 11) & 1;
-}
-
 void edmainSetCamera(NUMTX *mtx) {
     edmaincam->mtx = *mtx;
     NuCameraSet(edmaincam);

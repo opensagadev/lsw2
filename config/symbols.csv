@@ -3662,7 +3662,7 @@ address,symbol,size,ctype,unit
 0x0053d600,gameapi/effects/objects/edpart.c:_edpartClose,13,,
 0x0053d610,_edpartEnter,149,,gameapi/effects/objects/edpart.c
 0x0053d6b0,_edpartDoInput,1363,,gameapi/effects/objects/edpart.c
-0x0053dc10,_edpartProc,81,,gameapi/edtools/edmain.c
+0x0053dc10,_edpartProc,81,,gameapi/effects/objects/edpart.c
 0x0053dc70,_edmainSetCamera,31,,gameapi/edtools/edmain.c
 0x0053dc90,_edmainExtCamera,19,,gameapi/edtools/edmain.c
 0x0053dcb0,gameapi/edtools/edmain.c:_edmainMainMenuRender,79,,

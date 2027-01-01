@@ -3570,7 +3570,7 @@
     {"name": "edpartClose", "symbol": "_edpartClose", "address": "0x0053d600", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 13, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edpartEnter", "symbol": "_edpartEnter", "address": "0x0053d610", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 149, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edpartDoInput", "symbol": "_edpartDoInput", "address": "0x0053d6b0", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 1363, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "edpartProc", "symbol": "_edpartProc", "address": "0x0053dc10", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 81, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
+    {"name": "edpartProc", "symbol": "_edpartProc", "address": "0x0053dc10", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 81, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edmainSetCamera", "symbol": "_edmainSetCamera", "address": "0x0053dc70", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 31, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edmainExtCamera", "symbol": "_edmainExtCamera", "address": "0x0053dc90", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 19, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edmainMainMenuRender", "symbol": "_edmainMainMenuRender", "address": "0x0053dcb0", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 79, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -20102,7 +20102,7 @@
     {"name": "edpart_superscale", "symbol": "gameapi/effects/objects/edpart.c:_edpart_superscale", "address": "0x006512ec", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "g_unk006512f0", "symbol": "_g_unk006512f0", "address": "0x006512f0", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "?_C", "symbol": "??_C@_0O@EDIHOGOD@NULL?5instance?$AA@", "address": "0x006512f4", "units": [], "target_size": 14, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "edpartdesc", "symbol": "_edpartdesc", "address": "0x00651304", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 56, "exact_match": false, "status": "different", "objdiff_percent": 94.6429},
+    {"name": "edpartdesc", "symbol": "_edpartdesc", "address": "0x00651304", "units": ["src/gameapi/effects/objects/edpart.c"], "target_size": 56, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "edmain_menu_scale", "symbol": "gameapi/edtools/edmain.c:_edmain_menu_scale", "address": "0x0065133c", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ed_attr", "symbol": "_ed_attr", "address": "0x00651340", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 16, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "ed_main_menu_x", "symbol": "_ed_main_menu_x", "address": "0x00651350", "units": ["src/gameapi/edtools/edmain.c"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -20880,14 +20880,14 @@
   ],
   "progress": {
     "total_bytes": 2414480,
-    "exact_match_bytes": 2357069,
-    "exact_match_percent": 97.6222209337,
-    "fuzzy_coverage_percent": 98.80788575693316,
+    "exact_match_bytes": 2357125,
+    "exact_match_percent": 97.62454027368211,
+    "fuzzy_coverage_percent": 98.80801000629533,
     "code_bytes": 1899138,
     "exact_code_bytes": 1863783,
     "code_padding_bytes": 48573,
     "data_bytes": 515342,
-    "exact_data_bytes": 493286,
+    "exact_data_bytes": 493342,
     "data_padding_bytes": 17413,
     "functions": 6577,
     "exact_functions": 6546,
@@ -20896,7 +20896,7 @@
     "library_functions": 374,
     "exact_library_functions": 374,
     "executable_bytes": 3485664,
-    "executable_matched_bytes": 117626,
-    "executable_match_percent": 3.374565075692895
+    "executable_matched_bytes": 117455,
+    "executable_match_percent": 3.369659267215658
   }
 }
