@@ -5265,8 +5265,8 @@ extern "C" {
     extern int g_unk0066a2ac;
     extern int g_unk037063d0;
     extern int g_unk03706404;
-    extern int g_unk03706418;
-    extern int g_unk03706430;
+    extern float g_unk03706418;
+    extern float g_unk03706430;
     extern float g_unk03706510;
     extern float g_unk03706228;
     extern float g_unk0064c7bc;
@@ -5593,8 +5593,8 @@ void GoThroughDoor(DOOR *door, int grab_screen) {
                     MakeMapPacket();
                     g_unk03706404 = new_level;
                     new_level = -1;
-                    g_unk03706418 = 0;
-                    g_unk03706430 = 0;
+                    g_unk03706418 = 0.0f;
+                    g_unk03706430 = 0.0f;
                     g_unk03706510 = 0.0f;
                     ResetStarFieldColours();
                     grab_screen_image = 1;

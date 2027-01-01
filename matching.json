@@ -1450,7 +1450,7 @@
     {"name": "FindDoor", "symbol": "_FindDoor", "address": "0x00475e40", "units": ["src/legogame/levels.cpp"], "target_size": 79, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "SetDoorCutCam", "symbol": "_SetDoorCutCam", "address": "0x00475e90", "units": ["src/legogame/levels.cpp"], "target_size": 326, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_00475fe0", "symbol": "?FUN_00475fe0@@YAPAUCUTINFO@@PAUDOOR_s@@@Z", "address": "0x00475fe0", "units": ["src/legogame/levels.cpp"], "target_size": 139, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
-    {"name": "GoThroughDoor", "symbol": "_GoThroughDoor", "address": "0x00476070", "units": ["src/legogame/levels.cpp"], "target_size": 949, "exact_match": false, "status": "different", "objdiff_percent": 73.5},
+    {"name": "GoThroughDoor", "symbol": "_GoThroughDoor", "address": "0x00476070", "units": ["src/legogame/levels.cpp"], "target_size": 949, "exact_match": false, "status": "different", "objdiff_percent": 91.6},
     {"name": "CheckDoors", "symbol": "_CheckDoors", "address": "0x00476430", "units": ["src/legogame/levels.cpp"], "target_size": 865, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "FUN_004767a0", "symbol": "_FUN_004767a0", "address": "0x004767a0", "units": ["src/legogame/levels.cpp"], "target_size": 193, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
     {"name": "AreaFromMiniKitID", "symbol": "_AreaFromMiniKitID", "address": "0x00476870", "units": ["src/legogame/levels.cpp"], "target_size": 40, "exact_match": true, "status": "exact", "objdiff_percent": 100.0},
@@ -21380,13 +21380,13 @@
     {"name": "g_unk00660c2c", "symbol": "_g_unk00660c2c", "address": "0x00660c2c", "units": ["src/nu2api/nu3d/pc/nushadow.cpp"], "target_size": 4, "exact_match": true, "status": "exact", "objdiff_percent": 100.0}
   ],
   "progress": {
-    "total_bytes": 2414357,
+    "total_bytes": 2414346,
     "exact_match_bytes": 2373557,
-    "exact_match_percent": 98.31010906837722,
-    "fuzzy_coverage_percent": 99.48721999273512,
-    "code_bytes": 1899138,
+    "exact_match_percent": 98.31055697899141,
+    "fuzzy_coverage_percent": 99.49478778103884,
+    "code_bytes": 1899127,
     "exact_code_bytes": 1863993,
-    "code_padding_bytes": 48573,
+    "code_padding_bytes": 48584,
     "data_bytes": 515219,
     "exact_data_bytes": 509564,
     "data_padding_bytes": 17536,
@@ -21397,7 +21397,7 @@
     "library_functions": 374,
     "exact_library_functions": 374,
     "executable_bytes": 3485664,
-    "executable_matched_bytes": 116685,
-    "executable_match_percent": 3.34756878459886
+    "executable_matched_bytes": 116947,
+    "executable_match_percent": 3.355085286476264
   }
 }
