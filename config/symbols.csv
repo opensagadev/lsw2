@@ -757,7 +757,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2353,,legogame/game_obj.cpp
-0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
+0x00443f80,_UpdateGameObjects,6163,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -8933,6 +8933,12 @@ address,symbol,size,ctype,unit
 0x005e447c,??_C@_08HKEFILOE@DDekaHit?$AA@,9,,
 0x005e4488,??_C@_0N@BAPJECJM@DDekaFlicker?$AA@,13,,
 0x005e4498,__real@42a00000,4,,
+0x005e449c,__real@42400000,4,,
+0x005e44a0,__real@42d00000,4,,
+0x005e44a4,__real@41c00000,4,,
+0x005e44a8,__real@3f4b5603,4,,
+0x005e44ac,__real@3f5a0ed4,4,,
+0x005e44b0,__real@3e570a3d,4,,
 0x005e44b4,__real@3eb33333,4,,
 0x005e44b8,__real@3efae147,4,,
 0x005e44bc,??_C@_0M@FCJDMEGC@PickupHeart?$AA@,12,,
