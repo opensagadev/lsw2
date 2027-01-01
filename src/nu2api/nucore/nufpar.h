@@ -59,6 +59,7 @@ void NuFParGetOptionalInt(NUFPAR *fp, int *i);
 int NuFParGetIntRDP(NUFPAR *fp);
 float NuFParGetFloatRDP(NUFPAR *fp);
 int NuFParPushCom(NUFPAR *fp, NUFPCOMJMP *jmp);
+int NuFParPushComCTX(NUFPAR *fp, NUFPCOMJMPCTX *jmp);
 void NuFParPopCom(NUFPAR *fp);
 int NuFParInterpretWord(NUFPAR *fp);
 int NuFParInterpretWordCTX(NUFPAR *fp, void *ctx);

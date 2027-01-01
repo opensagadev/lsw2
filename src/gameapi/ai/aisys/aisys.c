@@ -4098,3 +4098,11 @@ void AISysProcessCharacter(AISYS *aisys, APIOBJECT *apiobj, AIPACKET *ai, int gr
         NuVecSub(&ai->movep, &ai->goalp, &dp);
     }
 }
+
+/* Division that yields 0 when either operand is 0. The linker folded it into the same code as NuFdiv. */
+float SlowButSafeDiv(float Numerator, float Denominator) {
+    if (Numerator != 0.0f && Denominator != 0.0f) {
+        return Numerator / Denominator;
+    }
+    return 0.0f;
+}

@@ -82,6 +82,16 @@ HELPERS = {
 # .def files for DLLs that the toolchain has no import library for
 IMPORTS = ["tools/imports/binkw32.def"]
 
+# `make Debug`: the same code with a console, a PDB where Wine is installed, and the event that the disc protection's loader made
+BUILDS = {"Debug": {
+    "exe": "LegoStarWarsII_debug.exe",
+    "sources": ["debug/loader_event.cpp"],
+    "flags": ["/subsystem:console", "/entry:WinMainCRTStartup", "/DEBUG"],
+}}
+
+# folders of src/ that only such a build has
+NOT_BUILT = ("debug",)
+
 # the folder in src/ for a function that nothing places
 GAME_FOLDER = "game"
 

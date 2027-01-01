@@ -2267,3 +2267,11 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, int character_count, int 
     apicharsys->char_data = characters;
     apicharsys->set_creature_lights = lights;
 }
+
+/* Division that yields 0 when either operand is 0. The linker folded it into the same code as NuFdiv. */
+float APIObjectSafeDivide(float a, float b) {
+    if (a != 0.0f && b != 0.0f) {
+        return a / b;
+    }
+    return 0.0f;
+}

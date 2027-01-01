@@ -1,4 +1,5 @@
 // from saga-pc src/legoapi/gizobstacle.cpp
+#include "legoapi/cheats.h"
 #include "legoapi/obstacles.h"
 
 #include <string.h>
@@ -54,7 +55,6 @@ extern "C" {
     extern NUMTX g_unk03735d98;
     extern NUVEC g_unk03735dfc;
     extern float g_unk0064e53c;
-    extern unsigned char g_unk00643a4a;
     extern float g_unk0066ac18;
     extern float AreaMinikitScale;
     extern int Done_FirstTag;
@@ -2168,7 +2168,7 @@ extern "C" void Obstacles_Draw(WORLDINFO *world) {
                     Draw3DObjectMtx(obstacle->helmet + 0x214, &helmet_matrix);
                 }
             }
-        } else if ((obstacle->flags & 0x4000000) && g_unk00643a4a && obstacle->anim_set && obstacle->anim_set->num_objects > 0 &&
+        } else if ((obstacle->flags & 0x4000000) && ExtrasCheats[6].on && obstacle->anim_set && obstacle->anim_set->num_objects > 0 &&
                    WORLD->level_objects[0x5a].active) {
             if (obstacle->chain == -1 || world->chain_phase[obstacle->chain] != obstacle->chain_phase ||
                 !(generator = FindBombGenerator(world->bomb_generators, NULL, obstacle->chain)) || !generator->bomb) {
