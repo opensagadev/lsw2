@@ -482,6 +482,8 @@ extern "C" void FUN_005a1630(void) {
 }
 
 int FUN_005a1640(void) {
+    // Filler: the exe has this message between those of the functions around; nothing shows which one printed it.
+    (void)"i was here";
     return 0;
 }
 
