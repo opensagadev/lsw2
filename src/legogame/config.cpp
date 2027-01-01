@@ -3393,7 +3393,9 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                 memset(&bolt, 0, sizeof(bolt));
                 value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                 if (value > 0 && value < 16) {
-                    bolt = g_unk0063b060[0];
+                    BOLTTYPE *defaults = &g_unk0063b060[0];
+
+                    bolt = *defaults;
                     NuStrCpy(bolt.name, name);
                     if (GetSettingF(body, "speed=", &fvalue)) {
                         bolt.speed = fvalue;
@@ -3556,8 +3558,11 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                         if (pos != NULL) {
                             value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                             if (value > 0 && NuSpecialFind(world->turret_sys->scene, &turret->gun_special, name, 1)) {
+                                NUMTX *gun_matrix;
+
                                 matrix = NuSpecialGetMtx(&turret->special);
-                                NuMtxInv(&turret->base_matrix, NuSpecialGetMtx(&turret->gun_special));
+                                gun_matrix = NuSpecialGetMtx(&turret->gun_special);
+                                NuMtxInv(&turret->base_matrix, gun_matrix);
                                 NuMtxMul(&turret->base_matrix, matrix, &turret->base_matrix);
                             }
                         }
