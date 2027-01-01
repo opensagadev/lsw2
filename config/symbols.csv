@@ -89,7 +89,7 @@ address,symbol,size,ctype,unit
 0x004091d0,_InitCables,17,,legogame/cable.cpp
 0x004091f0,_CreateCable,140,,legogame/cable.cpp
 0x00409280,legogame/cable.cpp:?FUN_00409280@@YAXPAUGameObject_s@@@Z,66,,
-0x004092d0,_UpdateCables,3561,,legogame/cable.cpp
+0x004092d0,_UpdateCables,3560,,legogame/cable.cpp
 0x0040a0c0,_DrawCables,2185,,legogame/cable.cpp
 0x0040a950,_CableTargetGameObject,414,,legogame/cable.cpp
 0x0040aaf0,legogame/camera.cpp:?FUN_0040aaf0@@YAXPAUgamecamera_s@@@Z,772,,
@@ -6997,6 +6997,8 @@ address,symbol,size,ctype,unit
 0x005dd540,??_C@_0L@GDDKEDCE@BeingTowed?$AA@,11,,
 0x005dd54c,??_C@_0O@LNKJNHC@TowCable_Snap?$AA@,14,,
 0x005dd55c,__real@3ca3d70a,4,,
+0x005dd560,??_C@_0L@IAIIHDEA@AT_AT_FALL?$AA@,11,,
+0x005dd56c,__real@c2c80000,4,,
 0x005dd570,__real@3f4ccccd,4,,
 0x005dd574,__real@3c008081,4,,
 0x005dd578,__real@42ff0000,4,,
