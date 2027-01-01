@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nutimebar.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nutimebar.h"
 
 #include "nu2api/nucore/numem.h"
@@ -34,7 +35,16 @@ int NuTimeBar_PeakReset;
 /* Renders between clears of the bars' heights (tmppeak). */
 int NuTimeBar_PeakResetTime = 30;
 
-static void NuError(char *msg) {
+int TimeBarAddSet(NUTIMEBARSET *timebar) {
+    int index;
+    for (index = 0; index < 16; ++index) {
+        if (NuTimeBar_SetList[index] == NULL) {
+            NuTimeBar_SetList[index] = timebar;
+            return index - 1;
+        }
+    }
+    NuError("out of time bar set handles\n");
+    return 0;
 }
 
 /* Makes a set of maxslots slots, in buff or allocated, and gives it the first free
@@ -86,16 +96,7 @@ static int CreateTimeBar(VARIPTR *buff, VARIPTR buffend, NUCOLOUR32 *colours, in
     memset(tbset->colours, 0, maxslots * sizeof(unsigned int));
     memset(tbset->buf, 0, maxslots * sizeof(unsigned int));
     memset(tbset->txt, 0, maxslots * sizeof(unsigned int));
-    for (i = 0; i < 16; i++) {
-        if (NuTimeBar_SetList[i] == NULL) {
-            NuTimeBar_SetList[i] = tbset;
-            tbh = i - 1;
-            goto found;
-        }
-    }
-    tbh = 0;
-    NuError("NuTimeBar : Too many time bar sets");
-found:
+    tbh = TimeBarAddSet(tbset);
     if (colours != NULL) {
         memcpy(tbset->colours, colours, maxslots * sizeof(unsigned int));
     } else if (tbh == -1) {
@@ -106,18 +107,6 @@ found:
     tbset->maxslots = maxslots;
     tbset->renderreset = tbh > 0;
     return tbh;
-}
-
-int TimeBarAddSet(NUTIMEBARSET *timebar) {
-    int index;
-    for (index = 0; index < 16; ++index) {
-        if (NuTimeBar_SetList[index] == NULL) {
-            NuTimeBar_SetList[index] = timebar;
-            return index - 1;
-        }
-    }
-    NuError(__FUNCTION__);
-    return 0;
 }
 
 static void FUN_005726b0(int tbh) {
@@ -276,10 +265,9 @@ static void FUN_00572d40(void) {
     } else {
         under = 0;
     }
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[2]][2];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[3]][3];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[4]][4];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[5]][5];
+    for (i = 2; i < 6; i++) {
+        tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[i]][i];
+    }
     NuRndrRect2di(240, 176, 0x2620, 0x80, 0x7f7f7f7f, NULL);
     width = 600 / g_unk0065aecc;
     x = 320;

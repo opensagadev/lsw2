@@ -33,18 +33,9 @@ extern "C" {
 #define NO_TERRAIN 2000000.0f
 #define CHARACTER_CONTEXT_BUILD_IT 46
 
-/* The areas that belong to an episode. */
-typedef struct EPISODEAREAS {
-    unsigned char unknown_00[0x13];
-    signed char unknown_13;
-    signed char unknown_14;
-    unsigned char unknown_15[3];
-} EPISODEAREAS;
-
 extern "C" {
     extern ADDPART Default_ADDPART;
-    extern EPISODEAREAS g_unk0064c7c0[3];
-    extern int g_unk03706058;
+    extern int Done_AnyBuildIt;
     extern NUHSPECIAL LevHSpecial[];
 
     void PlaySfx(char *name, NUVEC *position);
@@ -878,16 +869,16 @@ extern "C" void BuildIt_Finish(GIZBUILDIT *buildit) {
     }
     if (WORLD->level_idx == 0xb0) {
         if (buildit == LevBuildIt[0]) {
-            Game.area_save[g_unk0064c7c0[0].unknown_13].unlocked = 1;
-            Game.area_save[g_unk0064c7c0[0].unknown_14].unlocked = 1;
+            Game.area_save[EDataList[0].unknown_13].unlocked = 1;
+            Game.area_save[EDataList[0].unknown_14].unlocked = 1;
             Game.unknown_38b |= 1;
         } else if (buildit == LevBuildIt[1]) {
-            Game.area_save[g_unk0064c7c0[1].unknown_13].unlocked = 1;
-            Game.area_save[g_unk0064c7c0[1].unknown_14].unlocked = 1;
+            Game.area_save[EDataList[1].unknown_13].unlocked = 1;
+            Game.area_save[EDataList[1].unknown_14].unlocked = 1;
             Game.unknown_38b |= 2;
         } else if (buildit == LevBuildIt[2]) {
-            Game.area_save[g_unk0064c7c0[2].unknown_13].unlocked = 1;
-            Game.area_save[g_unk0064c7c0[2].unknown_14].unlocked = 1;
+            Game.area_save[EDataList[2].unknown_13].unlocked = 1;
+            Game.area_save[EDataList[2].unknown_14].unlocked = 1;
             Game.unknown_38b |= 4;
         } else if (buildit == LevBuildIt[3]) {
             Game.area_save[27].unlocked = 1;
@@ -1137,7 +1128,6 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
     float ratio;
     int buzz_frames;
     int stop;
-    int has_rules;
     int hearts;
     int angle;
     int i;
@@ -1157,7 +1147,7 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
         if (buildit->complete == 1) {
             buildit->time += FRAMETIME;
             if (buildit->time >= 0.6f) {
-                g_unk03706058 = 1;
+                Done_AnyBuildIt = 1;
                 BuildIt_Finish(buildit);
                 if (buildit->character[0]) {
                     position = buildit->position;
@@ -1271,10 +1261,9 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
                 NuSpecialSetVisibility(&buildit->pieces[buildit->built_count].start_special, 1);
             }
         }
-        if (buildit->complete) {
-            continue;
+        if (!buildit->complete) {
+            stop = LevBuildIt_TurnOff(world, buildit);
         }
-        has_rules = LevBuildIt_TurnOff(world, buildit);
         if (buildit->complete) {
             continue;
         }
@@ -1295,7 +1284,7 @@ extern "C" void BuildIts_UpdateAfterCharacters(WORLDINFO *world) {
                     PlaySfx("LegoSingle", &buildit->start_position);
                     g_unk00660c4c = 0.2f * (qrand() * (1.0f / 65535.0f)) + 0.1f;
                 }
-            } else if (j >= buildit->built_count && (!has_rules || !piece->locked) && NuSpecialGetOnScreenFn(&piece->start_special) &&
+            } else if (j >= buildit->built_count && (!stop || !piece->locked) && NuSpecialGetOnScreenFn(&piece->start_special) &&
                        qrand() * (1.0f / 65535.0f) < chance) {
                 piece->wobble_time = 0.2f;
                 piece->wobble_direction = RANDOM(6);

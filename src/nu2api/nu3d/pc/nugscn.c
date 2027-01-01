@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nugscn.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nugscn.h"
 
 #include "nu2api/nucore/folded.h"
@@ -45,6 +46,8 @@ extern NUCAMERA global_camera;
 int disable_crossfade = 1;
 
 float g_unk00653a88 = 1.5f;
+/* Nothing in the game reads it. */
+int g_unk00653ac4 = 1;
 
 float g_unk00653a8c = 0.5f;
 
@@ -263,6 +266,8 @@ void Unk_0054ac10(void) {
 }
 
 void Unk_0054ac20(void) {
+    NuError("Reading Animated texture set...");
+    NuError("ReadNuIFFTexAnimSet is no longer valid.");
 }
 
 void NuGSceneSetCrossFadeAlpha(NUGSCN *sc, int use_alpha, int alpha, int darken) {
@@ -413,6 +418,9 @@ void NuGSceneDestroyResources(NUGSCN *scn) {
                 NuGobjDestroy(scn->gobjs[n]);
             }
             break;
+        default:
+            NuError("Unknown GScene format");
+            break;
     }
 }
 
@@ -428,6 +436,7 @@ void NuGScnRemove(NUGSCN *scn) {
         }
         NuMtlDestroy(scn->mtls[n]);
     }
+    NuError("Removed %d scene materials", scn->nummtl);
     for (n = 0; n < scn->numtid; n++) {
         NuTexDestroy(scn->tids[n]);
     }
@@ -559,6 +568,7 @@ static void *FUN_0054b520(int size, int alignment) {
             return buffer_tmpptr.voidptr;
         }
     }
+    NuError("Temp buffer underrun");
     return NULL;
 }
 
@@ -571,6 +581,7 @@ __inline void *NuGScnBufferAllocAligned(int size, int alignment) {
         rv = freeptr;
         buffer_freeptr->u8 = freeptr + size;
     } else {
+        NuError("NuGScnBufferAllocAligned failed, scene buffer overrun. ");
         rv = NULL;
     }
     return rv;
@@ -600,6 +611,9 @@ int NuGScnLoad(VARIPTR *buffer, VARIPTR buffend, char *gscfile) {
     rv = NuGScnBufferAllocAligned(0, 0x80);
     readfile_base.voidptr = rv;
     memsize = NuFileLoadBuffer(gscfile, rv, (int)(buffend.intaddr - buffer->intaddr));
+    if (memsize <= 0) {
+        NuError("GSC File too large, \"%s\" ", gscfile);
+    }
     gsc_load_context.memsize = memsize;
     gsc_load_context.gscfile = gscfile;
     gsc_load_context.memfile.voidptr = rv;
@@ -662,6 +676,57 @@ typedef struct nugeomcall_pc_s {
 } NUGEOMCALLPC;
 
 #define DLSET(geom) ((NUGEOMDLSET *)(geom)->vbset)
+
+/* The name of a block type, for the message below. */
+static char *GScnBlockName(int blk) {
+    switch (blk) {
+        case 0x32545354: /* "TST2" */
+            return "TEXSET2";
+        case 0x30545354: /* "TST0" */
+            return "TEXSET";
+        case 0x3430534d: /* "MS04" */
+            return "MTLSET4";
+        case 0x3330534d: /* "MS03" */
+            return "MTLSET3";
+        case 0x3230534d: /* "MS02" */
+            return "MTLSET2";
+        case 0x3030534d: /* "MS00" */
+            return "MTLSET";
+        case 0x304a424f: /* "OBJ0" */
+            return "OBJSET";
+        case 0x54534e49: /* "INST" */
+            return "INSTSET";
+        case 0x4c42544e: /* "NTBL" */
+            return "NAMETABLE";
+        case 0x43455053: /* "SPEC" */
+            return "SPECIALSET";
+        case 0x30545353: /* "SST0" */
+            return "SPLINESET";
+        case 0x4c424149: /* "IABL" */
+            return "INSTANIMBLOCK";
+        case 0x42494c41: /* "ALIB" */
+            return "ANIMLIB";
+        case 0x33414c41: /* "ALA3" */
+            return "ANIMLIBANI3";
+        case 0x44494e49: /* "INID" */
+            return "INSTIDS";
+        case 0x30534154: /* "TAS0" */
+            return "TEXANIMSET";
+        case 0x32534154: /* "TAS2" */
+            return "TEXANIMSET2";
+        case 0x42494256: /* "VBIB" */
+            return "VBIBSET";
+        case 0x54524f50: /* "PORT" */
+            return "PORTALSET";
+        case 0x53444e42: /* "BNDS" */
+            return "BOUNDS";
+    }
+    return "unknown";
+}
+
+static void GScnBlockMessage(int tod, int blk) {
+    NuError("Tod %d Block Type = %s", tod, GScnBlockName(blk));
+}
 
 int FUN_0054b690(void) {
     return FUN_00596f20();
@@ -826,6 +891,9 @@ static void ReadObjSet(NUFILE fh) {
                     prev_geom = geom;
                 }
                 break;
+            default:
+                NuError("Unknown geom type");
+                break;
         }
         NuFileRead(fh, &gobj->min, sizeof(NUVEC));
         NuFileRead(fh, &gobj->max, sizeof(NUVEC));
@@ -903,6 +971,8 @@ void ReadVertexBuffers(NUFILE fh) {
             ((NUGSCNBUFOBJ *)gscene->vbs[i])->lpVtbl->Lock(gscene->vbs[i], 0, 0, &vblock, 0);
             memcpy(vblock, vbdata + vbdesc[i].offset, vbdesc[i].size);
             ((NUGSCNBUFOBJ *)gscene->vbs[i])->lpVtbl->Unlock(gscene->vbs[i]);
+        } else {
+            NuError("Empty VB allocation");
         }
         PCFrameUnlock();
         Sleep(1);
@@ -916,6 +986,8 @@ void ReadVertexBuffers(NUFILE fh) {
             ((NUGSCNBUFOBJ *)gscene->ibs[i])->lpVtbl->Lock(gscene->ibs[i], 0, 0, &iblock, 0);
             memcpy(iblock, ibdata + ibdesc[i].offset, ibdesc[i].size);
             ((NUGSCNBUFOBJ *)gscene->ibs[i])->lpVtbl->Unlock(gscene->ibs[i]);
+        } else {
+            NuError("Empty IB allocation");
         }
         PCFrameUnlock();
         Sleep(1);
@@ -1056,6 +1128,9 @@ void FixDisplayScene(NUDISPLAYSCENE *ds, NUMTL **mtls, NUBOUNDS *bounds, NUGSCN 
         ds->bounds = *bounds;
     }
     for (tag = ds->items; tag->type != 0x8e; tag++) {
+        if (((int)tag & 3) != 0) {
+            NuError("Misaligned item.");
+        }
         next = FUN_005764f0(tag);
         if (next != NULL) {
             next = (char *)next + (int)tag;
@@ -1087,6 +1162,7 @@ typedef struct nufspecial_s {
 typedef unsigned int bh_uintptr_t;
 
 static void ReadDisplayScene(NUFILE fh) {
+    NuError("Reading Display Scene ...");
     gscene->display_list = NuMemFileAddr(fh);
     FixDisplayScene(gscene->display_list, gscene->mtls, &gscene->bounds, gscene);
 }
@@ -1163,6 +1239,7 @@ static void ReadMaterialSet(NUFILE fh) {
         }
         NuMtlInsert(gscene->mtls[i], 0);
     }
+    NuError("Scene %s Num Live Lit Materials: %d", gsc_load_context.gscfile, gscene->nummtl);
 }
 
 static void ReadBinaryNames(NUFILE fh) {
@@ -1201,12 +1278,14 @@ static void ReadTexAnimSet(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     NUTEXANIMPROG *prog;
     int j;
 
     if (already_got_texanimset == 0) {
         already_got_texanimset = 1;
+        NuError("Reading Animated texture set...");
         gscene->numtexanims = NuFileReadInt(fh);
         NuFileReadInt(fh);
         gscene->texanims = NuMemFileAddr(fh);
@@ -1215,16 +1294,17 @@ static void ReadTexAnimSet(NUFILE fh) {
         base = NuMemFileAddr(fh);
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.voidptr = FUN_0054b5a0(0x10);
@@ -1237,6 +1317,8 @@ static void ReadTexAnimSet(NUFILE fh) {
             gscene->texanims[i + 1].prev = &gscene->texanims[i];
         }
         NuTexAnimAddList(gscene->texanims);
+    } else {
+        NuError("More than one texanimset - ignoring");
     }
 }
 
@@ -1244,11 +1326,13 @@ static void ReadTexAnimSet2(NUFILE fh) {
     static int i;
     short *base;
     NUTEXANIM *tex;
+    NUTEXANIM *src;
     VARIPTR buff_after;
     unsigned int start;
     NUTEXANIMPROG *prog;
     int j;
 
+    NuError("Reading Animated texture set...");
     NuFileReadInt(fh);
     gscene->numtexanims = NuFileReadInt(fh);
     NuFileReadInt(fh);
@@ -1259,16 +1343,17 @@ static void ReadTexAnimSet2(NUFILE fh) {
     {
         for (i = 0; i < gscene->numtexanims; i++) {
             tex = &gscene->texanims[i];
-            tex->tids = base + (int)gscene->texanims[i].tids;
+            src = &gscene->texanims[i];
+            tex->tids = base + (int)src->tids;
             tex->succ = NULL;
             tex->prev = NULL;
             for (j = 0; j < tex->numtids; j++) {
                 tex->tids[j] |= 0x8000;
             }
 
-            tex->scriptname += (int)gscene->nametable;
-            tex->ntaname += (int)gscene->nametable;
-            tex->mtl = gscene->mtls[(int)tex->mtl];
+            tex->ntaname = src->ntaname + (int)gscene->nametable;
+            tex->scriptname = src->scriptname + (int)gscene->nametable;
+            tex->mtl = gscene->mtls[(int)src->mtl];
             tex->dynalloc = 0;
             prog = NuTexAnimProgFind(tex->scriptname);
             buff_after.voidptr = FUN_0054b5a0(0x10);
@@ -1343,14 +1428,23 @@ static void ReadAnimationLibrary(NUFILE fh) {
     }
 }
 
+/* What number the messages compared with is unknown: the check has no code. */
+#define PORTAL_VERSION 1
+
 static void ReadPortalSet(NUFILE fh) {
     int i;
     NUPORTALINFO *p;
     NUROOM *r;
 
+    NuError("Reading Portal set...");
     p = &gscene->portalinfo;
     gscene->visibility.portalsys = p;
     p->version = NuFileReadInt(fh);
+    if (p->version < PORTAL_VERSION) {
+        NuError("Portal data out of date, re-export with latest exporter.");
+    } else if (p->version > PORTAL_VERSION) {
+        NuError("Portal code out of date, update code.");
+    }
     p->nportals = NuFileReadShort(fh);
     p->nrooms = NuFileReadShort(fh);
     p->ninstances = NuFileReadShort(fh);
@@ -1384,6 +1478,7 @@ static void ReadPortalSet(NUFILE fh) {
 static void ReadBounds(NUFILE fh) {
     NUBOUNDS *s;
 
+    NuError("Reading Bounds set...");
     s = &gscene->bounds;
     NuFileReadInt(fh);
     s->nspheres = NuFileReadInt(fh);
@@ -1400,6 +1495,7 @@ static void ReadPrelightSet(NUFILE fh) {
     NUPRELIGHTINFO *p;
     unsigned int i;
 
+    NuError("Reading Live Prelighting set...");
     p = &gscene->prelight_info;
     p->nvtx = NuFileReadInt(fh);
     p->ngobjs = NuFileReadInt(fh);
@@ -1571,6 +1667,7 @@ NUGSCN *NuGScnLoadFix(void) {
                 NuFileReadInt(memfh);
                 NuFileReadInt(memfh);
                 while ((blk = NuFileBeginBlkRead(memfh, 0)) != 0) {
+                    GScnBlockMessage(0, blk);
                     switch (blk) {
                         case 0x32545354: /* "TST2" */
                             ReadTextureSet(memfh);
@@ -1596,7 +1693,12 @@ NUGSCN *NuGScnLoadFix(void) {
                             ReadInstanceSet(memfh);
                             break;
                         case 0x4c42544e: /* "NTBL" */
-                            ReadNameTable(memfh);
+                            // Exact, but this spelling is a guess: two calls that the compiler merges
+                            if (memfh != 0) {
+                                ReadNameTable(memfh);
+                            } else {
+                                ReadNameTable(memfh);
+                            }
                             break;
                         case 0x43455053: /* "SPEC" */
                             ReadSpecialSet(memfh);
@@ -1688,13 +1790,19 @@ NUGSCN *NuGScnLoadFix(void) {
 int FUN_0054ddb0(char *name) {
     NUFILE fh;
     int ok;
+    int version;
 
     ok = 0;
     fh = NuFileOpen(name, NUFILE_READ);
     if (fh != 0) {
         if (NuFileOpenSize(fh) >= 4) {
-            if (NuFileReadInt(fh) == 0x3032554e) { /* "NU20" */
+            version = NuFileReadInt(fh);
+            if (version == 0x3032554e) { /* "NU20" */
                 ok = 1;
+            } else if (version < 0x3032554e) {
+                NuError("GSC File out of date - need newer \"%s\" file", name);
+            } else {
+                NuError("Loader out of date - need newer 3D");
             }
         }
         NuFileClose(fh);

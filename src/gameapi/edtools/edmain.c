@@ -18,6 +18,13 @@ static NUCAMERA *edinternalcam;
 static NUCAMERA *edmaincam;
 
 static float edmain_menu_scale = 1.0f;
+EDUIATTR ed_attr = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+int ed_main_menu_x = 220;
+int ed_main_menu_y = 50;
+int ed_main_menu_w = 180;
+int ed_main_menu_h = 320;
+float edmain_default_camera_speed = 1.0f;
+int edmain_auto_speed = 1;
 
 #include "nu2api/nucore/nupad.h"
 extern int edpart_count;

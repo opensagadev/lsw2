@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nucamera_gen.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nucamera.h"
 
 #include <string.h>
@@ -15,6 +16,7 @@
 
 #define NUMTX_IDENTITY {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}
 
+NUVEC cam_axes = {1.0f, 1.0f, 1.0f};
 NUMTX vmtx = NUMTX_IDENTITY;
 
 NUMTX pmtx = NUMTX_IDENTITY;
@@ -93,7 +95,7 @@ static void FUN_005521f0(NUVEC4 *v, float x, float y, float z, float w) {
 }
 
 static float FUN_00552210(NUVEC4 *a, NUVEC4 *b) {
-    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
+    return (a->z * b->z) + (a->y * b->y) + a->x * b->x;
 }
 
 static void FUN_00552290(NUVEC4 *dest, NUVEC4 *src, NUMTX *mtx) {
@@ -218,108 +220,80 @@ void NuCameraSetScissorClipMtx(NUMTX *vcmtx, NUMTX *vmtx, NUCAMERA *cam, int fas
 }
 
 void NuCameraBuildClipPlanes(void) {
-    float near_dist;
-    float near_dist_sq;
-    float left_right;
-    float top_bottom;
-    float left_right_inv;
-    float top_bottom_inv;
-    _VUMTX frustum_planes;
-    _VUMTX scissor_planes;
-    float dot;
+    float HalfWidth;
+    _VUMTX CamSpaceFrustrumPlanes;
+    _VUMTX CamSpaceScissorPlanes;
+    float TB_InvLen;
+    float NearDistSqr;
+    float NearDist;
+    float HalfHeight;
+    float LR_InvLen;
 
-    near_dist = global_camera.nearclip;
-    near_dist_sq = near_dist * near_dist;
+    NearDist = global_camera.nearclip;
+    NearDistSqr = NearDist * NearDist;
 
-    /* The frustum. */
-    left_right = zx * near_dist;
-    top_bottom = zy * near_dist;
+    HalfWidth = zx * NearDist;
+    HalfHeight = NearDist * zy;
+    LR_InvLen = 1.0f / NuFsqrt(NearDistSqr + HalfWidth * HalfWidth);
+    TB_InvLen = 1.0f / NuFsqrt(NearDistSqr + HalfHeight * HalfHeight);
+    NuMtxSetZero(&CamSpaceFrustrumPlanes.m);
+    CamSpaceFrustrumPlanes.m._00 = -(LR_InvLen * NearDist);
+    CamSpaceFrustrumPlanes.m._20 = LR_InvLen * HalfWidth;
+    CamSpaceFrustrumPlanes.m._01 = -CamSpaceFrustrumPlanes.m._00;
+    CamSpaceFrustrumPlanes.m._21 = CamSpaceFrustrumPlanes.m._20;
+    CamSpaceFrustrumPlanes.m._12 = -(NearDist * TB_InvLen);
+    CamSpaceFrustrumPlanes.m._22 = TB_InvLen * HalfHeight;
+    CamSpaceFrustrumPlanes.m._13 = -CamSpaceFrustrumPlanes.m._12;
+    CamSpaceFrustrumPlanes.m._23 = CamSpaceFrustrumPlanes.m._22;
 
-    left_right_inv = 1.0f / NuFsqrt(left_right * left_right + near_dist_sq);
-    top_bottom_inv = 1.0f / NuFsqrt(top_bottom * top_bottom + near_dist_sq);
+    HalfWidth = NearDist * zxs;
+    HalfHeight = NearDist * zys;
+    LR_InvLen = 1.0f / NuFsqrt(NearDistSqr + (HalfWidth * HalfWidth));
+    TB_InvLen = 1.0f / NuFsqrt(HalfHeight * HalfHeight + NearDistSqr);
+    NuMtxSetZero(&CamSpaceScissorPlanes.m);
+    CamSpaceScissorPlanes.m._00 = -(NearDist * LR_InvLen);
+    CamSpaceScissorPlanes.m._20 = LR_InvLen * HalfWidth;
+    CamSpaceScissorPlanes.m._01 = -CamSpaceScissorPlanes.m._00;
+    CamSpaceScissorPlanes.m._21 = CamSpaceScissorPlanes.m._20;
+    CamSpaceScissorPlanes.m._12 = -(TB_InvLen * NearDist);
+    CamSpaceScissorPlanes.m._22 = HalfHeight * TB_InvLen;
+    CamSpaceScissorPlanes.m._13 = -CamSpaceScissorPlanes.m._12;
+    CamSpaceScissorPlanes.m._23 = CamSpaceScissorPlanes.m._22;
 
-    NuMtxSetZero(&frustum_planes.m);
+    NuMtxMulH(&ClipPlanes.FrustrumPlanes.m, &vmtx, &CamSpaceFrustrumPlanes.m);
+    NuMtxMulH(&ClipPlanes.ScissorPlanes.m, &vmtx, &CamSpaceScissorPlanes.m);
 
-    frustum_planes.m._00 = -near_dist * left_right_inv;
-    frustum_planes.m._20 = left_right * left_right_inv;
-
-    frustum_planes.m._01 = -frustum_planes.m._00;
-    frustum_planes.m._21 = frustum_planes.m._20;
-
-    frustum_planes.m._12 = -near_dist * top_bottom_inv;
-    frustum_planes.m._22 = top_bottom * top_bottom_inv;
-
-    frustum_planes.m._13 = -frustum_planes.m._12;
-    frustum_planes.m._23 = frustum_planes.m._22;
-
-    /* The scissor region. */
-    left_right = zxs * near_dist;
-    top_bottom = zys * near_dist;
-
-    left_right_inv = 1.0f / NuFsqrt(left_right * left_right + near_dist_sq);
-    top_bottom_inv = 1.0f / NuFsqrt(top_bottom * top_bottom + near_dist_sq);
-
-    NuMtxSetZero(&scissor_planes.m);
-
-    scissor_planes.m._00 = -near_dist * left_right_inv;
-    scissor_planes.m._20 = left_right * left_right_inv;
-
-    scissor_planes.m._01 = -scissor_planes.m._00;
-    scissor_planes.m._21 = scissor_planes.m._20;
-
-    scissor_planes.m._12 = -near_dist * top_bottom_inv;
-    scissor_planes.m._22 = top_bottom * top_bottom_inv;
-
-    scissor_planes.m._13 = -scissor_planes.m._12;
-    scissor_planes.m._23 = scissor_planes.m._22;
-
-    NuMtxMulH(&ClipPlanes.FrustrumPlanes.m, &vmtx, &frustum_planes.m);
-    NuMtxMulH(&ClipPlanes.ScissorPlanes.m, &vmtx, &scissor_planes.m);
-
-    dot = FUN_00552210((NUVEC4 *)&global_camera.mtx._20, (NUVEC4 *)&global_camera.mtx._30);
-    FUN_005521f0(&ClipPlanes.NearPlane.v4, global_camera.mtx._20, global_camera.mtx._21, global_camera.mtx._22,
-                 -dot - global_camera.nearclip);
-
+    ClipPlanes.NearPlane.v4.x = global_camera.mtx._20;
+    ClipPlanes.NearPlane.v4.y = global_camera.mtx._21;
+    ClipPlanes.NearPlane.v4.z = global_camera.mtx._22;
+    ClipPlanes.NearPlane.v4.w = -FUN_00552210((NUVEC4 *)&global_camera.mtx._20, (NUVEC4 *)&global_camera.mtx._30) - global_camera.nearclip;
     ClipPlanes.NearFarPlanes.m._00 = -global_camera.mtx._20;
     ClipPlanes.NearFarPlanes.m._10 = -global_camera.mtx._21;
     ClipPlanes.NearFarPlanes.m._20 = -global_camera.mtx._22;
-    ClipPlanes.NearFarPlanes.m._30 = dot + global_camera.farclip;
-
-    ClipPlanes.NearFarPlanes.m._01 = ClipPlanes.NearPlane.v4.x;
-    ClipPlanes.NearFarPlanes.m._11 = ClipPlanes.NearPlane.v4.y;
-    ClipPlanes.NearFarPlanes.m._21 = ClipPlanes.NearPlane.v4.z;
-    ClipPlanes.NearFarPlanes.m._31 = -dot - global_camera.nearclip;
-
+    ClipPlanes.NearFarPlanes.m._30 =
+        FUN_00552210((NUVEC4 *)&global_camera.mtx._20, (NUVEC4 *)&global_camera.mtx._30) + global_camera.farclip;
+    ClipPlanes.NearFarPlanes.m._01 = global_camera.mtx._20;
+    ClipPlanes.NearFarPlanes.m._11 = global_camera.mtx._21;
+    ClipPlanes.NearFarPlanes.m._21 = global_camera.mtx._22;
+    ClipPlanes.NearFarPlanes.m._31 =
+        -FUN_00552210((NUVEC4 *)&global_camera.mtx._20, (NUVEC4 *)&global_camera.mtx._30) - global_camera.nearclip;
     ClipPlanes.NearFarPlanes.m._02 = FUN_00552140(ClipPlanes.NearFarPlanes.m._00);
     ClipPlanes.NearFarPlanes.m._12 = FUN_00552140(ClipPlanes.NearFarPlanes.m._10);
     ClipPlanes.NearFarPlanes.m._22 = FUN_00552140(ClipPlanes.NearFarPlanes.m._20);
     ClipPlanes.NearFarPlanes.m._32 = FUN_00552140(ClipPlanes.NearFarPlanes.m._30);
-
     ClipPlanes.NearFarPlanes.m._03 = FUN_00552140(ClipPlanes.NearFarPlanes.m._01);
     ClipPlanes.NearFarPlanes.m._13 = FUN_00552140(ClipPlanes.NearFarPlanes.m._11);
     ClipPlanes.NearFarPlanes.m._23 = FUN_00552140(ClipPlanes.NearFarPlanes.m._21);
     ClipPlanes.NearFarPlanes.m._33 = FUN_00552140(ClipPlanes.NearFarPlanes.m._31);
 
-    ClipPlanes.AbsFrustrumPlanes.m._00 = FUN_00552140(ClipPlanes.FrustrumPlanes.m._00);
-    ClipPlanes.AbsFrustrumPlanes.m._01 = FUN_00552140(ClipPlanes.FrustrumPlanes.m._01);
-    ClipPlanes.AbsFrustrumPlanes.m._02 = FUN_00552140(ClipPlanes.FrustrumPlanes.m._02);
-    ClipPlanes.AbsFrustrumPlanes.m._03 = FUN_00552140(ClipPlanes.FrustrumPlanes.m._03);
-
+    VuVecFAbs(&ClipPlanes.AbsFrustrumPlanes.v[0].v4, &ClipPlanes.FrustrumPlanes.v[0].v4);
     VuVecFAbs(&ClipPlanes.AbsFrustrumPlanes.v[1].v4, &ClipPlanes.FrustrumPlanes.v[1].v4);
-
     VuVecFAbs(&ClipPlanes.AbsFrustrumPlanes.v[2].v4, &ClipPlanes.FrustrumPlanes.v[2].v4);
-
     FUN_005521f0(&ClipPlanes.AbsFrustrumPlanes.v[3].v4, 0.0f, 0.0f, 0.0f, 0.0f);
 
-    ClipPlanes.AbsScissorPlanes.m._00 = FUN_00552140(ClipPlanes.ScissorPlanes.m._00);
-    ClipPlanes.AbsScissorPlanes.m._01 = FUN_00552140(ClipPlanes.ScissorPlanes.m._01);
-    ClipPlanes.AbsScissorPlanes.m._02 = FUN_00552140(ClipPlanes.ScissorPlanes.m._02);
-    ClipPlanes.AbsScissorPlanes.m._03 = FUN_00552140(ClipPlanes.ScissorPlanes.m._03);
-
+    VuVecFAbs(&ClipPlanes.AbsScissorPlanes.v[0].v4, &ClipPlanes.ScissorPlanes.v[0].v4);
     VuVecFAbs(&ClipPlanes.AbsScissorPlanes.v[1].v4, &ClipPlanes.ScissorPlanes.v[1].v4);
-
     VuVecFAbs(&ClipPlanes.AbsScissorPlanes.v[2].v4, &ClipPlanes.ScissorPlanes.v[2].v4);
-
     FUN_005521f0(&ClipPlanes.AbsScissorPlanes.v[3].v4, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
@@ -640,7 +614,6 @@ int NuCameraClipTestSphere(NUVEC *pnt, float radius, NUMTX *wm) {
     return 0;
 }
 
-#include "nu2api/numath/numath.h"
 #include "nu2api/numath/numath.h"
 #include "nu2api/nu3d/nugscn.h"
 #define NUCAMERA_CLIP_NEAR 0x20

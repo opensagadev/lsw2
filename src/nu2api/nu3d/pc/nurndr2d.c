@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nurndr2d.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nurndr2d.h"
 
 #include "nu2api/numath/numtx.h"
@@ -222,6 +223,7 @@ void NuRndr3dLine(float x0, float y0, float z0, float x1, float y1, float z1, un
 }
 
 void Unk_00550450(void) {
+    NuError("NuRndrRectUV2dNoScale not supported");
 }
 
 void NuRndrRectUV2diZ(int x, int y, int w, int h, float u0, float v0, float u1, float v1, NUCOLOUR32 col, NUMTL *mtl, int z) {

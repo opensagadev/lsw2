@@ -37,6 +37,7 @@ int g_unk033abd94;
 signed char CurveFilterSFX[2] = {3, -1};
 
 signed char CurveFilterLOCATOR[3] = {6, 7, -1};
+float g_unk0065d194[3][2] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f};
 
 static instNUGCUTSCENE *background_cutscene_instances;
 
@@ -86,6 +87,8 @@ static int do_rigids = 1;
 static int do_chars = 1;
 
 static int do_locator = 1;
+int g_unk0065d180 = 100;
+int g_unk0065d184 = 30;
 
 static int cutscene_synchro_counter;
 

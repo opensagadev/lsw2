@@ -56,10 +56,12 @@ int edpart_copyrotz;
 int edpart_copyroty;
 
 float edpart_copy_size = 0.2f;
+int g_unk006512d0 = 1065353216;
 
 int edpart_create_type = -1;
 
 static int edpart_superscale = 1;
+int g_unk006512f0 = -1;
 
 PART_EMITDESC *edpart_nearest_emit;
 

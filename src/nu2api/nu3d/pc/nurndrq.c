@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nurndrq.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nuvport.h"
@@ -352,6 +353,9 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
     }
     size = nverts * nurndrq_vb[stream].stride;
     ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])->lpVtbl->Lock(nurndrq_vb[stream].vb[nurndrq_frame], offset, size, &data, 0x2000);
+    if (data == NULL) {
+        NuError("Unable to lock NuPrim vertex buffer");
+    }
     memcpy(data, nurndrq_vb[stream].base, size);
     ((NURNDRQVBOBJ *)nurndrq_vb[stream].vb[nurndrq_frame])->lpVtbl->Unlock(nurndrq_vb[stream].vb[nurndrq_frame]);
     nurndrq_vb[stream].ptr = nurndrq_vb[stream].base;
@@ -415,6 +419,9 @@ void NuRndrQueueDrawList(NURNDRQCMD *head, NURNDRQCMD *last, int stream) {
                     }
                 }
                 break;
+            default:
+                NuError("Unknown command in primitive command list %d", cmd->type);
+                break;
         }
         if (cmd == last) {
             break;
@@ -429,6 +436,12 @@ void NuRndrQueueDrawScreen(void) {
     NUMTX view;
 
     if (nurndrq_tail3d != NULL) {
+        if (nurndrq_cmd_buff->intaddr > nurndrq_cmd_end) {
+            NuError("NuPrim Command Stream overflow");
+        }
+        if (nurndrq_vb[0].ptr >= nurndrq_vb[0].end) {
+            NuError("NuPrim 2D Vertex Overflow");
+        }
         d3dSetVertexShader(NULL);
         d3dSetPixelShader(NULL);
         d3dSetTexture(0, NULL);
@@ -452,6 +465,12 @@ void NuRndrQueueDrawScreen(void) {
 
 void NuRndrQueueDraw(void) {
     if (nurndrq_tail3d != NULL) {
+        if (nurndrq_cmd_buff->intaddr > nurndrq_cmd_end) {
+            NuError("NuPrim Command Stream overflow");
+        }
+        if (nurndrq_vb[1].ptr >= nurndrq_vb[1].end) {
+            NuError("NuPrim 3D Vertex Overflow");
+        }
         d3dSetVertexShader(NULL);
         d3dSetPixelShader(NULL);
         d3dSetTexture(0, NULL);

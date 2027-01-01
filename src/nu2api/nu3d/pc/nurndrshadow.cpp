@@ -1,5 +1,6 @@
 // from matohero src/nu2api/nu3d/pc/nurndrshadow.c
 #include <string.h>
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/d3dx9_api.h"
 
 extern "C" {
@@ -379,6 +380,9 @@ extern "C" {
                     D3DXMatrixMultiply(&viewproj, &cam->mtx[0], &cam->mtx[1]);
                     D3DXMatrixMultiply(&cam->mtx[2], &viewproj, &cam->view->uvmtx);
                     break;
+                default:
+                    NuError("Shadow_Map_Light_update() - Un-supported shadow map light type");
+                    break;
             }
         }
     }
@@ -465,11 +469,12 @@ extern "C" {
     /* Draws a square round a shadow light, or round the position given if the light is not there. */
     void FUN_0055fba0(int index, float x, float y, float z) {
         PCSHADOWCAM *cam;
+        // Exact, but this spelling is a guess: the height is added to the position, and it is nothing.
+        float height = 0.0f;
         float x0;
+        float z1;
         float x1;
         float z0;
-        float z1;
-        float y0;
         NUVTX_TC1 vtx[5];
         NUVEC centre;
 
@@ -486,22 +491,26 @@ extern "C" {
             }
             d3dSetVertexShader(NULL);
             d3dSetPixelShader(NULL);
+            x0 = centre.x - 0.5f;
+            z1 = centre.z + 0.5f;
+            x1 = centre.x + 0.5f;
+            z0 = centre.z - 0.5f;
             vtx[0].diffuse = 0xffffffff;
             vtx[1].diffuse = 0xffffffff;
             vtx[2].diffuse = 0xffffffff;
             vtx[3].diffuse = 0xffffffff;
-            vtx[0].pnt.x = centre.x - 0.5f;
-            vtx[0].pnt.y = centre.y;
-            vtx[0].pnt.z = centre.z + 0.5f;
-            vtx[1].pnt.x = centre.x + 0.5f;
-            vtx[1].pnt.y = centre.y;
-            vtx[1].pnt.z = centre.z + 0.5f;
-            vtx[2].pnt.x = centre.x + 0.5f;
-            vtx[2].pnt.y = centre.y;
-            vtx[2].pnt.z = centre.z - 0.5f;
-            vtx[3].pnt.x = centre.x - 0.5f;
-            vtx[3].pnt.y = centre.y;
-            vtx[3].pnt.z = centre.z - 0.5f;
+            vtx[0].pnt.x = x0;
+            vtx[0].pnt.y = centre.y + height;
+            vtx[0].pnt.z = z1;
+            vtx[1].pnt.x = x1;
+            vtx[1].pnt.y = centre.y + height;
+            vtx[1].pnt.z = z1;
+            vtx[2].pnt.x = x1;
+            vtx[2].pnt.y = centre.y + height;
+            vtx[2].pnt.z = z0;
+            vtx[3].pnt.x = x0;
+            vtx[3].pnt.y = centre.y + height;
+            vtx[3].pnt.z = z0;
             vtx[4] = vtx[0];
             NuRndrLine3d(&vtx[0], NULL, NULL);
             NuRndrLine3d(&vtx[1], NULL, NULL);

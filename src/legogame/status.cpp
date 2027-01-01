@@ -139,6 +139,7 @@ static float StatusPromptSingleY = 0.125f;
 static float StatusPromptHintY = 0.39f;
 static float StatusPromptStepY = -0.2f;
 static float StatusBonusTimeY = -0.5f;
+int g_unk0064f664[30] = {0, 1, 2, 3, 4, 5, 7, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 8, 9, 10, 11, 12};
 
 static i16 StatusNewCharacterIds[8];
 static unsigned char g_unk0066b940[28]; /* by phase: it was shown */
@@ -246,11 +247,10 @@ extern "C" {
     /* Adds up what the players did in the area and lists what the screen shows of it. */
     void MakeStatusPacket(int area, int unknown) {
         STATUSPACKET *packet = &StatusPacket;
-        i16 *character;
         i64 reward;
         int episode_complete;
         int gold_brick = 0;
-        int messages = 0;
+        int messages;
         int characters;
         int id;
         int i;
@@ -265,6 +265,7 @@ extern "C" {
         ResetRumble(&packet->rumble[1]);
         CoinTotalScale = 1.0f;
         hub_startoutsidebonusdoor_area = -1;
+        messages = 0;
         for (i = 0; i < 2; ++i) {
             if (Player[i] != NULL) {
                 packet->player_models[i] = Player[i]->id;
@@ -289,7 +290,7 @@ extern "C" {
             packet->bonus = 0;
             packet->super_bonus = 0;
             if (packet->area_id != -1) {
-                packet->area = &AData[packet->area_id];
+                StatusPacket.area = &AData[packet->area_id]; // Exact, but this spelling is a guess: not through packet
                 packet->episode_id = packet->area->episode_index;
                 packet->chapter = packet->area->area_index;
                 if ((packet->area->flags & 1) != 0) {
@@ -413,8 +414,8 @@ extern "C" {
                 StartStatusStages(packet);
                 StatusDrawPlayerIcons = 1;
             } else if (packet->mission_state != MISSION_STATE_NONE) {
-                gold_brick = 0;
                 packet->newly_completed = 0;
+                gold_brick = 0;
                 packet->original_score = *packet->score;
                 packet->reward_score = packet->original_score;
                 packet->elapsed_time = MissionTimer.time_elapsed;
@@ -477,7 +478,6 @@ extern "C" {
                         packet->continue_story = 1;
                     }
                 }
-                gold_brick = 0;
                 StatusDrawPlayerIcons = 0;
                 for (i = 0; i < 12; ++i) {
                     id = packet->area->levels[i];
@@ -486,6 +486,7 @@ extern "C" {
                     }
                     Game.level_save[id] = LevelProgressData[i].minikits_taken;
                 }
+                gold_brick = 0;
                 if (packet->area_id != -1 && packet->free_play == 0) {
                     if (Game.area_save[packet->area_id].complete == 0 && (packet->area->flags & 6) == 0) {
                         Game.area_save[packet->area_id].complete = 1;
@@ -539,7 +540,7 @@ extern "C" {
                 }
                 characters = 0;
                 if (packet->newly_completed != 0) {
-                    for (character = g_unk03706680; (id = *character) != -1 && characters < 7; ++character) {
+                    for (i = 0; (id = g_unk03706680[i]) != -1 && characters < 7; ++i) {
                         j = 0;
                         while (j < characters && StatusNewCharacterIds[j] != id) {
                             ++j;
@@ -562,8 +563,8 @@ extern "C" {
                 if (packet->area_id != -1 && packet->area_id != SUPER_BONUS_AREA && (packet->area->flags & 0x16) == 0x10) {
                     if (packet->buildup_done != 0 && Game.area_save[packet->area_id].buildup_done[packet->free_play] == 0) {
                         Game.area_save[packet->area_id].buildup_done[packet->free_play] = 1;
-                        ++Game.gold_bricks;
                         Game.completion_points += 2;
+                        ++Game.gold_bricks;
                         packet->gold_brick_messages[messages++] = 0x4d;
                         AddStatusStage(packet, STATUS_STAGE_TRUE_JEDI, 1);
                     } else if (Game.area_save[packet->area_id].buildup_done[packet->free_play] == 0 && packet->buildup_coins > 0.0f) {
@@ -577,8 +578,8 @@ extern "C" {
                     if (Game.area_save[packet->area_id].minikit_complete == 0 && packet->new_minikits > 0 &&
                         Game.area_save[packet->area_id].minikit_count >= packet->minikit_max) {
                         Game.area_save[packet->area_id].minikit_complete = 1;
-                        ++Game.gold_bricks;
                         Game.completion_points += 2;
+                        ++Game.gold_bricks;
                         packet->gold_brick_messages[messages] = 0x353;
                         gold_brick = 1;
                         packet->new_minikit_complete = 1;

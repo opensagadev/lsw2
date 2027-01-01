@@ -35,6 +35,11 @@ static unsigned int (*SaveHashFn)(void);
 
 static int memcard_autosaveneeded;
 
+int SAVESLOTS = 6;
+int apisave_609eb4 = 50;
+int apisave_609eb8 = 3;
+int g_unk00651214 = 55;
+
 void SaveSystemInitialiseEx(int numslots, unsigned int (*hashfn)(void), void *data, int size, int autosave, void (*autosavefn)(void)) {
     SAVESLOTS = numslots;
     if (numslots >= 6) {

@@ -61,10 +61,7 @@ extern "C" {
     int InDoubleScoreZone(GAMEOBJECT *object);
     extern float Hub_PadSpeed[2];
     extern GAMEOBJECT *CarWashHack;
-    extern signed char (*adtab)[4];
     extern int g_unk037060b8;
-    extern int timebase_updates;
-    extern float InteractionArrowScale;
     extern unsigned char *RoomVisible;
     extern NUVEC g_unk03735dfc;
     extern float g_unk0066b6e0[2];
@@ -106,6 +103,29 @@ int KillPartsPreviousVariant;
 
 float CombatNpcKillDifficultyAmount = 0.01f;
 float CombatPlayerDeathDifficultyAmount = -0.025f;
+static signed char g_unk00643980[9][4] = {
+    {-1, -1, -1, -1}, {-1, -1, -1}, {-1, -1}, {-1}, {0}, {1}, {1, 1}, {1, 1, 1}, {1, 1, 1, 1},
+};
+extern "C" {
+    signed char (*adtab)[4] = &g_unk00643980[4];
+    int g_unk00645620 = 1;
+    int timebase_updates = 1;
+    int g_unk00645628 = 3;
+    float InteractionArrowScale = 0.7f;
+    TERSURFACE TerSurface[32] = {
+        {1.0f, {255, 255}},       {1.0f, {255, 255}, 65},   {1.0f, {255, 255}, 2},    {1.0f, {255, 255}, 8},   {1.0f, {255, 255}},
+        {1.0f, {255, 255}},       {1.0f, {255, 255}},       {1.0f, {255, 255}, 2048}, {1.0f, {255, 255}},      {1.0f, {255, 255}, 8192},
+        {1.0f, {255, 255}, 10},   {1.0f, {255, 255}, 67},   {1.0f, {19}, 16},         {1.0f, {20}, 16},        {1.0f, {255, 255}, 8192},
+        {1.0f, {255, 255}, 8192}, {0.1f, {255, 255}, 1088}, {0.2f, {255, 255}, 2},    {1.0f, {255, 255}, 81},  {1.0f, {255, 255}, 512},
+        {1.0f, {255, 255}, 8192}, {1.0f, {255, 255}, 514},  {1.0f, {255, 255}, 64},   {1.0f, {255, 255}, 192}, {1.0f, {255, 255}, 8192},
+        {1.0f, {255, 255}, 4160}, {1.0f, {255, 255}},       {1.0f, {255, 255}, 5184}, {1.0f, {255, 255}, 256}, {1.0f, {255, 255}, 320},
+        {1.0f, {255, 255}, 64},   {1.0f, {255, 255}, 64},
+    };
+    TERSURFACE g_unk00645730[11] = {
+        {1.0f, {255, 255}},    {2.0f, {255, 255}}, {2.0f, {255, 255}}, {1.0f, {255, 255}, 1}, {1.0f, {255, 255}}, {1.0f, {255, 255}, 32},
+        {1.0f, {255, 255}, 1}, {1.0f, {255, 255}}, {1.0f, {255, 255}}, {1.0f, {255, 255}},    {1.0f, {255, 255}},
+    };
+}
 
 u16 g_unk0370fe44;
 u16 g_unk0370fe4c;
@@ -1301,6 +1321,9 @@ void InitBikeParts(void) {
     memset(KillPartsBikes, 0, sizeof(KillPartsBikes));
 }
 
+/* Exact, but this spelling is a guess: the brackets round the call come from a macro. */
+#define GAME_RANDF() (NuFloatRand(&GAMERAND))
+
 void SpeederPart_Update(PART *part) {
     float distance = Player[0]->horizontal_velocity_magnitude * FRAMETIME * 1.1f;
     float time = part->lifeleft / part->maxlifeleft;
@@ -1323,11 +1346,11 @@ void SpeederPart_Update(PART *part) {
             yaw += 0x8000;
             pitch = -pitch;
         }
-        tilt_angle = (u16)(((int)(-((1.0f - (NU_SIN_LUT((int)(time * 32768.0f + 16384.0f)) + 1.0f) * 0.5f) * 5461.0f))));
+        tilt_angle = (u16)(((int)(-((1.0f - ((NU_SIN_LUT((int)(time * 32768.0f + 16384.0f)) + 1.0f) * 0.5f)) * 5461.0f))));
         tilt_magnitude = NuFabs(NU_COS_LUT_F(time * 32768.0f));
-        spin = (u16)(((int)((NU_COS_LUT_F(time * 16384.0f + 32768.0f) + 1.0f) * 196608.0f)));
+        spin = (u16)(((int)((NU_COS_LUT_F((time * 16384.0f) + 32768.0f) + 1.0f) * 196608.0f)));
         part->xrot = SeekRot(part->xrot, tilt_angle - pitch, 10.0f);
-        part->yrot = SeekRot(part->yrot, yaw - (int)((1.0f - tilt_magnitude) * 5461.0f - 2730.0f), 10.0f);
+        part->yrot = SeekRot(part->yrot, yaw - (int)(((1.0f - tilt_magnitude) * 5461.0f) - 2730.0f), 10.0f);
         part->zrot = SeekRot(part->zrot, spin + yaw, 10.0f);
         GameShadow(NULL, &bike->position.position, 3.0f, 0);
         NuMtxSetIdentity(&matrix);
@@ -1384,9 +1407,9 @@ void SpeederPart_Update(PART *part) {
         bike->rider->position = bike->rider_position;
         bike->rider->ai_update_position = bike->rider->position;
         bike->rider->velocity = velocity;
-        bike->rider->pitch_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->pitch_angle);
-        bike->rider->movement_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->movement_angle);
-        bike->rider->roll_angle = (int)(NuFloatRand(&GAMERAND) * 2730.0f + bike->rider->roll_angle);
+        bike->rider->pitch_angle = (int)(GAME_RANDF() * 2730.0f + bike->rider->pitch_angle);
+        bike->rider->movement_angle = (int)(GAME_RANDF() * 2730.0f + bike->rider->movement_angle);
+        bike->rider->roll_angle = (int)(GAME_RANDF() * 2730.0f + bike->rider->roll_angle);
         bike->rider->lighting_state.intensity[0].x = 1.0f;
         bike->rider->lighting_state.intensity[0].y = 1.0f;
         bike->rider->lighting_state.intensity[0].z = 1.0f;

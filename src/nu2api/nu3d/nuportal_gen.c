@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/nuportal_gen.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuportal.h"
 
 #include "nu2api/nucore/folded.h"
@@ -51,9 +52,18 @@ static __inline NUFRUSTRUM *NuFrustrumAllocate(int nplanes) {
     NUFRUSTRUM *f = (NUFRUSTRUM *)fstack_top.voidptr;
 
     fstack_top.intaddr = ((fstack_top.intaddr + 15) & ~15) + sizeof(NUFRUSTRUM);
+    if (fstack_top.intaddr > fstack_limit.intaddr) {
+        NuError("Portal frustrum stack overflow.");
+    }
     f->planes = (NUVEC4 *)fstack_top.voidptr;
     fstack_top.intaddr += nplanes * sizeof(NUVEC4);
+    if (fstack_top.intaddr > fstack_limit.intaddr) {
+        NuError("Portal frustrum stack overflow.");
+    }
     f->nplanes = nplanes;
+    if (*nfrustra >= 16) {
+        NuError("Portal max frustra exceeded.");
+    }
     frustra[(*nfrustra)++] = f;
     return f;
 }
@@ -317,6 +327,7 @@ short NuPortalWhichRoom(NUGSCN *gsc, NUVEC *campos) {
             room0 = &p->rooms[room_list[0]];
             room1 = &p->rooms[room_list[1]];
             if (2 == room_cnt) {
+                NuError("Overlapping portal rooms.");
                 if (room0->depth < room1->depth) {
                     room_list[0] = i;
                 } else {
@@ -333,6 +344,9 @@ short NuPortalWhichRoom(NUGSCN *gsc, NUVEC *campos) {
         return room_list[0];
     }
     if (room_cnt != 0) {
+        if (room_cnt > 2) {
+            NuError("Overlapping portal rooms.");
+        }
         /* In two rooms: decide by the side of their shared portal. */
         j = 0;
         room0 = &p->rooms[room_list[0]];
@@ -352,6 +366,9 @@ short NuPortalWhichRoom(NUGSCN *gsc, NUVEC *campos) {
                 j++;
             } while (j < room0->nportals);
         }
+    }
+    if (room_cnt != 0) {
+        NuError("Overlapping portal rooms.");
     }
     return -1;
 }
@@ -823,6 +840,7 @@ static void roomRecursive(NUGSCN *gsc, NUFRUSTRUM *frustrum, short roomid, short
         }
     }
     if (depth >= 16) {
+        NuError("Max portal depth exceeded.");
         return;
     }
     rooms_visited[depth] = roomid;

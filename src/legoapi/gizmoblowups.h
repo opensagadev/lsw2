@@ -8,9 +8,8 @@
 
 /* What the objects that blow up alike have in common. */
 typedef struct GIZMOBLOWUPTYPE {
-    unsigned char unknown_00[0xd];
-    unsigned char unknown_0d_0 : 6; /* 0x0d */
-    unsigned char is_torpedo_target : 1;
+    unsigned char unknown_00[0xc];
+    u16 flags; /* 0x0c, 0x4000 = torpedoes home in on it */
     unsigned char unknown_0e[0x1c - 0xe];
     int score; /* 0x1c */
 } GIZMOBLOWUPTYPE;

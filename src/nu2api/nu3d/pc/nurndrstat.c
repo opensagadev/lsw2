@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nurndrstat.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nudlist.h"
 #include "nu2api/nu3d/nurndr.h"
@@ -7,77 +8,6 @@
 #include "nu2api/numath/numtx.h"
 
 #include <string.h>
-
-extern int render_buffer_current;
-extern unsigned int render_buffer_a;
-extern unsigned int render_buffer_size;
-static unsigned int render_buffer_b;
-
-void RenderBufferSelect(void) {
-    switch (render_buffer_current) {
-        case 0:
-            render_buffer.intaddr = render_buffer_a;
-            render_buffer_end.intaddr = render_buffer_a + render_buffer_size;
-            break;
-        case 1:
-            render_buffer.intaddr = render_buffer_b;
-            render_buffer_end.intaddr = render_buffer_b + render_buffer_size;
-            break;
-    }
-    if ((render_buffer.intaddr & 0xf) != 0) {
-        render_buffer.intaddr = (render_buffer.intaddr + 0xf) & 0xfffffff0;
-    }
-}
-
-extern unsigned int render_buffer_used;
-extern unsigned int render_buffer_peak;
-
-void RenderBufferSwap(void) {
-    switch (render_buffer_current) {
-        case 0:
-            render_buffer_used = (unsigned int)(render_buffer.intaddr - render_buffer_a);
-            break;
-        case 1:
-            render_buffer_used = (unsigned int)(render_buffer.intaddr - render_buffer_b);
-            break;
-    }
-    if (render_buffer_used > render_buffer_peak) {
-        render_buffer_peak = render_buffer_used;
-    }
-    if (render_buffer_used > render_buffer_size) {
-        for (;;) {
-        }
-    }
-    render_buffer_current = (render_buffer_current + 1) % 2;
-    RenderBufferSelect();
-}
-
-/* Makes the two halves of the item buffer (from buff when it is given, 32-byte aligned, else
- * from the heap), clears them and selects the first. */
-void NuRndrStreamInit(int streambuffersize, VARIPTR *buff) {
-    unsigned int b;
-
-    if (buff == NULL) {
-        render_buffer_a = (unsigned int)NuMemAllocFn(streambuffersize, ".\\pc\\nustream.c", 0x6a);
-        b = (unsigned int)NuMemAllocFn(streambuffersize, ".\\pc\\nustream.c", 0x6b);
-    } else {
-        render_buffer_a = (buff->intaddr + 0x1f) & ~0x1f;
-        b = (render_buffer_a + streambuffersize + 0x1f) & ~0x1f;
-        buff->intaddr = ((render_buffer_a + streambuffersize + 0x1f) & ~0x1f) + streambuffersize;
-    }
-    memset((void *)render_buffer_a, 0, streambuffersize);
-    render_buffer_b = b;
-    memset((void *)b, 0, streambuffersize);
-    render_buffer_size = streambuffersize;
-    render_buffer_current = 0;
-    RenderBufferSelect();
-}
-
-/* The display list buffer, aligned to 16 bytes. */
-VARIPTR *FUN_00573a40(void) {
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    return display_list_buffer;
-}
 
 typedef struct rndrlightstate_s {
     NUCOLOUR3 ambient;
@@ -196,8 +126,7 @@ void *RndrStateBuildLightState(NUGLOBALRNDRSTATE *local_state) {
     RNDRLIGHTSTATE *ls;
     int i;
 
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    buff = display_list_buffer;
+    buff = FUN_0056d490();
     ls = buff->voidptr;
     ls->ambient = local_state->ambient_intensity;
     for (i = 0; i < 3; i++) {
@@ -218,8 +147,7 @@ void *RndrStateBuildKonstState(NUGLOBALRNDRSTATE *local_state) {
     VARIPTR *buff;
     float *konst;
 
-    display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-    buff = display_list_buffer;
+    buff = FUN_0056d490();
     konst = buff->f32;
     if (local_state->const_alpha_enabled) {
         *konst = local_state->const_alpha;
@@ -294,8 +222,7 @@ void DisplayListUpdateRenderState(NUDISPLAYLIST *dlist, NUGLOBALRNDRSTATE *local
             proj._22 = local_state->proj_22;
             proj._23 = local_state->proj_23;
             proj._32 = local_state->proj_32;
-            display_list_buffer->intaddr = (display_list_buffer->intaddr + 15) & ~15;
-            buff = display_list_buffer;
+            buff = FUN_0056d490();
             *buff->mtx44 = local_state->view;
             buff->intaddr += sizeof(NUMTX);
             *buff->mtx44 = proj;

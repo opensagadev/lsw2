@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nutex.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nutex.h"
 
 #include "nu2api/nucore/numem.h"
@@ -39,6 +40,9 @@ typedef struct d3dsurface_desc_pc_s {
 } D3DSURFACE_DESC_PC;
 
 D3DSURFACE_DESC_PC *NudxTx_GetTextureDesc(void *tex, int level);
+
+/* Nothing in the game reads it. */
+float g_unk006552e0 = 1.0f;
 
 int gs_botfree;
 
@@ -122,12 +126,17 @@ void NuTexRecreateRenderTargets(void) {
     for (i = 0; i < 2999; i++) {
         if (tinfo[i].d3dtexture == (void *)1 && tinfo[i].unknown_30 != 0 && tinfo[i].usage == 1) {
             NudxTx_CreateTexture(tinfo[i].format, tinfo[i].tex.width, tinfo[i].tex.height, tinfo[i].tex.mmcnt, 1, &tinfo[i].d3dtexture);
+            if (tinfo[i].d3dtexture != NULL) {
+                NuError("why i am not  NULL");
+            }
             NudxTx_GetTextureSurface(tinfo[i].d3dtexture, 0, &surface);
             d3dSetRenderTarget(0, surface);
             d3dSetRenderState(0xa8, 0xf); /* D3DRS_COLORWRITEENABLE: all */
             d3dClear(0, NULL, 1, 0xff000000, 1.0f, 0);
             d3dSetRenderTarget(0, NULL);
             ((NUTEXCOMOBJ *)surface)->lpVtbl->Release(surface);
+        } else {
+            NuError("NuTexRestoreObjects - object type unknown for restoration");
         }
     }
 }
@@ -164,6 +173,7 @@ int NuTexCreateD3D(int tid, NUTEX *tex) {
         tex->mmcnt = 1;
         NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
     } else if (tex->type == NUTEX_RGB24) {
+        NuError("NudxTx_CreateTextureFromRGBA24(tex, &tinfo[tid].dds);");
         return 0;
     } else if (tex->type == NUTEX_RGBA32) {
         tinfo[id].unknown_30 = 0;
@@ -216,6 +226,7 @@ alloc:
         tex->mmcnt = 1;
         NudxTx_CreateTexture(tinfo[id].format, tex->width, tex->height, tex->mmcnt, 1, &tinfo[id].d3dtexture);
     } else if (tex->type == NUTEX_RGB24) {
+        NuError("NudxTx_CreateTextureFromRGBA24(tex, &tinfo[tid].dds);");
         return 0;
     } else if (tex->type == NUTEX_RGBA32) {
         tinfo[id].unknown_30 = 0;
@@ -456,6 +467,9 @@ int NuTexPixelBits(int type) {
         case NUTEX_PAL8:
         case NUTEX_NRMBUMP8:
             return 8;
+        default:
+            NuError("Unknown tex type in get req size.");
+            break;
     }
     return 0;
 }
@@ -571,20 +585,24 @@ int NuTexReadBitmapMM2(char *fname, int mmcnt, NUTEX *tex) {
                         g_unk03382680[i] = colour.colour;
                     }
                     break;
+                default:
+                    NuError("NuTexLoadBitmap:Bad BitCount <%d> on loading bitmap <%s>", info.biBitCount, fname);
+                    break;
             }
-            width = info.biWidth;
-            height = info.biHeight;
-            tex->width = width;
-            tex->height = height;
+            tex->width = info.biWidth;
+            tex->height = info.biHeight;
             tex->mmcnt = mmcnt;
-            linesize = (NuTexPixelBits(tex->type) * width + 7) / 8;
+            linesize = (NuTexPixelBits(tex->type) * tex->width + 7) / 8;
+            width = tex->width;
+            height = tex->height;
+            level = tex->mmcnt + 1;
             size = 0;
-            level = mmcnt + 1;
             do {
                 size += NuTexPixelBits(tex->type) * height * width / 8;
+                level--;
                 width >>= 1;
                 height >>= 1;
-            } while (--level != 0);
+            } while (level != 0);
             tex->bits = NuMemAllocFn(size, ".\\pc\\nutex.c", 1674);
             if (palsize != 0) {
                 tex->pal = NuMemAllocFn(palsize, ".\\pc\\nutex.c", 1677);
@@ -690,6 +708,9 @@ NUTEX *NuTexReadBitmapMem(char *data) {
                 palsize = 1024;
                 memcpy(pal, src, 1024);
                 break;
+            default:
+                NuError("NuTexLoadBitmap:Bad BitCount <%d> on loading memory bitmap", info.biBitCount);
+                break;
         }
         width = info.biWidth;
         height = info.biHeight;
@@ -726,6 +747,7 @@ NUTEX *NuTexReadBitmapMem(char *data) {
 }
 
 void *NuTexLoadCubeMap(char *fname) {
+    NuError("NuTexLoadCubeMap");
     return NULL;
 }
 
@@ -751,12 +773,14 @@ void *NuTexLoadCubeDDS(char *fname, int type) {
 void *NuTexLoadLinearTextureFromDDSFile(char *fname, int format) {
     void *tex;
 
+    NuError("not good");
     return tex;
 }
 
 void *NuTexLoadTextureFromFileInMemory(void *data, int size) {
     void *tex;
 
+    NuError("does not work NuTexLoadTextureFromFileInMemory");
     return tex;
 }
 
@@ -815,6 +839,7 @@ void NuTexConvertToNormalMap(int tid) {
     height = NuTexHeight(tid);
     width = NuTexWidth(tid);
     tex = tinfo[tid - 1].d3dtexture;
+    NuError("pCopyTex = NudxTx_CreateTexture(D3DFMT_LIN_A8R8G8B8, width, height, 0, 0);");
     D3DXLoadSurfaceFromSurface(dst, NULL, NULL, src, NULL, NULL, -1, 0);
     NudxTx_LockTextureRect(tmp, 0, NULL, 0, &lock);
     bits = lock.bits;
@@ -1089,8 +1114,12 @@ void NuTexSetMtl(NUMTL *mtl) {
         d3dSetTexture(1, NULL);
         if (mtl->tid & (short)0x8000) {
             d3dSetTexture(0, mtl->anim_textures[mtl->tid & 0x7fff]);
-        } else {
+        } else if (mtl != NULL) {
             NuTexSetStageTexture(0, mtl->tid);
+        } else {
+            NuError("what is this");
+            // Exact, but this spelling is a guess: the untextured case of nurndr.c, never reached here
+            NuTexSetStageTexture(0, 0);
         }
         if (mtl->attrib.lighting == 2) {
             d3dSetTextureStageState(0, 1, 5);
@@ -1123,6 +1152,8 @@ void NuTexSetMtl(NUMTL *mtl) {
         for (i = 0; i < 4; i++) {
             d3dSetSamplerState(i, 1, 3);
         }
+    } else {
+        NuError("samperstate for u is not set");
     }
     if (mtl->attrib.vtc == 0) {
         for (i = 0; i < 4; i++) {
@@ -1140,6 +1171,8 @@ void NuTexSetMtl(NUMTL *mtl) {
         for (i = 0; i < 4; i++) {
             d3dSetSamplerState(i, 2, 3);
         }
+    } else {
+        NuError("samperstate for v is not set");
     }
 }
 
@@ -1174,5 +1207,6 @@ void FUN_00563e50(void) {
 }
 
 int FUN_00563e90(int unused, char *fname) {
+    NuError("Should not be in here. Throw something at Roland");
     return NuTexCreateFromDDS(fname);
 }

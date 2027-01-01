@@ -16,6 +16,8 @@ NUVEC nuvec_minus_one = {-1.0f, -1.0f, -1.0f};
 NUVEC nuvec_x = {1.0f, 0.0f, 0.0f};
 
 NUVEC nuvec_y = {0.0f, 1.0f, 0.0f};
+NUVEC nuvec_z = {0.0f, 0.0f, 1.0f};
+NUVEC nuvec_half = {0.5f, 0.5f, 0.5f};
 
 float NuVecMtxTransformH(NUVEC *v, NUVEC *v0, NUMTX *m0) {
     float w = NuFdiv(1.0f, ((m0->_23 * v0->z + m0->_13 * v0->y) + m0->_03 * v0->x) + m0->_33);

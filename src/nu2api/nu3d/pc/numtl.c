@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/numtl.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/numtl.h"
 
 #include "nu2api/nucore/folded.h"
@@ -95,6 +96,11 @@ static int mtl_cull_option;
 
 static int mtl_force_zenable;
 
+/* Nothing in the game reads these. */
+int g_unk00655150 = -1;
+int g_unk00655164[2] = {-1, -1};
+int g_unk0065516c = 1;
+
 static int mtl_forced_zenable = 1;
 
 static int mtl_force_zwrite;
@@ -136,6 +142,14 @@ static int g_unk0338242c;
 static int unknown_348c8b0[NUMTL_RENDERPLANES];
 
 static int g_unk00654fd4 = 0x400;
+int g_unk00654fd8 = 1;
+int g_unk00654fdc = 1;
+int g_unk00654fe0 = 1;
+int PS2_VREZ_W = 640;
+int PS2_VREZ_H = 224;
+int PS2_SREZ_W = 4096;
+int PS2_SREZ_H = 4096;
+int g_unk00654ff4[10] = {255, 255, 1024, 1039, 1536, 1664, 1664, 1792, 1920, 2048};
 
 int g_unk0338240c;
 
@@ -229,6 +243,7 @@ int NuMtlGetEmptyMatPoolSlot(void) {
             return ix;
         }
     }
+    NuError("Too many materials taken from matpool");
     return NUMTL_STORE;
 }
 
@@ -260,6 +275,7 @@ NUMTL *NuMtlGet(int n) {
 }
 
 int NuMtlWrite(NUFILE fh, NUMTL *mtl) {
+    NuError("mtlsize=%d", sizeof(NUMTL));
     NuFileWrite(fh, mtl, sizeof(NUMTL));
     return sizeof(NUMTL);
 }
@@ -355,6 +371,8 @@ void NuMtlAddFxItem(NUMTL *mtl, NURNDRITEM *item) {
         fx_items[numtl_fx_nitems].item = item;
         fx_items[numtl_fx_nitems].mtl = mtl;
         numtl_fx_nitems++;
+    } else {
+        NuError("no more bloom items can be added. max reached");
     }
 }
 
@@ -385,6 +403,7 @@ void NuMtlRenderListAdd(NUMTLRENDERITEM *item) {
     mtl = item->mtl;
     pri = mtl->sort_pri + 1;
     if (pri >= NUMTL_SORTPRIS) {
+        NuError("OT overflow");
         pri = NUMTL_SORTPRIS - 1;
     } else if (pri < 0) {
         pri = 0;
@@ -399,21 +418,27 @@ void NuMtlRenderListAdd(NUMTLRENDERITEM *item) {
 }
 
 void NuMtlGet2dBuffer(void) {
+    NuError("needs investigating");
 }
 
 void NuMtlGet3dBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend) {
+    NuError("needs investigating");
 }
 
 void NuMtlGet3dStripBuffer(void) {
+    NuError("needs investigating");
 }
 
 void NuMtlGet3dShadowBuffer(void) {
+    NuError("needs investigating");
 }
 
 void NuMtlGet3dDebBuffer(NUMTL *mtl, int primtype, NUGEOM **geom, NUGEOMPRIM **prim, VARIPTR *buff, VARIPTR *buffend) {
+    NuError("needs investigating");
 }
 
 void NuMtlGet3dDebBuffer2(void) {
+    NuError("needs investigating");
 }
 
 void NuRndrChangeRenderOrder(int order) {
@@ -611,6 +636,9 @@ int NuMtlSetCurrentRenderPlane(int renderplane) {
     int rv;
 
     rv = numtl_renderplane;
+    if (renderplane < 0 || renderplane >= NUMTL_RENDERPLANES) {
+        NuError("NuMtlSetCurrentRenderPlane out of range");
+    }
     numtl_renderplane = renderplane;
     return rv;
 }
@@ -628,6 +656,9 @@ void NuMtlSetRenderPlaneOrder(int renderplane, int order) {
     int ix;
     int i;
 
+    if (order >= NUMTL_RENDERPLANES) {
+        NuError("neworder of %d exceeds maximum renderplane position of %d", order, NUMTL_RENDERPLANES);
+    }
     ix = render_plane_ix[renderplane];
     if (order > ix) {
         for (i = ix; i != order; i++) {
@@ -655,6 +686,7 @@ void NuMtlSetDecal(NUMTL *mtl, int l, int k) {
 }
 
 static int NuMtlReadEventDefault(NUMTL *mtl) {
+    NuError("error");
     return 0;
 }
 
@@ -677,6 +709,8 @@ void NuMtlSetAlphaTest(NUMTL *mtl) {
             d3dSetRenderState(25, 6);
         } else if (mtl->attrib.atst == 2) {
             d3dSetRenderState(25, 2);
+        } else {
+            NuError("mtl->attrib.atst has invalid flag");
         }
         d3dSetRenderState(24, mtl->attrib.aref * 2); /* D3DRS_ALPHAREF */
     } else {
@@ -714,6 +748,8 @@ void NuMtlSetAlphaFail(NUMTL *mtl) {
     } else if (mtl->attrib.afail == 3) {
         d3dSetRenderState(168, 7);
         d3dSetRenderState(14, 0);
+    } else {
+        NuError("mtl->attrib.afail has invalid flag");
     }
 }
 
@@ -882,6 +918,7 @@ NUMTL *NuMtlRead(NUFILE fh) {
     NUMTL *mtl;
 
     mtl = NuMtlCreate(1);
+    NuError("mtlsize=%d", sizeof(NUMTL));
     NuFileRead(fh, &m, sizeof(m));
     mtl->next = m.next;
     mtl->ambient = m.ambient;
@@ -1000,6 +1037,8 @@ void NuMtlAddRndrItem(NUMTL *mtl, NURNDRITEM *item) {
                 entry->mtl = mtl;
                 entry->dist = NuRndrItemDistance(item);
                 NuMtlRenderListAdd(entry);
+            } else {
+                NuError("OT overflow");
             }
         } else {
             item->next = mtl->rs;
@@ -1020,6 +1059,8 @@ void NuMtlAddRndrItemEx(NUMTL *mtl, NURNDRITEM *item) {
         entry->mtl = mtl;
         entry->dist = NuRndrItemDistance(item);
         NuMtlRenderListAdd(entry);
+    } else {
+        NuError("Out of room for face-ons in the list");
     }
 }
 
@@ -1079,6 +1120,9 @@ void NuMtlSetRenderStates(NUMTL *mtl) {
         d3dSetRenderState(19, 2);
         d3dSetRenderState(20, 1);
         NuRndrFogRestore();
+    } else if (mtl->attrib.alpha == 7) {
+        // Exact, but this spelling is a guess: two modes that set nothing
+    } else if (mtl->attrib.alpha == 8) {
     }
     d3dSetRenderState(15, 0);
     /* D3DRS_CULLMODE (22): D3DCULL_NONE, CW, CCW */
@@ -1115,6 +1159,8 @@ void NuMtlSetRenderStates(NUMTL *mtl) {
         d3dSetRenderState(7, 0);
         d3dSetRenderState(14, 0);
         d3dSetRenderState(23, 8);
+    } else {
+        NuError("Unhandled material state found");
     }
     if (mtl_force_zenable) {
         d3dSetRenderState(7, mtl_forced_zenable);
@@ -1455,4 +1501,5 @@ void FUN_005621f0(void) {
 }
 
 void FUN_00562200(void) {
+    NuError("is not expected");
 }

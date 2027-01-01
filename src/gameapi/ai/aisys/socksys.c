@@ -1040,21 +1040,23 @@ static int GetSettingF(char *config, char *name, float *value) {
     return 0;
 }
 
-/* Copies the letters, digits and underscores up to a closing quote; returns how many. */
-static int ExtractConfigString(char *from, char *to, int max) {
-    int i;
+/* Copies a name up to its closing quote, at most max characters: letters, digits and underscores, and what the flags allow besides; returns
+ * how many. */
+static int ExtractConfigString(char *text, char *dest, int max, int spaces, int any, int slashes) {
+    int i = 0;
 
-    for (i = 0; i < max; i++) {
-        if (from[i] == '"') {
+    while (i < max) {
+        if (text[i] == '"') {
             break;
         }
-        if (!((from[i] >= 'a' && from[i] <= 'z') || (from[i] >= 'A' && from[i] <= 'Z') || (from[i] >= '0' && from[i] <= '9') ||
-              from[i] == '_')) {
+        if (!any && !(text[i] >= 'a' && text[i] <= 'z') && !(text[i] >= 'A' && text[i] <= 'Z') && !(text[i] >= '0' && text[i] <= '9') &&
+            text[i] != '_' && !(spaces && text[i] == ' ') && !(slashes && text[i] == '\\')) {
             break;
         }
-        to[i] = from[i];
+        dest[i] = text[i];
+        i++;
     }
-    to[i] = 0;
+    dest[i] = 0;
     return i;
 }
 
@@ -1356,9 +1358,9 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
     char old;
     int index;
     char *end;
-    char *next;
     char *txt;
     char *found;
+    char *pos;
     int count;
     int len;
     NUHSPECIAL special;
@@ -1368,239 +1370,245 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
     char stop[16];
     char key[64];
 
-    if (sock_sys != NULL && config != NULL) {
-        NuStrCpy(start, "sock_start=");
-        NuStrCpy(stop, "sock_end");
-        config = NuStrIStr(config, start);
-        while (config != NULL) {
-            txt = NuStrLen(start) + config;
-            next = NuStrIStr(txt, start);
-            end = NuStrIStr(txt, stop);
-            if (end != NULL && (next == NULL || next >= end) && (len = IntFromString(txt, &index)) != 0 && index >= 0 && index < 32) {
-                sock = &sock_sys->socks[index];
-                txt += len;
-                old = *end;
-                *end = 0;
-                if (types != NULL) {
-                    found = NULL;
-                    number = 0;
-                    while (found == NULL && types[number].name != NULL) {
-                        found = NuStrIStr(txt, types[number].name);
-                        if (found != NULL) {
-                            sock->type = types[number].value;
-                        } else {
-                            number++;
-                        }
-                    }
-                }
-                if (NuStrIStr(txt, "circuit") != NULL) {
-                    sock->looped = 1;
-                }
-                if (GetSettingF(txt, "current_speed=", &value)) {
-                    sock->current_speed = value;
-                }
-                if (GetSettingF(txt, "mid_range_inner=", &value) && value >= 0.0f) {
-                    sock->mid_force_inner_radius = value;
-                }
-                if (GetSettingF(txt, "mid_range_outer=", &value)) {
-                    if (value >= 0.0f && value > sock->mid_force_inner_radius) {
-                        sock->mid_force_outer_radius = value;
+    if (sock_sys == NULL) {
+        return 0;
+    }
+    if (config == NULL) {
+        return 0;
+    }
+    NuStrCpy(start, "sock_start=");
+    NuStrCpy(stop, "sock_end");
+    config = NuStrIStr(config, start);
+    while (config != NULL) {
+        txt = NuStrLen(start) + config;
+        found = NuStrIStr(txt, start);
+        end = NuStrIStr(txt, stop);
+        if (end != NULL && (found == NULL || found >= end) && (len = IntFromString(txt, &index)) != 0 && index >= 0 && index < 32) {
+            sock = &sock_sys->socks[index];
+            txt += len;
+            old = *end;
+            *end = 0;
+            if (types != NULL) {
+                found = NULL;
+                number = 0;
+                while (found == NULL && types[number].name != NULL) {
+                    found = NuStrIStr(txt, types[number].name);
+                    if (found != NULL) {
+                        sock->type = types[number].value;
                     } else {
-                        sock->mid_force_outer_radius = sock->mid_force_inner_radius;
+                        number++;
                     }
                 }
-                if (GetSettingF(txt, "mid_force_yscale=", &value) && value > 0.0f) {
-                    sock->look_scale = value;
-                }
-                if (NuStrIStr(txt, "mid_force=y") != NULL) {
-                    sock->flags |= SOCK_FLAG_MID_FORCE_Y;
-                } else if (NuStrIStr(txt, "mid_force=xz") != NULL) {
-                    sock->flags |= SOCK_FLAG_MID_FORCE_XZ;
-                } else if (NuStrIStr(txt, "mid_force=xyz") != NULL) {
-                    sock->flags |= SOCK_FLAG_MID_FORCE_XZ;
-                    sock->flags ^= SOCK_FLAG_MID_FORCE_XZ;
-                }
-                if (NuStrIStr(txt, "mid_force_down") != NULL) {
-                    sock->flags |= SOCK_FLAG_MID_FORCE_DOWN;
-                }
-                if (NuStrIStr(txt, "cam_scale_lateral") != NULL) {
-                    sock->flags |= SOCK_FLAG_SCALE_LATERAL_OFFSET;
-                }
-                if (GetSettingF(txt, "cam_look_ratio=", &value)) {
-                    if (value < 0.0f) {
-                        value = 0.0f;
-                    }
-                    sock->look_width = value;
-                    sock->look_height = value;
-                    sock->look_ratio_xz = value;
-                    sock->look_ratio_y = value;
-                }
-                if (GetSettingF(txt, "cam_look_ratio_y=", &value)) {
-                    if (value < 0.0f) {
-                        value = 0.0f;
-                    }
-                    sock->look_height = value;
-                    sock->look_ratio_y = value;
-                }
-                if (GetSettingF(txt, "campos_seek=", &value)) {
-                    sock->cam_pos_seek = SockFabs(value);
-                }
-                if (GetSettingF(txt, "camang_seek=", &value)) {
-                    sock->cam_angle_seek = SockFabs(value);
-                }
-                if (GetSettingI(txt, "cam_segments_ahead=", &number) && number > 0) {
-                    sock->look_ahead_segments = number;
-                }
-                if (GetSettingF(txt, "cam_lateral_ratio=", &value)) {
-                    sock->camera_local_x_ratio = value;
-                    sock->camera_lateral_ratio = value;
-                }
-                if (GetSettingF(txt, "cam_vertical_ratio=", &value)) {
-                    sock->camera_vertical_ratio = value;
-                }
-                if (GetSettingF(txt, "cam_x_offset=", &value)) {
-                    sock->camera_arena_offset.x = value;
-                }
-                if (GetSettingF(txt, "cam_y_offset=", &value)) {
-                    sock->camera_arena_offset.y = value;
-                }
-                if (GetSettingF(txt, "cam_z_offset=", &value)) {
-                    sock->camera_arena_offset.z = value;
-                }
-                if (GetSettingF(txt, "cam_rail_offset=", &value)) {
-                    sock->camera_rail_offset = value;
-                }
-                if (GetSettingF(txt, "cam_arena_offset=", &value)) {
-                    sock->camera_rail_offset = value;
-                }
-                if (GetSettingF(txt, "offset_blend_ratio=", &value) && value > 0.0f) {
-                    sock->camera_arena_blend.x = sock_sys->socks[index].camera_arena_blend.y = sock_sys->socks[index].camera_arena_blend.z =
-                        value;
-                }
-                if (GetSettingF(txt, "offset_blend_x_ratio=", &value) && value > 0.0f) {
-                    sock->camera_arena_blend.x = value;
-                }
-                if (GetSettingF(txt, "offset_blend_y_ratio=", &value) && value > 0.0f) {
-                    sock->camera_arena_blend.y = value;
-                }
-                if (GetSettingF(txt, "offset_blend_z_ratio=", &value) && value > 0.0f) {
-                    sock->camera_arena_blend.z = value;
-                }
-                if (GetSettingF(txt, "cam_dist_to_target_xz=", &value)) {
-                    sock->camera_distance_to_target = value;
-                    sock->flags |= SOCK_FLAG_CAMERA_DISTANCE_XZ;
-                } else if (GetSettingF(txt, "cam_dist_to_target=", &value)) {
-                    sock->camera_distance_to_target = value;
-                }
-                if (GetSettingF(txt, "cam_dist_ratio=", &value)) {
-                    sock->camera_pullback_ratio = value;
-                }
-                NuStrCpy(key, "ignore_socks=");
-                found = NuStrIStr(txt, key);
-                if (found != NULL) {
-                    found = NuStrLen(key) + found;
-                    for (count = 0; count < 32;) {
-                        len = IntFromString(found, &list[count]);
-                        if (len == 0) {
-                            break;
-                        }
-                        found += len;
-                        count++;
-                        if (*found != ',') {
-                            break;
-                        }
-                        found++;
-                    }
-                    for (number = 0; number < count; number++) {
-                        if (list[number] >= 0 && list[number] < 32 && list[number] != index) {
-                            SetSockBit(sock, list[number]);
-                        }
-                    }
-                }
-                if (NuStrIStr(txt, "y_limits") != NULL) {
-                    sock->flags |= SOCK_FLAG_CLAMP_TARGET_Y;
-                }
-                if (NuStrIStr(txt, "turn_off") != NULL) {
-                    sock->flags |= SOCK_FLAG_TURN_OFF;
-                }
-                NuStrCpy(key, "name=\"");
-                sock->name[0] = 0;
-                found = NuStrIStr(txt, key);
-                if (found != NULL) {
-                    found += NuStrLen(key);
-                    number = ExtractConfigString(found, word, 15);
-                    if (number > 0) {
-                        NuStrCpy(sock->name, word);
-                    }
-                }
-                if (GetSettingI(txt, "move_angle=", &number)) {
-                    sock->flags |= SOCK_FLAG_MOVE_ANGLE;
-                    sock->input_yaw = (number % 360 << 16) / 360;
-                }
-                if (GetSettingF(txt, "cam_behind_setting=", &value)) {
-                    sock->flags |= SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER;
-                    sock->camera_local_x_ratio = value;
-                    sock->camera_vertical_ratio = value;
-                    sock->camera_lateral_ratio = value;
-                }
-                if (GetSettingF(txt, "cam_blend_time=", &value)) {
-                    sock->overlap_blend_ratio = value;
-                }
-                if (GetSettingF(txt, "cam_1player_zoom=", &value) && value > 0.0f) {
-                    sock->single_player_pullback = value;
-                }
-                if (GetSettingF(txt, "cam_pullback_ratio=", &value)) {
-                    sock->two_player_pullback = value;
-                } else if (GetSettingF(txt, "cam_pullback_ratio_xz=", &value)) {
-                    sock->two_player_pullback = value;
-                    sock->flags |= SOCK_FLAG_TWO_PLAYER_PLANAR_PULLBACK;
-                }
-                if (NuStrIStr(txt, "player_drift") != NULL) {
-                    sock->flags |= SOCK_FLAG_PLAYER_DRIFT;
-                }
-                if (GetSettingF(txt, "cam_height_above_terrain=", &value) && value > 0.0f) {
-                    sock->camera_height_above_ground = value;
-                }
-                if (GetSettingF(txt, "cam_shake=", &value)) {
-                    sock->camera_shake = value;
-                }
-                if (NuStrIStr(txt, "set_misc_1") != NULL) {
-                    sock->flags |= SOCK_FLAG_MISC_1;
-                }
-                if (NuStrIStr(txt, "set_misc_2") != NULL) {
-                    sock->flags |= SOCK_FLAG_MISC_2;
-                }
-                if (buf != NULL && buf_end != NULL && gscn != NULL) {
-                    buf->intaddr = (buf->intaddr + 3) & ~3u;
-                    sock->objects = buf->voidptr;
-                    NuStrCpy(key, "obj=\"");
-                    len = NuStrLen(key);
-                    found = NuStrIStr(txt, key);
-                    while (found != NULL) {
-                        found += len;
-                        number = ExtractConfigString(found, word, 63);
-                        if (number > 0) {
-                            if (NuSpecialFind(gscn, &special, word, 1) != 0) {
-                                sock->objects[sock->object_count] = special;
-                                sock->object_count++;
-                            }
-                            found += number + 1;
-                        }
-                        found = NuStrIStr(found, key);
-                    }
-                    if (sock->object_count > 0) {
-                        buf->intaddr += sock->object_count * sizeof(NUHSPECIAL);
-                    } else {
-                        sock->objects = NULL;
-                    }
-                }
-                *end = old;
-                config = end + NuStrLen(stop);
-            } else {
-                config += NuStrLen(start);
             }
-            config = NuStrIStr(config, start);
+            if (NuStrIStr(txt, "circuit") != NULL) {
+                sock->looped = 1;
+            }
+            if (GetSettingF(txt, "current_speed=", &value)) {
+                sock->current_speed = value;
+            }
+            if (GetSettingF(txt, "mid_range_inner=", &value) && value >= 0.0f) {
+                sock->mid_force_inner_radius = value;
+            }
+            if (GetSettingF(txt, "mid_range_outer=", &value)) {
+                if (value >= 0.0f && value > sock->mid_force_inner_radius) {
+                    sock->mid_force_outer_radius = value;
+                } else {
+                    sock->mid_force_outer_radius = sock->mid_force_inner_radius;
+                }
+            }
+            if (GetSettingF(txt, "mid_force_yscale=", &value) && value > 0.0f) {
+                sock->look_scale = value;
+            }
+            if (NuStrIStr(txt, "mid_force=y") != NULL) {
+                sock->flags |= SOCK_FLAG_MID_FORCE_Y;
+            } else if (NuStrIStr(txt, "mid_force=xz") != NULL) {
+                sock->flags |= SOCK_FLAG_MID_FORCE_XZ;
+            } else if (NuStrIStr(txt, "mid_force=xyz") != NULL) {
+                sock->flags |= SOCK_FLAG_MID_FORCE_XZ;
+                sock->flags ^= SOCK_FLAG_MID_FORCE_XZ;
+            }
+            if (NuStrIStr(txt, "mid_force_down") != NULL) {
+                sock->flags |= SOCK_FLAG_MID_FORCE_DOWN;
+            }
+            if (NuStrIStr(txt, "cam_scale_lateral") != NULL) {
+                sock->flags |= SOCK_FLAG_SCALE_LATERAL_OFFSET;
+            }
+            if (GetSettingF(txt, "cam_look_ratio=", &value)) {
+                if (value < 0.0f) {
+                    value = 0.0f;
+                }
+                sock->look_width = value;
+                sock->look_height = value;
+                sock->look_ratio_xz = value;
+                sock->look_ratio_y = value;
+            }
+            if (GetSettingF(txt, "cam_look_ratio_y=", &value)) {
+                if (value < 0.0f) {
+                    value = 0.0f;
+                }
+                sock->look_height = value;
+                sock->look_ratio_y = value;
+            }
+            if (GetSettingF(txt, "campos_seek=", &value)) {
+                sock->cam_pos_seek = SockFabs(value);
+            }
+            if (GetSettingF(txt, "camang_seek=", &value)) {
+                sock->cam_angle_seek = SockFabs(value);
+            }
+            if (GetSettingI(txt, "cam_segments_ahead=", &number) && number > 0) {
+                sock->look_ahead_segments = number;
+            }
+            if (GetSettingF(txt, "cam_lateral_ratio=", &value)) {
+                sock->camera_local_x_ratio = value;
+                sock->camera_lateral_ratio = value;
+            }
+            if (GetSettingF(txt, "cam_vertical_ratio=", &value)) {
+                sock->camera_vertical_ratio = value;
+            }
+            if (GetSettingF(txt, "cam_x_offset=", &value)) {
+                sock->camera_arena_offset.x = value;
+            }
+            if (GetSettingF(txt, "cam_y_offset=", &value)) {
+                sock->camera_arena_offset.y = value;
+            }
+            if (GetSettingF(txt, "cam_z_offset=", &value)) {
+                sock->camera_arena_offset.z = value;
+            }
+            if (GetSettingF(txt, "cam_rail_offset=", &value)) {
+                sock->camera_rail_offset = value;
+            }
+            if (GetSettingF(txt, "cam_arena_offset=", &value)) {
+                sock->camera_rail_offset = value;
+            }
+            if (GetSettingF(txt, "offset_blend_ratio=", &value) && value > 0.0f) {
+                sock->camera_arena_blend.x = sock_sys->socks[index].camera_arena_blend.y = sock_sys->socks[index].camera_arena_blend.z =
+                    value;
+            }
+            if (GetSettingF(txt, "offset_blend_x_ratio=", &value) && value > 0.0f) {
+                sock->camera_arena_blend.x = value;
+            }
+            if (GetSettingF(txt, "offset_blend_y_ratio=", &value) && value > 0.0f) {
+                sock->camera_arena_blend.y = value;
+            }
+            if (GetSettingF(txt, "offset_blend_z_ratio=", &value) && value > 0.0f) {
+                sock->camera_arena_blend.z = value;
+            }
+            if (GetSettingF(txt, "cam_dist_to_target_xz=", &value)) {
+                sock->camera_distance_to_target = value;
+                sock->flags |= SOCK_FLAG_CAMERA_DISTANCE_XZ;
+            } else if (GetSettingF(txt, "cam_dist_to_target=", &value)) {
+                sock->camera_distance_to_target = value;
+            }
+            if (GetSettingF(txt, "cam_dist_ratio=", &value)) {
+                sock->camera_pullback_ratio = value;
+            }
+            NuStrCpy(key, "ignore_socks=");
+            found = NuStrIStr(txt, key);
+            if (found != NULL) {
+                pos = NuStrLen(key) + found;
+                for (count = 0; count < 32;) {
+                    len = IntFromString(pos, &list[count]);
+                    if (len == 0) {
+                        break;
+                    }
+                    pos += len;
+                    count++;
+                    if (*pos != ',') {
+                        break;
+                    }
+                    pos++;
+                }
+                for (number = 0; number < count; number++) {
+                    if (list[number] >= 0 && list[number] < 32 && list[number] != index) {
+                        SetSockBit(sock, list[number]);
+                    }
+                }
+            }
+            if (NuStrIStr(txt, "y_limits") != NULL) {
+                sock->flags |= SOCK_FLAG_CLAMP_TARGET_Y;
+            }
+            if (NuStrIStr(txt, "turn_off") != NULL) {
+                sock->flags |= SOCK_FLAG_TURN_OFF;
+            }
+            sock->name[0] = 0;
+            NuStrCpy(key, "name=\"");
+            found = NuStrIStr(txt, key);
+            if (found != NULL) {
+                number = ExtractConfigString(found + NuStrLen(key), word, 15, 0, 0, 0);
+                if (number > 0) {
+                    NuStrCpy(sock->name, word);
+                }
+            }
+            if (GetSettingI(txt, "move_angle=", &number)) {
+                sock->flags |= SOCK_FLAG_MOVE_ANGLE;
+                sock->input_yaw = (number % 360 << 16) / 360;
+            }
+            if (GetSettingF(txt, "cam_behind_setting=", &value)) {
+                sock->flags |= SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER;
+                sock->camera_local_x_ratio = value;
+                sock->camera_vertical_ratio = value;
+                sock->camera_lateral_ratio = value;
+            }
+            if (GetSettingF(txt, "cam_blend_time=", &value)) {
+                sock->overlap_blend_ratio = value;
+            }
+            if (GetSettingF(txt, "cam_1player_zoom=", &value) && value > 0.0f) {
+                sock->single_player_pullback = value;
+            }
+            if (GetSettingF(txt, "cam_pullback_ratio=", &value)) {
+                sock->two_player_pullback = value;
+            } else if (GetSettingF(txt, "cam_pullback_ratio_xz=", &value)) {
+                sock->two_player_pullback = value;
+                sock->flags |= SOCK_FLAG_TWO_PLAYER_PLANAR_PULLBACK;
+            }
+            if (NuStrIStr(txt, "player_drift") != NULL) {
+                sock->flags |= SOCK_FLAG_PLAYER_DRIFT;
+            }
+            if (GetSettingF(txt, "cam_height_above_terrain=", &value) && value > 0.0f) {
+                sock->camera_height_above_ground = value;
+            }
+            if (GetSettingF(txt, "cam_shake=", &value)) {
+                sock->camera_shake = value;
+            }
+            if (NuStrIStr(txt, "set_misc_1") != NULL) {
+                sock->flags |= SOCK_FLAG_MISC_1;
+            }
+            if (NuStrIStr(txt, "set_misc_2") != NULL) {
+                sock->flags |= SOCK_FLAG_MISC_2;
+            }
+            if (buf != NULL && buf_end != NULL && gscn != NULL) {
+                buf->intaddr = (buf->intaddr + 3) & ~3u;
+                sock->objects = buf->voidptr;
+                NuStrCpy(key, "obj=\"");
+                len = NuStrLen(key);
+                found = NuStrIStr(txt, key);
+                while (found != NULL) {
+                    char *name = found + len;
+
+                    number = ExtractConfigString(name, word, 63, 0, 0, 0);
+                    if (number > 0) {
+                        if (NuSpecialFind(gscn, &special, word, 1) != 0) {
+                            sock->objects[sock->object_count] = special;
+                            sock->object_count++;
+                        }
+                        found = name + number + 1;
+                    } else {
+                        found = name;
+                    }
+                    found = NuStrIStr(found, key);
+                }
+                if (sock->object_count > 0) {
+                    buf->intaddr += sock->object_count * sizeof(NUHSPECIAL);
+                } else {
+                    sock->objects = NULL;
+                }
+            }
+            *end = old;
+            config = end + NuStrLen(stop);
+        } else {
+            config += NuStrLen(start);
         }
+        config = NuStrIStr(config, start);
     }
     return 0;
 }

@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nuwin32/d3dCalls.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nucore/pcdisplay.h"
 #include "nu2api/nu3d/d3dx9_api.h"
@@ -159,6 +160,7 @@ struct PCTARGETVERTEX {
 
 /* The middle grey of the tone mapping. */
 float g_unk0065f324 = 1.0f;
+unsigned char g_unk0065f328 = 1;
 float g_unk036f54c0;
 
 /* Where a down-sampling pass reads its 16 texels. */

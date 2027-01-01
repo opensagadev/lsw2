@@ -65,6 +65,7 @@ extern "C" {
 #include "legogame/missions.h"
 #include "legogame/motion.h"
 #include "legogame/move.h"
+#include "legogame/movetables.h"
 #include "legogame/players.h"
 #include "legogame/torpedo.h"
 #include "legogame/zipup.h"
@@ -160,23 +161,22 @@ extern int g_unk037122a0;
 
 extern "C" {
     extern SHOVESYS shovesys;
-    extern float shove_extra;
-    extern float shovemom;
-    extern float shovemax;
-    extern unsigned char disorientAxis;
     static int testlaser_type = 0;
     static float testlaser_sizew = 1.0f;
     static float testlaser_sizel = 1.0f;
     static float testlaser_sizewab = 0.01f;
     static float testlaser_endw = 1.5f;
+    float shovemom = 2.0f;
+    float shovemax = 0.1f;
+    float shove_extra = 0.1f;
+    float g_unk0064d5b0 = 0.1f;
     float VehicleLoopTime = 1.5f;
     static float applygravity_extrahoveroffset = 0.0f;
-    extern float FORCEFROZENHEIGHT;
-    extern float PUSHEDBACKHEIGHT;
-    extern float ZAPPEDBYFLOORHEIGHT;
-    extern float MUDGRAVITY;
     static int LukeAppGravHack = 1;
-    extern float g_unk0064d564;
+    float FORCEFROZENHEIGHT = 0.2f;
+    float PUSHEDBACKHEIGHT = 0.2f;
+    float MUDGRAVITY = -0.25f;
+    float ZAPPEDBYFLOORHEIGHT = 0.2f;
     static float g_unk0064d568 = 2.0f;
     static float g_unk0064d56c = -1.8325958f;
     static float g_unk0064d570 = 2.0f;
@@ -193,7 +193,6 @@ extern "C" {
     static float g_unk0064d57c = 0.2f;
     extern int dagobah_training;
     extern float Fade;
-    extern int CUTCAM;
     extern float ICONSIZE;
     extern int g_unk037007e4;
     void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z);
@@ -206,6 +205,7 @@ extern "C" {
     int GoingForwardsAlongNarrowSock(GAMEOBJECT *object);
     void RememberPlayerIDs(int unknown, int first, int second);
     static float FORCEBLENDTIME = 0.5f;
+    unsigned int g_unk0064d514 = 20480;
     static float ATATJUMPOUTHEIGHTMUL = 4.0f;
     static float ATATJUMPOUTTIMEMUL = 2.5f;
     static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
@@ -215,9 +215,7 @@ extern "C" {
     static float ForceBackRadius = 0.0f;
     static float ForceBackRadius2 = 0.0f;
     extern float EShadY;
-    extern float FORCEGLOWSPRITESCALE;
     float FORCEGLOWTIME = 0.1f;
-    extern float FORCEGLOWHOLD;
     extern int dagobah_training;
     float rocket_speed = 1.2f;
     static float JUMPENDTIME = 0.1f;
@@ -230,6 +228,7 @@ extern "C" {
     void NuVecNeg(NUVEC *out, NUVEC *vector);
     static float speeder_offset_speed = 2.0f;
     static float speeder_smoke_rate = 5.0f;
+    unsigned char disorientAxis = 7;
     int GetDefaultIdle(GAMEOBJECT *object);
     void UpdateCharacterIdle(GAMEOBJECT *object);
     void PlaySfxAndSetVolume(char *name, NUVEC *position, float volume);
@@ -237,7 +236,6 @@ extern "C" {
     void AICreatureResumeScript(GAMEOBJECT *object);
     int MosEisleyC_PastBarrier(GAMEOBJECT *object);
     extern OBSTACLE *LevGizObst[];
-    extern BLADE BladeTab[];
     extern TAKEOVEROBJECT takeoverobjects[8];
     extern int num_takeoverobjects;
     void TakeOverGameObject2(GAMEOBJECT *object, GAMEOBJECT *vehicle, int blend_camera);
@@ -251,14 +249,22 @@ extern "C" {
     static i16 g_unk0064d2dc = 110;
     static i16 g_unk0064d2e0 = 80;
     static int g_unk0064d2e4 = 4;
-    extern TURNANIM g_unk0064d2e8[];
+    TURNANIM g_unk0064d2e8[27] = {
+        {160, 0, 7.0f, 11.0f, -1},  {160, 0, 21.0f, 25.0f, -1},  {160, 0, 8.0f, 25.0f, 2},
+        {160, 0, 0.0f, 11.0f, 3},   {160, 0, 22.0f, 999.0f, 3},  {225, 0, 7.0f, 11.0f, -1},
+        {225, 0, 21.0f, 25.0f, -1}, {225, 0, 8.0f, 25.0f, 2},    {225, 0, 0.0f, 11.0f, 3},
+        {225, 0, 22.0f, 999.0f, 3}, {142, 0, 15.0f, 999.0f, 2},  {142, 0, 0.0f, 15.0f, 3},
+        {122, 0, 0.0f, 3.0f, -1},   {122, 0, 19.0f, 24.0f, -1},  {122, 0, 40.0f, 999.0f, -1},
+        {122, 66, 0.0f, 3.0f, -1},  {122, 66, 19.0f, 24.0f, -1}, {122, 66, 40.0f, 999.0f, -1},
+        {122, 0, 0.0f, 3.0f},       {122, 0, 20.0f, 999.0f},     {122, 0, 0.0f, 24.0f, 1},
+        {122, 0, 0.0f, 999.0f, 1},  {122, 66, 0.0f, 3.0f},       {122, 66, 20.0f, 999.0f},
+        {122, 66, 0.0f, 24.0f, 1},  {122, 66, 41.0f, 999.0f, 1}, {-1},
+    };
     static float g_unk0064d554 = 45.0f;
     static float g_unk0064d558 = 88.0f;
     extern int g_unk037060b8;
     extern unsigned char g_unk00643a86;
     static float g_unk0066ac04 = 0.0f;
-    extern unsigned int g_unk006463d4;
-    extern unsigned int g_unk0064d514;
     int TerrainPlatId(void);
     float g_unk0066abd4 = 0.0f;
     extern int BonusWinner;
@@ -283,14 +289,198 @@ extern "C" {
     float g_unk0064cef0 = 0.1f;
     float g_unk0064cef4 = 0.01f;
     float g_unk0064cef8 = 0.1f;
+    BLADE BladeTab[4] = {
+        {33, 511, 0, 56, 62, {255, 31}},
+        {35, 509, 1, 57, 63, {30, 191, 15}},
+        {37, 513, 2, 58, 64, {0, 191, 255}},
+        {39, 515, 3, 59, 65, {200, 0, 255}},
+    };
+    static CHARACTER_CONTEXT_INFO PCContextInfoTable[70] = {
+        {0},     {0},    {0x15},  {0x15},  {0x15}, {0x15},  {0x10}, {0x13}, {0x13}, {0x222}, {0x11},  {0x11},  {0x31}, {0x10},
+        {0x11},  {0x11}, {0xb3},  {0x10},  {0x30}, {0x8},   {0x12}, {0x30}, {0x11}, {0x31},  {0x10},  {0x31},  {0x10}, {0x15},
+        {0x33},  {0x2},  {0x31},  {0x2},   {0xb},  {0x10},  {0x11}, {0x9},  {0x8},  {0x113}, {0x113}, {0x92},  {0x32}, {0x30},
+        {0x10},  {0xb4}, {0x190}, {0x110}, {0},    {0x10},  {0x33}, {0x13}, {0x33}, {0x10},  {0x13},  {0x30},  {0},    {0x30},
+        {0x190}, {0x10}, {0x33},  {0x33},  {0x33}, {0x190}, {0xb0}, {0x30}, {0x33}, {0x33},  {0x33},  {0x100}, {0x33}, {0x31},
+    };
+    CHARACTER_CONTEXT_INFO *CInfo = &PCContextInfoTable[1];
+}
+
+/* the names of the actions */
+char *g_unk0064cfd0[142] = {"walk",
+                            "idle",
+                            "fire",
+                            "run",
+                            "tiptoe",
+                            "fall",
+                            "jump",
+                            "land",
+                            "idle4",
+                            "jump2",
+                            "land2",
+                            "force",
+                            "flip",
+                            "flipland",
+                            "jump3",
+                            "idle2",
+                            "weaponin",
+                            "weaponout",
+                            "combojump",
+                            "comboland",
+                            "idle3",
+                            "land3",
+                            "shoot",
+                            "run2",
+                            "interface",
+                            "weaponidle",
+                            "block1",
+                            "block2",
+                            "block3",
+                            "run3",
+                            "crawl",
+                            "lunge",
+                            "lungeland",
+                            "slam",
+                            "slamland",
+                            "open",
+                            "hover",
+                            "fly",
+                            "left",
+                            "force2",
+                            "fall2",
+                            "weaponback",
+                            "up",
+                            "pushed",
+                            "in",
+                            "out",
+                            "combo1_1a",
+                            "combo1_1b",
+                            "combo1_2a",
+                            "combo1_2b",
+                            "combo1_3a",
+                            "combo1_3b",
+                            "combo1_3c",
+                            "combo1_3d",
+                            "combo2_1a",
+                            "combo2_1b",
+                            "combo2_2a",
+                            "combo2_2b",
+                            "combo2_3a",
+                            "combo2_3b",
+                            "combo2_3c",
+                            "combo2_3d",
+                            "shoot2",
+                            "takehit",
+                            "takehit2",
+                            "tiptoe2",
+                            "walk2",
+                            "deactivated",
+                            "deactivated2",
+                            "deactivated3",
+                            "deactivated4",
+                            "interface2",
+                            "interface3",
+                            "interface4",
+                            "hoverup",
+                            "hoverdown",
+                            "land4",
+                            "fall3",
+                            "fall4",
+                            "fire2",
+                            "eat",
+                            "right",
+                            "walkbackwards",
+                            "punch",
+                            "push",
+                            "choked",
+                            "zapped",
+                            "punch2",
+                            "punch3",
+                            "lungefire",
+                            "forwards",
+                            "fallland",
+                            "shootleft",
+                            "shootright",
+                            "shootback",
+                            "pulllever",
+                            "helmeton",
+                            "build",
+                            "idle5",
+                            "idle6",
+                            "idle7",
+                            "idle8",
+                            "attack",
+                            "throw",
+                            "pickup",
+                            "drop",
+                            "grabbed",
+                            "attacked",
+                            "slide",
+                            "communicate",
+                            "ride",
+                            "helmeton2",
+                            "throw2",
+                            "throw3",
+                            "ride_bantha",
+                            "ride_dewback",
+                            "ride_landspeeder",
+                            "ride_tauntaun",
+                            "ride_speederbike",
+                            "ride_heavyrepeatingcannon",
+                            "extra_tiptoe",
+                            "extra_walk",
+                            "extra_run",
+                            "extra_fall",
+                            "extra_idle",
+                            "extra_weaponidle",
+                            "extra_backflip",
+                            "extra_jump",
+                            "extra_jump2",
+                            "extra_land",
+                            "extra_land2",
+                            "extra_lunge",
+                            "extra_lungeland",
+                            "extra_weaponin",
+                            "extra_weaponout",
+                            "activate",
+                            "deactivate",
+                            "walk3",
+                            "rideluke",
+                            "rideluke_running",
+                            "splat",
+                            "ride_troopercannon"};
+ACTIONALIAS g_unk0064d208[19] = {
+    {"run1", 3},
+    {"idle1", 1},
+    {"interface1", 24},
+    {"deactivated1", 67},
+    {"fall1", 5},
+    {"fire1", 2},
+    {"force1", 11},
+    {"walk1"},
+    {"tiptoe1", 4},
+    {"jump1", 6},
+    {"land1", 7},
+    {"shoot1", 22},
+    {"block", 26},
+    {"takehit1", 63},
+    {"punch1", 83},
+    {"trooperaccess", 71},
+    {"throw1", 103},
+    {"hunteraccess", 72},
+    {0},
+};
+
+extern "C" {
     static float g_unk0064d540 = 50.0f;
     extern int Done_AnyBHHatThrow;
     extern int Done_AnyTorpedo;
     static float g_unk0064d518 = 4.0f;
     static float g_unk0064d51c = 3.0f;
-    extern float g_unk0064d520;
-    extern float g_unk0064d524;
-    extern float g_unk0064d528;
+    float g_unk0064d520 = 0.8f;
+    float g_unk0064d524 = 1.2f;
+    float g_unk0064d528 = 0.4f;
+    float FORCEGLOWSPRITESCALE = 1.125f;
+    float FORCEGLOWHOLD = 0.333f;
     int lightning_type = 0;
     float lightning_sizew[2] = {0.02f, 0.02f};
     float lightning_sizel[2] = {0.1f, 0.1f};
@@ -299,6 +489,11 @@ extern "C" {
     unsigned int lightning_col[2] = {0xff808040, 0xff808040};
     float GameDeflectPartGravity = -2.5f;
     float GameDeflectPartSpeed = 5.0f;
+    float g_unk0064cec8 = -0.5f;
+    float g_unk0064cecc = 1.0f;
+    float g_unk0064ced0 = -1.25f;
+    float g_unk0064ced4 = 2.5f;
+    float g_unk0064cedc = 0.1f;
     extern ADDPART Default_ADDPART;
     extern int Done_AnyLever;
     extern int Done_AnyDroidPanel;
@@ -306,11 +501,12 @@ extern "C" {
     extern int Done_AnyStormTrooperPanel;
     extern int Done_AnyBountyHunterPanel;
 
-    extern i16 NarrowSockException;
-    extern float g_unk0063c13c;
     static int IDLESPEEDINNARROWSOCKSONLY = 0;
     float TURNTIME = 1.0f;
     static float g_unk0064d4b4 = 0.95f;
+    float g_unk0064d4c8 = 1.5f;
+    float g_unk0064d4cc = 0.9f;
+    float g_unk0064d4d0 = 0.5f;
 
     static int FindTeleport_Direction = 0;
     extern int Done_AnyTeleport;
@@ -321,6 +517,7 @@ extern "C" {
     extern float AreaPickupScale;
     extern int Level;
     static float testlimit = 0.0017453294f;
+    float g_unk0064d564 = 2.0f;
     void Move_BEAST(GAMEOBJECT *object);
     extern int Done_ATATTakeOver;
     extern int Done_AnyGrabberTakeOver;
@@ -329,9 +526,6 @@ extern "C" {
     extern int Done_AnyGetOut;
     extern int MiniCutCam;
     static float g_unk0064d504 = 0.75f;
-    extern float g_unk0064d4c8;
-    extern float g_unk0064d4cc;
-    extern float g_unk0064d4d0;
     extern float g_unk0389f460;
     void PlayDieSfx(GAMEOBJECT *object);
     extern int CUTSKIPLOCK;
@@ -915,7 +1109,7 @@ extern "C" float GetVehicleSpeedMul(GAMEOBJECT *object, float speed) {
         object->player.character_context == CONTEXT_ROLL) {
         speed = object->character_data->game_character->run_speed;
     } else if (object->player_controlled && object->player.in_narrow_socket && WORLD->level_idx == 54 &&
-               object->sock_index == NarrowSockException && object->sock_position.distance < g_unk0063c13c) {
+               object->sock_index == g_unk0063c138[0].sock && object->sock_position.distance < g_unk0063c138[0].start) {
         speed = (speed - object->character_data->game_character->idle_speed) /
                 (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed);
         if (speed < 0.0f) {
@@ -1028,7 +1222,7 @@ extern "C" void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                        object->player.character_context != 24 && !AnimPlaying(&object->anim_packet, 12, 1, 1) &&
                        !AnimPlaying(&object->anim_packet, 6, 1, 1)) {
                 if (object->player.in_narrow_socket && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && WORLD->level_idx == 54 &&
-                    object->sock_index == NarrowSockException && object->sock_position.distance < g_unk0063c13c) {
+                    object->sock_index == g_unk0063c138[0].sock && object->sock_position.distance < g_unk0063c138[0].start) {
                     turn_scale = 0.5f;
                 } else if (object->player.in_narrow_socket &&
                            (WORLD->level_idx == 156 || WORLD->level_idx == 157 || WORLD->level_idx == 158)) {
@@ -1189,8 +1383,8 @@ extern "C" void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                         speed = 0.0f;
                         if ((!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) &&
                             (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                            if (object->player.in_narrow_socket && WORLD->level_idx == 54 && object->sock_index == NarrowSockException &&
-                                object->sock_position.distance < g_unk0063c13c) {
+                            if (object->player.in_narrow_socket && WORLD->level_idx == 54 && object->sock_index == g_unk0063c138[0].sock &&
+                                object->sock_position.distance < g_unk0063c138[0].start) {
                                 speed = (config->run_speed * 0.5f) / config->run_speed;
                             } else {
                                 speed = config->idle_speed / config->run_speed;
@@ -1203,7 +1397,7 @@ extern "C" void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
             }
             speed = object->character_data->game_character->run_speed * object->player.speed_boost;
             if (object->player_controlled && object->player.in_narrow_socket && WORLD->level_idx == 54 &&
-                object->sock_index == NarrowSockException && object->sock_position.distance < g_unk0063c13c) {
+                object->sock_index == g_unk0063c138[0].sock && object->sock_position.distance < g_unk0063c138[0].start) {
                 speed += speed;
             } else if (object->player_controlled && (WORLD->level_idx == 156 || WORLD->level_idx == 157 || WORLD->level_idx == 158)) {
                 speed = (getCollision_SlowDownMul(object) * 1.5f) * speed;
@@ -2822,7 +3016,7 @@ static GAMEOBJECT *FUN_0048ee40(GAMEOBJECT *object, float range, int cone) {
     return opponent;
 }
 
-GIZFORCE *ForceOpponent(GAMEOBJECT *object, float range, float reach, int how) {
+static GIZFORCE *ForceOpponent(GAMEOBJECT *object, float range, float reach, int how) {
     GIZFORCE *force = WORLD->forces;
     GIZFORCE *found = NULL;
     NUVEC offset;
@@ -5774,75 +5968,13 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
     } else {
         kind = 0;
     }
+    force = NULL;
     switch (kind) {
         default:
             force = (GIZFORCE *)glow;
             matrix = NuSpecialGetDrawMtx(&force->special);
             NuSpecialGetBounds(&force->special, &minimum, &maximum);
             origin = (NUVEC *)&matrix->_30;
-            if (force != NULL && force->config->type == 1) {
-                group_centre.x = 0.0f;
-                group_centre.y = 0.0f;
-                group_centre.z = 0.0f;
-
-                group_minimum.x = 10000.0f;
-                group_minimum.y = 10000.0f;
-                group_minimum.z = 10000.0f;
-                group_maximum.x = -10000.0f;
-                group_maximum.y = -10000.0f;
-                group_maximum.z = -10000.0f;
-                count = WORLD->force_groups[force->config->group_index].count;
-                for (i = 0; i < count; i++) {
-                    member = WORLD->force_groups[force->config->group_index].forces[i];
-                    if ((member->config->flags & 9) && !(member->config->flags & 0x800)) {
-                        float member_radius;
-                        member_matrix = NuSpecialGetDrawMtx(&member->special);
-                        NuSpecialGetRadius(&member->special, (NUVEC *)&position, &member_radius);
-                        member_radius *= 0.75f;
-                        position.w = 1.0f;
-                        NuVec4MtxTransformH(&position, &position, member_matrix);
-                        minimum.x = position.x - member_radius;
-                        if (minimum.x < group_minimum.x) {
-                            group_minimum.x = minimum.x;
-                        }
-                        maximum.x = position.x + member_radius;
-                        if (maximum.x > group_maximum.x) {
-                            group_maximum.x = maximum.x;
-                        }
-                        minimum.y = position.y - member_radius;
-                        if (minimum.y < group_minimum.y) {
-                            group_minimum.y = minimum.y;
-                        }
-                        maximum.y = position.y + member_radius;
-                        if (maximum.y > group_maximum.y) {
-                            group_maximum.y = maximum.y;
-                        }
-                        minimum.z = position.z - member_radius;
-                        if (minimum.z < group_minimum.z) {
-                            group_minimum.z = minimum.z;
-                        }
-                        maximum.z = position.z + member_radius;
-                        if (maximum.z > group_maximum.z) {
-                            group_maximum.z = maximum.z;
-                        }
-                        if (member->config->flags & 0x200) {
-                            absolute = 1;
-                        }
-                    }
-                }
-                if (absolute == 1) {
-                    origin = &group_centre;
-                    group_centre.x = (group_maximum.x + group_minimum.x) * 0.5f;
-                    group_centre.y = (group_maximum.y + group_minimum.y) * 0.5f;
-                    group_centre.z = (group_maximum.z + group_minimum.z) * 0.5f;
-                    minimum.x = group_minimum.x - group_centre.x;
-                    minimum.y = group_minimum.y - group_centre.y;
-                    minimum.z = group_minimum.z - group_centre.z;
-                    maximum.x = group_maximum.x - group_centre.x;
-                    maximum.y = group_maximum.y - group_centre.y;
-                    maximum.z = group_maximum.z - group_centre.z;
-                }
-            }
             break;
         case 2:
             NuVecSub(&minimum, &((PART *)glow)->min, (NUVEC *)&((PART *)glow)->mtx._30);
@@ -5850,12 +5982,76 @@ extern "C" void ForceGlowCentreAndRadius(void *glow, GAMEOBJECT *object, NUVEC *
             origin = (NUVEC *)&((PART *)glow)->mtx._30;
             matrix = NULL;
             break;
+
         case 1:
             NuVecSub(&minimum, &((GAMEOBJECT *)glow)->collision_min, &((GAMEOBJECT *)glow)->collision_position);
             NuVecSub(&maximum, &((GAMEOBJECT *)glow)->collision_max, &((GAMEOBJECT *)glow)->collision_position);
             origin = &((GAMEOBJECT *)glow)->collision_position;
             matrix = NULL;
             break;
+    }
+    if (force != NULL && force->config->type == 1) {
+        group_centre.x = 0.0f;
+        group_centre.y = 0.0f;
+        group_centre.z = 0.0f;
+
+        group_minimum.x = 10000.0f;
+        group_minimum.y = 10000.0f;
+        group_minimum.z = 10000.0f;
+        group_maximum.x = -10000.0f;
+        group_maximum.y = -10000.0f;
+        group_maximum.z = -10000.0f;
+        count = WORLD->force_groups[force->config->group_index].count;
+        for (i = 0; i < count; i++) {
+            member = WORLD->force_groups[force->config->group_index].forces[i];
+            if ((member->config->flags & 9) && !(member->config->flags & 0x800)) {
+                float member_radius;
+                member_matrix = NuSpecialGetDrawMtx(&member->special);
+                NuSpecialGetRadius(&member->special, (NUVEC *)&position, &member_radius);
+                member_radius *= 0.75f;
+                position.w = 1.0f;
+                NuVec4MtxTransformH(&position, &position, member_matrix);
+                minimum.x = position.x - member_radius;
+                if (minimum.x < group_minimum.x) {
+                    group_minimum.x = minimum.x;
+                }
+                maximum.x = position.x + member_radius;
+                if (maximum.x > group_maximum.x) {
+                    group_maximum.x = maximum.x;
+                }
+                minimum.y = position.y - member_radius;
+                if (minimum.y < group_minimum.y) {
+                    group_minimum.y = minimum.y;
+                }
+                maximum.y = position.y + member_radius;
+                if (maximum.y > group_maximum.y) {
+                    group_maximum.y = maximum.y;
+                }
+                minimum.z = position.z - member_radius;
+                if (minimum.z < group_minimum.z) {
+                    group_minimum.z = minimum.z;
+                }
+                maximum.z = position.z + member_radius;
+                if (maximum.z > group_maximum.z) {
+                    group_maximum.z = maximum.z;
+                }
+                if (member->config->flags & 0x200) {
+                    absolute = 1;
+                }
+            }
+        }
+        if (absolute == 1) {
+            origin = &group_centre;
+            group_centre.x = (group_maximum.x + group_minimum.x) * 0.5f;
+            group_centre.y = (group_maximum.y + group_minimum.y) * 0.5f;
+            group_centre.z = (group_maximum.z + group_minimum.z) * 0.5f;
+            minimum.x = group_minimum.x - group_centre.x;
+            minimum.y = group_minimum.y - group_centre.y;
+            minimum.z = group_minimum.z - group_centre.z;
+            maximum.x = group_maximum.x - group_centre.x;
+            maximum.y = group_maximum.y - group_centre.y;
+            maximum.z = group_maximum.z - group_centre.z;
+        }
     }
     x = maximum.x - minimum.x;
     y = maximum.y - minimum.y;
@@ -8030,66 +8226,63 @@ extern "C" void TagCheck(GAMEOBJECT *object) {
                 object->player.hud_icon_timer = 2.0f;
             }
         } else if (object->player.pad->buttons_pressed & 0x10) {
-            if (CUTCAM) {
+            other = NULL;
+            if (CUTSKIPLOCK) {
                 object->player.hud_icon_timer = 2.0f;
                 object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
-            } else {
-                other = NULL;
-                if (WORLD->level_idx != 176) {
-                    if (object->player.character_context == CHARACTER_CONTEXT_NONE ||
-                        object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED ||
-                        (CInfo[object->player.character_context].flags & 4)) {
-                        object->player.tag_player_index = FUN_0049c600(object);
-                    } else {
-                        object->player.tag_player_index = -1;
-                    }
-                    if (object->player.tag_player_index >= 0) {
-                        other = Player[object->player.tag_player_index];
-                    }
+            } else if (WORLD->level_idx != 176) {
+                if (object->player.character_context == CHARACTER_CONTEXT_NONE ||
+                    object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED ||
+                    (CInfo[object->player.character_context].flags & 4)) {
+                    object->player.tag_player_index = FUN_0049c600(object);
                 } else {
-                    if (object->player.character_context == CHARACTER_CONTEXT_NONE || (CInfo[object->player.character_context].flags & 4)) {
-                        other = FUN_0049c730(object);
-                        if (other != NULL && (other->id == 164 || other->id == 197)) {
-                            PlaySfx("MenuNoEntry", &object->collision_position);
-                            NewRumble(object->player.pad->bound_pad, 0.5f);
-                            if (AIScriptSetBaseScriptStateByName(&other->ai_packet.processor, "MapRunAway")) {
-                                AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)other, &other->ai_packet, &other->ai_packet.processor,
-                                                FRAMETIME);
-                            }
-                            other = NULL;
+                    object->player.tag_player_index = -1;
+                }
+                if (object->player.tag_player_index >= 0) {
+                    other = Player[object->player.tag_player_index];
+                }
+            } else {
+                if (object->player.character_context == CHARACTER_CONTEXT_NONE || (CInfo[object->player.character_context].flags & 4)) {
+                    other = FUN_0049c730(object);
+                    if (other != NULL && (other->id == 164 || other->id == 197)) {
+                        PlaySfx("MenuNoEntry", &object->collision_position);
+                        NewRumble(object->player.pad->bound_pad, 0.5f);
+                        if (AIScriptSetBaseScriptStateByName(&other->ai_packet.processor, "MapRunAway")) {
+                            AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)other, &other->ai_packet, &other->ai_packet.processor, FRAMETIME);
                         }
+                        other = NULL;
                     }
                 }
-                if (other != NULL) {
-                    if (other->flags_ef0 & 0x40000000) {
-                        TakeOver2GetIn(other, object);
-                    } else if (object->player_controlled && other->player_controlled) {
-                        if (player_tag_timer > 0.0f && player_tag_to == object && player_tag_from == other) {
-                            do_player_tag = 1;
-                        } else {
-                            player_tag_timer = 1.0f;
-                            player_tag_from = object;
-                            player_tag_to = other;
-                        }
-                    } else if (TagCode(object, other, 0)) {
-                        PlaySfx("SwChar", &object->collision_position);
-                        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-                        if (Player[1] != NULL) {
-                            second = Player[1]->id;
-                        } else {
-                            second = -1;
-                        }
-                        if (Player[0] != NULL) {
-                            first = Player[0]->id;
-                        } else {
-                            first = -1;
-                        }
-                        RememberPlayerIDs(0, first, second);
-                        NewTransfer(object, other);
+            }
+            if (other != NULL) {
+                if (other->flags_ef0 & 0x40000000) {
+                    TakeOver2GetIn(other, object);
+                } else if (object->player_controlled && other->player_controlled) {
+                    if (player_tag_timer > 0.0f && player_tag_to == object && player_tag_from == other) {
+                        do_player_tag = 1;
+                    } else {
+                        player_tag_to = other;
+                        player_tag_from = object;
+                        player_tag_timer = 1.0f;
                     }
-                } else if (object->player.takeover_source == NULL) {
-                    object->player.hud_icon_timer = 2.0f;
+                } else if (TagCode(object, other, 0)) {
+                    PlaySfx("SwChar", &object->collision_position);
+                    GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+                    if (Player[1] != NULL) {
+                        second = Player[1]->id;
+                    } else {
+                        second = -1;
+                    }
+                    if (Player[0] != NULL) {
+                        first = Player[0]->id;
+                    } else {
+                        first = -1;
+                    }
+                    RememberPlayerIDs(0, first, second);
+                    NewTransfer(object, other);
                 }
+            } else if (object->player.takeover_source == NULL) {
+                object->player.hud_icon_timer = 2.0f;
             }
         }
     }
@@ -10486,7 +10679,7 @@ static void JumpCode(GAMEOBJECT *object, int pressed, int held, unsigned int kin
             for (i = 0; i < count; i++) {
                 NUVEC position;
                 amount = qrand();
-                amount *= 1.0f / 65535.0f;
+                amount = (amount * (1.0f / 65535.0f));
                 position.x = (end.x - start.x) * amount + start.x;
                 position.y = (end.y - start.y) * amount + start.y;
                 position.z = (end.z - start.z) * amount + start.z;
@@ -10987,7 +11180,7 @@ static void ForceCode(GAMEOBJECT *object, int pressed, int held, int jedi) {
             }
             if (object->player.gizforce_target != NULL &&
                 (((object->character_data->model_flags & CHARACTER_MODEL_JEDI) && object->player.gizforce_target->config->light_side) ||
-                 ((object->character_data->model_flags & g_unk006463d4) == g_unk006463d4 &&
+                 ((object->character_data->model_flags & CharCategory[1].model_flags) == CharCategory[1].model_flags &&
                   (object->player.gizforce_target->config->flags & 9)))) {
                 stacked = FORCE_IS_STACK(object->player.gizforce_target);
                 if (stacked) {

@@ -63,10 +63,10 @@ static RTLSET *curr_set;
 /* The debug view of the last light index used. */
 static RTLINDEX *dbg_rtlindex;
 
-/* How far the specular direction wobbles, and the wobble's time base. */
+/* How far the specular direction wobbles, and the wobble's time base (room for two; only the first is used). */
 float rtlwob = 0.05f;
 
-u16 rtltimer1;
+u16 rtltimer1[2];
 
 /* The light editor. */
 float edrtl_text_scale = 1.0f;
@@ -104,6 +104,7 @@ static float camscale_factor = 0.1f;
 static float min_r = 1.0f;
 
 static float def_fr = 2.0f;
+char *tempenv[3] = {"foo", "bar", NULL};
 
 /* The help text shown for each control layout and mode. */
 static char *help_txt[2][6] = {
@@ -651,7 +652,6 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
     float max_z;
     float rng_x;
     float rng_z;
-    int cnt;
     char *bucket;
     int z;
     int rtl_ix;
@@ -682,15 +682,24 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
     if (rng_x <= 0.0f || rng_z <= 0.0f) {
         return;
     }
+
     if (rng_x > rng_z) {
         index->cnt_x = 16;
-        cnt = (int)(rng_z * 16.0f / rng_x);
-        index->cnt_z = MIN(16, cnt + 1);
+        z = (int)((rng_z * 16.0f) / rng_x);
+        z++;
+        if (z > 16) {
+            z = 16;
+        }
+        index->cnt_z = z;
         index->scale = 16.0f / rng_x;
     } else {
         index->cnt_z = 16;
-        cnt = (int)(rng_x * 16.0f / rng_z);
-        index->cnt_x = MIN(16, cnt + 1);
+        x = (int)((rng_x * 16.0f) / rng_z);
+        x++;
+        if (x > 16) {
+            x = 16;
+        }
+        index->cnt_x = x;
         index->scale = 16.0f / rng_z;
     }
     index->buckets = (unsigned char **)((ptr->intaddr + 3) & ~3);
@@ -706,14 +715,36 @@ void IndexLights(RTLSET *set, VARIPTR *ptr, VARIPTR end) {
             *bucket = 0;
             min_x = (float)x / index->scale - index->offset_x;
             max_x = (float)(x + 1) / index->scale - index->offset_x;
+            rtl = set->rtls;
             rtl_ix = 0;
-            for (rtl = set->rtls; rtl->type != RTL_INVALID; rtl++, rtl_ix++) {
-                if (rtl->type == RTL_CAMDIR || !(rtl->pos.x + rtl->fr < min_x || rtl->pos.x - rtl->fr > max_x ||
-                                                 rtl->pos.z + rtl->fr < min_z || rtl->pos.z - rtl->fr > max_z)) {
-                    bucket[0]++;
-                    bucket[bucket[0]] = rtl_ix;
-                    ptr->u8++;
+            while (rtl->type != RTL_INVALID) {
+                if (rtl->type != RTL_CAMDIR) {
+                    if (rtl->pos.x + rtl->fr < min_x) {
+                        rtl_ix++;
+                        rtl++;
+                        continue;
+                    }
+                    if (rtl->pos.x - rtl->fr > max_x) {
+                        rtl_ix++;
+                        rtl++;
+                        continue;
+                    }
+                    if (rtl->pos.z + rtl->fr < min_z) {
+                        rtl_ix++;
+                        rtl++;
+                        continue;
+                    }
+                    if (rtl->pos.z - rtl->fr > max_z) {
+                        rtl_ix++;
+                        rtl++;
+                        continue;
+                    }
                 }
+                bucket[0]++;
+                bucket[bucket[0]] = rtl_ix;
+                ptr->u8++;
+                rtl_ix++;
+                rtl++;
             }
         }
     }
@@ -1004,130 +1035,133 @@ void rtlSetSpecularValue(RTLDATA *data, float value) {
  * anti-lights are kept separately, and the shadow caster and specular direction are
  * accumulated. identity is -1 or an association id (bit 4 set: only lights that have an
  * assoc id). */
-static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identity) {
+static void rtlApplySetScaleLoop(RTLSET *set, RTLIDATA *l, NUVEC *pos, int identity) {
+    NUCOLOUR3 *hicol;
     int ident_exclusive;
     RTL *rtl;
-    char *bucket;
     float d;
-    float dy;
-    float dz;
-    float root_d;
     float i;
+    char *bucket = NULL;
     RTLINDEX *rtlindex;
+    int x;
+    int z;
+    float root_d;
     int bucket_ix;
-    int bix_x;
-    int bix_z;
-
-    bucket = NULL;
     l->specular_intensity = 0.0f;
     if (set != NULL) {
-        rtl = ((RTLSET *)set)->rtls;
-        rtlindex = (RTLINDEX *)((RTLSET *)set + 1);
+        rtl = set->rtls;
+        rtlindex = (RTLINDEX *)(set + 1);
         dbg_rtlindex = rtlindex;
         if (rtlindex->valid != 0 && pos != NULL) {
-            bix_x = (int)((pos->x + rtlindex->offset_x) * rtlindex->scale);
-            if (bix_x < rtlindex->cnt_x && bix_x >= 0) {
-                bix_z = (int)((pos->z + rtlindex->offset_z) * rtlindex->scale);
-                if (bix_z < rtlindex->cnt_z && bix_z >= 0) {
-                    bucket = (char *)rtlindex->buckets[bix_z * rtlindex->cnt_x + bix_x];
+            x = (int)((pos->x + rtlindex->offset_x) * rtlindex->scale);
+            if (x < rtlindex->cnt_x && x >= 0) {
+                z = (int)((pos->z + rtlindex->offset_z) * rtlindex->scale);
+                if (z < rtlindex->cnt_z && z >= 0) {
+                    bucket = rtlindex->buckets[x + rtlindex->cnt_x * z];
                     bucket_ix = 0;
-                    rtl = rtlNextLight(rtl, (RTLSET *)set, bucket, &bucket_ix);
+                    rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
                 }
             }
         }
     } else {
-        rtl = (RTL *)NuLstGetNext(rtl_dynamic_pool, NULL);
+        rtl = (RTL *)(NuLstGetNext(rtl_dynamic_pool, NULL));
     }
     if (identity < 0) {
         ident_exclusive = 0;
     } else {
         ident_exclusive = (identity & 0x10) != 0;
-        identity &= 0xf;
+        identity &= 15;
     }
-    while (rtl != NULL) {
-        if (rtl->type == RTL_INVALID) {
-            break;
-        }
-        if (rtl->prev_id != -1) {
-            rtl = rtlNextLight(rtl, (RTLSET *)set, bucket, &bucket_ix);
-            continue;
-        }
-        if (identity >= 0 && rtl->type != RTL_ANTILIGHT) {
-            if (((1 << identity) & rtl->exclude_id) != 0) {
-                rtl = rtlNextLight(rtl, (RTLSET *)set, bucket, &bucket_ix);
+    if (rtl != NULL) {
+        while (rtl != NULL) {
+            if (rtl->type == RTL_INVALID) {
+                break;
+            }
+            if (rtl->prev_id != -1) {
+                rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
                 continue;
             }
-            if ((rtl->assoc_id != 0 && rtl->type == RTL_CAMDIR && (identity == -1 || ((1 << identity) & rtl->assoc_id) == 0)) ||
-                (ident_exclusive && rtl->assoc_id == 0)) {
-                rtl = rtlNextLight(rtl, (RTLSET *)set, bucket, &bucket_ix);
-                continue;
+            if (identity >= 0 && rtl->type != RTL_ANTILIGHT) {
+                if ((1 << identity) & rtl->exclude_id) {
+                    rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
+                    continue;
+                }
+                if (rtl->assoc_id != 0 && rtl->type == RTL_CAMDIR && (identity == -1 || !((1 << identity) & rtl->assoc_id))) {
+                    rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
+                    continue;
+                }
+                if (ident_exclusive != 0 && rtl->assoc_id == 0) {
+                    rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
+                    continue;
+                }
             }
-        }
-        if (!rtl->disable_flag) {
-            switch (rtl->type) {
-                case RTL_AMBIENT:
-                    if (pos != NULL) {
-                        d = (pos->x - rtl->pos.x) * (pos->x - rtl->pos.x) + (pos->y - rtl->pos.y) * (pos->y - rtl->pos.y) +
-                            (pos->z - rtl->pos.z) * (pos->z - rtl->pos.z);
-                    } else {
-                        d = 0.0f;
-                    }
-                    if (d < rtl->fr * rtl->fr) {
-                        if (rtl->fr <= rtl->r) {
-                            i = 1.0f;
+            if (rtl == NULL || rtl->type == RTL_INVALID) {
+                break;
+            }
+            if (!rtl->disable_flag) {
+                switch (rtl->type) {
+                    case RTL_AMBIENT:
+                        if (pos != NULL) {
+                            d = (pos->x - rtl->pos.x) * (pos->x - rtl->pos.x) + (pos->y - rtl->pos.y) * (pos->y - rtl->pos.y) +
+                                (pos->z - rtl->pos.z) * (pos->z - rtl->pos.z);
                         } else {
-                            root_d = NuFsqrt(d);
-                            i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
-                            if (i == 0.0f) {
-                                break;
+                            d = 0.0f;
+                        }
+                        if (d < rtl->fr * rtl->fr) {
+                            if (rtl->fr <= rtl->r) {
+                                i = 1.0f;
+                            } else {
+                                root_d = NuFsqrt(d);
+                                i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
                             }
-                        }
-                        if (i >= l->amb_lgt_i[2]) {
-                            InsertLight(rtl, l, i);
-                        }
-                    }
-                    break;
-                case RTL_POINT:
-                case RTL_POINTFLICKER:
-                case RTL_DIRECTIONAL:
-                case RTL_POINTBLEND:
-                case RTL_JONFLICKER:
-                    if (pos != NULL) {
-                        dz = pos->z - rtl->pos.z;
-                        dy = pos->y - rtl->pos.y;
-                        d = pos->x - rtl->pos.x;
-                        d = (d * d + dy * dy) + dz * dz;
-                    } else {
-                        d = 0.0f;
-                    }
-                    if (d < rtl->fr * rtl->fr) {
-                        if (rtl->fr <= rtl->r) {
-                            i = 1.0f;
-                        } else {
-                            root_d = NuFsqrt(d);
-                            i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
-                        }
-                        if (i != 0.0f) {
-                            if (i >= l->lgt_i[2] && (rtl->hicol.r != 0.0f || rtl->hicol.g != 0.0f || rtl->hicol.b != 0.0f)) {
+                            if (i != 0.0f && i >= l->amb_lgt_i[2]) {
                                 InsertLight(rtl, l, i);
                             }
                         }
+                        break;
+                    case RTL_POINT:
+                    case RTL_POINTFLICKER:
+                    case RTL_DIRECTIONAL:
+                    case RTL_POINTBLEND:
+                    case RTL_JONFLICKER:
                         if (pos != NULL) {
-                            if (rtl->has_specular) {
-                                l->specular_dir.x += i * rtl->dir.x;
-                                l->specular_dir.y += i * rtl->dir.y;
-                                l->specular_dir.z += i * rtl->dir.z;
+                            {
+                                float dz;
+                                float dy;
+                                dz = pos->z - rtl->pos.z;
+                                dy = pos->y - rtl->pos.y;
+                                d = (pos->x - rtl->pos.x) * (pos->x - rtl->pos.x) + dy * dy + dz * dz;
+                            }
+                        } else {
+                            d = 0.0f;
+                        }
+                        if (d < rtl->fr * rtl->fr) {
+                            if (rtl->fr <= rtl->r) {
+                                i = 1.0f;
+                                hicol = &rtl->hicol;
+                            } else {
+                                root_d = NuFsqrt(d);
+                                i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
+                                hicol = &rtl->hicol;
+                            }
+                            if (i != 0.0f && i >= l->lgt_i[2] && (hicol->r != 0.0f || hicol->g != 0.0f || hicol->b != 0.0f)) {
+                                InsertLight(rtl, l, i);
+                            }
+                            if (pos != NULL && rtl->has_specular) {
+                                l->specular_dir.x += rtl->dir.x * i;
+                                l->specular_dir.y += rtl->dir.y * i;
+                                l->specular_dir.z += rtl->dir.z * i;
                                 l->specular_intensity += i;
                                 if (rtl->multiplier > 16.0f) {
                                     l->specular_dir.x += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_SIN_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
+                                                         NU_SIN_LUT(rtltimer1[0] * ((int)rtl->multiplier >> 4)) * rtlwob * i;
                                     l->specular_dir.y += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_COS_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
+                                                         NU_COS_LUT(rtltimer1[0] * ((int)rtl->multiplier >> 4)) * rtlwob * i;
                                     l->specular_dir.z += (float)((int)rtl->multiplier & 0xf) *
-                                                         NU_COS_LUT(((int)rtl->multiplier >> 4) * rtltimer1) * rtlwob * i;
+                                                         NU_COS_LUT(rtltimer1[0] * ((int)rtl->multiplier >> 4)) * rtlwob * i;
                                 }
                             }
-                            if (rtl->cast_shadow) {
+                            if (pos != NULL && rtl->cast_shadow) {
                                 if (rtl != l->shadow_rtl) {
                                     if (i != 0.0f && i > l->shadow_i) {
                                         l->shadow_rtl = rtl;
@@ -1150,43 +1184,39 @@ static void rtlApplySetScaleLoop(void *set, RTLIDATA *l, NUVEC *pos, int identit
                                     }
                                 }
                             }
+                        } else if (l->shadow_rtl == rtl) {
+                            l->shadow_i = 0.0000001f;
                         }
-                    } else if (l->shadow_rtl == rtl) {
-                        l->shadow_i = 1e-7f;
-                    }
-                    break;
-                case RTL_ANTILIGHT:
-                    if (pos != NULL) {
-                        d = (pos->x - rtl->pos.x) * (pos->x - rtl->pos.x) + (pos->y - rtl->pos.y) * (pos->y - rtl->pos.y) +
-                            (pos->z - rtl->pos.z) * (pos->z - rtl->pos.z);
-                        if (d < rtl->fr * rtl->fr) {
+                        break;
+                    case RTL_ANTILIGHT:
+                        if (pos != NULL &&
+                            (d = ((pos->x - rtl->pos.x) * (pos->x - rtl->pos.x) + (pos->y - rtl->pos.y) * (pos->y - rtl->pos.y) +
+                                  (pos->z - rtl->pos.z) * (pos->z - rtl->pos.z))) < rtl->fr * rtl->fr) {
                             if (rtl->fr <= rtl->r) {
                                 i = 1.0f;
                             } else {
                                 root_d = NuFsqrt(d);
                                 i = 1.0f - MAX(0.0f, MIN(1.0f, (root_d - rtl->r) / (rtl->fr - rtl->r)));
-                                if (i == 0.0f) {
-                                    break;
+                            }
+                            if (i != 0.0f) {
+                                if (l->antilight_cnt < 3) {
+                                    l->algt_ptr[l->antilight_cnt] = rtl;
+                                    l->algt_i[l->antilight_cnt] = i;
+                                    l->antilight_cnt++;
                                 }
                             }
-                            if (l->antilight_cnt < 3) {
-                                l->algt_ptr[l->antilight_cnt] = rtl;
-                                l->algt_i[l->antilight_cnt] = i;
-                                l->antilight_cnt++;
-                            }
                         }
-                    }
-                    break;
-                case RTL_CAMDIR:
-                    i = 2.0f;
-                    InsertLight(rtl, l, i);
-                    break;
+                        break;
+                    case RTL_CAMDIR:
+                        InsertLight(rtl, l, 2.0f);
+                        break;
+                }
             }
+            rtl = rtlNextLight(rtl, set, bucket, &bucket_ix);
         }
-        rtl = rtlNextLight(rtl, (RTLSET *)set, bucket, &bucket_ix);
-    }
-    if (l->specular_intensity != 0.0f) {
-        NuVecNorm(&l->specular_dir, &l->specular_dir);
+        if (l->specular_intensity != 0.0f) {
+            NuVecNorm(&l->specular_dir, &l->specular_dir);
+        }
     }
 }
 
@@ -1575,7 +1605,6 @@ static void cbDeleteNo(EDUIMENU *menu, EDUIITEM *item, unsigned int buttons) {
 /* Brings every menu item up to date with the selected light and fog. */
 static void RefreshUI(void) {
     int n;
-    float blur;
 
     NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
     NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
@@ -1681,10 +1710,9 @@ static void RefreshUI(void) {
         eduiItemSliderSetValEx(fogendpsp_item, curr_fog->psp_end, 0, 0);
         eduiItemSliderSetValEx(fogstart_item, curr_fog->start, 0, 0);
         eduiItemSliderSetValEx(fogend_item, curr_fog->end, 0, 0);
-        eduiItemSliderSetValEx(dof_fstop_item, (float)curr_fog->dof_fstop / 10.0f, 0, 0);
+        eduiItemSliderSetValEx(dof_fstop_item, ((float)curr_fog->dof_fstop) / 10.0f, 0, 0);
         eduiItemSliderSetValEx(hazedensity_item, (float)(curr_fog->haze >> 24), 0, 0);
-        blur = (float)curr_fog->blur;
-        eduiItemSliderSetValEx(blurdensity_item, blur * 0.0078125f, 0, 0);
+        eduiItemSliderSetValEx(blurdensity_item, ((float)curr_fog->blur) * 0.0078125f, 0, 0);
         fog_item->disabled = 0;
         fog_copy_item->disabled = 0;
     }
@@ -3583,7 +3611,7 @@ void edrtlRender(void) {
 }
 
 void rtlFrameUpdate(float frametime) {
-    rtltimer1 = (int)(rtltimer1adv * frametime + rtltimer1);
+    rtltimer1[0] = (int)(rtltimer1adv * frametime + rtltimer1[0]);
     NuTimeBarSlotReset(0, 6);
 }
 
@@ -4178,3 +4206,7 @@ int edrtlProc(float frametime, NUPAD *ctlpad) {
     }
     return 1;
 }
+
+EDREG edrtldesc = {
+    NULL,      NULL,       "Realtime Light Editor", edrtlInit, NuEmptyFolded, edrtlEnter, edrtlLeave, NULL, NULL, NULL, 0x2e6c7472,
+    edrtlProc, edrtlRender};

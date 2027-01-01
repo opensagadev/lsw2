@@ -34,6 +34,9 @@ int edbits_particle_char_page = 1;
 int edbits_particle_level_page = 2;
 
 int g_unk006511b8 = 1;
+/* Whether an editor is open; the game may point edbits_editor_enabled at its own. */
+static int edbits_local_editor_enabled;
+int *edbits_editor_enabled = &edbits_local_editor_enabled;
 int edbits_anim_page;
 
 EDUIATTR edblack = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
@@ -41,6 +44,9 @@ EDUIATTR edblack = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 EDUIATTR edgrey = {{0x80303030, 0x80303030}, {0x80808080, 0x80808080}};
 
 EDUIATTR eddarkred = {{0x80000050, 0x80ff0000}, {0x80808080, 0x80404040}};
+EDUIATTR edred = {{0x800000c0, 0x80ff0000}, {0x80808080, 0x80404040}};
+int edqseed = 12345;
+int edbitsSfxVol = 100;
 
 unsigned char object_switches[128];
 

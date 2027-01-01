@@ -492,6 +492,9 @@ void DeathStar2BattleFire_Init(WORLDINFO *world) {
     fireSpeedScale = 1.0f;
 }
 
+/* A random number from 0 to max. */
+#define RANDOM_FLOAT(max) ((NuFloatRand(&GAMERAND)) * (max))
+
 void DeathStar2BattleFire_Update(WORLDINFO *world) {
     u16 yaw = 0;
     u16 pitch = 0;
@@ -505,7 +508,7 @@ void DeathStar2BattleFire_Update(WORLDINFO *world) {
     int i;
     int no_hurt;
     FireDeltaPosition = Player[0]->character_data->game_character->run_speed * 1.25f;
-    choice = NuFloatRand(&GAMERAND) * 4.0f;
+    choice = RANDOM_FLOAT(4.0f);
     if (choice < 1.0f) {
         effect = 31;
     } else if (choice < 2.0f) {
@@ -515,7 +518,7 @@ void DeathStar2BattleFire_Update(WORLDINFO *world) {
     } else {
         effect = 34;
     }
-    PointAlongSpline(g_unk03707ac0, fireSplinePos.along + NuFloatRand(&GAMERAND) * 0.1f, &point, &yaw, &pitch, 0);
+    PointAlongSpline(g_unk03707ac0, fireSplinePos.along + RANDOM_FLOAT(0.1f), &point, &yaw, &pitch, 0);
     AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[effect].effect, &point, 90, FRAMETIME, qrand(), qrand(), 0);
     NuMtxSetIdentity(&matrix);
     PointAlongSpline(g_unk03707ac0, fireSplinePos.along, &point, &yaw, &pitch, 0);
@@ -567,7 +570,7 @@ void DeathStar2BattleFire_Update(WORLDINFO *world) {
     }
     MoveSplinePosition(&fireBackPos, -(FRAMETIME * FireDeltaPosition));
     if (NuFloatRand(&GAMERAND) > 0.95f) {
-        switch ((int)(NuFloatRand(&GAMERAND) * 3.0f)) {
+        switch ((int)RANDOM_FLOAT(3.0f)) {
             case 0:
                 PlaySfx("exp_asteroid", &fireSplinePos.position);
                 break;
@@ -674,7 +677,7 @@ GAMEOBJECT *GetATSTList(int *count) {
 extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
     GAMEOBJECT *list;
     GAMEOBJECT *object;
-    GAMEOBJECT *nearest;
+    GAMEOBJECT *nearest = NULL;
     float best = 1.0e9f;
     float squared;
     float x;
@@ -682,9 +685,9 @@ extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
     int count;
     int i;
     if (Level == 0x48) {
-        nearest = NULL;
         list = GetATSTList(&count);
         if (list != NULL) {
+            nearest = NULL;
             *distance = 1.0e9f;
             for (i = 0; i < count; i++) {
                 x = list[i].collision_position.x - team->position.x;
@@ -697,7 +700,6 @@ extern "C" GAMEOBJECT *NearestATST(MINITROOPERTEAM *team, float *distance) {
             }
         }
     } else {
-        nearest = NULL;
         *distance = 1.0e9f;
         object = Obj;
         for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {

@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nugobj.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nucore/numem.h"
 #include "nu2api/nu3d/numtl.h"
@@ -189,6 +190,7 @@ PC_GOBJ_REGISTRY_CHILD *FUN_0057b270(PC_GOBJ_REGISTRY_CHILD *source) {
 }
 
 void Unk_0057b2b0(void) {
+    NuError("Unhandled geom type!");
 }
 
 void FUN_0057b2c0(PC_GOBJ_REGISTRY_CHILD *geom) {
@@ -205,6 +207,8 @@ void *FUN_0057b2f0(PC_GOBJ_REGISTRY_CHILD *geom, int use_copy, unsigned int flag
     }
     if (geom->vertex_buffer != NULL) {
         data = FUN_005a7020(geom->vertex_buffer, flags);
+    } else {
+        NuError("NuGeomUnlockVB : Failed to lock vertex buffer!");
     }
     geom->locked_vertices = data + geom->base_vertex;
     return geom->locked_vertices;
@@ -215,9 +219,11 @@ void *FUN_0057b340(PC_GOBJ_REGISTRY_AUX *prim) {
 }
 
 void Unk_0057b350(void) {
+    NuError("weird func");
 }
 
 void Unk_0057b360(void) {
+    NuError("empty func");
 }
 
 void fun_00602ea0(struct PC_GOBJ_REGISTRY_CHILD *child, struct PC_GOBJ_REGISTRY_AUX *aux) {
@@ -284,6 +290,7 @@ int NuPCVertexSize(int vtxtype) {
         case 0x51:
             return 0x18;
     }
+    NuError("NuVtxStride: Unknown vertex type!");
     return 0;
 }
 

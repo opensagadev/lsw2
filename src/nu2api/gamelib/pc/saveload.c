@@ -3,8 +3,16 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nucore/nufile.h"
 #include "nu2api/gamelib/saveload.h"
+
+/* Nothing in the game reads these. */
+int g_unk0065d298 = -1;
+int g_unk0065d29c = 1;
+float g_unk0065d2a0[16] = {123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                           123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f};
+float g_unk0065d2e0[8] = {0.7265625f, 0.171875f, 0.75f, 0.20703125f, 0.75f, 0.171875f, 0.7734375f, 0.0087890625f};
 
 char *slotfolder(int index);
 char *fullslotname(int index);
@@ -12,6 +20,9 @@ char *fullcodename(int index);
 
 int saveload_status;
 
+int apisave_61716c = 2;
+int apisave_617170 = 2048;
+int apisave_617174 = 1;
 int saveload_autosave = -1;
 
 int saveload_savepresent;

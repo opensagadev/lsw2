@@ -49,6 +49,15 @@ static int ed_nearclip_at_cursor;
 
 static int cp_initialised;
 
+/* Nothing in the game reads these. */
+float g_unk006535e4 = 0.25f;
+EDUIATTR g_unk006535e8 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+float g_unk006535f8 = 0.1f;
+
+static EDUIATTR g_unk006535fc = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+static char *g_unk0065360c[3] = {"Circle", "Ellipse", "Rectangle"};
+static EDUIATTR g_unk00653618 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+
 /* The clipboard colour. */
 static float cp_clip_r = 0.5f;
 
@@ -393,14 +402,4 @@ void CastPart(PART *part, float time) {
             part->hit_tertype = -1;
         }
     }
-}
-
-void NuRndrUpdateCameraPlane(void) {
-    NUCAMERA cam;
-
-    NuCameraGet(&cam);
-    ed_camera_plane[0] = cam.mtx._20;
-    ed_camera_plane[1] = cam.mtx._21;
-    ed_camera_plane[2] = cam.mtx._22;
-    ed_camera_plane[3] = -(cam.mtx._32 * cam.mtx._22 + cam.mtx._31 * cam.mtx._21 + cam.mtx._30 * cam.mtx._20);
 }

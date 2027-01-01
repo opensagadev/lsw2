@@ -1,5 +1,6 @@
 // from matohero src/gameapi/edtools/edcam.c
 #include "gameapi/edtools/edcam.h"
+#include "gameapi/edtools/edui.h"
 
 #include "gameapi/edtools/edmain.h"
 #include "nu2api/numath/nufloat.h"
@@ -16,6 +17,13 @@ static __inline float EdCamFabs(float f) {
     *(int *)&result = *(int *)&f & 0x7fffffff;
     return result;
 }
+
+/* Nothing in the game reads these. */
+int g_unk00653628 = 16;
+float g_unk0065362c = 0.1f;
+float g_unk00653630 = 0.25f;
+EDUIATTR g_unk00653634 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+EDUIATTR g_unk00653644 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 static EDCAM gp_cam = {
     {0.0f, 0.0f, 0.0f},
@@ -49,6 +57,7 @@ static EDCAM gp_cam = {
 };
 
 static EDCAM *ed_cam = &gp_cam;
+static EDUIATTR g_unk006536e4 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
 
 int PadFlyMode;
 

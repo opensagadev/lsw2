@@ -42,6 +42,12 @@ extern "C" GIZTURRETSYS *CreateTurretSys(VARIPTR *buffer, VARIPTR *buffer_end, v
     return system;
 }
 
+extern "C" {
+    float g_unk0064f758 = 0.2f;
+    int g_unk0064f75c = 5461;
+    u16 g_unk0064f760 = 1024;
+}
+
 /* The character that a turret shoots at: the nearest one in front of it. */
 GAMEOBJECT *GetTurretTgt(GIZTURRET *turret, NUMTX *matrix) {
     GAMEOBJECT *best = NULL;

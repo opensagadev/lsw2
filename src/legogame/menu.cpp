@@ -69,8 +69,6 @@ extern "C" {
     extern CHARACTERDATA CDataList[];
     extern GAMESAVE AutoLoadGame;
     extern unsigned char PlayerActive[8];
-    extern float DEBUGMENUSCALE;
-    extern float NEWGAMEMENUY;
     extern OLDGAMESAVE Old_Game;
     extern char *characterbuffer_ptr;
     extern int characterbuffer_end;
@@ -126,16 +124,27 @@ extern "C" {
     extern int hub_from_superstory;
     extern int hub_from_mission;
     extern int SuperStoryEpisode;
-    extern int apisave_609eb8;  /* what a new game needs on the disc, in blocks */
-    extern int apisave_617170;  /* and what is free */
-    extern float g_unk0064ca2c; /* between the save games of a row */
+    extern int apisave_609eb8; /* what a new game needs on the disc, in blocks */
+    extern int apisave_617170; /* and what is free */
     extern float g_unk0066a95c;
-    extern float opts_sfx_wait;
     extern int opts_sfx_i;
     extern OPTIONSSAVE g_unk03710b24; /* Game.options_save */
     extern int g_unk033ac2d8;
     void DrawGameState(float x, float y, int highlight, int slot);
     void DrawSaveSlots(MENU *menu, float y);
+}
+
+extern "C" {
+    float g_unk0064c9e4 = 0.5f;
+    float DEBUGMENUSCALE = 0.8f;
+    float NEWGAMEMENUY = -0.5f;
+    int g_unk0064c9f0[15] = {16, 32, 32, 64, 64, 64, 128, 128, 128, 128, 16, 16, 16, 16, 16};
+    /* between the save games of a row */
+    float g_unk0064ca2c = 0.5f;
+    char *g_unk0064ca30 = "PickupCoinB";
+    float opts_sfx_wait = 1.5f;
+    int supportmenu[5] = {8, 12, 7, 9, 15};
+    int enablemenu[5] = {4, 1, 5, 3, 16};
 }
 
 void DrawGameState(float x, float y, int highlight, int slot) {
@@ -799,8 +808,6 @@ extern "C" {
     /* When the screen changed (getsysticks_c). */
     extern int pcmenutime;
     /* The features of the graphics menus: what each needs, what it switches, its texts off and on, and those shown. */
-    extern int supportmenu[5];
-    extern int enablemenu[5];
     extern char *(*menunames)[2];
     extern int gfxsettings[16];
     extern int skipgfx;
@@ -1496,6 +1503,9 @@ void MenuUpdateFreePlay(MENU *menu) {
     Map_UpdateFreePlaySelect();
 }
 
+void MenuInitFreePlay(MENU *menu) {
+}
+
 void MenuDrawFreePlay(MENU *menu) {
     if (!MenuStopDraw) {
         Map_DrawFreePlaySelect();
@@ -1764,4 +1774,36 @@ extern "C" void UpdateGameMenu(GAMEPAD *pad, int update_buttons) {
     if (menu_before != -1 && new_level != -1 && (gone_through_door_to_new_level == 0 || gone_through_door != 0)) {
         reset_area = 1;
     }
+}
+
+extern "C" {
+    MENUFNINFO g_unk0064ca60[27] = {
+        {0, NULL, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1},
+        {1, NULL, MenuDrawDemoBlurb, MenuUpdateDemoBlurb, NULL, -1, -1},
+        {2, MenuEnterNewGame, MenuDrawNewGame, MenuUpdateNewGame, NULL, -1, -1},
+        {3, NULL, MenuDrawPauseMain, MenuUpdatePauseMain, NULL, -1, -1},
+        {4, NULL, MenuDrawPauseRestart, MenuUpdatePauseRestart, NULL, -1, -1},
+        {5, MenuEnterOptions, MenuDrawOptions, MenuUpdateOptions, MenuExitOptions},
+        {6, NULL, MenuDrawExtras, MenuUpdateExtras},
+        {7, NULL, MenuDrawClues, MenuUpdateClues},
+        {8, NULL, MenuDrawPauseExit, MenuUpdatePauseExit, NULL, -1, -1},
+        {9, MenuInitMissions, MenuDrawMissions, MenuUpdateMissions, NULL, -1, -1},
+        {10, NULL, MenuDrawCustomise, MenuUpdateCustomise, NULL, -1, -1},
+        {11, NULL, MenuDrawShop, MenuUpdateShop, NULL, -1, -1},
+        {12, NULL, MenuDrawKit, MenuUpdateKit, NULL, -1, -1},
+        {13, MenuInitSelectMode, MenuDrawSelectMode, MenuUpdateSelectMode, NULL, -1, -1},
+        {14, MenuInitBonusMode, MenuDrawBonusMode, MenuUpdateBonusMode, NULL, -1, -1},
+        {15, MenuInitFreePlay, MenuDrawFreePlay, MenuUpdateFreePlay, NULL, -1, -1},
+        {16, NULL, MenuDrawCredits, MenuUpdateCredits, NULL, -1, -1},
+        {17, NULL, MenuDrawStatusScreen, MenuUpdateStatusScreen, NULL, -1, -1},
+        {18, NULL, MenuDrawBonusWin, MenuUpdateBonusComplete, NULL, -1, -1},
+        {19, NULL, MenuDrawBonusComplete, MenuUpdateBonusComplete, NULL, -1, -1},
+        {20, NULL, MenuDrawEndMission, MenuUpdateBonusComplete, NULL, -1, -1},
+        {21, NULL, MenuDrawPCVideo, MenuUpdatePCVideo, NULL, -1, -1},
+        {22, NULL, MenuDrawPCVideoOK, MenuUpdatePCVideoOK, NULL, -1, -1},
+        {23, NULL, MenuDrawPCgfx, MenuUpdatePCgfx, NULL, -1, -1},
+        {24, NULL, MenuDrawPCgfx2, MenuUpdatePCgfx3, NULL, -1, -1},
+        {25, NULL, MenuDrawPCgfx3, MenuUpdatePCgfx3, NULL, -1, -1},
+        {26, NULL, MenuDrawPCExit, MenuUpdatePCExit, NULL, -1, -1},
+    };
 }

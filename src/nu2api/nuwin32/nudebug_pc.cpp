@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/nudebug_pc.h"
 
 extern "C" {
@@ -18,6 +19,8 @@ extern HWND pc_hwnd;
 extern "C" {
     PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
 }
+
+static const char log_name[12] = "Log.txt";
 
 /* The line the printers write out, and the formatted message. */
 char PCNativeDebugOutputBuffer[2048];
@@ -66,7 +69,7 @@ void PC_NATIVE_DEBUG_STATE::Initialize(void) {
     current_header = &header;
     UpdateGeometry();
     if (write_log) {
-        sprintf(path, "Log.txt");
+        sprintf(path, log_name);
         log_file = NuFileOpen(path, NUFILE_WRITE);
         if (log_file == 0) {
             FUN_005b0c00("failed to create log file!!");

@@ -47,21 +47,12 @@ extern "C" {
     extern int Done_AnyBountyHunterPanel;
     extern GAMEOBJECT *CarWashHack;
     extern unsigned char g_unk03735f0c;
-    extern int g_unk0064d5b8;
-    extern float g_unk0064d5bc;
     int ActivePlayerInRange(NUVEC *position, float range, float *distance);
     void AddShoveObject(NUHSPECIAL *special, u16 platform);
     void Move_BEAST(GAMEOBJECT *object);
     void PlaySfx(char *name, NUVEC *pos);
     extern NUMTX g_unk03735d98;
     extern NUVEC g_unk03735dfc;
-    extern float g_unk0064d5b4;
-    extern float g_unk0064d5c0;
-    extern float g_unk0064d5c4;
-    extern float g_unk0064d5c8;
-    extern float g_unk0064d5cc;
-    extern float g_unk0064d5d0;
-    extern float g_unk0064d5d4;
     extern float g_unk0064e53c;
     extern unsigned char g_unk00643a4a;
     extern float g_unk0066ac18;
@@ -91,6 +82,18 @@ extern "C" {
     int ResetObjectAnim(NUHSPECIAL *special);
 }
 void EvalAnim2(NUHSPECIAL *special, float frame);
+
+extern "C" {
+    float g_unk0064d5b4 = 1.0f;
+    int g_unk0064d5b8 = -2184;
+    float g_unk0064d5bc = 0.1f;
+    float g_unk0064d5c0 = -0.3f;
+    float g_unk0064d5c4 = -0.1f;
+    float g_unk0064d5c8 = 74.0f;
+    float g_unk0064d5cc = 0.01f;
+    float g_unk0064d5d0 = 1.0f;
+    float g_unk0064d5d4 = 50.0f;
+}
 
 static __inline float ObstacleFabs(float value) {
     float result;

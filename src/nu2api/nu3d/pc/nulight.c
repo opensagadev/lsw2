@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nulight.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nulight.h"
 
 #include "nu2api/nu3d/nucamera.h"
@@ -54,6 +55,9 @@ int nulight_nfree = 8;
 int nulight_free = -1;
 
 int nulight_used = -1;
+float g_unk006562d8 = 24.0f;
+float g_unk006562dc = 24.0f;
+int NuLgtSeed = 12345;
 
 int g_unk03387e44;
 
@@ -93,6 +97,7 @@ static int fog_blur;
 static int fog_haze;
 
 static float fog_density = 0.015f;
+float g_unk006562c4 = -1.180104e-38f;
 
 void NuLightFogG(float fognear, float fogfar, unsigned int colour, int blur, int haze, int mode, float density) {
     fog_near = fognear;
@@ -724,6 +729,7 @@ void NuLgtArcLaser(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float s
 }
 
 void Unk_0056f7d0(void) {
+    NuError("Redundant function called");
 }
 
 extern i32 g_unk03388074;
@@ -838,6 +844,7 @@ void FUN_0056fa10(NUMTL *mtl, NUGEOM *geom, NUWATEREFFECT *effect) {
 }
 
 void Unk_0056fbb0(void) {
+    NuError("Redundant function called");
 }
 
 void NuWaterSpeed(float speed) {
@@ -845,6 +852,7 @@ void NuWaterSpeed(float speed) {
 }
 
 void Unk_0056fbe0(void) {
+    NuError("Redundant function called");
 }
 
 void NuWaterInit(void) {
@@ -906,6 +914,7 @@ void Unk_0056fc00(void) {
 }
 
 void Unk_0056fc10(void) {
+    NuError("Redundant function called");
 }
 
 void Unk_0056fc20(void) {

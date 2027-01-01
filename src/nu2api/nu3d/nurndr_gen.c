@@ -1,4 +1,6 @@
 // from matohero src/nu2api/nu3d/nurndr_gen.c
+#include "nu2api/nu3d/nulightparam.h"
+#include "nu2api/nu3d/nudlist.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/folded.h"
 #include "nu2api/numath/nufloat.h"

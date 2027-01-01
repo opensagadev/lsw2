@@ -13,6 +13,10 @@
 #include "gameapi/gamelib/NewTerrain.h"
 #include <string.h>
 
+ADDPART Default_ADDPART = {NULL, NULL,  NULL,  NULL, NULL, 0.1f, 0.1f, -5.0f, 0.75f,      NULL,         NULL, -1,   0,
+                           NULL, NULL,  NULL,  NULL, NULL, NULL, NULL, NULL,  NULL,       NULL,         -1,   NULL, -1,
+                           -1,   60.0f, 60.0f, -1,   -1,   -1,   NULL, -1,    2000000.0f, 0.016666668f, -1,   NULL, {1.0f, 1.0f, 1.0f},
+                           0.0f, 0,     0,     0,    0,    0,    0,    1.0f};
 int MAXPARTS = 32;
 
 int i_part = -1;
@@ -24,6 +28,8 @@ static float STOPBOUNCEMOMENTUM = 0.1f;
 float PARTSCALEUPTIME = 0.5f;
 
 unsigned int partseed = 0x5c0999;
+int g_unk0064f928 = -1;
+int g_unk0064f92c = -1;
 
 float partglobaltime;
 

@@ -34,6 +34,9 @@ int nufile_try_packed;
 int nufileloadbuffer_error;
 
 static int blkcnt = 1;
+int g_unk0065d304 = 1;
+int g_unk0065d308 = 16;
+char *g_unk0065d30c = "ioprp300.img";
 
 int nufile_lsn_allowed = 1;
 

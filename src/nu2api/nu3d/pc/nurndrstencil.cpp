@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nu3d/d3dx9_api.h"
 extern "C" {
@@ -819,6 +820,8 @@ extern "C" void PCRndrDrawItem(NURNDRITEM *item) {
     if (item->unknown_20->vb[0] != 0) {
         d3dSetStreamSource(0, (void *)item->unknown_20->vb[0], item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
                            NuPCVertexSize(item->unknown_20->vtxtype));
+    } else {
+        NuError("i don't have a vb");
     }
     if (item->unknown_20->ib != 0) {
         d3dSetIndices((void *)item->unknown_20->ib);
@@ -849,6 +852,8 @@ extern "C" void PCRndrDrawItem(NURNDRITEM *item) {
                 d3dDrawPrimitive(4, 0, item->unknown_20->nverts / 3);
             } else if (prim->primtype == 4 || prim->primtype == 5) {
                 d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);
+            } else {
+                NuError("unknwon vertex type");
             }
             effect->EndPass();
         }
@@ -880,6 +885,9 @@ extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
         effect->Begin(&passes, 1);
         for (i = 0; i < passes; i++) {
             effect->BeginPass(i);
+            if (prim->primtype < 4) {
+                NuError("unknwon vertex type");
+            }
             d3dDrawPrimitive(prim->primtype, 0, prim->primcount);
             effect->EndPass();
         }
@@ -1087,9 +1095,13 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
             d3dSetStreamSource(0, (void *)item->unknown_20->vb[0],
                                item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
                                NuPCVertexSize(item->unknown_20->vtxtype));
+        } else {
+            NuError("i don't have a vb");
         }
         if (item->unknown_20->ib != 0) {
             d3dSetIndices((void *)item->unknown_20->ib);
+        } else {
+            NuError("i don't have an ib");
         }
         if (item->unknown_20->nverts != 0) {
             effect = pc_effects[item->effect].effect;
@@ -1147,6 +1159,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
         d3dSetStreamSource(0, (void *)item->unknown_20->vbset->vb_24,
                            item->unknown_20->prim->vtxcount * NuPCVertexSize(GEOM_VTXTYPE(item->unknown_20)),
                            NuPCVertexSize(GEOM_VTXTYPE(item->unknown_20)));
+    } else {
+        NuError("i don't have a vb");
     }
     g = item->unknown_20;
     d3dSetStreamSource(1, (void *)g->vbset->vb[MORPH(item)->vb_a], NuPCVertexSize(1) * g->prim->vtxcount, NuPCVertexSize(1));
@@ -1156,6 +1170,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
     d3dSetStreamSource(3, (void *)g->vbset->vb_28, NuPCVertexSize(0x1000) * g->prim->vtxcount, NuPCVertexSize(0x1000));
     if (item->unknown_20->ib != 0) {
         d3dSetIndices((void *)item->unknown_20->ib);
+    } else {
+        NuError("i don't have an ib");
     }
     if (PCEffectBegin(item, NULL, NULL) != 2) {
         effect = pc_effects[item->effect].effect;
@@ -1187,6 +1203,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
             } else if (prim->primtype == 4 || prim->primtype == 5) {
                 d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex,
                                         NUGEOMVBSET_COUNT(item->unknown_20->vbset, n) - 2);
+            } else {
+                NuError("unknwon vertex type");
             }
             effect->EndPass();
         }
@@ -1491,21 +1509,24 @@ extern "C" void PCRndrBloom(float threshold) {
     float fx;
     float fy;
     float f;
+    double u;
+    double v;
     unsigned int pass;
+    int corner;
     int n;
     int i;
     int k;
 
-    effect = pc_effects[8].effect;
+    effect = pc_effects[91].effect;
     d3dSetVertexDeclaration(pc_bloom_vertex_declaration);
     effect->SetTechnique("TECHNIQUE_CHEAP_BLOOM");
     gaussian0b[0] = gaussian0b[1] = gaussian0b[2] = gaussian0b[3] = 1.0f / 6.0f;
     gaussian1b[0] = gaussian1b[1] = gaussian1b[2] = gaussian1b[3] = 1.0f / 3.0f;
     hipassb[0] = hipassb[1] = hipassb[2] = 0.0f;
     hipassb[3] = 1.0f;
-    pc_effects[8].SetVector(PCFX_GAUSSIAN0, gaussian0b);
-    pc_effects[8].SetVector(PCFX_GAUSSIAN1, gaussian1b);
-    pc_effects[8].SetVector(PCFX_HIPASS, hipassb);
+    pc_effects[91].SetVector(PCFX_GAUSSIAN0, gaussian0b);
+    pc_effects[91].SetVector(PCFX_GAUSSIAN1, gaussian1b);
+    pc_effects[91].SetVector(PCFX_HIPASS, hipassb);
     d3dSetRenderState(0x89, 0);
     d3dSetRenderState(8, 3);
     d3dSetRenderState(15, 0);
@@ -1526,8 +1547,8 @@ extern "C" void PCRndrBloom(float threshold) {
         if (i == 0) {
             hipass[0] = hipass[1] = hipass[2] = threshold;
             hipass[3] = 0.0f;
-            f = 1.0f;
-        } else if (i == 1) {
+        }
+        if (i == 1) {
             if (threshold > 0.0f && threshold < 1.0f) {
                 f = 1.0f / (1.0f - threshold);
             }
@@ -1537,9 +1558,9 @@ extern "C" void PCRndrBloom(float threshold) {
         }
         gaussian0[0] = gaussian0[1] = gaussian0[2] = gaussian0[3] = (1.0f / 6.0f) * (f * weights[i]);
         gaussian1[0] = gaussian1[1] = gaussian1[2] = gaussian1[3] = (f * weights[i]) * (1.0f / 3.0f);
-        pc_effects[8].SetVector(PCFX_GAUSSIAN0, gaussian0);
-        pc_effects[8].SetVector(PCFX_GAUSSIAN1, gaussian1);
-        pc_effects[8].SetVector(PCFX_HIPASS, hipass);
+        pc_effects[91].SetVector(PCFX_GAUSSIAN0, gaussian0);
+        pc_effects[91].SetVector(PCFX_GAUSSIAN1, gaussian1);
+        pc_effects[91].SetVector(PCFX_HIPASS, hipass);
         verts[0].x = -1.0f;
         verts[0].y = 1.0f;
         verts[0].z = 1.0f;
@@ -1567,8 +1588,7 @@ extern "C" void PCRndrBloom(float threshold) {
         fx += fx;
         fy = (1.0f / (512.0f / (float)n)) * pc_bloom_scale[0];
         fy += fy;
-        k = 0;
-        while (k < 4) {
+        for (k = 0, corner = 0; k < 4; k++, corner++) {
             if (i < 4) {
                 if (i % 2 == 0) {
                     ox = fx * pc_bloom_offsets_h[k][1];
@@ -1578,15 +1598,17 @@ extern "C" void PCRndrBloom(float threshold) {
                     oy = fy * pc_bloom_offsets_v[k][2];
                 }
             }
-            verts[0].uv[k][0] = ox;
-            verts[0].uv[k][1] = oy;
-            verts[1].uv[k][0] = verts[3].uv[k][0] = ox + 1.0f;
-            verts[1].uv[k][1] = oy;
-            verts[2].uv[k][0] = ox;
-            verts[2].uv[k][1] = 1.0f + oy;
-            verts[3].uv[k][1] = 1.0f + oy;
-            verts[k].colour = 0xff000000;
-            k++;
+            u = ox;
+            verts[0].uv[k][0] = u;
+            v = oy;
+            verts[0].uv[k][1] = v;
+            verts[1].uv[k][0] = ox + 1.0f;
+            verts[1].uv[k][1] = v;
+            verts[2].uv[k][0] = u;
+            verts[2].uv[k][1] = oy + 1.0f;
+            verts[3].uv[k][0] = ox + 1.0f;
+            verts[3].uv[k][1] = oy + 1.0f;
+            verts[corner].colour = 0xff000000;
         }
         NuRndrBeginScene(pc_bloom_rt[i + 1]);
         d3dClear(0, NULL, 1, 0xff000000, 1.0f, 0);

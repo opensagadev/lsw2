@@ -1,5 +1,6 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
 #include "common.h"
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nucore/nutypes.h"
 #include "nu2api/numath/numath.h"
 extern "C" {
@@ -398,6 +399,17 @@ unsigned int pc_dmatag_start;
 struct PC_QWORD {
     unsigned int w[4];
 };
+
+/* Nothing in the game reads these; the last is a table of colours. */
+int g_unk0065db14 = 8;
+int g_unk0065db18 = 16;
+float g_unk0065db1c = 2.0f;
+float g_unk0065db20 = 10.0f;
+float g_unk0065db24 = 10.0f;
+float g_unk0065db28 = 0.05f;
+unsigned int g_unk0065db2c[18] = {0,          0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088,
+                                  0x880000ff, 0x88008888, 0x8800ffff, 0x88880000, 0x88ff0000, 0xff888800,
+                                  0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff, 0xffffffff};
 
 PC_QWORD pc_dmatag_template = {{0x60000000, 0, 0, 0}};
 

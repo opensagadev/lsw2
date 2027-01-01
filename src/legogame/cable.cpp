@@ -480,7 +480,7 @@ extern "C" void DrawCables(void) {
         } else {
             subdivisions = nsegments_per_unit * cable->total_length;
             endpoint = cable->points[0];
-            endpoint.y = 0.0f * height + cable->points[0].y;
+            endpoint.y = (0.0f * height) + cable->points[0].y;
             ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
             if (ground_end == 2000000.0f) {
                 ground_end = endpoint.y;
@@ -496,11 +496,11 @@ extern "C" void DrawCables(void) {
                     ground_end = endpoint.y;
                 }
                 NuVecSub(&step, &endpoint, &previous);
-                count = ceil(NuFdiv(cable->segment_lengths[i], cable->total_length) * subdivisions);
+                count = (float)ceil((double)(NuFdiv(cable->segment_lengths[i], cable->total_length) * subdivisions));
                 step_length = NuFdiv(cable->segment_lengths[i], count);
                 NuVecScale(&step, &step, NuFdiv(step_length, cable->segment_lengths[i]));
                 cursor = previous;
-                for (along = 0.0f; along + step_length * 0.5f < cable->segment_lengths[i]; along += step_length) {
+                for (along = 0.0f; (along + step_length * 0.5f) < cable->segment_lengths[i]; along += step_length) {
                     vertices[0].pnt = cursor;
                     fraction = NuFdiv(distance_along + along, cable->total_length);
                     fraction = NU_SIN_LUT_F(fraction * 32768.0f) * cable->slack;

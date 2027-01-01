@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nu3d/pc/nudlist_pc.c
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nudlist.h"
 
 #include "nu2api/nucore/nuthread.h"
@@ -21,8 +22,10 @@ void Nu360DLTransformCallback(void *data);
 void Nu360DLCameraCallback(void *data);
 void Nu360DLLightsCallback(void *data);
 void Nu360DLSkinMtxCallback(void *data);
+void Nu360DLKonstCallback(void *data);
+void Nu360DLDebrisCallback(void *data);
 
-NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
+NUDISPLAYLISTITEMFN DisplayListFnTable[40] = {
     Nu360DLMtlCallback,
     NULL,
     Nu360DLGeomCallback,
@@ -56,6 +59,13 @@ NUDISPLAYLISTITEMFN DisplayListFnTable[33] = {
     NULL,
     NULL,
     NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    Nu360DLKonstCallback,
+    NULL,
+    Nu360DLDebrisCallback,
 };
 
 void Unk_0056d5e0(void) {
@@ -244,6 +254,7 @@ void NuDisplaySceneClonePS(NUDISPLAYSCENE *ds, NUDISPLAYSCENE *clone, VARIPTR *b
 }
 
 void DisplayListUpdateSpecialTransformPS(NUHSPECIAL *special, NUMTX *mtx) {
+    NuError("Not yet implemented.");
 }
 
 void Nu360DLMtlCallback(void *data) {

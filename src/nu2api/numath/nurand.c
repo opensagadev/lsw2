@@ -15,6 +15,10 @@ int NuWindQS = 4965;
 
 static NURAND global_rand = {1};
 
+/* Nothing in the game reads these: a vector of ones and an identity matrix. */
+float g_unk0065da94[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+float g_unk0065daa4[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+
 void NuRandSeed(unsigned int seed) {
     fseed = seed;
 }

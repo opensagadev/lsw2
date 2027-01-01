@@ -1,4 +1,5 @@
 // from saga-pc src/nu2api/nu3d_includes.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nu3d/nuqfnt.h"
 
 #include "nu2api/nu3d/numtl.h"
@@ -14,6 +15,13 @@
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+float qfnt_rezscale_w = 1.0f;
+float qfnt_rezscale_h = 1.0f;
+float qfnt_len_scale = 1.0f;
+float qfnt_height_scale = 1.0f;
+float qfnt_justify_squash = 1.0f;
+float qfnt_justify_stretch = 1.0f;
 
 void NuQFntSetPrintMode(NUQFNT_PRINTMODE mode) {
     NuQFntMode = mode;
@@ -318,9 +326,6 @@ float NuQFntBaseline(NUQFNT *font) {
     }
     return *((VUFNT *)font)->scale_y * ((VUFNT *)font)->baseline * qfnt_height_scale;
 }
-
-extern float qfnt_justify_squash;
-extern float qfnt_justify_stretch;
 
 void NuQFntSetJustifiedTolerances(float squash, float stretch) {
     qfnt_justify_squash = 1.0f > squash ? 1.0f : squash;
@@ -641,6 +646,9 @@ __inline void RemapAddr(void *vto, void *vfrom, void *vptr) {
 
 VUFNT *NuQFntDuplicate(VUFNT *font, int flags, int renderplane, VARIPTR *buffer, VARIPTR *end) {
     VUFNT *duplicate;
+    if (font == NULL) {
+        NuError("NuQFntDuplicate: source font == NULL");
+    }
     if ((flags & NUQFNT_3D) == 0) {
         return font;
     }
@@ -718,6 +726,7 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, int flags, int plane, VARI
             NuTexDestroy(tid);
         }
     }
+    NuError("unable to create QFont %s", path);
     *buffer = saved;
     return NULL;
 }

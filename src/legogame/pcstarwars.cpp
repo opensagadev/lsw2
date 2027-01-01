@@ -23,7 +23,7 @@ extern "C" {
     extern WORLDINFO *LWORLD;
     extern GAMEOBJECT *player;
     extern int next_level;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level;    // shared with the thread that loads levels; saga-pc declares it so
     extern volatile int level_already_loaded; // shared with the thread that loads levels; saga-pc declares it so
     extern int casting_shadowmap;
     extern int g_unk0064f714;
@@ -68,6 +68,16 @@ extern "C" {
 
 void DrawGameObjects(void);
 
+char *g_unk0064e2d4 = "LEGO_DATA";
+int g_unk0064e2d8 = 100;
+int g_unk0064e2dc = 1;
+int g_unk0064e2e0 = 1310720;
+extern "C" {
+    char *g_unk0064e2e4 = "stuff\\pc_bits.gsc";
+    int g_unk0064e2e8 = 1;
+    int g_unk0064e2ec = 83886080;
+    int g_unk0064e2f0 = 13631488;
+}
 char *g_unk0064e2f4[5] = {"Translate", "Translate", "Translate", "Translate", "Translate"};
 char *g_unk0064e308[4] = {"J1 SLD1LOW", "J1 SLD1HIGH", "J1 SLD2LOW", "J1 SLD2HIGH"};
 static char *g_unk0066ad08[24];

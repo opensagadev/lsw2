@@ -17,6 +17,11 @@
 void PlatOnOff(int platform_index, int enabled);
 float NewShadowEx(NUVEC *position, float unused, float height_above, float roof_range, int mask);
 
+NUVEC v100 = {1.0f};
+NUVEC v010 = {0.0f, 1.0f};
+NUVEC v001 = {0.0f, 0.0f, 1.0f};
+NUVEC v111 = {1.0f, 1.0f, 1.0f};
+
 int InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
     return (x - x0) * (z1 - z0) + (x0 - x1) * (z - z0) >= 0.0f;
 }

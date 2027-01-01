@@ -2024,3 +2024,6 @@ void edanimInit(void) {
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, FUN_005320a0, "Dump Cube Map"));
     eduiMenuAddItem(edanim_options_menu, eduiItemSelCreate(1, colours, 0, 0, edanimcbMCTBMenu, "Memory Card Test Bed..."));
 }
+
+EDREG edanimdesc = {NULL, NULL, "Anim Editor", edanimInit, edanimClose, edanimEnter, NULL,
+                    NULL, NULL, NULL,          0x6d696e61, edanimProc,  edanimRender};

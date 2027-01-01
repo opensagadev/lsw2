@@ -138,6 +138,10 @@ extern "C" float DoubleScoreAlpha(void) {
     return NU_SIN_LUT((int)(ratio * 65536.0f)) * 0.2f + 0.5f;
 }
 
+extern "C" {
+    int BonusWinner = -1;
+}
+
 extern "C" void DrawInDoubleScoreZone(float time) {
     SmartTextEx((unsigned char *)TTab[87], 0.0f, -0.5f, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.5f, 1, NULL, 0,
                 DoubleScoreAlpha() * time * 128.0f);

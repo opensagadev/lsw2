@@ -19,6 +19,591 @@ int shadergen_flags_b8;
 int shadergen_flags_bc;
 char shadergen_line[0x80];
 
+/* The text the generator writes, a line per string. */
+const char *shadergen_strings_0065f330[32] = {
+    "float4x4 mtxWorld                 : SEMANTIC_MTXWORLD;",
+    "float4 MaterialColor              : SEMANTIC_MATERIALCOLOR;",
+    "float4 AlphaAnimUV                : SEMANTIC_ALPHAANIMUV;",
+    "float4 BumpAnimUV                 : SEMANTIC_BUMPANIMUV;",
+    "float  fFloorLevelY               : SEMANTIC_FLOORLEVELY;",
+    "float3 hdrLight1                  : SEMANTIC_HDRLIGHT1;",
+    "float1 hdrLight1Falloff           : SEMANTRIC_HDRLIGHTFALLOFF1;",
+    "float4 CameraPosition             : SEMANTIC_CAMERAPOSITION;",
+    "",
+    "shared matrix mtxView             : SEMANTIC_MTXVIEW;",
+    "shared matrix mtxProjection       : SEMANTIC_MTXPROJECTION;",
+    "shared float4x4 mtxViewProjection : SEMANTIC_MTXVIEWPROJECTION;",
+    "shared float4 AmbientColor        : SEMANTIC_AMBIENTCOLOR;",
+    "shared float3 colorLight0         : SEMANTIC_COLORLIGHT0;",
+    "shared float3 colorLight1         : SEMANTIC_COLORLIGHT1;",
+    "shared float3 colorLight2         : SEMANTIC_COLORLIGHT2;",
+    "shared float3 dirLight0           : SEMANTIC_DIRLIGHT0;",
+    "shared float3 dirLight1           : SEMANTIC_DIRLIGHT1;",
+    "shared float3 dirLight2           : SEMANTIC_DIRLIGHT2;",
+    "",
+    "texture textureDiffuse            : SEMANTIC_TEXTUREDIFFUSE;",
+    "",
+    "sampler samplerDiffuse =  sampler_state",
+    "{",
+    "\tTexture = <textureDiffuse>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = Linear;",
+    "\tAddressU  = WRAP;",
+    "\tAddressV  = WRAP;",
+    "};",
+    "",
+};
+
+const char *shadergen_strings_0065f3b0[9] = {
+    "texture textureBump : SEMANTIC_TEXTUREBUMP;",
+    "sampler samplerBump =  sampler_state",
+    "{",
+    "\tTexture = <textureBump>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = Linear;",
+    "};",
+    "",
+};
+
+const char *shadergen_strings_0065f3d4[1] = {
+    "float4x3 mtxSkinMatrix[16] : SEMANTIC_MTXSKINMATRIX;",
+};
+
+const char *shadergen_strings_0065f3d8[23] = {
+    "texture textureBump : SEMANTIC_TEXTUREBUMP;",
+    "sampler samplerBump = sampler_state",
+    "{",
+    "\tTexture = <textureBump>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = Linear;",
+    "\tAddressU  = WRAP;",
+    "\tAddressV  = WRAP;",
+    "};",
+    "",
+    "texture textureEnv : SEMANTIC_TEXTUREENVCUBE;",
+    "samplerCUBE samplerEnv = sampler_state",
+    "{",
+    "\tTexture = <textureEnv>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = Linear;",
+    "\tAddressU = CLAMP;",
+    "\tAddressV = CLAMP;",
+    "\tAddressW = CLAMP;",
+    "};",
+    "",
+};
+
+const char *shadergen_strings_0065f434[12] = {
+    "texture textureBackBuffer : SEMANTIC_TEXTURE_ENVBACKBUFFER;",
+    "",
+    "float4x4 mtxEnvMtx : SEMANTIC_MTXENVIRONMENT;",
+    "float EnviromentMapStrenth : SEMANTIC_ENVIROMENTMAPSTRENGTH;",
+    "",
+    "sampler samplerBackBuffer =  sampler_state",
+    "{",
+    "\tTexture = <textureBackBuffer>;",
+    "\tAddressU  = WRAP;",
+    "\tAddressV  = WRAP;",
+    "};",
+    "",
+};
+
+const char *shadergen_strings_0065f464[4] = {
+    "struct PSOUT",
+    "{",
+    "\tfloat4 Color[1]\t: COLOR0; // Backbuffer colour.",
+    "};",
+};
+
+const char *shadergen_strings_0065f474[4] = {
+    "struct PSOUT",
+    "{",
+    "\tfloat4 Color[2]\t: COLOR; // Backbuffer colour, MRT colour.",
+    "};",
+};
+
+const char *shadergen_strings_0065f484[13] = {
+    "float3 Compute3DiffuseLights(float3 Normal)",
+    "{",
+    "\t// diffuse term for: 3 directional lights + 3 colors + ambient",
+    "\t",
+    "\tfloat3 Lighting;",
+    "\t",
+    "\tLighting.xyz  = max(0, dot(dirLight0.xyz, Normal)) * colorLight0.xyz;",
+    "\tLighting.xyz += max(0, dot(dirLight1.xyz, Normal)) * colorLight1.xyz;",
+    "\tLighting.xyz += max(0, dot(dirLight2.xyz, Normal)) * colorLight2.xyz;",
+    "\tLighting.xyz += AmbientColor.xyz;",
+    "\t",
+    "\treturn Lighting;",
+    "}",
+};
+
+/* Not used. */
+const char *shadergen_strings_0065f4b8[13] = {
+    "\t// Apply per pixel lighting from 1 light",
+    "\tfloat3 Lighting;",
+    "\tLighting  = max(0, dot(pinput.Light0, BumpPixel.xyz)) * colorLight0.xyz;",
+    "\tLighting += AmbientColor.xyz;",
+    "\tpoutput.Color[0].xyz *= Lighting;",
+    "\t",
+    "\t// Apply per pixel lighting from 2 lights",
+    "\tfloat3 Lighting;",
+    "\tLighting  = max(0, dot(pinput.Light0, BumpPixel.xyz)) * colorLight0.xyz;",
+    "\tLighting += max(0, dot(pinput.Light1, BumpPixel.xyz)) * colorLight1.xyz;",
+    "\tLighting += AmbientColor.xyz;",
+    "\tpoutput.Color[0].xyz *= Lighting;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f4ec[8] = {
+    "\t// Apply per pixel lighting from 3 lights",
+    "\tfloat3 Lighting;",
+    "\tLighting  = max(0, dot(normalize(pinput.Light0), BumpPixel.xyz)) * colorLight0.xyz;",
+    "\tLighting += max(0, dot(normalize(pinput.Light1), BumpPixel.xyz)) * colorLight1.xyz;",
+    "\tLighting += max(0, dot(normalize(pinput.Light2), BumpPixel.xyz)) * colorLight2.xyz;",
+    "\tLighting += AmbientColor.xyz;",
+    "\tpoutput.Color[0].xyz *= Lighting;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f50c[4] = {
+    "\t// Modulate surface normal",
+    "\tfloat3 Binormal = cross(pinput.Tangent, pinput.Normal.xyz);",
+    "\tfloat3 N = pinput.Normal.xyz * BumpPixel.z + pinput.Tangent * BumpPixel.x + Binormal * BumpPixel.y;",
+    "",
+};
+
+const char *shadergen_strings_0065f51c[3] = {
+    "\t// Modulate surface normal",
+    "\tfloat3 N = pinput.Normal.xyz * BumpPixel.z + pinput.Tangent * BumpPixel.x + pinput.Binormal * BumpPixel.y;",
+    "",
+};
+
+const char *shadergen_strings_0065f528[4] = {
+    "\t// Calculate environment map contribution",
+    "\tfloat3 Reflection = -reflect(pinput.Incident, N);",
+    "\tfloat4 embm = texCUBE(samplerEnv, Reflection);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f538[4] = {
+    "\t//\tOutput tangent and incident vector",
+    "\toutput.Tangent = Tan;",
+    "\toutput.Incident = normalize(CameraPosition.xyz - worldPos.xyz);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f548[5] = {
+    "\t//\tOutput tangent binormal and incident vector",
+    "\toutput.Tangent = Tan;",
+    "\toutput.Binormal = Bin;",
+    "\toutput.Incident = normalize(CameraPosition.xyz - worldPos.xyz);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f55c[4] = {
+    "\t//\tTangent space matrix",
+    "\tfloat3x3 matT = float3x3(Tan, Bin, Normal);",
+    "\tmatT = transpose(matT);",
+    "\t",
+};
+
+/* Not used. */
+const char *shadergen_strings_0065f56c[5] = {
+    "\toutput.Light0 = mul(dirLight0, matT);", "\t", "\toutput.Light0 = mul(dirLight0, matT);",
+    "\toutput.Light1 = mul(dirLight1, matT);", "\t",
+};
+
+const char *shadergen_strings_0065f580[4] = {
+    "\toutput.Light0 = mul(dirLight0, matT);",
+    "\toutput.Light1 = mul(dirLight1, matT);",
+    "\toutput.Light2 = mul(dirLight2, matT);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f590[3] = {
+    "\tfloat4 spec = saturate((tex2D(samplerSpecular, pinput.UVspec.xy) * SpecularStrength) * 2.0f);",
+    "\tpoutput.Color[0].xyz += spec.xyz;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f59c[1] = {
+    "\toutput.UVspec.xy = mul( Normal, mtxSpecularMatrix);\toutput.UVspec.xy += 0.5f;\t",
+};
+
+const char *shadergen_strings_0065f5a0[4] = {
+    "\t// vertex lighting",
+    "\toutput.Color[0].xyz *= Compute3DiffuseLights(Normal);",
+    "\toutput.Color[0].w = input.Diffuse.w;",
+    "\t",
+};
+
+/* Not used. */
+const char *shadergen_strings_0065f5b0[4] = {
+    "\t// fresnel",
+    "\tfloat3 I = normalize(worldPos - CameraPosition);",
+    "\toutput.ReflectionFactor = min(fresnelBias + fresnelScale * pow(1 + dot(I, Normal), fresnelPower), 0.5f);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f5c0[9] = {
+    "float4x4 mtxSpecularMatrix : SEMANTIC_MTXSPECULARMATRIX;",
+    "float SpecularStrength : SEMANTIC_SPECULARSTRENGTH;",
+    "texture textureSpecular : SEMANTIC_TEXTURESPECULAR;",
+    "sampler samplerSpecular =  sampler_state",
+    "{",
+    "    Texture = <textureSpecular>;",
+    "    AddressU  = CLAMP;",
+    "    AddressV  = CLAMP;",
+    "};",
+};
+
+const char *shadergen_strings_0065f5e4[5] = {
+    "\t// HDR overbrighten.",
+    "\tfloat bright = clamp((hdrLight1Falloff - pinput.LightDist) / hdrLight1Falloff, 0, 1) * 5.0f;",
+    "\tpoutput.Color[0].x *= (1.0f + bright);",
+    "\tpoutput.Color[0].y *= (1.0f + bright);",
+    "\tpoutput.Color[0].z *= (1.0f + bright);",
+};
+
+const char *shadergen_strings_0065f5f8[8] = {
+    "texture textureEnviromentCUBE : SEMANTIC_TEXTUREENVIROMENTCUBE;",
+    "samplerCUBE samplerEnviromentCUBE = sampler_state ",
+    "{ ",
+    "\tTexture = (textureEnviromentCUBE); ",
+    "};",
+    "float3 PlayerPosition : SEMANTIC_PLAYERPOSITION;",
+    "float4 LegoParameters : SEMANTIC_LEGOPARAMETERS;",
+    "",
+};
+
+const char *shadergen_strings_0065f618[8] = {
+    "\t// Lego plastic...",
+    "\toutput.View = normalize(worldPos - CameraPosition);",
+    "\tCameraPosition.y -= 0.5f;",
+    "\tfloat3 camnew = PlayerPosition - CameraPosition;",
+    "\tcamnew = normalize(camnew) * 0.5f;",
+    "\tcamnew = PlayerPosition - camnew;",
+    "\toutput.LocalView = normalize(camnew - worldPos);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f638[22] = {
+    "\t// Lego plastic pixel shader from here...",
+    "\tfloat3 reflColor;",
+    "\tfloat KrMax = LegoParameters.y;",
+    "\tfloat KrMin = LegoParameters.x;",
+    "\tfloat fres;",
+    "\t",
+    "\tfloat3 Vu = normalize(pinput.LocalView);",
+    "\tfloat3 Nu = normalize(pinput.Normal.xyz);",
+    "\tfloat3 V = normalize(pinput.View); ",
+    "\t",
+    "\t// Compute strength of fresnel effect for given angle.",
+    "\tfloat vdn = 1.0 - abs(dot(V,Nu));",
+    "\tfres = KrMin + (KrMax - KrMin) * smoothstep(LegoParameters.z, LegoParameters.w, vdn);",
+    "\t// Compute reflected eye vector.",
+    "\tfloat3 reflVect = -reflect(Vu,Nu);",
+    "\t// Look up reflected vector in cube map and return sampled reflected colour scaled by fresnel term.",
+    "\treflColor = fres * texCUBE(samplerEnviromentCUBE,reflVect).xyz;",
+    "\t// Add in reflection colour.",
+    "\tpoutput.Color[0].xyz += reflColor.xyz;",
+    "\tpoutput.Color[0].xyz *= 0.5f;",
+    "\t// ...to here",
+    "\t",
+};
+
+const char *shadergen_strings_0065f690[3] = {
+    "\t// Pixel lighting...",
+    "\tpoutput.Color[0].xyz *= Compute3DiffuseLights(pinput.Normal.xyz);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f69c[9] = {
+    "// ---------------------------------------------",
+    "// sphere enviroment mapping function",
+    "// ---------------------------------------------",
+    "float2 ComputeEnvMapVector(float4 wpos, float3 normal, float4 campos)",
+    "{",
+    "\tfloat3 Temp = mul( normal, (float3x3)mtxEnvMtx);",
+    "\treturn ( Temp );",
+    "}",
+    NULL,
+};
+
+const char *shadergen_strings_0065f6c0[17] = {
+    "\t// Skinning",
+    "\tfloat4 worldPos, Temp;",
+    "\tfloat3 Normal;",
+    "\tfloat4 Temp2 = input.Weights.x + input.Weights.y;",
+    "\tTemp2 = 1.0f - Temp2;",
+    "\t",
+    "\t// Skin position",
+    "\tTemp.xyz = mul(input.Position, mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tworldPos.xyz = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(input.Position, mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tworldPos.xyz += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(input.Position, mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tworldPos.xyz += (Temp.xyz * Temp2.xyz);",
+    "\tworldPos.w = 1.0f;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f704[11] = {
+    "\t// Skin normal",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tNormal.xyz = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tNormal.xyz += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tNormal.xyz += (Temp.xyz * Temp2);",
+    "\tNormal = normalize(Normal);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f730[11] = {
+    "\t// Skin tangent",
+    "\tTemp.xyz = mul(input.Tangent, (float3x3)mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tfloat3 Tan = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(input.Tangent, (float3x3)mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tTan += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(input.Tangent, (float3x3)mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tTan += (Temp.xyz * Temp2);",
+    "\tTan = normalize(Tan);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f75c[3] = {
+    "\t// Skin binormal",
+    "\tfloat3 Bin = cross(Tan, Normal);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f768[12] = {
+    "\t// Skin binormal",
+    "\tTemp.xyz = mul(input.Binormal, (float3x3)mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tfloat3 Bin = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(input.Binormal, (float3x3)mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tBin += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(input.Binormal, (float3x3)mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tBin += (Temp.xyz * Temp2);",
+    "\tBin = normalize(Bin);",
+    "\t",
+    NULL,
+};
+
+const char *shadergen_strings_0065f798[19] = {
+    "\t//  Blending",
+    "\tfloat4 worldPos, Temp;",
+    "\tfloat3 Normal;",
+    "\tfloat4 Temp2 = input.Weights.x + input.Weights.y;",
+    "\tTemp2 = 1.0f - Temp2;",
+    "\tfloat4 blending = input.Position;",
+    "\tblending.xyz += input.BlendOffsets0.xyz;",
+    "\t",
+    "\t// position",
+    "\tTemp.xyz = mul(blending, mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tworldPos.xyz = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(blending, mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tworldPos.xyz += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(blending, mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tworldPos.xyz += (Temp.xyz * Temp2.xyz);",
+    "\tworldPos.w = 1.0f;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f7e4[10] = {
+    "\t// Normal blend",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.x]);",
+    "\tNormal.xyz = (Temp.xyz * input.Weights.x);",
+    "\t",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.y]);",
+    "\tNormal.xyz += (Temp.xyz * input.Weights.y);",
+    "\t",
+    "\tTemp.xyz = mul(input.Normal, (float3x3)mtxSkinMatrix[input.BlendIndices.z]);",
+    "\tNormal.xyz += (Temp.xyz * Temp2);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f80c[7] = {
+    "\t// Shadow map",
+    "\toutput.UVshadow1 = mul( worldPos, mtxShadowMapTransform1);",
+    "\t// Face Attenuation - performs back face culling of shadow receive!",
+    "\tfloat3 Shadow_Atten;",
+    "\tShadow_Atten = mul( input.Normal, (float3x3)mtxShadowLightWorld1 );",
+    "\toutput.UVshadow2.x = max( 0.0f, -Shadow_Atten.zzzz );",
+    "\t",
+};
+
+const char *shadergen_strings_0065f828[6] = {
+    "\t// Shadow code",
+    "\tfloat4\tShadow_Atten = pinput.UVshadow1.w <= 0.0 ? 1.0 : tex2Dproj( ShadowMapSampler, pinput.UVshadow1 );",
+    "\tShadow_Atten = ( 1.0f - Shadow_Atten ) * pinput.UVshadow2.x;",
+    "\tShadow_Atten *= tex2Dproj( ShadowAttenMapSampler, pinput.UVshadow1 );",
+    "\tpoutput.Color[0].xyz *= 1.00f - ( 0.25f * Shadow_Atten );",
+    "\t",
+};
+
+const char *shadergen_strings_0065f840[26] = {
+    "float4x4 mtxShadowMapTransform1 : SEMANTIC_MTXSHADOWMAPTRANSFORM1;",
+    "float4x4 mtxShadowLightWorld1 : SEMANTIC_MTXSHADOWLIGHTWORLD1;",
+    "texture ShadowMap : SEMANTIC_SHADOWMAP;",
+    "sampler ShadowMapSampler = sampler_state",
+    "{",
+    "    Texture = <ShadowMap>;",
+    "    MinFilter = Linear;",
+    "    MagFilter = Linear;",
+    "    MipFilter = None;",
+    "    AddressU  = Border;",
+    "    AddressV  = Border;",
+    "\tBorderColor = 0xffffffff;",
+    "};",
+    "",
+    "texture ShadowAttenMap : SEMANTIC_SHADOWATTENMAP;",
+    "sampler ShadowAttenMapSampler = sampler_state",
+    "{",
+    "\tTexture = <ShadowAttenMap>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = None;",
+    "\tAddressU  = Border;",
+    "\tAddressV  = Border;",
+    "\tBorderColor = 0x00000000;",
+    "};",
+    "",
+};
+
+const char *shadergen_strings_0065f8a8[4] = {
+    "\tfloat2 duv = pinput.UV01.xy;",
+    "\tfloat4 DiffuseColor = tex2D( samplerDiffuse, duv );",
+    "\tfloat4 Reflection\t= tex2D( samplerBackBuffer, pinput.UVemap );",
+    "\tpoutput.Color[0]= pinput.Color[0] * ( ( Reflection * EnviromentMapStrenth * 2.0f ) + DiffuseColor ) * 2.0f;",
+};
+
+const char *shadergen_strings_0065f8b8[2] = {
+    "\tfloat4 Reflection\t= tex2D( samplerBackBuffer, pinput.UVemap );",
+    "\tpoutput.Color[0]= pinput.Color[0] * ( Reflection * EnviromentMapStrenth );",
+};
+
+const char *shadergen_strings_0065f8c0[9] = {
+    "\t// Glass refraction",
+    "\toutput.Color[0].xyz = MaterialColor.xyz;",
+    "   output.Color[0].w = input.Diffuse.w;",
+    "\tfloat3 screenNormal = mul(Normal, mtxViewProjection);",
+    "\toutput.UVglass.x = output.Position.x * (1.0f/output.Position.w);",
+    "\toutput.UVglass.y = -((output.Position.y) * (1.0f/output.Position.w));",
+    "\toutput.UVglass += screenNormal.xy * GlassStrength;",
+    "\toutput.UVglass = (output.UVglass * 0.5f) + 0.5f;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f8e4[5] = {
+    "\t// Water refraction",
+    ("\toutput.UVglass = ( output.Position.xy + RefractStrength * WaterAttributes.z * mtxWaterTable[input.Index].xy ) * "
+     "(1.0f/output.Position.w);"),
+    "\toutput.UVglass.y = -output.UVglass.y;",
+    "\toutput.UVglass = (output.UVglass * 0.5f) + 0.5f;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f8f8[4] = {
+    "\t// Glass refraction",
+    "\tpoutput.Color[0].xyz *= tex2D(samplerBackBuffer, pinput.UVglass);",
+    "\tpoutput.Color[0].w = saturate(poutput.Color[0].w * 2.0f);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f908[7] = {
+    "\t// Water refraction",
+    "\tfloat2 wuv = pinput.UV01.xy;",
+    "\tpoutput.Color[0] = tex2D(samplerBackBuffer, pinput.UVglass);",
+    "\tfloat4 dc = tex2D(samplerWater, wuv);",
+    "\tpoutput.Color[0].xyz = saturate(lerp(poutput.Color[0].xyz, dc.xyz, saturate(dc.w * 1.5f)));",
+    "\tpoutput.Color[0].w = saturate(pinput.Color[0].w * 2.0f);",
+    "\t",
+};
+
+const char *shadergen_strings_0065f924[7] = {
+    "\t// Water refraction with embm",
+    "\tfloat2 wuv = pinput.UV01.xy;",
+    "\tpoutput.Color[0] = tex2D(samplerBackBuffer, pinput.UVglass);",
+    "\tfloat4 dc = 2.0f * pinput.Color[0] * tex2D(samplerWater, wuv);",
+    "\tpoutput.Color[0].xyz = saturate((embm * 0.45f - 0.225f) + lerp(poutput.Color[0].xyz, dc.xyz, pinput.Color[0].w * 1.2f));",
+    "\tpoutput.Color[0].w = 1.0f;",
+    "\t",
+};
+
+const char *shadergen_strings_0065f940[4] = {
+    "\t// Combine lit material with embm using bumpmap alpha to modulate",
+    "\tembm = embm * 1.5f + 0.25f;",
+    "\tpoutput.Color[0].xyz = saturate(poutput.Color[0].xyz * lerp(1.0f, embm.xyz, BumpPixel.w));",
+    "\t",
+};
+
+const char *shadergen_strings_0065f950[8] = {
+    "float GlassStrength : SEMANTIC_GLASSSTRENGTH;",
+    "texture textureBackBuffer : SEMANTIC_TEXTURE_GLASSWATERBACKBUFFER;",
+    "sampler samplerBackBuffer =  sampler_state",
+    "{",
+    "    Texture = <textureBackBuffer>;",
+    "    AddressU  = CLAMP;",
+    "    AddressV  = CLAMP;",
+    "};",
+};
+
+const char *shadergen_strings_0065f970[14] = {
+    "float4 WaterAttributes : SEMANTIC_WATERATTRIBUTES;",
+    "float RefractStrength : SEMANTIC_REFRACTSTRENGTH;",
+    "texture textureWater : SEMANTIC_TEXTUREWATER;",
+    "sampler samplerWater =  sampler_state",
+    "{",
+    "\tTexture = <textureWater>;",
+    "\tMinFilter = Linear;",
+    "\tMagFilter = Linear;",
+    "\tMipFilter = Linear;",
+    "\tAddressU  = WRAP;",
+    "\tAddressV  = WRAP;",
+    "};",
+    "",
+    "float4 mtxWaterTable[32] : SEMANTIC_MTXWATERTABLE;",
+};
+
+const char *shadergen_strings_0065f9a8[1] = {
+    "\tinput.Position.y += 0.5f * mtxWaterTable[input.Index].w;",
+};
+
+const char *shadergen_strings_0065f9ac[1] = {
+    "\toutput.UV01.xy = input.UV0.xy + AlphaAnimUV.xy + (0.05f * WaterAttributes.z * mtxWaterTable[input.Index].xy);",
+};
+
+const char *shadergen_strings_0065f9b0[1] = {
+    "\toutput.UV01.zw = input.UV1.xy + BumpAnimUV.xy + (0.05f * WaterAttributes.z * mtxWaterTable[input.Index].xy);",
+};
+
+const char *shadergen_strings_0065f9b4[1] = {
+    "technique TECHNIQUE_BUILTSHADER\n{\n    pass P0\n    {\n\t\tVertexShader = compile vs_2_0 VertexShader();\n\t\tPixelShader = compile "
+    "ps_2_0 PixelShader();\n    }\n}\n",
+};
+
+const char *shadergen_strings_0065f9b8[1] = {
+    "technique TECHNIQUE_BUILTSHADER\n{\n    pass P0\n    {\n\t\tVertexShader = compile vs_1_1 VertexShader();\n\t\tPixelShader = compile "
+    "ps_1_1 PixelShader();\n    }\n}\n",
+};
+
 /* Appends each of the strings and a newline (size is in bytes). */
 void ShaderGenAppendStrings(char *buf, const char **strings, unsigned int size) {
     int i;
@@ -104,67 +689,67 @@ void ShaderGenWriteHeader(char *buf, PCEFFECTINFO *info) {
 
     NuStrCat(buf, "\n\n");
     for (i = 0; i < 32; i++) {
-        NuStrCat(buf, (char *)shadergen_strings_619e00[i]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f330[i]);
         NuStrCat(buf, "\n");
     }
     if ((*flags & 0x80)) {
         for (i = 0; i < 9; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619e80[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f3b0[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x40) || (*flags & 0x10000)) {
         for (i = 0; i < 12; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f04[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f434[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x20000)) {
         for (i = 0; i < 23; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619ea8[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f3d8[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x1000)) {
         for (i = 0; i < 9; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a090[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f5c0[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x300)) {
-        NuStrCat(buf, (char *)shadergen_strings_619ea4[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f3d4[0]);
         NuStrCat(buf, "\n");
     }
     if ((*flags & 0x800)) {
         for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0c8[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f5f8[i]);
             NuStrCat(buf, "\n");
         }
         shadergen_flags_bc = 1;
     }
     if ((*flags & 0x400)) {
         for (i = 0; i < 26; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a310[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f840[i]);
             NuStrCat(buf, "\n");
         }
         shadergen_flags_bc = 1;
     }
     if ((*flags & 0x4000)) {
         for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a4a4[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f950[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x8000)) {
         for (i = 0; i < 14; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a4ec[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f970[i]);
             NuStrCat(buf, "\n");
         }
     }
     if ((*flags & 0x41) || (*flags & 0x12000)) {
         if ((*flags & 0x800) || (!(*flags & 0x80) && !(*flags & 0x20000))) {
             for (i = 0; i < 13; i++) {
-                NuStrCat(buf, (char *)shadergen_strings_619f54[i]);
+                NuStrCat(buf, (char *)shadergen_strings_0065f484[i]);
                 NuStrCat(buf, "\n");
             }
         }
@@ -172,19 +757,19 @@ void ShaderGenWriteHeader(char *buf, PCEFFECTINFO *info) {
     }
     if (((*flags >> 10) | *flags) & 0x40) {
         for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a16c[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f69c[i]);
             NuStrCat(buf, "\n");
         }
         NuStrCat(buf, "\n\n");
     }
     if (*flags & SHADERGEN_MRT) {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f44[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f474[i]);
             NuStrCat(buf, "\n");
         }
     } else {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619f34[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f464[i]);
             NuStrCat(buf, "\n");
         }
     }
@@ -505,16 +1090,16 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
 
     NuStrCat(buf, "void VertexShader(in VSIN_TC1 vinput, out VSOUT output)\n{\n\tVSIN_TC1 input = vinput;\n\n");
     if (*desc_flags & SHADERGEN_WATER) {
-        NuStrCat(buf, (char *)shadergen_strings_61a524[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f9a8[0]);
         NuStrCat(buf, "\n");
     }
     if (*desc_flags & SHADERGEN_ANIMBLEND) {
         for (i = 0; i < 19; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a268[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f798[i]);
             NuStrCat(buf, "\n");
         }
     } else if (*desc_flags & SHADERGEN_SKINNING) {
-        ShaderGenAppendStrings(buf, shadergen_strings_61a190, 0x44);
+        ShaderGenAppendStrings(buf, shadergen_strings_0065f6c0, 0x44);
     } else {
         NuStrCat(buf, "\t//\tWorld Transformation\n");
 
@@ -529,7 +1114,7 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
     if (shadergen_flags_b4 & 1) {
         flags = *desc_flags;
         if (flags & SHADERGEN_ANIMBLEND) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a2b4, 0x28);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f7e4, 0x28);
             if (*desc_flags & SHADERGEN_BUMPMAP) {
                 NuStrCat(buf, "\t//\tCopy tangent\n");
 
@@ -548,13 +1133,13 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
                 }
             }
         } else if (flags & SHADERGEN_SKINNING) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a1d4, 0x2c);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f704, 0x2c);
             if ((*desc_flags & SHADERGEN_BUMPMAP) || (*desc_flags & SHADERGEN_EMBM)) {
-                ShaderGenAppendStrings(buf, shadergen_strings_61a200, 0x2c);
+                ShaderGenAppendStrings(buf, shadergen_strings_0065f730, 0x2c);
                 if (*desc_flags & 0x80000) {
-                    ShaderGenAppendStrings(buf, shadergen_strings_61a238, 0x2c);
+                    ShaderGenAppendStrings(buf, shadergen_strings_0065f768, 0x2c);
                 } else {
-                    ShaderGenAppendStrings(buf, shadergen_strings_61a22c, 0xc);
+                    ShaderGenAppendStrings(buf, shadergen_strings_0065f75c, 0xc);
                 }
             }
         } else {
@@ -582,22 +1167,22 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
     }
     if (*desc_flags & SHADERGEN_EMBM) {
         if (*desc_flags & 0x80000) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a018, 0x14);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f548, 0x14);
         } else {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a008, 0x10);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f538, 0x10);
         }
     }
     flags = *desc_flags;
     if ((flags & SHADERGEN_BUMPMAP) || ((flags & SHADERGEN_LIGHTING) && (flags & SHADERGEN_EMBM))) {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a02c[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f55c[i]);
             NuStrCat(buf, "\n");
         }
     }
     flags = *desc_flags;
     if ((flags & SHADERGEN_BUMPMAP) || ((flags & SHADERGEN_LIGHTING) && (flags & SHADERGEN_EMBM))) {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a050[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f580[i]);
             NuStrCat(buf, "\n");
         }
     }
@@ -656,13 +1241,13 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
     if (((flags & SHADERGEN_LIGHTING) && !(flags & SHADERGEN_BUMPMAP) && !(flags & SHADERGEN_EMBM)) || (flags & SHADERGEN_ENVMAP) ||
         (flags & SHADERGEN_ENVMAPLAYER)) {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a070[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f5a0[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*desc_flags & SHADERGEN_LEGO) {
         for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0e8[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f618[i]);
             NuStrCat(buf, "\n");
         }
     }
@@ -673,27 +1258,27 @@ void ShaderGenWriteVertexShader(char *buf, PCEFFECTINFO *info) {
         NuStrCat(buf, "\n\n");
     }
     if (*desc_flags & SHADERGEN_SPECULAR) {
-        NuStrCat(buf, (char *)shadergen_strings_61a06c[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f59c[0]);
         NuStrCat(buf, "\n");
     }
     if (*desc_flags & SHADERGEN_SHADOWS) {
         for (i = 0; i < 7; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a2dc[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f80c[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*desc_flags & SHADERGEN_WATER) {
-        NuStrCat(buf, (char *)shadergen_strings_61a528[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f9ac[0]);
         NuStrCat(buf, "\n");
         if (*desc_flags & 0x40000) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a52c, 4);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f9b0, 4);
         }
         if (*desc_flags & SHADERGEN_REFRACTION) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a3f0, 0x14);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f8e4, 0x14);
         }
     } else {
         if (*desc_flags & SHADERGEN_REFRACTION) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a3b8, 0x24);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f8c0, 0x24);
         }
     }
     if (*desc_flags & SHADERGEN_HDR) {
@@ -765,64 +1350,64 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
     }
     if ((*flags & SHADERGEN_BUMPMAP) || ((*flags & SHADERGEN_LIGHTING) && (*flags & SHADERGEN_EMBM))) {
         for (i = 0; i < 8; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619fbc[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f4ec[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*flags & SHADERGEN_EMBM) {
         if (*flags & 0x80000) {
-            ShaderGenAppendStrings(buf, shadergen_strings_619fec, 0xc);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f51c, 0xc);
         } else {
-            ShaderGenAppendStrings(buf, shadergen_strings_619fdc, 0x10);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f50c, 0x10);
         }
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_619ff8[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f528[i]);
             NuStrCat(buf, "\n");
         }
         if (!(*flags & SHADERGEN_WATER)) {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a494, 0x10);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f940, 0x10);
         }
     }
     if (*flags & SHADERGEN_SHADOWS) {
         for (i = 0; i < 6; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a2f8[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f828[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*flags & SHADERGEN_LEGO) {
         for (i = 0; i < 22; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a108[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f638[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*flags & SHADERGEN_PIXELLIGHT) {
         for (i = 0; i < 3; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a160[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f690[i]);
             NuStrCat(buf, "\n");
         }
     }
     if (*flags & SHADERGEN_REFRACTION) {
         if (*flags & SHADERGEN_WATER) {
             if (*flags & SHADERGEN_EMBM) {
-                ShaderGenAppendStrings(buf, shadergen_strings_61a45c, 0x1c);
+                ShaderGenAppendStrings(buf, shadergen_strings_0065f924, 0x1c);
             } else {
-                ShaderGenAppendStrings(buf, shadergen_strings_61a424, 0x1c);
+                ShaderGenAppendStrings(buf, shadergen_strings_0065f908, 0x1c);
             }
         } else {
-            ShaderGenAppendStrings(buf, shadergen_strings_61a404, 0x10);
+            ShaderGenAppendStrings(buf, shadergen_strings_0065f8f8, 0x10);
         }
     }
     if (*flags & SHADERGEN_ENVMAP) {
         for (i = 0; i < 4; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a378[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f8a8[i]);
             NuStrCat(buf, "\n");
         }
     } else if (*flags & SHADERGEN_ENVMAPLAYER) {
-        ShaderGenAppendStrings(buf, shadergen_strings_61a388, 8);
+        ShaderGenAppendStrings(buf, shadergen_strings_0065f8b8, 8);
     }
     if (*flags & SHADERGEN_SPECULAR) {
         for (i = 0; i < 3; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a060[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f590[i]);
             NuStrCat(buf, "\n");
         }
     }
@@ -834,7 +1419,7 @@ void ShaderGenWritePixelShader(char *buf, PCEFFECTINFO *info) {
     }
     if (*flags & SHADERGEN_HDR) {
         for (i = 0; i < 5; i++) {
-            NuStrCat(buf, (char *)shadergen_strings_61a0b4[i]);
+            NuStrCat(buf, (char *)shadergen_strings_0065f5e4[i]);
             NuStrCat(buf, "\n");
         }
     }
@@ -872,9 +1457,9 @@ void ShaderGenGenerate(char *buf, PCEFFECTINFO *info) {
     ShaderGenWriteVertexShader(buf, &adapted);
     ShaderGenWritePixelShader(buf, &adapted);
     if (shader_model == 1) {
-        NuStrCat(buf, (char *)shadergen_strings_61a534[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f9b8[0]);
     } else {
-        NuStrCat(buf, (char *)shadergen_strings_61a530[0]);
+        NuStrCat(buf, (char *)shadergen_strings_0065f9b4[0]);
     }
 }
 

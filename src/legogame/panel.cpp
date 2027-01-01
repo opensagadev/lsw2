@@ -70,7 +70,6 @@ extern "C" {
     int MenuInCriticalMemoryCard(void);
     extern GAMECAMERA *g_unk0063c07c;
     extern float g_unk00641d1c;
-    extern float g_unk0064d600;
     extern int g_unk0064f714;
     extern int g_unk0066a390;
     extern int g_unk0066a398;
@@ -87,7 +86,7 @@ extern "C" {
     extern int CUTSTOPGAME;
     extern int customise_quit;
     extern int shop_quit;
-    extern int waiting_for_level;
+    extern volatile int waiting_for_level; // shared with the thread that loads levels; saga-pc declares it so
     extern float smarttextex_longestwidth;
     extern int Done_AnyToggle;
     extern int Done_AnyBuildIt;
@@ -147,6 +146,9 @@ float TAGNAMESPACE = 0.5f;
 float TAGNAMESPACE_WS = 0.7f;
 float TAGNAMEXOFFSET = 0.075f;
 float TAGNAMEYOFFSET = -0.125f;
+extern "C" {
+    float g_unk0064d600 = 0.075f;
+}
 float DROPINX = 0.685f;
 float DROPINALPHA = 0.25f;
 float PANEL_COINX = 0.65f;
@@ -197,6 +199,9 @@ float MELEEICONSCALE = 0.8f;
 float MELEEICONY = 0.475f;
 float MELEEICONDX = 0.15f;
 float MELEEICONDY = -0.175f;
+float g_unk0064d6f4 = 0.75f;
+float g_unk0064d6f8 = 1.0f;
+float g_unk0064d6fc = 1.0f;
 float WS_SCRDIVX = 740.0f;
 float WS_SCRDIVY = 387.5f;
 
@@ -1116,8 +1121,8 @@ extern "C" void InitPanel(int mode) {
     PANEL3DMULY = 224.0f / (ratio * DIVPANEL3DY);
 }
 
-#define HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] & 1 << (((hint) - HintData) & 31))
-#define SET_HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] |= 1 << (((hint) - HintData) & 31))
+#define HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] & 1u << (((hint) - HintData) & 31))
+#define SET_HINT_DONE(hint) (Game.hints_done[((hint) - HintData) / 32] |= 1u << (((hint) - HintData) & 31))
 
 HINT HintData[64] = {
     {600, 0, 0, 0, 7.5f, 15.0f, 0.0f},    {601, 0, 0, 0, 6.0f, 4.0f, 0.0f},
@@ -1367,9 +1372,9 @@ extern "C" void UpdateHints(void) {
     int beast;
     int grabber;
     int found;
+    int i;
     int count;
     int characters;
-    int i;
 
     if (g_unk0066acc8 == NULL || g_unk0066accc == NULL) {
         Done_AnyTag = 0;
@@ -1394,7 +1399,7 @@ extern "C" void UpdateHints(void) {
             }
         }
         if (MissionMode != 0) {
-            mission = 1;
+            mission++;
         }
         if (Hint == NULL && mission == 0 && WORLD->level_idx == 0xb0) {
             g_unk0064dc2c = 2;
@@ -1417,7 +1422,7 @@ extern "C" void UpdateHints(void) {
                 SET_HINT_DONE(g_unk0066ac94);
             } else {
                 found = 0;
-                i = 0;
+                int i = 0;
                 while (!found && i < 2) {
                     if (Player[i] != NULL && Player[i]->player_controlled && Player[i]->player.glow_alpha > 0.0f &&
                         Player[i]->player.glow_object != NULL && Player[i]->player.glow_kind == 0) {
@@ -1469,7 +1474,8 @@ extern "C" void UpdateHints(void) {
                     SET_HINT_DONE(g_unk0066aca0);
                 } else {
                     found = 0;
-                    for (i = 0, object = Obj; found == 0 && i < HIGHGAMEOBJECT; i++, object++) {
+                    object = Obj;
+                    for (i = 0; found == 0 && i < HIGHGAMEOBJECT; i++, object++) {
                         if (object->flags_1fc_bit_0 && object->character && !object->dead &&
                             (object->id != 42 || WORLD->level_idx != 0x8c) && (object->player.flags_e24 & 0x40)) {
                             if (object->id == 130 || object->id == 159) {
@@ -1623,7 +1629,7 @@ extern "C" void UpdateHints(void) {
                 SET_HINT_DONE(g_unk0066acd8);
             } else {
                 found = 0;
-                for (i = 0; !found && i < 2; i++) {
+                for (int i = 0; !found && i < 2; i++) {
                     if (Player[i] != NULL && Player[i]->player_controlled && !Player[i]->dead && (Player[i]->player.flags_e24 & 0x4000)) {
                         found = 1;
                     }

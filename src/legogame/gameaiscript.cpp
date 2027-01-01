@@ -74,7 +74,6 @@ extern "C" {
     extern float lightning_sizewab[2];
     extern unsigned int lightning_col[2];
     extern float lightning_endw[2];
-    extern float debug_condition;
     extern unsigned char LevPickup[128];
     extern float Fade;
     int isHothBattleWaveCreature(GAMEOBJECT *object);
@@ -102,6 +101,9 @@ extern "C" GAMEOBJECT *GetNamedGameObject(AISYS *system, char *name) {
     return NULL;
 }
 
+extern "C" {
+    float debug_condition = 2.0f;
+}
 float g_unk006457ec = 1.5f;
 float g_unk006457f0 = 1.5f;
 float g_unk006457f4 = 0.5f;
@@ -111,6 +113,7 @@ float guided_life = 8.0f;
 float guided_start_time = 0.5f;
 int guided_rotate_speed = 240000;
 float test_missile_scale = 8.0f;
+NUVEC g_unk00645810 = {0.0f, 0.0f, 1.0f};
 static int g_unk00669afc;
 extern "C" {
     NUGSPLINE *g_unk00669b00;
@@ -1134,6 +1137,10 @@ float Condition_Player2Active(AISYS *system, AISCRIPTPROCESS *process, AIPACKET 
     return 0.0f;
 }
 
+void *Condition_NumBaddiesInit(AISYS *system, char *name) {
+    return NULL;
+}
+
 float Condition_NumBaddies(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     int count = 0;
     int index;
@@ -1414,6 +1421,13 @@ float Condition_BigJumpComplete(AISYS *system, AISCRIPTPROCESS *process, AIPACKE
     return 1.0f;
 }
 
+void *Condition_RespawnLocatorIsInit(AISYS *system, char *name) {
+    if (name != NULL) {
+        return AIPathFindLocator(system, name);
+    }
+    return NULL;
+}
+
 float Condition_RespawnLocatorIs(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (argument != NULL && packet != NULL && packet->respawn_locator == argument) {
         return 1.0f;
@@ -1486,6 +1500,13 @@ float Condition_PartyContainsDroids(AISYS *system, AISCRIPTPROCESS *process, AIP
             (object->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) {
             return 1.0f;
         }
+    }
+    return 0.0f;
+}
+
+float Condition_CannotReachDestination(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
+    if (packet != NULL && packet->stuck_path_cnx_blocked) {
+        return 1.0f;
     }
     return 0.0f;
 }
@@ -5709,6 +5730,12 @@ int Action_SetHintComplete(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
     return 1;
 }
 
+int Action_CancelHint(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
+                      float elapsed) {
+    CancelHint();
+    return 1;
+}
+
 int Action_DisableNarrowSocks(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
                               float elapsed) {
     if (params != NULL && count != 0 && params[0] != NULL && NuStrICmp("FALSE", params[0]) == 0) {
@@ -7776,32 +7803,37 @@ int Action_PullLever(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet
         }
     }
     obstacle = (OBSTACLE *)processor->action_data3;
-    if (obstacle == NULL) {
-        return 1;
-    }
-    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->action_pathinfo, 1, 0.0f);
-    if ((obstacle->flags & OBSTACLE_NEEDS_PULLER) != 0) {
-        can_pull = IsCategory(object, 4);
-    } else {
-        can_pull = object->can_pull_levers;
-    }
-    if (can_pull != 0) {
-        distance = NuVecDistSqr(&packet->aipos, &processor->action_pos, &direction);
-        if (distance < ai_moveradius * ai_moveradius) {
-            packet->facepos = (NUVEC *)obstacle->lever->pts + 1;
-            object->player.pad->buttons_pressed |= 0x20;
+    if (obstacle != NULL) {
+        AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->action_pathinfo, 1, 0.0f);
+        can_pull = 0;
+        if ((obstacle->flags & OBSTACLE_NEEDS_PULLER) != 0) {
+            if (IsCategory(object, 4) != 0) {
+                can_pull = 1;
+            }
+        } else {
+            can_pull = object->can_pull_levers;
         }
-    } else if (FreePlay != 0) {
-        processor->action_timer -= elapsed;
-        if (processor->action_timer < 0.0f) {
-            processor->action_timer = 0.5f;
-            object->player.pad->buttons_pressed |= 5;
+        if (can_pull == 0) {
+            if (FreePlay != 0) {
+                processor->action_timer -= elapsed;
+                if (processor->action_timer < 0.0f) {
+                    processor->action_timer = 0.5f;
+                    object->player.pad->buttons_pressed |= 5;
+                }
+            }
+        } else {
+            distance = NuVecDistSqr(&packet->aipos, &processor->action_pos, &direction);
+            if (distance < ai_moveradius * ai_moveradius) {
+                packet->facepos = (NUVEC *)obstacle->lever->pts + 1;
+                object->player.pad->buttons_pressed |= 0x20;
+            }
         }
+        if (object->player.character_context == 0xb && object->player.obstacle == obstacle) {
+            return 1;
+        }
+        return 0;
     }
-    if (object->player.character_context == 0xb && object->player.obstacle == obstacle) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 
 int Action_AddLocatorGroup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,
@@ -8905,4 +8937,322 @@ void GameAIScriptAddLevelSfx(WORLDINFO *world, NULISTHDR *scripts) {
             }
         }
     }
+}
+
+extern "C" {}
+float Condition_CanHearRadio(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument);
+int Action_SpeederBeingChased(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int param_count, int first_time,
+                              float elapsed);
+extern "C" {
+
+    AICONDITIONDEF lego_aiconditiondefs[136] = {
+        {"GlynTest", Condition_GlynTest},
+        {"Debug", Condition_Debug},
+        {"Active", Condition_Active},
+        {"GotBlaster", Condition_GotBlaster},
+        {"IsAlive", Condition_IsAlive, Condition_IsOnScreenInit},
+        {"IsOnScreen", Condition_IsOnScreen, Condition_IsOnScreenInit},
+        {"OffScreenTimer", Condition_OffScreenTimer, Condition_OffScreenTimerInit},
+        {"OnObject", Condition_OnObject, Condition_OnObjectInit},
+        {"OnSameObjectAsPlayer", Condition_OnSameObjectAsPlayer},
+        {"PlayerOnObject", Condition_PlayerOnObject, Condition_OnObjectInit},
+        {"EitherPlayerOnObject", Condition_EitherPlayerOnObject, Condition_OnObjectInit},
+        {"OnGround", Condition_OnGround},
+        {"BeenAlerted", Condition_BeenAlerted},
+        {"PlayerOnGround", Condition_PlayerOnGround},
+        {"SpawnCount", Condition_SpawnCount},
+        {"BehindCamera", Condition_BehindCamera},
+        {"LocatorOnScreen", Condition_LocatorOnScreen, Condition_LocatorOnScreenInit},
+        {"Blocking", Condition_Blocking},
+        {"BeenHit", Condition_BeenHit, Condition_OffScreenTimerInit},
+        {"HoverPhase", Condition_HoverPhase},
+        {"HitPoints", Condition_HitPoints, Condition_HitPointsInit},
+        {"YPos", Condition_YPos, Condition_HitPointsInit},
+        {"CollidingWithOpponent", Condition_CollidingWithOpponent},
+        {"DoorLocked", Condition_DoorLocked, Condition_ObstacleFinishedInit},
+        {"DoorClosed", Condition_DoorClosed, Condition_ObstacleFinishedInit},
+        {"DoorOpened", Condition_DoorOpened, Condition_ObstacleFinishedInit},
+        {"DoorOpenedByPlayer", Condition_DoorOpenedByPlayer, Condition_ObstacleFinishedInit},
+        {"ObstacleFinished", Condition_ObstacleFinished, Condition_ObstacleFinishedInit},
+        {"ObstacleAtStart", Condition_ObstacleAtStart, Condition_ObstacleFinishedInit},
+        {"ObstacleChainPhase", Condition_ObstacleChainPhase, Condition_ObstacleFinishedInit},
+        {"ObstacleVisible", Condition_ObstacleVisible, Condition_ObstacleFinishedInit},
+        {"AnimationFinished", Condition_AnimationFinished, Condition_AnimationFinishedInit},
+        {"ObstaclePlaying", Condition_ObstaclePlaying, Condition_ObstacleFinishedInit},
+        {"EitherPlayerPullingLever", Condition_EitherPlayerPullingLever},
+        {"EitherPlayerUsingLock", Condition_EitherPlayerUsingLock, Condition_ObstacleFinishedInit},
+        {"EitherPlayerWearingHelmet", Condition_EitherPlayerWearingHelmet},
+        {"PartyUnderCover", Condition_PartyUnderCover},
+        {"NumBaddiesThatCanSeePlayers", Condition_NumBaddiesThatCanSeePlayers},
+        {"PlayerUsingForce", Condition_PlayerUsingForce, Condition_UsingForceInit},
+        {"PlayerDeflectingPart", Condition_PlayerDeflectingPart},
+        {"EitherPlayerUsingForce", Condition_EitherPlayerUsingForce, Condition_UsingForceInit},
+        {"ForceBeingUsed", Condition_ForceBeingUsed, Condition_UsingForceInit},
+        {"UsingForce", Condition_UsingForce, Condition_UsingForceInit},
+        {"ForcePushing", Condition_ForcePushing, Condition_IsOnScreenInit},
+        {"TurretAlive", Condition_TurretAlive, Condition_TurretAliveInit},
+        {"ForceComplete", Condition_ForceComplete, Condition_UsingForceInit},
+        {"ForceFinished", Condition_ForceFinished, Condition_UsingForceInit},
+        {"BuildItComplete", Condition_BuildItComplete, Condition_BuildItCompleteInit},
+        {"IAmA", Condition_IAmA, Condition_CharacterTypeExistsInit},
+        {"OpponentIsA", Condition_OpponentIsA, Condition_CharacterTypeExistsInit},
+        {"OpponentIsAThreat", Condition_OpponentIsAThreat},
+        {"CanFightLikeAJedi", Condition_CanFightLikeAJedi},
+        {"IAmAGoody", Condition_IAmAGoody},
+        {"IAmABaddy", Condition_IAmABaddy},
+        {"IAmANeutral", Condition_IAmANeutral},
+        {"IAmAGoodyBaddy", Condition_IAmAGoodieBaddie},
+        {"IAmAPartyCharacter", Condition_IAmAPartyCharacter},
+        {"CategoryIs", Condition_CategoryIs, Condition_CategoryIsInit},
+        {"PlayerCategoryIs", Condition_PlayerCategoryIs, Condition_CategoryIsInit},
+        {"EitherPlayerIs", Condition_EitherPlayerIs, Condition_IsOnScreenInit},
+        {"Player1Is", Condition_Player1Is, Condition_IsOnScreenInit},
+        {"Player2Is", Condition_Player2Is, Condition_IsOnScreenInit},
+        {"IsSetAlive", Condition_IsSetAlive, Condition_IsSetAliveInit},
+        {"NumInSetAlive", Condition_NumInSetAlive, Condition_IsSetAliveInit},
+        {"Context", Condition_Context},
+        {"InContext", Condition_InContext, Condition_InContextInit},
+        {"OpponentContext", Condition_OpponentContext, Condition_InContextInit},
+        {"Player2Active", Condition_Player2Active},
+        {"NumBaddies", Condition_NumBaddies, Condition_NumBaddiesInit},
+        {"NumForceObjects", Condition_NumForceObjects, Condition_NumForceObjectsInit},
+        {"BeenToLevel", Condition_BeenToLevel, Condition_BeenToLevelInit},
+        {"LastLevel", Condition_LastLevel, Condition_LastLevelInit},
+        {"Message", Condition_Message, Condition_MessageInit},
+        {"CutSceneStarted", Condition_CutSceneStarted, Condition_CutSceneStartedInit},
+        {"CutSceneFinished", Condition_CutSceneFinished, Condition_CutSceneStartedInit},
+        {"CutSceneExists", Condition_CharacterExists, Condition_CutSceneStartedInit},
+        {"PlayerInSock", Condition_PlayerInSock, Condition_PlayerInSockInit},
+        {"CutScenePlaying", Condition_PSP, Condition_CutSceneStartedInit},
+        {"RigidAnimFrame", Condition_RigidAnimFrame, Condition_AnimationFinishedInit},
+        {"SockDistanceToPlayer", Condition_SockDistanceToPlayer},
+        {"SockDistanceToOpponent", Condition_SockDistanceToOpponent},
+        {"SockXDistanceToPlayer", Condition_SockXDistanceToPlayer},
+        {"PlayerDistanceAlongSock", Condition_PlayerDistanceAlongSock},
+        {"FurthestPlayerDistanceAlongSock", Condition_FurthestPlayerDistanceAlongSock},
+        {"FinishedSpline", Condition_FinishedSpline},
+        {"CurrentHintId", Condition_CurrentHintId},
+        {"HintAvailable", Condition_HintAvailable, Condition_HintAvailableInit},
+        {"HintComplete", Condition_HintComplete, Condition_HintAvailableInit},
+        {"Freeplay", Condition_Freeplay},
+        {"MissionMode", Condition_MissionMode},
+        {"MissionWon", Condition_MissionWon},
+        {"PSP", Condition_PSP},
+        {"AIOverrideControl", Condition_AIOverrideControl, Condition_IsOnScreenInit},
+        {"BoltsDontGetDeflectedBack", Condition_BoltsDontGetDeflectedBack},
+        {"CheatProgress", Condition_PSP},
+        {"BigJumpComplete", Condition_BigJumpComplete},
+        {"RespawnLocatorIs", Condition_RespawnLocatorIs, Condition_RespawnLocatorIsInit},
+        {"InMiniCut", Condition_InMiniCut},
+        {"MaulShouldRunAway", Condition_MaulShouldRunAway},
+        {"DropBackInTimer", Condition_DropBackInTimer},
+        {"HelpWithTriggers", Condition_HelpWithTriggers},
+        {"EitherPlayerPushingSpinner", Condition_EitherPlayerPushingSpinner, Condition_EitherPlayerPushingSpinnerInit},
+        {"CharacterRange", Condition_CharacterRange, Condition_HitPointsInit},
+        {"BeenSpawned", Condition_BeenSpawned},
+        {"LastAttackerRange", Condition_LastAttackerRange},
+        {"LastAttackerIsActivePlayer", Condition_LastAttackerIsActivePlayer},
+        {"PartyContainsDroids", Condition_PartyContainsDroids},
+        {"CannotReachDestination", Condition_CannotReachDestination},
+        {"TakenOver", Condition_TakenOver, Condition_HitPointsInit},
+        {"PlayerTakenOver", Condition_PlayerTakenOver},
+        {"BeenTakenOver", Condition_BeenTakenOver, Condition_HitPointsInit},
+        {"OnSpeederBike", Condition_OnSpeederBike, Condition_HitPointsInit},
+        {"UnderPlayerControl", Condition_UnderPlayerControl, Condition_HitPointsInit},
+        {"CharacterExists", Condition_CharacterExists, Condition_HitPointsInit},
+        {"CharacterTypeExists", Condition_CharacterTypeExists, Condition_CharacterTypeExistsInit},
+        {"GotLocatorInGroup", Condition_GotLocatorInGroup},
+        {"GotOpponentLOS", Condition_GotOpponentLOS},
+        {"PickUpEnabled", Condition_PickUpEnabled, Condition_PickUpEnabledInit},
+        {"EmptyTakeOver", Condition_EmptyTakeOver},
+        {"HasTakeOverTarget", Condition_HasTakeOver},
+        {"TakeOverRange", Condition_TakeOverRange},
+        {"TakeOverTargetInTriggerArea", Condition_TakeOverTargetInTriggerArea, Condition_TriggerAreaInit},
+        {"GotVictim", Condition_GotVictim},
+        {"CanHearRadio", Condition_CanHearRadio},
+        {"IsVisible", Condition_IsVisible, Condition_IsVisibleInit},
+        {"MySet", Condition_MySet},
+        {"HothBattleWaveCreature", Condition_HothBattleWaveCreature},
+        {"ScreenWipe", Condition_ScreenWipe},
+        {"IAmPlayer2", Condition_IAmPlayer2},
+        {"HeadTurnRestricted", Condition_HeadTurnRestricted},
+        {"ShopActive", Condition_ShopActive},
+        {"Side", Condition_Side, Condition_SideInit},
+        {"NearestPartyRange", Condition_NearestPartyRange},
+        {"NearestPartyXZRange", Condition_NearestPartyXZRange},
+        {"BeingTowed", Condition_BeingTowed},
+        {0},
+    };
+}
+
+extern "C" {
+    AIACTIONDEF lego_aiactiondefs[167] = {
+        {"Activate", Action_Activate},
+        {"DeActivate", Action_DeActivate},
+        {"GoToLevelPath", Action_GoToLevelPath},
+        {"SetPath", Action_SetPath},
+        {"GoToOriginalPath", Action_GoToOriginalPath},
+        {"SnapToLocator", Action_SnapToLocator},
+        {"SetLocator", Action_SetLocator},
+        {"SnapToOrigin", Action_SnapToOrigin},
+        {"BigJumpToLocator", Action_BigJumpToLocator},
+        {"BigJump", Action_BigJump},
+        {"SetDoomedEscapeLocator", Action_SetDoomedEscapeLocator},
+        {"SnapToPosition", Action_SnapToPosition},
+        {"SnapToSockPosition", Action_SnapToSockPosition},
+        {"SetAnimation", Action_SetAnimation},
+        {"AnimTimeRandom", Action_AnimTimeRandom},
+        {"LockDoor", Action_LockDoor},
+        {"UnLockDoor", Action_UnLockDoor},
+        {"CloseDoor", Action_CloseDoor},
+        {"OpenDoor", Action_OpenDoor},
+        {"ActivateGadget", Action_ActivateGadget},
+        {"SetObstacleChainPhase", Action_SetObstacleChainPhase},
+        {"SetObstacleVisbility", Action_SetObstacleVisbility},
+        {"CanOpenDoors", Action_CanOpenDoors},
+        {"SetObstacleRepeating", Action_SetObstacleRepeating},
+        {"CanShootOffScreen", Action_CanShootOffScreen},
+        {"KeepWeaponOut", Action_KeepWeaponOut},
+        {"SnapWeaponOut", Action_SnapWeaponOut},
+        {"ResetContext", Action_ResetContext},
+        {"PrefersPlayers", Action_PrefersPlayers},
+        {"SetBoltsDontGetDeflectedBack", Action_SetBoltsDontGetDeflectedBack},
+        {"CanShootObstructions", Action_CanShootObstructions},
+        {"SetTaggable", Action_SetTaggable},
+        {"CatchUpForbidden", Action_CatchUpForbidden},
+        {"CannotDropIn", Action_CannotDropIn},
+        {"CanAttack", Action_CanAttack},
+        {"NotWithParty", Action_NotWithParty},
+        {"TakeDamage", Action_TakeDamage},
+        {"TagCharacter", Action_TagCharacter},
+        {"CanHitForceObjects", Action_CanHitForceObjects},
+        {"SetSide", Action_SetSide},
+        {"SetStateArea", Action_SetStateArea},
+        {"SetOpponent", Action_SetOpponent},
+        {"AttackOpponent", Action_AttackOpponent},
+        {"EngageOpponent", Action_EngageOpponent},
+        {"ShootAtOpponent", Action_ShootAtOpponent},
+        {"EngageObject", Action_EngageObject},
+        {"GrabVictim", Action_GrabVictim},
+        {"EatVictim", Action_EatVictim},
+        {"ReleaseVictim", Action_ReleaseVictim},
+        {"CanDefend", Action_CanDefend},
+        {"DontAimAt", Action_DontAimAt},
+        {"SetShootOpponents", Action_SetShootOpponents},
+        {"SetBoss", Action_SetBoss},
+        {"UpdateSockPos", Action_UpdateSockPos},
+        {"UseForce", Action_UseForce},
+        {"TriggerBlowUp", Action_TriggerBlowUp},
+        {"ForcePush", Action_ForcePush},
+        {"DeflectPlayersPart", Action_DeflectPlayersPart},
+        {"Kill", Action_Kill},
+        {"SetScriptState", Action_SetScriptState},
+        {"SetAIOverrideControl", Action_SetAIOverrideControl},
+        {"SetLastSafePathPos", Action_SetLastSafePathPos},
+        {"SetDontMove", Action_SetDontMove},
+        {"DontSetStoppedFlag", Action_DontSetStoppedFlag},
+        {"PressSpecialButton", Action_PressSpecialButton},
+        {"PressTagButton", Action_PressTagButton},
+        {"PressActionButton", Action_PressActionButton},
+        {"UseWeapon", Action_UseWeapon},
+        {"SetInvulnerable", Action_SetInvulnerable},
+        {"DontPush", Action_DontPush},
+        {"DontAvoidCharacter", Action_DontAvoidCharacter},
+        {"PressJumpButton", Action_PressJumpButton},
+        {"AddToSet", Action_AddToSet},
+        {"SetSpline", Action_SetSpline},
+        {"SetControlSystem", Action_SetControlSystem},
+        {"SetZeroAcceleration", Action_SetZeroAcceleration},
+        {"FollowDirection", Action_FollowDirection},
+        {"BreakFormation", Action_BreakFormation},
+        {"FormationMove", Action_FormationMove},
+        {"CreateCreatures", Action_CreateCreatures},
+        {"SelectRandomSpline", Action_SelectRandomSpline},
+        {"CreateSplineCreatures", Action_CreateSplineCreatures},
+        {"Launch", Action_Launch},
+        {"SetSpeed", Action_SetSpeed},
+        {"SetRunSpeed", Action_SetRunSpeed},
+        {"SetWalkSpeed", Action_SetWalkSpeed},
+        {"SetHitPoints", Action_SetHitPoints},
+        {"SetMessage", Action_SetMessage},
+        {"CopyMessage", Action_CopyMessage},
+        {"AddPart", Action_AddPart},
+        {"AddPartDebris", Action_AddPartDebris},
+        {"LaunchGuidedMissile", Action_LaunchGuidedMissile},
+        {"ActivateTurret", Action_ActivateTurret},
+        {"SetHoverPhase", Action_SetHoverPhase},
+        {"SetMaxMovementRange", Action_SetMaxMovementRange},
+        {"SetDefaultMovementRange", Action_SetDefaultMovementRange},
+        {"SetGravityHeight", Action_SetGravityHeight},
+        {"ApplyGravity", Action_ApplyGravity},
+        {"IgnoreShoveSystem", Action_IgnoreShoveSystem},
+        {"CannotBeSeen", Action_CannotBeSeen},
+        {"CannotBeForcedBack", Action_CannotBeForcedBack},
+        {"SetVisibility", Action_SetVisibility},
+        {"EnableSock", Action_EnableSock},
+        {"AddDebris", Action_AddDebris},
+        {"JudderGameCamera", Action_JudderGameCamera},
+        {"CameraShake", Action_CameraShake},
+        {"ResetGameCamera", Action_ResetGameCamera},
+        {"PlayCutScene", Action_PlayCutScene},
+        {"SetLevelPath", Action_SetLevelPath},
+        {"ImmuneToKillTerrain", Action_ImmuneToKillTerrain},
+        {"Respawnable", Action_Respawnable},
+        {"SetPathCnxFlag", Action_SetPathCnxFlag},
+        {"SetHint", Action_SetHint},
+        {"SetHintComplete", Action_SetHintComplete},
+        {"CancelHint", Action_CancelHint},
+        {"CycleCharacter", Action_CycleCharacter},
+        {"CnxController", Action_CnxController},
+        {"PlaySfx", Action_PlaySfx},
+        {"CameraCut", Action_CameraCut},
+        {"EndCameraCut", Action_EndCameraCut},
+        {"DontRaycastLOS", Action_DontRaycastLOS},
+        {"SetForceBack", Action_SetForceBack},
+        {"FaceCamera", Action_FaceCamera},
+        {"FaceCharacter", Action_FaceCharacter},
+        {"FollowCharacter", Action_FollowCharacter},
+        {"FollowPlayer", Action_FollowPlayer},
+        {"MoveForward", Action_MoveForward},
+        {"PlayObstacle", Action_PlayObstacle},
+        {"DisableObstacle", Action_DisableObstacle},
+        {"ResetObstacle", Action_ResetObstacle},
+        {"SetObstacleToEnd", Action_SetObstacleToEnd},
+        {"HelpWithTriggers", Action_HelpWithTriggers},
+        {"PullLever", Action_PullLever},
+        {"AddLocatorGroup", Action_AddLocatorGroup},
+        {"ReleaseLocator", Action_ReleaseLocator},
+        {"GetLocatorFromGroup", Action_GetLocatorFromGroup},
+        {"ObstacleTriggerSet", Action_ObstacleTriggerSet},
+        {"MoveAwayFromLastAttacker", Action_MoveAwayFromLastAttacker},
+        {"ProbeDroid", Action_ProbeDroid},
+        {"AlertCreatures", Action_AlertCreatures},
+        {"SetLastAttacker", Action_SetLastAttacker},
+        {"LinkTurretToController", Action_LinkTurretToController},
+        {"TakeOver", Action_TakeOver},
+        {"ReleaseTakeOver", Action_ReleaseTakeOver},
+        {"RegisterTakeOverObject", Action_RegisterTakeOverObject},
+        {"EnablePickup", Action_EnablePickup},
+        {"SetTakeOverTarget", Action_SetTakeOverTarget},
+        {"ClearTakeOverTarget", Action_ClearTakeOverTarget},
+        {"AddGameMsgCount", Action_AddGameMsgCount},
+        {"AddMiscPickups", Action_AddMiscPickups},
+        {"SetCanTakeOver", Action_SetCanTakeOver},
+        {"CanBeCarried", Action_CanBeCarried},
+        {"AwkwardShapeOverride", Action_AwkwardShapeOverride},
+        {"IgnoreSlideTerrain", Action_IgnoreSlideTerrain},
+        {"SplineFollowTerrain", Action_SplineFollowTerrain},
+        {"SetLayer", Action_SetLayer},
+        {"CreateRider", Action_CreateRider},
+        {"AddTorpedoPacket", Action_AddTorpedoPacket},
+        {"SpeederBeingChased", Action_SpeederBeingChased},
+        {"EngageTurret", Action_EngageTurret},
+        {"ThrowThermal", Action_ThrowThermal},
+        {"SetScaleOverride", Action_SetScaleOverride},
+        {"DisableNarrowSocks", Action_DisableNarrowSocks},
+        {"UseTimeBasedUpdate", Action_UseTimeBasedUpdate},
+        {"ForceLightning", Action_ForceLightning},
+        {"WalkBackwards", Action_WalkBackwards},
+        {0},
+    };
 }

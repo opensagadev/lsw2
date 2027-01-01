@@ -1,4 +1,5 @@
 /* CWaveFile is the DirectX 9 SDK's (dsutil.cpp); the functions before it load a wave into a DirectSound buffer. */
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/wavefile.h"
 #include <dsound.h>
 

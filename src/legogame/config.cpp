@@ -18,6 +18,7 @@
 #include "legogame/gizbombgen.h"
 #include "legogame/levels.h"
 #include "legogame/missions.h"
+#include "legogame/movetables.h"
 
 extern "C" {
 #include "gameapi/ai/aisys/socksys.h"
@@ -88,22 +89,10 @@ typedef struct LEVELSTREAMING {
     i16 unknown_6;
 } LEVELSTREAMING;
 
-/* Another name for an action, for the "action=" of an animation. */
-typedef struct ACTIONALIAS {
-    char *name;
-    i16 action_id;
-} ACTIONALIAS;
-
-extern char *g_unk0064cfd0[142]; /* the names of the actions */
-extern ACTIONALIAS g_unk0064d208[];
-extern char *g_unk0063c994;
-extern float g_unk0063c998[4];
-extern int g_unk0063c9a8[4];
 extern u16 g_unk0370fe44;
 
 extern "C" {
     extern PLAYERCHARACTERCONFIG g_unk0063c9d0;
-    extern int g_unk0063c9b8;
     extern VARIPTR g_unk0066a3dc;
     extern VARIPTR g_unk0066a3e0;
     extern VARIPTR g_unk0066a3fc;
@@ -645,6 +634,16 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
     int i;
     int j;
     char saved;
+    char *settings_end;
+    char *settings;
+    char *next_object;
+    int index;
+    char *object;
+    char *next_teleport;
+    char *spline;
+    char *blocker;
+    char *chain;
+    char *flap;
 
     g_unk03724400 = world;
     levelconfig_ldata = world->current_level;
@@ -689,16 +688,16 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
         if (!loaded) {
             NuStrCpy(start, "settings_start=");
             NuStrCpy(end, "settings_end");
-            text = NuStrIStr(g_unk03724420, start);
-            if (text != NULL) {
-                body = text + NuStrLen(start);
+            settings = NuStrIStr(g_unk03724420, start);
+            if (settings != NULL) {
+                body = settings + NuStrLen(start);
                 next = NuStrIStr(body, start);
-                section_end = NuStrIStr(body, end);
-                if (section_end != NULL && (next == NULL || next >= section_end) && (i = IntFromString(body, &number)) != 0) {
+                settings_end = NuStrIStr(body, end);
+                if (settings_end != NULL && (next == NULL || next >= settings_end) && (i = IntFromString(body, &number)) != 0) {
                     number--;
-                    saved = *section_end;
+                    saved = *settings_end;
                     body += i;
-                    *section_end = '\0';
+                    *settings_end = '\0';
                     if (GetSettingI(body, "farclip=", &i)) {
                         FUN_0040eee0(i);
                     }
@@ -729,10 +728,10 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                     if (GetSettingI(body, "backb_bottom=", &i)) {
                         levelconfig_ldata->bg_blue_bottom = i;
                     }
-                    *section_end = saved;
-                    text = section_end + NuStrLen(end);
+                    *settings_end = saved;
+                    settings = settings_end + NuStrLen(end);
                 } else {
-                    text += NuStrLen(start);
+                    settings += NuStrLen(start);
                 }
             }
         }
@@ -740,16 +739,16 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
         world->equivalent_groups = group;
         NuStrCpy(start, "equivalentobject_start");
         NuStrCpy(end, "equivalentobject_end");
-        text = g_unk03724420;
+        object = g_unk03724420;
         while (world->equivalent_group_count != 64) {
-            text = NuStrIStr(text, start);
-            if (text == NULL) {
+            object = NuStrIStr(object, start);
+            if (object == NULL) {
                 break;
             }
-            body = text + NuStrLen(start);
-            next = NuStrIStr(body, start);
+            body = object + NuStrLen(start);
+            next_object = NuStrIStr(body, start);
             section_end = NuStrIStr(body, end);
-            if (section_end != NULL && (next == NULL || next >= section_end)) {
+            if (section_end != NULL && (next_object == NULL || next_object >= section_end)) {
                 saved = *section_end;
                 *section_end = '\0';
                 group->count = 0;
@@ -761,27 +760,27 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         break;
                     }
                     body = cursor + length;
-                    i = ExtractConfigString(body, name, 31, 0, 0, 0);
-                    if (i > 0) {
+                    index = ExtractConfigString(body, name, 31, 0, 0, 0);
+                    if (index > 0) {
                         if (NuSpecialFind(world->current_gscn, &special, name, 1)) {
                             specials[group->count] = special;
                             group->count++;
                         }
-                        body += i + 1;
+                        body += index + 1;
                     } else {
-                        body = cursor + i;
+                        body = cursor + index;
                     }
                 }
                 *section_end = saved;
-                text = section_end + NuStrLen(end);
+                object = section_end + NuStrLen(end);
                 group->size = group->count * sizeof(NUHSPECIAL) + 4;
-                for (i = 0; i < group->count; i++) {
-                    group->specials[i] = specials[i];
+                for (index = 0; index < group->count; index++) {
+                    group->specials[index] = specials[index];
                 }
                 group = (EQUIVALENT_GROUP *)((char *)group + group->size);
                 world->equivalent_group_count++;
             } else {
-                text += NuStrLen(start);
+                object += NuStrLen(start);
             }
         }
         if (world->equivalent_group_count > 0) {
@@ -797,14 +796,14 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
         text = NuStrIStr(g_unk03724420, start);
         while (text != NULL) {
             body = text + NuStrLen(start);
-            next = NuStrIStr(body, start);
+            next_teleport = NuStrIStr(body, start);
             section_end = NuStrIStr(body, end);
-            if (section_end != NULL && (next == NULL || next >= section_end)) {
+            if (section_end != NULL && (next_teleport == NULL || next_teleport >= section_end)) {
                 saved = *section_end;
                 *section_end = '\0';
                 NuStrCpy(key, "spline=\"");
-                pos = NuStrIStr(body, key);
-                if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
+                spline = NuStrIStr(body, key);
+                if (spline != NULL && (i = ExtractConfigString(spline + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
                     teleport->path = NuSplineFind(world->current_gscn, name);
                     if (teleport->path != NULL && teleport->path->len == 4) {
                         teleport->duration = 5.0f;
@@ -827,23 +826,23 @@ extern "C" void ConfigureLevelAfterLoad(WORLDINFO *world) {
                         }
                         memset(&teleport->blocking_special, 0, sizeof(teleport->blocking_special));
                         NuStrCpy(key, "obj=\"");
-                        pos = NuStrIStr(body, key);
-                        if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
+                        blocker = NuStrIStr(body, key);
+                        if (blocker != NULL && (i = ExtractConfigString(blocker + NuStrLen(key), name, 31, 0, 0, 0)) > 0) {
                             NuSpecialFind(world->current_gscn, &teleport->blocking_special, name, 1);
                         }
                         teleport->chain = -1;
                         NuStrCpy(key, "trigger_chain=");
-                        pos = NuStrIStr(body, key);
-                        if (pos != NULL && ExtractMultipleInts(pos + NuStrLen(key), values, 2) == 2 && values[0] >= 1 && values[0] <= 64 &&
-                            values[1] >= 1 && values[1] <= 127) {
+                        chain = NuStrIStr(body, key);
+                        if (chain != NULL && ExtractMultipleInts(chain + NuStrLen(key), values, 2) == 2 && values[0] >= 1 &&
+                            values[0] <= 64 && values[1] >= 1 && values[1] <= 127) {
                             teleport->chain = values[0] - 1;
                             teleport->chain_phase = values[1] - 1;
                         }
                         memset(teleport->flap_special, 0, sizeof(teleport->flap_special));
                         for (j = 0; j < 2; j++) {
                             sprintf(key, "flap%i=\"", j + 1);
-                            pos = NuStrIStr(body, key);
-                            if (pos != NULL && (i = ExtractConfigString(pos + NuStrLen(key), name, 31, 0, 0, 0)) > 0 &&
+                            flap = NuStrIStr(body, key);
+                            if (flap != NULL && (i = ExtractConfigString(flap + NuStrLen(key), name, 31, 0, 0, 0)) > 0 &&
                                 NuSpecialFind(world->current_gscn, &teleport->flap_special[j], name, 1)) {
                                 teleport->flap_matrix[j] = *NuSpecialGetDrawMtx(&teleport->flap_special[j]);
                             }
@@ -1970,6 +1969,12 @@ static CONFIGENTRY g_unk0063c2f8[] = {
     {"can_flatten", CC_can_flatten, CONFIG_NONE},
     {NULL, NULL, CONFIG_NONE},
 };
+char *g_unk0063c994 = "txt_file=\"";
+float g_unk0063c998[4] = {50.0f, 25.0f, 0.0f, 0.0f};
+int g_unk0063c9a8[4] = {4, 2, 0, 0};
+extern "C" {
+    int g_unk0063c9b8 = 1;
+}
 
 /* Stand-ins for the config readers below, which are not written yet. */
 extern "C" void Unk_InlineUser_0040f3d0(char *text, int value, float fvalue) {
@@ -2285,7 +2290,6 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     char path[128];
     char action[64];
     char names[128][48];
-    char file_data[0x8000];
     CHARACTER_EFFECT_CONFIG effects[33];
     int values[32];
     float fvalues[2];
@@ -2296,28 +2300,26 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
     NUFPAR *parser;
     char *text;
     char *pos;
-    char *section;
     char *next;
+    char file_data[0x8000];
     char *section_end;
     char *body;
     float fvalue;
     float time;
     int value;
-    int redirected = 0;
     int reload;
     int size;
     int effect_count;
     int anim_count;
-
     int built;
     int in_anim;
     int length;
     int count;
     int i;
     int done;
-    int j;
     char saved;
     char section_saved;
+    int redirected = 0;
 
     cdata = &apicharsys->char_data[id];
     memset(effects, 0, sizeof(effects));
@@ -2360,12 +2362,14 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
         size = 0;
     }
     if (size != 0) {
-        saved = text[size];
         g_unk00660c84 = cdata;
         g_unk00660c9c = cdata->game_character;
+        saved = text[size];
         text[size] = '\0';
         effect_count = 0;
         if (!reload) {
+            char *section;
+            int j;
             if (g_unk00660d10 == 0) {
                 g_unk00660c9c->flags = 0;
             }
@@ -2438,21 +2442,21 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             NuStrCpy(key, "sfx_misc=\"");
             length = NuStrLen(key);
             while (j < 6) {
-                section = NuStrIStr(pos, key);
-                if (section == NULL) {
+                pos = NuStrIStr(pos, key);
+                if (pos == NULL) {
                     break;
                 }
                 if (j == 0) {
                     g_unk00660c9c->sfx_misc[0] = -1;
                 }
-                next = section + length;
+                next = pos + length;
                 i = ExtractConfigString(next, name, 63, 0, 0, 0);
                 if (i > 0) {
                     g_unk00660c9c->sfx_misc[j] = GetSfxId(name);
                     if (g_unk00660c9c->sfx_misc[j] != -1) {
                         j++;
                     }
-                    pos = section + length + i + 1;
+                    pos += length + i + 1;
                 } else {
                     pos = next;
                 }
@@ -2490,6 +2494,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                     }
                     g_unk00660c9c->ai_update_distances[i] = fvalues[0];
                     g_unk00660c9c->ai_update_intervals[i] = (int)fvalues[1];
+                } else {
+                    break;
                 }
             }
             NuStrCpy(key, "shadow_locators=");
@@ -2514,11 +2520,11 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             if (pos != NULL) {
                 count = ExtractMultipleInts(pos + NuStrLen(key), values, 2);
                 if (count > 0) {
-                    j = 0;
+                    int hand = 0;
                     for (i = 0; i < count; i++) {
                         if (values[i] >= 0 && values[i] < 16) {
-                            g_unk00660c9c->hand_locators[j] = values[i];
-                            j++;
+                            g_unk00660c9c->hand_locators[hand] = values[i];
+                            hand++;
                         }
                     }
                 }
@@ -2566,6 +2572,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
         }
         anim_count = 0;
         if (cdata->animations != NULL) {
+            char *section;
+            int j;
             NuStrCpy(start, "anim_start=\"");
             NuStrCpy(end, "anim_end");
             value = 0;
@@ -2597,7 +2605,10 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                 }
                                 if (anim->action_id == -1) {
                                     alias = g_unk0064d208;
-                                    while (anim->action_id == -1 && alias->name != NULL) {
+                                    while (anim->action_id == -1) {
+                                        if (alias->name == NULL) {
+                                            break;
+                                        }
                                         if (NuStrICmp(alias->name, action) == 0) {
                                             anim->action_id = alias->action_id;
                                         } else {
@@ -2608,20 +2619,20 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                 if (anim->action_id != -1) {
                                     NuStrCpy(names[anim_count], name);
                                     anim->name = NULL;
+                                    anim->flags = CHARANIM_CYCLE | CHARANIM_LOAD;
                                     anim->minimum_repetitions = 0;
                                     anim->maximum_repetitions = 0;
                                     anim->priority = 0;
+                                    anim->blend_in_time = 0.2f;
+                                    anim->blend_out_time = 0.2f;
+                                    anim->playback_rate = 30.0f;
                                     anim->movement_speed = 0.0f;
                                     anim->movement_rate_cap = 0.0f;
                                     anim->action_speed = 0.0f;
-                                    anim->flags = CHARANIM_CYCLE | CHARANIM_LOAD;
-                                    anim->playback_rate = 30.0f;
-                                    anim->blend_in_time = 0.2f;
-                                    anim->blend_out_time = 0.2f;
-                                    anim->event_frames[0] = 0.0f;
-                                    anim->event_frames[1] = 0.0f;
-                                    anim->event_frames[2] = 0.0f;
-                                    anim->event_frames[3] = 0.0f;
+                                    int frame = 0;
+                                    while (frame < 4) {
+                                        anim->event_frames[frame++] = 0.0f;
+                                    }
                                     anim_count++;
                                     buffer->intaddr += sizeof(CHARACTERANIM_CONFIG);
                                 } else {
@@ -2633,8 +2644,9 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             while (cdata->animations[j].name != NULL && NuStrICmp(cdata->animations[j].name, name) != 0) {
                                 j++;
                             }
-                            anim = &cdata->animations[j];
-                            if (anim->name == NULL) {
+                            if (cdata->animations[j].name != NULL) {
+                                anim = &cdata->animations[j];
+                            } else {
                                 anim = NULL;
                             }
                         }
@@ -2708,18 +2720,21 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                                 if (pos != NULL) {
                                     pos[11] = 'e';
                                 }
-                                if ((GetSettingF(body, "frame=", &fvalue) &&
-                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) ||
-                                    (GetSettingF(body, "frame1=", &fvalue) && fvalue >= 1.0f &&
-                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) ||
-                                    (GetSettingF(body, "frame_hit=", &fvalue) && fvalue >= 1.0f &&
-                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end"))) {
+                                if (GetSettingF(body, "frame=", &fvalue) &&
+                                    !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
+                                    anim->event_frames[0] = fvalue;
+                                } else if (GetSettingF(body, "frame1=", &fvalue) && fvalue >= 1.0f &&
+                                           !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
+                                    anim->event_frames[0] = fvalue;
+                                } else if (GetSettingF(body, "frame_hit=", &fvalue) && fvalue >= 1.0f &&
+                                           !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
                                     anim->event_frames[0] = fvalue;
                                 }
-                                if ((GetSettingF(body, "frame2=", &fvalue) && fvalue >= 1.0f &&
-                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) ||
-                                    (GetSettingF(body, "frame_end=", &fvalue) && fvalue >= 1.0f &&
-                                     !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end"))) {
+                                if (GetSettingF(body, "frame2=", &fvalue) && fvalue >= 1.0f &&
+                                    !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
+                                    anim->event_frames[1] = fvalue;
+                                } else if (GetSettingF(body, "frame_end=", &fvalue) && fvalue >= 1.0f &&
+                                           !StringWithin(g_unk00660c7c, body, "effect_start", "effect_end")) {
                                     anim->event_frames[1] = fvalue;
                                 }
                                 if (GetSettingF(body, "frame3=", &fvalue) && fvalue >= 1.0f &&
@@ -2752,8 +2767,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
                             if (read_effects && built && effect_count < 0x20) {
                                 FUN_00411c30(body, anim, id, effects, &effect_count);
                             }
-                            value++;
                             *section_end = section_saved;
+                            value++;
                             section = section_end + NuStrLen(end);
                             done = 1;
                         } else {
@@ -2768,8 +2783,8 @@ extern "C" int ConfigureCharacter(int id, char *dir, char *file, VARIPTR *buffer
             }
         }
         if (built) {
-            cdata->animations[anim_count].name = NULL;
-            anim_count++;
+            int j;
+            cdata->animations[anim_count++].name = NULL;
             buffer->voidptr = &cdata->animations[anim_count];
             for (j = 0; j < anim_count - 1; j++) {
                 NuStrCpy(buffer->s8, names[j]);
@@ -3378,7 +3393,9 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                 memset(&bolt, 0, sizeof(bolt));
                 value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                 if (value > 0 && value < 16) {
-                    bolt = g_unk0063b060[0];
+                    BOLTTYPE *defaults = &g_unk0063b060[0];
+
+                    bolt = *defaults;
                     NuStrCpy(bolt.name, name);
                     if (GetSettingF(body, "speed=", &fvalue)) {
                         bolt.speed = fvalue;
@@ -3541,8 +3558,11 @@ extern "C" int ConfigureTurrets(WORLDINFO *world, char *text) {
                         if (pos != NULL) {
                             value = ExtractConfigString(pos + NuStrLen(key), name, 15, 0, 0, 0);
                             if (value > 0 && NuSpecialFind(world->turret_sys->scene, &turret->gun_special, name, 1)) {
+                                NUMTX *gun_matrix;
+
                                 matrix = NuSpecialGetMtx(&turret->special);
-                                NuMtxInv(&turret->base_matrix, NuSpecialGetMtx(&turret->gun_special));
+                                gun_matrix = NuSpecialGetMtx(&turret->gun_special);
+                                NuMtxInv(&turret->base_matrix, gun_matrix);
                                 NuMtxMul(&turret->base_matrix, matrix, &turret->base_matrix);
                             }
                         }
@@ -3897,15 +3917,15 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
                 if (cursor == NULL) {
                     break;
                 }
-                body = NuStrIStr(cursor, key);
-                count = ExtractConfigString(body + length, name, 15, 0, 0, 0);
+                cursor = NuStrIStr(cursor, key);
+                count = ExtractConfigString(cursor + length, name, 15, 0, 0, 0);
                 if (count > 0) {
                     effect = &world->ripple_effects[world->ripple_effect_count];
                     NuStrCpy(effect->name, name);
-                    body += NuStrLen(name) + length;
-                    next = NuStrIStr(body, key);
+                    cursor += NuStrLen(name) + length;
+                    next = NuStrIStr(cursor, key);
                     NuStrCpy(type_key, "effect_type=\"");
-                    text = NuStrIStr(body, type_key);
+                    text = NuStrIStr(cursor, type_key);
                     if (text != NULL && ExtractConfigString(text + NuStrLen(type_key), name, 31, 1, 0, 0) > 0) {
                         index = LookupRippleEffectIndex(name);
                         if (index != -1) {
@@ -3913,64 +3933,64 @@ extern "C" int ConfigureRippleEffects(WORLDINFO *world, char *text) {
                         }
                     }
                     world->ripple_effect_count++;
-                    if (GetSettingI(body, "start_colour_r=", &value)) {
+                    if (GetSettingI(cursor, "start_colour_r=", &value)) {
                         effect->start_color.rgba[0] = value;
                     } else {
                         effect->start_color.rgba[0] = 0x40;
                     }
-                    if (GetSettingI(body, "start_colour_g=", &value)) {
+                    if (GetSettingI(cursor, "start_colour_g=", &value)) {
                         effect->start_color.rgba[1] = value;
                     } else {
                         effect->start_color.rgba[1] = 0x40;
                     }
-                    if (GetSettingI(body, "start_colour_b=", &value)) {
+                    if (GetSettingI(cursor, "start_colour_b=", &value)) {
                         effect->start_color.rgba[2] = value;
                     } else {
                         effect->start_color.rgba[2] = 0x40;
                     }
-                    if (GetSettingI(body, "start_colour_a=", &value)) {
+                    if (GetSettingI(cursor, "start_colour_a=", &value)) {
                         effect->start_color.rgba[3] = value;
                     } else {
                         effect->start_color.rgba[3] = 0xff;
                     }
-                    if (GetSettingI(body, "end_colour_r=", &value)) {
+                    if (GetSettingI(cursor, "end_colour_r=", &value)) {
                         effect->end_color.rgba[0] = value;
                     } else {
                         effect->end_color.rgba[0] = 0;
                     }
-                    if (GetSettingI(body, "end_colour_g=", &value)) {
+                    if (GetSettingI(cursor, "end_colour_g=", &value)) {
                         effect->end_color.rgba[1] = value;
                     } else {
                         effect->end_color.rgba[1] = 0;
                     }
-                    if (GetSettingI(body, "end_colour_b=", &value)) {
+                    if (GetSettingI(cursor, "end_colour_b=", &value)) {
                         effect->end_color.rgba[2] = value;
                     } else {
                         effect->end_color.rgba[2] = 0;
                     }
-                    if (GetSettingI(body, "end_colour_a=", &value)) {
+                    if (GetSettingI(cursor, "end_colour_a=", &value)) {
                         effect->end_color.rgba[3] = value;
                     } else {
                         effect->end_color.rgba[3] = 0;
                     }
-                    if (GetSettingF(body, "life=", &fvalue)) {
+                    if (GetSettingF(cursor, "life=", &fvalue)) {
                         effect->lifetime = fvalue;
                     } else {
                         effect->lifetime = 2.0f;
                     }
-                    if (GetSettingF(body, "start_radius=", &fvalue)) {
+                    if (GetSettingF(cursor, "start_radius=", &fvalue)) {
                         effect->initial_size = fvalue;
                     } else {
                         effect->initial_size = 0.0f;
                     }
-                    if (GetSettingF(body, "end_radius=", &fvalue)) {
+                    if (GetSettingF(cursor, "end_radius=", &fvalue)) {
                         effect->end_size = fvalue;
                     } else {
                         effect->end_size = 1.0f;
                     }
                     cursor = next;
                 } else {
-                    cursor = body + length + count + 1;
+                    cursor += length + count + 1;
                 }
             }
             *section_end = saved;

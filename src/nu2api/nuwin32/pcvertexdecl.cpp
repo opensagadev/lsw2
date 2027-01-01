@@ -1,4 +1,5 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
+#include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 extern "C" {
     extern "C" int PCCreateVertexDeclarations(void);
