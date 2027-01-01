@@ -757,7 +757,7 @@ address,symbol,size,ctype,unit
 0x004431b0,_TargetGameObject,1068,,legogame/game_obj.cpp
 0x004435e0,_ClearLastSafeTakeOver,94,,legogame/game_obj.cpp
 0x00443640,_ManageGameObjects,2353,,legogame/game_obj.cpp
-0x00443f80,_UpdateGameObjects,6147,,legogame/game_obj.cpp
+0x00443f80,_UpdateGameObjects,6163,,legogame/game_obj.cpp
 0x004457a0,_KillGameObject,3100,,legogame/game_obj.cpp
 0x004463c0,_KillPlayer,69,,legogame/game_obj.cpp
 0x00446410,?SpeederPart_Kill@@YAXPAUPART_s@@H@Z,226,,legogame/game_obj.cpp
@@ -1507,7 +1507,7 @@ address,symbol,size,ctype,unit
 0x00478a00,_UpdateLevelLoad,882,,legogame/levels.cpp
 0x00478d80,_ConveyorCode,131,,legogame/levels.cpp
 0x00478e10,_StreamingDoorOverride,130,,legogame/levels.cpp
-0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,481,,legogame/levels.cpp
+0x00478ea0,?TatooineE_Update@@YAXPAUWORLDINFO_s@@@Z,544,,legogame/levels.cpp
 0x004790c0,?MosEisleyD_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479120,?DeathStarRescueB_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
 0x00479180,?DeathStarRescueC_AlwaysUpdate@@YAXPAUWORLDINFO_s@@@Z,94,,legogame/levels.cpp
@@ -1882,10 +1882,10 @@ address,symbol,size,ctype,unit
 0x0049d150,?PushAway@@YAXPAUnuvec_s@@M00PAUGameObject_s@@HMH@Z,,,
 0x0049d150,_PushAway,726,,legogame/move.cpp
 0x0049d430,_ApplyGravity,1816,,legogame/move.cpp
-0x0049db50,_MovePlayer_DIRECTIONAL,8253,,legogame/move.cpp
+0x0049db50,_MovePlayer_DIRECTIONAL,8361,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
-0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1761,,
+0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1762,,
 0x004a0760,legogame/move.cpp:?TractorBeamCode@@YAXPAUGameObject_s@@@Z,531,,
 0x004a0980,legogame/move.cpp:?StartQuickShoot@@YAXPAUGameObject_s@@H@Z,597,,
 0x004a0be0,legogame/move.cpp:?JumpCode@@YAXPAUGameObject_s@@HHIHHH@Z,5742,,
@@ -8933,6 +8933,12 @@ address,symbol,size,ctype,unit
 0x005e447c,??_C@_08HKEFILOE@DDekaHit?$AA@,9,,
 0x005e4488,??_C@_0N@BAPJECJM@DDekaFlicker?$AA@,13,,
 0x005e4498,__real@42a00000,4,,
+0x005e449c,__real@42400000,4,,
+0x005e44a0,__real@42d00000,4,,
+0x005e44a4,__real@41c00000,4,,
+0x005e44a8,__real@3f4b5603,4,,
+0x005e44ac,__real@3f5a0ed4,4,,
+0x005e44b0,__real@3e570a3d,4,,
 0x005e44b4,__real@3eb33333,4,,
 0x005e44b8,__real@3efae147,4,,
 0x005e44bc,??_C@_0M@FCJDMEGC@PickupHeart?$AA@,12,,
@@ -10592,6 +10598,7 @@ address,symbol,size,ctype,unit
 0x005eb11c,??_C@_0BC@KNOMKLIP@lift_force_lnull1?$AA@,18,,
 0x005eb130,??_C@_09JOAEHMAH@lift_move?$AA@,10,,
 0x005eb13c,??_C@_0BD@PCJNBPAF@env_block_light_on?$AA@,19,,
+0x005eb150,??_C@_0BD@LBCKFEBL@emperorfight_outro?$AA@,19,,
 0x005eb164,??_C@_08ICEHCJOI@LEGO_pop?$AA@,9,,
 0x005eb170,??_C@_03NIBNMDLD@O_5?$AA@,4,,
 0x005eb174,??_C@_03MBAGPCPC@O_4?$AA@,4,,
@@ -10980,8 +10987,14 @@ address,symbol,size,ctype,unit
 0x005ec150,__real@c0a00000,4,,
 0x005ec154,__real@3c888889,4,,
 0x005ec158,__real@3f99999a,4,,
+0x005ec15c,__real@3e333333,4,,
+0x005ec160,??_C@_0L@HDIPDOCM@GrapWindLp?$AA@,11,,
 0x005ec16c,??_C@_0L@INHDLODM@AT_AT_Fall?$AA@,11,,
 0x005ec178,??_C@_0P@HOOELCGC@AT_AT_Activate?$AA@,15,,
+0x005ec188,??_C@_0L@GEENGAAI@GrapAttach?$AA@,11,,
+0x005ec194,??_C@_09KBFMPFEI@GrapSwing?$AA@,10,,
+0x005ec1a0,??_C@_0L@POPPJOJB@GrapDetach?$AA@,11,,
+0x005ec1ac,__real@3c23d70b,4,,
 0x005ec1b0,??_C@_0M@OBFHEGKG@FS_WaterOut?$AA@,12,,
 0x005ec1bc,__real@bfa00000,4,,
 0x005ec1c0,??_C@_0BC@IBNEMDIG@JustBeenTakenOver?$AA@,18,,
@@ -24530,6 +24543,7 @@ address,symbol,size,ctype,unit
 0x0389b040,_memfiles,400,,nu2api/nucore/nufile.c
 0x0389b1e0,_datfiles,640,,nu2api/nucore/nufile.c
 0x0389b460,_NuTrigTable,131072,,nu2api/numath/nutrig.c
+0x0389f460,_g_unk0389f460,,,
 0x038a7460,_g_unk038a7460,,,
 0x038bb460,___ctype1_refcount,,,
 0x038bb464,___lconv_mon_refcount,4,,libcmt.lib:initmon.obj

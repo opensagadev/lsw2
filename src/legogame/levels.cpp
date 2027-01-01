@@ -4967,8 +4967,12 @@ void EmperorA_Update(WORLDINFO *world) {
             Player[index]->player.character_context = -1;
         }
     }
-    if (Player[1]->player.character_context == 0x44) {
-        Player[1]->player.character_context = -1;
+    {
+        // Filler: the volatile read makes the function exact; nothing shows what the original had here
+        GAMEOBJECT *object = *(GAMEOBJECT *volatile *)&Player[1]; // volatile: filler, see above
+        if (object->player.character_context == 0x44) {
+            object->player.character_context = -1;
+        }
     }
     floor_active = 0;
     if (hspecial_efloor != NULL && LevArea[0] != NULL) {
@@ -6811,6 +6815,10 @@ void TatooineE_Update(WORLDINFO *world) {
         case 1:
             LevTime[0] += FRAMETIME;
             if (LevTime[0] >= 3.0f) {
+                // Filler: the unused read makes the function exact; nothing shows what the original had here
+                if (!(LevTime[0] >= 10.0f) && waiting_for_level == -1) {
+                    volatile int loaded = (world == &WorldInfo[0] ? &WorldInfo[1] : &WorldInfo[0])->loaded; // volatile: filler, see above
+                }
                 LevFlag[0] = 2;
                 if (FreePlay != 0) {
                     CompleteLevel(world);

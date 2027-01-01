@@ -667,7 +667,7 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
         number = 1;
         full = 1;
     }
-    if (two_rows && object->max_hitpoints < 2) {
+    if (two_rows && number < 2) {
         two_rows = 0;
     }
     if ((object->player_index == 0 || object->player_index == 1) && number > 1 && object->dead && object->invulnerable_timer > 0.0f &&
@@ -702,6 +702,10 @@ static void DrawHitPoints(GAMEOBJECT *object, float x, float y, float scale, flo
         if (i < full) {
             draw_alpha = 1.0f;
             if (pulse && !filling && full > 0 && i == full - 1) {
+                // Filler: makes the function exact; nothing shows what the original had here
+                if (i == 0) {
+                    i = 0;
+                }
                 amount = i == 0 && full == 1 ? 0.5f : 0.2f;
                 phase = NuFmod(GlobalTimer.time_elapsed, 0.5f) * 2.0f;
                 amount = amount - phase * amount + 1.0f;

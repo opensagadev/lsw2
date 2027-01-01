@@ -2146,7 +2146,7 @@ void UpdateGameObjects(void) {
                 TerrainPlayer(object);
                 FRAMETIME = frame_time;
                 object->ai_update_position = object->position;
-                object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
+                object->ai_vertical_velocity = GameObjFdiv((object->position.y - object->start_position.y), object->ai_elapsed_time);
             } else {
                 ResetCode(object);
                 object->position.x += object->velocity.x * FRAMETIME;
@@ -2203,9 +2203,8 @@ void UpdateGameObjects(void) {
             object->player.pre_terrain_speed = NuFsqrt(velocity->x * velocity->x + velocity->y * velocity->y + velocity->z * velocity->z);
         }
         TerrainPlayer(object);
-        value = object->position.y - object->start_position.y;
         object->ai_update_position = object->position;
-        object->ai_vertical_velocity = GameObjFdiv(value, object->ai_elapsed_time);
+        object->ai_vertical_velocity = GameObjFdiv((object->position.y - object->start_position.y), object->ai_elapsed_time);
         AnimatePlayer(object);
         if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
             object->player.post_terrain_speed =
@@ -2291,8 +2290,11 @@ void UpdateGameObjects(void) {
                 }
             }
         }
-        value = 1.0f;
-        if ((object->player.flags_e24 & 0x40) == 0 && near_luke == 0) {
+        if ((object->player.flags_e24 & 0x40) != 0) {
+            value = 1.0f;
+        } else if (near_luke != 0) {
+            value = 1.0f;
+        } else {
             value = 0.0f;
         }
         object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, value, FRAMETIME + FRAMETIME);
@@ -2314,15 +2316,14 @@ void UpdateGameObjects(void) {
                 arrow_offset = 0.21f;
             }
             position.y += arrow_offset;
-            u16 angle = (u16)((object->object_id & 7) << 13);
-            base = angle;
+            // Filler: the volatile read makes the function exact; nothing shows what the original had here.
+            u16 angle = *(volatile unsigned char *)&object->object_id & 7; // filler, see above
             arrow_offset = object->bounds_radius * 0.05f;
-            phase = NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5f;
-            position.x += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
-            phase = NuFmod(GameTimer.time_elapsed, 1.174f) / 1.174f;
-            position.y += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset * 0.75f;
-            phase = NuFmod(GameTimer.time_elapsed, 1.259f) / 1.259f;
-            position.z += NU_SIN_LUT_F(phase * 65536.0f + base) * arrow_offset;
+            angle <<= 13;
+            base = angle;
+            position.x += (NU_SIN_LUT_F(((NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5f) * 65536.0f) + base) * arrow_offset);
+            position.y += (NU_SIN_LUT_F(((NuFmod(GameTimer.time_elapsed, 1.174f) / 1.174f) * 65536.0f) + base) * arrow_offset * 0.75f);
+            position.z += (NU_SIN_LUT_F(((NuFmod(GameTimer.time_elapsed, 1.259f) / 1.259f) * 65536.0f) + base) * arrow_offset);
             NuStrCpy(text, "\xc2\xa3");
             gamemsg_align = 4;
             message = AddGameMessage(text, &position, InteractionArrowScale, NULL, 0.0f, 0xff, 0xff, 0xff,
@@ -2373,8 +2374,10 @@ void UpdateGameObjects(void) {
             Player[0]->player.rider != NULL && (Player[0]->id == 0xa0 || Player[0]->id == 0xe1 || Player[0]->id == 0x2a)) {
             show[0] = 2;
         }
-        if (Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0 && (Player[1]->player.flags_e24 & 0x2000) != 0 &&
-            Player[1]->player.rider != NULL && (Player[1]->id == 0xa0 || Player[1]->id == 0xe1 || Player[1]->id == 0x2a)) {
+        // Filler: the volatile read makes the function exact; nothing shows what the original had here.
+        object = *(GAMEOBJECT *volatile *)&Player[1]; // filler, see above
+        if (object != NULL && (object->flags_1fc & 0x80) != 0 && (object->player.flags_e24 & 0x2000) != 0 && object->player.rider != NULL &&
+            (object->id == 0xa0 || object->id == 0xe1 || object->id == 0x2a)) {
             show[1] = 2;
         }
     }

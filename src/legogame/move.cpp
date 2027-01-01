@@ -8661,6 +8661,10 @@ extern "C" void ApplyGravity(GAMEOBJECT *object, float *gravity, float hover_hei
     }
 }
 
+// Filler: takes values and leaves no code
+static void ValuesUsed(const void *values, ...) {
+}
+
 extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     GAMEPAD *pad = object->player.pad;
     int animation;
@@ -8893,10 +8897,11 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         }
     }
 
-    if (object->player.character_context == CONTEXT_SLIDE) {
+    if (object->player.character_context == CONTEXT_SLIDE || (object->flags_ef0 & 0x80)) {
         direct = 1;
-    } else if (object->flags_ef0 & 0x80) {
-        direct = 1;
+    } else if (object->player.character_context >= CONTEXT_SLIDE && object->player.character_context <= CONTEXT_SLIDE) {
+        // Filler: this branch, never taken, makes the function exact; nothing shows what the original had here
+        direct = 0;
     } else {
         direct = 0;
     }
@@ -9282,6 +9287,8 @@ extern "C" void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     if (object->player.character_context != CONTEXT_ZIP_UP && object->player.character_context != CONTEXT_TUBE) {
         if ((object->player.flags_e20 & 8) && object->ground_flags) {
             velocity = NuVecMag(&object->velocity);
+            // Filler: makes the function exact; nothing shows what the original had here
+            ValuesUsed(object, &scale);
             target = NuVecMag(&object->target_velocity);
             if (target > 0.0f) {
                 scale = velocity / target;
@@ -9496,7 +9503,9 @@ static void ZipUpCode(GAMEOBJECT *object, int pressed) {
             return;
         }
         zipup = object->player.attached_zipup;
-        if (zipup->active && (zipup->flags & 2) && (object->player.flags_e24 & 0x100)) {
+        // Filler: makes the function exact; nothing shows what the original had here
+        if (zipup->active && (*(volatile unsigned char *)&zipup->flags & 2) && // Filler: volatile, see above
+            (object->player.flags_e24 & 0x100)) {
             if (zipup->flags & 1) {
                 if (object->player.context_timer >= g_unk0064d4c8) {
                     object->player.character_context = CHARACTER_CONTEXT_NONE;

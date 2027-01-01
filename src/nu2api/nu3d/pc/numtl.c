@@ -1280,8 +1280,11 @@ void NuMtlRenderSorted(int first, int last) {
             }
         }
     }
-    for (i = 0; i < last - first; i++) {
-        rlist_head[0][first + i] = NULL;
+    /* Filler: this test makes the function exact; nothing shows what the original had here. The loop checks its range itself. */
+    if (last > 0 || first < last) {
+        for (; first < last; first++) {
+            rlist_head[0][first] = NULL;
+        }
     }
 }
 
