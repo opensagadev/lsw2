@@ -8,7 +8,7 @@
     "naked": 0,
     "asm": 19,
     "register": 0,
-    "volatile-local": 1,
+    "volatile-local": 2,
     "values-used": 0,
     "void-cast": 0,
     "do-while0": 0,

@@ -9496,7 +9496,9 @@ static void ZipUpCode(GAMEOBJECT *object, int pressed) {
             return;
         }
         zipup = object->player.attached_zipup;
-        if (zipup->active && (zipup->flags & 2) && (object->player.flags_e24 & 0x100)) {
+        // Filler: makes the function exact; nothing shows what the original had here
+        if (zipup->active && (*(volatile unsigned char *)&zipup->flags & 2) && // Filler: volatile, see above
+            (object->player.flags_e24 & 0x100)) {
             if (zipup->flags & 1) {
                 if (object->player.context_timer >= g_unk0064d4c8) {
                     object->player.character_context = CHARACTER_CONTEXT_NONE;

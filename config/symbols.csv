@@ -1885,7 +1885,7 @@ address,symbol,size,ctype,unit
 0x0049db50,_MovePlayer_DIRECTIONAL,8253,,legogame/move.cpp
 0x0049fc00,legogame/move.cpp:?FlattenCode@@YAXPAUGameObject_s@@@Z,486,,
 0x0049fdf0,legogame/move.cpp:?DeactivatedCode@@YAXPAUGameObject_s@@@Z,635,,
-0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1761,,
+0x004a0070,legogame/move.cpp:?ZipUpCode@@YAXPAUGameObject_s@@H@Z,1762,,
 0x004a0760,legogame/move.cpp:?TractorBeamCode@@YAXPAUGameObject_s@@@Z,531,,
 0x004a0980,legogame/move.cpp:?StartQuickShoot@@YAXPAUGameObject_s@@H@Z,597,,
 0x004a0be0,legogame/move.cpp:?JumpCode@@YAXPAUGameObject_s@@HHIHHH@Z,5742,,
@@ -10980,8 +10980,13 @@ address,symbol,size,ctype,unit
 0x005ec150,__real@c0a00000,4,,
 0x005ec154,__real@3c888889,4,,
 0x005ec158,__real@3f99999a,4,,
+0x005ec160,??_C@_0L@HDIPDOCM@GrapWindLp?$AA@,11,,
 0x005ec16c,??_C@_0L@INHDLODM@AT_AT_Fall?$AA@,11,,
 0x005ec178,??_C@_0P@HOOELCGC@AT_AT_Activate?$AA@,15,,
+0x005ec188,??_C@_0L@GEENGAAI@GrapAttach?$AA@,11,,
+0x005ec194,??_C@_09KBFMPFEI@GrapSwing?$AA@,10,,
+0x005ec1a0,??_C@_0L@POPPJOJB@GrapDetach?$AA@,11,,
+0x005ec1ac,__real@3c23d70b,4,,
 0x005ec1b0,??_C@_0M@OBFHEGKG@FS_WaterOut?$AA@,12,,
 0x005ec1bc,__real@bfa00000,4,,
 0x005ec1c0,??_C@_0BC@IBNEMDIG@JustBeenTakenOver?$AA@,18,,
@@ -24530,6 +24535,7 @@ address,symbol,size,ctype,unit
 0x0389b040,_memfiles,400,,nu2api/nucore/nufile.c
 0x0389b1e0,_datfiles,640,,nu2api/nucore/nufile.c
 0x0389b460,_NuTrigTable,131072,,nu2api/numath/nutrig.c
+0x0389f460,_g_unk0389f460,,,
 0x038a7460,_g_unk038a7460,,,
 0x038bb460,___ctype1_refcount,,,
 0x038bb464,___lconv_mon_refcount,4,,libcmt.lib:initmon.obj
