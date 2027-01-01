@@ -1,4 +1,4 @@
-// What every source file may include first: the types that the tools write (`make new`, `tools/decomp.py tiny`). Replace
+// What every source file may include first: the types that the tools write (`make new`, `tools/decomp-tools/decomp.py tiny`). Replace
 // the names with the game's own when they are known.
 #pragma once
 

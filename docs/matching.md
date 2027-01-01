@@ -16,17 +16,17 @@ command per step, everything independent in one response, and long output cut wi
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/decomp.py siblings   # pairs every inexact function with our own most similar matched function
+tools/decomp-tools/decomp.py siblings   # pairs every inexact function with our own most similar matched function
 make reference             # only for a game on the engine of the LEGO games: source to port from
-tools/decomp.py twinmap    # after that: pairs every open function with its twin there
+tools/decomp-tools/decomp.py twinmap    # after that: pairs every open function with its twin there
 ```
 
-The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
+The results are in `build/`, never committed. Run `tools/decomp-tools/decomp.py siblings` again after a
 pull, `twinmap` after `make reference`.
 
 In a git worktree the exe, the toolchain and the submodule are missing. Run
 `git submodule update --init` there too.
-`tools/func.py` finds the main checkout's exe and toolchain by itself; for the other tools:
+`tools/decomp-tools/decomp.py func` finds the main checkout's exe and toolchain by itself; for the other tools:
 
 ```
 main=/path/to/the/main/checkout
@@ -37,15 +37,15 @@ export VC8=$main/build/tools/$(python3 tools/decomp-tools/vc8/compilers.py tools
 
 ## The loop
 
-`tools/func.py` puts each step in one call. It works from any directory.
+`tools/decomp-tools/decomp.py func` puts each step in one call. It works from any directory.
 
 | Step | Command |
 |---|---|
-| everything to know before writing: name, calls, globals and how `src/` declares them, the file and its types, the note, the twin's body if there is one, disassembly; `--body` adds the body `src/` has now | `tools/func.py row 0x...` (several addresses at once for small ones) |
-| types, functions, globals and macros by name, whole | `tools/func.py def src/FILE NAME NAME...` |
-| score, structure, the differing spots grouped by source line, in under 40 lines (`--all`: every one) | `tools/func.py why 0x...` |
-| the original's instructions from one offset to another | `tools/func.py asm 0x... [FROM [TO]]` |
-| before you commit: hashes, call targets, format | `tools/func.py end src/FILE...` |
+| everything to know before writing: name, calls, globals and how `src/` declares them, the file and its types, the note, the twin's body if there is one, disassembly; `--body` adds the body `src/` has now | `tools/decomp-tools/decomp.py func row 0x...` (several addresses at once for small ones) |
+| types, functions, globals and macros by name, whole | `tools/decomp-tools/decomp.py func def src/FILE NAME NAME...` |
+| score, structure, the differing spots grouped by source line, in under 40 lines (`--all`: every one) | `tools/decomp-tools/decomp.py func why 0x...` |
+| the original's instructions from one offset to another | `tools/decomp-tools/decomp.py func asm 0x... [FROM [TO]]` |
+| before you commit: hashes, call targets, format | `tools/decomp-tools/decomp.py func end src/FILE...` |
 
 1. `row`. If its last line names more pages, fetch them all in one response.
    Then one response with every other lookup you need.
@@ -78,7 +78,7 @@ Later differences follow from earlier ones, so go in this order:
 4. stack frame and saved registers
 5. register choice and instruction order
 
-Wrong targets come before all of it: `tools/decomp.py targets 0x...` finds the
+Wrong targets come before all of it: `tools/decomp-tools/decomp.py targets 0x...` finds the
 `0.1` that should be `0.1f`, the swapped callee, the swapped global. The score
 does not see them.
 
@@ -86,20 +86,20 @@ does not see them.
 
 For a function above about 85%, where only registers, slots or order are left:
 
-- `tools/func.py puzzle 0x...`: our body, its spots, wrong targets, and matched
+- `tools/decomp-tools/decomp.py func puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
-  source that made them (`tools/decomp.py like`). Copy that spelling. From an exact
+  source that made them (`tools/decomp-tools/decomp.py like`). Copy that spelling. From an exact
   sibling, copy all its forms at once: forms that look like "no gain" on
   their own can close a function together.
-- `tools/decomp.py spell 0x... <<'E'`: scores many spellings in one call, and every
+- `tools/decomp-tools/decomp.py spell 0x... <<'E'`: scores many spellings in one call, and every
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five
   calls without a gain: stop.
-- `tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
+- `tools/decomp-tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
-- `tools/decomp.py permute 0x...`: run it unattended, after you are done.
-  `tools/decomp.py permute --all` sweeps every inexact function with edits that have closed a
+- `tools/decomp-tools/decomp.py permute 0x...`: run it unattended, after you are done.
+  `tools/decomp-tools/decomp.py permute --all` sweeps every inexact function with edits that have closed a
   function before. Higher scores can change behaviour or store order: check
   every gain against the disassembly before believing it.
 
@@ -127,9 +127,9 @@ is in another file:
 
 - `make next`, or `make todo` for every named one. Unwritten functions pay more than written ones that were
   already tried, and those with a twin at 0.85 or more (`build/sagapc-map.tsv`) pay most.
-- `tools/decomp.py fuzzy | sort -k2 -rn` lists every inexact function, closest first. Skip those whose
+- `tools/decomp-tools/decomp.py fuzzy | sort -k2 -rn` lists every inexact function, closest first. Skip those whose
   `docs/functions/` note names a blocker.
-- Do not write one-line functions by hand. `tools/decomp.py tiny` writes getters, setters and forwarding calls
+- Do not write one-line functions by hand. `tools/decomp-tools/decomp.py tiny` writes getters, setters and forwarding calls
   from their bytes. If you see many small ones that look alike, add the shape to `SHAPES`.
 - A name from a related game is evidence, not proof. When the bytes contradict it, do not land the function
   under it: write the note and go on.

@@ -7,7 +7,7 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
 After `make init` nothing has a name yet, except the functions of the libraries. A good start:
 
 - `docs/mapping/linkmap.md` lists the source files that the executable names, and the functions that belong to them.
-- `tools/decomp.py units` shows more places where an original file starts.
+- `tools/decomp-tools/decomp.py units` shows more places where an original file starts.
 - `make next` lists small functions that call nothing unknown. `sort -k2n config/functions.tsv` has all of them.
 - Is there another release with symbols, a demo with a `.pdb` or `.map`, or source of a related game? That is worth more than
   anything the tools can do. Put checked names into `config/confirmed.txt`: `make next` and `make todo` prefer functions with a name.
@@ -20,12 +20,12 @@ After `make init` nothing has a name yet, except the functions of the libraries.
    with a name to `build/todo.md`.
 2. **Look.** `make brief FUNC=0x...` prints what is known: name and where it is from, file, callers and
    callees, globals, and the note in `docs/functions/`.
-   `tools/func.py row 0x...` adds the types in the file and the disassembly.
+   `tools/decomp-tools/decomp.py func row 0x...` adds the types in the file and the disassembly.
 3. **Write.** `make new FUNC=0x... NAME=...` picks the file and leaves a TODO there. Write the function in its place, then
-   give it its address: `tools/decomp.py symbols --set 0x... NAME`. Without `FUNC` it picks a small one at
-   random. Runs of one-line getters and setters between matched functions are written by `tools/decomp.py tiny`.
+   give it its address: `tools/decomp-tools/decomp.py symbols --set 0x... NAME`. Without `FUNC` it picks a small one at
+   random. Runs of one-line getters and setters between matched functions are written by `tools/decomp-tools/decomp.py tiny`.
 4. **Compare.** `make match FUNC=0x...` prints original and recompiled side by side, `!` on the lines
-   that differ; `make diff FUNC=0x...` does so for a match too. `tools/func.py why 0x...` gives the score, what
+   that differ; `make diff FUNC=0x...` does so for a match too. `tools/decomp-tools/decomp.py func why 0x...` gives the score, what
    to fix first, and the source lines behind each difference. The order of fixes is in
    [matching.md](matching.md#what-to-fix-first); the technique is in
    [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
@@ -40,8 +40,8 @@ The executable decides identity, constants, layouts and control flow. The source
 
 `make proof` formats `src/`, brings `config/symbols.csv` up to date, checks every function against the original's hashes as CI
 does, and writes the result into `matching.json`. Then it compares the exact functions with the executable
-(`tools/match.py`) and writes the numbers into the README and `docs/badges/`. It fails when a function that was exact no
-longer is. If that is meant, `tools/decomp.py results 0x...` records it. The log of the comparison is `build/match.log`.
+(`tools/decomp-tools/decomp.py match`) and writes the numbers into the README and `docs/badges/`. It fails when a function that was exact no
+longer is. If that is meant, `tools/decomp-tools/decomp.py results 0x...` records it. The log of the comparison is `build/match.log`.
 
 The parts, when you need one:
 
@@ -51,7 +51,7 @@ The parts, when you need one:
 | `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | VC8, clang-tidy |
 | `make link` | the source files fit together into one program, `build/` ([what it is](#the-linked-program)). CI runs it too | VC8 |
 | `make match` | the same against the real bytes, with a diff, and what each relocation points at | VC8, exe |
-| `tools/reloccheck.py` | also the initial value of every variable those relocations point at | VC8, exe |
+| `tools/decomp-tools/decomp.py reloccheck` | also the initial value of every variable those relocations point at | VC8, exe |
 | the pre-commit hook | format, `make match` and `make check` on the staged files; everything when a header is staged | VC8, exe |
 
 There is no third state between exact and not exact. A function that behaves correctly but has other bytes is not exact.
@@ -71,10 +71,10 @@ To start, it needs the DLLs beside it that the original needs.
 | what changed | what to do | what catches a miss |
 |---|---|---|
 | a shared header or struct layout | a full `make match` | `DIFF` for each function that no longer matches |
-| a function moves to another file | move it, then `tools/decomp.py symbols` | `LAYOUT`, if the files' address ranges now cross |
-| a real name turns up | rename it in `src/`, then `tools/decomp.py symbols`; for an unwritten function, add it to `config/confirmed.txt` | |
+| a function moves to another file | move it, then `tools/decomp-tools/decomp.py symbols` | `LAYOUT`, if the files' address ranges now cross |
+| a real name turns up | rename it in `src/`, then `tools/decomp-tools/decomp.py symbols`; for an unwritten function, add it to `config/confirmed.txt` | |
 | a name is proven wrong | add the address to `config/rejected.txt` with the reason, then `make refresh` | |
-| `config/functions.tsv` lacks a function | give it a row (`tools/decomp.py symbols --set`); if `make check` says `has no hash there`, add it to `config/starts.txt`, then `make proof` | `make check` fails until the manifest has it |
+| `config/functions.tsv` lacks a function | give it a row (`tools/decomp-tools/decomp.py symbols --set`); if `make check` says `has no hash there`, add it to `config/starts.txt`, then `make proof` | `make check` fails until the manifest has it |
 | a function becomes exact | delete its note; `make proof` records the match | `LINT`, naming the note |
 | matched code outside the counted ranges | add the range to `CODE` in `tools/settings.py`, then `make refresh` | `make progress` prints `NOT COUNTED` |
 
@@ -99,7 +99,7 @@ matches only with a banned form stays inexact, and is recorded so. These rules a
 ### Decide or ask
 
 - Decide matching questions yourself by the goal above, and say in the commit what you chose.
-- Ask the owner first for: a new exception in `tools/manifest.py` (`ASM`, `ALLOWED`, `LAYOUT_EXEMPT`) or
+- Ask the owner first for: a new exception in `tools/settings.py` (`ASM`, `ALLOWED`, `LAYOUT_EXEMPT`) or
   `config/unchecked.tsv`, a raised ceiling in `config/oddscan-budget.json`, a rewrite of someone else's branch, or
   deleting files that you did not create.
 

@@ -9,8 +9,8 @@ request that changes only documents compiles nothing:
 | `check (source)` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
 | `check (source)` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
 | `check (matches)` | every function that `matching.json` does not call `different` has the hash of the original's code ([how](manifest.md)), every variable that of its value, and the rules below hold | `make check` |
-| `check (matches)`, `matching.json` | compiled and compared anew, it comes out as it is in the repository, and so do the README's numbers and `docs/badges/` | `tools/decomp.py results` (also part of `make proof`) |
-| `check (tools)` | with a stand-in for the original, the tools notice each wrong byte, callee and hash. Runs only when the version of decomp-tools changes | `tools/decomp.py selfcheck` |
+| `check (matches)`, `matching.json` | compiled and compared anew, it comes out as it is in the repository, and so do the README's numbers and `docs/badges/` | `tools/decomp-tools/decomp.py results` (also part of `make proof`) |
+| `check (tools)` | with a stand-in for the original, the tools notice each wrong byte, callee and hash. Runs only when the version of decomp-tools changes | `tools/decomp-tools/decomp.py selfcheck` |
 | `check (matches)`, `link` | the files link into one program, with stand-ins for what is missing | `make link` |
 
 On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the
@@ -19,10 +19,10 @@ functions whose match changed, from `matching.json`.
 ## What `make check-source` prints
 
 - `oddscan: ...`: a banned form is in more places than `config/oddscan-budget.json` allows.
-  `tools/decomp.py oddscan --list --class CLASS` lists them. Remove the new one. Raise the number only for a place
-  the source rules allow, and say why in the commit. After removing old ones, `tools/decomp.py oddscan --write-budget`
+  `tools/decomp-tools/decomp.py oddscan --list --class CLASS` lists them. Remove the new one. Raise the number only for a place
+  the source rules allow, and say why in the commit. After removing old ones, `tools/decomp-tools/decomp.py oddscan --write-budget`
   lowers it.
-- `floatlit: ...`: `tools/decomp.py floatlit --fix` shortens the literals. The value stays the same.
+- `floatlit: ...`: `tools/decomp-tools/decomp.py floatlit --fix` shortens the literals. The value stays the same.
 - `FILE:LINE:COLUMN: error: ... [CHECK]`: a clang-tidy finding. Fix it; when the original has to be that way, write
   `// NOLINTNEXTLINE(CHECK): why` above it.
 
