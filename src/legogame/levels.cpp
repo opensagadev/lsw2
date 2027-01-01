@@ -5248,6 +5248,9 @@ void BonusA_Update(WORLDINFO *world) {
     }
 }
 
+extern unsigned char g_unk037134e8[8];
+extern unsigned char g_unk03713540[8];
+
 extern "C" {
     extern unsigned char g_unk03707458[4]; /* a cut scene or camera of a door that is seen once */
     extern NUVEC g_unk03735f90;            /* the camera of the door: where it is */
@@ -5260,8 +5263,6 @@ extern "C" {
     extern char g_unk0066a308[0x20]; /* the spline of the camera in the next level */
     extern CUTINFO *newmode_cutinfo;
     extern int GameMode;
-    extern unsigned char g_unk037134e8[8];
-    extern unsigned char g_unk03713540[8];
     extern int g_unk0066a2ac;
     extern int g_unk037063d0;
     extern int g_unk03706404;
