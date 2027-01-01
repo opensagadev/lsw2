@@ -1,17 +1,17 @@
 # What CI checks
 
 CI has no copy of the game. [build.yml](../.github/workflows/build.yml) runs these jobs side by side on every pull
-request and every push to `main`, the same in every game (`.github/workflows/check.yml` in decomp-tools). A pull
+request and every push to `main`, the same in every game (`.github/actions/check/` in decomp-tools). A pull
 request that changes only documents compiles nothing:
 
 | job, step | rule | run locally |
 |---|---|---|
-| `format and lint` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
-| `format and lint` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
-| `matches` | every function that `matching.json` does not call `different` has the hash of the original's code ([how](manifest.md)), every variable that of its value, and the rules below hold | `make check` |
-| `matches`, `matching.json` | compiled and compared anew, it comes out as it is in the repository, and so do the README's numbers and `docs/badges/` | `tools/decomp.py results` (also part of `make proof`) |
-| `shared tools find mistakes` | with a stand-in for the original, the tools notice each wrong byte, callee and hash. Runs only when the version of decomp-tools changes | `tools/decomp.py selfcheck` |
-| `matches`, `link` | the files link into one program, with stand-ins for what is missing | `make link` |
+| `check (source)` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
+| `check (source)` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
+| `check (matches)` | every function that `matching.json` does not call `different` has the hash of the original's code ([how](manifest.md)), every variable that of its value, and the rules below hold | `make check` |
+| `check (matches)`, `matching.json` | compiled and compared anew, it comes out as it is in the repository, and so do the README's numbers and `docs/badges/` | `tools/decomp.py results` (also part of `make proof`) |
+| `check (tools)` | with a stand-in for the original, the tools notice each wrong byte, callee and hash. Runs only when the version of decomp-tools changes | `tools/decomp.py selfcheck` |
+| `check (matches)`, `link` | the files link into one program, with stand-ins for what is missing | `make link` |
 
 On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the
 functions whose match changed, from `matching.json`.
