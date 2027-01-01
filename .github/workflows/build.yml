@@ -1,6 +1,6 @@
-# Format and source checks, then compile src/ and compare it with config/retail-hashes.csv
-# (make check, docs/manifest.md), check matching.json and the numbers README.md shows, and link
-# it. There is no game exe here, ever.
+# Format and source checks, then compile src/ and compare it with config/retail-hashes.csv (make check,
+# docs/manifest.md), check matching.json and the numbers README.md shows, test the shared tools, and link. The jobs are in
+# decomp-tools, .github/workflows/check.yml. There is no game exe here, ever.
 name: Build
 
 on:
@@ -12,80 +12,21 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes a running build of the same branch.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  check:
+    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v81
+
+  # The status that main requires. always(): were it skipped because a job before it failed, GitHub would count it as passed.
   build:
+    needs: check
+    if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions: {}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2 # a pull request's first parent is the current main
-          persist-credentials: false # else the token sits in .git/config, where a build could read it
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: tools/requirements.txt
-
-      - name: packages
-        run: |
-          python3 -m pip install -r tools/requirements.txt
-          command -v llvm-undname || { sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm; }
-
-      - name: shared tools
-        run: git submodule update --init tools/decomp-tools
-
-      # Runs on main fill the cache; pull requests read it. What it lacks is downloaded.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            build/tools
-            build/downloads
-          key: matching-tools-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-
-      - name: fetch or verify the compiler
-        run: make vc8
-
-      - name: source
-        run: make check-source
-
-      - name: matches
-        # On a pull request, main's hashes of the original must also be unchanged.
-        run: |
-          base=
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "HEAD^1:config/retail-hashes.csv"; then
-            base="$RUNNER_TEMP/retail-hashes.csv"
-            git show "HEAD^1:config/retail-hashes.csv" > "$base"
-          fi
-          make check BASE="$base"
-
-      # Compiled and compared anew, so an entry that says `exact` is exact.
-      - name: matching.json
-        run: |
-          tools/decomp.py results
-          git diff --exit-code || { echo "::error::run tools/decomp.py results and commit what it writes"; exit 1; }
-
-      # A new version of decomp-tools that stopped checking would pass everything above. It takes most of a run's time, and
-      # a pull request that leaves the tools and the workflows alone can't break what it tests. The push to main runs it too.
-      - name: shared tools find mistakes
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
-             ! git diff --name-only --no-renames HEAD^1 HEAD | grep -qvE '^(src/|config/|docs/|matching\.json$|[^/]*\.md$)'; then
-            echo "the tools did not change: not testing them"
-          else
-            tools/decomp.py selfcheck
-          fi
-
-      - name: link
-        run: make link
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: matching
-          path: build/*.exe
-          if-no-files-found: error
+      - run: '[ "${{ needs.check.result }}" = success ]'
