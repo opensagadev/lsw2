@@ -12,6 +12,6 @@ Some functions have filler that the maintainer allowed: a `volatile` read, an em
 
 ## The Debug build
 
-`make Debug` links `build/LegoStarWarsII_debug.exe`: the same code and flags, with a console, and a PDB where Wine is installed.
+`make Debug` links `build/LegoStarWarsII_debug.exe`: the same code and flags, with a console and a PDB.
 The game's source has no `#ifdef` for it. `src/debug/` is what it has more: it makes the event that `IsSRHacked1`, `IsSRHacked3` and
 `IsSRHacked4` ask for. The loader of the disc protection made it, and without it a few places of the game don't work.
