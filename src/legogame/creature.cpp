@@ -2615,71 +2615,6 @@ extern "C" void AnimatePlayer(GAMEOBJECT *obj) {
     }
 }
 
-static __inline void SetPurpleSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    models[0] = *hilt = 0xb;
-    if (!obj->dead) {
-        models[1] = 0x27;
-        models[2] = 0x28;
-        if (obj->player.unknown_e20_28) {
-            models[3] = 0x28;
-        }
-    }
-}
-
-static __inline void SetBlueSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    models[0] = *hilt = 0xb;
-    if (g_unk00643a86) {
-        SetPurpleSabre(obj, models, hilt);
-    } else if (!obj->dead) {
-        models[1] = 0x25;
-        models[2] = 0x26;
-        if (obj->player.unknown_e20_28) {
-            models[3] = 0x26;
-        }
-    }
-}
-
-static __inline void SetGreenSabre(GAMEOBJECT *obj, int hand, int *models, int *hilt) {
-    models[0] = *hilt = 0xb;
-    if (g_unk00643a86) {
-        SetPurpleSabre(obj, models, hilt);
-    } else if (obj->id == 0x37 && (hand == 0 || hand == 3)) {
-        SetBlueSabre(obj, models, hilt);
-    } else if (!obj->dead) {
-        models[1] = 0x23;
-        models[2] = 0x24;
-        if (obj->player.unknown_e20_28) {
-            models[3] = 0x24;
-        }
-    }
-}
-
-static __inline void SetRedSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    models[0] = *hilt = 0xb;
-    if (g_unk00643a86) {
-        SetPurpleSabre(obj, models, hilt);
-    } else if (!obj->dead) {
-        models[1] = 0x21;
-        models[2] = 0x22;
-        if (obj->player.unknown_e20_28) {
-            models[3] = 0x22;
-        }
-    }
-}
-
-static __inline void SetDoubleSabre(GAMEOBJECT *obj, int *models, int *hilt) {
-    models[0] = *hilt = 0xc;
-    if (g_unk00643a86) {
-        SetPurpleSabre(obj, models, hilt);
-    } else if (!obj->dead) {
-        models[1] = 0x29;
-        models[2] = 0x2a;
-        if (obj->player.unknown_e20_28) {
-            models[3] = 0x2a;
-        }
-    }
-}
-
 /* Draws the weapon in each hand: the handle, the blade and its glow, and a second blade. */
 void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
     u16 rotation = 0;
@@ -2712,152 +2647,205 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
         locator = config->weapon_joints[hand];
         if (locator != -1 && obj->character_model->points_of_interest[locator] != NULL) {
             weapon = config->weapon_model;
+            /* The original has each sabre's block once: the jumps below go into the switch. */
             if (weapon == 0x25) {
-                SetBlueSabre(obj, models, &hilt);
-                sabre = 1;
-            } else if (weapon == 0x23) {
-                SetGreenSabre(obj, hand, models, &hilt);
-                sabre = 1;
-            } else if (weapon == 0x21) {
-                SetRedSabre(obj, models, &hilt);
-                sabre = 1;
-            } else if (weapon == 0x27) {
-                SetPurpleSabre(obj, models, &hilt);
-                sabre = 1;
-            } else {
-                models[0] = weapon;
-                if (weapon == -1) {
-                    switch (obj->id) {
-                        case 0xbd:
-                            models[0] = 0x13;
-                            break;
-                        case 0x38:
-                            SetDoubleSabre(obj, models, &hilt);
-                            sabre = 1;
-                            break;
-                        case 0x1:
-                        case 0x23:
-                        case 0x62:
-                            SetRedSabre(obj, models, &hilt);
-                            sabre = 1;
-                            break;
-                        case 0x5:
-                        case 0x15:
-                        case 0x16:
-                        case 0x37:
-                        case 0x4e:
-                        case 0x4f:
-                        case 0x63:
-                        case 0xde:
-                            SetGreenSabre(obj, hand, models, &hilt);
-                            sabre = 1;
-                            break;
-                        case 0x0:
-                        case 0x14:
-                        case 0x33:
-                        case 0x45:
-                        case 0x46:
-                        case 0x4d:
-                        case 0x50:
-                        case 0x5b:
-                        case 0x5c:
-                        case 0x99:
-                        case 0xbe:
-                        case 0xdd:
-                            SetBlueSabre(obj, models, &hilt);
-                            sabre = 1;
-                            break;
-                        case 0x39:
-                        case 0x3a:
-                            SetPurpleSabre(obj, models, &hilt);
-                            sabre = 1;
-                            break;
-                        case 0x8:
-                        case 0xf:
-                        case 0x12:
-                        case 0x13:
-                        case 0x17:
-                        case 0x18:
-                        case 0x1d:
-                        case 0x1e:
-                        case 0x28:
-                        case 0x2b:
-                        case 0x2c:
-                        case 0x2d:
-                        case 0x2e:
-                        case 0x2f:
-                        case 0x30:
-                        case 0x34:
-                        case 0x35:
-                        case 0x47:
-                        case 0x48:
-                        case 0x49:
-                        case 0x4a:
-                        case 0x4b:
-                        case 0x5d:
-                        case 0x60:
-                        case 0x7c:
-                        case 0x98:
-                        case 0x9d:
-                        case 0x9e:
-                        case 0xa4:
-                        case 0xa5:
-                        case 0xb5:
-                        case 0xb9:
-                        case 0xbc:
-                        case 0xbf:
-                        case 0xc0:
-                        case 0xc4:
-                        case 0xc5:
-                        case 0xc7:
-                        case 0xc8:
-                        case 0xca:
-                        case 0xcf:
-                        case 0xd0:
-                        case 0xdb:
-                        case 0xdf:
-                        case 0xe4:
-                        case 0xe8:
-                            models[0] = 7;
-                            break;
-                        case 0x2:
-                        case 0x66:
-                        case 0xdc:
-                            models[0] = 0x10;
-                            break;
-                        case 0x11:
-                        case 0x51:
-                        case 0x52:
-                        case 0x53:
-                        case 0x54:
-                        case 0x55:
-                        case 0x56:
-                        case 0x57:
-                        case 0x9a:
-                            models[0] = 0xf;
-                            break;
-                        case 0x9:
-                        case 0x1c:
-                        case 0x36:
-                        case 0x7e:
-                        case 0x88:
-                        case 0x89:
-                        case 0x8a:
-                        case 0xc9:
-                        case 0xce:
-                            models[0] = 9;
-                            if (config->variant == CHARVARIANT_FETT) {
-                                rotation = (g_unk00641024 << 16) / 360;
+                goto blue;
+            }
+            if (weapon == 0x23) {
+                goto green;
+            }
+            if (weapon == 0x21) {
+                goto red;
+            }
+            if (weapon == 0x27) {
+                goto purple;
+            }
+            models[0] = weapon;
+            if (weapon == -1) {
+                switch (obj->id) {
+                    case 0xbd:
+                        models[0] = 0x13;
+                        break;
+                    case 0x39:
+                    case 0x3a:
+                    purple:
+                        models[0] = hilt = 0xb;
+                        if (!obj->dead) {
+                            models[1] = 0x27;
+                            models[2] = 0x28;
+                            if (obj->player.unknown_e20_28) {
+                                models[3] = 0x28;
                             }
-                            break;
-                        case 0xb:
-                        case 0x43:
-                            models[0] = 0xe;
-                            break;
-                        case 0x4:
-                            models[0] = 0xd;
-                            break;
-                    }
+                        }
+                        sabre = 1;
+                        break;
+                    case 0x38:
+                        models[0] = hilt = 0xc;
+                        if (g_unk00643a86) {
+                            goto purple;
+                        }
+                        if (!obj->dead) {
+                            models[1] = 0x29;
+                            models[2] = 0x2a;
+                            if (obj->player.unknown_e20_28) {
+                                models[3] = 0x2a;
+                            }
+                        }
+                        sabre = 1;
+                        break;
+                    case 0x1:
+                    case 0x23:
+                    case 0x62:
+                    red:
+                        models[0] = hilt = 0xb;
+                        if (g_unk00643a86) {
+                            goto purple;
+                        }
+                        if (!obj->dead) {
+                            models[1] = 0x21;
+                            models[2] = 0x22;
+                            if (obj->player.unknown_e20_28) {
+                                models[3] = 0x22;
+                            }
+                        }
+                        sabre = 1;
+                        break;
+                    case 0x5:
+                    case 0x15:
+                    case 0x16:
+                    case 0x37:
+                    case 0x4e:
+                    case 0x4f:
+                    case 0x63:
+                    case 0xde:
+                    green:
+                        models[0] = hilt = 0xb;
+                        if (g_unk00643a86) {
+                            goto purple;
+                        }
+                        if (obj->id == 0x37 && (hand == 0 || hand == 3)) {
+                            goto blue;
+                        }
+                        if (!obj->dead) {
+                            models[1] = 0x23;
+                            models[2] = 0x24;
+                            if (obj->player.unknown_e20_28) {
+                                models[3] = 0x24;
+                            }
+                        }
+                        sabre = 1;
+                        break;
+                    case 0x0:
+                    case 0x14:
+                    case 0x33:
+                    case 0x45:
+                    case 0x46:
+                    case 0x4d:
+                    case 0x50:
+                    case 0x5b:
+                    case 0x5c:
+                    case 0x99:
+                    case 0xbe:
+                    case 0xdd:
+                    blue:
+                        models[0] = hilt = 0xb;
+                        if (g_unk00643a86) {
+                            goto purple;
+                        }
+                        if (!obj->dead) {
+                            models[1] = 0x25;
+                            models[2] = 0x26;
+                            if (obj->player.unknown_e20_28) {
+                                models[3] = 0x26;
+                            }
+                        }
+                        sabre = 1;
+                        break;
+                    case 0x8:
+                    case 0xf:
+                    case 0x12:
+                    case 0x13:
+                    case 0x17:
+                    case 0x18:
+                    case 0x1d:
+                    case 0x1e:
+                    case 0x28:
+                    case 0x2b:
+                    case 0x2c:
+                    case 0x2d:
+                    case 0x2e:
+                    case 0x2f:
+                    case 0x30:
+                    case 0x34:
+                    case 0x35:
+                    case 0x47:
+                    case 0x48:
+                    case 0x49:
+                    case 0x4a:
+                    case 0x4b:
+                    case 0x5d:
+                    case 0x60:
+                    case 0x7c:
+                    case 0x98:
+                    case 0x9d:
+                    case 0x9e:
+                    case 0xa4:
+                    case 0xa5:
+                    case 0xb5:
+                    case 0xb9:
+                    case 0xbc:
+                    case 0xbf:
+                    case 0xc0:
+                    case 0xc4:
+                    case 0xc5:
+                    case 0xc7:
+                    case 0xc8:
+                    case 0xca:
+                    case 0xcf:
+                    case 0xd0:
+                    case 0xdb:
+                    case 0xdf:
+                    case 0xe4:
+                    case 0xe8:
+                        models[0] = 7;
+                        break;
+                    case 0x2:
+                    case 0x66:
+                    case 0xdc:
+                        models[0] = 0x10;
+                        break;
+                    case 0x11:
+                    case 0x51:
+                    case 0x52:
+                    case 0x53:
+                    case 0x54:
+                    case 0x55:
+                    case 0x56:
+                    case 0x57:
+                    case 0x9a:
+                        models[0] = 0xf;
+                        break;
+                    case 0x9:
+                    case 0x1c:
+                    case 0x36:
+                    case 0x7e:
+                    case 0x88:
+                    case 0x89:
+                    case 0x8a:
+                    case 0xc9:
+                    case 0xce:
+                        models[0] = 9;
+                        if (config->variant == CHARVARIANT_FETT) {
+                            rotation = (g_unk00641024 << 16) / 360;
+                        }
+                        break;
+                    case 0xb:
+                    case 0x43:
+                        models[0] = 0xe;
+                        break;
+                    case 0x4:
+                        models[0] = 0xd;
+                        break;
                 }
             }
             count = 0;
@@ -2887,41 +2875,40 @@ void DrawWeapons(GAMEOBJECT *obj, int reflect, float weapon_scale) {
                 }
                 NuMtxPreScale(&blade_mtx, &scale);
                 saved_mtx = blade_mtx;
-                for (;;) {
-                    for (i = 0; i < 4; i++) {
-                        if (mirrored && models[i] == hilt) {
-                            continue;
+            again:
+                for (i = 0; i < 4; i++) {
+                    if (mirrored && models[i] == hilt) {
+                        continue;
+                    }
+                    model = models[i];
+                    if (model != -1) {
+                        if (i == 3) {
+                            blade_mtx._30 += obj->player.context_position_offset.x;
+                            blade_mtx._31 += obj->player.context_position_offset.y;
+                            blade_mtx._32 += obj->player.context_position_offset.z;
                         }
-                        model = models[i];
-                        if (model != -1) {
-                            if (i == 3) {
-                                blade_mtx._30 += obj->player.context_position_offset.x;
-                                blade_mtx._31 += obj->player.context_position_offset.y;
-                                blade_mtx._32 += obj->player.context_position_offset.z;
+                        mtx = model == hilt ? &hilt_mtx : &blade_mtx;
+                        Draw3DObjectMtx(model, mtx);
+                        if (reflect) {
+                            reflected_model = reflected_models[i];
+                            if (reflected_model == -1 || !WORLD->level_objects[reflected_model].active) {
+                                reflected_model = model;
                             }
-                            mtx = model == hilt ? &hilt_mtx : &blade_mtx;
-                            Draw3DObjectMtx(model, mtx);
-                            if (reflect) {
-                                reflected_model = reflected_models[i];
-                                if (reflected_model == -1 || !WORLD->level_objects[reflected_model].active) {
-                                    reflected_model = model;
-                                }
-                                if (MatrixReflection(mtx, obj->reflection_enabled, obj->reflection_height, &reflection)) {
-                                    NuRndrStartReflectionRender(0);
-                                    Draw3DObjectMtx(reflected_model, &reflection);
-                                    NuRndrEndReflectionRender();
-                                }
+                            if (MatrixReflection(mtx, obj->reflection_enabled, obj->reflection_height, &reflection)) {
+                                NuRndrStartReflectionRender(0);
+                                Draw3DObjectMtx(reflected_model, &reflection);
+                                NuRndrEndReflectionRender();
                             }
                         }
                     }
-                    if (mirrored || obj->id != 0x38 || !g_unk00643a86) {
-                        break;
-                    }
+                }
+                if (!mirrored && obj->id == 0x38 && g_unk00643a86) {
                     blade_mtx = saved_mtx;
                     mirrored = 1;
                     scale.x = scale.z = 1.0f;
                     scale.y = -1.0f;
                     NuMtxPreScale(&blade_mtx, &scale);
+                    goto again;
                 }
             }
         }
