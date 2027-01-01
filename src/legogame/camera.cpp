@@ -721,7 +721,6 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC offset;
     NUVEC delta;
     NUVEC rail_position;
-    NUVEC average; /* the direction from the target to the camera, then the middle of the players */
     float position_seek;
     float angle_seek;
     float blend;
@@ -865,7 +864,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
     }
     if (camera->mode != previous_mode) {
         if (previous_mode == GAMECAM_MODE_DOOR) {
-            GameCam_Blend(camera, g_unk03735f9c, g_unk00660c60 ? 0.0f : g_unk03735f20, 1);
+            float delay = g_unk00660c60 ? 0.0f : g_unk03735f20;
+            GameCam_Blend(camera, g_unk03735f9c, delay, 1);
             g_unk00660c5c = 0;
         } else if (previous_mode != GAMECAM_MODE_NONE) {
             float duration;
@@ -931,9 +931,13 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                         }
                     }
                     PlayerCamPos(object, &player_focus[player_count], &camera->position);
-                    player_positions[player_count] = object->player.character_context == CHARACTER_CONTEXT_DOOMED && !object->dead
-                                                         ? object->previous_position
-                                                         : object->position;
+                    NUVEC *source_position;
+                    if (object->player.character_context == CHARACTER_CONTEXT_DOOMED && !object->dead) {
+                        source_position = &object->previous_position;
+                    } else {
+                        source_position = &object->position;
+                    }
+                    player_positions[player_count] = *source_position;
                     if (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) {
                         player_roll[player_count] = RotDiff(0, object->player.movement_lean_angle);
                         player_lean[player_count] = RotDiff(0, object->player.tertiary_lean_angle);
@@ -956,13 +960,14 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                 blend_duration *= 1.5f;
                 rail_position = position;
                 if (WORLD->current_level->cam_pullback_dist > 0.0f) {
+                    NUVEC behind;
                     float pullback;
                     u16 heading;
                     int angle = NuAtan2D(target.x - position.x, target.z - position.z);
 
-                    NuVecSub(&average, &position, &target);
-                    average.y = 0.0f;
-                    NuVecNorm(&average, &average);
+                    NuVecSub(&behind, &position, &target);
+                    behind.y = 0.0f;
+                    NuVecNorm(&behind, &behind);
                     if (vehicle_count <= 0) {
                         pullback = 0.0f;
                     } else if (WORLD->level_idx == LEVEL_SPEEDERCHASEA && disable_narrow_socks) {
@@ -970,7 +975,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                     } else {
                         if (player_count == 2) {
                             if (vehicle_player[0] && vehicle_player[1]) {
-                                heading = player_yaw[0] + RotDiff(player_yaw[0], player_yaw[1]) / 2;
+                                int turn = RotDiff(player_yaw[0], player_yaw[1]);
+                                heading = player_yaw[0] + turn / 2;
                             } else if (vehicle_player[0]) {
                                 heading = player_yaw[0];
                             } else {
@@ -986,26 +992,30 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                         if ((camera->sock_position.sock_index == -1 ||
                              !(WORLD->sock_sys->socks[camera->sock_position.sock_index].flags & 0x2000)) &&
                             abs(i) > 0x4000) {
-                            pullback = (abs(i) - 0x4000) * (1.0f / 16384.0f);
+                            int excess = abs(i) - 0x4000;
+                            pullback = excess * (1.0f / 16384.0f);
                         }
                     }
                     camera->pullback_target = SeekLinearF(camera->pullback_target, pullback, FRAMETIME);
                     camera->pullback = SeekValF(camera->pullback, camera->pullback_target, 3.0f);
-                    NuVecScale(&delta, &average, camera->pullback * WORLD->current_level->cam_pullback_dist);
+                    float pull_distance = camera->pullback * WORLD->current_level->cam_pullback_dist;
+                    NuVecScale(&delta, &behind, pull_distance);
                     NuVecAdd(&position, &position, &delta);
                     NuVecAdd(&target, &target, &delta);
                     amount = 0.0f;
                     if (vehicle_count > 0 && (camera->sock_position.sock_index == -1 ||
                                               !(WORLD->sock_sys->socks[camera->sock_position.sock_index].flags & 0x2000))) {
-                        amount = 1.0f - abs(0x4000 - abs(i)) * (1.0f / 16384.0f);
+                        int across = abs(0x4000 - abs(i));
+                        amount = 1.0f - across * (1.0f / 16384.0f);
                         if (i < 0) {
                             amount = -amount;
                         }
                     }
                     camera->lateral_target = SeekLinearF(camera->lateral_target, amount, FRAMETIME);
                     camera->lateral = SeekValF(camera->lateral, camera->lateral_target, 3.0f);
-                    NuVecRotateY(&delta, &average, 0x4000);
-                    NuVecScale(&delta, &delta, WORLD->current_level->cam_lateral_dist * camera->lateral * 0.5f);
+                    NuVecRotateY(&delta, &behind, 0x4000);
+                    float shift = WORLD->current_level->cam_lateral_dist * camera->lateral * 0.5f;
+                    NuVecScale(&delta, &delta, shift);
                     NuVecSub(&position, &position, &delta);
                     NuVecSub(&target, &target, &delta);
                 }
@@ -1021,7 +1031,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                     position.y += lookahead;
                     if (opposite - 4096.0f < speeder_yaw && opposite + 4096.0f > speeder_yaw) {
                         speeder_speed *= 0.5f;
-                        position.x += NU_SIN_LUT_F(opposite) * speeder_speed + delta.x;
+                        float sine = NU_SIN_LUT_F(opposite);
+                        position.x += sine * speeder_speed + delta.x;
                         position.z += NU_SIN_LUT_F(opposite + 16384.0f) * speeder_speed + delta.z;
                     } else if (camera->heading - 0x1000 < speeder_yaw && camera->heading + 0x1000 > speeder_yaw) {
                         speeder_speed *= 0.75f;
@@ -1034,6 +1045,7 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                     GameCam_Blend(GameCam, 0.75f, 0.0f, 0);
                 } else {
                     GAMEOBJECT *walker = NULL;
+                    NUVEC average;
                     if (WORLD->level_idx == LEVEL_SPEEDERCHASEA || WORLD->level_idx == LEVEL_ENDORBATTLEC) {
                         AveragePlayerPos(&average, NULL);
                     } else {
@@ -1044,7 +1056,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                         int is_player = 0;
 
                         for (i = 0; i < 8; i++) {
-                            if (Player[i] && Player[i] == walker) {
+                            GAMEOBJECT *object = Player[i];
+                            if (object && object == walker) {
                                 is_player = 1;
                             }
                         }
@@ -1053,21 +1066,24 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                         } else {
                             lookahead = g_unk0063c098 * 0.5f;
                         }
-                        ease = 1.0f - NuFsqrt(nearest_distance) / g_unk0063c094;
+                        float distance = NuFsqrt(nearest_distance);
+                        ease = 1.0f - distance / g_unk0063c094;
                         if (ease < 0.0f) {
                             ease = 0.0f;
                         }
                         ease = 1.0f - (NU_SIN_LUT_F(ease * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
                         NuVecSub(&delta, &position, &target);
                         NuVecNorm(&delta, &delta);
-                        NuVecScale(&delta, &delta, ease * lookahead);
-                        position.y += ease * lookahead;
+                        float lift = ease * lookahead;
+                        NuVecScale(&delta, &delta, lift);
+                        position.y += lift;
                         position.x += delta.x;
                         position.z += delta.z;
                     }
                     if (lookahead == 0.0f && FindNearestGameObject(&position, NULL, 0, g_unk0063c094, 0.0f, -1, CHARACTER_DEWBACK, -1,
                                                                    &nearest_distance, 0, NULL)) {
-                        ease = 1.0f - NuFsqrt(nearest_distance) / g_unk0063c09c;
+                        float distance = NuFsqrt(nearest_distance);
+                        ease = 1.0f - distance / g_unk0063c09c;
                         ease = 1.0f - (NU_SIN_LUT_F(ease * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
                         NuVecSub(&delta, &position, &target);
                         NuVecNorm(&delta, &delta);
@@ -1078,11 +1094,13 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                     }
                 }
                 if (WORLD->level_idx == LEVEL_TATOOINEE && lookahead == 0.0f) {
+                    NUVEC average;
                     float distance;
 
                     AveragePlayerPos(&average, NULL);
                     NuVecSub(&delta, &rail_position, &average);
                     distance = NuVecMagSqr(&delta);
+                    float ease;
                     if (player2) {
                         ease = 0.0f;
                     } else {
@@ -1091,7 +1109,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                             ease = 0.6f;
                         }
                     }
-                    NuVecScale(&delta, &delta, NU_SIN_LUT_F(16384.0f + (32768.0f + ease * 16384.0f)) + 1.0f);
+                    float scale = NU_SIN_LUT_F(16384.0f + (32768.0f + ease * 16384.0f)) + 1.0f;
+                    NuVecScale(&delta, &delta, scale);
                     delta.y = 0.0f;
                     NuVecSub(&position, &position, &delta);
                 }
@@ -1101,20 +1120,22 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
 
                     NuVecRotateY(&direction, &v001, camera->heading);
                     for (i = 0; i < player_count; i++) {
-                        int roll = -RotDiff(0, player_roll[i]);
-                        total += roll * (direction.x * camera_players[i]->facing_direction.x +
-                                         direction.z * camera_players[i]->facing_direction.z);
+                        int lean = -RotDiff(0, player_roll[i]);
+                        GAMEOBJECT *object = camera_players[i];
+                        total += lean * (direction.x * object->facing_direction.x + direction.z * object->facing_direction.z);
                     }
-                    tilt = WORLD->current_level->cam_tilt;
+                    LEVELDATA *level = WORLD->current_level;
+                    tilt = level->cam_tilt;
                     if (player_count > 1) {
-                        ease = 1.0f / player_count;
-                        tilt *= ease;
+                        float scale = 1.0f / player_count;
+                        tilt *= scale;
                     }
                     if (WORLD->level_idx == LEVEL_DEATHSTARBATTLED && camera->sock_position.sock_index == g_unk0063c138[0].sock &&
                         camera->sock_position.distance < g_unk0063c138[0].start) {
                         tilt += tilt;
                     }
-                    roll_hint = total * tilt;
+                    roll = total * tilt;
+                    roll_hint = roll;
                     roll_override = -1;
                     roll_hint_valid = 1;
                     roll_seek_override = 1.0f;
@@ -1122,7 +1143,8 @@ extern "C" void MoveGameCamera(GAMECAMERA *camera) {
                 if (BonusWinner != -1) {
                     ease = NuVecDist(&position, &target, &delta);
                     NuVecNorm(&delta, &delta);
-                    NuVecScale(&delta, &delta, ease * 0.666f);
+                    float closer = ease * 0.666f;
+                    NuVecScale(&delta, &delta, closer);
                     NuVecAdd(&position, &target, &delta);
                 }
             }
