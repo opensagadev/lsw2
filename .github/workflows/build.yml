@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # a pull request may not have a cache of its own
 
 # A newer push supersedes a running build of the same branch.
 concurrency:
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   check:
-    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v81
+    uses: opensagadev/decomp-tools/.github/workflows/check.yml@c4fefa3dda0b675ff09728efbc216e0ad152cb68
 
   # The status that main requires. always(): were it skipped because a job before it failed, GitHub would count it as passed.
   build:
