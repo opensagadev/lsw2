@@ -5879,7 +5879,6 @@ extern "C" {
     extern NUGSCN *g_unk0066a3c4;
     extern char *g_unk0064e2e4;
     extern NUVEC g_unk038985b0;
-    extern int g_unk00644eb8;
     extern struct numtl_s *g_unk03710f14;
     void InitRopeMtl(char *name, VARIPTR *buffer, VARIPTR *buffer_end);
     void NuLgtSetArcMat(NUMTL *material, float u0, float v0, float u1, float v1);

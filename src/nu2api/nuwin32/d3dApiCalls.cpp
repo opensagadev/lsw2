@@ -1039,6 +1039,8 @@ int g_unk0065dfa0 = 0xff0000ff;
 int g_unk0065dfa4 = 0xf6;
 int g_unk0065dfa8 = 2;
 float g_unk0065dfac = 235.0f;
+static char g_unk036b3348[224000]; /* up to 16 bytes more */
+char *g_unk0065dfb0 = g_unk036b3348;
 
 /* The texture that FUN_005a7280 shows, and its square. */
 int g_unk0065dfb4 = 1;

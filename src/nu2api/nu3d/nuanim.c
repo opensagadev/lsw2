@@ -1698,10 +1698,21 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
     NuMemFreeFn(chunk, ".\\nuanim.c", 903);
 }
 
-void NuAnimDataLoad(void) {
+NUANIMDATA *NuAnimDataLoad(char *file) {
+    NUANIMDATA *animdata = NULL;
+    NUFILE fh;
+
     NuError("Obsolete - do not use!!!");
     while (1) {
     }
+    fh = NuFileOpen(file, NUFILE_READ);
+    if (fh != 0) {
+        animdata = NuAnimDataRead(fh);
+        NuFileClose(fh);
+    } else {
+        NuError("NuAnimLoad : Failed to open animation file %s!", file);
+    }
+    return animdata;
 }
 
 NUANIMDATA *NuAnimDataLoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {

@@ -67,6 +67,7 @@ extern "C" {
     extern int FalconDebKey[2];           /* the burning ship of each player */
     extern int g_unk00644eb0;
     extern int g_unk00644eb4;
+    extern int g_unk00644eb8;
 
     void AddPartDebris(PARTDEBRISSYS *system, int type, NUVEC *position);
     void AddFootSteps(GAMEOBJECT *object);

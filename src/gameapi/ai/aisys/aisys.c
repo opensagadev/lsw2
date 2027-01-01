@@ -1,5 +1,6 @@
 // from matohero src/gameapi/ai/aisys/aisys.c
 #include "gameapi/ai/aisys/aisys.h"
+#include "nu2api/nucore/nuerror.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "gameapi/edtools/edfile.h"
@@ -36,6 +37,12 @@ CHECKANTINODEFN *checkantinodefns[3] = {AISysCheckAntinode_Circle, AISysCheckAnt
 AIANTINODE dynamic_antinodes[16];
 
 unsigned char default_activate_difficulty = 1;
+
+/* Nothing in the game reads these four. */
+char g_unk0064f781 = 1;
+char g_unk0064f782 = 2;
+float g_unk0064f784 = 0.4f;
+float g_unk0064f788 = 0.4f;
 
 char default_min_n_respawns;
 

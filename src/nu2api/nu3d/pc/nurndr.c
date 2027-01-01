@@ -414,6 +414,9 @@ int nurndr_stat_plain;
 
 int nurndr_stat_stencil;
 
+/* Nothing in the game reads this. */
+int g_unk006547f8 = -1;
+
 void NuRndrItem(NURNDRITEM *item) {
     NUMTL *mtl;
 
@@ -479,6 +482,11 @@ void NuRndrItem(NURNDRITEM *item) {
     }
     PCFrameUnlock();
 }
+
+/* Nothing in the game reads these. */
+int g_unk00654824 = -1;
+int g_unk00654828 = 8;
+int g_unk0065482c = 3;
 
 i32 Unk_00556480(void) {
     return -1;
