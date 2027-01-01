@@ -1,5 +1,4 @@
 // from matohero src/nu2api/nuwin32/pcapi.cpp
-// NOLINTNEXTLINE(readability-identifier-naming): the name that windows.h asks for
 #define _WIN32_WINNT 0x0501
 #include "nu2api/nu3d/nulightparam.h"
 #include "nu2api/nuwin32/pcapi.h"
