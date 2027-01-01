@@ -7803,32 +7803,37 @@ int Action_PullLever(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet
         }
     }
     obstacle = (OBSTACLE *)processor->action_data3;
-    if (obstacle == NULL) {
-        return 1;
-    }
-    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->action_pathinfo, 1, 0.0f);
-    if ((obstacle->flags & OBSTACLE_NEEDS_PULLER) != 0) {
-        can_pull = IsCategory(object, 4);
-    } else {
-        can_pull = object->can_pull_levers;
-    }
-    if (can_pull != 0) {
-        distance = NuVecDistSqr(&packet->aipos, &processor->action_pos, &direction);
-        if (distance < ai_moveradius * ai_moveradius) {
-            packet->facepos = (NUVEC *)obstacle->lever->pts + 1;
-            object->player.pad->buttons_pressed |= 0x20;
+    if (obstacle != NULL) {
+        AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->action_pathinfo, 1, 0.0f);
+        can_pull = 0;
+        if ((obstacle->flags & OBSTACLE_NEEDS_PULLER) != 0) {
+            if (IsCategory(object, 4) != 0) {
+                can_pull = 1;
+            }
+        } else {
+            can_pull = object->can_pull_levers;
         }
-    } else if (FreePlay != 0) {
-        processor->action_timer -= elapsed;
-        if (processor->action_timer < 0.0f) {
-            processor->action_timer = 0.5f;
-            object->player.pad->buttons_pressed |= 5;
+        if (can_pull == 0) {
+            if (FreePlay != 0) {
+                processor->action_timer -= elapsed;
+                if (processor->action_timer < 0.0f) {
+                    processor->action_timer = 0.5f;
+                    object->player.pad->buttons_pressed |= 5;
+                }
+            }
+        } else {
+            distance = NuVecDistSqr(&packet->aipos, &processor->action_pos, &direction);
+            if (distance < ai_moveradius * ai_moveradius) {
+                packet->facepos = (NUVEC *)obstacle->lever->pts + 1;
+                object->player.pad->buttons_pressed |= 0x20;
+            }
         }
+        if (object->player.character_context == 0xb && object->player.obstacle == obstacle) {
+            return 1;
+        }
+        return 0;
     }
-    if (object->player.character_context == 0xb && object->player.obstacle == obstacle) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 
 int Action_AddLocatorGroup(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, int count, int first_time,

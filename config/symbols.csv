@@ -1119,7 +1119,7 @@ address,symbol,size,ctype,unit
 0x0045dd10,?Action_FollowPlayer@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,484,,legogame/gameaiscript.cpp
 0x0045df00,?Action_MoveForward@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,628,,legogame/gameaiscript.cpp
 0x0045e180,?Action_HelpWithTriggers@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,372,,legogame/gameaiscript.cpp
-0x0045e300,?Action_PullLever@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,608,,legogame/gameaiscript.cpp
+0x0045e300,?Action_PullLever@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,616,,legogame/gameaiscript.cpp
 0x0045e570,?Action_AddLocatorGroup@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,515,,legogame/gameaiscript.cpp
 0x0045e780,?Action_ReleaseLocator@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,155,,legogame/gameaiscript.cpp
 0x0045e820,?Action_GetLocatorFromGroup@@YAHPAUAISYS_s@@PAUAISCRIPTPROCESS_s@@PAUAIPACKET_s@@PAPADHHM@Z,809,,legogame/gameaiscript.cpp
@@ -9538,6 +9538,8 @@ address,symbol,size,ctype,unit
 0x005e6824,??_C@_04CGHOBBFK@fire?$AA@,5,,
 0x005e682c,??_C@_0P@NGIHEHPC@env_lantern_lp?$AA@,15,,
 0x005e683c,??_C@_0N@PIDFMLLP@exp_asteroid?$AA@,13,,
+0x005e684c,??_C@_0O@OCMJBMFA@explode_SDest?$AA@,14,,
+0x005e685c,??_C@_0M@LJHPCGJG@explode_SDG?$AA@,12,,
 0x005e6868,__real@3f733333,4,,
 0x005e686c,??_C@_05HLKEJFEB@rider?$AA@,6,,
 0x005e6874,??_C@_05PBDNICPN@Probe?$AA@,6,,

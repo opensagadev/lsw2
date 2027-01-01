@@ -6771,6 +6771,9 @@ extern "C" void StreamingDoorOverride(int level, float distance, float *result) 
     }
 }
 
+/* A random number from 0 to max. */
+#define QRAND_FLOAT(max) ((((float)qrand()) * (1.0f / 65535.0f)) * (max))
+
 void TatooineE_Update(WORLDINFO *world) {
     NUVEC position;
     NUVEC velocity;
@@ -6783,9 +6786,9 @@ void TatooineE_Update(WORLDINFO *world) {
             position.y += 0.25f;
             count = index == 10 ? 10 : 1;
             do {
-                velocity.x = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
-                velocity.y = (qrand() * (1.0f / 65535.0f)) * 2.0f + 3.0f;
-                velocity.z = (qrand() * (1.0f / 65535.0f)) * 2.0f - 1.0f;
+                velocity.x = QRAND_FLOAT(2.0f) - 1.0f;
+                velocity.y = QRAND_FLOAT(2.0f) + 3.0f;
+                velocity.z = QRAND_FLOAT(2.0f) - 1.0f;
                 AddPickups(g_unk00646468[index].coins, 0, 0, &position, &velocity, 10.0f, -1, 0.5f, 2000000.0f, 0, 0, 1);
             } while (--count != 0);
         }
@@ -7185,11 +7188,10 @@ int ResetWorldInfo(WORLDINFO *world, int level) {
     int progress;
     WORLDINFO *other;
     int loaded = world->loaded != 0;
-    int *state = &loaded; // Exact, but this spelling is a guess: the flag is tested through its address
-    if (*state != 0) {
-        if (world->level_idx == level && LDataList[level].area_index != -1 && new_level_from_menu == 0) {
-            return 0;
-        }
+    if (loaded != 0 && world->level_idx == level && LDataList[level].area_index != -1 && new_level_from_menu == 0) {
+        return 0;
+    }
+    if (loaded != 0) {
         DumpWorldInfo(world);
     }
     if (new_level_from_menu != 0) {
