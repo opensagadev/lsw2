@@ -472,7 +472,7 @@ address,symbol,size,ctype,unit
 0x00428740,_Customise_DumpAccessories,145,,legogame/customise.cpp
 0x004287e0,_Customiser_GetActiveWeirdoIndex,85,,legogame/customise.cpp
 0x00428840,_Customise_DrawNames,694,,legogame/customise.cpp
-0x00428b00,_Customise_UpdateMenu,2346,,legogame/customise.cpp
+0x00428b00,_Customise_UpdateMenu,2350,,legogame/customise.cpp
 0x00429430,_Customise_Draw3D,1819,,legogame/customise.cpp
 0x00429b50,_Customise_MenuDrawPanel,1392,,legogame/customise.cpp
 0x0042a0c0,_FindCutSceneInst,85,,legoapi/cutscenes.cpp
@@ -21745,6 +21745,7 @@ address,symbol,size,ctype,unit
 0x00660618,___lconv_static_decimal,4,,libcmt.lib:lconv.obj
 0x0066061c,___lconv_c,48,,libcmt.lib:lconv.obj
 0x0066064c,___lconv,4,,libcmt.lib:lconv.obj
+0x00660650,___lc_clike,4,,libcmt.lib:nlsdata2.obj
 0x00660660,libcmt#00673:fdiv_risc_table,16,,libcmt.lib:adj_fdiv.obj
 0x00660670,libcmt#00673:fdiv_scale_1,4,,libcmt.lib:adj_fdiv.obj
 0x00660674,libcmt#00673:fdiv_scale_2,4,,libcmt.lib:adj_fdiv.obj

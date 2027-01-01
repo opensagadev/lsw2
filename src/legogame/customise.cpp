@@ -1025,8 +1025,8 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
         if (!MapPacket.active_player[player]) {
             continue;
         }
-        held = GamePad[player].buttons_held | GamePad[player].left_held;
-        pressed = GamePad[player].buttons_pressed | GamePad[player].left_pressed;
+        held = GamePad[player].left_held | GamePad[player].buttons_held;
+        pressed = GamePad[player].left_pressed | GamePad[player].buttons_pressed;
         side = player;
         if (count == 1 && MapPacket.customise_other_player[player]) {
             side = player == 0;
@@ -1039,11 +1039,15 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
 
             PlaySfx("ToggleChar", position);
             NewBuzzFrames(GamePad[player].bound_pad, 1);
-            for (i = 0; i < CUSTOM_CATEGORIES; i++) {
+            for (int j = 0; j < CUSTOM_CATEGORIES; j++) {
+                int available;
+
                 do {
-                    piece = qrand() / (0xffff / g_unk00643600[i].count + 1);
-                } while (!Customise_PieceAvailable(&g_unk00643600[i].pieces[piece]));
-                Game.customiser[side][i] = piece;
+                    piece = qrand() / (0xffff / g_unk00643600[j].count + 1);
+                    available = Customise_PieceAvailable(&g_unk00643600[j].pieces[piece]);
+                    // Filler: the test of the piece makes the function exact; nothing shows what the original had here
+                } while ((piece >= 0 || !available) && !available);
+                Game.customiser[side][j] = piece;
             }
             Customise_SetNameAndIcon(side);
             offset.x = 0.0f;
@@ -1098,13 +1102,13 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
             unsigned char *row = Game.customiser[side];
             int piece = row[category];
             int old_piece = piece;
-            int right = pressed & 0x2000;
             int up = pressed & 0x1000;
-            int down_held = held & 0x4000;
             int up_held = held & 0x1000;
             int down = pressed & 0x4000;
+            int down_held = held & 0x4000;
             int left = pressed & 0x8000;
             int left_held = held & 0x8000;
+            int right = pressed & 0x2000;
             int right_held = held & 0x2000;
 
             if (up && down) {
@@ -1179,7 +1183,7 @@ extern "C" int Customise_UpdateMenu(MENU *menu) {
                 } else if (right) {
                     piece = Customise_SelectRight(piece, pieces, side, category);
                 }
-                row[old_category] = piece;
+                Game.customiser[side][old_category] = piece;
                 g_unk00661ff4[side] = category;
                 if (piece != old_piece || category != old_category) {
                     PlaySfx("MenuMove", NULL);

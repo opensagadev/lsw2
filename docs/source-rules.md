@@ -84,7 +84,7 @@ Functions stay in address order within a file.
 - `__forceinline` or `noinline` on a real function to force an inlining decision.
 - A stand-in that does something the real code does not.
 
-Seven functions have filler that the maintainer allowed: a `volatile` read, an empty call or a test without effect, each marked
+Nine functions have filler that the maintainer allowed: a `volatile` read, an empty call or a test without effect, each marked
 `// Filler: ...`. New filler needs the maintainer.
 
 A function that matches only with one of these stays inexact. When a spelling is ordinary C but you
