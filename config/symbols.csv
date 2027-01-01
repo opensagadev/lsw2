@@ -11441,6 +11441,7 @@ address,symbol,size,ctype,unit
 0x005ed85c,??_C@_04PAGELMPD@?4ter?$AA@,5,,
 0x005ed864,??_C@_0BE@OLJOANMJ@?4?2gamelib?2terrain?4c?$AA@,20,,
 0x005ed878,__real@c1000000,4,,
+0x005ed87c,__real@c9f42400,4,,
 0x005ed880,__real@2b8cbccc,4,,
 0x005ed884,__real@ba03126f,4,,
 0x005ed888,__real@3a03126f,4,,

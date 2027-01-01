@@ -1391,7 +1391,7 @@ void DeRotatePoint(NUVEC *point) {
 }
 
 short InsideLineF(float point_u, float point_v, float line_start_u, float line_start_v, float line_end_u, float line_end_v) {
-    if (((point_u - line_start_u) * (line_end_v - line_start_v)) + ((point_v - line_start_v) * (line_start_u - line_end_u)) < 0.0f) {
+    if ((point_u - line_start_u) * (line_end_v - line_start_v) + (point_v - line_start_v) * (line_start_u - line_end_u) < 0.0f) {
         return 0;
     }
     return 1;
@@ -1950,8 +1950,8 @@ void NewScanRot(NUVEC *position, int terrain_mask) {
 
 float NewCast(NUVEC *position, float height_above, float roof_range) {
     TERRAIN_SCAN_WORD *scan;
-    int roof_group;
-    int eroof_group;
+    short roof_group;
+    short eroof_group;
     float floor_y;
     float roof_y;
     NUVEC floor_normal;
@@ -1988,8 +1988,8 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
     while (scan->header.shape_count > 0) {
         TERRAIN_SCAN_WORD *entry;
         group_index = scan->header.terrain_group;
-        x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
-        z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
+        x = (position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x);
+        z = (position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z);
         entry = scan + 1;
         for (i = scan->header.shape_count; i > 0; --i, ++entry) {
             TERRAIN_POLYGON_INFO *surface = entry->shape;
@@ -2152,7 +2152,9 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
         } else {
             TerrainCastAuxValid = 1;
             TerrainShadowHeight = eroof_y;
-            TerrainCastAuxNormal = eroof_normal;
+            TerrainCastAuxNormal.x = eroof_normal.x;
+            TerrainCastAuxNormal.y = eroof_normal.y;
+            TerrainCastAuxNormal.z = eroof_normal.z;
             TerrainCastAuxPolygon = eroof_poly;
             TerrainCastAuxIndex = eroof_group;
         }
@@ -2169,7 +2171,9 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
             EShadPoly = NULL;
         } else {
             EShadY = eroof_y;
-            GetSurfaceInfoWaterNormal = eroof_normal;
+            GetSurfaceInfoWaterNormal.x = eroof_normal.x;
+            GetSurfaceInfoWaterNormal.y = eroof_normal.y;
+            GetSurfaceInfoWaterNormal.z = eroof_normal.z;
             TerrainWaterCastIndex = 1;
             EShadPoly = eroof_poly;
             TerrainShadowFloorIndex = eroof_group;
@@ -2182,7 +2186,9 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
             EShadPoly = NULL;
         } else {
             EShadY = efloor_y;
-            GetSurfaceInfoWaterNormal = efloor_normal;
+            GetSurfaceInfoWaterNormal.x = efloor_normal.x;
+            GetSurfaceInfoWaterNormal.y = efloor_normal.y;
+            GetSurfaceInfoWaterNormal.z = efloor_normal.z;
             TerrainWaterCastIndex = 2;
             EShadPoly = efloor_poly;
         }
@@ -2195,7 +2201,9 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
 
     if (roof_y < 2000000.0f && roof_normal.y < 0.0f && roof_y < position->y + roof_range) {
         GetSurfaceInfoRoofHeight = roof_y;
-        TerrainRoofNormal = roof_normal;
+        TerrainRoofNormal.x = roof_normal.x;
+        TerrainRoofNormal.y = roof_normal.y;
+        TerrainRoofNormal.z = roof_normal.z;
         TerrainRoofValid = 1;
         ShadRoofPoly = roof_poly;
         TerrainRoofIndex = roof_group;
@@ -2206,12 +2214,16 @@ float NewCast(NUVEC *position, float height_above, float roof_range) {
 
     if (roof_y < 2000000.0f && roof_normal.y > 0.0f && roof_y < position->y + height_above) {
         position->y = roof_y;
-        ShadNorm = roof_normal;
+        ShadNorm.x = roof_normal.x;
+        ShadNorm.y = roof_normal.y;
+        ShadNorm.z = roof_normal.z;
         TerrainSurfaceClass = 1;
         ShadPoly = roof_poly;
         castnum = roof_group;
     } else if (floor_y > -2000000.0f) {
-        ShadNorm = floor_normal;
+        ShadNorm.x = floor_normal.x;
+        ShadNorm.y = floor_normal.y;
+        ShadNorm.z = floor_normal.z;
         TerrainSurfaceClass = 2;
         ShadPoly = floor_poly;
         position->y = floor_y;
