@@ -64,7 +64,7 @@ with a `.map` beside it. A function that is not written yet stops the program an
 counts both, so it says what a complete program still lacks. Nothing in it comes from the original executable, and
 nothing is at the original's address.
 
-To start, it needs the DLLs beside it that the original needs. CI uploads the program of every run as `matching`.
+To start, it needs the DLLs beside it that the original needs.
 
 ## When something bigger changes
 
