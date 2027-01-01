@@ -1,11 +1,9 @@
 # What is particular about LSW2
 
-These add to [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md).
-
 ## Filler
 
 Some functions have filler that the maintainer allowed: a `volatile` read, an empty call or a test without effect, each marked
-`// Filler: ...`. New filler needs the maintainer.
+`// Filler: ...`.
 
 ## The disc protection's markers
 
