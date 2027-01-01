@@ -104,8 +104,8 @@ NUVEC g_unk037130a0[2];
 NUVEC g_unk037130c0[2];
 NUVEC g_unk037130e0[2];
 
-int g_unk00641ca0[2] = {162, 163};
-float g_unk00641cac = 0.21f;
+int g_unk00641ca0[3] = {162, 163, 0};
+float g_unk00641cac[2] = {0.21f, 0.0f};
 NUVEC g_unk00641cb4 = {0.0f, 0.2515f, -0.0076f};
 NUVEC g_unk00641cc0 = {0.0f, 0.1046f, -0.0064f};
 NUVEC g_unk00641ccc = {-0.095f, -0.1f, -0.05f};
@@ -658,15 +658,15 @@ extern "C" void Customise_Update(void) {
         if (flags & CUSTOM_PIECE_NO_HAT) {
             if (flags & CUSTOM_PIECE_BIG_HEAD) {
                 if (g_unk00643600[0].pieces[Game.customiser[i][0]].flags & CUSTOM_PIECE_BIG_HAT) {
-                    offset = g_unk00641cac;
+                    offset = g_unk00641cac[0];
                 } else {
-                    offset = g_unk00641cac * 0.8f;
+                    offset = g_unk00641cac[0] * 0.8f;
                 }
             } else {
                 if (g_unk00643600[0].pieces[Game.customiser[i][0]].flags & CUSTOM_PIECE_BIG_HAT) {
-                    offset = g_unk00641cac * 0.8f;
+                    offset = g_unk00641cac[0] * 0.8f;
                 } else {
-                    offset = g_unk00641cac * 0.6f;
+                    offset = g_unk00641cac[0] * 0.6f;
                 }
             }
         } else {

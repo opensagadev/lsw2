@@ -137,6 +137,8 @@ static float ShopCodeExitPush = 0.05f;
 static float g_unk0064f454 = 3.5f; /* how long the name of a code shows */
 static char ShopCodeCharacters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 static char ShopUserCode[6] = {'A', 'A', 'A', 'A', 'A', 'A'};
+/* Nothing in the game reads it. */
+float g_unk0064f488 = 0.25f;
 static float ShopCodeRepeatInterval = 0.125f;
 static float g_unk0064f490 = 0.175f;
 static float ShopTopHintOffset = -0.006f;

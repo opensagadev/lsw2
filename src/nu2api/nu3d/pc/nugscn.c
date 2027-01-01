@@ -43,6 +43,10 @@ extern int g_unk0369d4fc;
 extern int g_unk0369d500;
 extern NUCAMERA global_camera;
 
+/* Nothing in the game reads these two. */
+float g_unk00653a34 = 1.0f;
+float g_unk00653a38 = 1.0f;
+
 int disable_crossfade = 1;
 
 float g_unk00653a88 = 1.5f;
@@ -572,7 +576,7 @@ static void *FUN_0054b520(int size, int alignment) {
     return NULL;
 }
 
-__inline void *NuGScnBufferAllocAligned(int size, int alignment) {
+void *NuGScnBufferAllocAligned(int size, int alignment) {
     void *rv;
     unsigned char *freeptr;
 

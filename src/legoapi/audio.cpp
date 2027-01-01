@@ -87,6 +87,8 @@ static int g_unk0066b6f0 = 0;
 static float g_unk0066b6f4 = 0.0f;
 /* What follows the music of a cut scene: this game has none. */
 static CUTMUSIC g_unk0064f3a8[] = {{-1, -1, -1, -1, -1, NULL}};
+/* Nothing in the game reads it. */
+int g_unk0064f3b8 = 11;
 
 /* The music, by address: their names are not known. */
 extern "C" {

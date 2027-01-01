@@ -738,6 +738,15 @@ void Unk_00556ef0(void) {
 
 float nurndr_fx_value;
 
+/* Nothing in the game reads these. */
+float g_unk00654880 = 64.0f;
+float g_unk00654884 = 32.0f;
+int g_unk00654888 = 512;
+int g_unk0065488c = 512;
+int g_unk00654890 = 444;
+float g_unk00654894 = 128.0f;
+float g_unk00654898 = 32.0f;
+
 float nurndr_fx_cur = -10000.0f;
 
 float nurndr_fx_saved = -10000.0f;
@@ -1738,7 +1747,7 @@ void NuRndrFxUpdate(int restore) {
         nurndr_fx_saved = nurndr_fx_cur;
     }
     if (nurndr_fx_cur > -10000.0f && global_camera.mtx._31 - 0.5f < nurndr_fx_cur && nurndr_fx_enabled) {
-        FUN_00580210();
+        NuHazeRender();
     }
 }
 
@@ -2126,13 +2135,10 @@ void NuRndrInitEx(int streambuffersize, VARIPTR *buff, VARIPTR buffend) {
     NuRndrInitPC();
 }
 
-int pc_shadstore_enabled = 1;
 int g_unk0065d150 = 1;
 int g_unk0065d154 = 1;
 int PS2_VCNTR_X = 320;
 int PS2_VCNTR_Y = 240;
-
-int pc_shadstore_id;
 
 /* 0x1800 matrices. */
 NUMTX nurndr_mtx_pool[1];

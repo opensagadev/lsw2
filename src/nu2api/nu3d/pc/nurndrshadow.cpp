@@ -407,6 +407,12 @@ extern "C" {
         {150.0f, 150.0f, 1.01f, 0.1f, 0xffffffff, 1.0f, 1.0f},
     };
 
+    /* Nothing in the game reads these. */
+    float g_unk00654f40 = 0.001f;
+    float g_unk00654f44 = 1.0f;
+    float g_unk00654f48 = 0.001f;
+    extern const int g_unk005f3cd4[12] = {5, 6, 1, 5, 2, 1, 1, 6, 3, 9, 5, 1};
+
     /* d3d9types.h's D3DCOLORVALUE and D3DMATERIAL9. */
     typedef struct pccolourvalue_s {
         float r;

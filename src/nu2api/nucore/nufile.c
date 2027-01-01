@@ -9,6 +9,11 @@
 
 NUFILE_DEVICE *default_device = &host_device;
 
+/* Nothing in the game reads these. */
+unsigned int g_unk0065d318 = 0x100ff;
+unsigned int g_unk0065d31c = 0x100ff;
+char *g_unk0065d320 = "PC";
+
 int DontDoFileUpperCaseHack;
 
 static NUDATHDR *curr_dat;

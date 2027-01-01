@@ -60,7 +60,7 @@ extern "C" {
 
     /* Later in this file. */
     int PCSetRenderTarget(int target);
-    extern "C" void FUN_005dc2c0(void);
+    extern "C" void NuInitShadowBuffers(void);
     extern "C" void NuRndrQueueCreateBuffers(void);
     void PCShutdownRender(void);
 }
@@ -942,7 +942,7 @@ extern "C" void NudxTx_CreateTexture(int format, int width, int height, int leve
     }
 }
 
-extern "C" void NuBuildGammaTable(float gamma, float scale, unsigned char *table);
+extern "C" void NuGammaTableCreate(float gamma, float scale, unsigned char *table);
 
 unsigned char g_unk036e9eb0[256];
 
@@ -952,7 +952,7 @@ extern "C" void FUN_005a6620(float gamma) {
     WORD ramp[3][256];
     int value;
 
-    NuBuildGammaTable(gamma, 1.0f, g_unk036e9eb0);
+    NuGammaTableCreate(gamma, 1.0f, g_unk036e9eb0);
     for (j = 0; j < 256; j++) {
         value = g_unk036e9eb0[j];
         value <<= 8;
@@ -1231,19 +1231,6 @@ extern "C" void FUN_005a7870(int windowed) {
     pc_display.SetRequestedWindowed(windowed);
 }
 
-/* Chains the particle sets' DMA tags: each points at the next, the last ends the chain. */
-extern "C" void LinkDmaParticalSets(int **table, int count) {
-    int *tag;
-    int i;
-    tag = table[count - 1];
-    *tag = (*tag & 0x8fffffff) + 0x60000000;
-    for (i = count - 2; i >= 0; i--) {
-        tag = table[i];
-        *tag = (*tag & 0x8fffffff) + 0x20000000;
-        tag[1] = (int)table[i + 1];
-    }
-}
-
 extern int pc_extra_targets_enabled;
 extern "C" void PCSetVertexDeclaration(int type);
 extern "C" void DebrisReleaseD3DBuffers(void);
@@ -1422,7 +1409,7 @@ extern "C" void PCInitPlatform(HWND hwnd, HINSTANCE instance) {
     pc_display.ResetFrameTimer();
     nu_keyboard_owner.Initialize(hwnd, instance);
     PCInvalidateRenderTarget();
-    FUN_005dc2c0();
+    NuInitShadowBuffers();
     FUN_00581260();
     NuRndrQueueCreateBuffers();
     PCNativeWarningDebugState.Initialize();

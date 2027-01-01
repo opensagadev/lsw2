@@ -17,6 +17,8 @@
 int portals_enabled = 1;
 
 static int portal_inst = -1;
+/* Nothing in the game reads it. */
+int g_unk00654d60 = 1;
 
 static NUVEC *override_campos;
 

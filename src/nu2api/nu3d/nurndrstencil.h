@@ -48,12 +48,26 @@ typedef struct shadstoretype_s {
     unsigned char shadowid;
 } shadstoretype;
 
+/* A vertex of a shadow volume. */
+typedef struct pcstencilvtx_s {
+    float x;
+    float y;
+    float z;
+    unsigned int diffuse;
+} PCSTENCILVTX;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
     extern shadstoretype pc_shadstore[0x118];
+    extern int pc_shadstore_enabled;
+    extern int pc_shadstore_id;
     extern int pc_nshadstore;
+    extern int pc_stencil_vertex_count;
+    extern PCSTENCILVTX pc_stencil_vertices[14000];
+
+    void PCStencilBuild(unsigned int mask, unsigned int state);
 #ifdef __cplusplus
 }
 #endif

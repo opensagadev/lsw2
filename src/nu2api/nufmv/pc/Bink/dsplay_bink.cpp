@@ -169,6 +169,10 @@ static int bink_timer_ready;
 
 HWND pc_hwnd;
 
+/* Nothing in the game reads these two. */
+int g_unk0065d138 = -5;
+int g_unk0065d13c = 1;
+
 static int bink_copyall = 1;
 
 float bink_volume = 1.0f;

@@ -37,7 +37,7 @@ int g_unk033abd94;
 signed char CurveFilterSFX[2] = {3, -1};
 
 signed char CurveFilterLOCATOR[3] = {6, 7, -1};
-float g_unk0065d194[3][2] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f};
+float g_unk0065d194[4][2] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.5f, 0.5f};
 
 static instNUGCUTSCENE *background_cutscene_instances;
 

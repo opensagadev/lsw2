@@ -1,5 +1,6 @@
 // from matohero src/gameapi/gui/gamemenu/apiinput.cpp
 #include "gameapi/gui/gamemenu/nuconfig.h"
+#include "nu2api/nuwin32/numouse.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -95,8 +96,6 @@ extern int menu_6c978c;
 extern unsigned char g_unk00669c70;
 void ClearGamePadDB(void);
 int NuKeyboard_db(int key);
-int FUN_005aa140(void);
-void FUN_005aa120(int value);
 
 extern char *g_unk03739d0c;
 extern char *g_unk03739d10;
@@ -517,7 +516,7 @@ void FUN_0053ef00(MENU *menu) {
     }
     if (PcCtlText2 != NULL) {
         memset(slider, 'I', sizeof(slider));
-        slider[FUN_005aa140() - 14] = '\0';
+        slider[NuMouseGetSense_c() - 14] = '\0';
         if (PcMousePlayer == 1) {
             MenuDrawControlText(menu, slider, 0xff, -0.6f, PcCtlPlayer == 0);
         } else {
@@ -795,13 +794,13 @@ void FUN_0053fa90(MENU *menu) {
     PcCtlMouseKeyB = key2;
     if ((menu->RIGHT != 0 || menu->LEFT != 0) && PcCtlWaiting == 0) {
         if (menu->y == last && PcMousePlayer == PcCtlPlayer + 1) {
-            value = FUN_005aa140();
+            value = NuMouseGetSense_c();
             if (menu->RIGHT != 0 && value < 25) {
                 value++;
             } else if (menu->LEFT != 0 && value > 15) {
                 value--;
             }
-            FUN_005aa120(value);
+            NuMouseSetSense_c(value);
         } else {
             PcCtlPlayer = (PcCtlPlayer - 1) & 1;
         }
