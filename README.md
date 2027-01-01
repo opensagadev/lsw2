@@ -1,15 +1,15 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 98.482%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 95.503%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.365%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,522 / 6,576" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 98.492%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 95.647%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.365%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,524 / 6,576" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 2,306,057 of 2,414,639 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 95.56%, data alone: 95.26%.
+- **Exact match**: 2,309,519 of 2,414,639 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 95.74%, data alone: 95.26%.
 - **Whole exe match**: 117,295 of 3,485,664 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file. It stays low until the end: what is missing or has another size moves everything behind it to another place.
-- **Functions**: 6,522 of 6,576 are exact, 37 are written but not exact, 17 are not written. 374 of them are from the libraries that the original is linked with, such as the C runtime; 374 of those are exact.
+- **Functions**: 6,524 of 6,576 are exact, 35 are written but not exact, 17 are not written. 374 of them are from the libraries that the original is linked with, such as the C runtime; 374 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>

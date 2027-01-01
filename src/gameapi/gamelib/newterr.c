@@ -871,6 +871,7 @@ void TerrSetPlatScanDist(float distance) {
 }
 
 void TerrainPlatformNewUpdate(void) {
+    int slot;
     int i;
     float corner;
 
@@ -880,13 +881,13 @@ void TerrainPlatformNewUpdate(void) {
     float max_z;
     i16 *indices;
     if (CurrentTerrain != NULL) {
-        for (i = 0; i < 64; ++i) {
-            if (CurrentTerrain->track_slots[i].id != NULL) {
-                if (CurrentTerrain->track_slots[i].platform_contact_state > 0) {
-                    --CurrentTerrain->track_slots[i].platform_contact_state;
+        for (slot = 0; slot < 64; ++slot) {
+            if (CurrentTerrain->track_slots[slot].id != NULL) {
+                if (CurrentTerrain->track_slots[slot].platform_contact_state > 0) {
+                    --CurrentTerrain->track_slots[slot].platform_contact_state;
                 }
-                if (CurrentTerrain->track_slots[i].wall_contact_state > 0) {
-                    --CurrentTerrain->track_slots[i].wall_contact_state;
+                if (CurrentTerrain->track_slots[slot].wall_contact_state > 0) {
+                    --CurrentTerrain->track_slots[slot].wall_contact_state;
                 }
             }
         }
@@ -979,8 +980,7 @@ void TerrainPlatformNewUpdate(void) {
                             CurrentTerrain->platforms[index].bounce_impulse -
                             (CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity);
                     } else {
-                        CurrentTerrain->platforms[index].bounce_velocity =
-                            (1.0f - CurrentTerrain->platforms[index].bounce_damping) * CurrentTerrain->platforms[index].bounce_velocity;
+                        CurrentTerrain->platforms[index].bounce_velocity *= 1.0f - CurrentTerrain->platforms[index].bounce_damping;
                     }
                     CurrentTerrain->platforms[index].bounce_velocity +=
                         ((float)(-CurrentTerrain->platforms[index].bounce_offset) * NuFabs(CurrentTerrain->platforms[index].bounce_offset) *

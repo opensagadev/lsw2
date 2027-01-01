@@ -754,11 +754,11 @@ NUDISPLAYSCENE *NuDisplaySceneClone(NUDISPLAYSCENE *source, VARIPTR *buff, VARIP
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
     ds = (NUDISPLAYSCENE *)((buff->intaddr + 3) & ~3);
     buff->intaddr = ((buff->intaddr + 3) & ~3) + sizeof(NUDISPLAYSCENE);
-    memcpy(ds, source, sizeof(NUDISPLAYSCENE));
+    *ds = *source;
     ds->items = (NUDISPLAYLISTITEM *)((buff->intaddr + 3) & ~3);
     buff->intaddr = (buff->intaddr + 3) & ~3;
-    buff->intaddr += source->nitems * sizeof(NUDISPLAYLISTITEM);
-    memcpy(ds->items, source->items, source->nitems * sizeof(NUDISPLAYLISTITEM));
+    buff->intaddr += source->nitems << 4;
+    memcpy(ds->items, source->items, source->nitems << 4);
     nbytes = ((source->nclip_objects + 7) / 8 * 2 / 16 + 1) * 16;
     ds->clip_used[0] = (unsigned char *)((buff->intaddr + 15) & ~15);
     buff->intaddr = ((buff->intaddr + 15) & ~15) + nbytes;
@@ -785,11 +785,11 @@ NUDISPLAYSCENE *NuDisplaySceneClone(NUDISPLAYSCENE *source, VARIPTR *buff, VARIP
     memset(states, 0, source->nmtls * sizeof(NURNDRSTATE));
     firsts = (NUDISPLAYLISTITEM *)((buff->intaddr + 3) & ~3);
     buff->intaddr = (buff->intaddr + 3) & ~3;
-    buff->intaddr += source->nmtls * sizeof(NUDISPLAYLISTITEM);
-    memset(firsts, 0, source->nmtls * sizeof(NUDISPLAYLISTITEM));
+    buff->intaddr += source->nmtls << 4;
+    memset(firsts, 0, source->nmtls << 4);
     for (i = 0; i < (int)source->nmtls; i++) {
         ds->dlist_mtls[i] = &dlists[i];
-        memcpy(ds->dlist_mtls[i], source->dlist_mtls[i], sizeof(NUDISPLAYLIST));
+        *ds->dlist_mtls[i] = *source->dlist_mtls[i];
         ds->dlist_mtls[i]->dlist = ds;
         ds->dlist_mtls[i]->state = &states[i];
         ds->dlist_mtls[i]->mtl_item = ds->items + (source->dlist_mtls[i]->mtl_item - source->items);
@@ -798,10 +798,10 @@ NUDISPLAYSCENE *NuDisplaySceneClone(NUDISPLAYSCENE *source, VARIPTR *buff, VARIP
         ds->dlist_mtls[i]->mtl_last = ds->dlist_mtls[i]->first;
         ds->dlist_mtls[i]->scene_first[0] = (NUDISPLAYLISTITEM *)((buff->intaddr + 15) & ~15);
         buff->intaddr = (buff->intaddr + 15) & ~15;
-        buff->intaddr += source->dlist_mtls[i]->nscene_items * sizeof(NUDISPLAYLISTITEM);
+        buff->intaddr += source->dlist_mtls[i]->nscene_items << 4;
         ds->dlist_mtls[i]->scene_first[1] = (NUDISPLAYLISTITEM *)((buff->intaddr + 15) & ~15);
         buff->intaddr = (buff->intaddr + 15) & ~15;
-        buff->intaddr += source->dlist_mtls[i]->nscene_items * sizeof(NUDISPLAYLISTITEM);
+        buff->intaddr += source->dlist_mtls[i]->nscene_items << 4;
         NuDisplayListSetItem(ds->dlist_mtls[i]->first, 0x8d, 1, NULL);
     }
     mtls = (NUMTL *)((buff->intaddr + 3) & ~3);
@@ -812,7 +812,7 @@ NUDISPLAYSCENE *NuDisplaySceneClone(NUDISPLAYSCENE *source, VARIPTR *buff, VARIP
     buff->intaddr += source->nmtls * sizeof(NUMTL *);
     for (i = 0; i < (int)source->nmtls; i++) {
         ds->mtls[i] = &mtls[i];
-        memcpy(ds->mtls[i], source->mtls[i], sizeof(NUMTL));
+        *ds->mtls[i] = *source->mtls[i];
         ds->mtls[i]->dlist_mtl = &dlists[source->mtls[i]->dlist_mtl - source->dlist_mtls[0]];
         NuMtlUpdate(ds->mtls[i]);
     }
@@ -838,7 +838,7 @@ NUDISPLAYSCENE *NuDisplaySceneClone(NUDISPLAYSCENE *source, VARIPTR *buff, VARIP
     if (source->mtl_anims != NULL) {
         ds->mtl_anims = (NUMTLANIMSET *)((buff->intaddr + 3) & ~3);
         buff->intaddr = ((buff->intaddr + 3) & ~3) + sizeof(NUMTLANIMSET);
-        memcpy(ds->mtl_anims, source->mtl_anims, sizeof(NUMTLANIMSET));
+        *ds->mtl_anims = *source->mtl_anims;
         ds->mtl_anims->scene = ds;
         ds->mtl_anims->next = global_dlist_manager.mtlanim_list;
         global_dlist_manager.mtlanim_list = ds->mtl_anims;
