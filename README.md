@@ -1,7 +1,7 @@
 # LEGO Star Wars II: The Original Trilogy
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 98.662%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 96.656%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.377%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,535 / 6,576" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 98.663%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 96.656%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 3.377%" width="218" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 6,535 / 6,576" width="277" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lsw2/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lsw2/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
