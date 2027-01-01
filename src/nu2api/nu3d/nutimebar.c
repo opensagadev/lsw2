@@ -265,10 +265,9 @@ static void FUN_00572d40(void) {
     } else {
         under = 0;
     }
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[2]][2];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[3]][3];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[4]][4];
-    tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[5]][5];
+    for (i = 2; i < 6; i++) {
+        tbset->time[tbset->buf[0]][0] -= tbset->time[tbset->buf[i]][i];
+    }
     NuRndrRect2di(240, 176, 0x2620, 0x80, 0x7f7f7f7f, NULL);
     width = 600 / g_unk0065aecc;
     x = 320;
