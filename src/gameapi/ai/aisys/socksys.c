@@ -1381,19 +1381,19 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
     config = NuStrIStr(config, start);
     while (config != NULL) {
         txt = NuStrLen(start) + config;
-        found = NuStrIStr(txt, start);
+        pos = NuStrIStr(txt, start);
         end = NuStrIStr(txt, stop);
-        if (end != NULL && (found == NULL || found >= end) && (len = IntFromString(txt, &index)) != 0 && index >= 0 && index < 32) {
+        if (end != NULL && (pos == NULL || pos >= end) && (count = IntFromString(txt, &index)) != 0 && index >= 0 && index < 32) {
             sock = &sock_sys->socks[index];
-            txt += len;
+            txt += count;
             old = *end;
             *end = 0;
             if (types != NULL) {
-                found = NULL;
+                pos = NULL;
                 number = 0;
-                while (found == NULL && types[number].name != NULL) {
-                    found = NuStrIStr(txt, types[number].name);
-                    if (found != NULL) {
+                while (pos == NULL && types[number].name != NULL) {
+                    pos = NuStrIStr(txt, types[number].name);
+                    if (pos != NULL) {
                         sock->type = types[number].value;
                     } else {
                         number++;
@@ -1583,17 +1583,15 @@ int SockSysConfigure(SOCKSYS *sock_sys, char *config, SOCKTYPENAME *types, VARIP
                 len = NuStrLen(key);
                 found = NuStrIStr(txt, key);
                 while (found != NULL) {
-                    char *name = found + len;
-
-                    number = ExtractConfigString(name, word, 63, 0, 0, 0);
+                    number = ExtractConfigString(found + len, word, 63, 0, 0, 0);
                     if (number > 0) {
                         if (NuSpecialFind(gscn, &special, word, 1) != 0) {
                             sock->objects[sock->object_count] = special;
                             sock->object_count++;
                         }
-                        found = name + number + 1;
+                        found += len + number + 1;
                     } else {
-                        found = name;
+                        found += len;
                     }
                     found = NuStrIStr(found, key);
                 }
