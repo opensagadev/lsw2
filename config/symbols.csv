@@ -349,7 +349,7 @@ address,symbol,size,ctype,unit
 0x0041bf50,_PlayerStartYRot,92,,legogame/creature.cpp
 0x0041bfb0,_ClearPlayerContext,68,,legogame/creature.cpp
 0x0041c000,_ResetPlayerContexts,276,,legogame/creature.cpp
-0x0041c120,_ResetPlayerPacket,504,,legogame/creature.cpp
+0x0041c120,_ResetPlayerPacket,496,,legogame/creature.cpp
 0x0041c310,_FindReflectionNoPlatforms,87,,legogame/creature.cpp
 0x0041c370,_InitPlayerShadow,425,,legogame/creature.cpp
 0x0041c520,_SetPlayerOnSurface,222,,legogame/creature.cpp

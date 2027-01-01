@@ -50,7 +50,7 @@ typedef struct GAMEPAD {
     u16 previous_input_angle;        /* 0x58 */
 
     union {
-        unsigned char runtime_flags; /* 0x5a, what the AI wants */
+        u16 runtime_flags; /* 0x5a, what the AI wants */
 
         struct {
             u16 unknown_5a_0 : 2;
