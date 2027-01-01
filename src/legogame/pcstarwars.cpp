@@ -1,5 +1,6 @@
 // from saga-pc src/legogame/pcbatman.cpp
 #include "legogame/pcstarwars.h"
+#include "legoapi/protect.h"
 
 #include "legoapi/areas.h"
 #include "legoapi/gameobject.h"
@@ -142,12 +143,15 @@ static int g_unk0066b308;
 
 /* Takes the memory that the game divides among everything else. */
 extern "C" void FUN_004b7eb0(void) {
+    PROTECT_BEGIN(0x1)
     permbuffer_base.voidptr = NuMemAllocFn(g_unk0064e2ec, ".\\pcstarwars.cpp", 0x116);
     g_unk0066a3fc.intaddr = permbuffer_base.intaddr + g_unk0064e2ec;
     g_unk0066a3d4 = permbuffer_base;
+    PROTECT_END(0x1)
 }
 
 extern "C" void InitOnce(int argc, char **argv) {
+    PROTECT_BEGIN(0x2)
     FUN_004b7eb0();
     NuFileSetCurrentDirectory(g_unk0064e2d4);
     argv++;
@@ -206,6 +210,7 @@ extern "C" void InitOnce(int argc, char **argv) {
     g_unk03710b24.rumble_2 = PCGetConfigValue(0x11);
     GameSetSoundVolume(&g_unk03710b24);
     GameSetMusicVolume(&g_unk03710b24);
+    PROTECT_END(0x2)
 }
 
 extern "C" void WorldInfo_StreamLevel(BGPROCINFO *info) {

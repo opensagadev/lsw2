@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "legoapi/gamestructure.h"
+#include "legoapi/protect.h"
 
 #include "legoapi/areas.h"
 #include "legoapi/cutscenes.h"
@@ -58,6 +59,7 @@ extern "C" {
 
 /* Gives the characters of the last area their memory back, when another area comes or `reset` asks for it. */
 extern "C" void ResetCharacterBuffer(int reset) {
+    PROTECT_BEGIN(0x6)
     if (reset != 0 || Area == -1 || Area != g_unk03707784) {
         characterbuffer_ptr = characterbuffer_base;
         memset(characterbuffer_base.voidptr, 0, g_unk0064e2f0);
@@ -65,10 +67,12 @@ extern "C" void ResetCharacterBuffer(int reset) {
         apicharsys->animation_load_attempts = apicharsys->area_animation_count;
         apicharsys->loaded_animation_count = apicharsys->animation_load_attempts;
     }
+    PROTECT_END(0x6)
 }
 
 extern "C" void PauseGame(int index) {
     int i;
+    PROTECT_BEGIN(0x7)
     Paused = 1;
     NuPause(1);
     if (memcard_autosaveenabled != 0 && memcard_autosavedisabled != 0) {
@@ -92,9 +96,11 @@ extern "C" void PauseGame(int index) {
         }
     }
     MapResetPanel();
+    PROTECT_END(0x7)
 }
 
 extern "C" void ResumeGame(int resume_sfx) {
+    PROTECT_BEGIN(0x8)
     Paused = 0;
     NuPause(0);
     MenuSaveMemory(&GameMenu[GameMenuLevel]);
@@ -104,14 +110,20 @@ extern "C" void ResumeGame(int resume_sfx) {
     if (resume_sfx != 0) {
         PlaySfx("MenuBack", NULL);
     }
+    PROTECT_END(0x8)
 }
 
 extern "C" int IsSRHacked1(void) {
-    return !FUN_004c2730();
+    int hacked;
+    PROTECT_BEGIN(0x12)
+    hacked = !FUN_004c2730();
+    PROTECT_END(0x12)
+    return hacked;
 }
 
 extern "C" void ProcessGameIfPaused(void) {
     int i;
+    PROTECT_BEGIN(0x9)
     NuMtlAnimateSetSpeedScale(0.0f);
     NuTexAnimSetMask(2);
     NuRndrGlobalFrameCountPause(1);
@@ -124,10 +136,12 @@ extern "C" void ProcessGameIfPaused(void) {
         }
     }
     Debris(1);
+    PROTECT_END(0x9)
 }
 
 /* Draws only the background. */
 extern "C" void NoRender(void) {
+    PROTECT_BEGIN(0xa)
     pNuCam->mtx = numtx_identity;
     NuCameraSet(pNuCam);
     if (NuRndrBeginScene(1) != 0) {
@@ -141,17 +155,21 @@ extern "C" void NoRender(void) {
         }
         NuRndrEndScene();
     }
+    PROTECT_END(0xa)
 }
 
 extern "C" void UpdateStarField(float elapsed) {
+    PROTECT_BEGIN(0xc)
     if (backdrop_scene != NULL) {
         NuGScnUpdate(backdrop_scene, elapsed * 60.0f);
     }
+    PROTECT_END(0xc)
 }
 
 /* Keeps the platform `name` of the level's scene for the vehicle that will stand there. */
 extern "C" int InitLevVehicle(int character, char *name) {
     int found = 0;
+    PROTECT_BEGIN(0xd)
     if (LevVehicleCount < 2 && NuSpecialFind(WORLD->current_gscn, &LevVehicle[LevVehicleCount].special, name, 1) != 0) {
         NuSpecialSetVisibility(&LevVehicle[LevVehicleCount].special, 0);
         LevVehicle[LevVehicleCount].character = character;
@@ -159,6 +177,7 @@ extern "C" int InitLevVehicle(int character, char *name) {
         LevVehicleCount++;
         found = 1;
     }
+    PROTECT_END(0xd)
     return found;
 }
 
@@ -176,6 +195,7 @@ extern "C" int FUN_004c2730(void) {
 }
 
 extern "C" void CompleteLevel(WORLDINFO *world) {
+    PROTECT_BEGIN(0xe)
     grab_screen_image = 1;
     new_level = 0xb0;
     if (GAMEDEMO != 0) {
@@ -186,33 +206,48 @@ extern "C" void CompleteLevel(WORLDINFO *world) {
     if (waiting_for_level != -1) {
         waiting_for_new_level = 1;
     }
+    PROTECT_END(0xe)
 }
 
 extern "C" int IsSRHacked3(void) {
-    return !FUN_004c2730();
+    int hacked;
+    PROTECT_BEGIN(0x14)
+    hacked = !FUN_004c2730();
+    PROTECT_END(0x14)
+    return hacked;
 }
 
 extern "C" void KillBossCompleteLevel(int character, int lock, float time) {
+    PROTECT_BEGIN(0xf)
     if (KillBoss(character, lock, time) != 0) {
         CompleteLevel(WORLD);
     }
+    PROTECT_END(0xf)
 }
 
 extern "C" void KillBossNewLevel(int character, int lock, float time, int level) {
+    PROTECT_BEGIN(0x10)
     if (KillBoss(character, lock, time) != 0) {
         GoToNewLevel(level);
     }
+    PROTECT_END(0x10)
 }
 
 extern "C" int KillBossPlayCutScene(int character, int lock, float time, char *cutscene) {
     int played = 0;
+    PROTECT_BEGIN(0x11)
     if (KillBoss(character, lock, time) != 0) {
         NewCutScene(NULL, WORLD, cutscene);
         played = 1;
     }
+    PROTECT_END(0x11)
     return played;
 }
 
 extern "C" int IsSRHacked4(void) {
-    return !FUN_004c2730();
+    int hacked;
+    PROTECT_BEGIN(0x15)
+    hacked = !FUN_004c2730();
+    PROTECT_END(0x15)
+    return hacked;
 }
