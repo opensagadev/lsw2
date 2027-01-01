@@ -458,7 +458,7 @@ address,symbol,size,ctype,unit
 0x00426fd0,_FinishWeirdoNames,162,,legogame/customise.cpp
 0x00427080,legogame/customise.cpp:?UpdateCustomPieceAnim@@YAXPAUCUSTOMPIECEANIM@@GG@Z,324,,
 0x004271d0,_Customise_InitNames,77,,legogame/customise.cpp
-0x00427220,?Customise_SetNameAndIcon@@YAXH@Z,1719,,legogame/customise.cpp
+0x00427220,legogame/customise.cpp:?Customise_SetNameAndIcon@@YAXH@Z,1730,,
 0x004278f0,legogame/customise.cpp:?Customise_PieceAvailable@@YAHPAUCUSTOMISEPIECE@@@Z,130,,
 0x00427980,legogame/customise.cpp:?Customise_SelectLeft@@YAHHHHH@Z,89,,
 0x004279e0,legogame/customise.cpp:?Customise_SelectRight@@YAHHHHH@Z,88,,
@@ -23226,6 +23226,7 @@ address,symbol,size,ctype,unit
 0x036f6110,_g_unk036f6110,4,,legoapi/text.cpp
 0x036f6114,?g_unk036f6114@@3PAEA,4,,legoapi/text.cpp
 0x036f6120,_TTab,,,
+0x036f7700,_g_unk036f7700,,,
 0x036f79a4,?StatusNewMinikitCount@@3HA,4,,legogame/status.cpp
 0x036f79a8,?currentminikit@@3HA,4,,legogame/status.cpp
 0x036f79ac,legogame/status.cpp:_slideseek,4,,

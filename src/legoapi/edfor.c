@@ -9,6 +9,7 @@
 #define MAX_FORCE_CONFIGS 384
 
 /* Loads what the editor saved about the force objects of a level. */
+/* Exact, but this spelling is a guess: the (u16) casts of the flags. */
 int edforLoadPage(char *file, WORLDINFO *world) {
     int version;
     int count;
@@ -42,30 +43,30 @@ int edforLoadPage(char *file, WORLDINFO *world) {
                 world->force_configs[slot].time = EdFileReadFloat();
                 world->force_configs[slot].coin_score = EdFileReadInt();
                 world->force_configs[slot].heart_count = EdFileReadChar();
-                world->force_configs[slot].light_side = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_1 = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_2 = EdFileReadChar() == 1;
-                world->force_configs[slot].dark_side = EdFileReadChar() == 1;
-                world->force_configs[slot].reflected = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_5 = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_6 = EdFileReadChar() == 1;
-                world->force_configs[slot].fixed_pickups = EdFileReadChar() == 1;
-                world->force_configs[slot].one_time = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_9 = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_10 = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_11 = EdFileReadChar() == 1;
-                world->force_configs[slot].unknown_12 = EdFileReadChar() == 1;
+                world->force_configs[slot].light_side = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_1 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_2 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].dark_side = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].reflected = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_5 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_6 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].fixed_pickups = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].one_time = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_9 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_10 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_11 = (u16)(EdFileReadChar() == 1);
+                world->force_configs[slot].unknown_12 = (u16)(EdFileReadChar() == 1);
                 if (version <= 5) {
                     EdFileReadChar();
                 }
                 if (version >= 2) {
-                    world->force_configs[slot].unknown_13 = EdFileReadChar() == 1;
+                    world->force_configs[slot].unknown_13 = (u16)(EdFileReadChar() == 1);
                 }
                 if (version >= 3) {
-                    world->force_configs[slot].unknown_14 = EdFileReadChar() == 1;
+                    world->force_configs[slot].unknown_14 = (u16)(EdFileReadChar() == 1);
                 }
                 if (version >= 6) {
-                    world->force_configs[slot].unknown_15 = EdFileReadChar() == 1;
+                    world->force_configs[slot].unknown_15 = (u16)(EdFileReadChar() == 1);
                 } else {
                     world->force_configs[slot].unknown_15 = 0;
                 }

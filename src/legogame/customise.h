@@ -79,9 +79,9 @@ extern "C" {
     void Customiser_GetActiveWeirdoIndex(int *index, int *count);
     void Customise_DrawNames(void);
     void Customise_Draw3D(void);
+    void Customise_MenuDrawPanel(void);
 #ifdef __cplusplus
 }
 #endif
-void Customise_SetNameAndIcon(int index);
 
 #endif
