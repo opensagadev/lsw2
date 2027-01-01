@@ -8,8 +8,8 @@ request and every push to `main`:
 | `format` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
 | `source` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
 | `matches` | every function that `matching.json` does not call `different` has the hash of the original's code ([how](manifest.md)), every variable that of its value, and the rules below hold | `make check` |
-| `matching.json` | it fits `config/symbols.csv`, and the README and `docs/badges/` show its numbers | `make proof` writes them, `tools/decomp.py results --check` checks |
-| `shared tools find mistakes` | with a stand-in for the original, the tools notice each wrong byte, callee and hash | `tools/decomp.py selfcheck` |
+| `matching.json` | compiled and compared anew, it comes out as it is in the repository, and so do the README's numbers and `docs/badges/` | `tools/decomp.py results` (also part of `make proof`) |
+| `shared tools find mistakes` | with a stand-in for the original, the tools notice each wrong byte, callee and hash. A pull request that changes only `src/`, `config/`, docs and `matching.json` skips it | `tools/decomp.py selfcheck` |
 | `link` | the files link into one program, with stand-ins for what is missing | `make link` |
 
 On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the

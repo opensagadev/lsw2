@@ -64,12 +64,22 @@ jobs:
           fi
           make check BASE="$base"
 
+      # Compiled and compared anew, so an entry that says `exact` is exact.
       - name: matching.json
-        run: tools/decomp.py results --check
+        run: |
+          tools/decomp.py results
+          git diff --exit-code || { echo "::error::run tools/decomp.py results and commit what it writes"; exit 1; }
 
-      # A new version of decomp-tools that stopped checking would pass everything above.
+      # A new version of decomp-tools that stopped checking would pass everything above. It takes most of a run's time, and
+      # a pull request that leaves the tools and the workflows alone can't break what it tests. The push to main runs it too.
       - name: shared tools find mistakes
-        run: tools/decomp.py selfcheck
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+             ! git diff --name-only --no-renames HEAD^1 HEAD | grep -qvE '^(src/|config/|docs/|matching\.json$|[^/]*\.md$)'; then
+            echo "the tools did not change: not testing them"
+          else
+            tools/decomp.py selfcheck
+          fi
 
       - name: link
         run: make link
