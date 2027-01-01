@@ -4228,7 +4228,7 @@ address,symbol,size,ctype,unit
 0x00559de0,_NuRndrNodeWithMtx,188,,nu2api/nu3d/pc/nurndr.c
 0x00559ea0,_NuRndrNode,32,,nu2api/nu3d/pc/nurndr.c
 0x00559ec0,_NuRndrPanelGobj,738,,nu2api/nu3d/pc/nurndr.c
-0x0055a1b0,_NuRndrGScene,450,,nu2api/nu3d/pc/nurndr.c
+0x0055a1b0,_NuRndrGScene,464,,nu2api/nu3d/pc/nurndr.c
 0x0055a380,_NuRndrBurstObjEnd,1530,,nu2api/nu3d/pc/nurndr.c
 0x0055a980,_NuRndrBurstObjEndNoClip,963,,nu2api/nu3d/pc/nurndr.c
 0x0055ad50,_NuRndrBurstObjEndCntNoClip,14,,nu2api/nu3d/pc/nurndr.c
