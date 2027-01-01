@@ -2,6 +2,7 @@
 #include "legogame/levels.h"
 #include "legoapi/spinners.h"
 #include "legoapi/levels.h"
+#include "legoapi/gizturret.h"
 #include "gameapi/gamelib/apiobject.h"
 
 #include "legoapi/bolts.h"
@@ -643,7 +644,8 @@ static int InModelListFlags(APICHARACTERMODELLIST *list, unsigned int flags, int
                     collection = g_unk037135c0[id].collect_index;
                     if ((collection == -1 || MasterCollection.items[collection].kind != 4) &&
                         ((flags & CHARACTER_MODEL_JEDI) == 0 || (id != 0x37 && id != 0x3b && id != 0xbd)) &&
-                        (levers == 0 || FUN_00468b30(id) != 0)) {
+                        (levers == 0 || (id != 0x7c && (g_unk037135c0[list->model_id].flags & CHARACTER_GAME_ALREADY_GOT_HAT) == 0 &&
+                                         CanPullLevers(id) != 0))) {
                         return 1;
                     }
                 }
@@ -685,13 +687,19 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
         if (collection != -1 && MasterCollection.items[collection].kind == 4) {
             continue;
         }
-        if ((flags & CHARACTER_MODEL_JEDI) != 0 && (id == 0x37 || id == 0x3b || id == 0xbd)) {
-            continue;
+        // Exact, but this spelling is a guess: the levers are checked in both branches
+        if ((flags & CHARACTER_MODEL_JEDI) != 0) {
+            if (id == 0x37 || id == 0x3b || id == 0xbd) {
+                continue;
+            }
+            if (levers == 0 || FUN_00468b30(id) != 0) {
+                ids[count++] = id;
+            }
+        } else {
+            if (levers == 0 || FUN_00468b30(id) != 0) {
+                ids[count++] = id;
+            }
         }
-        if (levers != 0 && FUN_00468b30(id) == 0) {
-            continue;
-        }
-        ids[count++] = id;
     }
     if (count > 0) {
         if (count > 1) {
@@ -6861,7 +6869,6 @@ void HothEscapeC_AlwaysUpdate(WORLDINFO *world) {
 #include "legogame/aitrigger.h"
 #include "legogame/gizbombgen.h"
 #include "legoapi/faders.h"
-#include "legoapi/gizturret.h"
 #include "legoapi/lighting.h"
 #include "legoapi/specialsfx.h"
 #include "legogame/cable.h"
