@@ -20,14 +20,14 @@ make setup                                                 # everything else, on
 ```
 
 `make setup` turns on the git hooks (`make hooks`), gets the compiler and wibo (`make vc8`), and installs the pinned
-Python packages of `tools/requirements.txt`, clang-format and clang-tidy among them, into `.venv/`. In an active
+Python packages of `tools/decomp-tools/requirements.txt`, clang-format and clang-tidy among them, into `.venv/`. In an active
 virtual environment it uses that one. Keep the environment active when you commit: the hooks run Python.
 
 Only for some tools:
 
 | tool | version | why |
 |---|---|---|
-| gdb | any | `tools/decomp.py c2trace` only |
+| gdb | any | `tools/decomp-tools/decomp.py c2trace` only |
 | lld | 17 or later | `make ghidra-import` only |
 | Ghidra and a JDK | 12.x, 25 | optional: the easiest way to read the original |
 
@@ -57,7 +57,7 @@ its `PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
 
 ### Flags
 
-`CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`, or `/MD` where `make init` found that the
+`CFLAGS` in `tools/settings.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`, or `/MD` where `make init` found that the
 game uses `msvcr80.dll` or `msvcr71.dll`. C files have no `/EHsc`. Files with other flags go into `EXCEPTIONS` there. Do not use `/Zi`: it
 needs a helper process wibo cannot run.
 

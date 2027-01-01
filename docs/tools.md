@@ -23,20 +23,19 @@ docstring. Those marked *exe* read the original in `res/orig/`.
 
 ## tools/: build, checks and everyday work
 
-- `func.py`: one call per step of matching a function: `row`, `def`, `why`, `asm`, `puzzle`, `end`. *exe*
-- `match.py`: compiles `src/` and compares each function's bytes. `make match`. *exe*
-- `manifest.py`: `verify` is `make check`; `generate` is `tools/decomp.py retail` (*exe*); `allow` rewrites
+- `decomp.py func`: one call per step of matching a function: `row`, `def`, `why`, `asm`, `puzzle`, `end`. *exe*
+- `decomp.py match`: compiles `src/` and compares each function's bytes. `make match`. *exe*
+- `decomp.py manifest`: `verify` is `make check`; `generate` is `tools/decomp-tools/decomp.py retail` (*exe*); `allow` rewrites
   `config/unchecked.tsv`.
-- `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
-- `progress.py`: the numbers, the todo list, the README block.
+- `decomp.py reloccheck`: checks what every relocation of a matched function points at. *exe*
+- `decomp.py progress`: the numbers, the todo list, the README block.
 
 - `settings.py`: what the others have to know about the game.
-- `hooks/`: the git hooks `make hooks` turns on; they run the shared ones.
+- `make hooks` turns on the git hooks of `tools/decomp-tools/annotated/hooks/`.
 
 The rest comes from [decomp-tools](https://github.com/opensagadev/decomp-tools), which other decompilations use too: the submodule
-`tools/decomp-tools`. Run a tool as `tools/decomp.py TOOL ARGUMENTS`. `decomp.py` and `progress.py` tell the tools how
-this repository names and compiles its functions and where its files are. `func.py`, `match.py`, `manifest.py` and
-`reloccheck.py` are only this repository's settings for them, and `progress.py` counts with the shared code.
+`tools/decomp-tools`. Run a tool as `tools/decomp-tools/decomp.py TOOL ARGUMENTS`. What the tools have to
+know about this repository is in `settings.py`.
 
 ## Everyday work
 

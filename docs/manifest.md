@@ -14,7 +14,7 @@ address, and compares the hashes.
 - every string literal, float constant, import and thunk that `config/symbols.csv` names. An import has the hash of its
   name
 
-It is written from the executable (`tools/decomp.py retail`, a part of `make proof`). The rows of functions need only
+It is written from the executable (`tools/decomp-tools/decomp.py retail`, a part of `make proof`). The rows of functions need only
 the executable, `config/functions.tsv` and `config/starts.txt`, never `src/`. On a pull request CI also fails when a
 hash that main has was altered, because the original never changes.
 
@@ -27,7 +27,7 @@ same way, the pointers in it included.
 
 `config/symbols.csv` also has rows for what has no name in the source: string literals (`??_C@...`), float constants
 (`__real@...`), imports (`__imp_...`), and the incremental-link thunks (`@ILT+N(NAME)`) through which the original calls
-some functions. `tools/decomp.py retail` keeps those up to date. It names a string or
+some functions. `tools/decomp-tools/decomp.py retail` keeps those up to date. It names a string or
 constant only where the original has the same bytes, and `make check` compares each of them.
 
 A hash only tells that something differs. `make match FUNC=0x...` shows what, with the executable.
@@ -40,14 +40,14 @@ wrong: fix `config/starts.txt`, or `starts()`/`ends()` in `tools/decomp-tools/an
 
 The linker lays one source file out contiguously, so the matched functions of one `.cpp` must sit in one
 address range that no other file's functions interleave with. Folded inlines and templates that land
-elsewhere are listed with a measurement in `LAYOUT_EXEMPT` in `tools/manifest.py`; an entry that no longer
+elsewhere are listed with a measurement in `LAYOUT_EXEMPT` in `tools/settings.py`; an entry that no longer
 interleaves is an error.
 
 ### Asm
 
 "The compiler won't give me these bytes" is not a reason for asm: that function stays inexact in C.
 The exception is a function that was asm in the game's own source, listed in `ASM` in
-`tools/manifest.py`. An entry pins one function by hash, and needs both of these:
+`tools/settings.py`. An entry pins one function by hash, and needs both of these:
 
 - instructions or an order VC8 never generates from C, intrinsics included; a low score or many failed
   tries prove nothing
@@ -60,7 +60,7 @@ protection's markers in `src/legoapi/protect.h` are the one case.
 
 `make check` refuses what could hide code from it: a preprocessor branch our build never compiles, a token
 paste, a use of `__FILE__`, linker directives and all pragmas but a few. `config/unchecked.tsv` has a digest of each one
-that is allowed. `tools/manifest.py allow` rewrites the file. A new line in it is an
+that is allowed. `tools/decomp-tools/decomp.py manifest allow` rewrites the file. A new line in it is an
 exception like one in `ASM`: ask the owner first.
 
 ## What is counted
@@ -79,8 +79,8 @@ its score in `matching.json`. Left out are the padding between functions and var
 | file in `config/` | what |
 |---|---|
 | `confirmed.txt`, `rejected.txt` | names of unwritten functions checked by hand, and names proven wrong |
-| `symbols.csv` | the address of every function and variable, under its linker name ([rules](source-rules.md#names-and-addresses)); `tools/decomp.py symbols` keeps it up to date |
-| `starts.txt` | function starts that `tools/decomp.py retail` cannot find by itself |
+| `symbols.csv` | the address of every function and variable, under its linker name ([rules](source-rules.md#names-and-addresses)); `tools/decomp-tools/decomp.py symbols` keeps it up to date |
+| `starts.txt` | function starts that `tools/decomp-tools/decomp.py retail` cannot find by itself |
 | `skip.txt` | addresses `make new` should not offer at random |
 
 ### Generated and committed
@@ -90,12 +90,12 @@ input changed, read the diff, and commit it on its own.
 
 | file | made from | by |
 |---|---|---|
-| `config/functions.tsv` | the exe (`make init`), or Ghidra's list of functions, if there is a Ghidra project | `tools/progress.py --functions` |
-| `config/retail-hashes.csv` | exe, `functions.tsv`, `starts.txt`, the variables in `src/` | `tools/decomp.py retail` (`make proof`) |
-| `config/sagapc-names.csv` | only after `make reference`: exe, saga-pc, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
-| `docs/mapping/linkmap.md` | exe, `functions.tsv` | `tools/decomp.py linkmap` |
-| `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
-| `matching.json`, the README numbers, `docs/badges/` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
+| `config/functions.tsv` | the exe (`make init`), or Ghidra's list of functions, if there is a Ghidra project | `tools/decomp-tools/decomp.py progress --functions` |
+| `config/retail-hashes.csv` | exe, `functions.tsv`, `starts.txt`, the variables in `src/` | `tools/decomp-tools/decomp.py retail` (`make proof`) |
+| `config/sagapc-names.csv` | only after `make reference`: exe, saga-pc, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp-tools/decomp.py sagapc_match --names` |
+| `docs/mapping/linkmap.md` | exe, `functions.tsv` | `tools/decomp-tools/decomp.py linkmap` |
+| `config/sizes.tsv` | exe, `src/` | `tools/decomp-tools/decomp.py progress --refresh` |
+| `matching.json`, the README numbers, `docs/badges/` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp-tools/decomp.py results` (`make proof`) |
 
 The tools that look for a match also need to know where each operand of the original points. They write that into
 `build/manifest.tsv` from the executable by themselves, and it is not committed.

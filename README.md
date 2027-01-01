@@ -42,7 +42,7 @@ Then, for one function:
 make next                            # the functions most ready to match, and why
 make brief FUNC=0x...                # everything known about one
 make new FUNC=0x... NAME=...         # start it in its file
-tools/decomp.py symbols --set 0x... NAME   # once it is written: this is its address
+tools/decomp-tools/decomp.py symbols --set 0x... NAME   # once it is written: this is its address
 make match FUNC=0x...                # until it says matched
 make proof                           # format, match, check, README numbers: one verdict
 ```
