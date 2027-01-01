@@ -135,7 +135,7 @@ extern "C" {
     void VehicleMiniKitDetector(WORLDINFO *world);
     void UpdateStarField(float elapsed);
     void ProcessMusicChanges(void);
-    void FUN_004c24b0(void);
+    void ProcessGameIfPaused(void);
     void GameTiming(void);
     void DemoCoinCode(void);
     void NuSound3SetDPL(int dolby, int unknown);
@@ -223,7 +223,7 @@ extern "C" {
 
     /* The function itself takes two floats. */
     void NuPCVideoScreenDump(char *fname, int unused, double x, double y, int number, VARIPTR *buffer, VARIPTR *buffer_end);
-    void FUN_004b7f10(int argc, char **argv);
+    void InitOnce(int argc, char **argv);
     void APITransparentInit(void);
     void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, int character_count, int model_capacity, int model_id_capacity,
                              int animation_capacity, CHARACTERDATA *characters, void (*lights)(APIOBJECT *));
@@ -233,14 +233,14 @@ extern "C" {
     void PlayFMV(int movie, VARIPTR *buffer, VARIPTR *buffer_end);
     void MakeMapModelList(void);
     void FUN_0058de10(int unknown);
-    void FUN_004c21c0(int unknown);
+    void ResetCharacterBuffer(int reset);
     void NuSoundSetReverb(int reverb);
     void CheckResetBits(void);
     int PCProcessMessages(void);
     void PCCheckDevice(void);
     void NuPCActivePads(int pad1, int pad2, int keyboard);
     void FUN_0058f630(void);
-    void FUN_004c2560(void);
+    void NoRender(void);
     void ViewCamSetActive(int mode, GAMEPAD *pad);
     void StopPadMotors(void);
     void StoreStatusTakeOverObjectSys(void);
@@ -364,7 +364,7 @@ void NuMainUpdateFrame(int *moved) {
         ProcessMusicChanges();
     }
     if (Paused != 0 && screendump == 0) {
-        FUN_004c24b0();
+        ProcessGameIfPaused();
     } else {
         NuRndrGlobalFrameCountPause(0);
         rtlFrameUpdate(FRAMETIME);
@@ -604,7 +604,7 @@ extern "C" int NuMain(int argc, char **argv) {
 
     strncpy(id, "852F41D039DB4507A84B40487E76932C 0123456789ABCDECAT0123456IPA", 0x3d);
     NuEmptyFolded(&argc, &argv);
-    FUN_004b7f10(argc, argv);
+    InitOnce(argc, argv);
     APITransparentInit();
     NuSoundSetLoopHoldTime(0.5f);
     if (GamePad[0].bound_pad != NULL) {
@@ -686,7 +686,7 @@ extern "C" int NuMain(int argc, char **argv) {
         if (Area == -1 || AData[Area].episode_index == -1 || (AData[Area].flags & 0x10) == 0) {
             MissionMode = 0;
         }
-        FUN_004c21c0(0);
+        ResetCharacterBuffer(0);
         LoadAreaCharacters();
         if (g_unk0066a3b8 != 0) {
             MakeStatusPacket(Area, 1);
@@ -838,7 +838,7 @@ extern "C" int NuMain(int argc, char **argv) {
                         if (MainRenderTime > 0.0f) {
                             NuMainRenderWorld();
                         } else {
-                            FUN_004c2560();
+                            NoRender();
                         }
                     }
                 }

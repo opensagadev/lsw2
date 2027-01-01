@@ -1144,43 +1144,41 @@ void NuCopyRect2di(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int d
 
 void NuCopyRect2di2(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
     NUVTX_TLTC1 vtx[4];
-    float u0;
-    float v0;
-    float u1;
-    float v1;
+    float u[2];
+    float v[2];
 
-    u0 = sx * (1.0f / 256.0f);
-    u1 = (sx + sw) * (1.0f / 256.0f);
-    v0 = sy * (1.0f / 512.0f);
-    v1 = (sy + sh) * (1.0f / 512.0f);
+    u[0] = sx * (1.0f / 256.0f);
+    u[1] = (sx + sw) * (1.0f / 256.0f);
+    v[0] = sy * (1.0f / 512.0f);
+    v[1] = (sy + sh) * (1.0f / 512.0f);
     vtx[0].pnt.x = dx;
     vtx[0].pnt.y = dy;
     vtx[0].pnt.z = 0.9999f;
     vtx[0].rhw = 10000.0f;
     vtx[0].diffuse = -1;
-    vtx[0].tc[0] = u0;
-    vtx[0].tc[1] = v0;
+    vtx[0].tc[0] = u[0];
+    vtx[0].tc[1] = v[0];
     vtx[1].pnt.x = dx + dw;
     vtx[1].pnt.y = dy;
     vtx[1].pnt.z = 0.9999f;
     vtx[1].rhw = 10000.0f;
     vtx[1].diffuse = -1;
-    vtx[1].tc[0] = u1;
-    vtx[1].tc[1] = v0;
+    vtx[1].tc[0] = u[1];
+    vtx[1].tc[1] = v[0];
     vtx[2].pnt.x = dx;
     vtx[2].pnt.y = dy + dh;
     vtx[2].pnt.z = 0.9999f;
     vtx[2].rhw = 10000.0f;
     vtx[2].diffuse = -1;
-    vtx[2].tc[0] = u0;
-    vtx[2].tc[1] = v1;
+    vtx[2].tc[0] = u[0];
+    vtx[2].tc[1] = v[1];
     vtx[3].pnt.x = dx + dw;
     vtx[3].pnt.y = dy + dh;
     vtx[3].pnt.z = 0.9999f;
     vtx[3].rhw = 10000.0f;
     vtx[3].diffuse = -1;
-    vtx[3].tc[0] = u1;
-    vtx[3].tc[1] = v1;
+    vtx[3].tc[0] = u[1];
+    vtx[3].tc[1] = v[1];
     if (mtl != NULL) {
         if ((short)(mtl->tid & 0x8000)) {
             NuTexSetTextureDirect(0, mtl->anim_textures[mtl->tid & 0x7fff]);

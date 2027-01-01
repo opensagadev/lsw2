@@ -350,7 +350,7 @@ extern "C" {
     }
 
     /* The inverse of a matrix that only turns and moves. */
-    void FUN_0055f8a0(D3DXMATRIX *out, D3DXMATRIX *in) {
+    void MATH_make_view_transform(D3DXMATRIX *out, D3DXMATRIX *in) {
         D3DXMATRIX tmp;
         int i;
         int j;
@@ -361,10 +361,12 @@ extern "C" {
             }
             tmp.m[i][3] = in->m[i][3];
         }
+        for (i = 0; i < 4; i++) {
+            tmp.m[3][i] = in->m[3][i];
+        }
         for (i = 0; i < 3; i++) {
             tmp.m[3][i] = -(in->m[3][0] * tmp.m[0][i] + in->m[3][1] * tmp.m[1][i] + in->m[3][2] * tmp.m[2][i]);
         }
-        tmp.m[3][3] = in->m[3][3];
         *out = tmp;
     }
 
@@ -375,7 +377,7 @@ extern "C" {
         if (pc_shadow_enabled != 0 && cam->light != NULL) {
             switch (cam->light->mode) {
                 case 2:
-                    FUN_0055f8a0(&cam->mtx[0], &cam->light->mtx);
+                    MATH_make_view_transform(&cam->mtx[0], &cam->light->mtx);
                     D3DXMatrixPerspectiveFovLH(&cam->mtx[1], cam->light->fov * 0.5f, 1.0f, pc_shadow_nearclip, cam->light->range);
                     D3DXMatrixMultiply(&viewproj, &cam->mtx[0], &cam->mtx[1]);
                     D3DXMatrixMultiply(&cam->mtx[2], &viewproj, &cam->view->uvmtx);

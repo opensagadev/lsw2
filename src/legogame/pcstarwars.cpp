@@ -5,9 +5,12 @@
 #include "legoapi/gameobject.h"
 #include "legoapi/text.h"
 #include "legoapi/world.h"
+#include "legoapi/cutscenes.h"
 #include "legoapi/gamepads.h"
+#include "legoapi/screen.h"
 #include "legogame/creature.h"
 #include "legogame/game.h"
+#include "legogame/panel.h"
 
 #include "nu2api/nu3d/d3d9_api.h"
 
@@ -16,7 +19,12 @@ extern "C" {
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/bgproc.h"
+#include "nu2api/nucore/nufile.h"
+#include "nu2api/nucore/numem.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/nugscn.h"
+#include "nu2api/nu3d/nutimebar.h"
 #include "legoapi/text.h"
 #include <string.h>
 
@@ -27,6 +35,16 @@ extern "C" {
     extern volatile int level_already_loaded; // shared with the thread that loads levels; saga-pc declares it so
     extern int casting_shadowmap;
     extern int g_unk0064f714;
+    extern VARIPTR permbuffer_base;
+    extern VARIPTR g_unk0066a3d4; /* what permbuffer_base was at first */
+    extern VARIPTR g_unk0066a3fc; /* the end of all of it */
+    extern int NOSOUND;
+    extern int g_unk0066bed0;         /* set for PAL */
+    extern OPTIONSSAVE g_unk03710b24; /* Game.options_save */
+    extern int g_unk036f60b8;
+    extern int g_unk036f6080;
+    extern int g_unk036f6084;
+    extern int g_unk036f6088;
     extern int g_unk00684fd8;
     extern int g_unk00684fdc;
     extern int g_unk00684fe0;
@@ -64,7 +82,38 @@ extern "C" {
     extern char *g_unk03739d3c;
     extern char *g_unk03739d40;
     int PCGetConfigValue(int index);
+    int NuInitHardware(VARIPTR *ptr, VARIPTR *end, int heap_size, ...);
+    void InitGame(void);
 }
+
+/* The settings that NuInitHardware takes: each one is a number, with its values after it. */
+#define NUHW_END 0
+#define NUHW_HOSTFS(value) 4, value
+#define NUHW_CDDVDMODE(value) 5, value
+#define NUHW_IOPRESET(value) 6, value
+#define NUHW_EJECTDISC(value) 7, value
+#define NUHW_STREAMSIZE(size) 8, size
+#define NUHW_SOUND_OR_NOSOUND(no_sound, a, b, c, d) (no_sound) ? 0x1a : 0xa, a, b, c, d
+#define NUHW_REVERB(type, volume) 0xb, type, volume
+#define NUHW_PAD0(pad) 0xe, pad
+#define NUHW_PAD1(pad) 0xf, pad
+#define NUHW_VIDEOMODE(mode) 0x12, mode
+#define NUHW_SCREENPOS(x, y) 0x14, x, y
+#define NUHW_GLASSRPLANE(value) 0x15, value
+#define NUHW_DFSNAME(name) 0x16, name
+#define NUHW_SFXDFSNAME(name) 0x17, name
+#define NUHW_MAXTEXID(count) 0x18, count
+#define NUHW_VIDEORES(width, height) 0x1f, width, height
+#define NUHW_PC_WINDOWTITLE(title) 0x2a, title
+#define NUHW_PC_REGISTRYKEY(key) 0x2b, key
+#define NUHW_PC_COMPANY(name) 0x2c, name
+#define NUHW_PC_GAMENAME(name) 0x2d, name
+#define NUHW_PC_WINDOWED(windowed) 0x2f, windowed
+#define NUHW_PC_NOFEATURE(feature) 0x31, feature
+
+extern int g_unk037004b4;
+extern int g_unk037004b8;
+int FUN_0059c300(int argc, char **argv);
 
 void DrawGameObjects(void);
 
@@ -86,6 +135,78 @@ static char *g_unk0066ae68[3];
 static char *g_unk0066ae74[6];
 static char g_unk0066ae90[0x400];
 static char *g_unk0066b290[24];
+static int g_unk0066b2f0;
+static int g_unk0066b2fc;
+static int g_unk0066b304;
+static int g_unk0066b308;
+
+/* Takes the memory that the game divides among everything else. */
+extern "C" void FUN_004b7eb0(void) {
+    permbuffer_base.voidptr = NuMemAllocFn(g_unk0064e2ec, ".\\pcstarwars.cpp", 0x116);
+    g_unk0066a3fc.intaddr = permbuffer_base.intaddr + g_unk0064e2ec;
+    g_unk0066a3d4 = permbuffer_base;
+}
+
+extern "C" void InitOnce(int argc, char **argv) {
+    FUN_004b7eb0();
+    NuFileSetCurrentDirectory(g_unk0064e2d4);
+    argv++;
+    argc--;
+    while (argc > 0) {
+        FUN_0059c300(argc, argv);
+        argv++;
+        argc--;
+    }
+    NuGScnSetPCParams(1.0f, 0.5f, 0);
+    NuTimeBarInit();
+    SetScreenPos();
+    InitPads();
+    NuInitHardware(&permbuffer_base, &g_unk0066a3fc, 0,                  //
+                   NUHW_HOSTFS(g_unk0066b304),                           //
+                   NUHW_DFSNAME("game.dat"),                             //
+                   NUHW_IOPRESET(g_unk0064e2dc),                         //
+                   NUHW_EJECTDISC(g_unk0066b308),                        //
+                   NUHW_SFXDFSNAME("game.dat"),                          //
+                   NUHW_STREAMSIZE(0x200000),                            //
+                   NUHW_VIDEOMODE(g_unk0066bed0 ? 8 : 0),                //
+                   NUHW_VIDEORES(512, g_unk0066bed0 ? 256 : 224),        //
+                   NUHW_MAXTEXID(0x602),                                 //
+                   NUHW_SCREENPOS(g_unk037004b4 * 4, g_unk037004b8 * 2), //
+                   NUHW_GLASSRPLANE(1),                                  //
+                   NUHW_CDDVDMODE(&g_unk0066b2fc),                       //
+                   NUHW_SOUND_OR_NOSOUND(NOSOUND, 0, 0x3a2, 0, 0),       //
+                   NUHW_REVERB(5, 0x1fff),                               //
+                   NUHW_PAD0(&GamePad[0]),                               //
+                   NUHW_PAD1(&GamePad[1]),                               //
+                   NUHW_PC_WINDOWTITLE("LEGO Star Wars II"),             //
+                   NUHW_PC_REGISTRYKEY("LEGOSTARWARS2"),                 //
+                   NUHW_PC_COMPANY("Lucasarts"),                         //
+                   NUHW_PC_GAMENAME("LEGO Star Wars II"),                //
+                   NUHW_PC_WINDOWED(g_unk0066b2f0),                      //
+                   NUHW_PC_NOFEATURE(2),                                 //
+                   NUHW_PC_NOFEATURE(3),                                 //
+                   NUHW_PC_NOFEATURE(6),                                 //
+                   NUHW_PC_NOFEATURE(9),                                 //
+                   NUHW_END);
+    InitGame();
+    pNuCam = NuCameraCreate();
+    InitPanel(g_unk03710b24.option_000a);
+    InitPauseRender();
+    InitCutSceneSystem();
+    DestroyCutScenes(WORLD);
+    g_unk036f60b8 = NuTimeBarCreateSet(NULL);
+    g_unk036f6080 = NuTimeBarCreateSet(NULL);
+    g_unk036f6084 = NuTimeBarCreateSet(NULL);
+    g_unk036f6088 = NuTimeBarCreateSet(NULL);
+    g_unk03710b24.sound_volume = PCGetConfigValue(6);
+    g_unk03710b24.music_volume = PCGetConfigValue(5);
+    g_unk03710b24.master_volume = PCGetConfigValue(4);
+    g_unk03710b24.music_enabled = PCGetConfigValue(0x10);
+    g_unk03710b24.rumble_1 = PCGetConfigValue(0x11);
+    g_unk03710b24.rumble_2 = PCGetConfigValue(0x11);
+    GameSetSoundVolume(&g_unk03710b24);
+    GameSetMusicVolume(&g_unk03710b24);
+}
 
 extern "C" void WorldInfo_StreamLevel(BGPROCINFO *info) {
     PCResetDevice();
