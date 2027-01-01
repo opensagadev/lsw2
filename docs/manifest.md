@@ -53,6 +53,9 @@ The exception is a function that was asm in the game's own source, listed in `AS
   tries prove nothing
 - source for it that is not the disassembly typed over
 
+A header whose macros are such asm is pinned by hash in `ASM_MACROS`. Only functions in `ASM` may use them: the disc
+protection's markers in `src/legoapi/protect.h` are the one case.
+
 ### Source nobody compares
 
 `make check` refuses what could hide code from it: a preprocessor branch our build never compiles, a token

@@ -6,7 +6,7 @@
     "pragma-comment": 0,
     "pragma-other": 0,
     "naked": 0,
-    "asm": 3,
+    "asm": 19,
     "register": 0,
     "volatile-local": 1,
     "values-used": 0,
