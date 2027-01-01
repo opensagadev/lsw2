@@ -429,7 +429,7 @@ address,symbol,size,ctype,unit
 0x00423dd0,_ResetAICreatures,409,,legogame/creature.cpp
 0x00423f70,_AddCreature,930,,legogame/creature.cpp
 0x00424320,_TogglePlayerCharacter,1330,,legogame/creature.cpp
-0x00424860,_GameDrawCharacterModel,1389,,legogame/creature.cpp
+0x00424860,_GameDrawCharacterModel,1374,,legogame/creature.cpp
 0x00424dc0,_DrawGameObjectsProcess,1736,,legogame/creature.cpp
 0x00425490,legogame/creature.cpp:?DrawParaphernalia@@YAXPAUGameObject_s@@@Z,2472,,
 0x00425e40,?DrawGameObjectsDraw@@YAXXZ,450,,legogame/creature.cpp

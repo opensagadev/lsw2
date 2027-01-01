@@ -4715,11 +4715,11 @@ extern "C" int GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET 
             }
         }
     } else if ((obj == NULL || (!(obj->flags_ef0 & 0x800000) && !(obj->character_data->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW))) &&
-               tertiary != NULL && obj != NULL) {
+               secondary != NULL && obj != NULL) {
         if (WORLD->current_level->blob_shadow_alpha > 0 && obj->shadow_opacity > 0.0f && obj->surface_normal.y > 0.0f &&
             (obj->water_height == -1.0f || !(g_unk00645730[obj->ground_layer].flags & 1))) {
             if (obj->id == 0x27 && WORLD->level_objects[0x5c].active) {
-                object_mtx = *tertiary;
+                object_mtx = *secondary;
                 opacity = obj->shadow_opacity * obj->surface_normal.y;
                 opacity = (NU_SIN_LUT_F(65536.0f * (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) / 0.5f)) * 0.2f + 0.8f) * opacity;
                 NuSpecialDrawAtAlpha(&WORLD->level_objects[0x5c].special, &object_mtx, opacity);
@@ -4734,7 +4734,7 @@ extern "C" int GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET 
                                                                                         : obj->character_data->collision_radius;
                     if (radius > 0.0f) {
                         radius = DropInOutScale(obj) * radius;
-                        NuRndrAddShadow((NUVEC *)&tertiary->_30, obj->origin_scale * radius,
+                        NuRndrAddShadow((NUVEC *)&secondary->_30, obj->origin_scale * radius,
                                         (int)(alpha * obj->shadow_opacity * obj->surface_normal.y), obj->shadow_pitch, 0, obj->shadow_roll);
                     }
                 }
