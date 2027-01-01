@@ -101,6 +101,8 @@ void NuCameraPush(void) {
         NuCameraStackTop->camera = global_camera;
         NuCameraStackTop->camera_id = render_state.state.camera_id;
         NuCameraStackTop++;
+    } else {
+        NuError("Camera Stack Overflow");
     }
 }
 
@@ -111,6 +113,8 @@ void NuCameraPop(void) {
             NuCameraSetEx(&NuCameraStackTop->camera, 0);
             render_state.state.camera_id = NuCameraStackTop->camera_id;
         }
+    } else {
+        NuError("Camera Stack Underflow");
     }
 }
 
@@ -136,8 +140,18 @@ PCVU4 pcvu_out_right = {{2, 2, 2, 2}};
 PCVU4 pcvu_out_top = {{8, 8, 8, 8}};
 PCVU4 pcvu_out_bottom = {{4, 4, 4, 4}};
 PCVU4 pcvu_minus_one = {{0xbf800000, 0xbf800000, 0xbf800000, 0xbf800000}};
+/* Nothing in the game reads these. */
+float g_unk0065433c = 320.0f;
+float g_unk00654340 = 112.0f;
+float g_unk00654344 = 2047.0f;
+float g_unk00654348 = 2047.0f;
+float g_unk0065434c = 0.019999333f;
+
 PCVU4 g_unk00654480 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 PCVU4 pcvu_one = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+/* Nothing in the game reads these two. */
+PCVU4 g_unk006544a0 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
+PCVU4 g_unk006544b0 = {{0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000}};
 
 void PCVecMtxTransformClipBlocks(float *dst, float *src, float *mtx, int n, unsigned int *oc);
 
@@ -480,6 +494,7 @@ void PCVecMtxTransformClipBlocks(float *dst, float *src, float *mtx, int n, unsi
 }
 
 void Unk_00555b50(void) {
+    NuError("Not yet implemented");
 }
 
 void Unk_00555b60(void) {

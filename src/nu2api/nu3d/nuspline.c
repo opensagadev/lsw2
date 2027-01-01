@@ -14,6 +14,7 @@ NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name) {
     if (scene != NULL) {
         sp = scene->splines;
         for (n = 0; n < scene->numsplines; sp++, n++) {
+            NuError("Spline %d) <%s>", n, sp->name);
             if (NuStrICmp(name, sp->name) == 0) {
                 return sp;
             }

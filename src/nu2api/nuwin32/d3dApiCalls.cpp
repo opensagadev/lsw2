@@ -1034,6 +1034,12 @@ extern "C" int NuKeyboard(int key);
 
 int g_unk036e9fb4;
 
+/* Nothing in the game reads these. */
+int g_unk0065dfa0 = 0xff0000ff;
+int g_unk0065dfa4 = 0xf6;
+int g_unk0065dfa8 = 2;
+float g_unk0065dfac = 235.0f;
+
 /* The texture that FUN_005a7280 shows, and its square. */
 int g_unk0065dfb4 = 1;
 PC_SCREEN_VERTEX g_unk0065dfb8[4] = {

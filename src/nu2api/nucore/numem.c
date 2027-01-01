@@ -17,6 +17,10 @@ static char blk_hdr[13] = "MEMBLKHEADER";
 
 static char blk_end[13] = "MEMBLKTAIL01";
 
+/* Nothing in the game reads these. */
+int g_unk0065d348[2] = {1, 1};
+int g_unk0065d350[4] = {0, 1, 2, 3};
+
 static MEMEXTERNAL memext;
 
 static MEMBLK_HEAD *alloc_list;

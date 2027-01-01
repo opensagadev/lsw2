@@ -18,6 +18,13 @@ static __inline float EdCamFabs(float f) {
     return result;
 }
 
+/* Nothing in the game reads these. */
+int g_unk00653628 = 16;
+float g_unk0065362c = 0.1f;
+float g_unk00653630 = 0.25f;
+EDUIATTR g_unk00653634 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+EDUIATTR g_unk00653644 = {{0x80000000, 0x80ff0000}, {0x80808080, 0x80404040}};
+
 static EDCAM gp_cam = {
     {0.0f, 0.0f, 0.0f},
     0,

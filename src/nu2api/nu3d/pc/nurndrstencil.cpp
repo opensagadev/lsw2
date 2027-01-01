@@ -820,6 +820,8 @@ extern "C" void PCRndrDrawItem(NURNDRITEM *item) {
     if (item->unknown_20->vb[0] != 0) {
         d3dSetStreamSource(0, (void *)item->unknown_20->vb[0], item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
                            NuPCVertexSize(item->unknown_20->vtxtype));
+    } else {
+        NuError("i don't have a vb");
     }
     if (item->unknown_20->ib != 0) {
         d3dSetIndices((void *)item->unknown_20->ib);
@@ -850,6 +852,8 @@ extern "C" void PCRndrDrawItem(NURNDRITEM *item) {
                 d3dDrawPrimitive(4, 0, item->unknown_20->nverts / 3);
             } else if (prim->primtype == 4 || prim->primtype == 5) {
                 d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex, prim->primcount);
+            } else {
+                NuError("unknwon vertex type");
             }
             effect->EndPass();
         }
@@ -881,6 +885,9 @@ extern "C" void PCRndrDrawItemSimple(NURNDRITEM *item) {
         effect->Begin(&passes, 1);
         for (i = 0; i < passes; i++) {
             effect->BeginPass(i);
+            if (prim->primtype < 4) {
+                NuError("unknwon vertex type");
+            }
             d3dDrawPrimitive(prim->primtype, 0, prim->primcount);
             effect->EndPass();
         }
@@ -1088,9 +1095,13 @@ extern "C" void PCRndrDrawItemInstanced(NURNDRITEM *item) {
             d3dSetStreamSource(0, (void *)item->unknown_20->vb[0],
                                item->unknown_20->prim->vtxcount * NuPCVertexSize(item->unknown_20->vtxtype),
                                NuPCVertexSize(item->unknown_20->vtxtype));
+        } else {
+            NuError("i don't have a vb");
         }
         if (item->unknown_20->ib != 0) {
             d3dSetIndices((void *)item->unknown_20->ib);
+        } else {
+            NuError("i don't have an ib");
         }
         if (item->unknown_20->nverts != 0) {
             effect = pc_effects[item->effect].effect;
@@ -1148,6 +1159,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
         d3dSetStreamSource(0, (void *)item->unknown_20->vbset->vb_24,
                            item->unknown_20->prim->vtxcount * NuPCVertexSize(GEOM_VTXTYPE(item->unknown_20)),
                            NuPCVertexSize(GEOM_VTXTYPE(item->unknown_20)));
+    } else {
+        NuError("i don't have a vb");
     }
     g = item->unknown_20;
     d3dSetStreamSource(1, (void *)g->vbset->vb[MORPH(item)->vb_a], NuPCVertexSize(1) * g->prim->vtxcount, NuPCVertexSize(1));
@@ -1157,6 +1170,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
     d3dSetStreamSource(3, (void *)g->vbset->vb_28, NuPCVertexSize(0x1000) * g->prim->vtxcount, NuPCVertexSize(0x1000));
     if (item->unknown_20->ib != 0) {
         d3dSetIndices((void *)item->unknown_20->ib);
+    } else {
+        NuError("i don't have an ib");
     }
     if (PCEffectBegin(item, NULL, NULL) != 2) {
         effect = pc_effects[item->effect].effect;
@@ -1188,6 +1203,8 @@ extern "C" void PCRndrDrawItemMorph(NURNDRITEM *item) {
             } else if (prim->primtype == 4 || prim->primtype == 5) {
                 d3dDrawIndexedPrimitive(prim->primtype, 0, prim->minindex, prim->numverts, prim->startindex,
                                         NUGEOMVBSET_COUNT(item->unknown_20->vbset, n) - 2);
+            } else {
+                NuError("unknwon vertex type");
             }
             effect->EndPass();
         }

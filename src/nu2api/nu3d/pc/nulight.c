@@ -729,6 +729,7 @@ void NuLgtArcLaser(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float s
 }
 
 void Unk_0056f7d0(void) {
+    NuError("Redundant function called");
 }
 
 extern i32 g_unk03388074;
@@ -843,6 +844,7 @@ void FUN_0056fa10(NUMTL *mtl, NUGEOM *geom, NUWATEREFFECT *effect) {
 }
 
 void Unk_0056fbb0(void) {
+    NuError("Redundant function called");
 }
 
 void NuWaterSpeed(float speed) {
@@ -850,6 +852,7 @@ void NuWaterSpeed(float speed) {
 }
 
 void Unk_0056fbe0(void) {
+    NuError("Redundant function called");
 }
 
 void NuWaterInit(void) {
@@ -911,6 +914,7 @@ void Unk_0056fc00(void) {
 }
 
 void Unk_0056fc10(void) {
+    NuError("Redundant function called");
 }
 
 void Unk_0056fc20(void) {

@@ -254,6 +254,7 @@ void NuDisplaySceneClonePS(NUDISPLAYSCENE *ds, NUDISPLAYSCENE *clone, VARIPTR *b
 }
 
 void DisplayListUpdateSpecialTransformPS(NUHSPECIAL *special, NUMTX *mtx) {
+    NuError("Not yet implemented.");
 }
 
 void Nu360DLMtlCallback(void *data) {

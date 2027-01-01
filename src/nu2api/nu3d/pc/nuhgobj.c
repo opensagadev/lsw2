@@ -362,7 +362,12 @@ int NuGHGCheckHeader(char *fname) {
             version = NuFileReadInt(fh);
             if (version >= 0x3032554e && version <= 0x3032554f) {
                 ok = 1;
+            } else if (version < 0x3032554e) {
+                NuError("GHG file is out of date - needs to be reconverted (FILE VER:%d SYS VER:%d) - '%s'", version, nughg_version, fname);
+            } else {
+                NuError("GHG loader is out of date - need newer 3d system (FILE VER:%d SYS VER:%d) - '%s'", version, nughg_version, fname);
             }
+            NuError("Reading %s", fname);
         }
         NuFileClose(fh);
     }
@@ -492,6 +497,8 @@ void NuGHGCreateBuffers(NUHGOBJ *hgobj, VARIPTR *pptr, VARIPTR *ptr, VARIPTR end
             ((NUGHGBUFOBJ *)hgobj->vertex_buffers[i])->lpVtbl->Lock(hgobj->vertex_buffers[i], 0, 0, &vblock, 0);
             memcpy(vblock, vbdata + desc.offset, desc.size);
             ((NUGHGBUFOBJ *)hgobj->vertex_buffers[i])->lpVtbl->Unlock(hgobj->vertex_buffers[i]);
+        } else {
+            NuError("Empty VB allocation");
         }
         PCFrameUnlock();
         Sleep(1);
@@ -504,6 +511,8 @@ void NuGHGCreateBuffers(NUHGOBJ *hgobj, VARIPTR *pptr, VARIPTR *ptr, VARIPTR end
             ((NUGHGBUFOBJ *)hgobj->index_buffer)->lpVtbl->Lock(hgobj->index_buffer, 0, 0, &iblock, 0);
             memcpy(iblock, ibdata + desc.offset, desc.size);
             ((NUGHGBUFOBJ *)hgobj->index_buffer)->lpVtbl->Unlock(hgobj->index_buffer);
+        } else {
+            NuError("Empty IB allocation");
         }
         PCFrameUnlock();
         Sleep(1);
@@ -678,6 +687,11 @@ NUHGOBJ *NuGHGFixup(VARIPTR start, VARIPTR *ptr, VARIPTR end) {
 
     f = start.s32;
     base = start.intaddr;
+    if (f[4 / 4] < nughg_version) {
+        NuError("GHG file is out of date - needs to be reconverted (FILE VER:%d SYS VER:%d)", f[4 / 4], nughg_version);
+    } else if (f[4 / 4] > nughg_version + 1) {
+        NuError("GHG loader is out of date - need newer 3d system (FILE VER:%d SYS VER:%d)", f[4 / 4], nughg_version);
+    }
     hgo = (NUHGOBJ *)((ptr->intaddr + 0xf) & ~0xf);
     ptr->intaddr = (unsigned int)hgo + sizeof(NUHGOBJ);
     memset(hgo, 0, sizeof(NUHGOBJ));
@@ -865,6 +879,9 @@ NUHGOBJ *NuGHGLoad(char *fname, VARIPTR *opbuff, VARIPTR end) {
         ptr.intaddr += *start.s32;
         hgo = NuGHGFixup(start, &ptr, end);
         *opbuff = ptr;
+        if (ptr.intaddr > end.intaddr) {
+            NuError("NuGHGReadEx - buffer overflow by %d bytes", ptr.intaddr - end.intaddr);
+        }
     }
     return hgo;
 }

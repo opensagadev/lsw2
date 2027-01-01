@@ -380,6 +380,9 @@ extern "C" {
                     D3DXMatrixMultiply(&viewproj, &cam->mtx[0], &cam->mtx[1]);
                     D3DXMatrixMultiply(&cam->mtx[2], &viewproj, &cam->view->uvmtx);
                     break;
+                default:
+                    NuError("Shadow_Map_Light_update() - Un-supported shadow map light type");
+                    break;
             }
         }
     }

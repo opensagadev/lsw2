@@ -256,6 +256,7 @@ void PCDisplayListCriticalSectionLeave(void) {
 void NuDisplayListCreateMtl(NUMTL *mtl) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
     if (global_dlist_manager.nnew_materials == 64) {
+        NuError("Out of space for insertion of dynamic mtl\n");
         return;
     }
     global_dlist_manager.new_materials[global_dlist_manager.nnew_materials++] = mtl;
@@ -283,6 +284,7 @@ void NuDisplayListDestroyMtl(NUMTL *mtl) {
         return;
     }
     if (global_dlist_manager.ndel_materials == 64) {
+        NuError("Out of space for deletion of dynamic mtl\n");
         NuThreadCriticalSectionEnd(global_dlist_manager.loading_critical_section);
         return;
     }
@@ -486,6 +488,7 @@ static void DisplayListLinkDynamicMtls(void) {
             }
         }
         if (idx == -1) {
+            NuError("No free slot for dynamic mayerial\n");
             continue;
         }
         buffidx = -1;
@@ -495,6 +498,9 @@ static void DisplayListLinkDynamicMtls(void) {
                 buffidx = j;
                 break;
             }
+        }
+        if (buffidx == -1) {
+            NuError("No free buffer slot for dynamic mayerial\n");
         }
         sort_pri = (mtl->renderplane << 17) + mtl->sort_pri;
         sp = -1;
@@ -551,6 +557,9 @@ static void DisplayListLinkDynamicMtls(void) {
             }
         } else {
             sp = dlist->nsort_pris;
+            if (sp >= 64) {
+                NuError("Max number of available sort priorities exceeded.");
+            }
             dlist->sort_pris[sp].sort_pri = sort_pri;
             dlist->sort_pris[sp].items = item;
             dlist->sort_pris[sp].mtl = dlm->temp_mtl;
@@ -726,6 +735,9 @@ void NuDisplaySceneAdd(NUDISPLAYSCENE *ds) {
     int i;
 
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
+    if (global_dlist_manager.ndisplay_lists >= (int)(sizeof(global_dlist_manager.dlists) / sizeof(global_dlist_manager.dlists[0]))) {
+        NuError("Display list manager overflow - must destroy display lists when freed from memory.");
+    }
     global_dlist_manager.dlists[global_dlist_manager.ndisplay_lists++] = ds;
     DisplayListBeforeFrame(ds, 1);
     for (i = 0; i < ds->nsort_pris; i++) {
@@ -877,6 +889,7 @@ void NuDisplaySceneDestroy(NUDISPLAYSCENE *ds) {
     found = 0;
     if (ds != NULL) {
         NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
+        NuError("Destroying display scene %s", ds->name);
         NuDisplaySceneDestroyPS(ds);
         for (i = 0; i < dlm->ndisplay_lists; i++) {
             if (dlm->dlists[i] == ds) {
@@ -885,6 +898,7 @@ void NuDisplaySceneDestroy(NUDISPLAYSCENE *ds) {
             }
         }
         if (!found) {
+            NuError("Display scene has already been destroyed.");
             for (;;) {
             }
         }
@@ -1338,6 +1352,7 @@ void NuDisplaySceneRndr(NUDISPLAYSCENE *scene) {
         return;
     }
     if (scene->scene_used_this_frame) {
+        NuError("Cannot render a display scene twice in a frame.");
         return;
     }
     RndrStateCopyGlobalState(scene->local_state);

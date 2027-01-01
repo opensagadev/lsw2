@@ -380,6 +380,9 @@ static int CheckCondition(int cc, int a, int b) {
                 return 1;
             }
             break;
+        default:
+            NuError("unknown condition code %d", cc);
+            break;
     }
     return 0;
 }
@@ -402,6 +405,7 @@ static int GetCondition(NUFPAR *fp) {
         case '=':
             return 0;
     }
+    NuError("unknown condition '%s' at line %d", fp->wbuff, fp->line_num);
     return 0;
 }
 
@@ -415,6 +419,9 @@ static int GetLabel(char *txt) {
         if (NuStrICmp(labtab[n], txt) == 0) {
             return n;
         }
+    }
+    if (labtabcnt >= 64) {
+        NuError("Tex Anim Assembler Fatal Error: too many labels");
     }
     NuStrCpy(labtab[labtabcnt++], txt);
     return labtabcnt - 1;
@@ -430,6 +437,9 @@ static int GetXDefLabel(char *txt) {
         if (NuStrICmp(xdeflabtab[n], txt) == 0) {
             return n;
         }
+    }
+    if (xdeflabtabcnt >= 256) {
+        NuError("Tex Anim Assembler Fatal Error: too many global labels");
     }
     NuStrCpy(xdeflabtab[xdeflabtabcnt++], txt);
     return xdeflabtabcnt - 1;
@@ -655,9 +665,15 @@ NUTEXANIMPROG *NuTexAnimProgParseFile(char *fname, VARIPTR *buff, VARIPTR end, i
                 lab = GetLabel(fp->wbuff);
                 nta_labels[lab] = parprog->eop;
             }
+            if (buff != NULL && (char *)&p->code[p->eop] > end.s8) {
+                NuError("TexAnimBuffer overflow while reading %s - you're gonna need a bigger buffer!", fname);
+            }
         }
         if (buff != NULL) {
             buff->voidptr = &p->code[p->eop];
+            if (buff->s8 > end.s8) {
+                NuError("TexAnimBuffer overflow while reading %s - you're gonna need a bigger buffer!", fname);
+            }
         }
         NuFParDestroy(fp);
         NuTexAnimProgAssembleEnd(p);
@@ -813,15 +829,24 @@ void NuTexAnimEnvProc(NUTEXANIMENV *e) {
                     }
                     break;
                 case 0xa:
+                    if (e->ra_ix >= 16) {
+                        NuError("TexAnim Processor Alert: Call Stack Overflow at (%d)", newix);
+                    }
                     e->ra[e->ra_ix] = newix + 2;
                     e->ra_ix = e->ra_ix + 1;
                     e->pc = p->code[e->pc + 1];
                     break;
                 case 0xc:
+                    if (e->ra_ix <= 0) {
+                        NuError("TexAnim Processor Alert: Call Stack Underflow at (%d)", newix);
+                    }
                     e->ra_ix = e->ra_ix - 1;
                     e->pc = e->ra[e->ra_ix];
                     break;
                 case 0xd:
+                    if (e->rep_ix >= 16) {
+                        NuError("TexAnim Processor Alert: Too Many Nested Repeat Loops at (%d)", newix);
+                    }
                     e->rep_count[e->rep_ix] = p->code[newix + 1];
                     if (p->code[e->pc + 2] != 0) {
                         e->rep_count[e->rep_ix] += NuRand(&texanim_rand) % p->code[e->pc + 2];
@@ -831,6 +856,9 @@ void NuTexAnimEnvProc(NUTEXANIMENV *e) {
                     e->rep_ix++;
                     break;
                 case 0xe:
+                    if (e->rep_ix <= 0) {
+                        NuError("TexAnim Processor Alert: REPEND without REPEAT at (%d)", newix);
+                    }
                     if (e->rep_count[e->rep_ix - 1] == 0) {
                         e->rep_ix = e->rep_ix - 1;
                         e->pc = newix + 1;
@@ -840,6 +868,9 @@ void NuTexAnimEnvProc(NUTEXANIMENV *e) {
                     }
                     break;
                 case 0xf:
+                    if (e->rep_ix <= 0) {
+                        NuError("TexAnim Processor Alert: UNTILTEX without REPEAT at (%d)", newix);
+                    }
                     if (!CheckCondition(p->code[newix + 1], e->tex_ix, p->code[newix + 2]) && e->rep_count[e->rep_ix - 1] != 0) {
                         e->pc = e->rep_start[e->rep_ix - 1];
                         e->rep_count[e->rep_ix - 1]--;

@@ -124,6 +124,90 @@ void NuAnimDataWrite(NUFILE fh, NUANIMDATA *animdata) {
     }
 }
 
+NUANIMDATA *NuAnimDataCreate(int nchunks);
+
+NUANIMDATACHUNK *NuAnimDataChunkCreate(int numnodes);
+
+NUANIMCURVESET *NuAnimCurveSetCreate(int ncurves);
+
+NUANIMDATA *NuAnimDataRead(NUFILE fh) {
+    char *name;
+    int size;
+    float time;
+    NUANIMDATA *animdata;
+    int i;
+
+    if (!isBitCountTable) {
+        buildBitCountTable();
+    }
+    size = NuFileReadInt(fh);
+    if (size != 0) {
+        name = NuMemAllocFn(size, ".\\nuanim.c", 585);
+        NuFileRead(fh, name, size);
+    } else {
+        name = NULL;
+    }
+    time = NuFileReadFloat(fh);
+    animdata = NuAnimDataCreate(NuFileReadInt(fh));
+    animdata->time = time;
+    animdata->node_name = name;
+    for (i = 0; i < animdata->nchunks; i++) {
+        int numnodes = NuFileReadInt(fh);
+        NUANIMDATACHUNK *chunk;
+        int count;
+        int j;
+        int k;
+        NUANIMCURVE *curves;
+        NUANIMKEY *keys;
+
+        animdata->chunks[i] = NuAnimDataChunkCreate(numnodes);
+        chunk = animdata->chunks[i];
+        chunk->numnodes = numnodes;
+        count = NuFileReadInt(fh);
+        if (count != 0) {
+            chunk->keys = NuMemAllocFn(count * sizeof(NUANIMKEY), ".\\nuanim.c", 611);
+            NuFileRead(fh, chunk->keys, count * sizeof(NUANIMKEY));
+        } else {
+            chunk->keys = NULL;
+        }
+        keys = chunk->keys;
+        count = NuFileReadInt(fh);
+        if (count != 0) {
+            chunk->curves = NuMemAllocFn(count * sizeof(NUANIMCURVE), ".\\nuanim.c", 624);
+            NuFileRead(fh, chunk->curves, count * sizeof(NUANIMCURVE));
+        } else {
+            chunk->curves = NULL;
+        }
+        for (j = 0; j < numnodes; j++) {
+            int ncurves = NuFileReadChar(fh);
+            if (ncurves != 0) {
+                chunk->animcurvesets[j] = NuAnimCurveSetCreate(ncurves);
+                chunk->animcurvesets[j]->flags = NuFileReadInt(fh);
+                for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
+                    chunk->animcurvesets[j]->constants[k] = NuFileReadFloat(fh);
+                }
+            }
+        }
+        curves = chunk->curves;
+        for (j = 0; j < chunk->numnodes; j++) {
+            if (chunk->animcurvesets[j] == NULL) {
+                continue;
+            }
+            for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
+                NUANIMCURVESET *set = chunk->animcurvesets[j];
+                if (set->constants[k] == FLT_MAX) {
+                    set->set[k] = curves;
+                    chunk->num_valid_animcurvesets++;
+                    curves->animkeys = keys;
+                    keys += curves->numkeys;
+                    curves++;
+                }
+            }
+        }
+    }
+    return animdata;
+}
+
 NUANIMDATACHUNK *NuAnimDataChunkCreate(int numnodes) {
     NUANIMDATACHUNK *chunk;
     int size;
@@ -200,6 +284,7 @@ NUANIMDATA *NuAnimDataFixPtrs(NUANIMDATA *animdata, int address_offset) {
 /* The bytes from the header to the end of the curve set flags, the last thing in the file. */
 int NuAnimGetAnimDataSizeANI3(ANI3_ANIMHEADER *AHdr) {
     if (AHdr->curvesetflags == NULL) {
+        NuError("Cant calculate anim data block size");
         return 0;
     }
     return AHdr->NumNodes - (int)AHdr + (int)AHdr->curvesetflags;
@@ -1592,84 +1677,6 @@ float NuFrameTime(void) {
     return nu2api_frametime;
 }
 
-NUANIMDATA *NuAnimDataRead(NUFILE fh) {
-    char *name;
-    int size;
-    float time;
-    NUANIMDATA *animdata;
-    int i;
-
-    if (!isBitCountTable) {
-        buildBitCountTable();
-    }
-    size = NuFileReadInt(fh);
-    if (size != 0) {
-        name = NuMemAllocFn(size, ".\\nuanim.c", 585);
-        NuFileRead(fh, name, size);
-    } else {
-        name = NULL;
-    }
-    time = NuFileReadFloat(fh);
-    animdata = NuAnimDataCreate(NuFileReadInt(fh));
-    animdata->time = time;
-    animdata->node_name = name;
-    for (i = 0; i < animdata->nchunks; i++) {
-        int numnodes = NuFileReadInt(fh);
-        NUANIMDATACHUNK *chunk;
-        int count;
-        int j;
-        int k;
-        NUANIMCURVE *curves;
-        NUANIMKEY *keys;
-
-        animdata->chunks[i] = NuAnimDataChunkCreate(numnodes);
-        chunk = animdata->chunks[i];
-        chunk->numnodes = numnodes;
-        count = NuFileReadInt(fh);
-        if (count != 0) {
-            chunk->keys = NuMemAllocFn(count * sizeof(NUANIMKEY), ".\\nuanim.c", 611);
-            NuFileRead(fh, chunk->keys, count * sizeof(NUANIMKEY));
-        } else {
-            chunk->keys = NULL;
-        }
-        keys = chunk->keys;
-        count = NuFileReadInt(fh);
-        if (count != 0) {
-            chunk->curves = NuMemAllocFn(count * sizeof(NUANIMCURVE), ".\\nuanim.c", 624);
-            NuFileRead(fh, chunk->curves, count * sizeof(NUANIMCURVE));
-        } else {
-            chunk->curves = NULL;
-        }
-        for (j = 0; j < numnodes; j++) {
-            int ncurves = NuFileReadChar(fh);
-            if (ncurves != 0) {
-                chunk->animcurvesets[j] = NuAnimCurveSetCreate(ncurves);
-                chunk->animcurvesets[j]->flags = NuFileReadInt(fh);
-                for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
-                    chunk->animcurvesets[j]->constants[k] = NuFileReadFloat(fh);
-                }
-            }
-        }
-        curves = chunk->curves;
-        for (j = 0; j < chunk->numnodes; j++) {
-            if (chunk->animcurvesets[j] == NULL) {
-                continue;
-            }
-            for (k = 0; k < chunk->animcurvesets[j]->ncurves; k++) {
-                NUANIMCURVESET *set = chunk->animcurvesets[j];
-                if (set->constants[k] == FLT_MAX) {
-                    set->set[k] = curves;
-                    chunk->num_valid_animcurvesets++;
-                    curves->animkeys = keys;
-                    keys += curves->numkeys;
-                    curves++;
-                }
-            }
-        }
-    }
-    return animdata;
-}
-
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
     int destroy_curves = chunk->curves == NULL;
     int i;
@@ -1692,6 +1699,7 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
 }
 
 void NuAnimDataLoad(void) {
+    NuError("Obsolete - do not use!!!");
     while (1) {
     }
 }
@@ -1702,7 +1710,13 @@ NUANIMDATA *NuAnimDataLoadBuff(char *file, VARIPTR *buff, VARIPTR *endbuff) {
 
     buff->intaddr = (buff->intaddr + 15) & ~15;
     fsize = NuFileLoadBuffer(file, buff->voidptr, (int)(endbuff->intaddr - buff->intaddr));
+    if (fsize <= 0) {
+        NuError("Could not read from <%s>, either file is not there or the buffer may be full", file);
+    }
     animhdr = buff->voidptr;
+    if (animhdr->version == 2) {
+        NuError("NuAnimDataLoadBuff: Is in new format, expecting old format.");
+    }
     buff->intaddr += fsize;
     animhdr->address_offset = (int)animhdr - animhdr->address_offset;
     animhdr->animdata = NuAnimDataFixPtrs(animhdr->animdata, animhdr->address_offset);

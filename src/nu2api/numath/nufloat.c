@@ -4,6 +4,12 @@
 static float fetol = 0.01f;
 float g_unk0065da4c = 2.0f;
 float g_unk0065da50 = 2.0f;
+/* Nothing in the game reads these. */
+float g_unk0065da54 = 2.0f;
+float g_unk0065da58 = 2.0f;
+int g_unk0065da5c[7] = {-1, -1, -1, 0, 0, 0, 0};
+float g_unk0065da78 = 1.0f;
+int g_unk0065da7c[4] = {0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff};
 
 float NuFsign(float f) {
     if (*(unsigned int *)&f & 0x80000000) {

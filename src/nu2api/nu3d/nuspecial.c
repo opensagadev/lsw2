@@ -26,6 +26,7 @@ static int NuSpecialFindDisplay(NUGSCN *scene, NUHSPECIAL *special, char *name) 
     }
     sob = scene->display_list->specials;
     for (n = 0; n < scene->display_list->nspecials; sob++, n++) {
+        NuError("Obj %d) <%s>", n, sob->name);
         if (NuStrICmp(name, sob->name) == 0) {
             special->scene = scene;
             special->special = NULL;
@@ -53,12 +54,16 @@ int NuSpecialFind(NUGSCN *scene, NUHSPECIAL *special, char *name, int ErrMsg) {
     }
     sp = scene->specials;
     for (n = 0; n < scene->numspecial; sp++, n++) {
+        NuError("Obj %d) <%s>", n, sp->name);
         if (NuStrICmp(name, sp->name) == 0) {
             special->scene = scene;
             special->special = sp;
             special->special_obj = NULL;
             return 1;
         }
+    }
+    if (ErrMsg) {
+        NuError("NuSpecialFind: Unable to find special object <%s>", name);
     }
     special->scene = NULL;
     special->special = NULL;
@@ -92,6 +97,9 @@ static int NuSpecialFindMultiWCDisplay(NUGSCN *scene, NUHSPECIAL *special, char 
                 return cnt;
             }
         }
+    }
+    if (cnt == 0) {
+        NuError("NuSpecialFind: Unable to find special object <%s>", name);
     }
     return cnt;
 }
@@ -129,8 +137,14 @@ int NuSpecialFindMultiWC(NUGSCN *scene, NUHSPECIAL *special, char (*WCName)[20],
                 }
             }
         }
+        if (cnt == 0) {
+            if (ErrMsg) {
+                NuError("NuSpecialFind: Unable to find special object <%s>", name);
+            }
+        }
         return cnt;
     }
+    NuError("NuSpecialFindMulti scene is NULL");
     return 0;
 }
 
@@ -149,6 +163,9 @@ static int NuSpecialFindMultiDisplay(NUGSCN *scene, NUHSPECIAL *special, char *n
                 return cnt;
             }
         }
+    }
+    if (cnt == 0) {
+        NuError("NuSpecialFind: Unable to find special object <%s>", name);
     }
     return cnt;
 }
@@ -175,8 +192,14 @@ int NuSpecialFindMulti(NUGSCN *scene, NUHSPECIAL *special, char *name, int maxcn
                 }
             }
         }
+        if (cnt == 0) {
+            if (ErrMsg) {
+                NuError("NuSpecialFind: Unable to find special object <%s>", name);
+            }
+        }
         return cnt;
     }
+    NuError("NuSpecialFindMulti scene is NULL");
     return 0;
 }
 
@@ -531,6 +554,9 @@ int NuSpecialGetFirst(NUGSCN *gscene, NUHSPECIAL *special, int ErrMsg) {
         special->special = 0;
         special->special_obj = gscene->display_list->specials;
         return 1;
+    }
+    if (ErrMsg) {
+        NuError("NuSpecialGetFirst: Scene contains no special objects");
     }
     special->scene = 0;
     special->special = 0;

@@ -113,6 +113,7 @@ void NuHGobjEvalX(NUHGOBJ *hgobj, NUMTX *xmtx, short *xid, short xcnt, NUMTX *mt
 /* The 'ANI4'/'ANI5' case of NuHGobjEvalAnim2Root, through the animation buffer. */
 
 void Unk_00567bf0(void) {
+    NuError("Function 'NuHGobjEvalAnim' No Longer supported!");
 }
 
 void NuHGobjEvalAnim2Root_3(NUHGOBJ *hgobj, ANI3_ANIMHEADER *animdata, float time, int njanims, NUJOINTANIM *janim, NUMTX *mtx_array,

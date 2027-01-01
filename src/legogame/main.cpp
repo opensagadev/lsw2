@@ -278,6 +278,8 @@ extern "C" {
     float g_unk0064c8e8 = 2.5f;
     int drawgameobjects = 1;
     float g_unk0064c910 = 1.0f;
+    int hub_from_superstory = -1;
+    int hub_from_mission = -1;
 }
 
 void EndPerm(void) {

@@ -129,6 +129,7 @@ void NuAnimBuffProceduralAnimation(NUANIMBUFF *anim_buff2, NUHGOBJ *hgobj, int n
 }
 
 void Unk_005696d0(void) {
+    NuError("Function 'NuHGobjEvalAnimBlend2Root_buff' No Longer supported!");
 }
 
 /* Gives every joint of the buffer the same channels. */
@@ -148,6 +149,7 @@ void Setbuffer(NUVEC *t, NUVEC *r, NUVEC *s, NUANIMBUFF *buff) {
 }
 
 void Unk_00569760(void) {
+    NuError("Function 'NuHGobjEvalAnim2Rootx' No Longer supported!");
 }
 
 void Unk_00569770(void) {
