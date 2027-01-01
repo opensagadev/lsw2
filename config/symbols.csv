@@ -4150,7 +4150,7 @@ address,symbol,size,ctype,unit
 0x005567b0,_NuRndrCreateBlendShapeDeformerWeightsArray,66,,nu2api/nu3d/pc/nurndr.c
 0x00556800,_NuRndrCreateBlendShapeDWAPointers,35,,nu2api/nu3d/pc/nurndr.c
 0x00556830,_NuRndrInitWorld,19,,nu2api/nu3d/pc/nurndr.c
-0x00556850,_NuRndrTrailEx,1272,,nu2api/nu3d/pc/nurndr.c
+0x00556850,_NuRndrTrailEx,1287,,nu2api/nu3d/pc/nurndr.c
 0x00556d60,_NuRndrTrail,29,,nu2api/nu3d/pc/nurndr.c
 0x00556d80,_RendererClearAdd,156,,nu2api/nu3d/pc/nurndr.c
 0x00556e20,_Unk_00556e20,1,,nu2api/nu3d/pc/nurndr.c
@@ -4329,7 +4329,7 @@ address,symbol,size,ctype,unit
 0x0055f8a0,_FUN_0055f8a0,190,,nu2api/nu3d/pc/nurndrshadow.cpp
 0x0055f960,_FUN_0055f960,137,,nu2api/nu3d/pc/nurndrshadow.cpp
 0x0055f9f0,_FUN_0055f9f0,417,,nu2api/nu3d/pc/nurndrshadow.cpp
-0x0055fba0,_FUN_0055fba0,404,,nu2api/nu3d/pc/nurndrshadow.cpp
+0x0055fba0,_FUN_0055fba0,427,,nu2api/nu3d/pc/nurndrshadow.cpp
 0x0055fd50,_FUN_0055fd50,73,,nu2api/nu3d/pc/nurndrshadow.cpp
 0x0055fda0,_PCStencilBuffers,160,,nu2api/nu3d/pc/nurndrshadow.cpp
 0x0055fe40,_FUN_0055fe40,96,,nu2api/nu3d/pc/nurndrshadow.cpp

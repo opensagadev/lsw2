@@ -605,51 +605,45 @@ extern NUMTL *NuLightAddMat;
 /* Draws the steps of a ring of cnt (a power of two) from head backwards; an unused one has -10000 for x. */
 void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
     NUVTX_TC1 vtx[2048];
-    NURNDRTRAIL *p0;
-    NURNDRTRAIL *p1;
-    int mask;
     int last;
     int first;
     int col;
     int oldcol;
-    int end;
     int ix;
     int prev;
     int i;
+    int end;
     int n;
 
-    n = 0;
-    first = 0;
     col = 0;
-    last = -1;
+    first = 0;
     end = head - cnt + 1;
-    mask = cnt - 1;
+    n = 0;
+    last = -1;
     for (i = head; i > end; i--) {
-        ix = i & mask;
-        if (pts[i & mask].a.x != -10000.0f) {
+        ix = i & (cnt - 1);
+        if (pts[ix].a.x != -10000.0f) {
             if (last != -1) {
                 oldcol = col;
                 prev = i - 1;
-                if (pts[prev & mask].a.x != -10000.0f && prev > end) {
-                    if (pts[(prev - 1) & mask].a.x != -10000.0f && first == 0) {
-                        col = (((pts[ix].colour >> 24) * alpha) >> 7) << 24;
+                if (pts[prev & (cnt - 1)].a.x != -10000.0f && prev > head - cnt + 1) {
+                    if (pts[(prev - 1) & (cnt - 1)].a.x != -10000.0f && first == 0) {
+                        col = (((pts[i & (cnt - 1)].colour >> 24) * alpha) >> 7) << 24;
                     } else {
-                        col = (((pts[ix].colour >> 24) * alpha) >> 8) << 24;
+                        col = (((pts[i & (cnt - 1)].colour >> 24) * alpha) >> 8) << 24;
                     }
                 } else {
                     col = 0;
                 }
                 first = 0;
-                p0 = &pts[last];
-                p1 = &pts[i & mask];
-                vtx[n].pnt = p0->a;
-                vtx[n + 1].pnt = p1->a;
-                vtx[n + 2].pnt.x = (p0->b.x - p0->a.x) * 0.25f + p0->a.x;
-                vtx[n + 2].pnt.y = (p0->b.y - p0->a.y) * 0.25f + p0->a.y;
-                vtx[n + 2].pnt.z = (p0->b.z - p0->a.z) * 0.25f + p0->a.z;
-                vtx[n + 3].pnt.x = (p1->b.x - p1->a.x) * 0.25f + p1->a.x;
-                vtx[n + 3].pnt.y = (p1->b.y - p1->a.y) * 0.25f + p1->a.y;
-                vtx[n + 3].pnt.z = (p1->b.z - p1->a.z) * 0.25f + p1->a.z;
+                vtx[n].pnt = pts[last].a;
+                vtx[n + 1].pnt = pts[(cnt - 1) & i].a;
+                vtx[n + 2].pnt.x = (pts[last].b.x - pts[last].a.x) * 0.25f + pts[last].a.x;
+                vtx[n + 2].pnt.y = (pts[last].b.y - pts[last].a.y) * 0.25f + pts[last].a.y;
+                vtx[n + 2].pnt.z = (pts[last].b.z - pts[last].a.z) * 0.25f + pts[last].a.z;
+                vtx[n + 3].pnt.x = (pts[(cnt - 1) & i].b.x - pts[(cnt - 1) & i].a.x) * 0.25f + pts[(cnt - 1) & i].a.x;
+                vtx[n + 3].pnt.y = (pts[(cnt - 1) & i].b.y - pts[(cnt - 1) & i].a.y) * 0.25f + pts[(cnt - 1) & i].a.y;
+                vtx[n + 3].pnt.z = (pts[(cnt - 1) & i].b.z - pts[(cnt - 1) & i].a.z) * 0.25f + pts[(cnt - 1) & i].a.z;
                 if (oldcol < 0) {
                     vtx[n].diffuse = -oldcol;
                     vtx[n + 2].diffuse = 0;
@@ -665,14 +659,14 @@ void NuRndrTrailEx(int head, NURNDRTRAIL *pts, int cnt, int alpha) {
                     vtx[n + 3].diffuse = 0xffffff;
                 }
                 n += 4;
-                vtx[n].pnt = p0->b;
-                vtx[n + 1].pnt = p1->b;
-                vtx[n + 2].pnt.x = (p0->a.x - p0->b.x) * 0.25f + p0->b.x;
-                vtx[n + 2].pnt.y = (p0->a.y - p0->b.y) * 0.25f + p0->b.y;
-                vtx[n + 2].pnt.z = (p0->a.z - p0->b.z) * 0.25f + p0->b.z;
-                vtx[n + 3].pnt.x = (p1->a.x - p1->b.x) * 0.25f + p1->b.x;
-                vtx[n + 3].pnt.y = (p1->a.y - p1->b.y) * 0.25f + p1->b.y;
-                vtx[n + 3].pnt.z = (p1->a.z - p1->b.z) * 0.25f + p1->b.z;
+                vtx[n].pnt = pts[last].b;
+                vtx[n + 1].pnt = pts[(cnt - 1) & i].b;
+                vtx[n + 2].pnt.x = (pts[last].a.x - pts[last].b.x) * 0.25f + pts[last].b.x;
+                vtx[n + 2].pnt.y = (pts[last].a.y - pts[last].b.y) * 0.25f + pts[last].b.y;
+                vtx[n + 2].pnt.z = (pts[last].a.z - pts[last].b.z) * 0.25f + pts[last].b.z;
+                vtx[n + 3].pnt.x = (pts[(cnt - 1) & i].a.x - pts[(cnt - 1) & i].b.x) * 0.25f + pts[(cnt - 1) & i].b.x;
+                vtx[n + 3].pnt.y = (pts[(cnt - 1) & i].a.y - pts[(cnt - 1) & i].b.y) * 0.25f + pts[(cnt - 1) & i].b.y;
+                vtx[n + 3].pnt.z = (pts[(cnt - 1) & i].a.z - pts[(cnt - 1) & i].b.z) * 0.25f + pts[(cnt - 1) & i].b.z;
                 if (oldcol < 0) {
                     vtx[n].diffuse = 0xffffff - oldcol;
                     vtx[n + 2].diffuse = 0xffffff;
