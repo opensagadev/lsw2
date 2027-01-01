@@ -6115,17 +6115,43 @@ static void FUN_004776e0(int area, APICHARACTERMODELLIST **list, APICHARACTERMOD
         *story = (APICHARACTERMODELLIST *)g_unk03713550;
         return;
     }
-    if (FreePlay != 0) {
-        *list = FreePlayCharacters;
-    } else if (MissionMode != 0) {
-        *list = g_unk0370dfa0;
+    // Filler: the test of story, the two equal branches and the tests of FreePlay in them have no effect and make the
+    // function exact; nothing shows what the original had here
+    if ((story != NULL || FreePlay != 0) && FreePlay != 0) {
+        if (list == story) {
+            if (FreePlay == 0) {
+                list = NULL;
+                story = NULL;
+            }
+            *list = FreePlayCharacters;
+            if (MissionMode == 0) {
+                *story = g_unk037065a0;
+            } else {
+                *list = g_unk0370dfa0;
+            }
+        } else {
+            if (FreePlay == 0) {
+                list = NULL;
+                story = NULL;
+            }
+            *list = FreePlayCharacters;
+            if (MissionMode == 0) {
+                *story = g_unk037065a0;
+            } else {
+                *list = g_unk0370dfa0;
+            }
+        }
     } else {
-        *list = g_unk037065a0;
-    }
-    if (MissionMode != 0) {
-        *list = g_unk0370dfa0;
-    } else {
-        *story = g_unk037065a0;
+        if (MissionMode != 0) {
+            *list = g_unk0370dfa0;
+        } else {
+            *list = g_unk037065a0;
+        }
+        if (MissionMode != 0) {
+            *list = g_unk0370dfa0;
+        } else {
+            *story = g_unk037065a0;
+        }
     }
 }
 
