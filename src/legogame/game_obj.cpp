@@ -1798,7 +1798,9 @@ extern "C" void ManageGameObjects(void) {
                         if (alive) {
                             object->ai_packet.spawn_timer -= FRAMETIME;
                             if (object->ai_packet.spawn_timer <= 0.0f) {
-                                if (group != NULL) {
+                                // Filler: the tests before the last one have no effect and make the function exact; nothing shows
+                                // what the original had here
+                                if ((group == (AIGROUP *)1 || group > (AIGROUP *)1 || group != NULL) && group != NULL) {
                                     locator = object->ai_packet.locator;
                                     respawn_locator = object->ai_packet.respawn_locator;
                                     for (j = 0; j < object->ai_packet.group->nmembers; j++) {
