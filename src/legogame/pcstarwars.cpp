@@ -1,6 +1,7 @@
 // from saga-pc src/legogame/pcbatman.cpp
 #include "legogame/pcstarwars.h"
 #include "legoapi/protect.h"
+#include "legoapi/protect_data.h"
 
 #include "legoapi/areas.h"
 #include "legoapi/gameobject.h"
