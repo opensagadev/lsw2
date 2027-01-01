@@ -109,12 +109,3 @@ void clipRoomAgainstFrustrum(NUGSCN *gsc, NUROOM *room, NUFRUSTRUM *frust) {
         }
     }
 }
-
-void FUN_00581240(void) {
-}
-
-void FUN_00581250(void) {
-}
-
-void FUN_00581260(void) {
-}

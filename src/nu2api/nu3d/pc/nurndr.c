@@ -414,6 +414,9 @@ int nurndr_stat_plain;
 
 int nurndr_stat_stencil;
 
+/* Nothing in the game reads this. */
+int g_unk006547f8 = -1;
+
 void NuRndrItem(NURNDRITEM *item) {
     NUMTL *mtl;
 
@@ -479,6 +482,11 @@ void NuRndrItem(NURNDRITEM *item) {
     }
     PCFrameUnlock();
 }
+
+/* Nothing in the game reads these. */
+int g_unk00654824 = -1;
+int g_unk00654828 = 8;
+int g_unk0065482c = 3;
 
 i32 Unk_00556480(void) {
     return -1;
@@ -737,6 +745,15 @@ void Unk_00556ef0(void) {
 }
 
 float nurndr_fx_value;
+
+/* Nothing in the game reads these. */
+float g_unk00654880 = 64.0f;
+float g_unk00654884 = 32.0f;
+int g_unk00654888 = 512;
+int g_unk0065488c = 512;
+int g_unk00654890 = 444;
+float g_unk00654894 = 128.0f;
+float g_unk00654898 = 32.0f;
 
 float nurndr_fx_cur = -10000.0f;
 
@@ -1144,43 +1161,41 @@ void NuCopyRect2di(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int d
 
 void NuCopyRect2di2(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh, NUMTL *mtl) {
     NUVTX_TLTC1 vtx[4];
-    float u0;
-    float v0;
-    float u1;
-    float v1;
+    float u[2];
+    float v[2];
 
-    u0 = sx * (1.0f / 256.0f);
-    u1 = (sx + sw) * (1.0f / 256.0f);
-    v0 = sy * (1.0f / 512.0f);
-    v1 = (sy + sh) * (1.0f / 512.0f);
+    u[0] = sx * (1.0f / 256.0f);
+    u[1] = (sx + sw) * (1.0f / 256.0f);
+    v[0] = sy * (1.0f / 512.0f);
+    v[1] = (sy + sh) * (1.0f / 512.0f);
     vtx[0].pnt.x = dx;
     vtx[0].pnt.y = dy;
     vtx[0].pnt.z = 0.9999f;
     vtx[0].rhw = 10000.0f;
     vtx[0].diffuse = -1;
-    vtx[0].tc[0] = u0;
-    vtx[0].tc[1] = v0;
+    vtx[0].tc[0] = u[0];
+    vtx[0].tc[1] = v[0];
     vtx[1].pnt.x = dx + dw;
     vtx[1].pnt.y = dy;
     vtx[1].pnt.z = 0.9999f;
     vtx[1].rhw = 10000.0f;
     vtx[1].diffuse = -1;
-    vtx[1].tc[0] = u1;
-    vtx[1].tc[1] = v0;
+    vtx[1].tc[0] = u[1];
+    vtx[1].tc[1] = v[0];
     vtx[2].pnt.x = dx;
     vtx[2].pnt.y = dy + dh;
     vtx[2].pnt.z = 0.9999f;
     vtx[2].rhw = 10000.0f;
     vtx[2].diffuse = -1;
-    vtx[2].tc[0] = u0;
-    vtx[2].tc[1] = v1;
+    vtx[2].tc[0] = u[0];
+    vtx[2].tc[1] = v[1];
     vtx[3].pnt.x = dx + dw;
     vtx[3].pnt.y = dy + dh;
     vtx[3].pnt.z = 0.9999f;
     vtx[3].rhw = 10000.0f;
     vtx[3].diffuse = -1;
-    vtx[3].tc[0] = u1;
-    vtx[3].tc[1] = v1;
+    vtx[3].tc[0] = u[1];
+    vtx[3].tc[1] = v[1];
     if (mtl != NULL) {
         if ((short)(mtl->tid & 0x8000)) {
             NuTexSetTextureDirect(0, mtl->anim_textures[mtl->tid & 0x7fff]);
@@ -1740,7 +1755,7 @@ void NuRndrFxUpdate(int restore) {
         nurndr_fx_saved = nurndr_fx_cur;
     }
     if (nurndr_fx_cur > -10000.0f && global_camera.mtx._31 - 0.5f < nurndr_fx_cur && nurndr_fx_enabled) {
-        FUN_00580210();
+        NuHazeRender();
     }
 }
 
@@ -2128,13 +2143,10 @@ void NuRndrInitEx(int streambuffersize, VARIPTR *buff, VARIPTR buffend) {
     NuRndrInitPC();
 }
 
-int pc_shadstore_enabled = 1;
 int g_unk0065d150 = 1;
 int g_unk0065d154 = 1;
 int PS2_VCNTR_X = 320;
 int PS2_VCNTR_Y = 240;
-
-int pc_shadstore_id;
 
 /* 0x1800 matrices. */
 NUMTX nurndr_mtx_pool[1];

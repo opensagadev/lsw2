@@ -12,10 +12,6 @@ int UsingOcclusionData;
 
 int CurrentViewBox = -1;
 
-/* Nothing in the game reads these two. */
-float g_unk0065d124 = 1.0f;
-int g_unk0065d128 = -1;
-
 static int NuFloorInt(float f) {
     int i = (int)f;
     return (float)i > f ? i - 1 : i;

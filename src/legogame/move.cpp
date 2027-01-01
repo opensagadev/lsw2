@@ -227,6 +227,9 @@ extern "C" {
     extern int objhitobj_noimpactsfx;
     void NuVecNeg(NUVEC *out, NUVEC *vector);
     static float speeder_offset_speed = 2.0f;
+    /* Nothing in the game reads these two. */
+    float g_unk0064d584 = 10.0f;
+    char g_unk0064d588[3] = "03";
     static float speeder_smoke_rate = 5.0f;
     unsigned char disorientAxis = 7;
     int GetDefaultIdle(GAMEOBJECT *object);

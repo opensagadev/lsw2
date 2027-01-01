@@ -49,7 +49,6 @@ extern "C" {
     extern CHARACTERDATA CDataList[240];
     extern float FRAMETIME;
     extern char *g_unk036f7700[];
-    extern int language;
     extern int customise_quit;
     extern int customise_changed;
     extern unsigned char g_unk03710b2e;
@@ -104,8 +103,8 @@ NUVEC g_unk037130a0[2];
 NUVEC g_unk037130c0[2];
 NUVEC g_unk037130e0[2];
 
-int g_unk00641ca0[2] = {162, 163};
-float g_unk00641cac = 0.21f;
+int g_unk00641ca0[3] = {162, 163, 0};
+float g_unk00641cac[2] = {0.21f, 0.0f};
 NUVEC g_unk00641cb4 = {0.0f, 0.2515f, -0.0076f};
 NUVEC g_unk00641cc0 = {0.0f, 0.1046f, -0.0064f};
 NUVEC g_unk00641ccc = {-0.095f, -0.1f, -0.05f};
@@ -374,7 +373,7 @@ extern "C" void Customise_InitNames(void) {
     TTab[205] = g_unk00661e68[1];
 }
 
-void Customise_SetNameAndIcon(int index) {
+static void Customise_SetNameAndIcon(int index) {
     int best = -1;
     int side;
     int i;
@@ -433,7 +432,7 @@ void Customise_SetNameAndIcon(int index) {
         }
         if (best == -1 && !first && !second.piece && !third.piece) {
             sprintf(name, "%s %i", TTab[85], side + 1);
-        } else if (language == 5) {
+        } else if (g_unk0064f714 == 5) {
             if (third.piece) {
                 NuStrCat(name, TTab[third.piece->part_slots[2]]);
                 if (first || second.piece || best != -1) {
@@ -457,7 +456,7 @@ void Customise_SetNameAndIcon(int index) {
                 NuStrCat(name, g_unk036f7700[best]);
                 NuStrCat(name, ")");
             }
-        } else if (language != 1) {
+        } else if (g_unk0064f714 != 1) {
             if (first) {
                 NuStrCat(name, TTab[first->part_slots[0]]);
                 if (second.piece || third.piece || best != -1) {
@@ -658,15 +657,15 @@ extern "C" void Customise_Update(void) {
         if (flags & CUSTOM_PIECE_NO_HAT) {
             if (flags & CUSTOM_PIECE_BIG_HEAD) {
                 if (g_unk00643600[0].pieces[Game.customiser[i][0]].flags & CUSTOM_PIECE_BIG_HAT) {
-                    offset = g_unk00641cac;
+                    offset = g_unk00641cac[0];
                 } else {
-                    offset = g_unk00641cac * 0.8f;
+                    offset = g_unk00641cac[0] * 0.8f;
                 }
             } else {
                 if (g_unk00643600[0].pieces[Game.customiser[i][0]].flags & CUSTOM_PIECE_BIG_HAT) {
-                    offset = g_unk00641cac * 0.8f;
+                    offset = g_unk00641cac[0] * 0.8f;
                 } else {
-                    offset = g_unk00641cac * 0.6f;
+                    offset = g_unk00641cac[0] * 0.6f;
                 }
             }
         } else {

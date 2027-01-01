@@ -2,6 +2,7 @@
 #include "legogame/levels.h"
 #include "legoapi/spinners.h"
 #include "legoapi/levels.h"
+#include "legoapi/gizturret.h"
 #include "gameapi/gamelib/apiobject.h"
 
 #include "legoapi/bolts.h"
@@ -643,7 +644,8 @@ static int InModelListFlags(APICHARACTERMODELLIST *list, unsigned int flags, int
                     collection = g_unk037135c0[id].collect_index;
                     if ((collection == -1 || MasterCollection.items[collection].kind != 4) &&
                         ((flags & CHARACTER_MODEL_JEDI) == 0 || (id != 0x37 && id != 0x3b && id != 0xbd)) &&
-                        (levers == 0 || FUN_00468b30(id) != 0)) {
+                        (levers == 0 || (id != 0x7c && (g_unk037135c0[list->model_id].flags & CHARACTER_GAME_ALREADY_GOT_HAT) == 0 &&
+                                         CanPullLevers(id) != 0))) {
                         return 1;
                     }
                 }
@@ -685,13 +687,19 @@ static int RandomIDFromFlags(unsigned int flags, int levers, APICHARACTERMODELLI
         if (collection != -1 && MasterCollection.items[collection].kind == 4) {
             continue;
         }
-        if ((flags & CHARACTER_MODEL_JEDI) != 0 && (id == 0x37 || id == 0x3b || id == 0xbd)) {
-            continue;
+        // Exact, but this spelling is a guess: the levers are checked in both branches
+        if ((flags & CHARACTER_MODEL_JEDI) != 0) {
+            if (id == 0x37 || id == 0x3b || id == 0xbd) {
+                continue;
+            }
+            if (levers == 0 || FUN_00468b30(id) != 0) {
+                ids[count++] = id;
+            }
+        } else {
+            if (levers == 0 || FUN_00468b30(id) != 0) {
+                ids[count++] = id;
+            }
         }
-        if (levers != 0 && FUN_00468b30(id) == 0) {
-            continue;
-        }
-        ids[count++] = id;
     }
     if (count > 0) {
         if (count > 1) {
@@ -5240,6 +5248,9 @@ void BonusA_Update(WORLDINFO *world) {
     }
 }
 
+extern unsigned char g_unk037134e8[8];
+extern unsigned char g_unk03713540[8];
+
 extern "C" {
     extern unsigned char g_unk03707458[4]; /* a cut scene or camera of a door that is seen once */
     extern NUVEC g_unk03735f90;            /* the camera of the door: where it is */
@@ -5252,13 +5263,11 @@ extern "C" {
     extern char g_unk0066a308[0x20]; /* the spline of the camera in the next level */
     extern CUTINFO *newmode_cutinfo;
     extern int GameMode;
-    extern unsigned char g_unk037134e8[8];
-    extern unsigned char g_unk03713540[8];
     extern int g_unk0066a2ac;
     extern int g_unk037063d0;
     extern int g_unk03706404;
-    extern int g_unk03706418;
-    extern int g_unk03706430;
+    extern float g_unk03706418;
+    extern float g_unk03706430;
     extern float g_unk03706510;
     extern float g_unk03706228;
     extern float g_unk0064c7bc;
@@ -5585,8 +5594,8 @@ void GoThroughDoor(DOOR *door, int grab_screen) {
                     MakeMapPacket();
                     g_unk03706404 = new_level;
                     new_level = -1;
-                    g_unk03706418 = 0;
-                    g_unk03706430 = 0;
+                    g_unk03706418 = 0.0f;
+                    g_unk03706430 = 0.0f;
                     g_unk03706510 = 0.0f;
                     ResetStarFieldColours();
                     grab_screen_image = 1;
@@ -5871,7 +5880,6 @@ extern "C" {
     extern NUGSCN *g_unk0066a3c4;
     extern char *g_unk0064e2e4;
     extern NUVEC g_unk038985b0;
-    extern int g_unk00644eb8;
     extern struct numtl_s *g_unk03710f14;
     void InitRopeMtl(char *name, VARIPTR *buffer, VARIPTR *buffer_end);
     void NuLgtSetArcMat(NUMTL *material, float u0, float v0, float u1, float v1);
@@ -6861,7 +6869,6 @@ void HothEscapeC_AlwaysUpdate(WORLDINFO *world) {
 #include "legogame/aitrigger.h"
 #include "legogame/gizbombgen.h"
 #include "legoapi/faders.h"
-#include "legoapi/gizturret.h"
 #include "legoapi/lighting.h"
 #include "legoapi/specialsfx.h"
 #include "legogame/cable.h"

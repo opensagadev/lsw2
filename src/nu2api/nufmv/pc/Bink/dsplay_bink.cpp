@@ -169,6 +169,18 @@ static int bink_timer_ready;
 
 HWND pc_hwnd;
 
+/* The only entry of a table that nothing reads (name ours). */
+static NUFMV_CMD NuFmvDefaultCallback(void) {
+    return NUFMV_CMD_QUIT;
+}
+
+/* Nothing in the game reads these. */
+float g_unk0065d124 = 1.0f;
+int g_unk0065d128 = -1;
+fmvcbfn *g_unk0065d12c[3] = {NULL, NULL, NuFmvDefaultCallback};
+int g_unk0065d138 = -5;
+int g_unk0065d13c = 1;
+
 static int bink_copyall = 1;
 
 float bink_volume = 1.0f;

@@ -1,5 +1,8 @@
 #include "legoapi/screen.h"
 
+/* Nothing in the game reads it. */
+const char *g_unk0064f764 = "Lego Starwars";
+
 extern "C" {
     void FUN_004c0660(void);
 

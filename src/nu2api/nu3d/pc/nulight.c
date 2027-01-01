@@ -18,35 +18,9 @@ void d3dVBLock(unsigned int offset, unsigned int size, void **data, unsigned int
 void d3dVBUnlock(void *vb);
 void d3dSetStreamSource(unsigned int stream, void *vb, unsigned int offset, unsigned int stride);
 
-/* An ID3DXEffect as C sees it, down to the call used here. */
-typedef struct nuwatereffect_s {
-    struct nuwatereffectvtbl_s {
-        void *unknown_00[36];
-        long(__stdcall *SetVectorArray)(struct nuwatereffect_s *self, char *name, NUVEC4 *vectors, unsigned int count);
-    } *lpVtbl;
-} NUWATEREFFECT;
-
-/* A vertex of the water's geometry. */
-typedef struct nuwatervtx_s {
-    NUVEC pos;
-    int unknown_0c[6];
-} NUWATERVTX;
-
 extern int pc_render_flags;
 
 float NuRandFloatSeeded(int *seed);
-
-typedef struct nulightcomvtbl_s {
-    void *QueryInterface;
-    void *AddRef;
-    unsigned long(__stdcall *Release)(void *self);
-} NULIGHTCOMVTBL;
-
-typedef struct nulightcomobj_s {
-    NULIGHTCOMVTBL *lpVtbl;
-} NULIGHTCOMOBJ;
-
-static NULIGHTCOMOBJ *nuwater_rt;
 
 static NULIGHTSLOT lights[8];
 
@@ -63,9 +37,6 @@ int g_unk03387e44;
 
 int g_unk03387e48;
 
-/* The waves: points on circles about the camera, x, y, 1 and the height before the camera. */
-static NUVEC4 water_table[32];
-
 NUMTL *NuLightAddMat;
 
 NUMTL *NuLightAddMat2;
@@ -79,7 +50,7 @@ void PCFogSetMode(int enable, int mode);
 void PCFogSetColour(unsigned int colour);
 void PCFogSetRange(float start, float end);
 void NuRndrFogDensity(float density);
-void Unk_00580200(int unused);
+void NuHazeSetTint(int colour);
 
 static float NuLightsx;
 
@@ -98,6 +69,8 @@ static int fog_haze;
 
 static float fog_density = 0.015f;
 float g_unk006562c4 = -1.180104e-38f;
+/* Nothing in the game reads it. */
+unsigned int g_unk006562c8 = 0x80808080;
 
 void NuLightFogG(float fognear, float fogfar, unsigned int colour, int blur, int haze, int mode, float density) {
     fog_near = fognear;
@@ -113,7 +86,7 @@ void NuLightFogG(float fognear, float fogfar, unsigned int colour, int blur, int
     } else {
         PCFogSetMode(0, 2);
     }
-    Unk_00580200(haze);
+    NuHazeSetTint(haze);
 }
 
 void NuLightFog(float fognear, float fogfar, unsigned int colour, int blur, int haze) {
@@ -728,136 +701,6 @@ void NuLgtArcLaser(int type, NUVEC *start, NUVEC *target, NUVEC *lasdir, float s
     NuLgtArcLaserEx(type, start, target, lasdir, sizew, sizel, sizewob, arcsize, col, 0);
 }
 
-void Unk_0056f7d0(void) {
-    NuError("Redundant function called");
-}
-
-extern i32 g_unk03388074;
-extern i32 g_unk03388078;
-
-void Unk_0056f7e0(void) {
-    g_unk03388074 = 0;
-    g_unk03388078 = 0;
-}
-
-static int water_reset;
-
-void NuWaterReset(void) {
-    water_reset = 1;
-    g_unk03388078 = 0;
-}
-
-/* How far the waves move for each frame, and where they are. */
-static float water_rate = 0.26666668f;
-
-static float water_phase = 0.7f;
-
-static NUMTL *water_mtl;
-
-static int water_frame;
-
-/* Makes the waves of water drawn with mtl, once a frame. */
-void FUN_0056f810(float a, float b, NUMTL *mtl) {
-    NUMTX m;
-    NUVEC scale = {0.5f, 0.5f, 0.5f};
-    int seed;
-    float size;
-    int i;
-
-    if (water_mtl == NULL) {
-        water_mtl = mtl;
-    }
-    if (water_frame != pc_render_flags) {
-        water_phase += water_rate * mtl->power;
-    }
-    if (water_mtl == mtl && water_frame == pc_render_flags) {
-        return;
-    }
-    water_frame = pc_render_flags;
-    water_mtl = mtl;
-    NuMtxInvR(&m, &global_camera.mtx);
-    NuMtxScale(&m, &scale);
-    m._03 = m._13 = m._23 = 0.0f;
-    seed = 0x11;
-    size = a * mtl->unknown_6c;
-    NuRandFloatSeeded(&seed);
-    for (i = 0; i < 32; i++) {
-        NUVEC p;
-        NUVEC tp;
-
-        p.x =
-            NU_SIN_LUT_F(((NuRandFloatSeeded(&seed) * 0.4f + 0.8f) * water_phase + NuRandFloatSeeded(&seed) * 6.283f) * 10430.378f) * size;
-        p.y = 0.0f;
-
-        p.z =
-            NU_SIN_LUT_F(((NuRandFloatSeeded(&seed) * 0.4f + 0.7f) * water_phase + NuRandFloatSeeded(&seed) * 6.283f) * 10430.378f) * size;
-        NuVecMtxTransformH(&tp, &p, &m);
-        water_table[i].x = tp.x;
-        water_table[i].y = tp.y;
-        water_table[i].z = 1.0f;
-        water_table[i].w = p.x;
-    }
-}
-
-void NuWaterReleaseForReset(void) {
-    if (nuwater_rt != NULL) {
-        nuwater_rt->lpVtbl->Release(nuwater_rt);
-        nuwater_rt = NULL;
-    }
-}
-
-/* Gives the effect the waves, and a second stream with the number of each vertex's wave, made from
- * where the vertex is. */
-void FUN_0056fa10(NUMTL *mtl, NUGEOM *geom, NUWATEREFFECT *effect) {
-    NUWATERVTX *vtxdata;
-    float *wavedata;
-    NUWATERVTX *vtx;
-    float *wave;
-    int i;
-    int seed;
-
-    effect->lpVtbl->SetVectorArray(effect, "mtxWaterTable", water_table, 32);
-    if (nuwater_rt == NULL) {
-        d3dCreateVertexBuffer(0x17700, 0x208, 0, 0, &nuwater_rt);
-    }
-    d3dVBLock(geom->prim->vtxcount * sizeof(NUWATERVTX), geom->nverts * sizeof(NUWATERVTX), &vtxdata, 0, (void *)geom->vb[0]);
-    d3dVBLock(0, 0, &wavedata, 0x2000, nuwater_rt);
-    wave = wavedata;
-    vtx = vtxdata;
-    for (i = 0; i < geom->nverts; i++) {
-        NUVEC *pos = &vtx[i].pos;
-        float x = pos->x;
-        float z = pos->z;
-        unsigned int ix = (unsigned int)x;
-        unsigned int iz = (unsigned int)z;
-
-        seed = ((iz << 2 ^ ix) << 3) ^ (iz * ix);
-        wave[i] = (float)(((int)(NuRandFloatSeeded(&seed) * 1.5f + z) + (int)(NuRandFloatSeeded(&seed) * 1.5f + x)) & 0x1f);
-    }
-    d3dVBUnlock((void *)geom->vb[0]);
-    d3dVBUnlock(nuwater_rt);
-    if (geom->tangent_type == 0x400 || geom->tangent_type == 0x480) {
-        d3dSetStreamSource(2, nuwater_rt, 0, 4);
-    } else {
-        d3dSetStreamSource(1, nuwater_rt, 0, 4);
-    }
-}
-
-void Unk_0056fbb0(void) {
-    NuError("Redundant function called");
-}
-
-void NuWaterSpeed(float speed) {
-    water_rate = speed * 0.06666667f;
-}
-
-void Unk_0056fbe0(void) {
-    NuError("Redundant function called");
-}
-
-void NuWaterInit(void) {
-}
-
 void NuLightMatInit(void) {
     NuLightAddMat = NuMtlCreate(1);
     NuLightAddMat->diffuse.r = 1.0f;
@@ -908,20 +751,4 @@ void NuLightInit(void) {
     g_unk03387e44 = 1;
     NuLgtArcLaserCnt = 0;
     NuLgtArcLaserOldCnt = 0;
-}
-
-void Unk_0056fc00(void) {
-}
-
-void Unk_0056fc10(void) {
-    NuError("Redundant function called");
-}
-
-void Unk_0056fc20(void) {
-}
-
-void Unk_0056fc30(void) {
-}
-
-void Unk_0056fc40(void) {
 }

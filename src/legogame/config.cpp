@@ -4202,8 +4202,8 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
     }
     NuStrCpy(start, "forcesfx_start");
     NuStrCpy(end, "forcesfx_end");
-    for (i = 0; i < world->force_count; i++) {
-        GIZFORCE *reset = &world->forces[i];
+    for (count = 0; count < world->force_count; count++) {
+        GIZFORCE *reset = &world->forces[count];
         reset->process_sfx = -1;
         reset->complete_sfx = -1;
         reset->return_sfx = -1;
@@ -4228,8 +4228,7 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
                 if (pos == NULL) {
                     continue;
                 }
-                next = pos + length;
-                count = ExtractConfigString(next, name, 21, 0, 0, 0);
+                count = ExtractConfigString(pos + length, name, 21, 0, 0, 0);
                 if (count > 0) {
                     force = FindForceObject(world, name, NULL);
                     pos += NuStrLen(name) + length;
@@ -4297,7 +4296,7 @@ extern "C" int ConfigureForceSfx(WORLDINFO *world, char *text) {
                         groups_done[force->config->group_index] = 1;
                     }
                 } else {
-                    pos = next + count + 1;
+                    pos += length + count + 1;
                 }
             }
             *section_end = saved;

@@ -1422,7 +1422,7 @@ extern "C" void UpdateHints(void) {
                 SET_HINT_DONE(g_unk0066ac94);
             } else {
                 found = 0;
-                int i = 0;
+                i = 0;
                 while (!found && i < 2) {
                     if (Player[i] != NULL && Player[i]->player_controlled && Player[i]->player.glow_alpha > 0.0f &&
                         Player[i]->player.glow_object != NULL && Player[i]->player.glow_kind == 0) {
@@ -1475,7 +1475,7 @@ extern "C" void UpdateHints(void) {
                 } else {
                     found = 0;
                     object = Obj;
-                    for (i = 0; found == 0 && i < HIGHGAMEOBJECT; i++, object++) {
+                    for (int i = 0; found == 0 && i < HIGHGAMEOBJECT; i++, object++) {
                         if (object->flags_1fc_bit_0 && object->character && !object->dead &&
                             (object->id != 42 || WORLD->level_idx != 0x8c) && (object->player.flags_e24 & 0x40)) {
                             if (object->id == 130 || object->id == 159) {
@@ -1505,20 +1505,27 @@ extern "C" void UpdateHints(void) {
             (g_unk0066aca4 != NULL || (g_unk0066aca4 = FindHint(606)) != NULL) && !HINT_DONE(g_unk0066aca4)) {
             if (Done_AnyGetOut != 0) {
                 SET_HINT_DONE(g_unk0066aca4);
-            } else if ((Player[0] != NULL && Player[0]->player_controlled && Player[0]->player.takeover_source != NULL &&
-                        Player[0]->id != 153) ||
-                       (Player[1] != NULL && Player[1]->player_controlled && Player[1]->player.takeover_source != NULL &&
-                        Player[1]->id != 153)) {
-                SetHint(g_unk0066aca4->id, 0);
+            } else {
+                // Exact, but this spelling is a guess: the first player by index here, and a local for the second one below.
+                int i = 0;
+                if ((Player[i] != NULL && Player[i]->player_controlled && Player[i]->player.takeover_source != NULL &&
+                     Player[i]->id != 153) ||
+                    (Player[1] != NULL && Player[1]->player_controlled && Player[1]->player.takeover_source != NULL &&
+                     Player[1]->id != 153)) {
+                    SetHint(g_unk0066aca4->id, 0);
+                }
             }
         }
         if (Hint == NULL && mission == 0 && VehicleArea == 0 && WORLD->level_idx != 0x24 && WORLD->level_idx != 0x29 &&
             (g_unk0066aca8 != NULL || (g_unk0066aca8 = FindHint(651)) != NULL) && !HINT_DONE(g_unk0066aca8)) {
             if (Done_AnyGrab != 0) {
                 SET_HINT_DONE(g_unk0066aca8);
-            } else if ((Player[0] != NULL && Player[0]->player_controlled && (Player[0]->id == 130 || Player[0]->id == 159)) ||
-                       (Player[1] != NULL && Player[1]->player_controlled && (Player[1]->id == 130 || Player[1]->id == 159))) {
-                SetHint(g_unk0066aca8->id, 0);
+            } else {
+                GAMEOBJECT *second = Player[1];
+                if ((Player[0] != NULL && Player[0]->player_controlled && (Player[0]->id == 130 || Player[0]->id == 159)) ||
+                    (second != NULL && second->player_controlled && (second->id == 130 || second->id == 159))) {
+                    SetHint(g_unk0066aca8->id, 0);
+                }
             }
         }
         if (Hint == NULL && mission == 0 && VehicleArea == 0 && Done_FirstTag != 0 &&

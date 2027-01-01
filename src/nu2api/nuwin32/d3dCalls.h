@@ -176,7 +176,6 @@ extern "C" {
     void PCBuildResolutionList(D3DDISPLAYMODE *modes, int count, D3DDISPLAYMODE *modes2, int count2);
     void PCGetResolution(int i, int *width, int *height, int *mode_format, int *format, int *refresh);
     void PCGetResolutionEx(int i, int *width, int *height, int *mode_format, int *format, int *refresh);
-    void PCSetQualityLevel(int level);
     int PCGetQualityLevel(void);
     void PCSetQualityLevelWrapper(int level);
     int PCGetQualityLevelWrapper(void);

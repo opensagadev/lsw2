@@ -3609,7 +3609,7 @@ void edpartDoInput(NUPAD *pad) {
 
 /* The editor's per-frame process: its menu if one is open, else the cursor.
  * Returns whether to leave. */
-static int edpartProc(float frametime, NUPAD *ctlpad) {
+int edpartProc(float frametime, NUPAD *ctlpad) {
     edpart_count = edpart_count + 5;
     if (edpart_active_menu != NULL) {
         eduiMenuProcess(edpart_active_menu, frametime, ctlpad);

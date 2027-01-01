@@ -187,11 +187,11 @@ extern "C" void UpdateCables(void) {
                         NUVEC *next_position;
                         NUVEC *previous_position;
                         int previous = cable->wrap_indices[cable->wrap_count - 2];
-                        next = (last + 1) % 4;
-                        if (next == previous) {
+                        if ((last + 1) % 4 == previous) {
                             next = (last + 3) % 4;
                             direction = -1;
                         } else {
+                            next = (last + 1) % 4;
                             direction = 1;
                         }
                         next_position = CABLE_LEG(cable, next);

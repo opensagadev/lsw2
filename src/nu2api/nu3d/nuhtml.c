@@ -208,6 +208,9 @@ void NuHtmlVBarGraph(char *title, int width, int height, int *values, int count,
     NuHtmlWrite(msg);
 }
 
+/* Nothing in the game reads these. */
+char *g_unk0065c84c[3] = {"<TR><TD></TD></TR><CENTER>\r\n", "\r\n", NULL};
+
 /* The same with upright bars. */
 void NuHtmlHBarGraph(char *title, int width, int height, int *values, int count, int max, char **labels, int *colours, int ncolours) {
     char msg[256];

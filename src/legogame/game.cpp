@@ -2539,6 +2539,7 @@ extern "C" void UpdateMiniSnowTroopers(WORLDINFO *world) {
 extern "C" void DrawMiniSnowTroopers(WORLDINFO *world) {
     char *walk;
     NUMTX *matrices[3];
+    NUMTX **frames = matrices;
     NUMTX *second_side[3];
     NUMTX *next[3];
     NUVEC position;
@@ -2560,15 +2561,15 @@ extern "C" void DrawMiniSnowTroopers(WORLDINFO *world) {
         return;
     }
     walk = (char *)world->mini_trooper_matrices;
-    matrices[0] = (NUMTX *)walk;
+    frames[0] = (NUMTX *)walk;
     walk += size;
-    matrices[1] = (NUMTX *)walk;
+    frames[1] = (NUMTX *)walk;
     walk += size;
-    matrices[2] = (NUMTX *)walk;
+    frames[2] = (NUMTX *)walk;
     counts[0] = counts[1] = counts[2] = 0;
-    next[0] = matrices[0];
-    next[1] = matrices[1];
-    next[2] = matrices[2];
+    next[0] = frames[0];
+    next[1] = frames[1];
+    next[2] = frames[2];
     first_side_counts[0] = 0;
     first_side_counts[1] = 0;
     first_side_counts[2] = 0;
@@ -2608,9 +2609,9 @@ extern "C" void DrawMiniSnowTroopers(WORLDINFO *world) {
         }
         team->height /= MINITROOPERS;
     }
-    next[0] = matrices[0];
-    next[1] = matrices[1];
-    next[2] = matrices[2];
+    next[0] = frames[0];
+    next[1] = frames[1];
+    next[2] = frames[2];
     for (i = 0; i < 3; i++) {
         NuSpecialBurstDrawAt(&hothtroopers[i], first_side_counts[i], next[i], 1);
         second_side[i] = next[i] + first_side_counts[i];

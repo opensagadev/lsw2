@@ -56,6 +56,7 @@ extern "C" {
 /* The names of the effects that AddGameDebris takes by number. */
 int g_unk00644eb0 = -1; /* the page of the permanent effects */
 int g_unk00644eb4 = -1;
+int g_unk00644eb8 = -1;
 int FalconDebKey[2] = {-1, -1};
 char *debris_name[400] = {
     "SABER_RED",     "SABER_GREEN",   "SABER_BLUE",   "SABER_PURPLE",  "EXPLD_1A",     "JS_THRUST",      "S1_THRUST",   "COIN_BLUE",
